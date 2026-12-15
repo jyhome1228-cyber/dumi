@@ -1,0 +1,22 @@
+(function(root){
+ const types=[
+ {id:'xp',name:'경험치',weight:37,label:'경험치 +10',color:'#eac85e'},
+ {id:'poison',name:'독',weight:23,label:'체력 −10',color:'#8d60bf'},
+ {id:'light',name:'빛',weight:14,label:'체력 +5',color:'#ffed9a'},
+ {id:'forest',name:'숲의 기운',weight:12,label:'4가지 효과 · 각 25%',color:'#72ecb1'},
+ {id:'berry',name:'열매',weight:14,label:'체력 ±10 · 각 50%',color:'#df614c'}];
+ const names=['듀미','듀듀미','듀듀듀미','튜미'],CLEAR_LEVEL=12,MAX_HP=80,HIT_COOLDOWN=2;
+ function stage(level){return level>=10?3:level>=6?2:level>=3?1:0}
+ function maxHP(level){return [80,100,120,140][stage(level)]} function requirement(level){return level<3?50:level<6?70:level<10?100:140}
+ function addXp(s,n){s.xp+=n;while(s.level<CLEAR_LEVEL&&s.xp>=requirement(s.level)){s.xp-=requirement(s.level);s.level++}if(s.level>=CLEAR_LEVEL){s.level=CLEAR_LEVEL;s.xp=0}}
+ function effect(s,id,r=Math.random){let hp=0,lvl=0,xp=0;switch(id){case'xp':xp=10;break;case'poison':hp=-10;break;case'light':hp=5;break;case'forest':switch(Math.floor(r()*4)){case 0:lvl=1;break;case 1:lvl=-1;break;case 2:hp=-20;break;default:hp=20}break;case'berry':hp=r()<.5?10:-10;break;case'stomp':xp=15;break;case'enemy':hp=-20;break;case'shot':hp=-10;break;case'blast':xp=10;break}
+ let old=s.level,oldMax=maxHP(old);s.hp=Math.min(oldMax,Math.max(0,s.hp+hp));s.level=Math.min(CLEAR_LEVEL,Math.max(1,s.level+lvl));if(lvl<0&&s.level<old)s.xp=Math.min(s.xp,requirement(s.level)-1);if(xp>0)addXp(s,xp);else if(s.level>=CLEAR_LEVEL)s.xp=0;let cap=maxHP(s.level);if(s.hp>0&&cap>oldMax)s.hp+=cap-oldMax;s.hp=Math.min(cap,s.hp);return {hp,lvl:s.level-old,xp,label:hp?'체력 '+(hp>0?'+':'−')+Math.abs(hp):s.level!==old?'레벨 '+(s.level>old?'UP!':'DOWN!'):lvl<0?'최저 레벨 유지':xp?'경험치 +'+xp:'변화 없음'}}
+ function pick(r=Math.random){let v=r()*100;for(const t of types){v-=t.weight;if(v<0)return t.id}return'berry'}
+ function enemyCollision({dx,pw,ew,prevFoot,foot,enemyTop,playerTop,ground,descending}){
+  if(Math.abs(dx)>(pw*.33+ew*.38))return 'none';
+  if(descending&&prevFoot<=enemyTop+5&&foot>=enemyTop-2&&playerTop<enemyTop)return 'stomp';
+  if(foot>enemyTop+8&&playerTop<ground-4)return 'side';
+  return 'none'
+ }
+ const WORLD=5.6,HOUSE=5.15; function canClear(level,x,journey){return journey&&level>=CLEAR_LEVEL&&x>=HOUSE-.18} function patrolDirection(x,d,min,max){return x>=max&&d>0?-1:x<=min&&d<0?1:d} function enemyLimit(level,journey){return journey?24:level>=3?16:10} function enemyDelay(level,journey,elapsed,r=Math.random){return (journey?1.2+r()*.85:(Math.max(2.4,7.4-elapsed*.032)+r()*1.6)/(level>=3?2:1))/2} const api={maxHP,enemyLimit,enemyDelay,MAX_HP,HIT_COOLDOWN,patrolDirection,WORLD,HOUSE,canClear,types,names,stage,requirement,addXp,effect,pick,enemyCollision,CLEAR_LEVEL};if(typeof module!=='undefined')module.exports=api;else root.DumiRules=api;
+})(typeof window!=='undefined'?window:this)
