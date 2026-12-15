@@ -1,7 +1,7 @@
 (function(root){
  const types=[
- {id:'xp',name:'경험치',weight:37,label:'경험치 +10',color:'#eac85e'},
- {id:'poison',name:'독',weight:23,label:'체력 −10',color:'#8d60bf'},
+ {id:'xp',name:'경험치',weight:40,label:'경험치 +10',color:'#eac85e'},
+ {id:'poison',name:'독',weight:20,label:'체력 −10',color:'#8d60bf'},
  {id:'light',name:'빛',weight:14,label:'체력 +5',color:'#ffed9a'},
  {id:'forest',name:'숲의 기운',weight:12,label:'4가지 효과 · 각 25%',color:'#72ecb1'},
  {id:'berry',name:'열매',weight:14,label:'체력 ±10 · 각 50%',color:'#df614c'}];
@@ -19,11 +19,11 @@
   return 'none'
  }
  const maps=[
- {name:'성장의 숲',density:1,fire:1,tint:'#ffffff'},
- {name:'이슬의 숲',density:1.22,fire:1.08,tint:'#d5eefc'},
- {name:'황금빛 숲',density:1.45,fire:1.16,tint:'#fbe6b5'},
- {name:'노을의 숲',density:1.7,fire:1.25,tint:'#f5d4d7'},
- {name:'달빛의 숲',density:1.95,fire:1.35,tint:'#d6d0f2'}];
+ {name:'성장의 숲',density:.85,fire:.84,tint:'#ffffff'},
+ {name:'이슬의 숲',density:1.02,fire:.91,tint:'#d5eefc'},
+ {name:'황금빛 숲',density:1.20,fire:.98,tint:'#fbe6b5'},
+ {name:'노을의 숲',density:1.43,fire:1.06,tint:'#f5d4d7'},
+ {name:'달빛의 숲',density:1.65,fire:1.15,tint:'#d6d0f2'}];
  const mapConfig=n=>maps[Math.max(0,Math.min(4,(Number(n)||1)-1))]||maps[0];
  const WORLD=5.6,HOUSE=5.15; function canClear(level,x,journey){return journey&&level>=CLEAR_LEVEL&&x>=HOUSE-.18} function patrolDirection(x,d,min,max){return x>=max&&d>0?-1:x<=min&&d<0?1:d} function enemyLimit(level,journey,mapStage=1){return Math.ceil((journey?36:level>=3?24:15)*mapConfig(mapStage).density)} function enemyDelay(level,journey,elapsed,r=Math.random,mapStage=1){return (journey?1.2+r()*.85:(Math.max(2.4,7.4-elapsed*.032)+r()*1.6)/(level>=3?2:1))/3/mapConfig(mapStage).density} const api={maps,mapConfig,maxHP,enemyLimit,enemyDelay,MAX_HP,HIT_COOLDOWN,patrolDirection,WORLD,HOUSE,canClear,types,names,stage,requirement,addXp,effect,pick,enemyCollision,CLEAR_LEVEL};if(typeof module!=='undefined')module.exports=api;else root.DumiRules=api;
 })(typeof window!=='undefined'?window:this)
