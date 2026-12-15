@@ -18,5 +18,12 @@
   if(foot>enemyTop+8&&playerTop<ground-4)return 'side';
   return 'none'
  }
- const WORLD=5.6,HOUSE=5.15; function canClear(level,x,journey){return journey&&level>=CLEAR_LEVEL&&x>=HOUSE-.18} function patrolDirection(x,d,min,max){return x>=max&&d>0?-1:x<=min&&d<0?1:d} function enemyLimit(level,journey){return journey?36:level>=3?24:15} function enemyDelay(level,journey,elapsed,r=Math.random){return (journey?1.2+r()*.85:(Math.max(2.4,7.4-elapsed*.032)+r()*1.6)/(level>=3?2:1))/3} const api={maxHP,enemyLimit,enemyDelay,MAX_HP,HIT_COOLDOWN,patrolDirection,WORLD,HOUSE,canClear,types,names,stage,requirement,addXp,effect,pick,enemyCollision,CLEAR_LEVEL};if(typeof module!=='undefined')module.exports=api;else root.DumiRules=api;
+ const maps=[
+ {name:'성장의 숲',density:1,fire:1,tint:'#ffffff'},
+ {name:'이슬의 숲',density:1.22,fire:1.08,tint:'#d5eefc'},
+ {name:'황금빛 숲',density:1.45,fire:1.16,tint:'#fbe6b5'},
+ {name:'노을의 숲',density:1.7,fire:1.25,tint:'#f5d4d7'},
+ {name:'달빛의 숲',density:1.95,fire:1.35,tint:'#d6d0f2'}];
+ const mapConfig=n=>maps[Math.max(0,Math.min(4,(Number(n)||1)-1))]||maps[0];
+ const WORLD=5.6,HOUSE=5.15; function canClear(level,x,journey){return journey&&level>=CLEAR_LEVEL&&x>=HOUSE-.18} function patrolDirection(x,d,min,max){return x>=max&&d>0?-1:x<=min&&d<0?1:d} function enemyLimit(level,journey,mapStage=1){return Math.ceil((journey?36:level>=3?24:15)*mapConfig(mapStage).density)} function enemyDelay(level,journey,elapsed,r=Math.random,mapStage=1){return (journey?1.2+r()*.85:(Math.max(2.4,7.4-elapsed*.032)+r()*1.6)/(level>=3?2:1))/3/mapConfig(mapStage).density} const api={maps,mapConfig,maxHP,enemyLimit,enemyDelay,MAX_HP,HIT_COOLDOWN,patrolDirection,WORLD,HOUSE,canClear,types,names,stage,requirement,addXp,effect,pick,enemyCollision,CLEAR_LEVEL};if(typeof module!=='undefined')module.exports=api;else root.DumiRules=api;
 })(typeof window!=='undefined'?window:this)
