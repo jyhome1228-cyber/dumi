@@ -1,0 +1,25 @@
+name: Build share preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'share-preview-source/part-ae.txt'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode original JPEG
+        run: |
+          cat share-preview-source/part-*.txt | base64 --decode > share-preview.jpg
+          file share-preview.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add share-preview.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Dumi share preview JPEG"
+            git push origin HEAD:main
+          fi
