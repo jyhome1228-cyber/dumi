@@ -6,32 +6,32 @@
 'use strict';
 const attack=(name,kind,damage,warning,params={})=>({name,kind,damage,warning,...params});
 const stages=[
- {id:6,name:'서리의 설산',boss:'듀미엘',asset:'dumiel',hp:600,scale:2.1,density:1.70,tint:'#ccecfb',interval:2.8,field:{iceFriction:.88,snowEvery:18,snowDuration:5},attacks:[
- attack('빙결창','fan',15,1.0,{count:5,speed:.38,spread:55}),
- attack('서리 폭발','zones',20,1.1,{zones:3,radius:.08}),
+ {id:6,name:'서리의 설산',boss:'듀미엘',asset:'dumiel',hp:600,scale:2.1,density:1.70,tint:'#ccecfb',interval:4.4,field:{iceFriction:.88,snowEvery:18,snowDuration:5},attacks:[
+ attack('빙결창','fan',10,1.35,{count:5,speed:.38,spread:55}),
+ attack('서리 폭발','zones',12,1.45,{zones:3,radius:.08}),
  attack('빙하 파동','groundWave',20,.95,{jumpable:true,speed:.48}),
- attack('빙결 장막','slowZone',10,1.15,{duration:2.2,radius:.15,slow:.65})]},
- {id:7,name:'물빛 심해',boss:'듀라켄',asset:'duraken',hp:650,scale:2.2,density:1.76,tint:'#79cfea',interval:2.65,field:{gravity:.72,current:.035,bubbleEvery:15,bubbleHeal:10},attacks:[
+ attack('빙결 장막','slowZone',8,1.5,{duration:2.2,radius:.15,slow:.65})]},
+ {id:7,name:'물빛 심해',boss:'듀라켄',asset:'duraken',hp:610,scale:2.2,density:1.76,tint:'#79cfea',interval:4.2,field:{gravity:.72,current:.035,bubbleEvery:15,bubbleHeal:10},attacks:[
  attack('심해 촉수','columns',20,.95,{count:3,width:.12}),
- attack('소용돌이','pullZone',10,1.05,{radius:.2,duration:2,pull:.10}),
+ attack('소용돌이','pullZone',8,1.4,{radius:.2,duration:2,pull:.10}),
  attack('물빛 포탄','fan',15,.9,{count:5,speed:.35,spread:85}),
- attack('심해 해일','groundWave',25,1.15,{jumpable:true,speed:.42})]},
- {id:8,name:'불꽃의 협곡',boss:'듀레인',asset:'durein',hp:700,scale:2.4,density:1.82,tint:'#f8b398',interval:2.5,field:{flameEvery:9,eruptionEvery:22,warning:1.4},attacks:[
- attack('용암 분출','columns',25,1.1,{count:3,width:.1}),
- attack('화염 낙하','rain',20,1.0,{count:6,radius:.055}),
+ attack('심해 해일','groundWave',15,1.5,{jumpable:true,speed:.42})]},
+ {id:8,name:'불꽃의 협곡',boss:'듀레인',asset:'durein',hp:630,scale:2.4,density:1.82,tint:'#f8b398',interval:4.0,field:{flameEvery:9,eruptionEvery:22,warning:1.4},attacks:[
+ attack('용암 분출','columns',15,1.45,{count:3,width:.1}),
+ attack('화염 낙하','rain',12,1.35,{count:6,radius:.055}),
  attack('화산 돌진','dash',25,.95,{speed:.72}),
  attack('불꽃 파동','groundWave',25,.9,{jumpable:true,speed:.55})]},
- {id:9,name:'구름의 왕국',boss:'듀엘',asset:'duel',hp:750,scale:2.3,density:1.88,tint:'#d9ebff',interval:2.4,field:{gustEvery:12,gustDuration:3,gust:.085,cloudJump:true,airborneEnemies:true},attacks:[
+ {id:9,name:'구름의 왕국',boss:'듀엘',asset:'duel',hp:660,scale:2.3,density:1.88,tint:'#d9ebff',interval:3.8,field:{gustEvery:12,gustDuration:3,gust:.085,cloudJump:true,airborneEnemies:true},attacks:[
  attack('천공 깃털','fan',15,.85,{count:7,speed:.42,spread:95}),
- attack('폭풍 회오리','movingZone',20,1.05,{radius:.09,speed:.17,duration:3}),
- attack('구름 강습','dive',25,1.05,{radius:.12}),
+ attack('폭풍 회오리','movingZone',12,1.4,{radius:.09,speed:.17,duration:3}),
+ attack('구름 강습','dive',15,1.4,{radius:.12}),
  attack('천공 번개','columns',25,.9,{count:4,width:.08})]},
- {id:10,name:'별빛의 성역',boss:'더듀미',asset:'thedumi',hp:850,scale:2.8,density:1.95,tint:'#cebef3',interval:2.25,field:{shiftEvery:18,choices:[6,7,8,9],maxConcurrent:1},attacks:[
- attack('별빛 폭격','rain',25,1.05,{count:8,radius:.06}),
- attack('성역의 광선','sweep',30,1.2,{width:.085,speed:.34}),
+ {id:10,name:'별빛의 성역',boss:'더듀미',asset:'thedumi',hp:700,scale:2.8,density:1.95,tint:'#cebef3',interval:3.6,field:{shiftEvery:18,choices:[6,7,8,9],maxConcurrent:1},attacks:[
+ attack('별빛 폭격','rain',15,1.4,{count:8,radius:.06}),
+ attack('성역의 광선','sweep',18,1.55,{width:.085,speed:.34}),
  attack('차원 파동','groundWave',25,.9,{jumpable:true,speed:.58}),
- attack('원소의 심판','elementCycle',30,1.2,{elements:['ice','water','fire','wind'],zones:3,radius:.09}),
- attack('별자리 결계','zones',25,1.1,{zones:4,radius:.075})]}
+ attack('원소의 심판','elementCycle',18,1.55,{elements:['ice','water','fire','wind'],zones:3,radius:.09}),
+ attack('별자리 결계','zones',15,1.45,{zones:4,radius:.075})]}
 ];
 const byStage=n=>stages.find(s=>s.id===Number(n))||null;
 const phaseFor=(hp,max)=>hp<=max*.30?3:hp<=max*.65?2:1;
