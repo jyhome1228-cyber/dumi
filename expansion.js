@@ -38,7 +38,10 @@ const stages=[
  attack('창세의 폭발','burst',28,1.8,{art:4,zones:3,radius:.12})]}
 ];
 const byStage=n=>stages.find(s=>s.id===Number(n))||null;
-const phaseFor=(hp,max)=>hp<=max*.30?3:hp<=max*.65?2:1;
+// The original total HP is divided into three individually displayed health bars.
+const phaseCaps=max=>{const base=Math.floor(max/30)*10;let rest=max-base*3;return Array.from({length:3},()=>{let add=Math.min(10,rest);rest-=add;return base+add})};
+function phaseStatus(hp,max){const caps=phaseCaps(max),left=Math.max(0,Math.min(max,hp));let remaining=max;for(let i=0;i<3;i++){const after=remaining-caps[i];if(left>after||i===2)return {phase:i+1,max:caps[i],current:Math.max(0,left-after),caps};remaining=after}}
+const phaseFor=(hp,max)=>phaseStatus(hp,max).phase;
 const stats=(s,accuracy=.7,cooldown=1.15)=>{if(!s||!(accuracy>0&&accuracy<=1)||!(cooldown>0))throw Error('invalid balance');let hits=Math.ceil(s.hp/10);return {hits,idealSeconds:+((hits-1)*cooldown).toFixed(1),expectedSeconds:+((hits/accuracy-1)*cooldown).toFixed(1)}};
 function createBoss(id,now=0){const s=byStage(id);if(!s)throw Error('unknown stage');return {stage:id,hp:s.hp,maxHP:s.hp,phase:1,sequence:0,active:null,nextAt:now+2.5,defeated:false}}
 function hit(b,source='doom'){
@@ -61,6 +64,6 @@ function step(b,now,position=.5){
  }
  return [];
 }
-const api={ready:true,stages,byStage,phaseFor,stats,createBoss,hit,step};
+const api={ready:true,stages,byStage,phaseFor,phaseStatus,phaseCaps,stats,createBoss,hit,step};
 if(typeof module!=='undefined')module.exports=api;else root.DumiExpansion=api;
 })(typeof window!=='undefined'?window:this);
