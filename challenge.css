@@ -60,7 +60,6 @@ html body #hiddenChallenge .hc-controls button{touch-action:none}
 .hidden-boss:not(.boss-aiming):not(.boss-hurt):not(.boss-motion-prep):not(.boss-leaping):not(.boss-rushing) img{animation:bossGroundBreath 1.4s ease-in-out infinite}
 @keyframes bossGroundBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
 .hidden-boss:is(.boss-motion-prep,.boss-leaping,.boss-rushing):not(.boss-aiming):not(.boss-hurt) img{animation:none}
-
 /* Shared fixed panel heading: the existing content scroll position is preserved. */
 html body .overlay:not(.splash) #dialog.dialog:has(> :is(.record-head,.enhance-top)){
  padding-top:0!important;scroll-padding-top:100px;overscroll-behavior:contain;
@@ -153,7 +152,6 @@ html body #dialog .boss-book-filters button.selected{--dumi-button:var(--dumi-pr
 @media(max-width:1050px){.boss-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.boss-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-
 /* V85: challenge arena keeps all controls in view at any aspect ratio. */
 html body #hiddenChallenge:not([open]){display:none!important}
 html body #hiddenChallenge.hc-play{box-sizing:border-box;max-height:calc(100dvh - 12px);padding:8px;overflow:hidden;margin:auto}
@@ -238,3 +236,6 @@ html body .guest-trial-actions>button{display:flex!important;align-items:center!
 html body #accountDialog .account-trial-notice{margin:7px 0 12px;padding:9px 10px;border:1px solid #b7c7a1;border-radius:6px;background:#edf4e2;color:#33563c;font-size:12px;line-height:1.5;text-align:left}
 html body #accountDialog .account-trial-notice[hidden]{display:none!important}
 @media(max-width:480px){html body .guest-trial-actions{grid-template-columns:1fr}html body .guest-trial-card{padding:10px}}
+
+/* V95: permanent-only customization and journey reward breakdown. */
+.duvk-trial-lock{margin:12px 0;padding:17px 16px;border:1px solid #b9c6a0;border-radius:8px;background:#eff1e1;color:#31583d;text-align:center}.duvk-trial-lock b{font-size:16px}.duvk-trial-lock p{margin:5px 0 0;font-size:13px;color:#506749}html body #dialog .duvk-tabs:has(>#duvkEquip:only-child){grid-template-columns:1fr!important}#hiddenChallenge .hc-rewards small{display:block;font-size:12px;color:#536442;margin-top:5px}#hiddenChallenge .hc-end-reason{text-align:center;font-size:13px;color:#80573b;margin:9px 0}
