@@ -643,7 +643,7 @@ html body #dialog.help-panel .help122-stages img{width:78px!important;height:68p
 @media(max-width:650px){html body #dialog.help-panel .help122-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.help125-skill,.help125-art-row{grid-template-columns:58px minmax(0,1fr);gap:9px}html body #dialog.help-panel .help125-art{width:58px;height:58px}.help125-skill-title{justify-content:flex-start}}
 
 /* Character statistics and collection set bonuses */
-html body #dialog .record-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html body #dialog.records-panel div.record-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
 html body #dialog .record-tabs button{min-width:0;white-space:normal;font-size:clamp(11px,1.4vw,15px);padding:9px 4px}
 .my126-hero{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:15px;padding:14px;background:linear-gradient(110deg,#e6eed6,#fcf6e8);border:2px solid #73916b;border-radius:8px;text-align:left;color:#28523a;margin:0 0 12px}
 html body #dialog .my126-character{height:108px;width:110px;display:grid;place-items:center;background:#faf4df;border:1px solid #c2c399;border-radius:6px;padding:8px;box-sizing:border-box}
@@ -671,4 +671,4 @@ html body #dialog .my126-item-art img,html body #dialog .my126-set-avatars img{w
 .my126-set-reward b{color:#886929}.my126-set.complete .my126-set-reward b{color:#1d6b40}
 html body #dialog.stage-panel .stage-card[data-map="0"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="1"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="2"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="3"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="4"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="5"] .stage-banner-image{object-position:90% center}
 html body #dialog .brief-forest.banner-illustrated .adventure-illustration{object-position:right center!important}
-@media(max-width:650px){html body #dialog .record-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.my126-hero{grid-template-columns:85px minmax(0,1fr);gap:10px;padding:10px}html body #dialog .my126-character{width:85px;height:85px}.my126-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.my126-sets{grid-template-columns:1fr}.my126-metric{padding:9px}.my126-equipment-grid{grid-template-columns:1fr}}
+@media(max-width:650px){html body #dialog.records-panel div.record-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.my126-hero{grid-template-columns:85px minmax(0,1fr);gap:10px;padding:10px}html body #dialog .my126-character{width:85px;height:85px}.my126-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.my126-sets{grid-template-columns:1fr}.my126-metric{padding:9px}.my126-equipment-grid{grid-template-columns:1fr}}
