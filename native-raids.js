@@ -28,7 +28,7 @@ function raidFitArt(key,r,h,w,H){
 function startNativeRaid(kind){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:records.equippedCompanion==='forest'?'forest':null};
- abyssRun={kind,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity};
+ abyssRun={kind,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=6;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='giant'?[[.12,.11,.15],[.28,.22,.13],[.45,.33,.12],[.62,.43,.13],[.81,.53,.12],[.56,.62,.13],[.24,.46,.14]]:[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
@@ -106,16 +106,23 @@ function raidRenderMinion(c,w,h){
 }
 function raidMinionHealth(c){
  if(!c.hpEl)return;
- c.hpEl.innerHTML=Array.from({length:c.maxHp},(_,i)=>'<i class="'+(i<c.hp?(c.hp<=2?'low':'full'):'empty')+'"></i>').join('')+'<b>'+Math.max(0,c.hp)+'</b>';
+ c.hpEl.innerHTML=Array.from({length:c.maxHp},(_,i)=>'<i class="'+(i<c.hp?(c.hp<=Math.max(2,Math.floor(c.maxHp*.3))?'low':'full'):'empty')+'"></i>').join('')+'<b>'+Math.max(0,c.hp)+'</b>';
  c.hpEl.setAttribute('aria-label','남은 체력 '+Math.max(0,c.hp)+' / '+c.maxHp);
+}
+function raidChooseLiquidMutant(a,rng=Math.random){
+ const spawned=a.liquidSpawnCount||0;a.liquidSpawnCount=spawned+1;
+ if(spawned<5||a.crabs.some(c=>c.mutant)||a.kills>=48)return false;
+ const misses=(a.liquidMutantMisses||0)+1;
+ if(misses>=8||rng()<.12){a.liquidMutantMisses=0;return true}
+ a.liquidMutantMisses=misses;return false;
 }
 function raidSpawnMinion(i=0){
  const a=abyssRun,liquid=a.kind==='liquid',cap=liquid?6:8;
  if(a.crabs.length>=cap||liquid&&a.kills+a.crabs.length>=50)return;
  const slots=Array.from({length:cap},(_,j)=>j).filter(j=>!a.crabs.some(c=>c.slot===j));
- const slot=slots[i%slots.length],xx=(slot+.5)/cap,el=document.createElement('div'),im=document.createElement('img'),hpEl=document.createElement('div');
- el.className='abyss-native-crab raid-minion'+(liquid?' liquid-minion':'');im.src=raidArt(liquid?'liquid':'cannon');im.alt=liquid?'액체 듀미':'듀캐논';hpEl.className='raid-minion-hp';el.append(im,hpEl);$('enemies').append(el);
- const maxHp=liquid?5:2,c={el,hpEl,slot,home:xx,x:xx,z:0,hp:maxHp,maxHp,fire:elapsed+2+Math.random()*4,spawnAt:elapsed,offset:Math.random()*6.28,hitAt:0,vx:0,facing:xx<x?1:-1,speedFactor:.82+Math.random()*.36,grounded:true,vy:0,support:null,nextJump:elapsed+.6+slot*.19};
+ const mutant=liquid&&raidChooseLiquidMutant(a),slot=slots[i%slots.length],xx=(slot+.5)/cap,el=document.createElement('div'),im=document.createElement('img'),hpEl=document.createElement('div');
+ el.className='abyss-native-crab raid-minion'+(liquid?' liquid-minion':'')+(mutant?' liquid-mutant':'');im.src=raidArt(liquid?'liquid':'cannon');im.alt=mutant?'푸른 변종 액체 듀미':liquid?'액체 듀미':'듀캐논';hpEl.className='raid-minion-hp';el.append(im,hpEl);$('enemies').append(el);
+ const maxHp=mutant?10:liquid?5:2,c={el,hpEl,mutant,slot,home:xx,x:xx,z:0,hp:maxHp,maxHp,fire:elapsed+2+Math.random()*4,spawnAt:elapsed,offset:Math.random()*6.28,hitAt:0,vx:0,facing:xx<x?1:-1,speedFactor:.82+Math.random()*.36,grounded:true,vy:0,support:null,nextJump:elapsed+.6+slot*.19};
  a.crabs.push(c);el.style.left='0';el.style.bottom=(1-ground)*100+'%';raidMinionHealth(c);raidRenderMinion(c,game.clientWidth,game.clientHeight);
 }
 function raidBody(c,w,h){
@@ -125,13 +132,25 @@ function raidBody(c,w,h){
  return {ew:wr*w,eh:wr*w*ratio};
 }
 function raidXP(n){state.xp=(state.xp||0)+n;while(state.level<10&&state.xp>=requirement(state.level)){state.xp-=requirement(state.level);state.level++;state.maxLevel=Math.max(state.maxLevel||1,state.level);state.hp=Math.min(100,state.hp+8);popup('Lv.'+state.level+' 성장!','#e8ffab');window.DumiAudio?.play('level')}}
-function raidMinionHit(c,points=1){
+function raidChainPulse(c){
+ const fx=document.createElement('div');fx.className='raid-chain-pulse';
+ fx.style.left=c.x*100+'%';fx.style.bottom=(1-ground+c.z)*100+'%';game.append(fx);setTimeout(()=>fx.remove(),650);
+}
+function raidMinionHit(c,points=1,chain=false){
  const a=abyssRun;if(!a||!a.crabs.includes(c))return false;
  c.hp=Math.max(0,c.hp-points);raidMinionHealth(c);window.DumiAudio?.play('hit');
  c.el.classList.add('raid-hit');clearTimeout(c.hurtTimer);c.hurtTimer=setTimeout(()=>c.el.classList.remove('raid-hit'),150);
  if(c.hp>0)return true;
  a.crabs.splice(a.crabs.indexOf(c),1);c.el.classList.add('raid-minion-dead');setTimeout(()=>c.el.remove(),180);
- a.kills++;state.kills++;if(a.kind==='machine'){a.score+=10;raidXP(42)}if(a.kind==='liquid')a.score=a.kills*10;return true;
+ a.kills++;state.kills++;if(a.kind==='machine'){a.score+=10;raidXP(42)}if(a.kind==='liquid'){
+  a.score=a.kills*10;
+  if(c.mutant&&!chain){
+   // The two closest remaining ordinary monsters are removed once, through the normal kill accounting.
+   const nearby=a.crabs.filter(t=>!t.mutant).sort((u,v)=>Math.hypot(u.x-c.x,(u.z-c.z)*.6)-Math.hypot(v.x-c.x,(v.z-c.z)*.6)).slice(0,2);
+   raidChainPulse(c);for(const t of nearby){raidChainPulse(t);raidMinionHit(t,t.hp,true)}
+   popup(nearby.length?'변종 연쇄 폭발! +'+nearby.length+'마리':'변종 격파!','#9cefff');
+  }
+ }return true;
 }
 function raidDamageBoss(points){const a=abyssRun,b=boss;if(!a||!b||points<=0)return;const damage=Math.min(b.hp,points);b.hp-=damage;a.score+=damage;a.bossDamage=(a.bossDamage||0)+damage;window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');b.el.classList.add('boss-hurt');clearTimeout(b.hurtTimer);b.hurtTimer=setTimeout(()=>b.el.classList.remove('boss-hurt'),270);bossPuff(b.x,raidBody(b,game.clientWidth,game.clientHeight).eh/game.clientHeight*.45,b.c.hex);raidBossHP();if(b.hp>0)return;
  b.el.remove();boss=null;$('bossHud').hidden=true;game.classList.remove('boss-active');if(a.kind==='machine'&&a.completed<2){a.reverseWarnUntil=0;a.nextMalfunctionAt=Infinity;for(const q of a.hazards)q.el.remove();a.hazards=[];for(const q of shots.filter(q=>q.kind!=='leaf'))q.el.remove();shots=shots.filter(q=>q.kind==='leaf');a.completed++;raidXP(60);a.crabAt=elapsed+1;a.nextDrop=elapsed+.5;window.DumiAudio?.setChallenge('machine');bossMessage('중간 보스 격파','부하를 처치하고 다음 레벨에 도달하세요.',2.1);return}finishNativeAbyss(true,RAID[a.kind].name+' 성공!')}
@@ -232,7 +251,7 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  if(a.kind==='machine'){const levels=[5,8,10],ids=['gear','armor','machine'];if(!boss&&state.level>=levels[a.completed]){for(let i=a.crabs.length;i<8;i++)raidSpawnMinion(i);raidSpawnBoss(ids[a.completed],a.completed<2?200:800);a.crabAt=elapsed+4}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+3.5}raidTickMalfunction(a,boss)}
  if(a.kind==='liquid'&&!boss){if(a.kills>=50){clearNativeAbyssObjects();raidSpawnBoss('liquid',300)}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+5}}
  const minions=a.crabs.map(c=>({c,x:c.x,...raidBody(c,w,h)}));const pw=player.offsetWidth,ph=player.offsetHeight;
- for(const {c,ew,eh} of minions){const liquid=a.kind==='liquid',d=raidAdvanceMinion(c,dt,x,minions,liquid);raidRenderMinion(c,w,h);if(liquid&&elapsed>=c.fire){c.fire=elapsed+5+Math.random()*3;if(shots.filter(q=>q.kind!=='leaf').length<8){const sy=ground-c.z-eh/h*.55,dx=(x-c.x)*w,dy=(ground-z-ph/h*.5-sy)*h,len=Math.hypot(dx,dy)||1;projectile('bossPoison',c.x,sy,dx/len,1,dy/len*.53*w/h);const q=shots.at(-1);q.damage=7;q.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';q.el.classList.add('raid-liquid-shot');raidSprite(q.el,'liquid-drops',dx)}}else if(!liquid&&elapsed>=c.fire){const n=(c.fireCount||0)%3;c.fireCount=(c.fireCount||0)+1;if(n===2){raidHazard(['동력 낙하','pillar',.045,.30,7,'cannon-pillar'],Math.max(.05,Math.min(.95,x)),0,false)}else{const sy=ground-c.z-eh/h*.5,dx=(x-c.x)*w,dy=(ground-z-ph/h*.5-sy)*h,len=Math.hypot(dx,dy)||1;projectile('bossPoison',c.x,sy,dx/len,1,dy/len*.53*w/h);const shot=shots.at(-1);shot.damage=7;shot.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';shot.el.classList.add('raid-cannon-shot');raidSprite(shot.el,n===0?'cannon-shot':'cannon-missiles',dx)}c.fire=elapsed+4+Math.random()*2}
+ for(const {c,ew,eh} of minions){if(!a.crabs.includes(c))continue;const liquid=a.kind==='liquid',d=raidAdvanceMinion(c,dt,x,minions,liquid);raidRenderMinion(c,w,h);if(liquid&&elapsed>=c.fire){c.fire=elapsed+5+Math.random()*3;if(shots.filter(q=>q.kind!=='leaf').length<8){const sy=ground-c.z-eh/h*.55,dx=(x-c.x)*w,dy=(ground-z-ph/h*.5-sy)*h,len=Math.hypot(dx,dy)||1;projectile('bossPoison',c.x,sy,dx/len,1,dy/len*.53*w/h);const q=shots.at(-1);q.damage=7;q.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';q.el.classList.add('raid-liquid-shot');raidSprite(q.el,'liquid-drops',dx)}}else if(!liquid&&elapsed>=c.fire){const n=(c.fireCount||0)%3;c.fireCount=(c.fireCount||0)+1;if(n===2){raidHazard(['동력 낙하','pillar',.045,.30,7,'cannon-pillar'],Math.max(.05,Math.min(.95,x)),0,false)}else{const sy=ground-c.z-eh/h*.5,dx=(x-c.x)*w,dy=(ground-z-ph/h*.5-sy)*h,len=Math.hypot(dx,dy)||1;projectile('bossPoison',c.x,sy,dx/len,1,dy/len*.53*w/h);const shot=shots.at(-1);shot.damage=7;shot.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';shot.el.classList.add('raid-cannon-shot');raidSprite(shot.el,n===0?'cannon-shot':'cannon-missiles',dx)}c.fire=elapsed+4+Math.random()*2}
  const contact=enemyCollision({dx:(c.x-x)*w,pw,ew:ew,prevFoot,foot:(ground-z)*h,enemyTop:(ground-c.z)*h-eh*.9,playerTop:(ground-z)*h-ph,ground:(ground-c.z)*h,descending:vy<=0});
  if(!playerStunned()&&(contact==='stomp'&&(ground-z)*h>prevFoot+.05||contact==='side'&&rushTravel())&&elapsed>=c.hitAt&&!slammed){c.hitAt=elapsed+.45;raidMinionHit(c);if(contact==='stomp'){z=Math.max(z,c.z+eh/h*.9);vy=.65;grounded=false}}else if(contact==='side'&&!rushTravel())nativeAbyssHurt(liquid?7:9);if(!abyssRun)return;
  }
