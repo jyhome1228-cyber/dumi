@@ -29,7 +29,7 @@ function startNativeRaid(kind){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:records.equippedCompanion==='forest'?'forest':null};
  abyssRun={kind,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity};
- resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=6;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
+ if(typeof resetRareField==='function')resetRareField(true);resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=6;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='giant'?[[.12,.11,.15],[.28,.22,.13],[.45,.33,.12],[.62,.43,.13],[.81,.53,.12],[.56,.62,.13],[.24,.46,.14]]:[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');

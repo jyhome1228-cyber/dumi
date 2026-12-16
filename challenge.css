@@ -532,3 +532,26 @@ html body #game #bossNotice.boss-notice{top:clamp(99px,15.5%,130px)!important;pa
 .stun-locked{pointer-events:none!important;filter:grayscale(.8)!important;opacity:.55!important}
 
 #game.raid-machine #chapter.raid-malfunction{background:#512b26;color:#fff0bd;border-color:#eca76a;box-shadow:0 2px 0 #733b25,0 0 13px #f5ab6255;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Field rare pickups are distinct from falling consumables. */
+#game .field-rare{position:absolute;z-index:13;transform:translateX(-50%);width:clamp(48px,6.5%,82px);height:auto;display:grid;justify-items:center;gap:2px;padding:3px;background:none;border:0;box-shadow:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;color:#fff4b9}
+#game .field-rare img{width:100%;height:clamp(35px,5.5vw,62px);object-fit:contain;filter:drop-shadow(0 0 8px #ffe399);animation:rare-field-hover 2s ease-in-out infinite}
+#game .field-rare span{font-size:clamp(10px,1.1vw,13px);line-height:1.15;font-weight:800;padding:3px 6px;background:#123f31e8;border:1px solid #d5c47d;border-radius:5px;white-space:nowrap}
+#game .field-rare.near img{filter:drop-shadow(0 0 10px #fff0a0) drop-shadow(0 0 5px #f3e6b4)}
+@keyframes rare-field-hover{50%{transform:translateY(-5px)}}
+html body #dialog.stage-panel .stage-art .stage-banner-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:76% center;margin:0;filter:none;opacity:0;z-index:1;border-radius:3px}
+html body #dialog.stage-panel .stage-art.has-stage-banner .stage-banner-image{opacity:1}
+html body #dialog.stage-panel .stage-art.has-stage-banner>img:not(.stage-banner-image){visibility:hidden}
+html body #dialog.stage-panel .stage-art.has-stage-banner .stage-number{z-index:3;color:#fff8e7;text-shadow:0 1px 3px #071e1a;background:#102b24a8;border-radius:3px;padding:3px 5px}
+html body #dialog.stage-panel .stage-art.has-stage-banner .stage-check{z-index:4}
+html body #dialog.enhance-panel .enhance-altar{height:clamp(164px,27vh,230px)}
+html body #dialog.enhance-panel .enhance-altar .forge-dumi{height:58%;width:48%;max-width:180px;bottom:27%;object-fit:contain}
+html body #dialog.enhance-panel .forge-status{bottom:8px;left:8px;right:8px;font-size:clamp(14px,1.6vw,19px)}
+html body #dialog.enhance-panel .enhance-altar.forge-charging{background:radial-gradient(ellipse at 50% 60%,#6a9449,#153a2b 72%)}
+html body #dialog.enhance-panel .enhance-altar.forge-success{animation:forge-result-glow .95s ease-out both;background:radial-gradient(ellipse at center,#557d39,#183d29 75%)}
+html body #dialog.enhance-panel .enhance-altar.forge-fail{animation:forge-result-fail .55s ease-out;background:radial-gradient(ellipse at center,#76544b,#29372c 72%)}
+@keyframes forge-result-glow{0%{box-shadow:inset 0 0 45px #ffe18a,0 0 12px #fada79}100%{box-shadow:inset 0 0 0 1px #ffe4a0,0 2px 0 #8c692f}}
+@keyframes forge-result-fail{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){#game .field-rare img,html body #dialog.enhance-panel .enhance-altar{animation:none!important}}
+.hc-field-rewards{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.hc-field-rewards b{font-size:12px;color:#31573d;border:1px solid #cfbf88;background:#fff3cd;padding:7px 10px;border-radius:5px}
+html body #dialog.stage-panel .stage-art.stage-art-fallback{background-size:cover;background-position:center}
