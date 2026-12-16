@@ -218,3 +218,13 @@ html body #dialog .codex-stat .enhancement-badge{font-size:13px!important}
 /* V90: keep banner titles compact across desktop, tablet, and mobile. */
 html body #dialog.whale-panel .duvk-banner-title strong{font-size:clamp(16px,1.5vw,23px)!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.035em!important}
 @media(max-width:650px){html body #dialog.whale-panel .duvk-banner-title strong{font-size:clamp(16px,3.6vw,22px)!important}}
+
+/* V91: center the browse CTA inside its existing decorative frame. */
+html body #dialog.whale-panel #duvkBrowse{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;height:42px!important;min-height:42px!important;
+ width:100%!important;padding:0 12px!important;line-height:1!important;
+ text-align:center!important;margin:0!important;border-width:8px!important;
+}
+html body #dialog.whale-panel .duvk-banners:has(+#duvkBrowse){margin-bottom:10px!important}
+html body #dialog.whale-panel #duvkBrowse+.duvk-summon-altar{margin-top:10px!important}
