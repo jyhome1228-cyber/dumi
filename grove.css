@@ -325,3 +325,26 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 @keyframes iceSpin{to{rotate:360deg}}
 #game .summit:has(.frost-lord) .glade-bolt.hostile{background:linear-gradient(45deg,#5f50ff,#fff 55%,#39dbff);box-shadow:0 0 15px #1030ad;border-radius:85% 10%;transform-origin:center}
 #game.forest-finished:has(.summit) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#071936ed,#3445ac55),url(assets/frost.webp)!important}
+
+.deepsea .glade-field{background:linear-gradient(#001f4305,#001a4445),url(assets/deepsea.webp) center/100% 100%}
+.deepsea .glade-status,.deepsea .grove-meter{background:linear-gradient(#104664,#091635);border-color:#7beaff}
+.deepsea .grove-meter i{background:linear-gradient(90deg,#478cff,#7bffdb)}
+#game .deepsea .sea-lord img{filter:drop-shadow(0 9px 6px #06194299) drop-shadow(0 0 12px #5af6ff)}
+#game .deepsea .sea-lord[data-phase="3"] img{filter:drop-shadow(0 0 16px #ad36ff) drop-shadow(0 0 6px white)}
+.sea-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+#game .deepsea .sea-heal img{display:none!important}
+.deepsea .sea-heal:after{content:'+';display:grid;place-items:center;position:absolute;inset:-16px 0 16px;font:bold 37px/1 sans-serif;color:white;border-radius:50%;box-shadow:0 0 19px #85ffb5,inset 0 0 5px white;background:radial-gradient(circle at 26% 22%,white,transparent 15%),radial-gradient(#007e70,#1fe884 66%,#efffd3);animation:seaLift 1.7s ease-in-out infinite alternate}
+@keyframes seaLift{to{translate:0 -10px}}
+#game .deepsea:has(.sea-lord) .glade-bolt.hostile{background:radial-gradient(circle at 33% 23%,white 5%,#81f9ff 17%,#336bea 52%,#25128d 69%,#7ddfff);box-shadow:0 0 12px #44ffff;filter:drop-shadow(0 2px 3px #0d2861)}
+.sea-zone{pointer-events:none;position:absolute;z-index:2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#1a1043b8,#28145199 64%,#fe6899d9 90%,#ffdaa4 97%,transparent)}
+.sea-zone:before{content:'';position:absolute;inset:0;border-radius:50%;background:#ffb19d96;transform:scale(var(--fill,0))}
+.sea-zone.active{background:radial-gradient(ellipse closest-side,#220b51,#21409db3 65%,#8afcff 95%,transparent)}
+.sea-zone.columns.active:before{inset:-70% 0 12%;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 210'%3E%3Cpath fill='%2303235e' d='M36 196C0 91 128 86 83 42Q57 31 64 63C11 9 135 -12 122 66C115 111 70 116 103 197Q72 213 36 196Z'/%3E%3Cpath fill='%2318c6d3' d='M44 184Q15 128 101 79Q54 128 64 187Z'/%3E%3Cg fill='%23e5c0ff'%3E%3Ccircle cx='82' cy='176' r='10'/%3E%3Ccircle cx='78' cy='149' r='8'/%3E%3Ccircle cx='84' cy='125' r='6'/%3E%3Ccircle cx='98' cy='105' r='5'/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat;transform-origin:bottom;animation:seaRise .6s both}
+@keyframes seaRise{0%,100%{transform:scaleY(.05)}33%,78%{transform:scaleY(1)}}
+.sea-zone.groundWave{width:1600px!important;height:78px!important;border-radius:0;background:linear-gradient(transparent,#753068cc,#ffcea5,#753068cc,transparent)}
+.sea-zone.groundWave.active{background:linear-gradient(transparent,#1155cbba,#6eefff,#f8feff,#46c5ff,#193c97a6,transparent)}
+.sea-zone.groundWave:before{border-radius:0;background:radial-gradient(ellipse closest-side,#ffffffad,transparent) 0 50%/87px 55px repeat-x}
+.sea-zone.pullZone.active{overflow:hidden;background:radial-gradient(ellipse closest-side,#11043e 18%,#85258b 37%,#0969a3bf 45%,#1de5ed6e 89%,#dafbff 97%,transparent)}
+.sea-zone.pullZone.active:before{inset:-20% 0;transform:none;background:repeating-conic-gradient(#cffaff99,transparent 35deg,transparent 60deg);animation:iceSpin 1.1s linear infinite}
+.sea-zone.burst.active:before{inset:-75% 14% 18%;background:linear-gradient(90deg,#34bfff44,#c2ffffdf,#15d8ff99);clip-path:polygon(0 10%,36% 37%,48% 0,61% 36%,100% 9%,73% 96%,29% 96%);animation:seaRise .62s both;transform-origin:bottom}
+#game.forest-finished:has(.deepsea) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#061332ed,#174ca255),url(assets/deepsea.webp)!important}
