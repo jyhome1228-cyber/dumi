@@ -348,3 +348,26 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .sea-zone.pullZone.active:before{inset:-20% 0;transform:none;background:repeating-conic-gradient(#cffaff99,transparent 35deg,transparent 60deg);animation:iceSpin 1.1s linear infinite}
 .sea-zone.burst.active:before{inset:-75% 14% 18%;background:linear-gradient(90deg,#34bfff44,#c2ffffdf,#15d8ff99);clip-path:polygon(0 10%,36% 37%,48% 0,61% 36%,100% 9%,73% 96%,29% 96%);animation:seaRise .62s both;transform-origin:bottom}
 #game.forest-finished:has(.deepsea) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#061332ed,#174ca255),url(assets/deepsea.webp)!important}
+
+.canyon .glade-field{background:linear-gradient(#25072103,#16082635),url(assets/canyon.webp) center/100% 100%}
+.canyon .glade-status,.canyon .grove-meter{background:linear-gradient(#663128,#250e22);border-color:#ffb45a}
+.canyon .grove-meter i{background:linear-gradient(90deg,#fc3e27,#ffca50)}
+#game .canyon .lava-lord img{filter:drop-shadow(0 9px 6px #1d082499) drop-shadow(0 0 12px #ff8731)}
+#game .canyon .lava-lord[data-phase="3"] img{filter:drop-shadow(0 0 22px #ff3311) drop-shadow(0 0 7px #ffdb72)}
+.lava-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+#game .canyon:has(.lava-lord) .glade-bolt.hostile{background:radial-gradient(circle at 34% 28%,#fffed0 5%,#ffdc52 23%,#ff5710 52%,#af1425 69%,#ff8d33);box-shadow:0 0 13px #ff5422;filter:drop-shadow(0 2px 3px #510d1a)}
+.canyon .glade-bolt.hostile:before{background:radial-gradient(ellipse,#ff631ddf,transparent 70%)}
+.lava-zone{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#240b23cc,#510a27bf 63%,#ff3b14d9 90%,#ffdb82 97%,transparent)}
+.lava-zone:before{content:'';position:absolute;inset:0;border-radius:50%;background:#ff924a9e;transform:scale(var(--fill,0))}
+.lava-zone.active{background:radial-gradient(ellipse closest-side,#ffffaa,#ffbd39 37%,#fa4716 68%,#b8172599 90%,transparent)}
+.lava-zone.active:before{inset:-64% 11% 12%;background:radial-gradient(ellipse at 50% 92%,#fffac2 15%,#ffbf37 42%,#ff4d11 64%,#ff191566);transform:none;clip-path:polygon(0 32%,32% 61%,22% 26%,43% 39%,58% 0,71% 57%,95% 27%,84% 86%,54% 100%,16% 93%);transform-origin:bottom;animation:lavaFlare .26s ease-in-out infinite alternate}
+@keyframes lavaFlare{to{transform:scale(.89,.74) skew(5deg)}}
+.lava-zone.columns.active:before{inset:-102% 13% 10%}
+.lava-zone.rain:not(.active):after{content:'';position:absolute;left:35%;bottom:50%;width:30%;aspect-ratio:1;border-radius:42% 60% 48% 56%;background:radial-gradient(circle at 34% 28%,#7a4351,#351f34 43%,#fc511c 53%,#ffdf44 70%);box-shadow:0 -19px 18px #f64,0 -45px 35px #ff9e37;translate:0 var(--fall,-600px)}
+.lava-zone.groundWave.active{background:radial-gradient(ellipse closest-side,transparent calc(100% - 60px),#ff45258f calc(100% - 35px),#ffeb80 calc(100% - 9px),#ff4016 100%);box-shadow:0 0 22px #ff6b22}
+.lava-zone.groundWave.active:before{display:none}
+.lava-zone.burst,.lava-zone.burst.active{background:radial-gradient(ellipse closest-side,#002e59a6,#0073a0c9 66%,#45fcff 95%,#eeffff);box-shadow:0 0 0 2000px #a40c2066,0 0 26px #18ffff}
+.lava-zone.burst:before{background:#48fffcb3}
+.lava-zone.burst.active{box-shadow:0 0 0 2000px #ff5713bd,0 0 38px #fffd93}
+.lava-zone.burst.active:before{display:none}
+#game.forest-finished:has(.canyon) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#250d20ed,#81223455),url(assets/canyon.webp)!important}
