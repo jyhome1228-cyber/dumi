@@ -1,0 +1,263 @@
+// EASY uses a perspective ground plane. Foot coordinates are independent of jump height.
+let grove=null;
+function closeGrove(){
+ if(!grove)return;
+ grove.destroy();grove=null;game.classList.remove('in-grove');
+}
+function openGrove(){
+ const root=document.createElement('div'),field=document.createElement('div'),notice=document.createElement('div');
+ game.classList.add('in-grove');root.className='glade';field.className='glade-field';notice.className='glade-status';
+ root.append(field,notice);game.prepend(root);
+ const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
+ const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
+ const oldLabel=label.textContent,oldAria=front.getAttribute('aria-label'),oldStick=stick.getAttribute('aria-label');
+ label.textContent='회피';front.setAttribute('aria-label','이동 방향으로 회피');stick.setAttribute('aria-label','상하좌우 이동');
+ const keys=new Set(),items=[],bolts=[],rand=(a,b)=>a+(b-a)*Math.random(),dist=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*1.32);
+ const scaleAt=v=>.69+.39*v/H;
+ let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
+ function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
+ function entity(cls,u,v,size,url){
+  const el=node('glade-object '+cls);el.style.width=size+'px';el.style.height=size+'px';
+  const img=document.createElement('img');img.alt='';img.draggable=false;img.src=url;el.append(img);
+  const q={el,img,u,v,size};paint(q);return q
+ }
+ function paint(q){
+  q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+scaleAt(q.v)+')';
+  q.el.style.zIndex=Math.round(q.v)
+ }
+ const blocks=[];
+ for(const [u,v,s] of [[506,518,143],[1064,636,158],[835,392,104]]){
+  const el=node('glade-rock glade-object');el.innerHTML='<svg viewBox="0 0 160 130"><path fill="#344641" d="M3 108L19 55 38 23 97 10 134 39 157 99 123 120 48 121Z"/><path fill="#657765" d="M5 101L21 56 45 32 103 28 90 81 59 115 25 113Z"/><path fill="#93a082" d="M20 57L42 23 96 14 114 37 65 71Z"/><path fill="#4b5c52" d="M90 81L106 28 133 40 151 95 125 109 83 114Z"/><path fill="#2e6039" d="M8 74Q22 26 40 22Q98 -13 139 46L114 44 94 63 77 49 43 72 40 54Z"/><path fill="#719739" d="M15 58Q26 14 67 12Q112 2 135 37L107 32 85 45 67 38 39 52 42 41Z"/><path fill="#b8cc54" d="M26 39Q40 6 94 13L74 23 64 19Z"/><path fill="#437235" d="M0 120L13 101 16 113 34 93 29 114 49 108 42 122 114 120 126 98 129 112 154 89 148 114 160 111 154 124Z"/><path fill="#ffc" d="M77 23L81 34 92 38 81 41 77 53 73 41 62 38 73 34Z"/></svg>';
+  el.style.width=s+'px';el.style.height=s*.81+'px';paint({el,u,v});
+  blocks.push([u-s*.42,v-s*.46,u+s*.42,v+14])
+ }
+ const land=villageTerrain(W,H,84,blocks),me=entity('glade-player',792,655,96,src(0,0,false,state.color));
+ const ring=node('glade-marker');ring.hidden=true;
+ function at(u,v){return {u,v}}
+ function spot(min=0){
+  for(let i=0;i<64;i++){
+   const p=at(rand(225,1370),rand(334,778));
+   if(land.free(p.u,p.v)&&dist(p,me)>min&&items.every(o=>dist(o,p)>78)&&enemies.every(e=>dist(e,p)>85))return p
+  }
+  return null
+ }
+ function rare(kind,item){
+  const p=spot(120);if(!p)return false;
+  const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);
+  q.kind=kind;q.item=item;q.until=elapsed+32;
+  node('glade-tag',q.el).textContent=kind==='crystal'?'보너스 수정체':kind==='gem'?'원석':'정령';
+  fieldRare.push(q);popup(item.name+' 발견!','#ffed94');return true
+ }
+ function checkRare(q){
+  if(elapsed>=q.until){q.el.remove();fieldRare.splice(fieldRare.indexOf(q),1)}
+  else if(dist(me,q)<79)collectRareField(q)
+ }
+ function item(id,p=spot(105)){
+  if(!p)return;
+  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
+  o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
+ }
+ function mob(big=false,p=spot(430)){
+  if(!p)return;
+  const color=big?'hidden-gold':['purple','red','cyan'][Math.floor(Math.random()*3)];
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,color));
+  e.hp=e.maxHp=big?(hero?27:18):(hero?3:2);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
+  e.next=elapsed+rand(1.4,3);e.retreat=0;e.charge=0;e.think=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
+  enemies.push(e);if(big){bossMob=e;window.DumiAudio?.setBoss(true)}
+ }
+ function move(q,du,dv){
+  const u=q.u,v=q.v;
+  if(land.clear(u,v,u+du,v+dv)){q.u+=du;q.v+=dv}
+  else{if(land.clear(u,v,u+du,v))q.u+=du;if(land.clear(q.u,v,q.u,v+dv))q.v+=dv}
+  return [q.u-u,q.v-v]
+ }
+ function toward(q,route,speed){
+  if(!route.length)return [0,0];
+  const [a,b]=route[0],dx=a-q.u,dy=b-q.v,len=Math.hypot(dx,dy*1.32),t=Math.min(1,speed/(len||1));
+  const result=move(q,dx*t,dy*t);if(t===1)route.shift();return result
+ }
+ function look(q,dx,dy,level,color){
+  const side=Math.abs(dy)<Math.abs(dx)*.38,vertical=Math.abs(dx)<Math.abs(dy)*.46;
+  if(Math.abs(dx)+Math.abs(dy)>.01){
+   q.angle=side?(dx<0?2:5):vertical?(dy<0?4:0):dy<0?3:1;q.flip=!side&&!vertical&&dx>0;
+   q.img.style.scale=q.flip?'-1 1':'1 1'
+  }
+  setImage(q.img,src(level,q.angle||0,false,color))
+ }
+ function camera(){
+  const w=game.clientWidth,h=game.clientHeight;
+  if(w!==lastWidth||h!==lastHeight){lastWidth=w;lastHeight=h;scale=Math.max(w/W,h/H);field.style.width=W+'px';field.style.height=H+'px'}
+  left=Math.max(w-W*scale,Math.min(0,w*.5-me.u*scale));top=Math.max(h-H*scale,Math.min(0,h*.64-me.v*scale));
+  field.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';
+  x=me.u/W;z=ground-me.v/H
+ }
+ function say(message){notice.textContent=message;announceEnd=elapsed+2.4}
+ function impact(q,color){
+  const el=node('glade-impact');el.style.left=q.u+'px';el.style.top=q.v+'px';el.style.color=color;setTimeout(()=>el.remove(),450)
+ }
+ function hurt(amount){
+  if(elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
+  hitAt=elapsed+1.3;impact(me,'#ff8566');hit('bossAttack',false,amount)
+ }
+ function strike(e,power,kind='blast'){
+  const i=enemies.indexOf(e);if(i<0)return;
+  impact(e,'#ffea85');damageEnemy(i,kind,power,true)
+ }
+ function shoot(from,to,hostile=false,power=1){
+  const angle=Math.atan2(to.v-from.v,to.u-from.u),speed=hostile?258:800;
+  const b=node('glade-bolt'+(hostile?' hostile':''));bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+1.9})
+ }
+ function attackGrove(){
+  if(!sceneInputReady()||elapsed<attackAt||state.level<3)return;
+  const t=enemies.filter(e=>dist(e,me)<690&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0];
+  if(!t)return;
+  attackAt=elapsed+.49;shoot(me,t,false,1+stage(state.level)*.35);window.DumiAudio?.play('attack')
+ }
+ function updateBolts(dt){
+  for(let i=bolts.length-1;i>=0;i--){
+   const b=bolts[i],a=b.u+b.dx*dt,c=b.v+b.dy*dt;
+   let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
+   b.u=a;b.v=c;
+   if(!gone&&b.hostile&&dist(b,me)<48){hurt(16);gone=true}
+   else if(!gone&&!b.hostile){const e=enemies.find(e=>dist(e,b)<(e.big?87:52));if(e){strike(e,b.power);gone=true}}
+   if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else b.el.style.transform='translate('+a+'px,'+(c-38)+'px)'
+  }
+ }
+ function updateMob(e,dt){
+  const d=dist(me,e),before=at(e.u,e.v),big=e.big;
+  if(elapsed<(e.companionStunUntil||0)){e.el.classList.add('frozen');return}
+  e.el.classList.remove('frozen');
+  if(e.wind&&elapsed>=e.wind){
+   e.wind=0;e.line.remove();e.line=null;e.charge=elapsed+(big?.59:.3)
+  }
+  if(elapsed<e.charge){
+   const du=e.ax*dt*(big?790:450),dv=e.ay*dt*(big?790:450);
+   if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
+   else{e.charge=0;impact(e,'#ffe999');e.companionStunUntil=elapsed+1.25}
+   if(dist(me,e)<(big?104:66)&&elapsed>=hopEnd){hurt(big?32:18);e.charge=0;e.retreat=elapsed+.83}
+   }else if(elapsed<e.retreat){
+   const away=Math.atan2(e.v-me.v,e.u-me.u);
+   move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
+  }else if(!e.wind&&elapsed>=e.next&&d<(big?600:350)&&land.clear(e.u,e.v,me.u,me.v)){
+   e.next=elapsed+(big?3.9:4.7);
+   if(e.color==='cyan'){shoot(e,me,true);impact(e,'#cf90ff')}
+   else{
+    const angle=Math.atan2(me.v-e.v,me.u-e.u);e.ax=Math.cos(angle);e.ay=Math.sin(angle);
+    e.wind=elapsed+(big?1.1:.75);
+    e.line=node('glade-line');Object.assign(e.line.style,{left:e.u+'px',top:e.v+'px',width:(big?470:140)+'px',transform:'rotate('+angle+'rad)'})
+   }
+  }else if(!e.wind){
+   const chase=big||d<520;
+   if(elapsed>e.think){
+    e.think=elapsed+(chase?.6:2.8);
+    const p=chase?me:spot();
+    if(p)e.route=land.route(e.u,e.v,p.u,p.v)
+   }
+   if(d>(e.color==='cyan'?220:big?108:60))toward(e,e.route,dt*(chase?big?108:85:46)*(elapsed<(e.companionSlowUntil||0)?.5:1));
+   if(d<(big?98:66)&&elapsed>=hopEnd){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
+   for(const other of enemies){
+    if(other===e)continue;
+    const gap=dist(e,other),radius=big||other.big?132:93;
+    if(gap>=radius)continue;
+    const bearing=gap<.1?e.phase:Math.atan2(e.v-other.v,e.u-other.u),force=(radius-gap)*Math.min(.36,dt*4);
+    move(e,Math.cos(bearing)*force,Math.sin(bearing)*force)
+   }
+  }
+  e.x=e.u/W;e.z=ground-e.v/H;
+  const dx=e.u-before.u,dy=e.v-before.v;
+  look(e,e.wind?e.ax:dx,e.wind?e.ay:dy,big?3:1,e.color);
+  e.img.style.transform='translateY('+(-Math.abs(Math.sin(elapsed*8+e.phase))*Math.min(6,Math.hypot(dx,dy)*4))+'px)';
+  e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
+ }
+ function jumpGrove(){
+  if(!sceneInputReady())return;
+  if(elapsed<hopEnd){if(stage(state.level)<2||airJumpUsed)return;airJumpUsed=true}
+  else{if(elapsed<hopStart+.65&&hopStart>0)return;airJumpUsed=false}
+  hopStart=elapsed;hopEnd=elapsed+.5;window.DumiAudio?.play('jump')
+ }
+ function dash(d){
+  if(!sceneInputReady()||elapsed<rushReadyAt||whaleActive())return false;
+  const a=d||mobileStickX||Number(held.has('right'))-Number(held.has('left')),b=d?0:mobileStickY||Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
+  dashX=a||(!b?attackDirection:0);dashY=b;dashEnd=elapsed+.22;rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
+ }
+ function walk(dt){
+  const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
+  let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
+  if(elapsed<dashEnd){dx=dashX;dy=dashY}
+  let delta=[0,0],speed=dt*(elapsed<dashEnd?1020:whaleActive()?500:350);
+  if(dx||dy){path=[];const len=Math.max(1,Math.hypot(dx,dy));delta=move(me,dx*speed/len,dy*speed/len*.76)}
+  else if(path.length)delta=toward(me,path,speed);
+  ring.hidden=!path.length;
+  if(delta[0])attackDirection=delta[0]<0?-1:1;
+  look(me,...delta,stage(state.level),state.color);
+  const riding=whaleActive();
+  if(riding)setImage(me.img,duvkArt(whaleRideSpecies,state.level,state.color)[attackDirection<0?2:5]||duvkArt(whaleRideSpecies,state.level,state.color)[0]);
+  const rising=elapsed<hopEnd;
+  if(elapsed<dashEnd)for(const e of [...enemies])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,2,'stomp')}
+  if(!rising&&hopEnd){hopEnd=0;airJumpUsed=false;impact(me,'#d0ffc5');for(const e of [...enemies])if(dist(me,e)<126)strike(e,2,'stomp')}
+  const height=rising?Math.sin((elapsed-hopStart)*Math.PI*2)*95:Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
+  me.img.style.transform='translateY('+(-height)+'px) scale('+(riding?1.5:1+stage(state.level)*.09)+')';
+  me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<hitAt-.95);
+  paint(me);camera()
+ }
+ function update(dt){
+  elapsed+=dt;state.time=elapsed;tickAutoHeal();walk(dt);tickTrait();tickRareField();
+  if(mode!=='running')return;
+  if(elapsed>=itemAt){itemAt=elapsed+.93;if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
+  for(let i=items.length-1;i>=0;i--){
+   const o=items[i],take=dist(me,o)<(o===portal?94:companionActive('pearl')?215:71);
+   if(!take&&(o===portal||elapsed-o.born<24))continue;
+   o.el.remove();items.splice(i,1);
+   if(!take)continue;
+   impact(o,'#fff1ac');
+   if(o===portal){show('cleared');return}
+   hit(o.id)
+  }
+  if(!bossMob&&!warn&&!bossDone&&(state.level>=5||elapsed>26)){
+   const p=spot(460)||spot(240);
+   if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 원을 피하세요')}
+  }
+  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;say('황금 듀미 등장! 바위 뒤로 피하세요')}
+  if(elapsed>=spawnAt&&enemies.length<5){spawnAt=elapsed+5.5;mob()}
+  if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
+  tickCompanion(dt);
+  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;for(const e of [...enemies])if(dist(e,me)<225)strike(e,10,'companionKill')}
+  if(pendingNova){pendingNova=false;for(const e of [...enemies])strike(e,10,'companionKill');impact(me,'#ffef85')}
+  for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
+  updateBolts(dt);if(mode!=='running')return;
+  if(bossMob&&!enemies.includes(bossMob)){
+   bossDone=true;window.DumiAudio?.setBoss(false);say('황금 듀미 격파! 빛의 열매가 피어났어요');
+   for(let j=0;j<5;j++){const p=land.spawn(bossMob.u+110*Math.cos(j*1.257),bossMob.v+85*Math.sin(j*1.257));if(p)item('xp',at(...p))}
+   bossMob=null
+  }
+  if(state.level>=CLEAR_LEVEL&&!portal){portal=item('exit',at(797,540));say('숲 중앙에 수정체가 나타났어요!')}
+  if(elapsed>=announceEnd)setText(notice,portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'황금 듀미  ·  '+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp:'초보자의 숲   ·   Lv.'+state.level+' / 12');
+  if(elapsed>=nextUI){ui();nextUI=elapsed+.065}
+ }
+ const input=e=>{
+  if(!sceneInputReady()||e.button!==0)return;
+  const rect=field.getBoundingClientRect(),u=(e.clientX-rect.left)*W/rect.width,v=(e.clientY-rect.top)*H/rect.height;
+  const nearby=items.find(q=>Math.abs(q.u-u)<q.size*.57&&v<=q.v+10&&v>q.v-q.size*1.3);
+  path=land.route(me.u,me.v,nearby?.u??u,nearby?.v??v);
+  if(path.length){const [a,b]=path[path.length-1];ring.style.left=a+'px';ring.style.top=b+'px';ring.hidden=false}
+ };
+ root.addEventListener('pointerdown',input,opts);
+ document.addEventListener('keydown',e=>{if(sceneInputReady()&&e.code==='ShiftLeft'){if(!e.repeat)dash(0);return}if(!sceneInputReady()||!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)keys.add(e.code)},{...opts,capture:true});
+ document.addEventListener('keyup',e=>keys.delete(e.code),opts);
+ window.addEventListener('blur',()=>keys.clear(),opts);
+ for(const [u,v] of [[665,612],[899,582],[976,482],[594,715],[1200,538],[354,617],[750,473],[1100,378]])item('xp',at(u,v));
+ item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));camera();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
+ return {update,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,reset(){path=[];keys.clear()},destroy(){controller.abort();root.remove();label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)},goal:()=>portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  바닥 터치  ·  Space 점프  ·  Shift 회피',popup:()=>[(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
+}
+function startMapLoad(){
+ const el=document.createElement('div'),n=state.mapStage;
+ el.className='map-arrival';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'잔디 위 빛을 모으고 바위 뒤에서 돌진을 피하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ const art=window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
+ if(art)el.style.backgroundImage='linear-gradient(90deg,#041f1cee,#031e1990 48%,transparent),url("'+art+'")';
+ game.append(el);game.classList.add('map-loading');
+ inputReadyAt=sceneReadyAt=performance.now()+3000
+}
+function endMapLoad(){
+ game.querySelector('.map-arrival')?.remove();game.classList.remove('map-loading')
+}
