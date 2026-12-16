@@ -15,7 +15,7 @@ function cache(){if(current)try{storage.setItem(cacheKey(current.uid),JSON.strin
 const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&!v.endsWith('@id.dumi-bddeb.invalid');
 const isLegacy=user=>user?.email?.endsWith('@id.dumi-bddeb.invalid');
 function nick(user){const n=user?.displayName||(isLegacy(user)?user.email.split('@')[0]:'');return /^[a-zA-Z0-9_]{3,20}$/.test(n)?n:'모험가'}
-function header(){const b=$('accountOpen');if(!b)return;b.textContent=current?nick(current):'로그인';b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';$('accountStatus').textContent=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):''}
+function header(){const b=$('accountOpen');if(!b)return;b.textContent=current?nick(current):'로그인';b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';const status=$('accountStatus'),state=current?(blocked?'error':dirty?'saving':'saved'):'none',label=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):'';status.dataset.state=state;status.title=label;if(status.textContent!==label)status.textContent=label}
 function notice(s){$('accountMessage').textContent=s}
 function setWorking(v){working=v;$('accountSubmit').disabled=v;$('accountClose').disabled=v;$('accountSignout').disabled=v;$('accountToggle').disabled=v;$('accountRecoverSubmit').disabled=v;$('accountLinkEmail').disabled=v;header()}
 function idEmail(id){return id.trim().toLowerCase()+'@id.dumi-bddeb.invalid'}
