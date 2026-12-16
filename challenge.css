@@ -615,3 +615,29 @@ html body #game #autoHealToggle[aria-pressed=true] b{background:#d6ed9e;color:#1
 html body.touch-device.touch-running #game #autoHealToggle{min-height:34px;font-size:11px;padding:4px 6px}
 html body.ipad-mode.touch-running #game #autoHealToggle{min-height:38px;font-size:12px}
 html body #game #autoHealToggle:focus-visible{outline:2px solid #f4dc8d;outline-offset:2px}
+
+/* Skill reference and consistent, uncropped in-game item artwork. */
+html body #dialog.help-panel .help122-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+html body #dialog.help-panel .help125-full{grid-column:1/-1}
+.help125-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.help125-grades article{border:1px solid #d4d7bb;border-radius:6px;background:#f1f4e7;min-width:0;padding:10px 9px;display:flex;flex-direction:column;gap:8px;align-items:center}
+html body #dialog.help-panel .help125-art{display:flex;align-items:center;justify-content:center;gap:3px;flex:none;width:68px;height:68px;box-sizing:border-box;padding:6px;border:1px solid #d8d9bf;background:#f3f0df;border-radius:7px;overflow:visible}
+html body #dialog.help-panel .help125-art img{display:block!important;width:100%!important;height:100%!important;min-width:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;position:static!important;margin:0!important;transform:none!important;filter:none!important;border:0!important;flex:1 1 0}
+html body #dialog.help-panel .help125-art img:only-child{flex:0 0 100%}
+html body #dialog.help-panel .help125-grades .help125-art{width:84px;height:76px;background:transparent;border:none;padding:3px}
+.help125-grade-info{display:grid;gap:2px;text-align:center}.help125-grade-info b{font-size:15px;color:#1f4a35}.help125-grade-info small{font-size:12px;font-weight:850;color:#8b6e34}.help125-grade-info span{font-size:12px;color:#52704d}
+.help125-grades ul{width:100%;margin:0;padding:8px 0 0;list-style:none;border-top:1px solid #d5d9c2;display:grid;gap:4px;text-align:center;font-size:12px;line-height:1.45;color:#31553d}
+html body #dialog.help-panel .help125-note{font-size:13px;line-height:1.65;color:#435f49;margin:10px 0 0;text-align:left;font-weight:500}
+.help125-skill-list,.help125-art-list{display:grid;gap:0}
+.help125-skill,.help125-art-row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #e1e3d1;min-width:0}
+.help125-skill:last-child,.help125-art-row:last-child{border:0;padding-bottom:0}
+.help125-skill:first-child,.help125-art-row:first-child{padding-top:0}
+.help125-skill kbd{display:grid;place-items:center;text-align:center;min-height:36px;padding:4px;background:#e7edd9;border:1px solid #c2cdae;border-radius:4px;font:800 12px/1.35 inherit;font-family:inherit;font-size:12px;font-weight:800}
+.help125-skill-title{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;justify-content:space-between}
+.help125-skill-title small{color:#785e2f;background:#f2e7c5;border-radius:3px;padding:2px 5px;font-size:11px;font-weight:700}
+.help125-skill b,.help125-art-row b{display:block;font-size:14px;color:#234e37;line-height:1.45}
+.help125-skill span,.help125-art-row span{display:block;margin-top:3px;color:#415d46;font-size:13px;line-height:1.6;font-weight:500}
+.help125-collection{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+html body #dialog.help-panel .help122-stages img{width:78px!important;height:68px!important;max-width:100%!important;object-fit:contain!important;margin:0!important}
+@media(max-width:790px){.help125-grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){html body #dialog.help-panel .help122-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.help125-skill,.help125-art-row{grid-template-columns:58px minmax(0,1fr);gap:9px}html body #dialog.help-panel .help125-art{width:58px;height:58px}.help125-skill-title{justify-content:flex-start}}
