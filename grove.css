@@ -235,3 +235,15 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 #game.forest-finished #dialog .victory-stats div{border-color:#43685c!important}
 #game.forest-finished #dialog .result-footer{border-color:#728363!important;background:transparent!important}
 @media(max-width:740px){#game.forest-finished #dialog .victory-hero{gap:7px;padding:7px;min-height:78px}.forest-remaining:not([hidden]){bottom:18%;padding:4px}}
+/* The same seabed remains under the player throughout the descent. */
+.wreck .glade-field:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(118deg,#fdffc666,transparent 46%),radial-gradient(ellipse at 50% 0,#9dfff54a,transparent 73%),url(assets/wreck.webp) center/100% 100%;filter:brightness(1.23) saturate(.87) hue-rotate(-14deg);opacity:0;transition:opacity 2.4s ease-in-out}
+.wreck.shallows .glade-field:before{opacity:1;transition:none}
+.wreck.shallows .grove-meter i{background:linear-gradient(90deg,#36bfc6,#a5ffd8)}
+.dew .glade-field{background:linear-gradient(#00334b25,#052a4544),url(assets/dew.webp) center/100% 100%}
+.dew .glade-rock{filter:hue-rotate(73deg) saturate(.78)}
+.dew .glade-status,.dew .grove-meter{background:linear-gradient(#105366,#032a41);border-color:#a7edf6}
+.dew .grove-meter i{background:linear-gradient(90deg,#3f9ef7,#7effea)}
+.dew .thorn-bed{background:radial-gradient(ellipse,#003458ee,#004991c9 43%,#50fff986 57%,transparent 68%)}
+.dew .thorn-bed:before{background:radial-gradient(ellipse,transparent 36%,#e2ffff 47%,#38daff99 56%,transparent 66%)}
+.dew .thorn-bed i{clip-path:none;border-radius:65% 35% 56% 44% / 69% 69% 31% 31%;background:radial-gradient(ellipse at 34% 28%,#fff 4%,#baffff 10%,transparent 18%),linear-gradient(100deg,#73ffff,#179dff88 46%,#0b5ce9bb 72%,#bfffff);box-shadow:0 0 14px #75ffff,inset 2px 0 5px #fff}
+#game.forest-finished:has(.dew) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#032339ed,#063e57a8),url(assets/dew.webp)!important}

@@ -1,17 +1,20 @@
-// Phase two of the native abyss raid. All distances are measured at seabed level.
+// Both phases of the native abyss raid. All distances are measured at seabed level.
 function wreckBounds(u,v){
  const edge=Math.abs(u-800)/700;
  return edge<=1&&v>=350+edge**4*105&&v<=811-edge**4*110
 }
 function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
  const art=window.DumiAbyssArt,start=elapsed;
- const king=entity('wreck-king',800,429,338,art.abyssFront);
- boss=Object.assign(king,{big:true,c:{name:'심연의 듀라켄',hex:'#6ff3ff'},hp:heroHP(1000),maxHp:heroHP(1000),x:.5,z:0,introUntil:start+1.25});
+ const deep=raid.phase===2,hp=heroHP(deep?1500:300);
+ root.classList.toggle('shallows',!deep);
+ const king=entity('wreck-king',800,429,deep?338:234,deep?art.abyssFront:art.normalLeft);
+ game.classList.add('boss-active');
+ boss=Object.assign(king,{big:true,c:{name:deep?'심연의 듀라켄':'듀라켄',hex:'#6ff3ff'},hp,maxHp:hp,x:.5,z:0,introUntil:start+1.25});
  bossHP();immuneUntil=Math.max(immuneUntil,start+2);
  const zones=[],tau=2*Math.PI;
  let skill=0,next=start+2,spawn=start+3,drop=start+4,volley=start+4.5,collapse=start+15,shield=null,tipEnd=0,side=1;
  function tip(t,duration){setText(notice,t);notice.hidden=false;tipEnd=elapsed+duration}
- tip('심연의 난파선   ·   붉은 원을 피하세요',2);
+ tip(!deep?'햇살의 난파선  ·  좌우로 먹물을 피하세요':'심연의 난파선   ·   붉은 원을 피하세요',2);
  const gauge=node('wreck-cast',root);
  function circle(cls,u,v,r){
   const el=node(cls);
@@ -29,7 +32,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
  function summon(){
   side*=-1;
   const c=entity('wreck-crab',800+side*575,560+Math.random()*95,104,art.crabLeft);
-  Object.assign(c,{fire:elapsed+1.25,hp:18,side});raid.crabs.push(c);impact(c,'#65cfff')
+  Object.assign(c,{fire:elapsed+1.25,hp:27,side});raid.crabs.push(c);impact(c,'#65cfff')
  }
  function pressure(){
   king.el.classList.remove('casting');
@@ -70,7 +73,17 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
   king.x=king.u/1600;king.z=ground-king.v/900;paint(king);
   king.el.classList.toggle('rage',rage);
   if(elapsed>=tipEnd)notice.hidden=true;
-  if(elapsed>=collapse)pressure();
+  if(!deep){
+   king.img.style.scale=king.u>me.u?'1 1':'-1 1';
+   king.el.classList.toggle('casting',volley-elapsed<.65);
+   if(elapsed>=volley){
+    fan(king,rage?5:3,.32,13);volley=elapsed+3.9/speed
+   }
+   if(elapsed>=next){
+    zone('tentacles',me.u,me.v,114,1.3,.48,18);
+    tip('촉수 강타  ·  붉은 그림자 밖으로!',1.3);next=elapsed+5.6/speed
+   }
+  }else if(elapsed>=collapse)pressure();
   if(shield){
    const safe=dist(me,shield)<=139;
    shield.el.classList.toggle('inside',safe);
@@ -82,23 +95,23 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
     if(mode!=='running')return;
     tip(safe?'보호 성공':'심해 붕괴',.8)
    }
-  }else{
-   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+3.25/speed}
+  }else if(deep){
+   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+3.05/speed}
    king.el.classList.toggle('casting',volley-elapsed<.55);
    if(elapsed>=volley){
     fan(king,rage?9:5,.207,22);
     if(rage)for(let i=0;i<12;i++)shoot(king,me,true,21,(i+.5)*tau/12);
-    volley=elapsed+3.38/speed
+    volley=elapsed+3.15/speed
    }
   }
-  if(elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+4.3/speed}
+  if(deep&&elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+4.3/speed}
   for(const c of raid.crabs){
    const d=dist(c,me),a=Math.atan2(me.v-c.v,me.u-c.u),pace=d>340?110:d<155?-68:0;
    move(c,dt*(pace*Math.cos(a)-c.side*65*Math.sin(a)),dt*(pace*Math.sin(a)+c.side*65*Math.cos(a)));
    c.x=c.u/1600;c.z=ground-c.v/900;c.img.style.scale=c.u>me.u?'1 1':'-1 1';paint(c);
    if(!shield&&elapsed>=c.fire){fan(c,rage?3:1,.27,16);c.fire=elapsed+3.8/speed}
   }
-  if(dist(king,me)<112)hurt(24);
+  if(dist(king,me)<112)hurt(deep?24:12);
   if(mode!=='running')return;
   for(let i=zones.length-1;i>=0;i--){
    const q=zones[i];
