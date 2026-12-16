@@ -152,3 +152,16 @@ html body #dialog .boss-book-filters button.selected{--dumi-button:var(--dumi-pr
 .boss-book-empty{padding:24px;text-align:center;color:#456743}
 @media(max-width:1050px){.boss-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.boss-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* V85: challenge arena keeps all controls in view at any aspect ratio. */
+html body #hiddenChallenge:not([open]){display:none!important}
+html body #hiddenChallenge.hc-play{box-sizing:border-box;max-height:calc(100dvh - 12px);padding:8px;overflow:hidden;margin:auto}
+html body #hiddenChallenge.hc-play .hc-stage{width:100%;background:#163b2c}
+html body #hiddenChallenge.hc-play canvas{width:min(100%,calc((100dvh - 160px)*16/9));height:auto;aspect-ratio:16/9;max-height:none;object-fit:fill;margin:0 auto}
+html body #hiddenChallenge.hc-play .hc-controls{gap:5px;flex-wrap:nowrap;margin-top:6px}
+html body #hiddenChallenge.hc-play .hc-controls button{min-width:0;min-height:44px;flex:1 1 0;border-left-width:12px;border-right-width:12px;white-space:nowrap;padding:4px;font-size:clamp(11px,1.5vw,16px)}
+html body #hiddenChallenge.hc-play .hc-controls span{flex:0 1 auto;font-size:12px;max-width:100px;line-height:1.25}
+html body.ipad-mode #hiddenChallenge.hc-play{max-height:calc(100dvh - 12px);border-width:14px}
+@media(max-width:650px){html body #hiddenChallenge.hc-play .hc-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}html body #hiddenChallenge.hc-play .hc-controls span{grid-column:1/-1;max-width:none}html body #hiddenChallenge.hc-play .hc-playhead h1{font-size:17px}html body #hiddenChallenge.hc-play .hc-x{width:40px;min-height:40px}}
+@media(max-height:550px){html body #hiddenChallenge.hc-play{border-width:8px;padding:4px}html body #hiddenChallenge.hc-play canvas{width:min(100%,calc((100dvh - 112px)*16/9))}html body #hiddenChallenge.hc-play .hc-playhead h1{font-size:16px}html body #hiddenChallenge.hc-play .hc-playhead small{display:none}html body #hiddenChallenge.hc-play .hc-playhead{padding:1px 5px}html body #hiddenChallenge.hc-play .hc-x{min-height:34px;width:34px}html body #hiddenChallenge.hc-play .hc-controls button{min-height:36px}}
