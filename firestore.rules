@@ -68,6 +68,20 @@ service cloud.firestore {
       allow get: if owner(uid);
       allow list, create, update, delete: if false;
     }
+    match /visitLogs/{visitId} {
+      allow get, list: if admin();
+      allow create: if visitId.matches('^[A-Za-z0-9]{20}$') &&
+        request.resource.data.keys().hasAll(['visitedAt','device','source']) &&
+        request.resource.data.keys().hasOnly(['visitedAt','device','source']) &&
+        request.resource.data.visitedAt == request.time &&
+        request.resource.data.device in ['PC','모바일','태블릿'] &&
+        request.resource.data.source is string &&
+        request.resource.data.source.size() > 0 &&
+        request.resource.data.source.size() <= 100 &&
+        (request.resource.data.source in ['직접 접속','사이트 내부'] ||
+          request.resource.data.source.matches('^[a-z0-9.:-]+$'));
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
