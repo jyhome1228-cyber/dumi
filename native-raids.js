@@ -150,13 +150,37 @@ function raidRelic(){
  for(const c of a.crabs.filter(c=>Math.abs(c.x-x)<.65).slice(0,limit))raidMinionHit(c,3);
  if(boss&&r.damage>0)raidDamageBoss(r.damage);popup(r.skill+'!','#eef5dc');ui();return true;
 }
-// A stomp is a crossing, not a persistent overlap. Re-arm only after landing safely outside the boss body.
-function raidUpdateStompLock(b,w,playerX,isGrounded,pw,bw){
- if(b.stompLocked&&isGrounded&&Math.abs(playerX-b.x)*w>pw*.5+bw*.5+12)b.stompLocked=false;
+// All bosses share one head/ground-slam gate. Only a safe ground landing outside the body re-arms it.
+function raidUpdateStompLock(b,w,playerX,isGrounded,pw,bw,floorZ=0,now=Infinity){
+ if(b.stompLocked&&isGrounded&&floorZ<=.006&&now>=(b.stompReadyAt||0)&&Math.abs(playerX-b.x)*w>pw*.5+bw*.5+12)b.stompLocked=false;
 }
 function raidTryStomp(b,a,prevFoot,foot,enemyTop,falling,now){
- if(!falling||b.stompLocked||now<a.stompAt||foot<=prevFoot+.05||prevFoot>enemyTop+2||foot<enemyTop-2)return false;
- b.stompLocked=true;a.stompAt=now+1.1;return true;
+ if(!falling||b.stompLocked||now<(b.stompReadyAt||0)||foot<=prevFoot+.05||prevFoot>enemyTop+5||foot<enemyTop-2)return false;
+ b.stompLocked=true;b.stompReadyAt=now+1.35;return true;
+}
+function bossSafeLanding(b,w,bw){raidUpdateStompLock(b,w,x,grounded,player.offsetWidth,bw,z,elapsed)}
+function bossStompRecoil(b,w,bw,topZ){
+ if(playerStunned())return;
+ const left=b.stageConfig?4.36:player.offsetWidth/(2*w)+.01,right=b.stageConfig?5.24:1-player.offsetWidth/(2*w)-.01;
+ const reach=(bw+player.offsetWidth)/(2*w)+.035,lo=Math.max(left,b.x-reach),hi=Math.min(right,b.x+reach);
+ const canL=b.x-lo>=reach-.012,canR=hi-b.x>=reach-.012;
+ const dest=canL&&canR?(Math.abs(x-lo)<=Math.abs(x-hi)?lo:hi):canL?lo:canR?hi:(b.x-left>right-b.x?left:right);
+ b.stompPush={from:x,to:dest,start:elapsed,end:elapsed+.36};target=null;finishRush(false);
+ grounded=false;slamArmed=false;slamActive=false;airJumpUsed=true;player.classList.remove('slamming');
+ z=Math.min(ground-player.offsetHeight/game.clientHeight-.04,Math.max(z,topZ+.006));vy=.22;
+}
+function bossStompAttack(b,w,bw,topZ,points,slam=false){
+ if(!b||mode!=='running'||playerStunned())return false;
+ const valid=!b.stompLocked&&elapsed>=(b.stompReadyAt||0);
+ if(valid){b.stompLocked=true;b.stompReadyAt=elapsed+1.35;bossStompRecoil(b,w,bw,topZ);damageBoss(points,'stomp');return true}
+ // No automatic bounce or free damage while above the same boss.
+ if(!slam){bossContactHit(b,'bossAttack',b.id==='giant'?16:12);if(mode==='running'&&boss===b&&!playerStunned()&&elapsed>=(b.stompWarnAt||0)){b.stompWarnAt=elapsed+1.2;popup('보스 반격! 바닥에 착지하세요.','#ffe6a1');bossStompRecoil(b,w,bw,topZ)}}
+ return false;
+}
+function bossStompPush(){
+ const b=boss,q=b?.stompPush;if(!q)return false;
+ if(playerStunned()){b.stompPush=null;return false}
+ const t=Math.min(1,Math.max(0,(elapsed-q.start)/(q.end-q.start)));x=q.from+(q.to-q.from)*(1-(1-t)**3);target=null;if(t>=1)b.stompPush=null;return true;
 }
 function updateNativeRaid(dt,w,h,prevFoot,slammed){
  const a=abyssRun;if(!a)return;if(a.musicAt&&elapsed>=a.musicAt){a.musicAt=0;window.DumiAudio?.setChallenge(a.kind+'-boss')}if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
@@ -166,20 +190,20 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  const minions=a.crabs.map(c=>({c,x:c.x,...raidBody(c,w,h)}));const pw=player.offsetWidth,ph=player.offsetHeight;
  for(const {c,ew,eh} of minions){const liquid=a.kind==='liquid',d=raidAdvanceMinion(c,dt,x,minions,liquid);raidRenderMinion(c,w,h);if(liquid&&elapsed>=c.fire){c.fire=elapsed+5+Math.random()*3;if(shots.filter(q=>q.kind!=='leaf').length<8){const sy=ground-c.z-eh/h*.55,dx=(x-c.x)*w,dy=(ground-z-ph/h*.5-sy)*h,len=Math.hypot(dx,dy)||1;projectile('bossPoison',c.x,sy,dx/len,1,dy/len*.53*w/h);const q=shots.at(-1);q.damage=7;q.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';q.el.classList.add('raid-liquid-shot');raidSprite(q.el,'liquid-drops',dx)}}else if(!liquid&&elapsed>=c.fire){const n=(c.fireCount||0)%3;c.fireCount=(c.fireCount||0)+1;if(n===2){raidHazard(['동력 낙하','pillar',.045,.30,7,'cannon-pillar'],Math.max(.05,Math.min(.95,x)),0,false)}else{projectile('bossPoison',c.x,ground-.035,d);const shot=shots.at(-1);shot.damage=7;shot.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';shot.el.classList.add('raid-cannon-shot');raidSprite(shot.el,n===0?'cannon-shot':'cannon-missiles',d)}c.fire=elapsed+4+Math.random()*2}
  const contact=enemyCollision({dx:(c.x-x)*w,pw,ew:ew,prevFoot,foot:(ground-z)*h,enemyTop:(ground-c.z)*h-eh*.9,playerTop:(ground-z)*h-ph,ground:(ground-c.z)*h,descending:vy<=0});
- if((contact==='stomp'&&(ground-z)*h>prevFoot+.05||contact==='side'&&rushTravel())&&elapsed>=c.hitAt&&!slammed){c.hitAt=elapsed+.45;raidMinionHit(c);if(contact==='stomp'){z=Math.max(z,c.z+eh/h*.9);vy=.65;grounded=false}}else if(contact==='side'&&!rushTravel())nativeAbyssHurt(liquid?7:9);if(!abyssRun)return;
+ if(!playerStunned()&&(contact==='stomp'&&(ground-z)*h>prevFoot+.05||contact==='side'&&rushTravel())&&elapsed>=c.hitAt&&!slammed){c.hitAt=elapsed+.45;raidMinionHit(c);if(contact==='stomp'){z=Math.max(z,c.z+eh/h*.9);vy=.65;grounded=false}}else if(contact==='side'&&!rushTravel())nativeAbyssHurt(liquid?7:9);if(!abyssRun)return;
  }
  const b=boss;if(b){
  const speed=b.id==='giant'?.035:b.id==='liquid'?.23:.115,delta=x-b.x,desired=elapsed<(b.companionStunUntil||0)?0:Math.sign(delta)*Math.min(speed,Math.max(0,Math.abs(delta)-.065)*2.1);
  b.vx=(b.vx||0)+(desired-(b.vx||0))*(1-Math.exp(-dt*7));b.x=Math.max(b.id==='giant'?.26:.12,Math.min(b.id==='giant'?.74:.88,b.x+b.vx*dt));if(Math.abs(b.vx)>.018)b.d=b.vx<0?-1:1;
  b.z=b.id==='liquid'?Math.sin(elapsed*2)**2*.14:0;raidBossPosition();
  const {ew,eh}=raidBody(b,w,h),bossTop=(ground-b.z)*h-eh*.82,foot=(ground-z)*h;
- raidUpdateStompLock(b,w,x,grounded,pw,ew);
+ bossSafeLanding(b,w,Math.max(ew,b.el.offsetWidth||0));
  const contact=enemyCollision({dx:(b.x-x)*w,pw,ew:ew*.8,prevFoot,foot,enemyTop:bossTop,playerTop:foot-ph,ground:(ground-b.z)*h,descending:foot>prevFoot+.05});
  if(contact!=='side')b.contactStunRolled=false;
- if(contact==='stomp'&&!slammed&&raidTryStomp(b,a,prevFoot,foot,bossTop,!grounded&&vy<0,elapsed)){z=Math.max(z,b.z+eh/h*.82);vy=.45;grounded=false;slamArmed=false;airJumpUsed=true;raidDamageBoss(16)}else if(contact==='side'&&!rushTravel())bossContactHit(b,'bossAttack',b.id==='giant'?16:12);if(!abyssRun||a.clearPending)return;
+ if(contact==='stomp'&&!slammed&&foot>prevFoot+.05){bossStompAttack(b,w,Math.max(ew,b.el.offsetWidth||0),b.z+eh/h*.82,16)}else if(contact==='side'&&!rushTravel())bossContactHit(b,'bossAttack',b.id==='giant'?16:12);if(!abyssRun||a.clearPending)return;
  if(boss===b&&elapsed>=a.nextSkill&&elapsed>=(b.companionStunUntil||0)){const list=raidPatterns[b.id],ultimate=elapsed>=a.nextUltimateAt,p=ultimate?list.at(-1):list[a.skill++%list.length];if(ultimate)a.nextUltimateAt=elapsed+27+Math.random()*10;bossMessage((ultimate?'필살기 · ':'')+p[0],ultimate?'2배 피해! 위험 범위를 피하세요.':'위험 범위를 피하세요!',ultimate?3:2);b.el.classList.add('boss-aiming');const d=p[1]==='wave'||p[1]==='wheel'?b.d:0;if(d)raidHazard(p,b.x,d,ultimate);else if(p[1]==='rain')for(const offset of [-.22,0,.22])raidHazard(p,Math.max(.07,Math.min(.93,x+offset)),0,ultimate);else raidHazard(p,Math.max(.1,Math.min(.9,x)),0,ultimate);a.nextSkill=elapsed+(ultimate?5.5:4.3)-(a.phase-1)*.3}
  }
  for(let i=a.hazards.length-1;i>=0;i--){const q=a.hazards[i];if(elapsed>=q.until){q.el.remove();a.hazards.splice(i,1);continue}if(elapsed>=q.activate){if(!q.live){q.live=true;q.el.classList.remove('warning');boss?.el.classList.remove('boss-aiming')}if(q.d){q.x+=q.d*dt*.35;aRaidHazardPosition(q)}if(Math.abs(q.x-x)<q.r+player.offsetWidth/w*.2&&z<q.h){nativeAbyssHurt(q.damage);if(!abyssRun)return}}}
  raidShots(dt,w,h)
 }
-function raidUI(){const a=abyssRun;setText($('chapter'),'히든 챌린지 · '+RAID[a.kind].map);setText($('goal'),boss?boss.c.name+'을 물리치세요':a.kind==='machine'?'Lv.'+[5,8,10][a.completed]+'까지 성장하세요':'액체 듀미 처치 '+a.kills+' / 50');$('count').previousElementSibling.textContent='도전 점수';setText($('count'),Math.max(0,Math.floor(a.score)));$('kills').previousElementSibling.textContent='처치';$('attack').disabled=mode!=='running';setText($('skillLabel'),'듐 공격 · 자동 조준');setText($('passive'),(a.revived?'소생 사용 완료':'소생 1회 보유')+' · '+(a.kind==='machine'?'Lv.'+state.level:RAID[a.kind].name));$('doubleJumpStatus').hidden=false;$('whaleSkill').disabled=mode!=='running'||elapsed<attackAt;setText($('whaleLabel'),'↑ 위로 공격');$('whaleSkill').classList.add('raid-up-skill');$('whaleSkill').title='위로 공격 · U · 듐과 재사용 시간 공유';if(state.companionId!=='forest')$('companionSkill').disabled=true;}
+function raidUI(){const a=abyssRun;setText($('chapter'),'히든 챌린지 · '+RAID[a.kind].map);setText($('goal'),boss?boss.c.name+'을 물리치세요':a.kind==='machine'?'Lv.'+[5,8,10][a.completed]+'까지 성장하세요':'액체 듀미 처치 '+a.kills+' / 50');$('count').previousElementSibling.textContent='도전 점수';setText($('count'),Math.max(0,Math.floor(a.score)));$('kills').previousElementSibling.textContent='처치';$('attack').disabled=mode!=='running'||playerStunned();setText($('skillLabel'),'듐 공격 · 자동 조준');setText($('passive'),(a.revived?'소생 사용 완료':'소생 1회 보유')+' · '+(a.kind==='machine'?'Lv.'+state.level:RAID[a.kind].name));$('doubleJumpStatus').hidden=false;$('whaleSkill').disabled=mode!=='running'||playerStunned()||elapsed<attackAt;setText($('whaleLabel'),'↑ 위로 공격');$('whaleSkill').classList.add('raid-up-skill');$('whaleSkill').title='위로 공격 · U · 듐과 재사용 시간 공유';if(state.companionId!=='forest')$('companionSkill').disabled=true;}

@@ -514,3 +514,19 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 body.abyss-native-run #controlDock #whaleSkill.raid-up-skill #whaleSkillIcon{display:none!important}
 body.abyss-native-run #controlDock #whaleSkill.raid-up-skill kbd{font-size:0!important}
 body.abyss-native-run #controlDock #whaleSkill.raid-up-skill kbd::after{content:'U';font-size:11px}
+
+/* v118: compact unobstructed health display, consistent across every boss. */
+html body #game #bossHud.boss-hud{top:clamp(42px,7.5%,60px)!important;width:min(420px,36%)!important;padding:6px 9px 7px!important;border:1px solid #e6d69b90!important;border-radius:6px!important;box-shadow:0 2px 3px #081b1866!important;background:#112c22e8!important;display:grid;grid-template-columns:1fr auto;gap:4px 8px;text-align:left}
+html body #game #bossHud[hidden]{display:none!important}
+html body #game #bossHud header{grid-column:1/-1;display:flex!important;min-height:0!important;height:auto!important;max-height:none!important;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;gap:8px;line-height:1.22;font-size:clamp(11px,1.25vw,15px)!important}
+#bossHud #bossKind{display:none!important}
+#bossHud #bossName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff6de}
+#bossHud #bossHealth{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750;color:#fff6de}
+#bossHud .boss-track{grid-column:1/-1;height:8px!important;border:1px solid #e0d1a681!important;background:#071b17!important;border-radius:3px!important}
+#bossHud .boss-track i{background:linear-gradient(90deg,#ef6459,#f8b36f)!important;transition:width .15s linear}
+#bossHud .boss-phases{grid-column:1/-1;justify-content:flex-end;margin:0!important;line-height:1;font-size:10px;color:#d9e7c9}
+#bossHud .boss-phase-steps{display:none!important}
+html body #game #bossNotice.boss-notice{top:clamp(99px,15.5%,130px)!important;padding:5px 10px!important;border-radius:5px;max-width:70%;box-shadow:0 2px 7px #152b2255}
+#bossNotice strong{font-size:clamp(11px,1.4vw,15px)!important}#bossNotice span{font-size:11px!important;margin-top:2px!important}
+@media(max-width:650px) and (orientation:portrait){html body #game #bossHud.boss-hud{top:108px!important;width:73%!important}html body #game #bossNotice.boss-notice{top:162px!important}}
+.stun-locked{pointer-events:none!important;filter:grayscale(.8)!important;opacity:.55!important}
