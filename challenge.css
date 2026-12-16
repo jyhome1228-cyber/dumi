@@ -486,3 +486,8 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 .raid-skill-art{position:absolute;inset:0;display:block;pointer-events:none;transform:scaleX(var(--raid-art-facing,1))}
 .raid-hazard.warning .raid-skill-art{visibility:hidden}
 #game .projectile.raid-cannon-shot{width:clamp(48px,7.5%,112px);height:auto;aspect-ratio:var(--raid-art-ratio);object-fit:contain;transform:translate(-50%,-50%) scaleX(var(--raid-art-facing,1));background-origin:border-box;filter:drop-shadow(0 0 5px #72f124)}
+
+/* v115: movement is composed once per frame; liquid jump is driven by physics only. */
+#game.raid-native .raid-minion{left:0;will-change:transform}
+#game.raid-native .raid-minion.liquid-minion img{animation:none}
+#game.raid-native .raid-minion:not(.liquid-minion) img{animation-duration:.48s}

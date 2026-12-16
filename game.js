@@ -528,7 +528,7 @@ function playFx(kind,before,after){let token=++fxToken,fx=$('fx'),frames=kind===
 function playerStunned(){return mode==='running'&&elapsed<(state.stunUntil||0)}
 function tryBossContactStun(b,random=Math.random){
  if(!b||b.contactStunRolled||playerStunned()||whaleActive()||mode!=='running'||state.hp<=0)return false;
- b.contactStunRolled=true;if(random()>=.5)return false;
+ b.contactStunRolled=true;if(random()>=(b.contactStunChance??.5))return false;
  state.stunUntil=elapsed+2;clearInput();slamArmed=false;slamActive=false;player.classList.remove('slamming');popup('기절! 2초','#ffdc86');return true;
 }
 function bossContactHit(b,id,damage){
