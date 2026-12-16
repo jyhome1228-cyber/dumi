@@ -478,17 +478,56 @@ function applyAdventureBanner(hero,key){
 }
 function difficultyChoices(current){return ['normal','hero'].map(k=>'<button type="button" data-difficulty="'+k+'" class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+(k==='hero'?'히어로':'노멀')+'</b><span>'+(k==='hero'?'적 HP 1.5배 · 획득 보상 2배':'기본 난이도 · 기본 보상')+'</span></button>').join('')}
 function renderStageBrief(){
- const n=briefStage??records.selectedStage,planned=false,rift=n>=11,raid=n>=6,locked=!DumiRecords.stageAvailable(records,n),m=rift?chapter3Plans[n-11]:null,c=raid?DumiExpansion.byStage(n):null,r=raid?relicDefs[n]:null,story=stageStories[n],name=m?m[0]:mapConfig(n).name;
+ const n=briefStage??records.selectedStage,rift=n>=11,raid=n>=6,locked=!DumiRecords.stageAvailable(records,n),m=rift?chapter3Plans[n-11]:null,c=raid?DumiExpansion.byStage(n):null,r=raid?relicDefs[n]:null,story=stageStories[n],name=m?m[0]:mapConfig(n).name;
  const frame=['#9ebd70','#80ac87','#79b8cb','#c5a457','#c88788','#a191c5','#86b9d6','#43a9b6','#db8b69','#92b5cf','#a497c7'][n]||m[3];
  const ink=['#486b29','#35683d','#326f8d','#816222','#995352','#67588e','#326b8e','#1c6871','#9d4930','#47749a','#675098'][n]||'#654b88';
  const color=['green','green','cyan','yellow','red','purple'][n];const scene=n>=6?regionScene(n):'assets/vector/field.svg';
- const avatar=n>=6?bossArt(n):src(0,1,false,color);const loot=raid?relicArt(n):planned?plannedRelicArt[n-11]:'assets/crystal.webp';
- const reward=raid?r.name:planned?plannedRelicNames[n-11]:'듀미의 수정체';
- const target=raid?'Lv.10 이후 맵 끝에서 '+c.boss+' 격파':planned?m[1]+' 격파 (예정)':n===0?'Lv.12 · 전멸 후 중앙 수정체 수집':n===1?'Lv.12 · 전멸 후 집 앞 수정체 수집':'Lv.12 도달 후 집 앞 수정체에 닿기';
- const status=planned?'오픈 예정':locked?'STAGE '+(n-1)+' 클리어 필요':DumiRecords.stageCleared(records,n)?'클리어 완료 · 다시 도전 가능':raid?'자유 도전':'도전 가능';
- const panel=$('dialog');panel.classList.remove('crystal-panel');panel.scrollTop=0;
- panel.innerHTML='<article class="stage-brief" style="--brief-frame:'+frame+';--brief-ink:'+ink+';--brief-tint:'+(planned?frame:mapConfig(n).tint)+'"><header class="brief-head"><span>'+mapLabel(n)+' · '+(n<6?'듀미의 숲':n>=16?'태고의 수호자':rift?'균열 너머의 세계':'보스의 영역')+'</span><button id="briefClose" class="record-close" aria-label="닫기">×</button></header><div class="brief-scroll"><div class="brief-hero '+(n>=6?'brief-boss':'brief-forest')+'">'+(scene?'<img class="brief-landscape" src="'+scene+'" alt="">':'')+'<div class="brief-hero-shade"></div><div class="brief-title"><span>'+story[0]+'</span><h1>'+name+'</h1><b>'+status+'</b></div><img class="brief-monster" src="'+avatar+'" alt="'+(c?.boss||m?.[1]||'듀미')+'">'+(c||m?'<span class="brief-boss-name">'+(c?.boss||m[1])+'</span>':'')+'</div><div class="brief-story"><p>'+story[1]+'</p></div>'+(!planned?'<div class="brief-farming '+(n<6?'boosted':'')+'"><div class="brief-farm-icons"><img src="'+DumiRecords.gems[2].art+'" alt=""><img src="'+DumiRecords.companions[1].art+'" alt=""></div><div><b>'+(n<6?'원석·정령 드랍률 상승':'희귀 원석·정령 발견 가능')+'</b><small>'+(n<6?'보스 지역 일반 적보다 발견 확률이 높아요. 장비 수집에 추천!':'보스 전리품을 모으고 희귀 장비도 찾아보세요.')+'</small></div></div>':'')+'<div class="dungeon-difficulty" role="group" aria-label="던전 난이도">'+difficultyChoices(briefDifficulty)+'</div><div class="brief-facts"><section><span>난이도</span><b>'+(briefDifficulty==='hero'?'히어로 · '+story[3]:story[3])+'</b><small>'+story[2]+'</small></section><section><span>클리어 조건</span><b>'+target+'</b><small>'+(raid?'3페이즈 전투 · HP '+Math.ceil(c.hp*(briefDifficulty==='hero'?1.5:1))+' · 15초마다 잡몹 10마리':planned?'전투 기획 중':'1회 기본 소생 · 적 1마리당 '+(briefDifficulty==='hero'?2:1)+' BP')+'</small></section></div><section class="brief-reward"><h2>'+(planned?'예정 보상':'모험 보상')+'</h2><div class="brief-reward-row"><div class="brief-loot"><img src="'+loot+'" alt=""></div><div><b>'+reward+(raid?' ×'+(briefDifficulty==='hero'?2:1):' ×'+(briefDifficulty==='hero'?2:1))+'</b><p>'+(raid?'보스 격파 시 '+(briefDifficulty==='hero'?600:300)+' BP 추가 획득':planned?'조각 5개 수집 시 전용 스킬 사용 예정':'수정체 개봉 시 듀미 구출 확률 40%')+'</p>'+(raid?'<div class="brief-skill"><strong>'+r.skill+' · '+Math.min(relicCount(n),5)+'/5</strong><div class="brief-progress"><i style="width:'+Math.min(100,relicCount(n)*20)+'%"></i></div><small>'+r.desc+' · 재사용 '+r.cool+'초</small></div>':'')+'</div></div>'+'</section>'+(raid?'<details class="brief-details"><summary>보스 공격 패턴</summary><div>'+c.attacks.map(a=>'<span>'+a.name+(a.ultimate?' · 필살기 2배 피해':'')+'</span>').join('')+'</div></details>':'')+(!locked?'<details class="brief-details"><summary>모험을 시작하기 전에 · 조작 방법</summary><p>← → 이동 · 같은 방향 두 번 돌격 · SPACE 점프 · ↓↓ 하강·급강하 · R 듐 · F 듐 이펙트 · T 무적 · E 정령 · Q 전리품 · Y 듀웨일. 적 머리를 밟아 공격하세요.</p></details>':'')+'</div><div class="brief-actions"><button class="secondary" id="cancelIntro">돌아가기</button><button class="primary" id="beginIntro" '+(locked?'disabled':'')+'>'+(planned?'오픈 예정':locked?'이전 스테이지 클리어 필요':'모험 시작하기')+'</button></div></article>';
- applyAdventureBanner(panel.querySelector('.brief-hero'),n);panel.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{briefDifficulty=b.dataset.difficulty;renderStageBrief()});
+ const avatar=n>=6?bossArt(n):src(0,1,false,color);const loot=raid?relicArt(n):'assets/crystal.webp';
+ const reward=raid?r.name:'듀미의 수정체';
+ const hero=briefDifficulty==='hero',mult=hero?2:1;
+ const region=n<6?'듀미의 숲':n>=16?'태고의 수호자':rift?'균열 너머의 세계':'보스의 영역';
+ const status=locked?mapLabel(n-1)+' 클리어 필요':DumiRecords.stageCleared(records,n)?'클리어 완료 · 다시 도전 가능':raid?'자유 도전':'도전 가능';
+ const description=n===0?'햇살이 스며드는 숲길 곳곳에 작은 빛이 흩어져 있어요. 황금 듀미의 독 구슬을 피해 숲 한가운데 잠든 수정체를 깨워 보세요.':n===1?'오래된 나무 아래에서 가시뿌리가 깨어났어요. 그림자가 짙어지기 전에 자리를 옮기며 숲 오른쪽의 작은 집까지 나아가세요.':story[1];
+ const goal=raid?'Lv.10 이후 '+c.boss+' 격파':n<2?'Lv.12 달성 후 남은 적 모두 처치':'Lv.12 달성 후 수정체 수집';
+ const hint=raid?'맵 끝에서 3페이즈 전투 · HP '+Math.ceil(c.hp*(hero?1.5:1)).toLocaleString('ko-KR'):n===0?'숲 중앙에 나타난 수정체를 모으세요.':n===1?'오른쪽 집 앞에 나타난 수정체를 모으세요.':'집 앞의 수정체에 닿으면 귀환합니다.';
+ const controls=n<2?'방향키로 상하좌우 이동 · ↑↑ 또는 ←← / →→ 돌격 · ↓↓ 땅울림 · 바위 뒤에 숨으면 독 구슬을 피할 수 있어요.':'← → 이동 · 같은 방향 두 번 돌격 · Space 점프 · ↓↓ 하강·급강하 · 적 머리를 밟아 공격하세요.';
+ const panel=$('dialog'),previous=panel.querySelector('.brief-scroll');
+ const scroll=previous?.scrollTop||0,opened=[...panel.querySelectorAll('details[open]')].map(d=>d.dataset.guide);
+ panel.classList.remove('crystal-panel');panel.scrollTop=0;
+ panel.innerHTML=`<article class="stage-brief departure" style="--brief-frame:${frame};--brief-ink:${ink};--brief-tint:${mapConfig(n).tint}">
+  <header class="brief-head"><span>${region}</span><small>${status}</small><button id="briefClose" class="record-close" aria-label="닫기">×</button></header>
+  <div class="brief-scroll">
+   <div class="brief-hero ${raid?'brief-boss':'brief-forest'}">
+    <img class="brief-landscape" src="${scene}" alt=""><div class="brief-hero-shade"></div>
+    <div class="brief-title"><span>${mapLabel(n)}　·　${story[0]}</span><h1>${name}</h1><p>${description}</p></div>
+    <img class="brief-monster" src="${avatar}" alt="${c?.boss||'듀미'}">
+   </div>
+   <div class="departure-grid">
+    <section><h2>클리어 조건</h2><b>${goal}</b><p>${hint}</p></section>
+    <section><h2>모험 보상</h2><div class="departure-item"><img src="${loot}" alt=""><div><b>${reward} ×${mult}</b><p>${raid?'격파 시 '+300*mult+' BP 추가':'개봉 시 듀미 구출 확률 40%'}</p></div></div></section>
+    <section><h2>장비 수집</h2><div class="departure-item"><div class="departure-drops"><img src="${DumiRecords.gems[2].art}" alt=""><img src="${DumiRecords.companions[1].art}" alt=""></div><div><b>${raid?'희귀 원석과 정령':'원석·정령 발견 확률 증가'}</b><p>${raid?'보스 전리품과 함께 모아 보세요.':'보스 지역의 일반 적보다 잘 나와요.'}</p></div></div></section>
+   </div>
+   <div class="departure-guides">
+    <details data-guide="tips"><summary>${raid?'보스 패턴과 전리품':'숲 공략과 조작 방법'}</summary>
+     <p>${story[3]} · ${raid?'15초마다 일반 적 10마리 등장': '기본 소생 1회 · 적 한 마리당 '+mult+' BP'}</p>
+     ${raid?`<p>${c.attacks.map(a=>a.name+(a.ultimate?' (필살기 2배 피해)':'')).join(' · ')}</p><b>${r.skill} · ${Math.min(relicCount(n),5)}/5</b><progress max="5" value="${Math.min(relicCount(n),5)}"></progress><p>${r.desc} · 재사용 ${r.cool}초</p>`:`<p>${n>1?story[2]+' ':''}${controls}</p>`}
+    </details>
+    <details data-guide="keys"><summary>${raid?'이동과 스킬 조작':'스킬 단축키'}</summary>${raid?'<p>'+controls+'</p>':''}<p>R 듐 발사 · F 듐 이펙트 · T 무적 · H 회복 · E 동행 정령 · Q 전리품 · Y 듀브크</p></details>
+   </div>
+  </div>
+  <div class="departure-bottom">
+   <div class="dungeon-difficulty" role="group" aria-label="던전 난이도">${difficultyChoices(briefDifficulty)}</div>
+   <div class="brief-actions"><button class="secondary" id="cancelIntro">돌아가기</button><button class="primary" id="beginIntro" ${locked?'disabled':''}>${locked?'이전 스테이지 클리어 필요':'모험 시작하기'}</button></div>
+  </div>
+ </article>`;
+ applyAdventureBanner(panel.querySelector('.brief-hero'),n);
+ for(const d of panel.querySelectorAll('details'))d.open=opened.includes(d.dataset.guide);
+ panel.querySelector('.brief-scroll').scrollTop=scroll;
+ panel.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{
+  if(briefDifficulty===b.dataset.difficulty)return;
+  briefDifficulty=b.dataset.difficulty;renderStageBrief();
+  panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ });
  $('briefClose').onclick=$('cancelIntro').onclick=closeStageBrief;$('beginIntro').onclick=beginStageBrief;if(!locked&&window.DumiSave?.guestTrialUsed())$('beginIntro').textContent='로그인하고 도전하기';
 }
 

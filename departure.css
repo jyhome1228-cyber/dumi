@@ -1,0 +1,110 @@
+html body #game #overlay:not(.splash) #dialog.dialog.brief-panel:has(.departure){
+ --gold:#ffdf96;--mist:#c9e2d5;--edge:#46695a;
+ width:min(1100px,96vw)!important;max-width:96vw!important;min-height:0!important;height:auto!important;max-height:calc(100dvh - 96px)!important;
+ padding:0 clamp(12px,2vw,24px) 15px!important;box-sizing:border-box;
+ background:linear-gradient(125deg,#174336,#0a2923 82%)!important;border:6px double #ceb573!important;border-image:none!important;border-radius:16px!important;
+ box-shadow:0 15px 54px #001912aa,inset 0 0 0 2px #092420!important;color:#fff5dd!important;
+ & .departure{height:auto!important;gap:12px!important;word-break:keep-all;text-align:left}
+ & .brief-head{
+  display:flex!important;gap:12px;align-items:center;min-height:0!important;height:auto!important;background:none!important;margin:0!important;padding:10px 0!important;border-bottom:1px solid #a58d58!important;
+  &:before,&:after{display:none!important}
+  & span{display:flex;align-items:center;gap:10px;color:#fff4d0!important;font-size:20px!important;line-height:1.25}
+  & span:before{content:'✧';color:var(--gold);font:32px/1 serif}
+  & small{margin-left:auto;font-size:13px;color:var(--mist)}
+  & button{margin:0!important}
+ }
+ & .brief-scroll{gap:12px;padding:0 3px 1px 0!important;scrollbar-color:#759e83 #0b261f!important}
+ & .brief-hero{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;margin:0!important;
+  height:clamp(185px,32dvh,345px)!important;min-height:0!important;aspect-ratio:auto!important;border:2px solid #c6ac6c!important;border-radius:11px!important;box-shadow:0 3px 8px #00191366!important;
+  & .adventure-illustration{object-fit:cover!important;object-position:68% center!important}
+  & .brief-hero-shade{background:linear-gradient(90deg,#031e1ced,#061c1bb0 37%,transparent 76%),linear-gradient(0deg,#031c1a4d,transparent 65%)!important}
+  & .brief-title{display:flex;position:relative;flex-direction:column;align-items:start;justify-content:center;gap:7px!important;padding:0!important;margin-left:4%;width:min(52%,410px)!important;text-align:left;text-shadow:0 2px 4px #001b17}
+  & .brief-title span{color:var(--gold)!important;font-size:13px!important}
+  & .brief-title h1{color:white!important;font-size:clamp(21px,2.1vw,28px)!important;line-height:1.2!important;margin:0!important}
+  & .brief-title p{font-size:14px!important;color:#f1f6eb!important;line-height:1.6!important;margin:0!important;text-wrap:pretty}
+ }
+ & :is(.departure-grid,.departure-guides,.dungeon-difficulty,.brief-actions){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+ & .departure-grid{grid-template-columns:1fr 1fr 1fr}
+ & :is(.departure-grid section,.departure-guides details,.difficulty-choice){
+  background:linear-gradient(115deg,#092720,#173d33)!important;border:1px solid var(--edge)!important;border-radius:9px!important;
+  box-shadow:inset 0 1px 4px #021d18!important;min-width:0;padding:13px 15px;color:var(--mist)!important;
+ }
+ & :is(.departure-grid,.departure-guides){
+  & h2{font-size:13px;color:var(--gold)!important;margin:0 0 8px!important}
+  & b{font-size:16px;line-height:1.35;color:#fff5de}
+  & p{font-size:13px!important;line-height:1.45!important;margin:4px 0 0!important;color:var(--mist)!important}
+  & img{width:44px!important;height:44px!important;object-fit:contain;margin:0!important;filter:drop-shadow(0 2px 5px #69d69935)}
+ }
+ & .departure-item,& .departure-drops{display:flex;gap:10px;align-items:center}
+ & .departure-drops{gap:0}
+ & .departure-drops img{width:33px!important;height:36px!important}
+ & .departure-drops img+img{margin-left:-7px!important}
+ & .departure-guides{align-items:start}
+ & .departure-guides details{padding:0 13px}
+ & .departure-guides details[open]{padding-bottom:12px}
+ & .departure-guides summary{color:#e4ebd8;font-size:13px;font-weight:700;cursor:pointer;padding:11px 0}
+ & .departure-guides summary::marker{color:var(--gold)}
+ & .departure-guides b{display:block;margin-top:8px;font-size:14px;color:var(--gold)}
+ & progress{width:100%;height:7px;accent-color:#8ddca3}
+ & .departure-bottom{display:grid;gap:11px;min-width:0}
+ & .dungeon-difficulty{margin:0!important;padding:0!important}
+ & .difficulty-choice{display:grid!important;justify-items:center;text-align:center!important;gap:3px;margin:0!important;padding:9px 4px!important;height:auto!important;min-height:0!important}
+ & .difficulty-choice b{font-size:16px!important;color:#fff6d7!important}
+ & .difficulty-choice span{color:var(--mist)!important;font-size:13px!important}
+ & .difficulty-choice.selected{background:linear-gradient(115deg,#287958,#15523f)!important;border-color:var(--gold)!important}
+ & .difficulty-choice.selected b:before{content:'✓ ';color:var(--gold)}
+ & .brief-actions{background:none!important;border:none!important;padding:0!important;grid-template-columns:1fr 2fr!important}
+ & .brief-actions button{height:50px!important;min-height:0!important}
+ @media(max-width:900px){
+  & .departure-grid section{padding:10px}
+  & .departure-grid b{font-size:14px}
+  & .departure-grid p{font-size:12px!important}
+ }
+ @media(max-width:700px){
+  max-height:calc(100dvh - 74px)!important;padding:0 9px 9px!important;
+  & .brief-head{gap:5px;padding:6px 0!important}
+  & .brief-head span{font-size:16px!important;gap:4px}
+  & .brief-head small{font-size:11px;text-align:right}
+  & .brief-title span,& .difficulty-choice span{font-size:11px!important}
+  & .brief-hero{height:197px!important}
+  & .brief-hero .brief-title{width:69%!important}
+  & .brief-hero .brief-title p{font-size:12px!important;line-height:1.5!important}
+  & .brief-hero .brief-hero-shade{background:linear-gradient(90deg,#041d1af2,#031d1da6 57%,transparent)!important}
+  & .brief-hero .adventure-illustration{object-position:72% center!important}
+  & .departure-grid{grid-template-columns:minmax(0,1fr)}
+  & .departure-grid section{display:grid;grid-template-columns:75px 1fr;align-items:center;padding:9px}
+  & .departure-grid section:first-child p{grid-column:2}
+  & .departure-grid section h2{margin:0!important;font-size:12px}
+  & .departure-grid img{width:28px!important;height:30px!important}
+  & .departure-item{gap:6px}
+  & .departure-drops{display:none}
+  & :is(.departure,.departure-grid,.departure-guides,.brief-scroll,.departure-bottom,.brief-actions,.dungeon-difficulty){gap:7px!important}
+  & .departure-guides summary{font-size:12px}
+  & .brief-actions button{height:44px!important}
+ }
+ @media(max-height:520px){
+  max-height:calc(100dvh - 56px)!important;padding-bottom:5px!important;
+  & .brief-head{padding:2px 0!important}
+  & .departure,& .departure-bottom{gap:4px!important}
+  & .difficulty-choice{padding:5px!important;display:flex!important;align-items:center;justify-content:center;gap:8px}
+  & .brief-actions button{height:38px!important}
+ }
+}
+@media(min-width:701px) and (max-height:520px){
+ html body #game #overlay:not(.splash) #dialog.dialog.brief-panel:has(.departure){
+  & .brief-scroll{display:grid;grid-template-columns:1.15fr 1fr;align-content:start;gap:7px}
+  & .brief-hero{height:150px!important}
+  & .brief-hero .brief-title{width:65%!important;gap:4px!important}
+  & .brief-hero .brief-title p{font-size:12px!important;line-height:1.4!important}
+  & .departure-grid{grid-template-columns:1fr;gap:4px!important}
+  & .departure-grid section{display:grid;grid-template-columns:72px 1fr;align-items:center;padding:3px 8px}
+  & .departure-grid h2{margin:0!important;font-size:12px}
+  & .departure-grid section:first-child p{grid-column:2}
+  & .departure-grid b{font-size:13px}
+  & .departure-grid p{margin:1px 0 0!important;font-size:11px!important}
+  & .departure-grid img{width:24px!important;height:26px!important}
+  & .departure-guides{grid-column:1/-1}
+  & .departure-guides summary{padding:5px 0}
+  & .dungeon-difficulty .difficulty-choice{display:flex!important;flex-direction:row!important;gap:8px!important;align-items:center}
+ }
+}
