@@ -33,7 +33,7 @@ function startNativeRaid(kind,difficulty='normal'){
  const points=kind==='giant'?[[.12,.11,.15],[.28,.22,.13],[.45,.33,.12],[.62,.43,.13],[.81,.53,.12],[.56,.62,.13],[.24,.46,.14]]:[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
- if(kind==='giant')raidSpawnBoss('giant',1000);else for(let i=0;i<(kind==='liquid'?5:4);i++)raidSpawnMinion(i);
+ if(kind==='machine'){boss=null;rushReadyAt=0;grove=openGrove(true)}else if(kind==='giant')raidSpawnBoss('giant',1000);else for(let i=0;i<(kind==='liquid'?5:4);i++)raidSpawnMinion(i);
  resume(true);
 }
 function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+raidArt(a.kind+'-map')+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}
@@ -42,7 +42,7 @@ function raidSpawnBoss(id,hp){
  const el=document.createElement('div'),im=document.createElement('img');el.className='hidden-boss abyss-native-boss raid-boss raid-boss-'+id+' abyss-emerging';im.src=raidArt(id);im.alt=names[id];el.append(im);$('enemies').append(el);
  boss={id,c:{name:names[id],hex:RAID[a.kind].color},el,x:a.kind==='machine'?(a.bossSpawnX??.75):.75,z:0,hp,max:hp,d:-1,introUntil:elapsed+1.3,contactStunChance:id==='gear'||id==='armor'?.25:.5};a.nextSkill=elapsed+2.5;a.nextUltimateAt=elapsed+24+Math.random()*8;a.skill=0;a.stompAt=0;if(a.kind==='machine')a.nextMalfunctionAt=elapsed+8+Math.random()*3;game.classList.add('boss-active');$('bossHud').hidden=false;game.style.setProperty('--boss-tint',RAID[a.kind].color);raidBossPosition();raidBossHP();window.DumiAudio?.setChallenge(id==='machine'?'machine-final':a.kind+'-boss');DumiEncounter.entrance(boss,boss.x,ground,id==='machine'||id==='giant'||id==='liquid');bossMessage((id==='machine'?'최종 보스 · ':id==='gear'||id==='armor'?'중간 보스 · ':'')+names[id]+' 등장','HP '+hp.toLocaleString()+' · 위험 범위를 피하세요!',2.6);immuneUntil=Math.max(immuneUntil,elapsed+1.6);
 }
-function raidBossPosition(){if(!boss)return;const b=boss;b.el.style.left='0';b.el.style.bottom=(1-ground)*100+'%';b.el.style.transform='translate3d('+b.x*game.clientWidth+'px,'+(-b.z*game.clientHeight)+'px,0) translateX(-50%)';if(b.renderedFacing!==b.d){b.renderedFacing=b.d;b.el.style.setProperty('--abyss-facing',b.d<0?1:-1)}}
+function raidBossPosition(){if(grove||!boss)return;const b=boss;b.el.style.left='0';b.el.style.bottom=(1-ground)*100+'%';b.el.style.transform='translate3d('+b.x*game.clientWidth+'px,'+(-b.z*game.clientHeight)+'px,0) translateX(-50%)';if(b.renderedFacing!==b.d){b.renderedFacing=b.d;b.el.style.setProperty('--abyss-facing',b.d<0?1:-1)}}
 function raidBossHP(){if(!boss)return;const a=abyssRun,b=boss,phase=a.kind==='machine'?a.completed+1:b.hp>b.max*.7?1:b.hp>b.max*.3?2:3;a.phase=phase;$('bossKind').textContent='RAID BOSS';$('bossName').textContent=b.c.name;$('bossPhases').hidden=false;$('bossPhaseLabel').textContent='PHASE '+phase+' / 3';for(let i=1;i<=3;i++){let e=$('bossPhase'+i);e.hidden=false;e.className=i<phase?'done':i===phase?'active':'pending';e.textContent=i<phase?'✓':String(i)}$('bossHealth').textContent=Math.ceil(b.hp)+' / '+b.max;$('bossBar').style.width=b.hp/b.max*100+'%'}
 // Raw directional input is transformed once; simulation time pauses with the game.
 function raidControlDirection(d,a=abyssRun,now=elapsed){return a?.kind==='machine'&&now<(a.reverseUntil||0)?-d:d}
@@ -100,7 +100,7 @@ function raidAdvanceMinion(c,dt,playerX,others,liquid){
  c.z=liquid?Math.sin(Math.PI*hop)**2*.115:0;
  return c.facing||1;
 }
-function raidRenderMinion(c,w,h){
+function raidRenderMinion(c,w,h){if(grove)return;
  c.el.style.transform='translate3d('+(c.x*w).toFixed(3)+'px,'+(-c.z*h).toFixed(3)+'px,0) translateX(-50%)';
  if(c.renderedFacing!==c.facing){c.renderedFacing=c.facing;c.el.style.setProperty('--abyss-facing',c.facing<0?1:-1)}
 }
@@ -184,6 +184,7 @@ function raidShots(dt,w,h){
  }
 }
 function raidFirePlayer(up=false){
+ if(grove&&abyssRun?.kind==='machine')return grove.attack(up);
  const a=abyssRun;if(!a?.kind||mode!=='running'||playerStunned()||rushMove||elapsed<attackAt||a.transitionAt||a.machineTransitionUntil||a.clearPending)return false;
  const w=game.clientWidth,h=game.clientHeight,yy=ground-z-player.offsetHeight/h*.52;
  // Aim at a nearby enemy above the player on touch and desktop; U always fires straight up.
@@ -205,7 +206,12 @@ function raidUltimate(){
 }
 function raidRelic(){
  const a=abyssRun,n=equippedRelic();if(!a?.kind||!n||mode!=='running'||playerStunned()||elapsed<relicAt||a.clearPending)return false;
- const r=relicDefs[n];relicAt=elapsed+r.cool;const fx=document.createElement('div');fx.className='relic-fx relic-fx-'+n;fx.innerHTML='<i></i><i></i><i></i><strong>'+r.skill+'</strong>';game.append(fx);setTimeout(()=>fx.remove(),1150);
+ const r=relicDefs[n];relicAt=elapsed+r.cool;
+ if(grove&&a.kind==='machine'){
+  if([6,9,12,13,17,20,22].includes(n)){for(const q of a.hazards)q.el.remove();a.hazards=[]}
+  return grove.relic(n,r)
+ }
+ const fx=document.createElement('div');fx.className='relic-fx relic-fx-'+n;fx.innerHTML='<i></i><i></i><i></i><strong>'+r.skill+'</strong>';game.append(fx);setTimeout(()=>fx.remove(),1150);
  if(n===7||n===16)state.hp=Math.min(100,state.hp+(n===16?40:25));
  if([9,13,17,22].includes(n)){for(const q of shots.filter(q=>q.kind!=='leaf'))q.el.remove();shots=shots.filter(q=>q.kind==='leaf');for(const q of a.hazards)q.el.remove();a.hazards=[];immuneUntil=Math.max(immuneUntil,elapsed+([17,22].includes(n)?5:3))}
  if([6,12,20].includes(n)&&boss){boss.companionStunUntil=elapsed+3;a.nextSkill=Math.max(a.nextSkill,elapsed+3);for(const q of a.hazards)q.el.remove();a.hazards=[]}
@@ -270,4 +276,4 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  for(let i=a.hazards.length-1;i>=0;i--){const q=a.hazards[i];if(elapsed>=q.until){q.el.remove();a.hazards.splice(i,1);continue}if(elapsed>=q.activate){if(!q.live){q.live=true;q.el.classList.remove('warning');boss?.el.classList.remove('boss-aiming')}if(q.d){q.x+=q.d*dt*.35;aRaidHazardPosition(q)}if(Math.abs(q.x-x)<q.r+player.offsetWidth/w*.2&&z<q.h){nativeAbyssHurt(q.damage);if(!abyssRun)return}}}
  raidShots(dt,w,h)
 }
-function raidUI(){const a=abyssRun;const reversed=a.kind==='machine'&&elapsed<a.reverseUntil,warn=a.kind==='machine'&&elapsed<a.reverseWarnUntil,chapter=$('chapter');if(reversed||warn)chapter.classList.add('raid-malfunction');else chapter.classList.remove('raid-malfunction');setText(chapter,reversed?'⚠ 오작동 · 좌우 반전 '+Math.ceil(a.reverseUntil-elapsed)+'초':warn?'⚠ 오작동 예고 · 좌우 반전':'히든 챌린지 · '+RAID[a.kind].map);setText($('goal'),a.machineTransitionUntil?'동력핵 붕괴 · 다음 보스 준비':boss?boss.c.name+'을 물리치세요':a.kind==='machine'?'Lv.'+[5,8,10][a.completed]+'까지 성장하세요':'액체 듀미 처치 '+a.kills+' / '+RAID.liquid.killGoal);$('count').previousElementSibling.textContent='도전 점수';setText($('count'),Math.max(0,Math.floor(a.score)));$('kills').previousElementSibling.textContent='처치';$('attack').disabled=mode!=='running'||playerStunned();setText($('skillLabel'),'듐 공격 · 자동 조준');setText($('passive'),(a.revived?'소생 사용 완료':'소생 1회 보유')+' · '+(a.kind==='machine'?'Lv.'+state.level:RAID[a.kind].name));$('doubleJumpStatus').hidden=false;$('whaleSkill').disabled=mode!=='running'||playerStunned()||elapsed<attackAt;setText($('whaleLabel'),'↑ 위로 공격');$('whaleSkill').classList.add('raid-up-skill');$('whaleSkill').title='위로 공격 · U · 듐과 재사용 시간 공유';$('companionSkill').disabled=true;}
+function raidUI(){const a=abyssRun;const reversed=a.kind==='machine'&&elapsed<a.reverseUntil,warn=a.kind==='machine'&&elapsed<a.reverseWarnUntil,chapter=$('chapter');if(reversed||warn)chapter.classList.add('raid-malfunction');else chapter.classList.remove('raid-malfunction');setText(chapter,reversed?'⚠ 오작동 · 좌우 반전 '+Math.ceil(a.reverseUntil-elapsed)+'초':warn?'⚠ 오작동 예고 · 좌우 반전':'히든 챌린지 · '+RAID[a.kind].map);setText($('goal'),a.machineTransitionUntil?'동력핵 붕괴 · 다음 보스 준비':boss?boss.c.name+'을 물리치세요':a.kind==='machine'?'Lv.'+[5,8,10][a.completed]+'까지 성장하세요':'액체 듀미 처치 '+a.kills+' / '+RAID.liquid.killGoal);$('count').previousElementSibling.textContent='도전 점수';setText($('count'),Math.max(0,Math.floor(a.score)));$('kills').previousElementSibling.textContent='처치';$('attack').disabled=mode!=='running'||playerStunned();setText($('skillLabel'),'듐 공격 · 자동 조준');setText($('passive'),(a.revived?'소생 사용 완료':'소생 1회 보유')+' · '+(a.kind==='machine'?'Lv.'+state.level:RAID[a.kind].name));$('doubleJumpStatus').hidden=false;$('whaleSkill').disabled=mode!=='running'||playerStunned()||elapsed<attackAt;setText($('whaleLabel'),grove?'보스 조준':'↑ 위로 공격');$('whaleSkill').classList.add('raid-up-skill');$('whaleSkill').title=grove?'보스 우선 조준 · U':'위로 공격 · U · 듐과 재사용 시간 공유';$('companionSkill').disabled=true;}

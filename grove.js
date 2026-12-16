@@ -12,7 +12,7 @@ function openGrove(wreck=false){
  const elite=growth&&!summit&&bossPlan?DumiCollection.byId(bossPlan.id):null;
  const bossName=summit?'듀미엘':growth?(elite?.name||(moon?'달빛의 파수꾼':sunset?'노을의 파수꾼':gold?'태양의 문지기':dew?'새벽 이슬의 수호자':'고목의 수호자')):'황금 듀미';
  let frost=null;
- const raid=wreck?abyssRun:null,targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):frost?[bossMob]:enemies;
+ const raid=wreck?abyssRun:null,factory=raid?.kind==="machine",targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):frost?[bossMob]:enemies;
  const root=document.createElement('div'),field=document.createElement('div'),notice=document.createElement('div');
  game.classList.add('in-grove');root.className=wreck?'glade':'glade wildwood';field.className='glade-field';notice.className='glade-status';
  if(growth)root.classList.add('growth');
@@ -65,7 +65,7 @@ function openGrove(wreck=false){
   if(bossMob){
    const ratio=bossMob.hp/bossMob.maxHp;
    if(frost)setText(bossMeter.firstChild,frost.label());
-   else setText(bossMeter.firstChild,(wreck?raid.phase+'/2 · '+bossMob.c.name+'  ':bossName+'  ')+(ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
+   else setText(bossMeter.firstChild,(wreck?raid.phase+(factory?'/3 · ':'/2 · ')+bossMob.c.name+'  ':bossName+'  ')+(ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
    bossMeter.lastChild.style.width=100*ratio+'%'
   }
  }
@@ -177,7 +177,8 @@ function openGrove(wreck=false){
   if(wreck){
    if(mode!=='running')return;
    impact(e,'#aeffff');
-   if(e===boss)nativeAbyssDamage(power);
+   if(factory)factoryHit(raid,e,power,kind,bolts);
+   else if(e===boss)nativeAbyssDamage(power);
    else {const idx=raid.crabs.indexOf(e);if(idx<0)return;e.hp-=power;mobMeter(e.el,e.hp,e.maxHp);if(e.hp<=0){raid.crabs.splice(idx,1);e.el.remove();state.kills++}}
    return
   }
@@ -195,13 +196,14 @@ function openGrove(wreck=false){
   const b=node('glade-bolt'+(hostile?' hostile':''));if(!wreck){b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
   bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
- function attackGrove(){
+ function attackGrove(priority=false){
+  if(factory&&raid.machineTransitionUntil)return;
   if(!sceneInputReady()||elapsed<attackAt||(!wreck&&state.level<3))return;
-  const t=targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0];
+  const t=factory&&priority&&boss&&dist(boss,me)<880?boss:targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0];
   if(!t)return;
   attackAt=elapsed+(wreck?.49:.76);if(wreck&&t.big){
    const lead=dist(me,t)/800;
-   shoot(me,{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead},false,12+collectionAttackBonus(records))
+   shoot(me,{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead},false,12+collectionAttackBonus(records));if(factory&&priority)bolts[bolts.length-1].focus=t
   }else{
    const power=wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35;
    shoot(me,t,false,power);
@@ -215,7 +217,7 @@ function openGrove(wreck=false){
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
    if(!gone&&b.hostile&&dist(b,me)<48){hurt(b.power);gone=true}
-   else if(!gone&&!b.hostile){const e=targets().find(e=>dist(e,b)<(e.big?87:52));if(e){strike(e,b.power);gone=true}}
+   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<(e.big?87:52));if(e){strike(e,b.power);gone=true}}
    if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else b.el.style.transform='translate('+a+'px,'+(c-38)+'px)'
   }
  }
@@ -325,7 +327,7 @@ function openGrove(wreck=false){
  function dash(d,forward=0){
   if(!sceneInputReady()||elapsed<rushReadyAt||whaleActive())return false;
   const a=d||mobileStickX||Number(held.has('right'))-Number(held.has('left')),b=d?0:mobileStickY||Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
-  dashX=forward?0:a||(!b?attackDirection:0);dashY=forward||b;dashEnd=elapsed+.25;me.el.classList.add('charging-dash');rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
+  dashX=forward?0:raidControlDirection(a,raid)||(!b?attackDirection:0);dashY=forward||b;dashEnd=elapsed+.25;me.el.classList.add('charging-dash');rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
  }
  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let flightStart=-1,bank=0,lastWake=0;
@@ -359,6 +361,7 @@ function openGrove(wreck=false){
  function walk(dt){
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
+  if(factory)dx=raidControlDirection(dx,raid);
   if(elapsed<dashEnd){dx=dashX;dy=dashY}else me.el.classList.remove('charging-dash');
   let delta=[0,0],speed=dt*(frost?.slowed() && elapsed>=dashEnd ? .6 : 1)*(elapsed<dashEnd?1020:whaleActive()?500:growth&&activeTrait()==='cyan'?367.5:350);
   if(dx||dy){path=[];const len=Math.max(1,Math.hypot(dx,dy));delta=move(me,dx*speed/len,dy*speed/len*.76)}
@@ -573,7 +576,7 @@ function openGrove(wreck=false){
   if(!sceneInputReady()||e.button!==0)return;
   const rect=field.getBoundingClientRect(),u=(e.clientX-rect.left)*W/rect.width,v=(e.clientY-rect.top)*H/rect.height;
   const nearby=items.find(q=>Math.abs(q.u-u)<q.size*.57&&v<=q.v+10&&v>q.v-q.size*1.3);
-  path=land.route(me.u,me.v,nearby?.u??u,nearby?.v??v);
+  path=land.route(me.u,me.v,me.u+raidControlDirection((nearby?.u??u)-me.u,raid),nearby?.v??v);
   if(path.length){const [a,b]=path[path.length-1];ring.style.left=a+'px';ring.style.top=b+'px';ring.hidden=false}
  };
  root.addEventListener('pointerdown',input,opts);
@@ -582,6 +585,21 @@ function openGrove(wreck=false){
  window.addEventListener('blur',()=>keys.clear(),opts);
  if(wreck){
   grounded=true;airJumpUsed=false;vy=0;slamActive=slamArmed=false;root.classList.add('wreck');game.classList.add('in-wreck');
+  if(factory){
+   root.classList.add('factory');
+   const battle=createFactory({raid,me,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
+   camera();skillUI();
+   return {update(dt){
+    elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);
+    if(mode!=='running')return;
+    tickRareField();
+    if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
+    updateBolts(dt);
+    if(mode!=='running')return;
+    battle(dt);bossMob=boss;
+    if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
+   },...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
+  }
   const beginPhase=()=>createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root});
   let battle=beginPhase();bossMob=boss;camera();skillUI();
   return {update(dt){

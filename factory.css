@@ -1,0 +1,15 @@
+.glade.wreck.factory .glade-field{background:linear-gradient(#061e2110,#03242b47),url(assets/raids/forge-floor.webp) center/100% 100%}
+.glade.wreck.factory .glade-field:before{display:none}
+.factory.wreck .grove-meter,.factory.wreck .grove-skills span,.factory.wreck .glade-status{background:linear-gradient(#154744,#062825);border-color:#ebb675;box-shadow:0 3px 8px #001b1a88}
+.factory.wreck .grove-meter i{background:linear-gradient(90deg,#00b590,#a7ffc4)}
+#game .factory-unit img{object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #15152177)}
+#game .factory-unit.hot img{filter:drop-shadow(0 0 11px #ff732b)}
+#game .factory-unit.flash img{filter:brightness(1.8)}
+.factory .wreck-zone.factory-zone{border-color:#ffc355;background:#c3431655;z-index:8}
+.factory .factory-zone:before{background:#ff702c90}
+.factory-art{position:absolute;inset:-55% 0 0;opacity:.24}
+.factory-zone.active .factory-art{opacity:1}
+.factory .glade-bolt.hostile{background:#fff6ce;box-shadow:0 0 0 4px #ff662b,0 0 20px 6px #ff9026}
+@media(max-width:950px){
+ .glade.factory.wreck .grove-meter{width:28%;left:47%;font-size:10px}
+}
