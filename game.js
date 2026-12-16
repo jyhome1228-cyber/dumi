@@ -699,7 +699,11 @@ function mountLobby(c){
   if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)){swiped=true;cycleVillageMap(dx<0?1:-1)}
  };
  card.addEventListener('click',e=>{if(swiped&&e.detail)e.stopImmediatePropagation();swiped=false},true);
- mountVillage(world,Array.from({length:6},(_,i)=>src(c.stage,i,false,c.color)),()=>mode==='ready'&&!$('accountDialog').open&&!$('gameSettings')?.open&&!window.DumiSave?.isBusy());
+ mountVillage(world,Array.from({length:6},(_,i)=>src(c.stage,i,false,c.color)),()=>mode==='ready'&&!$('accountDialog').open&&!$('gameSettings')?.open&&!window.DumiSave?.isBusy(),{
+  friends:[DumiCollection.byId('starter'),...DumiCollection.all.filter(d=>records.owned[d.id]>0)].filter(d=>d.id!==c.id),
+  image:(d,i)=>src(d.stage,i,false,d.color),
+  mounts:['whale','dragon','theDragon'].filter(id=>records[id+'Owned']>0).map(id=>({id,filter:duvkPaintFilter(id)}))
+ });
 }
 function renderResultLayout(result,nav){
  const pending=!runOpen?DumiCollection.pendingCrystals(records):0;

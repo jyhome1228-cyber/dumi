@@ -73,7 +73,8 @@ function villageTerrain(w,h,size,blocks,bounds=null){
  }
  return {free,clear,route,spawn(x,y){const i=nearest(x,y);return i<0?null:point(i)}};
 }
-function mountVillage(world,images,active){
+function mountVillage(world,images,active,party){
+ const residents=villageResidents(world,party);
  const patrol=world.querySelector('#lobbyPatrol'),sprite=world.querySelector('#lobbySprite');
  const taps=new Set(),keys=new Map(),controller=new AbortController(),opts={signal:controller.signal};
  const directions={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
@@ -96,7 +97,7 @@ function mountVillage(world,images,active){
   terrain=villageTerrain(w,h,size,blocks);
   const start=terrain.spawn(w*nx,h*ny);
   patrol.hidden=!start;
-  if(start)[x,y]=start;
+  if(start){[x,y]=start;residents.layout(w,h,size,terrain,x,y,reduced)}
   path=[];dirty=false;
  }
  function stop(){taps.clear();keys.clear();path=[]}
@@ -124,6 +125,7 @@ function mountVillage(world,images,active){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const resized=dirty;if(dirty)layout();
   if(!active()||!terrain||patrol.hidden||document.hidden){stop();patrol.classList.remove('walking');return}
+  residents.tick(dt,x,y);
   if(auto&&!path.length&&now>wait){path=terrain.route(x,y,w*(x>w*.5?.31:.69),h*.72);wait=now+2400}
   if(!resized&&!keys.size&&!path.length){patrol.classList.remove('walking');return}
   taps.clear();

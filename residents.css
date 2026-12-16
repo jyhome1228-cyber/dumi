@@ -1,0 +1,13 @@
+#lobbyWorld .village-residents{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;contain:strict}
+#lobbyWorld .resident{position:absolute;top:0;left:0;aspect-ratio:1;transform-origin:center bottom;transition:opacity .36s;pointer-events:none}
+#lobbyWorld .resident:before{content:'';position:absolute;bottom:0;left:16%;width:68%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#122e1e69,transparent 72%)}
+html body #game #dialog #lobbyWorld .resident img,#lobbyWorld .resident svg{display:block;width:100%!important;height:100%!important;object-fit:contain;margin:0!important;max-width:none!important;max-height:none!important;transform-origin:center bottom}
+#lobbyWorld .flyer{aspect-ratio:130/85;filter:drop-shadow(0 3px 2px #092c2226)}
+#lobbyWorld .flyer:before{bottom:-32%;opacity:.68}
+#lobbyWorld .pond-wing{transform-origin:54px 54px;animation:villageFlap var(--beat) ease-in-out infinite alternate}
+#lobbyWorld .pond-fin{transform-origin:43px 50px;animation:villageSwim 1s ease-in-out infinite alternate}
+#lobbyWorld .pond-tail{transform-origin:75px 51px;animation:villageTail 1.2s ease-in-out infinite alternate}
+@keyframes villageFlap{from{transform:rotate(-8deg)}to{transform:rotate(14deg) scaleY(.35)}}
+@keyframes villageSwim{from{transform:rotate(-28deg)}to{transform:rotate(13deg)}}
+@keyframes villageTail{from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){#lobbyWorld .resident *{animation:none!important}}
