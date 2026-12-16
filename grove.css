@@ -262,3 +262,17 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .leaf-gap{transform:none;margin:-80.5px 0 0 -106px;z-index:auto;background:radial-gradient(ellipse,#c0ff96,#00b179d9 31%,#044c39c2 47%,transparent 69%)}
 .leaf-gap:after{z-index:830;content:"";position:absolute;left:34%;top:29%;width:32%;height:42%;border-radius:96% 4%;background:linear-gradient(135deg,#efff97 47%,#186531 48% 52%,#a2fb52 53%);box-shadow:0 0 0 4px #064c31,0 0 22px #acffb4}
 @media(prefers-reduced-motion:reduce){.sun-petal:before,.sun-petal.sprout i{animation:none}}
+.sunset .glade-field{background:linear-gradient(#33122808,#270c251c 60%,#270c2544),url(assets/sunset.webp) center/100% 100%}
+.sunset .glade-rock{filter:hue-rotate(-97deg) saturate(.95)}
+.sunset .glade-status,.sunset .grove-meter{background:linear-gradient(#713249,#351529);border-color:#ffca95}
+.sunset .grove-meter i{background:linear-gradient(90deg,#ff5264,#ffd48b)}
+#game.forest-finished:has(.sunset) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#321427ed,#51122e8c),url(assets/sunset.webp)!important}
+.ember-wind{position:absolute;inset:0;pointer-events:none}
+.wind-path{position:absolute;left:5%;right:5%;top:calc(var(--gap) - var(--half));height:calc(2 * var(--half));background:linear-gradient(#98ffe9ba,#00c4a648 15%,#00ffd52e 50%,#00c4a648 85%,#98ffe9ba);mask:linear-gradient(90deg,transparent,#000 10% 90%,transparent);z-index:5}
+.wind-front{position:absolute;top:0;bottom:0;width:0;z-index:821}
+.wind-front i{position:absolute;left:-100px;width:138px;background:radial-gradient(ellipse at 72% 50%,#fffbcc 2%,#ffbd448c 21%,transparent 57%) 0 0/100% 58px,linear-gradient(90deg,transparent,#fd213347 21%,#ff5402ad 53%,#ffcb63db 69%,#fffad8 74%,#ff823780 83%,transparent);mask:linear-gradient(transparent,#000 15% 90%,transparent);animation:flareDrift .8s linear infinite}
+.wind-front i:first-child{top:255px;bottom:calc(100% - var(--gap) + var(--half))}
+.wind-front i:last-child{top:calc(var(--gap) + var(--half));bottom:48px}
+.wind-front:after{content:"";position:absolute;top:var(--gap);left:-18px;background:#beffec;width:36px;height:33px;transform:translateY(-50%);clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
+@keyframes flareDrift{to{background-position:0 58px,0 0}}
+@media(prefers-reduced-motion:reduce){.wind-front i{animation:none}}
