@@ -65,7 +65,7 @@ function mountVillage(world,images,active){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let x,y,w,h,terrain,path=[],last=performance.now(),auto=!reduced,wait=last+1800,dirty=true;
  const observer=new ResizeObserver(()=>dirty=true);
- const objects=[...world.querySelectorAll('.lobby-house,.lobby-destinations,.lobby-footer,.lobby-world-controls,.lobby-location,.lobby-profile,.lobby-crystal-slot button')];
+ const objects=[...world.querySelectorAll('.lobby-house,.lobby-destinations,.lobby-footer,.lobby-location,.lobby-profile,.lobby-crystal-slot button')];
  for(const el of [world,...objects])observer.observe(el);
  function layout(){
   const box=world.getBoundingClientRect(),nx=x/w||.5,ny=y/h||.72;
@@ -98,12 +98,6 @@ function mountVillage(world,images,active){
  document.addEventListener('keyup',e=>release(e.code||e.key),opts);
  window.addEventListener('blur',stop,opts);
  document.addEventListener('visibilitychange',stop,opts);
- world.querySelectorAll('[data-walk]').forEach(btn=>{
-  const d=directions[btn.dataset.walk];
-  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);press(e.pointerId,d)};
-  btn.onlostpointercapture=btn.onpointercancel=btn.onpointerup=e=>release(e.pointerId);
-  btn.onclick=e=>{if(!e.detail&&terrain){auto=false;path=terrain.route(x,y,x+d[0]*50,y+d[1]*50)}};
- });
  world.onpointerdown=e=>{
   if(!terrain||e.target.closest('button,.lobby-footer')||e.button!==0)return;
   const box=world.getBoundingClientRect();

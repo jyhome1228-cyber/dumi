@@ -472,8 +472,9 @@ function renderStages(){
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty==='hero'?'hero':'normal'}
  const art=n=>window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
- const head='<div class="record-head"><div><h1>던전 탐험</h1><span>'+DumiRecords.clearedCount(records)+' / 20 클리어</span></div><button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
- p.innerHTML=head+'<div class="atlas"><nav aria-label="던전 지역">'+regions.map((r,i)=>'<button data-zone="'+i+'" aria-pressed="'+(atlasRegion===i)+'">'+r+'</button>').join('')+'</nav><div class="atlas-body"></div></div>';
+ const wins=DumiRecords.clearedCount(records);
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 20 클리어</b><progress max="20" value="'+wins+'"></progress></div><button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
+ p.innerHTML=head+'<div class="atlas"><nav aria-label="던전 지역">'+regions.map((r,i)=>'<button data-zone="'+i+'" aria-pressed="'+(atlasRegion===i)+'"><span>'+r.replace(/ (\S+)$/, ' <em>$1</em>')+'</span></button>').join('')+'</nav><div class="atlas-body"></div></div>';
  const body=p.querySelector('.atlas-body');
  $('closeStages').onclick=()=>show('ready');
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
@@ -624,11 +625,43 @@ function renderMapLobby(c){
  '<div class="lobby-patrol" id="lobbyPatrol"><span class="lobby-patrol-name">'+c.name+'</span><img id="lobbySprite" src="'+src(c.stage,5,false,c.color)+'" alt="'+c.name+'"><i></i></div>'+
  '<nav class="lobby-destinations lobby-left" aria-label="성장 및 수집">'+destination('enhanceOpen','장비 · 강화소','', 'assets/crystal.webp')+destination('dialogCollection','듀미의 도감','',src(c.stage,1,false,c.color))+destination('relicOpen','보스 전리품','',relicArt(6)||'assets/vector/life.svg')+destination('dialogRecords','모험 기록실','▤')+'</nav>'+
  '<nav class="lobby-destinations lobby-right" aria-label="동반자 및 도움말">'+destination('dialogWhale','듀브크 소환','',duvkArt('dragon',10,c.color)[0],true)+destination('lobbyManage','듀브크 관리','',duvkArt('whale',10,c.color)[0],true)+destination('lobbyGift','선물함','🎁','',true)+destination('dialogHelp','게임 방법','?')+'</nav>'+
- '<div class="lobby-footer"><div class="lobby-world-controls"><button type="button" data-walk="a" aria-label="왼쪽 이동">◀</button><button type="button" data-walk="w" aria-label="위 이동">▲</button><button type="button" data-walk="d" aria-label="오른쪽 이동">▶</button><button type="button" data-walk="s" aria-label="아래 이동">▼</button></div><div class="lobby-adventure"><button class="stage-picker secondary" id="chooseStage" title="던전 선택"><img class="dock-art" alt="" src="'+(window.DumiExpansionArt?.[records.selectedStage]?.banner||adventureBannerURLs[records.selectedStage])+'"><b>'+mapConfig(records.selectedStage).name+' <small>'+mapLabel(records.selectedStage)+' · '+(records.selectedDifficulty==='hero'?'히어로':'노멀')+'</small></b></button><button class="primary" id="start">모험 시작</button></div></div></section>';
+ '<div class="lobby-footer"><div class="lobby-adventure"><div class="map-switch"><button type="button" class="map-arrow" data-step="-1" aria-label="이전 맵"></button><button class="stage-picker secondary" id="chooseStage" title="던전 선택" aria-live="polite">'+villageMapCard(records.selectedStage)+'</button><button type="button" class="map-arrow" data-step="1" aria-label="다음 맵"></button></div><button class="primary" id="start">모험 시작</button></div></div></section>';
+}
+function villageMapCard(n){
+ const banner=window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
+ return '<img class="dock-art" alt="" src="'+banner+'"><b>'+mapConfig(n).name+' <small>'+mapLabel(n)+' · '+(records.selectedDifficulty==='hero'?'히어로':'노멀')+'</small></b>';
+}
+function cycleVillageMap(step){
+ if(mode!=='ready'||window.DumiSave?.isBusy())return;
+ let n=records.selectedStage;
+ for(let i=0;i<21;i++){
+  n=(n+step+21)%21;
+  if(!DumiRecords.stageAvailable(records,n))continue;
+  records.selectedStage=n;
+  DumiRecords.save(gameStorage,records);
+  const card=$('chooseStage');
+  card.innerHTML=villageMapCard(n);
+  const profile=document.querySelector('.lobby-profile-info small');
+  if(profile){const stats=initial();profile.textContent='Lv.'+stats.level+' · HP '+stats.hp}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{transform:'translateX('+step*7+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:170});
+  return;
+ }
 }
 function mountLobby(c){
  const world=$('lobbyWorld');
- if(world)mountVillage(world,Array.from({length:6},(_,i)=>src(c.stage,i,false,c.color)),()=>mode==='ready'&&!$('accountDialog').open&&!$('gameSettings')?.open&&!window.DumiSave?.isBusy());
+ if(!world)return;
+ world.querySelectorAll('.map-arrow').forEach(b=>b.onclick=()=>cycleVillageMap(Number(b.dataset.step)));
+ const card=$('chooseStage');
+ let origin=null,swiped=false;
+ card.onpointerdown=e=>{swiped=false;origin=[e.clientX,e.clientY];card.setPointerCapture(e.pointerId)};
+ card.onpointercancel=()=>origin=null;
+ card.onpointerup=e=>{
+  if(!origin)return;
+  const dx=e.clientX-origin[0],dy=e.clientY-origin[1];origin=null;
+  if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)){swiped=true;cycleVillageMap(dx<0?1:-1)}
+ };
+ card.addEventListener('click',e=>{if(swiped&&e.detail)e.stopImmediatePropagation();swiped=false},true);
+ mountVillage(world,Array.from({length:6},(_,i)=>src(c.stage,i,false,c.color)),()=>mode==='ready'&&!$('accountDialog').open&&!$('gameSettings')?.open&&!window.DumiSave?.isBusy());
 }
 function renderResultLayout(result,nav){
  const pending=!runOpen?DumiCollection.pendingCrystals(records):0;
