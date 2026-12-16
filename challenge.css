@@ -641,3 +641,34 @@ html body #dialog.help-panel .help125-note{font-size:13px;line-height:1.65;color
 html body #dialog.help-panel .help122-stages img{width:78px!important;height:68px!important;max-width:100%!important;object-fit:contain!important;margin:0!important}
 @media(max-width:790px){.help125-grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){html body #dialog.help-panel .help122-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.help125-skill,.help125-art-row{grid-template-columns:58px minmax(0,1fr);gap:9px}html body #dialog.help-panel .help125-art{width:58px;height:58px}.help125-skill-title{justify-content:flex-start}}
+
+/* Character statistics and collection set bonuses */
+html body #dialog .record-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html body #dialog .record-tabs button{min-width:0;white-space:normal;font-size:clamp(11px,1.4vw,15px);padding:9px 4px}
+.my126-hero{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:15px;padding:14px;background:linear-gradient(110deg,#e6eed6,#fcf6e8);border:2px solid #73916b;border-radius:8px;text-align:left;color:#28523a;margin:0 0 12px}
+html body #dialog .my126-character{height:108px;width:110px;display:grid;place-items:center;background:#faf4df;border:1px solid #c2c399;border-radius:6px;padding:8px;box-sizing:border-box}
+html body #dialog .my126-character img{max-width:100%!important;width:100%!important;height:100%!important;object-fit:contain!important;margin:0!important}
+html body #dialog .my126-hero h2{font-size:clamp(18px,2vw,23px)!important;color:#204f37;margin:5px 0!important;line-height:1.4}
+.my126-hero small,.my126-hero span{display:block;color:#516749;font-size:12px}.my126-hero .enhancement-badge{display:inline-block;vertical-align:middle}.my126-trait{display:grid;gap:2px;margin-top:8px}.my126-trait b{font-size:13px}
+.my126-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.my126-metric{display:flex;flex-direction:column;gap:4px;padding:12px;background:#faf7e9;border:1px solid #cecda9;border-radius:6px;text-align:left;min-width:0;color:#28503a}
+.my126-metric small{font-size:12px;font-weight:700;color:#526e50}.my126-metric strong{font-size:clamp(21px,2.6vw,30px);line-height:1.25;font-variant-numeric:tabular-nums}.my126-metric span{font-size:11px;line-height:1.45;color:#53684e;overflow-wrap:anywhere}
+html body #dialog .my126-note{font-size:12px;color:#4d664b;line-height:1.65;margin:9px 0 14px;text-align:left}
+.my126-section{text-align:left;margin-top:15px}
+html body #dialog .my126-section h2{font-size:17px!important;color:#245139;margin:0 0 9px!important}
+.my126-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.my126-section-head strong{font-size:14px;color:#356540}
+.my126-equipment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.my126-equipment{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:9px;min-width:0;padding:8px;border:1px solid #d7d8bd;border-radius:5px;background:#f3f1e3}
+.my126-equipment small,.my126-equipment span{display:block;font-size:11px;color:#506649;line-height:1.5}.my126-equipment b{display:block;font-size:13px;color:#254f36;overflow-wrap:anywhere}
+html body #dialog .my126-item-art{width:46px;height:46px;display:grid;place-items:center;background:#e6ead8;border-radius:4px}
+html body #dialog .my126-item-art img,html body #dialog .my126-set-avatars img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;margin:0!important}
+.my126-sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.my126-set{border:1px solid #cdd1af;border-radius:6px;padding:11px;min-width:0;background:#f9f6e8}.my126-set.complete{border-color:#8fad66;background:#e6eed7}
+.my126-set-top,.my126-set-reward{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;color:#31563d}.my126-set-top b{font-size:14px}.my126-set-top small{font-weight:800;font-size:12px}
+.my126-set-avatars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:8px 0}.my126-set-avatars span{aspect-ratio:1;display:grid;place-items:center;background:#e7e7d5;border-radius:3px;min-width:0;color:#7c8a71;font-weight:850}
+.my126-set-avatars .missing{opacity:.42;filter:grayscale(1)}.my126-set-avatars .owned{background:#e1efc9;box-shadow:inset 0 0 0 1px #b1c38d}
+.my126-progress{height:6px;background:#dce0cc;border-radius:4px;overflow:hidden;margin-bottom:8px}.my126-progress i{height:100%;display:block;background:linear-gradient(90deg,#44885a,#99c368)}
+.my126-set-reward b{color:#886929}.my126-set.complete .my126-set-reward b{color:#1d6b40}
+html body #dialog.stage-panel .stage-card[data-map="0"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="1"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="2"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="3"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="4"] .stage-banner-image,html body #dialog.stage-panel .stage-card[data-map="5"] .stage-banner-image{object-position:90% center}
+html body #dialog .brief-forest.banner-illustrated .adventure-illustration{object-position:right center!important}
+@media(max-width:650px){html body #dialog .record-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.my126-hero{grid-template-columns:85px minmax(0,1fr);gap:10px;padding:10px}html body #dialog .my126-character{width:85px;height:85px}.my126-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.my126-sets{grid-template-columns:1fr}.my126-metric{padding:9px}.my126-equipment-grid{grid-template-columns:1fr}}

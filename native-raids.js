@@ -138,7 +138,7 @@ function raidChainPulse(c){
 }
 function raidMinionHit(c,points=1,chain=false){
  const a=abyssRun;if(!a||!a.crabs.includes(c))return false;
- c.hp=Math.max(0,c.hp-points);raidMinionHealth(c);window.DumiAudio?.play('hit');
+ c.hp=Math.max(0,Math.round((c.hp-points-(!chain&&points===1?collectionAttackBonus(records)/10:0))*10)/10);raidMinionHealth(c);window.DumiAudio?.play('hit');
  c.el.classList.add('raid-hit');clearTimeout(c.hurtTimer);c.hurtTimer=setTimeout(()=>c.el.classList.remove('raid-hit'),150);
  if(c.hp>0)return true;
  a.crabs.splice(a.crabs.indexOf(c),1);c.el.classList.add('raid-minion-dead');setTimeout(()=>c.el.remove(),180);
@@ -178,7 +178,7 @@ function raidShots(dt,w,h){
   let gone=false;
   if(q.kind==='leaf'){
    const targets=[...abyssRun.crabs,...(boss?[boss]:[])].map(c=>({c,t:raidShotHit(q,c,w,h)})).filter(v=>v.t!==null).sort((a,b)=>a.t-b.t);
-   if(targets.length){gone=true;const c=targets[0].c;if(c===boss)raidDamageBoss(12);else raidMinionHit(c)}
+   if(targets.length){gone=true;const c=targets[0].c;if(c===boss)raidDamageBoss(12+collectionAttackBonus(records));else raidMinionHit(c)}
   }else if(raidSegmentHit(q.oldX,q.oldY,q.x,q.y,x-player.offsetWidth/w*.48-.012,x+player.offsetWidth/w*.48+.012,ground-z-player.offsetHeight/h-.025,ground-z+.025)!==null){gone=true;nativeAbyssHurt(q.damage||8)}
   if(gone||q.life<=0||q.x<-.15||q.x>1.15||q.y<-.1||q.y>1.05){q.el.remove();const ix=shots.indexOf(q);if(ix>=0)shots.splice(ix,1)}
  }
