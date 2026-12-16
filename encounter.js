@@ -1,8 +1,9 @@
 // Shared, non-interactive encounter VFX. All actor transforms remain owned by gameplay.
 const DumiEncounter=(()=>{
  const g=()=>document.getElementById('game');
- const timers=new Map();
- const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.set(t,true);return t};
+ const timers=new Set();
+ const later=(fn,ms)=>{const t={fn,left:ms/1000};timers.add(t);return t};
+ function tick(dt){for(const t of timers){t.left-=dt;if(t.left<=0){timers.delete(t);t.fn()}}}
  function ensure(){const game=g();if(!game.querySelector('.encounter-shade')){const shade=document.createElement('div');shade.className='encounter-shade';shade.setAttribute('aria-hidden','true');game.prepend(shade)}}
  function effects(at,vertical,color,heavy=false){ensure();const game=g(),px=Math.max(.07,Math.min(.93,at))*100,py=Math.max(.12,Math.min(.92,vertical))*100;
   for(const type of ['ripple','dust','flare']){const el=document.createElement('div');el.className='encounter-'+type;el.setAttribute('aria-hidden','true');el.style.setProperty('--encounter-color',color||'#f7dda0');
@@ -14,6 +15,6 @@ const DumiEncounter=(()=>{
  function defeat(b,at,vertical,heavy=false){ensure();b.el.classList.remove('boss-hurt','encounter-emerge','boss-aiming');b.el.classList.add('encounter-break');effects(at,vertical,b.c.hex,heavy);window.DumiAudio?.play(heavy?'boss-fall':'machine-break');later(()=>b.el.remove(),1430)}
  function phase(b,at,vertical,final){ensure();g().classList.toggle('encounter-final',!!final);effects(at,vertical,b.c.hex,!!final);window.DumiAudio?.play(final?'final-arrival':'boss-phase')}
  function ship(on){const game=g(),el=document.getElementById('shipEvent');ensure();if(on){game.classList.add('ship-warning');el.classList.remove('encounter-ship-exit');el.classList.add('encounter-ship-enter');window.DumiAudio?.setEncounter('ship');window.DumiAudio?.play('ship-arrival')}else if(game.classList.contains('ship-warning')||el.classList.contains('encounter-ship-enter')||el.classList.contains('encounter-ship-exit')){game.classList.remove('ship-warning');el.classList.remove('encounter-ship-enter','encounter-ship-exit');window.DumiAudio?.setEncounter('')}}
- function reset(){const game=g();game.classList.remove('encounter-final','encounter-transition');for(const t of timers.keys())clearTimeout(t);timers.clear();game.querySelectorAll('.encounter-dust,.encounter-ripple,.encounter-flare,.encounter-break').forEach(e=>e.remove());ship(false)}
- return {entrance,defeat,phase,ship,reset,effects}
+ function reset(){const game=g();game.classList.remove('encounter-final','encounter-transition');timers.clear();game.querySelectorAll('.encounter-dust,.encounter-ripple,.encounter-flare,.encounter-break').forEach(e=>e.remove());ship(false)}
+ return {entrance,defeat,phase,ship,reset,effects,tick}
 })();
