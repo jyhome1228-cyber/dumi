@@ -247,3 +247,18 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .dew .thorn-bed:before{background:radial-gradient(ellipse,transparent 36%,#e2ffff 47%,#38daff99 56%,transparent 66%)}
 .dew .thorn-bed i{clip-path:none;border-radius:65% 35% 56% 44% / 69% 69% 31% 31%;background:radial-gradient(ellipse at 34% 28%,#fff 4%,#baffff 10%,transparent 18%),linear-gradient(100deg,#73ffff,#179dff88 46%,#0b5ce9bb 72%,#bfffff);box-shadow:0 0 14px #75ffff,inset 2px 0 5px #fff}
 #game.forest-finished:has(.dew) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#032339ed,#063e57a8),url(assets/dew.webp)!important}
+.golden .glade-field{background:linear-gradient(#4c240712,#47281940 40%,#3827085c),url(assets/golden.webp) center/100% 100%}
+.golden .glade-rock{filter:hue-rotate(-43deg) saturate(1.3)}
+.golden .glade-status,.golden .grove-meter{background:linear-gradient(#66331d,#341f17);border-color:#ffe19a}
+.golden .grove-meter i{background:linear-gradient(90deg,#ed5932,#ffdf77)}
+#game.forest-finished:has(.golden) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#361d09ed,#5035158c),url(assets/golden.webp)!important}
+.sun-petal,.leaf-gap{position:absolute;z-index:4;transform:translate(-50%,-50%);width:212px;height:161px;pointer-events:none;border-radius:50%}
+.sun-petal{background:radial-gradient(ellipse,#ffcc53 1%,#c23409bd 29%,#771622dc 55%,transparent 70%)}
+.sun-petal:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(#ffec91 0deg 16deg,transparent 16deg 45deg);mask:radial-gradient(ellipse,transparent 36%,black 45%,transparent 63%);animation:rootBloom .6s ease-in-out alternate infinite}
+.sun-petal.sprout{background:radial-gradient(ellipse,#fffde2,#ff8e00 36%,#b3110fbe 55%,transparent 71%)}
+.sun-petal.sprout i{position:absolute;bottom:42%;left:39%;width:22%;height:88%;border-radius:90% 10% 70% 30%;transform-origin:bottom;background:linear-gradient(70deg,#fe4a09,#fff989 48%,#fffde2 58%,#ff921e);box-shadow:0 0 20px #ff7200;animation:rootStrike .68s ease-out both}
+.sun-petal.sprout i:first-child{rotate:-45deg;height:68%}
+.sun-petal.sprout i:last-child{rotate:32deg;height:58%}
+.leaf-gap{transform:none;margin:-80.5px 0 0 -106px;z-index:auto;background:radial-gradient(ellipse,#c0ff96,#00b179d9 31%,#044c39c2 47%,transparent 69%)}
+.leaf-gap:after{z-index:830;content:"";position:absolute;left:34%;top:29%;width:32%;height:42%;border-radius:96% 4%;background:linear-gradient(135deg,#efff97 47%,#186531 48% 52%,#a2fb52 53%);box-shadow:0 0 0 4px #064c31,0 0 22px #acffb4}
+@media(prefers-reduced-motion:reduce){.sun-petal:before,.sun-petal.sprout i{animation:none}}
