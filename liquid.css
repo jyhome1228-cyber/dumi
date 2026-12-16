@@ -1,0 +1,33 @@
+.glade.wreck.ooze .glade-field{background:none}
+.glade.wreck.ooze .glade-field:before{content:"";position:absolute;display:block;inset:0 auto 0 50%;width:var(--gorge-width);transform:translateX(-50%);opacity:1;z-index:-1;pointer-events:none;background:linear-gradient(#24153609,#2a165827),url(assets/raids/ooze-cave.webp) center/100% 100%}
+.glade.ooze .grove-meter,.glade.ooze .grove-skills span,.glade.ooze .glade-status{background:linear-gradient(#402f61,#1d143a);border-color:#d1b6ef;box-shadow:0 3px 8px #17042a88;color:#fff3ff}
+.glade.ooze .grove-meter i{background:linear-gradient(90deg,#d7339b,#ffb1e4)}
+#game .ooze-unit img{object-position:center bottom;filter:drop-shadow(0 5px 4px #3314425e);transform-origin:center bottom;animation:ooze-breathe 1.15s ease-in-out infinite alternate}
+#game .ooze-unit.liquid-mutant img{filter:hue-rotate(250deg) saturate(1.25) brightness(1.45) drop-shadow(0 0 8px #8afcff)}
+#game .ooze-unit.rage img{filter:drop-shadow(0 0 13px #fa2974) saturate(1.4)}
+#game .ooze-unit.struck img{filter:brightness(1.85) drop-shadow(0 0 7px #fface8)}
+#game .ooze-unit.dissolve img{animation:ooze-fade .36s ease-in forwards}
+.ooze-unit.dissolve .raid-minion-hp{display:none}
+#game .ooze-unit .raid-minion-hp{top:18%;gap:2px;padding:4px}
+#game .ooze-unit .raid-minion-hp i{width:9px;height:8px}
+#game .ooze-unit.liquid-mutant .raid-minion-hp i{width:7px}
+#game .ooze-unit .raid-minion-hp b{font-size:14px}
+.ooze-link{position:absolute;height:6px;transform-origin:left center;background:#ecffff;box-shadow:0 0 12px 4px #00cfff;border-radius:50%;animation:ooze-arc .45s ease-out forwards;z-index:899}
+#game .ooze .glade-bolt.hostile{background:radial-gradient(circle at 30% 24%,white 5%,#ff98ff 19%,#b0107d 48%,#5a075c 65%,#ffc6f3);box-shadow:0 0 12px #bc0264}
+.ooze-zone{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;border:4px dashed #ffe4ba;background:#9a105363;box-shadow:inset 0 0 16px #ff406f,0 0 0 2px #931842}
+.ooze-zone:before{content:'';position:absolute;inset:0;border-radius:50%;transform:scale(var(--fill,0));background:#ff387872}
+.ooze-zone.live:before{display:none}
+.ooze-zone.live{border-style:solid}
+.ooze-art{display:none;position:absolute;inset:-42% 1% 2%;filter:drop-shadow(0 4px 3px #4a164780)}
+.live .ooze-art{display:block;animation:gladeAppear .14s ease-out}
+.ooze-z0.live,.ooze-z2.live,.ooze-z1.live{z-index:840}
+.ooze-z3 .ooze-art,.ooze-z4 .ooze-art,.ooze-z5 .ooze-art{inset:0}
+.ooze-z5 .ooze-art{display:block;opacity:.45;animation:ooze-spin 2s linear infinite}
+.ooze-z5.live .ooze-art{opacity:1}
+.ooze-z5{overflow:hidden;border-width:7px}
+@keyframes ooze-breathe{to{transform:scale(1.05,.91)}}
+@keyframes ooze-fade{to{transform:scale(1.35,.12);opacity:0}}
+@keyframes ooze-arc{from{scale:0 1}40%{scale:1 1}to{opacity:0}}
+@keyframes ooze-spin{to{rotate:360deg}}
+@media(max-width:950px){.glade.wreck.ooze .grove-meter{width:30%;left:47%;font-size:10px}}
+@media(prefers-reduced-motion:reduce){#game .ooze-unit img,.ooze-zone .ooze-art,.ooze-link{animation:none}}
