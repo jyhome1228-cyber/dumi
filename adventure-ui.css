@@ -1,0 +1,90 @@
+/* Keep the scroll origin flush with the inside edge of the window. */
+html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.record-head,.enhance-top),.brief-head){padding-top:0!important;scroll-padding-top:82px;isolation:isolate;scrollbar-color:#68905c #efe8cd;scrollbar-width:thin}
+html body #game #overlay #dialog.dialog > :is(.record-head,.enhance-top),html body #game #overlay #dialog .brief-head{position:sticky!important;top:0!important;z-index:100!important;background:#fff6e8!important;margin:0 0 12px!important;padding:10px 0!important;border-bottom:1px solid #d7cba3!important;isolation:isolate;gap:10px!important}
+html body #game #overlay #dialog.dialog :is(.record-head,.enhance-top,.brief-head)::before{content:''!important;display:block!important;position:absolute!important;inset:-2px -40px 0!important;width:auto!important;height:auto!important;background:#fff6e8!important;pointer-events:none;z-index:-1!important}
+html body #game #overlay #dialog.dialog :is(.record-head,.enhance-top,.brief-head)::after{display:none!important}
+html body #game #overlay #dialog :is(.record-head,.enhance-top)>div:first-child{min-width:0;display:flex!important;align-items:center;gap:16px;flex-wrap:wrap}
+html body #game #overlay #dialog :is(.record-head,.enhance-top) h1{margin:0!important}
+html body #game #overlay #dialog :is(.record-head,.enhance-top) .record-close{flex:0 0 42px!important;align-self:center!important;margin:0!important}
+html body #game #overlay #dialog :is(.record-head,.enhance-top)>div:first-child>:is(span,small){font-size:13px!important;line-height:1.35;color:#50664b!important}
+html body #game #overlay #dialog .collection-card{transition:transform .15s,filter .15s}
+@media(hover:hover){#dialog .collection-card:hover{transform:translateY(-2px);filter:brightness(1.04)}}
+/* Village action bar */
+html body #game #overlay.splash #dialog .lobby-footer{width:min(710px,92%);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:11px 13px;background:linear-gradient(#24583f,#103529);border:2px solid #e5c778;border-radius:15px;box-shadow:0 0 0 3px #0b3426,0 7px 0 #0b291e,0 11px 24px #0a281f85,inset 0 0 0 3px #112f21,inset 0 0 0 4px #7d965a}
+html body #game #overlay.splash #dialog .lobby-world-controls{background:none;border:0;padding:0 4px;gap:8px;color:#ffefbd}
+html body #game #overlay.splash #dialog .lobby-world-controls button{display:grid;place-items:center;padding:0!important;width:40px;height:40px;min-width:0;border:1px solid #b79c56;background:#12392b;box-shadow:inset 0 0 0 2px #2c5a41;border-radius:50%;color:#ffedb3}
+html body #game #overlay.splash #dialog .lobby-adventure{grid-template-columns:1.2fr 1fr;gap:10px}
+html body #game #overlay.splash #dialog .lobby-adventure #chooseStage{display:grid!important;grid-template-columns:32% 1fr auto!important;align-items:center!important;gap:10px!important;padding:4px 10px 4px 4px!important;border:1px solid #a99b61!important;background:#0c2d22!important;height:64px!important;min-height:0!important;box-shadow:none!important}
+html body #game #overlay.splash #dialog #chooseStage .dock-art{width:100%!important;height:52px!important;object-fit:cover;object-position:70% center;border-radius:5px;margin:0!important}
+html body #game #overlay.splash #dialog #chooseStage:after{display:block!important;content:'›'!important;position:static!important;background:none!important;color:#f9df91;font-size:25px;width:auto;height:auto}
+html body #game #overlay.splash #dialog #chooseStage b{font-size:16px!important;line-height:1.3;white-space:nowrap}
+html body #game #overlay.splash #dialog #chooseStage small{color:#c5d8b8!important;letter-spacing:0}
+html body #game #overlay.splash #dialog .lobby-adventure #start{height:64px!important;min-height:0!important;border:9px solid transparent!important;border-image:var(--dumi-primary) 17 fill stretch!important;border-radius:0!important;background:none!important;padding:0 3px!important;box-shadow:none!important;font-size:clamp(16px,1.55vw,21px)!important;word-break:keep-all}
+html body #game #overlay.splash #dialog .lobby-destination{border-color:#c5b779!important;box-shadow:inset 0 0 0 3px #123c2c,inset 0 0 0 4px #779261,0 3px 0 #102d22!important}
+html body #game #overlay.splash #dialog .lobby-footer button:hover{filter:brightness(1.2)}
+/* Region navigator */
+html body #game #overlay:not(.splash) #dialog.dialog.stage-panel:has(.atlas){width:min(1050px,98%)!important;max-width:100%!important;height:auto!important;max-height:100%!important;padding:0 18px 18px!important}
+#game #dialog .atlas{color:#234732;text-align:left;letter-spacing:-.035em}
+#game #dialog .atlas nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#e6e8d3;border:1px solid #c6ccab;border-radius:10px;padding:4px;margin-bottom:14px}
+html body #game #overlay #dialog .atlas :is(nav button,.atlas-list button,.difficulty-choice){display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:0!important;width:100%!important;height:auto!important;margin:0!important;padding:10px 5px!important;border:1px solid transparent!important;border-image:none!important;border-radius:7px!important;background:none!important;color:#40583c!important;font-size:14px!important;font-weight:750;text-shadow:none!important;box-shadow:none!important;white-space:normal!important;word-break:keep-all;line-height:1.3!important;transition:background .14s}
+html body #game #overlay #dialog .atlas :is(nav button,.atlas-list button,.difficulty-choice):hover{background:#f8f4dc!important}
+html body #game #overlay #dialog .atlas :is(nav button,.atlas-list button,.difficulty-choice)[aria-pressed=true]{background:linear-gradient(125deg,#286747,#123d2d)!important;border-color:#174734!important;color:#fff5d4!important;box-shadow:inset 0 0 0 1px #d6b869,0 2px 4px #1d3c2525!important}
+#game #dialog .atlas-split{display:grid;grid-template-columns:minmax(205px,29%) minmax(0,1fr);gap:16px;align-items:start}
+#game #dialog .atlas-list{display:grid;gap:7px;position:relative}
+html body #game #overlay #dialog .atlas .atlas-list button{background:#fffdf3!important;border-color:#d5ceaf!important;display:grid!important;grid-template-columns:34% minmax(0,1fr) auto;gap:10px;padding:5px 10px 5px 5px!important;text-align:left!important}
+html body #game #overlay #dialog .atlas .atlas-list img{width:100%!important;height:clamp(49px,7vh,70px)!important;object-fit:cover;object-position:75% center;border-radius:4px;margin:0!important}
+#game #dialog .atlas-list small,#game #dialog .atlas-scene small{display:block;font-size:11px;letter-spacing:.08em;font-weight:800;margin-bottom:4px;opacity:.82}
+#game #dialog .atlas-list b{font-size:15px}
+#game #dialog .atlas-list i{font-size:13px;font-style:normal}
+#game #dialog .atlas-scene{position:relative;isolation:isolate;background:#244b36;overflow:hidden;border-radius:12px;box-shadow:0 2px 4px #24342035;border:2px solid #8e804e;height:clamp(185px,30vh,320px);color:white}
+html body #game #dialog .atlas-scene img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:66% center;margin:0!important;z-index:-2}
+#game #dialog .atlas-scene:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#041f1cde,transparent 73%),linear-gradient(0deg,#021d1860,transparent 50%);z-index:-1}
+#game #dialog .atlas-scene:after{content:'';position:absolute;inset:6px;border:1px solid #f5dd9f88;border-radius:7px}
+#game #dialog .atlas-scene>div{position:absolute;left:5%;bottom:13%;max-width:64%;text-shadow:0 2px 4px #071e18}
+#game #dialog .atlas-scene strong{display:block;font-size:clamp(25px,3vw,40px);line-height:1.25;letter-spacing:-.05em;margin:4px 0 7px}
+#game #dialog .atlas-scene small{color:#ffdf8d;opacity:1;font-size:13px}
+#game #dialog .atlas-scene span{font-size:14px}
+#game #dialog .atlas-meta,#game #dialog .atlas-level,#game #dialog .atlas-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+#game #dialog .atlas-meta>div{padding:9px 14px;line-height:1.45;background:#f2efdb;border-radius:8px;min-width:0}
+#game #dialog .atlas-meta :is(small,span){display:block;font-size:12px;color:#607157}
+#game #dialog .atlas-meta b{font-size:16px}
+html body #game #dialog .atlas-meta img{float:right;width:46px!important;height:46px!important;margin:8px 0 0!important;object-fit:contain}
+html body #game #overlay #dialog .atlas .difficulty-choice{background:#fffdf4!important;border-color:#b9c4a5!important;flex-direction:column;gap:3px}
+html body #game #overlay #dialog .atlas .difficulty-choice span{color:inherit!important;opacity:.88;font-size:12px!important}
+html body #game #overlay #dialog .atlas .difficulty-choice b{font-size:16px!important;color:inherit!important}
+#game #dialog .atlas-tools{grid-template-columns:1fr 2fr}
+html body #game #dialog .atlas-tools button{width:100%!important;margin:0!important;min-height:48px!important;font-size:16px!important}
+.atlas-best,.atlas-quota{text-align:center;font-size:13px;margin:8px 0;color:#576a4d}
+@media(max-width:800px),(max-height:550px){
+html body #game #overlay.splash #dialog .lobby-footer{width:min(590px,94%);padding:8px;gap:6px;bottom:10px}
+html body #game #overlay.splash #dialog .lobby-world-controls span{display:none}
+html body #game #overlay.splash #dialog .lobby-adventure :is(#start,#chooseStage){height:49px!important}
+html body #game #overlay.splash #dialog #chooseStage .dock-art{height:37px!important}
+html body #game #overlay.splash #dialog #chooseStage b{font-size:13px!important}
+#game #dialog .atlas-list b{font-size:13px}
+}
+@media(max-width:700px){
+html body #game #overlay:not(.splash) #dialog.dialog.stage-panel:has(.atlas){padding:0 8px 10px!important;width:100%!important}
+html body #game #overlay #dialog :is(.record-head,.enhance-top)>div:first-child{gap:4px!important}
+html body #game #overlay #dialog :is(.record-head,.enhance-top)>div:first-child>:is(span,small){display:none!important}
+#game #dialog .atlas nav{gap:2px;padding:2px;margin-bottom:8px}
+html body #game #overlay #dialog .atlas nav button{font-size:12px!important;padding:7px 2px!important}
+#game #dialog .atlas-split{display:block}
+#game #dialog .atlas-list{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin-bottom:4px;touch-action:pan-x pan-y}
+html body #game #overlay #dialog .atlas .atlas-list button{flex:0 0 116px;display:flex!important;flex-direction:column;gap:3px;padding:4px!important;scroll-snap-align:start;position:relative}
+#game #dialog .atlas-list i{position:absolute;top:5px;right:5px;color:#fff;background:#123729bf;border-radius:3px;padding:2px 4px}
+#game #dialog .atlas-list small{display:none}
+#game #dialog .atlas-scene{height:165px}
+#game #dialog .atlas-meta>div{padding:7px}
+#game #dialog .atlas-meta b{font-size:13px}
+html body #game #dialog .atlas-meta img{width:26px!important;height:26px!important}
+#game #dialog .atlas-scene span{font-size:12px}
+html body #game #overlay #dialog .atlas .difficulty-choice span{font-size:10px!important}
+}
+@media(max-width:560px){
+html body #game #overlay.splash #dialog .lobby-footer{display:flex;flex-direction:column;gap:6px}
+html body #game #overlay.splash #dialog .lobby-world-controls{position:absolute!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content!important;bottom:calc(100% + 8px)!important;background:#133827!important;border:1px solid #d3bf7f;padding:3px;border-radius:25px}
+html body #game #overlay.splash #dialog .lobby-world-controls button{width:34px;height:34px}
+html body #game #overlay.splash #dialog .lobby-adventure #chooseStage{gap:4px!important;padding-right:4px!important}
+html body #game #overlay.splash #dialog #chooseStage small{font-size:9px!important}
+}
