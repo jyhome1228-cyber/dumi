@@ -497,3 +497,20 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 @keyframes raidClearIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#game .raid-clear-banner{animation:none}}
 .hc-score-breakdown{font-size:clamp(10px,1.45vw,13px);font-weight:650;color:#e2f2d9;line-height:1.5;white-space:normal}
+
+/* v117: independent motion, native-resolution art and per-hit health. */
+#game.raid-native .raid-minion.liquid-minion{width:12.24%}
+#game.raid-native .raid-minion{animation:none!important;transition:none!important}
+#game.raid-native .raid-minion img{animation:none!important;transition:filter .12s ease}
+#game.raid-native .raid-minion.raid-hit img{filter:brightness(1.65) saturate(.7)}
+#game.raid-native .raid-minion.raid-minion-dead{opacity:.35;pointer-events:none}
+.raid-minion-hp{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);display:flex;align-items:center;gap:2px;padding:3px 4px;border:1px solid #e2cf93;border-radius:4px;background:#182b29e8;white-space:nowrap;box-shadow:0 1px 3px #0006}
+.raid-minion-hp i{display:block;width:clamp(5px,.65vw,12px);height:6px;border-radius:1px;background:#403f45}
+.raid-minion-hp i.full{background:#f5d05b}.raid-minion-hp i.low{background:#f46f64}.raid-minion-hp b{color:#fff4c9;font-size:10px;line-height:1;margin-left:2px}
+#game.raid-native .raid-boss{animation:none!important;will-change:transform}
+#game .projectile.raid-liquid-shot{width:clamp(24px,3.5%,55px);height:auto;aspect-ratio:var(--raid-art-ratio);background-origin:border-box;filter:drop-shadow(0 0 5px #ff74c4);transform:translate(-50%,-50%) scaleX(var(--raid-art-facing,1))}
+#game .projectile.raid-aim-shot{transform:translate(-50%,-50%) rotate(var(--raid-shot-angle))}
+
+body.abyss-native-run #controlDock #whaleSkill.raid-up-skill #whaleSkillIcon{display:none!important}
+body.abyss-native-run #controlDock #whaleSkill.raid-up-skill kbd{font-size:0!important}
+body.abyss-native-run #controlDock #whaleSkill.raid-up-skill kbd::after{content:'U';font-size:11px}
