@@ -45,3 +45,11 @@ html body #hiddenChallenge .hc-back{margin-top:16px!important}
 html body #dialog .hc-loot{justify-content:flex-start}
 html body #dialog .hc-loot img{margin:0!important;display:block;width:28px!important;height:28px!important;flex:0 0 28px}
 .hc-stat strong:before{content:"남은 도전 ";font-size:11px;vertical-align:middle;letter-spacing:-.03em}
+
+/* Lobby: both main actions use the same footprint and the original forest bevel. */
+html body .overlay.splash #dialog :is(#chooseStage,#start){width:min(365px,100%)!important;max-width:none!important;height:64px!important;min-height:64px!important;box-sizing:border-box;margin:0!important}
+html body .overlay.splash #dialog #chooseStage{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-width:9px!important;padding:0 10px!important;line-height:1.1}
+html body .overlay.splash #dialog #chooseStage b{font-size:20px;font-weight:850}
+html body .overlay.splash #dialog #chooseStage small{font-size:11px;font-weight:700;color:#e5eccb;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body #hiddenChallenge .hc-controls button{touch-action:none}
+@media(max-width:720px),(max-height:570px){html body .overlay.splash #dialog :is(#chooseStage,#start){height:49px!important;min-height:49px!important;border-width:6px!important}html body .overlay.splash #dialog #chooseStage b{font-size:16px}html body .overlay.splash #dialog #chooseStage small{font-size:10px}html body #hiddenChallenge .hc-controls button{font-size:12px;padding:3px 5px}}
