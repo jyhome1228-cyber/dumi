@@ -252,3 +252,38 @@ html body #accountDialog .account-trial-notice[hidden]{display:none!important}
 #hiddenChallenge .hc-catch-prize{display:flex;align-items:center;justify-content:center;gap:13px;margin:10px auto;padding:12px;background:#fff4c4;border:1px solid #c9aa54;border-radius:8px;font-size:24px;color:#265338}
 #hiddenChallenge .hc-catch-prize img{width:72px;height:72px;object-fit:contain}
 #hiddenChallenge .hc-catch-prize.rare{background:linear-gradient(#fff8df,#e7d396);border-color:#b68d2f}
+
+/* v98: touch gestures and non-overlapping stage detail layout. */
+html,body{touch-action:manipulation}
+button,a,[role="button"],summary,input,select,textarea{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body.touch-device :is(#controlDock,#mobileStick,#controlDock .control,#hiddenChallenge canvas,#hiddenChallenge .hc-controls button){touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html body.touch-device :is(.game,.dialog,#accountDialog,#hiddenChallenge){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body.touch-device :is(input,textarea,select){font-size:16px!important}
+.stick-track .stick-north,.stick-track .stick-south{left:50%;right:auto;transform:translateX(-50%);font-size:22px;line-height:1;pointer-events:none}
+.stick-track .stick-north{top:2px}.stick-track .stick-south{top:auto;bottom:2px}
+.stick-track .stick-west,.stick-track .stick-east{pointer-events:none}
+.touch-device #mobileStick{min-width:0;min-height:0;padding-bottom:14px}
+.touch-device .stick-track{flex:none;max-width:100%;max-height:calc(100% - 3px);aspect-ratio:1}
+.touch-device .stick-label{white-space:nowrap;font-size:10px;line-height:12px;bottom:0}
+.touch-device .stick-thumb{width:38%;height:38%}
+@media(min-width:700px) and (min-height:540px){
+ html body.ipad-mode #controlDock .stick-track{width:108px!important;height:108px!important}
+ html body.ipad-mode #controlDock .stick-thumb{width:44px!important;height:44px!important}
+}
+html body .overlay:not(.splash) #dialog.dialog.brief-panel:has(.brief-scroll){
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;scrollbar-gutter:auto!important;
+ height:min(850px,100%)!important;min-width:0!important;max-width:96%!important;padding:8px 12px 10px!important;
+}
+html body #dialog .stage-brief:has(.brief-scroll){height:100%;min-height:0;min-width:0;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:8px!important;overflow:hidden}
+html body #dialog .stage-brief:has(.brief-scroll) .brief-head{position:static!important;min-width:0;z-index:auto!important;padding:0 0 6px!important;border-bottom:1px solid #d6c18b}
+html body #dialog .stage-brief:has(.brief-scroll) .brief-head::before{display:none!important}
+html body #dialog .stage-brief .brief-scroll{min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding:2px 5px 6px 0;scrollbar-width:thin;scrollbar-color:#659351 #f5ead4;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+html body #dialog .stage-brief .brief-scroll>*{flex-shrink:0;min-width:0;max-width:100%}
+html body #dialog .stage-brief:has(.brief-scroll) .brief-actions{position:static!important;inset:auto!important;z-index:auto!important;min-width:0;background:#fcf2e5!important;border-top:1px solid #d6c18b;padding:8px 0 3px!important;margin:0!important;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
+html body #dialog .stage-brief .brief-actions button{min-width:0!important;min-height:44px!important;white-space:normal;overflow-wrap:anywhere;margin:0!important}
+html body .dialog :is(.record-head,.enhance-top,.hc-head){min-width:0}
+html body .dialog :is(.record-head,.enhance-top,.hc-head)>*{min-width:0}
+html body .dialog .record-close{flex-shrink:0}
+.touch-help{background:#eaf0df;border:1px solid #b9c9a7;border-radius:8px;padding:10px 12px;margin:8px 0 12px;text-align:left}
+.touch-help h3{margin:0 0 5px;font-size:15px}.touch-help p{margin:5px 0!important}
+@media(max-width:540px){html body .overlay:not(.splash) #dialog.dialog.brief-panel:has(.brief-scroll){padding:5px 5px 6px!important;max-width:100%!important}html body #dialog .stage-brief .brief-actions button{font-size:13px!important}}
