@@ -401,3 +401,9 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.6
 /* Rare boss ultimates stand apart from regular attack warnings. */
 #game .raid-hazard.ultimate-hazard.warning,#game .abyss-native-hazard.ultimate-hazard.warning{border:3px solid #ffcb80;background:repeating-linear-gradient(135deg,#d9343a66 0 9px,#9a243722 9px 18px);box-shadow:0 0 15px #ff5c4388;animation:raidWarn .35s alternate infinite}
 #game .raid-hazard.ultimate-hazard:not(.warning),#game .abyss-native-hazard.ultimate-hazard:not(.warning),#game .projectile.ultimate-shot{filter:drop-shadow(0 0 9px #ff693e) drop-shadow(0 0 4px #ffdf8f)}
+
+/* v109 journey reward reveal */
+#hiddenChallenge [data-journey-rewards][hidden],#hiddenChallenge [data-reveal][hidden]{display:none!important}
+#hiddenChallenge .hc-reveal-button{width:100%;min-height:48px;margin:12px 0}
+#hiddenChallenge .hc-reward-revealed{animation:hcRewardReveal .28s ease-out both}@keyframes hcRewardReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#hiddenChallenge .hc-reward-revealed{animation:none}}
