@@ -54,3 +54,68 @@ html body #game.in-grove .status button{min-height:0!important;height:20px!impor
 @media(max-height:550px) and (min-width:700px){
 body:not(.touch-device):has(#game.in-grove) #game.in-grove{min-height:0!important;height:calc(100dvh - 146px)!important}
 }
+/* Preserve the right-hand subject on extra-wide stage banners. */
+#game .map-arrival{isolation:isolate;overflow:hidden;background-position:right center;padding:7%}
+#game .map-arrival>img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;object-position:94% center;z-index:-3;margin:0!important}
+#game .map-arrival:before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#021d18fc 0%,#03261de8 19%,#09281e66 50%,transparent 72%),linear-gradient(0deg,#051f19b8,transparent 34%)}
+#game .map-arrival:after{content:'';position:absolute;inset:12px;pointer-events:none;border:1px solid #f8db91aa;outline:1px solid #e3cc8055;outline-offset:4px;border-radius:9px}
+#game .map-arrival>div{width:min(440px,48%);gap:14px}
+#game .map-arrival small{letter-spacing:.12em}
+#game .map-arrival i{height:8px;box-shadow:0 0 0 3px #081f1bc9}
+#game .map-arrival b{font-size:13px;color:#f9f3d9}
+#game .map-arrival strong{letter-spacing:-.055em}
+#game .map-arrival span{color:#f8f5db;font-weight:650;font-size:clamp(12px,1.1vw,16px)}
+.grove-skills,.grove-meter{position:absolute;pointer-events:none;display:flex;gap:6px;bottom:2%;left:1.5%;font-size:clamp(11px,1vw,14px);font-weight:800;color:#ffefb2}
+.grove-skills span,.grove-meter{border:1px solid #d8b86b;background:linear-gradient(#204839,#0a2921);box-shadow:0 2px 0 #041f19,inset 0 0 0 2px #103427;padding:7px 10px;border-radius:7px}
+.grove-skills .waiting{color:#c9d4c9;border-color:#799783;background:#162d29e6}
+.grove-meter{display:block;top:3%;bottom:auto;left:50%;transform:translateX(-50%);width:min(31%,355px);text-align:center;overflow:hidden;color:#ffedc0;padding:7px 4px 12px}
+.grove-meter[hidden],.glade-status[hidden]{display:none}
+.grove-meter i{position:absolute;bottom:0;left:0;height:6px;background:linear-gradient(90deg,#e96448,#ffcc69)}
+.grove-meter.with-tip{top:calc(3% + 50px)}
+#game .glade-mob.venom img{filter:drop-shadow(0 0 12px #eb87ff) drop-shadow(0 0 18px #7210bd)}
+#game .glade-king.enraged:not(.venom) img{filter:drop-shadow(0 0 12px #fe5123)}
+#game .glade-bolt.hostile{width:32px;height:32px;margin:-16px;background:transparent url(assets/vector/poison.svg) center/contain no-repeat;box-shadow:0 0 12px #c54aff;filter:drop-shadow(0 0 2px #fff)}
+#game .glade-player.charging-dash img{filter:drop-shadow(0 0 10px #b9ff99) brightness(1.35)}
+.grove-wave{position:absolute;pointer-events:none;z-index:998;transform:translate(-50%,-50%);width:492px;height:373px;border:6px solid #fff6bc;border-radius:50%;box-shadow:0 0 16px #f6b839,inset 0 0 45px #ffbf38;animation:quake-ring .56s ease-out forwards}
+.grove-wave:before,.grove-wave:after{content:'';position:absolute;inset:9%;border:3px dashed #fff4b8;border-radius:50%}
+.grove-wave:after{inset:24%;border:4px solid #ffe18c}
+@keyframes quake-ring{0%{transform:translate(-50%,-50%) scale(.06)}68%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media(max-width:940px),(max-height:540px){
+#game.in-grove #goal{display:none!important}
+.grove-skills{bottom:3%;font-size:10px;gap:3px}
+.grove-skills span{padding:5px}
+.grove-meter,.grove-meter.with-tip{top:3%;width:26%;font-size:11px}
+.glade-status{bottom:3%;top:auto;left:auto;right:2%;transform:none;max-width:54%;white-space:normal;word-break:keep-all}
+#game .map-arrival>div{gap:6px;width:54%}
+}
+@media(max-width:590px){
+#game .map-arrival>img{height:62%!important;object-position:88% center}
+#game .map-arrival{align-items:flex-end;padding:9% 7%}
+#game .map-arrival:before{background:linear-gradient(0deg,#061f1b 0%,#072921 39%,transparent 80%)}
+#game .map-arrival>div{width:100%}
+.grove-meter,.grove-meter.with-tip{top:auto;bottom:10%;width:54%}
+.grove-skills{flex-direction:column}
+}
+/* Rescue summary */
+html body #game #overlay:not(.splash) #dialog.dialog.crystal-batch-panel{
+ background:radial-gradient(ellipse at 15% 0,#22614b,transparent 65%),linear-gradient(120deg,#113e32,#091f1c)!important;
+ border:6px double #dfc47d!important;border-image:none!important;border-radius:16px!important;
+ box-shadow:0 0 0 4px #0b271e,0 12px 42px #001b1599,inset 0 0 0 3px #0a291f!important;
+ padding:clamp(12px,2.2vw,26px)!important;color:#fff4d5!important;width:min(570px,96%)!important}
+#game #dialog .crystal-result-head{gap:16px;margin-bottom:18px}
+html body #game #dialog .crystal-result-head img{filter:drop-shadow(0 0 10px #80fdd38c);width:52px!important;height:56px!important}
+html body #game #dialog .crystal-result-head h1{color:#fff3c8!important;font-size:clamp(18px,2vw,24px)!important;letter-spacing:-.045em;text-shadow:0 2px 2px #021b16!important;background:none!important;border:none!important;padding:0!important}
+#game #dialog .crystal-result-head span{display:block;margin-top:4px;color:#c1dec9;font-size:13px}
+#game #dialog .crystal-batch-stats>div,#game #dialog .crystal-batch-item{border:1px solid #577361;background:#0b2a23;color:#fbf2d1;padding:12px 4px!important;border-radius:8px}
+#game #dialog .crystal-batch-stats span{font-size:12px;color:#d2dfcf;margin-bottom:4px}
+#game #dialog .crystal-batch-stats b{font-size:22px;color:#ffe7aa}
+#game #dialog .crystal-batch-stats .crystal-alive{background:#174c37;border-color:#81ba75}
+#game #dialog .crystal-batch-stats .crystal-alive b{color:#b3ffb9}
+#game #dialog .crystal-batch-stats .crystal-failed b{color:#f3c9aa}
+#game #dialog .crystal-batch-label,#game #dialog .crystal-batch-item strong{color:#ffde90!important}
+#game #dialog .crystal-batch-item small{color:#bcdbc8}
+#game #dialog .crystal-result-footer{margin-top:16px;padding-top:12px;border-color:#c1b46955}
+#game #dialog .crystal-retry{text-align:center;display:grid;justify-items:center;gap:6px;padding:20px 0 4px;color:#ffefd0}
+#game #dialog .crystal-retry img{width:48px!important;height:48px!important;filter:grayscale(.65);opacity:.72;margin:0!important}
+#game #dialog .crystal-retry span{font-size:13px;color:#c2d4c5}
+@media(max-height:500px){#game #dialog .crystal-retry img{display:none}#game #dialog .crystal-result-head{margin-bottom:6px}#game #dialog .crystal-retry{padding:9px 0 0}}

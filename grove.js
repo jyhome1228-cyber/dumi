@@ -11,7 +11,48 @@ function openGrove(){
  const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
  const oldLabel=label.textContent,oldAria=front.getAttribute('aria-label'),oldStick=stick.getAttribute('aria-label');
- label.textContent='회피';front.setAttribute('aria-label','이동 방향으로 회피');stick.setAttribute('aria-label','상하좌우 이동');
+ label.textContent='땅울림';front.setAttribute('aria-label','땅울림');stick.setAttribute('aria-label','이동 · 위나 좌우 두 번 돌격 · 아래 두 번 땅울림');
+ const skills=node('grove-skills',root);
+ skills.innerHTML='<span></span><span></span>';
+ const bossMeter=node('grove-meter',root);bossMeter.hidden=true;
+ bossMeter.innerHTML='<b></b><i></i>';
+ let quakeAt=0,verticalAt=-Infinity,verticalDir=0,spawnCount=0;
+ function verticalTap(sign,windowMs=350){
+  const now=performance.now();
+  if(!sceneInputReady()||!sign)return;
+  const twice=sign===verticalDir&&now-verticalAt<=windowMs;
+  verticalDir=sign;verticalAt=twice?-Infinity:now;
+  if(twice)return sign===1?quake():dash(0,-1)
+ }
+ function quake(){
+  if(!sceneInputReady()||state.hp<=0||elapsed<quakeAt)return false;
+  quakeAt=elapsed+6;hopEnd=0;airJumpUsed=false;
+  window.DumiAudio?.play('slam');
+  const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
+  setTimeout(()=>wave.remove(),600);
+  let count=0;
+  for(const e of [...enemies]){
+   if(dist(me,e)>246)continue;
+   strike(e,e.big?9:Math.ceil(e.hp),'stomp');count++
+  }
+  for(let i=bolts.length-1;i>=0;i--){
+   const b=bolts[i];if(b.hostile&&dist(me,b)<=246){b.el.remove();bolts.splice(i,1)}
+  }
+  popup(count?'땅울림 · '+count+'마리 적중':'땅울림','#ffe695');return true
+ }
+ function skillUI(){
+  const dashWait=Math.ceil(rushReadyAt-elapsed),quakeWait=Math.ceil(quakeAt-elapsed);
+  setText(skills.firstChild,'↑↑ 돌격  '+(dashWait>0?dashWait+'초':'준비'));
+  setText(skills.lastChild,'↓↓ 땅울림  '+(quakeWait>0?quakeWait+'초':'준비'));
+  skills.firstChild.classList.toggle('waiting',dashWait>0);skills.lastChild.classList.toggle('waiting',quakeWait>0);
+  setText(label,quakeWait>0?quakeWait+'초':'땅울림');
+  bossMeter.hidden=!bossMob;
+  if(bossMob){
+   const ratio=bossMob.hp/bossMob.maxHp;
+   setText(bossMeter.firstChild,'황금 듀미  '+(ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
+   bossMeter.lastChild.style.width=100*ratio+'%'
+  }
+ }
  const keys=new Set(),items=[],bolts=[],rand=(a,b)=>a+(b-a)*Math.random(),dist=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*1.32);
  const scaleAt=v=>.69+.39*v/H;
  let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
@@ -59,10 +100,10 @@ function openGrove(){
  }
  function mob(big=false,p=spot(430)){
   if(!p)return;
-  const color=big?'hidden-gold':['purple','red','cyan'][Math.floor(Math.random()*3)];
+  const color=big?'hidden-gold':['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,color));
-  e.hp=e.maxHp=big?(hero?27:18):(hero?3:2);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
-  e.next=elapsed+rand(1.4,3);e.retreat=0;e.charge=0;e.think=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
+  e.hp=e.maxHp=big?(hero?108:72):(hero?4.5:3);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
+  e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.think=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
   enemies.push(e);if(big){bossMob=e;window.DumiAudio?.setBoss(true)}
  }
  function move(q,du,dv){
@@ -97,15 +138,15 @@ function openGrove(){
  }
  function hurt(amount){
   if(elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
-  hitAt=elapsed+1.3;impact(me,'#ff8566');hit('bossAttack',false,amount)
+  hitAt=elapsed+1.05;impact(me,'#ff8566');hit('bossAttack',false,amount)
  }
  function strike(e,power,kind='blast'){
   const i=enemies.indexOf(e);if(i<0)return;
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
- function shoot(from,to,hostile=false,power=1){
-  const angle=Math.atan2(to.v-from.v,to.u-from.u),speed=hostile?258:800;
-  const b=node('glade-bolt'+(hostile?' hostile':''));bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+1.9})
+ function shoot(from,to,hostile=false,power=1,offset=0){
+  const angle=Math.atan2(to.v-from.v,to.u-from.u)+offset,speed=hostile?(from.big?335:290):800;
+  const b=node('glade-bolt'+(hostile?' hostile':''));bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
  function attackGrove(){
   if(!sceneInputReady()||elapsed<attackAt||state.level<3)return;
@@ -118,7 +159,7 @@ function openGrove(){
    const b=bolts[i],a=b.u+b.dx*dt,c=b.v+b.dy*dt;
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
-   if(!gone&&b.hostile&&dist(b,me)<48){hurt(16);gone=true}
+   if(!gone&&b.hostile&&dist(b,me)<48){hurt(b.power);gone=true}
    else if(!gone&&!b.hostile){const e=enemies.find(e=>dist(e,b)<(e.big?87:52));if(e){strike(e,b.power);gone=true}}
    if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else b.el.style.transform='translate('+a+'px,'+(c-38)+'px)'
   }
@@ -127,33 +168,50 @@ function openGrove(){
   const d=dist(me,e),before=at(e.u,e.v),big=e.big;
   if(elapsed<(e.companionStunUntil||0)){e.el.classList.add('frozen');return}
   e.el.classList.remove('frozen');
+  const angry=big&&e.hp<=e.maxHp*.5;
+  if(big){
+   if(angry&&!e.angry){e.angry=true;e.el.classList.add('enraged');say('황금 듀미 분노 · 독 구슬을 피하세요!')}
+   if(elapsed>=e.volley&&!e.wind&&elapsed>=e.charge){
+    if(!e.charging){e.charging=true;e.el.classList.add('venom');e.volley=elapsed+.8}
+    else{
+     e.charging=false;e.el.classList.remove('venom');
+     const count=angry?16:10;
+     for(let i=0;i<count;i++)shoot(e,me,true,angry?28:24,i*2*Math.PI/count);
+     e.volley=elapsed+(angry?2.9:4.6)
+    }
+   }
+  }
   if(e.wind&&elapsed>=e.wind){
    e.wind=0;e.line.remove();e.line=null;e.charge=elapsed+(big?.59:.3)
   }
   if(elapsed<e.charge){
-   const du=e.ax*dt*(big?790:450),dv=e.ay*dt*(big?790:450);
+   const du=e.ax*dt*(big?(angry?970:835):510),dv=e.ay*dt*(big?(angry?970:835):510);
    if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
    else{e.charge=0;impact(e,'#ffe999');e.companionStunUntil=elapsed+1.25}
-   if(dist(me,e)<(big?104:66)&&elapsed>=hopEnd){hurt(big?32:18);e.charge=0;e.retreat=elapsed+.83}
+   if(dist(me,e)<(big?104:66)&&elapsed>=hopEnd){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
    }else if(elapsed<e.retreat){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
-  }else if(!e.wind&&elapsed>=e.next&&d<(big?600:350)&&land.clear(e.u,e.v,me.u,me.v)){
-   e.next=elapsed+(big?3.9:4.7);
-   if(e.color==='cyan'){shoot(e,me,true);impact(e,'#cf90ff')}
+  }else if(!e.wind&&!e.charging&&elapsed>=e.next&&d<(big?670:e.color==='cyan'?735:385)&&land.clear(e.u,e.v,me.u,me.v)){
+   e.next=elapsed+(big?(angry?2.55:3.3):e.color==='cyan'?rand(2.45,3.3):3.8);
+   if(e.color==='cyan'){
+    const fan=hero||elapsed>16||state.level>=4;
+    for(const offset of fan?[-.23,0,.23]:[0])shoot(e,me,true,20,offset);
+    impact(e,'#cf90ff')
+   }
    else{
     const angle=Math.atan2(me.v-e.v,me.u-e.u);e.ax=Math.cos(angle);e.ay=Math.sin(angle);
-    e.wind=elapsed+(big?1.1:.75);
-    e.line=node('glade-line');Object.assign(e.line.style,{left:e.u+'px',top:e.v+'px',width:(big?470:140)+'px',transform:'rotate('+angle+'rad)'})
+    e.wind=elapsed+(big?(angry?.68:.93):.68);
+    e.line=node('glade-line');Object.assign(e.line.style,{left:e.u+'px',top:e.v+'px',width:(big?(angry?572:493):153)+'px',transform:'rotate('+angle+'rad)'})
    }
-  }else if(!e.wind){
-   const chase=big||d<520;
+  }else if(!e.wind&&!e.charging){
+   const chase=big||d<720;
    if(elapsed>e.think){
     e.think=elapsed+(chase?.6:2.8);
     const p=chase?me:spot();
     if(p)e.route=land.route(e.u,e.v,p.u,p.v)
    }
-   if(d>(e.color==='cyan'?220:big?108:60))toward(e,e.route,dt*(chase?big?108:85:46)*(elapsed<(e.companionSlowUntil||0)?.5:1));
+   if(d>(e.color==='cyan'?220:big?108:60))toward(e,e.route,dt*(chase?big?(angry?182:140):107:58)*(elapsed<(e.companionSlowUntil||0)?.5:1));
    if(d<(big?98:66)&&elapsed>=hopEnd){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
    for(const other of enemies){
     if(other===e)continue;
@@ -175,15 +233,15 @@ function openGrove(){
   else{if(elapsed<hopStart+.65&&hopStart>0)return;airJumpUsed=false}
   hopStart=elapsed;hopEnd=elapsed+.5;window.DumiAudio?.play('jump')
  }
- function dash(d){
+ function dash(d,forward=0){
   if(!sceneInputReady()||elapsed<rushReadyAt||whaleActive())return false;
   const a=d||mobileStickX||Number(held.has('right'))-Number(held.has('left')),b=d?0:mobileStickY||Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
-  dashX=a||(!b?attackDirection:0);dashY=b;dashEnd=elapsed+.22;rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
+  dashX=forward?0:a||(!b?attackDirection:0);dashY=forward||b;dashEnd=elapsed+.25;me.el.classList.add('charging-dash');rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
  }
  function walk(dt){
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
-  if(elapsed<dashEnd){dx=dashX;dy=dashY}
+  if(elapsed<dashEnd){dx=dashX;dy=dashY}else me.el.classList.remove('charging-dash');
   let delta=[0,0],speed=dt*(elapsed<dashEnd?1020:whaleActive()?500:350);
   if(dx||dy){path=[];const len=Math.max(1,Math.hypot(dx,dy));delta=move(me,dx*speed/len,dy*speed/len*.76)}
   else if(path.length)delta=toward(me,path,speed);
@@ -193,7 +251,7 @@ function openGrove(){
   const riding=whaleActive();
   if(riding)setImage(me.img,duvkArt(whaleRideSpecies,state.level,state.color)[attackDirection<0?2:5]||duvkArt(whaleRideSpecies,state.level,state.color)[0]);
   const rising=elapsed<hopEnd;
-  if(elapsed<dashEnd)for(const e of [...enemies])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,2,'stomp')}
+  if(elapsed<dashEnd)for(const e of [...enemies])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,e.big?6:5,'stomp')}
   if(!rising&&hopEnd){hopEnd=0;airJumpUsed=false;impact(me,'#d0ffc5');for(const e of [...enemies])if(dist(me,e)<126)strike(e,2,'stomp')}
   const height=rising?Math.sin((elapsed-hopStart)*Math.PI*2)*95:Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
   me.img.style.transform='translateY('+(-height)+'px) scale('+(riding?1.5:1+stage(state.level)*.09)+')';
@@ -213,12 +271,16 @@ function openGrove(){
    if(o===portal){show('cleared');return}
    hit(o.id)
   }
-  if(!bossMob&&!warn&&!bossDone&&(state.level>=5||elapsed>26)){
+  if(!bossMob&&!warn&&!bossDone&&(state.level>=5||elapsed>21)){
    const p=spot(460)||spot(240);
    if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 원을 피하세요')}
   }
   if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;say('황금 듀미 등장! 바위 뒤로 피하세요')}
-  if(elapsed>=spawnAt&&enemies.length<5){spawnAt=elapsed+5.5;mob()}
+  const cap=(hero?10:8)+Math.min(4,Math.floor(elapsed/12));
+  if(elapsed>=spawnAt&&enemies.length<cap){
+   spawnAt=elapsed+(hero?1.55:2.15);
+   mob(false,spot(390)||spot(265))
+  }
   if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
   tickCompanion(dt);
   if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;for(const e of [...enemies])if(dist(e,me)<225)strike(e,10,'companionKill')}
@@ -231,8 +293,8 @@ function openGrove(){
    bossMob=null
   }
   if(state.level>=CLEAR_LEVEL&&!portal){portal=item('exit',at(797,540));say('숲 중앙에 수정체가 나타났어요!')}
-  if(elapsed>=announceEnd)setText(notice,portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'황금 듀미  ·  '+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp:'초보자의 숲   ·   Lv.'+state.level+' / 12');
-  if(elapsed>=nextUI){ui();nextUI=elapsed+.065}
+  if(elapsed>=announceEnd)setText(notice,portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':'초보자의 숲   ·   Lv.'+state.level+' / 12');
+  notice.hidden=!!bossMob&&elapsed>=announceEnd&&!portal;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
  }
  const input=e=>{
   if(!sceneInputReady()||e.button!==0)return;
@@ -242,19 +304,21 @@ function openGrove(){
   if(path.length){const [a,b]=path[path.length-1];ring.style.left=a+'px';ring.style.top=b+'px';ring.hidden=false}
  };
  root.addEventListener('pointerdown',input,opts);
- document.addEventListener('keydown',e=>{if(sceneInputReady()&&e.code==='ShiftLeft'){if(!e.repeat)dash(0);return}if(!sceneInputReady()||!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)keys.add(e.code)},{...opts,capture:true});
+ document.addEventListener('keydown',e=>{if(sceneInputReady()&&e.code==='ShiftLeft'){if(!e.repeat)dash(0);return}if(!sceneInputReady()||!['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!keys.has(e.code)){keys.add(e.code);verticalTap(['ArrowUp','KeyW'].includes(e.code)?-1:1)}},{...opts,capture:true});
  document.addEventListener('keyup',e=>keys.delete(e.code),opts);
  window.addEventListener('blur',()=>keys.clear(),opts);
  for(const [u,v] of [[665,612],[899,582],[976,482],[594,715],[1200,538],[354,617],[750,473],[1100,378]])item('xp',at(u,v));
- item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));camera();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
- return {update,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,reset(){path=[];keys.clear()},destroy(){controller.abort();root.remove();label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)},goal:()=>portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  바닥 터치  ·  Space 점프  ·  Shift 회피',popup:()=>[(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
+ item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));mob(false,at(610,365));mob(false,at(304,500));mob(false,at(1340,680));camera();skillUI();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
+ return {update,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset(){verticalAt=-Infinity;path=[];keys.clear()},destroy(){controller.abort();root.remove();label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)},goal:()=>portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:()=>[(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
 }
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
  el.className='map-arrival';
- el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'잔디 위 빛을 모으고 바위 뒤에서 돌진을 피하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 바위 뒤에서 독을 피하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
  const art=window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
- if(art)el.style.backgroundImage='linear-gradient(90deg,#041f1cee,#031e1990 48%,transparent),url("'+art+'")';
+ if(art){
+  const image=document.createElement('img');image.src=art;image.alt='';el.prepend(image)
+ }
  game.append(el);game.classList.add('map-loading');
  inputReadyAt=sceneReadyAt=performance.now()+3000
 }
