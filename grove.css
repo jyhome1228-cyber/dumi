@@ -301,3 +301,27 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .field-heal{font:bold 72px/1 sans-serif;text-shadow:0 0 15px #caffd3;animation:fieldHeal .78s ease-out both}
 @keyframes fieldHeal{from{transform:translate(-50%,-105%)}to{transform:translate(-50%,-225%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.field-pulse i,.field-flare i,.field-heal,.pulse-leaf{animation:none;opacity:.35}.pulse-leaf{display:none}}
+
+.summit .glade-field{background:linear-gradient(#10187400,#10256627),url(assets/frost.webp) center/100% 100%}
+.summit .glade-status,.summit .grove-meter{background:linear-gradient(#294a84,#101d48);border-color:#a1f7ff}
+.summit .grove-meter i{background:linear-gradient(90deg,#828eff,#70fbff)}
+.summit .glade-rock svg path:nth-child(1){fill:#274480}
+.summit .glade-rock svg path:nth-child(2){fill:#689bd8}
+.summit .glade-rock svg path:nth-child(3){fill:#a0dbff}
+.summit .glade-rock svg path:nth-child(4){fill:#4468ad}
+.summit .glade-rock svg path:nth-child(5){fill:#abeaff}
+.summit .glade-rock svg path:nth-child(6),.summit .glade-rock svg path:nth-child(7){fill:#f2ffff}
+.summit .glade-rock svg path:nth-child(8){fill:#4577bb}
+#game .summit .frost-lord img{filter:drop-shadow(0 6px 7px #00145599) drop-shadow(0 0 13px #b3fbff)}
+#game .summit .frost-lord[data-phase="3"] img{filter:drop-shadow(0 0 16px #632aff) drop-shadow(0 0 7px white)}
+.frost-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+.summit .ice-zone{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-50%) scale(var(--wave,1));border-radius:50%;background:radial-gradient(ellipse closest-side,#4c0c5899,#71216499 67%,#ff7293cc 93%,#ffe8a8 98%,transparent)}
+.ice-zone:before{content:'';position:absolute;inset:0;border-radius:50%;background:#ffbbb888;transform:scale(var(--fill,0))}
+.ice-zone.active{background:radial-gradient(ellipse closest-side,#fff,#8ceaffba 75%,#2e5fce88)}
+.ice-zone.active:before{background:linear-gradient(105deg,#3d52ce,#aafaff 39%,#fff 50%,#449cff 51%,#cbefff);inset:-58% 9% 10%;clip-path:polygon(3% 23%,39% 49%,49% 0,65% 50%,96% 24%,77% 93%,33% 100%);transform:none}
+.ice-zone.active.groundWave{background:radial-gradient(ellipse closest-side,transparent 84%,#5d55edaa 91%,white 96%,#6affff99 98%,transparent)}
+.ice-zone.active.groundWave:before{display:none}
+.ice-zone.active.slowZone:before{inset:0;clip-path:none;background:repeating-conic-gradient(#fff8,transparent 20deg);animation:iceSpin 2s linear infinite}
+@keyframes iceSpin{to{rotate:360deg}}
+#game .summit:has(.frost-lord) .glade-bolt.hostile{background:linear-gradient(45deg,#5f50ff,#fff 55%,#39dbff);box-shadow:0 0 15px #1030ad;border-radius:85% 10%;transform-origin:center}
+#game.forest-finished:has(.summit) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#071936ed,#3445ac55),url(assets/frost.webp)!important}
