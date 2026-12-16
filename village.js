@@ -1,9 +1,10 @@
 // Positions are foot anchors in local CSS pixels. Map coordinates follow center/cover.
-function villageTerrain(w,h,size,blocks){
+function villageTerrain(w,h,size,blocks,bounds=null){
  const scale=Math.max(w/1672,h/941),r=size*.32;
  // Top edge of the clearing, including tree roots, rocks and pond.
  const edge=[[0,.62],[.13,.53],[.23,.44],[.24,.36],[.26,.32],[.36,.285],[.49,.27],[.62,.225],[.66,.33],[.76,.34],[.8,.325],[.94,.345],[1,.39]];
  function free(x,y){
+  if(bounds)return bounds(x,y);
   if(x<r||x>w-r||y<size*.88||y>h-7)return false;
   const v=.5+(y-h/2-r*.35)/(941*scale);
   for(const dx of [-r,0,r]){

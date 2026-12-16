@@ -946,7 +946,7 @@ setInterval(()=>{const b=$('giftOpen'),was=b?.dataset.available;updateGiftBadge(
 
 // The abyss uses the ordinary game surface, player physics, sprite animation and inputs.
 function startNativeAbyss(difficulty='normal'){
- show('ready');const c=DumiCollection.byId(records.selected);
+ show('ready');const preload=new Image();preload.src='assets/wreck.webp';const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty:difficulty==='hero'?'hero':'normal',abyssMode:true,mapStage:7,level:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
  abyssRun={difficulty:state.difficulty,phase:1,score:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:2,skill:0,crabAt:5,stompAt:0,transitionAt:0};
  runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
@@ -961,7 +961,7 @@ function spawnNativeAbyssBoss(){
  bossMessage(deep?'심연의 듀라켄 각성':'듀라켄 등장',deep?'난파선의 심연 · 위험 범위를 피하세요!':'듀라켄을 물리치고 심연으로 들어가세요.',2.8);
 }
 function nativeAbyssBossPosition(){
- if(!boss)return;const b=boss;b.el.style.left=b.x*100+'%';b.el.style.bottom=(1-ground)*100+'%';b.el.style.setProperty('--abyss-facing',b.d<0?1:-1);
+ if(!boss||grove)return;const b=boss;b.el.style.left=b.x*100+'%';b.el.style.bottom=(1-ground)*100+'%';b.el.style.setProperty('--abyss-facing',b.d<0?1:-1);
 }
 function nativeAbyssHurt(points){
  if(!abyssRun||abyssRun.clearPending||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
@@ -974,7 +974,7 @@ function nativeAbyssDamage(points){if(abyssRun?.kind){raidDamageBoss(points);ret
  const damage=Math.min(b.hp,points);b.hp-=damage;if(a.phase===2)a.score=Math.min(1000,a.score+damage/(state.difficulty==='hero'?1.5:1));
  window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');void b.el.offsetWidth;b.el.classList.add('boss-hurt');bossPuff(b.x,b.el.offsetHeight/game.clientHeight*.5,b.c.hex);bossHP();
  if(b.hp>0)return;
- if(a.phase===2){DumiEncounter.defeat(b,b.x,ground,true);boss=null;finishNativeAbyss(true,'심연의 듀라켄을 격파했습니다!');return}
+ if(a.phase===2){DumiEncounter.defeat(b,b.x,grove?b.v/900:ground,true);boss=null;finishNativeAbyss(true,'심연의 듀라켄을 격파했습니다!');return}
  DumiEncounter.defeat(b,b.x,ground,false);boss=null;$('bossHud').hidden=true;clearNativeAbyssObjects();a.phase=2;a.transitionAt=elapsed+2.5;a.nextSkill=a.transitionAt+2.2;a.crabAt=a.transitionAt+6;a.nextDrop=a.transitionAt+.6;a.nextUltimateAt=a.transitionAt+24+Math.random()*10;regionShown=-1;updateRegion();
  window.DumiAudio?.setChallenge('abyss-boss');window.DumiAudio?.play('descent');bossMessage('심연으로 내려갑니다','난파선 · 심연의 듀라켄 HP '+heroHP(1000).toLocaleString('ko-KR'),2.5);immuneUntil=a.transitionAt+1;
 }
@@ -1052,7 +1052,10 @@ function updateNativeAbyssDrops(a,dt,w,h){
 function updateNativeAbyss(dt,w,h,prevFoot,slammed){if(abyssRun?.kind){updateNativeRaid(dt,w,h,prevFoot,slammed);return}
  const a=abyssRun;if(!a)return;
  if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
- if(a.transitionAt){if(elapsed>=a.transitionAt){a.transitionAt=0;regionShown=-1;updateRegion();spawnNativeAbyssBoss()}else{const p=Math.max(0,Math.min(1,1-(a.transitionAt-elapsed)/2.5)),v=p*p*(3-2*p);$('regionSky').style.setProperty('--abyss-descent',String(v));$('regionSky').style.setProperty('--abyss-dim',String(.78-.13*4*p*(1-p)));return}}
+ if(a.transitionAt){if(elapsed>=a.transitionAt){a.transitionAt=0;regionShown=-1;updateRegion();clearInput();resetRush();
+ for(const q of fieldRare)q.el.remove();fieldRare=[];
+ $('bossNotice').hidden=true;bossNoticeUntil=0;grove=openGrove(true);return
+ }else{const p=Math.max(0,Math.min(1,1-(a.transitionAt-elapsed)/2.5)),v=p*p*(3-2*p);$('regionSky').style.setProperty('--abyss-descent',String(v));$('regionSky').style.setProperty('--abyss-dim',String(.78-.13*4*p*(1-p)));return}}
  const b=boss;if(!b)return;if(elapsed<(b.introUntil||0)){nativeAbyssBossPosition();return}
  updateNativeAbyssDrops(a,dt,w,h);
  const deep=a.phase===2,rate=deep?(b.hp<=350?.85:b.hp<=700?.95:1.08):1;
@@ -1078,8 +1081,8 @@ function updateNativeAbyss(dt,w,h,prevFoot,slammed){if(abyssRun?.kind){updateNat
 function nativeAbyssUI(){if(abyssRun?.kind){raidUI();return}
  const a=abyssRun;if(!a)return;
  setText($('chapter'),'히든 챌린지 · '+(a.phase===2?'심연의 난파선':'물빛 심해'));
- setText($('goal'),a.transitionAt?'심연의 듀라켄이 깨어납니다':a.phase===2?'심연의 듀라켄을 물리치세요':'듀라켄을 물리치고 심연에 진입하세요');
- $('count').previousElementSibling.textContent='심연 피해';setText($('count'),a.score);$('kills').previousElementSibling.textContent='처치';
+ setText($('goal'),grove?'이동 방향키  ·  점프 Space  ·  공격 R':a.transitionAt?'심연의 듀라켄이 깨어납니다':a.phase===2?'심연의 듀라켄을 물리치세요':'듀라켄을 물리치고 심연에 진입하세요');
+ $('count').previousElementSibling.textContent='심연 피해';setText($('count'),Math.floor(a.score+1e-7));$('kills').previousElementSibling.textContent='처치';
  $('attack').disabled=mode!=='running';setText($('skillLabel'),'듐 공격');setText($('passive'),'심연 도전 · '+(a.revived?'소생 사용 완료':'소생 1회 보유'));$('doubleJumpStatus').hidden=false;
  for(const id of ['spirit','relicSkill','whaleSkill'])$(id).disabled=true;$('companionSkill').disabled=true;
 }

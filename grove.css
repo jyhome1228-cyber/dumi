@@ -119,3 +119,31 @@ html body #game #dialog .crystal-result-head h1{color:#fff3c8!important;font-siz
 #game #dialog .crystal-retry img{width:48px!important;height:48px!important;filter:grayscale(.65);opacity:.72;margin:0!important}
 #game #dialog .crystal-retry span{font-size:13px;color:#c2d4c5}
 @media(max-height:500px){#game #dialog .crystal-retry img{display:none}#game #dialog .crystal-result-head{margin-bottom:6px}#game #dialog .crystal-retry{padding:9px 0 0}}
+/* Sunken fleet */
+#game.in-wreck #bossHud,#game.in-wreck #bossNotice{display:none!important}
+.wreck .glade-field{background:linear-gradient(#031a3a22,#032c5944),url(assets/wreck.webp) center/100% 100%}
+.wreck .glade-object:before{background:radial-gradient(ellipse,#001c4dcc,transparent 70%)}
+.wreck .grove-meter,.wreck .grove-skills span,.wreck .glade-status,#game.in-wreck #goal{background:linear-gradient(#11395b,#04152d);border-color:#71d5ef;box-shadow:0 3px 8px #00123388,inset 0 0 0 2px #041938;color:#e5faff}
+.wreck .grove-meter{width:min(34%,410px);padding-bottom:15px;letter-spacing:.01em}
+.wreck .grove-meter i{background:linear-gradient(90deg,#9155ed,#ff5489,#ffbe84);height:8px}
+#game.in-wreck:has(.glade-status:not([hidden])) #goal{display:none!important}
+.wreck .glade-status{top:auto;bottom:2%;left:50%;right:auto;max-width:46%;text-align:center;transform:translateX(-50%);padding:6px 13px;white-space:normal;font-size:clamp(10px,1.1vw,16px)}
+#game .wreck-king img{animation:deepFloat 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 7px 12px #081533aa) drop-shadow(0 0 6px #73edff)}
+#game .wreck-king.rage img{filter:drop-shadow(0 0 12px #ff478f) saturate(1.45)}
+#game .wreck-king.casting img,#game .wreck-king.boss-hurt img{filter:brightness(1.45) drop-shadow(0 0 20px #df65ff)}
+#game .wreck-crab img{animation:deepFloat .47s alternate infinite;filter:drop-shadow(0 2px 4px #3dcfff)}
+.wreck-zone,.wreck-safe{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;pointer-events:none;border:4px dashed #ffdd95;background:#82083373;box-shadow:inset 0 0 20px #ff5865,0 0 0 3px #921142;z-index:2}
+.wreck-zone:before{content:'';position:absolute;inset:0;border-radius:50%;transform:scale(var(--charge,0));background:#fe315c91}
+.wreck-zone.active{border-style:solid;background:#861038c9}
+.wreck-zone.active:before{display:none}
+#game .wreck-zone img{display:none;position:absolute;bottom:3%;width:100%;height:145%;object-fit:contain;object-position:bottom}
+#game .wreck-zone.active img{display:block;animation:gladeAppear .13s ease-out}
+.wreck-safe{display:grid;place-items:center;border:6px solid #cdffff;box-shadow:0 0 40px #42ffff,inset 0 0 60px #81ffff,0 0 0 2200px #1c003665;background:#0088e1aa;z-index:6}
+.wreck-safe.inside{background:#00da8daa;border-color:#acffb3}
+.wreck-safe b{color:white;font:bold 25px sans-serif;text-shadow:0 2px 4px #052356}
+.wreck-cast{position:absolute;bottom:0;left:0;height:7px;background:#ff6796;box-shadow:0 0 9px red}
+.wreck:not(.pressure) .wreck-cast{display:none}
+.wreck .glade-player{z-index:950!important}
+.wreck .glade-player:after{border-color:white;box-shadow:0 0 0 4px #005296,0 0 24px cyan}
+@keyframes deepFloat{to{transform:translateY(-6%)}}
+@media(max-height:540px){.wreck .glade-status{bottom:3%}.wreck .grove-meter{font-size:10px;padding:4px 0 10px}.wreck .grove-meter i{height:5px}}
