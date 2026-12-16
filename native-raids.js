@@ -26,7 +26,7 @@ function raidFitArt(key,r,h,w,H){
  return {r:px/(2*w),h:px/ratio/H};
 }
 function startNativeRaid(kind){
- if(!RAID[kind])return;show('ready');const c=DumiCollection.byId(records.selected);
+ if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:records.equippedCompanion==='forest'?'forest':null};
  abyssRun={kind,phase:1,score:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26};
  runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=6;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
