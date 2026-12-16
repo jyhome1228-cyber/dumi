@@ -192,3 +192,5 @@ html body #accountStatus[data-state="error"]::before{mask-image:url("data:image/
 @keyframes saveSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html body #accountStatus::before{animation:none!important}}
 @media(max-width:650px){html body #accountStatus{display:none}}
+
+undefined
