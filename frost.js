@@ -1,7 +1,7 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
-function createFieldFight({canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
+function createFieldFight({sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
  const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
- const b=Object.assign(entity(canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,canyon?548:sea?558:488,canyon?269:sea?275:252,bossArt(c.id)),{
+ const b=Object.assign(entity(sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,sky?542:canyon?548:sea?558:488,sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
@@ -27,15 +27,15 @@ function createFieldFight({canyon,land,sea,move,canPull,node,entity,paint,me,sho
   }else if(phase!==engine.phase){
    clear();engine.phase=phase;engine.nextAt=elapsed+1.6;
    b.el.dataset.phase=phase;
-   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
+   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
   }
  }
  function zone(q,r,a,delay=0){
-  const el=node((canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
+  const el=node((sky?'sky-zone ':canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
   Object.assign(el.style,{left:q.u+'px',top:q.v+'px',width:r*2+'px',height:r*2/1.32+'px'});
   zones.push({el,u:q.u,v:q.v,r,a,at:elapsed+a.warning+delay})
  }
- const pattern=canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
+ const pattern=sky?createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}):canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
  function warn(a){
   if(pattern)return pattern.warn(a);
   if(a.kind==='crown'){
@@ -54,9 +54,10 @@ function createFieldFight({canyon,land,sea,move,canPull,node,entity,paint,me,sho
  }
  function tick(dt){
   const stunned=b.companionStunUntil>elapsed;
-  if(!stunned&&!engine.active){
+  if(!stunned&&!engine.active&&!(sky&&zones.some(z=>z.a.kind==="burst"))){
    clock+=dt*(b.companionSlowUntil>elapsed ? .5 : 1)*(.8+.18*engine.phase);
-   if(canyon){b.u=800+207*Math.sin(clock*.74);b.v=548+43*Math.sin(clock*1.22)}
+   if(sky){b.u=800+211*Math.sin(clock*.77);b.v=553+53*Math.sin(clock*1.54)}
+   else if(canyon){b.u=800+207*Math.sin(clock*.74);b.v=548+43*Math.sin(clock*1.22)}
    else if(sea){b.u=800+204*Math.sin(clock*.7);b.v=558+46*Math.sin(clock*1.4)}
    else {b.u=800+202*Math.sin(clock*.59);b.v=488+32*Math.sin(clock*.93)}
    paint(b)
@@ -66,12 +67,13 @@ function createFieldFight({canyon,land,sea,move,canPull,node,entity,paint,me,sho
    if(engine.active){engine.active.at+=dt;for(const z of zones)if(z.at>elapsed-dt)z.at+=dt}
   }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600))if(e.type==='telegraph')warn(e.attack);
   const charge=engine.active?1-(engine.active.at-elapsed)/engine.active.attack.warning:0;
-  if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
+  if(sky)b.img.style.transform='translateY('+(-20-14*Math.sin(clock*3)-charge*13)+'px) rotate('+Math.cos(clock*.77)*5+'deg) scale('+(1+.055*charge)+')';
+  else if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
   else b.img.style.transform='translateY('+(-9-8*Math.sin(clock*3)-charge*(sea?9:22))+'px) rotate('+Math.sin(clock*1.9)*3+'deg) scale('+(1+(sea ? .045 : .1)*charge)+')';
-  if(!stunned&&dist(me,b)<99)hurt(canyon?20:sea?19:18);
+  if(!stunned&&dist(me,b)<99)hurt(sky?21:canyon?20:sea?19:18);
   for(let i=zones.length-1;i>=0&&mode==='running';i--){
    const z=zones[i],{a,el}=z,t=elapsed-z.at;
-   if(t<0){el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if(canyon&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
+   if(t<0){el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((canyon||sky)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
    el.classList.add('active');
    if(pattern){if(pattern.cast(z,t,dt))continue}
    else if(a.kind==='crown'){
