@@ -2,7 +2,11 @@
 (function(root){
 'use strict';
 const doc=root.document, key='dumi-audio-muted-v1';
-let muted=false;try{muted=root.localStorage.getItem(key)==='1'}catch{}
+let muted=false, preference='auto', musicLevel=52, effectsLevel=100, previewTrack='';
+const settingsKey='dumi-audio-settings-v1';
+try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');if(typeof saved.track==='string')preference=saved.track;if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
+function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({track:preference,music:musicLevel,effects:effectsLevel}))}catch{}}
+function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
 let ctx,master,music,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',mapStage=1,boss=false,pendingResume=false;
 const last={}, voices=new Set();
 const hz=n=>440*Math.pow(2,(n-69)/12);
@@ -53,13 +57,24 @@ function makeMap(theme,battle=false){
  return {bpm:bpm+(battle?12:0),timbre, battle,base:progression.map(d=>note(d,-1)),chords:progression.map(chord),melody};
 }
 for(let i=0;i<mapThemes.length;i++){tracks['map-'+i]=makeMap(mapThemes[i]);tracks['map-'+i+'-boss']=makeMap(mapThemes[i],true)}
-function updateButton(){const b=doc?.getElementById('audioToggle');if(!b)return;b.setAttribute('aria-pressed',String(!muted));b.setAttribute('aria-label',muted?'게임 소리 켜기':'게임 소리 끄기');b.title=muted?'배경음악과 효과음 켜기':'배경음악과 효과음 끄기';b.querySelector('span').textContent=muted?'소리 끔':'소리';b.classList.toggle('audio-muted',muted)}
-function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.34;sfx.gain.value=.65;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){next=ctx.currentTime+.055;tick()}};clock=root.setInterval(tick,45);return true}catch{return false}}
+const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
+const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투']];
+if(!options.some(o=>o[0]===preference))preference='auto';
+function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.classList.toggle('audio-muted',muted);b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
+function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;updateButton();d.showModal();unlock()}
+function bindSettings(){const d=doc.getElementById('gameSettings');if(!d)return;const sel=doc.getElementById('settingsTrack'), preview=doc.getElementById('settingsPreview');for(const [v,n] of options){const opt=doc.createElement('option');opt.value=v;opt.textContent=n;sel.append(opt)}
+const stopPreview=()=>{previewTrack='';preview.textContent='미리 듣기';preview.setAttribute('aria-pressed','false');tick()};
+sel.value=preference;sel.addEventListener('change',()=>{preference=sel.value;saveSettings();stopPreview();unlock()});
+preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
+for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
+doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',stopPreview)}
+function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){next=ctx.currentTime+.055;tick()}};clock=root.setInterval(tick,45);return true}catch{return false}}
 function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.state==='running'){tick();return}pendingResume=true;try{const p=ctx.resume();Promise.resolve(p).then(()=>{next=ctx.currentTime+.055;tick()}).catch(()=>{}).finally(()=>pendingResume=false)}catch{pendingResume=false}}
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
 function tone(note,t,d,v,type='triangle',dest=music,cut=0){if(!note||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));o.connect(g);if(cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);f.connect(dest);cleanup(o,g,f)}else{g.connect(dest);cleanup(o,g)}o.start(t);o.stop(t+d+.025)}
 function drum(t,snare=false,v=.045){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(snare?.11:.16));g.connect(music);if(snare){const b=ctx.createBufferSource(),f=ctx.createBiquadFilter();b.buffer=noise;f.type='highpass';f.frequency.value=2000;b.connect(f);f.connect(g);cleanup(b,g,f);b.start(t);b.stop(t+.13)}else{const o=ctx.createOscillator();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);cleanup(o,g);o.start(t);o.stop(t+.18)}}
-function desired(){if(doc?.hidden)return '';if(challenge)return challenge==='abyss'?'map-7':challenge==='abyss-boss'?'map-7-boss':challenge;if(mainMode==='running'||mainMode==='paused')return 'map-'+mapStage+((doc?.getElementById('game')?.classList.contains('boss-active')??boss)?'-boss':'');return 'lobby'}
+function automaticScene(){if(challenge)return challenge==='abyss'?'map-7':challenge==='abyss-boss'?'map-7-boss':challenge;if(mainMode==='running'||mainMode==='paused')return 'map-'+mapStage+((doc?.getElementById('game')?.classList.contains('boss-active')??boss)?'-boss':'');return 'lobby'}
+function desired(){if(doc?.hidden)return '';return previewTrack||(preference==='auto'?automaticScene():preference)}
 function lead(note,t,unit,i,tr,soft){
  if(!note)return;
  const style=tr.timbre||'wood',d=unit*(i===7?1.05:.86);
@@ -77,6 +92,6 @@ function setMap(n){const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=
 function setBoss(b){boss=!!b;tick()}
 function setChallenge(c){challenge=c||'';tick()}
 function toggle(){muted=!muted;try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock();updateButton()}
-if(doc){for(const e of ['pointerdown','touchend','click','keydown'])doc.addEventListener(e,unlock,{capture:true,passive:true});doc.addEventListener('visibilitychange',()=>{if(!ctx)return;if(doc.hidden){ctx.suspend().catch(()=>{})}else{unlock()}});doc.getElementById('audioToggle')?.addEventListener('click',toggle);updateButton()}
-root.DumiAudio={play,setMode,setMap,setBoss,setChallenge,unlock,toggle,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
+if(doc){for(const e of ['pointerdown','touchend','click','keydown'])doc.addEventListener(e,unlock,{capture:true,passive:true});doc.addEventListener('visibilitychange',()=>{if(!ctx)return;if(doc.hidden){ctx.suspend().catch(()=>{})}else{unlock()}});doc.getElementById('audioToggle')?.addEventListener('click',openSettings);bindSettings();updateButton()}
+root.DumiAudio={play,setMode,setMap,setBoss,setChallenge,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
 })(window);

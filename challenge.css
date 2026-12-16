@@ -287,3 +287,30 @@ html body .dialog .record-close{flex-shrink:0}
 .touch-help{background:#eaf0df;border:1px solid #b9c9a7;border-radius:8px;padding:10px 12px;margin:8px 0 12px;text-align:left}
 .touch-help h3{margin:0 0 5px;font-size:15px}.touch-help p{margin:5px 0!important}
 @media(max-width:540px){html body .overlay:not(.splash) #dialog.dialog.brief-panel:has(.brief-scroll){padding:5px 5px 6px!important;max-width:100%!important}html body #dialog .stage-brief .brief-actions button{font-size:13px!important}}
+
+/* Game settings and catch challenge timer */
+#gameSettings{box-sizing:border-box;width:min(540px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;background:#fff7e7;color:#214d33;border:3px solid #24583c;border-radius:15px;box-shadow:inset 0 0 0 3px #d9b65c,0 12px 40px #142b2377;overflow:hidden;font:inherit}
+#gameSettings[open]{display:flex;flex-direction:column}
+#gameSettings::backdrop{background:#102f23b8}
+#gameSettings .settings-head,#gameSettings .settings-footer{flex:none;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#gameSettings .settings-head{border-bottom:1px solid #d9c694}
+#gameSettings h2{margin:0;font-size:22px;line-height:1.3}
+#gameSettings .settings-body{padding:8px 22px;overflow:auto;min-height:0;overscroll-behavior:contain}
+#gameSettings .settings-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #e4dbc3;font-size:15px;font-weight:650}
+#gameSettings .settings-row label{grid-column:1/-1}
+#gameSettings select{min-width:0;width:100%;height:44px;padding:0 10px;color:#254c34;background:#fffdf4;border:1px solid #b9bf9f;border-radius:7px;font:inherit}
+#gameSettings input[type=range]{width:100%;min-width:0;accent-color:#287843;touch-action:pan-y}
+#gameSettings output{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+#gameSettings button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:8px 14px;margin:0;border:2px solid #d9b65c;border-radius:7px;background:linear-gradient(#286341,#17482f);color:#fff8df;font:inherit;font-size:15px;font-weight:750;line-height:1.25;box-shadow:none;touch-action:manipulation}
+#gameSettings #settingsClose{width:44px;padding:0;font-size:25px}
+#gameSettings #settingsDone{width:100%;background:linear-gradient(#168a45,#086532)}
+#gameSettings .settings-footer{padding-top:12px}
+.hc-catch-quota{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;padding:12px;background:#eef0dc;border:1px solid #c6c7a1;border-radius:8px}
+.hc-catch-quota>div{display:grid;gap:5px;text-align:center;align-content:center}
+.hc-catch-quota span{font-size:13px;color:#59674e}
+.hc-catch-quota strong{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#205738}
+.hc-catch-status{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);flex-wrap:wrap}
+.hc-catch-status span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:clamp(11px,1.3vw,15px)}
+.hc-catch-status b{font-size:clamp(18px,2.3vw,28px);font-variant-numeric:tabular-nums;color:#fff2bc}
+.hc-catch-status b.urgent{color:#ffb8a4}
+@media(max-width:550px){#gameSettings .settings-head,#gameSettings .settings-footer{padding-inline:15px}#gameSettings .settings-body{padding-inline:15px} .hc-catch-quota{gap:4px;padding:9px 5px}.hc-catch-quota span{font-size:11px}.hc-catch-quota strong{font-size:14px}}
