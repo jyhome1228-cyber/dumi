@@ -605,3 +605,13 @@ html body #dialog.help-panel .help122-card h2{font-size:17px;line-height:1.35;ma
 .raid-chain-pulse{position:absolute;width:15%;aspect-ratio:1;z-index:8;pointer-events:none;border:3px solid #b2f8ff;border-radius:50%;background:radial-gradient(circle,#d8fcff9c,#55d7f840 48%,transparent 70%);box-shadow:0 0 18px #65deff;transform:translate(-50%,38%) scale(.25);animation:raid-chain-pulse .6s ease-out both}
 @keyframes raid-chain-pulse{0%{opacity:1;transform:translate(-50%,38%) scale(.25)}65%{opacity:.75}100%{opacity:0;transform:translate(-50%,38%) scale(1.6)}}
 @media(prefers-reduced-motion:reduce){.raid-chain-pulse{animation:none;opacity:.7;transform:translate(-50%,38%)}}
+
+/* Auto-heal is accessible from the HP HUD without adding an eighth skill button. */
+html body #game .status-body{min-width:0}
+html body #game #autoHealToggle{pointer-events:auto;touch-action:manipulation;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:28px;margin-top:5px;padding:4px 7px;background:#193e30;border:1px solid #739972;border-radius:4px;color:#e3eed8;font-family:inherit;font-size:11px;line-height:1.2;font-weight:700;white-space:nowrap;box-sizing:border-box;box-shadow:none;cursor:pointer}
+html body #game #autoHealToggle b{font-size:10px;font-weight:850;border-radius:3px;background:#526559;color:#f0f4e8;padding:3px 5px}
+html body #game #autoHealToggle[aria-pressed=true]{background:#255f3d;border-color:#b6d88b;color:#f6ffdf}
+html body #game #autoHealToggle[aria-pressed=true] b{background:#d6ed9e;color:#18472d}
+html body.touch-device.touch-running #game #autoHealToggle{min-height:34px;font-size:11px;padding:4px 6px}
+html body.ipad-mode.touch-running #game #autoHealToggle{min-height:38px;font-size:12px}
+html body #game #autoHealToggle:focus-visible{outline:2px solid #f4dc8d;outline-offset:2px}
