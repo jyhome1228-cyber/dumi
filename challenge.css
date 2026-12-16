@@ -228,3 +228,13 @@ html body #dialog.whale-panel #duvkBrowse{
 }
 html body #dialog.whale-panel .duvk-banners:has(+#duvkBrowse){margin-bottom:10px!important}
 html body #dialog.whale-panel #duvkBrowse+.duvk-summon-altar{margin-top:10px!important}
+
+/* V92: guest conversion at the result, with the same paper and forest frames. */
+html body .guest-trial-card{box-sizing:border-box;width:100%;margin:12px 0;padding:14px 12px;background:#eef3df;border:1px solid #aab980;border-radius:9px;text-align:left;color:#214b34}
+html body .guest-trial-card h2{font-size:17px!important;line-height:1.25;margin:0 0 5px!important;color:#214b34!important}
+html body .guest-trial-card p{font-size:12px!important;line-height:1.5;margin:0 0 10px!important;color:#456348!important}
+html body .guest-trial-actions{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:7px}
+html body .guest-trial-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-height:44px!important;height:auto!important;line-height:1.2!important;margin:0!important;padding:2px 5px!important;width:100%!important;font-size:13px!important;white-space:normal!important;box-shadow:none!important}
+html body #accountDialog .account-trial-notice{margin:7px 0 12px;padding:9px 10px;border:1px solid #b7c7a1;border-radius:6px;background:#edf4e2;color:#33563c;font-size:12px;line-height:1.5;text-align:left}
+html body #accountDialog .account-trial-notice[hidden]{display:none!important}
+@media(max-width:480px){html body .guest-trial-actions{grid-template-columns:1fr}html body .guest-trial-card{padding:10px}}
