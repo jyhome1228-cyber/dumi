@@ -397,3 +397,7 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.6
 #gameSettings .settings-footer{width:100%;max-width:none;margin:0;padding:12px 24px 18px;background:#fff7e7}
 #gameSettings #settingsDone{font-size:16px;min-height:46px}
 @media(max-width:550px){#gameSettings .settings-head{padding:14px 16px 12px}#gameSettings .settings-body{padding-inline:16px}#gameSettings .settings-footer{padding:12px 16px 15px}#gameSettings h2{font-size:18px;padding-inline:16px}#gameSettings .settings-track-field{gap:7px;grid-template-columns:minmax(0,1fr) auto}#gameSettings #settingsPreview{min-width:78px;padding-inline:8px;font-size:13px}#gameSettings #settingsTrackToggle{padding-inline:9px}#gameSettings #settingsTrackName{font-size:13px}}
+
+/* Rare boss ultimates stand apart from regular attack warnings. */
+#game .raid-hazard.ultimate-hazard.warning,#game .abyss-native-hazard.ultimate-hazard.warning{border:3px solid #ffcb80;background:repeating-linear-gradient(135deg,#d9343a66 0 9px,#9a243722 9px 18px);box-shadow:0 0 15px #ff5c4388;animation:raidWarn .35s alternate infinite}
+#game .raid-hazard.ultimate-hazard:not(.warning),#game .abyss-native-hazard.ultimate-hazard:not(.warning),#game .projectile.ultimate-shot{filter:drop-shadow(0 0 9px #ff693e) drop-shadow(0 0 4px #ffdf8f)}
