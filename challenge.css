@@ -60,3 +60,74 @@ html body #hiddenChallenge .hc-controls button{touch-action:none}
 .hidden-boss:not(.boss-aiming):not(.boss-hurt):not(.boss-motion-prep):not(.boss-leaping):not(.boss-rushing) img{animation:bossGroundBreath 1.4s ease-in-out infinite}
 @keyframes bossGroundBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
 .hidden-boss:is(.boss-motion-prep,.boss-leaping,.boss-rushing):not(.boss-aiming):not(.boss-hurt) img{animation:none}
+
+/* Shared fixed panel heading: the existing content scroll position is preserved. */
+html body .overlay:not(.splash) #dialog.dialog:has(> :is(.record-head,.enhance-top)){
+ padding-top:0!important;scroll-padding-top:100px;overscroll-behavior:contain;
+}
+html body #dialog.dialog > :is(.record-head,.enhance-top){
+ position:sticky!important;top:0!important;z-index:80!important;
+ padding-top:13px!important;background:#fff6e8!important;isolation:isolate;
+}
+html body #dialog.dialog > :is(.record-head,.enhance-top)::before{
+ content:"";position:absolute;inset:0 -19px 0;background:#fff6e8;z-index:-1;pointer-events:none;
+}
+html body #dialog.dialog > :is(.record-head,.enhance-top)::after{
+ content:"";position:absolute;left:-19px;right:-19px;bottom:-8px;height:8px;background:linear-gradient(#fff6e8,transparent);pointer-events:none;
+}
+html body #dialog.dialog > :is(.record-head,.enhance-top) .record-close{
+ min-width:44px!important;min-height:44px!important;flex-shrink:0;touch-action:manipulation;
+}
+html body .overlay:not(.splash) #dialog.brief-panel:has(.brief-head){padding-top:0!important;scroll-padding-top:62px}
+html body #dialog .stage-brief .brief-head{
+ position:sticky!important;top:0!important;z-index:80!important;background:#fff6e8!important;
+ padding:10px 0 8px!important;isolation:isolate;
+}
+html body #dialog .stage-brief .brief-head::before{content:"";position:absolute;inset:0 -24px;background:#fff6e8;z-index:-1;pointer-events:none}
+html body #hiddenChallenge.hc-panel:not(.hc-play):has(>.hc-head){padding-top:0!important;scroll-padding-top:90px}
+html body #hiddenChallenge.hc-panel:not(.hc-play)>.hc-head{
+ position:sticky;top:0;z-index:80;padding-top:12px!important;background:#fff6e8;isolation:isolate;
+}
+html body #hiddenChallenge.hc-panel:not(.hc-play)>.hc-head::before{content:"";position:absolute;inset:0 -18px;background:#fff6e8;z-index:-1;pointer-events:none}
+html body #hiddenChallenge.hc-panel:not(.hc-play),html body #dialog.records-panel{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html body.touch-device .game:has(>.overlay:not(.hidden)){touch-action:pan-y!important}
+html body.touch-device #dialog button{touch-action:manipulation}
+
+/* iPad: viewport budget follows the actual header and control-dock height. */
+html body.ipad-mode{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+html body.ipad-mode>header{flex:none;width:100%;margin:0;min-height:0!important}
+html body.ipad-mode>header .header-records{min-height:44px!important}
+html body.ipad-mode .wrap{display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:auto!important;overflow:hidden;margin:0}
+html body.ipad-mode .game{flex:1 1 0;height:0!important;min-height:0!important;max-height:none!important}
+html body.ipad-mode .controls{flex:none}
+html body.ipad-mode .wrap>.legend,html body.ipad-mode .wrap>.bottom{display:none!important}
+html body.ipad-mode #overlay{padding:6px!important}
+html body.ipad-mode #dialog.dialog.records-panel{width:min(1100px,100%)!important;max-width:100%!important;max-height:100%!important;border-width:22px!important;border-image-width:22px!important;padding-inline:13px!important}
+html body.ipad-mode #dialog.dialog > :is(.record-head,.enhance-top)::before{inset-inline:-13px}
+html body.ipad-mode #dialog.dialog > :is(.record-head,.enhance-top)::after{left:-13px;right:-13px}
+html body.ipad-mode #dialog .record-head h1,html body.ipad-mode #dialog .enhance-top h1{height:54px!important;font-size:20px!important;padding-top:17px!important}
+html body.ipad-mode #dialog .record-head,html body.ipad-mode #dialog .enhance-top{margin-bottom:10px!important;padding-bottom:8px!important;padding-top:8px!important}
+html body.ipad-mode .overlay.splash .dialog{max-height:100%!important;overflow:auto!important;justify-content:safe center!important}
+html body.ipad-mode #hiddenChallenge.hc-panel{max-height:calc(100dvh - 18px);max-width:calc(100vw - 20px);border-width:20px}
+html body.ipad-mode #hiddenChallenge canvas{width:min(100%,calc((100dvh - 180px - env(safe-area-inset-bottom))*16/9));height:auto;max-height:none}
+@media (orientation:portrait) and (min-width:700px){
+ html body.ipad-mode.touch-running #controlDock{grid-template-columns:minmax(84px,1fr) repeat(4,minmax(0,1fr)) 76px 76px!important;gap:6px!important;height:122px!important;padding:7px!important}
+ html body.ipad-mode .stick-track{width:84px!important;height:84px!important}
+ html body.ipad-mode #controlDock :is(#jump,#attack){width:72px!important;height:72px!important}
+ html body.ipad-mode #controlDock .control :is(b,span){font-size:11px!important}
+}
+@media (max-width:850px){
+ html body.ipad-mode #dialog .collection-grid.expanded{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body.ipad-mode #dialog .stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (max-width:699px){
+ html body.ipad-mode #dialog .collection-grid.expanded{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.ipad-mode #dialog .stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.ipad-mode #dialog.dialog.records-panel{border-width:15px!important;border-image-width:15px!important;padding-inline:8px!important}
+}
+html body #accountDialog{padding-top:0!important;max-height:calc(100dvh - 20px)!important;scroll-padding-top:100px;overscroll-behavior:contain}
+html body #accountDialog .account-fixed-head{position:sticky;top:0;z-index:80;isolation:isolate;padding-top:8px;background:#fff6e8}
+html body #accountDialog .account-fixed-head::before{content:"";position:absolute;inset:0 -18px;background:#fff6e8;z-index:-1;pointer-events:none}
+html body #accountDialog .account-fixed-head #accountClose{min-width:44px;min-height:44px;touch-action:manipulation}
+html body #accountDialog .account-fixed-head h2{margin-bottom:0!important}
+html body #accountDialog .account-fixed-head{margin-bottom:14px}
