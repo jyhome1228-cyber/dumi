@@ -189,3 +189,21 @@ html body #game #overlay #dialog:has(>.pause-heading)>button:is(.dialog-records,
 html body #game #overlay #dialog:has(>.pause-heading)>button:is(.dialog-records,#mainMenu):hover{background:#245941!important}
 html body #game #overlay #dialog:has(>.pause-heading)>button#mainMenu{grid-column:1/-1;order:5;color:#ffcdab!important}
 html body #game #overlay #dialog:has(>.pause-heading)>.pause-reward-note{order:6;grid-column:1/-1;color:#c7dbc9!important;border:0!important;padding:0!important;margin:0!important}
+/* Growth Forest */
+.growth .glade-field{background:linear-gradient(180deg,#09241527,#0635252e 58%,#03241f6b),url(assets/growth.webp) center/100% 100%}
+.growth .glade-rock{filter:hue-rotate(23deg) saturate(.82)}
+.growth .glade-status,.growth .grove-meter{background:linear-gradient(#154940,#062b26);border-color:#f5d787}
+.growth .grove-meter i{background:linear-gradient(90deg,#a17ef1,#ef8cc6,#ffe992)}
+.growth .growth-home:before{background:radial-gradient(ellipse,#092717bb,transparent 71%);height:16%;bottom:-6%}
+.growth .growth-ship img{animation:deepFloat 1.45s ease-in-out alternate infinite}
+.growth .growth-ship:before{display:none}
+.growth .glade-item.exit:before{background:radial-gradient(ellipse,#fffad7,#aaffbd80 40%,transparent 68%);height:85%;bottom:-21%}
+.growth .thorn-bed{position:absolute;z-index:3;transform:translate(-50%,-50%);width:238px;height:178px;background:radial-gradient(ellipse,#291434e8,#6d154abc 36%,#98246580 51%,transparent 70%);pointer-events:none}
+.growth .thorn-bed:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#ffb9ec,#d03d9880 26%,transparent 62%);animation:rootBloom .68s ease-in-out infinite alternate}
+.thorn-bed i{display:none;position:absolute;bottom:48%;left:40%;width:22%;height:76%;transform-origin:bottom;clip-path:polygon(45% 100%,0 91%,17% 69%,2% 51%,27% 56%,43% 26%,85% 0,64% 39%,68% 66%,98% 47%,77% 84%,100% 95%);background:linear-gradient(105deg,#ffefbc 20%,#ff86c9 44%,#97367c 45%,#44103c 72%)}
+.thorn-bed i:first-child{rotate:-34deg;height:59%;left:30%}
+.thorn-bed i:last-child{rotate:32deg;height:63%;left:52%}
+.thorn-bed.sprout i{display:block;animation:rootStrike .68s ease-out both}
+@keyframes rootBloom{from{transform:scale(.35)}to{transform:scale(1)}}
+@keyframes rootStrike{0%{transform:scaleY(.2)}20%,68%{transform:scaleY(1)}100%{transform:scaleY(.1);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.growth .thorn-bed:before,.growth .thorn-bed.sprout i{animation:none}}

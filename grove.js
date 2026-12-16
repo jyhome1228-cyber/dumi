@@ -5,9 +5,13 @@ function closeGrove(){
  grove.destroy();grove=null;game.classList.remove('in-grove');
 }
 function openGrove(wreck=false){
+ const growth=!wreck&&state.mapStage===1;
+ const elite=growth&&bossPlan?DumiCollection.byId(bossPlan.id):null;
+ const bossName=growth?(elite?.name||'고목의 수호자'):'황금 듀미';
  const raid=wreck?abyssRun:null,targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):enemies;
  const root=document.createElement('div'),field=document.createElement('div'),notice=document.createElement('div');
  game.classList.add('in-grove');root.className=wreck?'glade':'glade wildwood';field.className='glade-field';notice.className='glade-status';
+ if(growth)root.classList.add('growth');
  root.append(field,notice);game.prepend(root);
  const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
@@ -50,7 +54,7 @@ function openGrove(wreck=false){
   bossMeter.hidden=!bossMob;
   if(bossMob){
    const ratio=bossMob.hp/bossMob.maxHp;
-   setText(bossMeter.firstChild,(wreck?'심연의 듀라켄  ':'황금 듀미  ')+(ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
+   setText(bossMeter.firstChild,(wreck?'심연의 듀라켄  ':bossName+'  ')+(ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
    bossMeter.lastChild.style.width=100*ratio+'%'
   }
  }
@@ -68,17 +72,28 @@ function openGrove(wreck=false){
   q.el.style.zIndex=Math.round(q.v)
  }
  const blocks=[];
- for(const [u,v,s] of wreck?[]:[[506,518,143],[1064,636,158],[835,392,104]]){
+ if(growth){
+  entity('growth-home',1260,391,272,'assets/house.png');
+  blocks.push([1162,277,1358,397])
+ }
+ // The waterfall, the ruined arch and the foreground ferns border the meadow.
+ function meadow(u,v){
+  const edge=Math.abs(u-800)/695;
+  if(edge>1||v<296+115*edge**4||v>815-124*edge**4)return false;
+  return !blocks.some(([l,t,r,b])=>u>l-25&&u<r+25&&v>t&&v<b)
+ }
+ for(const [u,v,s] of wreck?[]:growth?[[425,539,156],[860,435,129],[1102,694,158]]:[[506,518,143],[1064,636,158],[835,392,104]]){
   const el=node('glade-rock glade-object');el.innerHTML='<svg viewBox="0 0 160 130"><path fill="#344641" d="M3 108L19 55 38 23 97 10 134 39 157 99 123 120 48 121Z"/><path fill="#657765" d="M5 101L21 56 45 32 103 28 90 81 59 115 25 113Z"/><path fill="#93a082" d="M20 57L42 23 96 14 114 37 65 71Z"/><path fill="#4b5c52" d="M90 81L106 28 133 40 151 95 125 109 83 114Z"/><path fill="#2e6039" d="M8 74Q22 26 40 22Q98 -13 139 46L114 44 94 63 77 49 43 72 40 54Z"/><path fill="#719739" d="M15 58Q26 14 67 12Q112 2 135 37L107 32 85 45 67 38 39 52 42 41Z"/><path fill="#b8cc54" d="M26 39Q40 6 94 13L74 23 64 19Z"/><path fill="#437235" d="M0 120L13 101 16 113 34 93 29 114 49 108 42 122 114 120 126 98 129 112 154 89 148 114 160 111 154 124Z"/><path fill="#ffc" d="M77 23L81 34 92 38 81 41 77 53 73 41 62 38 73 34Z"/></svg>';
   el.style.width=s+'px';el.style.height=s*.81+'px';paint({el,u,v});
   blocks.push([u-s*.42,v-s*.46,u+s*.42,v+14])
  }
- const land=villageTerrain(W,H,84,blocks,wreck?wreckBounds:null),me=entity('glade-player',792,655,96,src(0,0,false,state.color));
+ const land=villageTerrain(W,H,84,blocks,wreck?wreckBounds:growth?meadow:null),me=entity('glade-player',792,655,96,src(0,0,false,state.color));
  const ring=node('glade-marker');ring.hidden=true;
  function at(u,v){return {u,v}}
  function spot(min=0){
   for(let i=0;i<64;i++){
    const p=at(rand(225,1370),rand(334,778));
+   if(growth&&p.u<365&&p.v<410)continue;
    if(land.free(p.u,p.v)&&dist(p,me)>min&&items.every(o=>dist(o,p)>78)&&targets().every(e=>dist(e,p)>85))return p
   }
   return null
@@ -101,9 +116,9 @@ function openGrove(wreck=false){
  }
  function mob(big=false,p=spot(430)){
   if(!p)return;
-  const color=big?'hidden-gold':['cyan','purple','red','cyan','red'][spawnCount++%5];
+  const color=big?(growth?elite?.color||'hidden-aurora':'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,color));
-  e.hp=e.maxHp=big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
+  e.hp=e.maxHp=growth?heroHP(big?(elite?300:156):8):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
   enemies.push(e);if(big){bossMob=e;window.DumiAudio?.setBoss(true)}
  }
@@ -150,6 +165,11 @@ function openGrove(wreck=false){
    return
   }
   const i=enemies.indexOf(e);if(i<0)return;
+  if(growth&&kind==='blast'){
+   const multiplier=doomTraitMultiplier();
+   if(e.big)power=(elite?10:5)*multiplier+playerAttackBonus();
+   else if(power>1.5||multiplier>1)power=power*multiplier+playerAttackBonus()/10
+  }
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
@@ -164,7 +184,12 @@ function openGrove(wreck=false){
   attackAt=elapsed+(wreck?.49:.76);if(wreck&&t.big){
    const lead=dist(me,t)/800;
    shoot(me,{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead},false,12+collectionAttackBonus(records))
-  }else shoot(me,t,false,wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35);window.DumiAudio?.play('attack')
+  }else{
+   const power=wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35;
+   shoot(me,t,false,power);
+   if(growth&&stage(state.level)===3)shoot(me,t,false,power,Math.PI)
+  }
+  window.DumiAudio?.play('attack')
  }
  function updateBolts(dt){
   for(let i=bolts.length-1;i>=0;i--){
@@ -186,12 +211,12 @@ function openGrove(wreck=false){
   const ranger=e.color==='cyan';
   const angry=big&&e.hp<=e.maxHp*.5;
   if(big){
-   if(angry&&!e.angry){e.angry=true;e.el.classList.add('enraged');say('황금 듀미 분노 · 독 구슬을 피하세요!')}
+   if(angry&&!e.angry){e.angry=true;e.el.classList.add('enraged');say(bossName+' 분노 · 독 구슬을 피하세요!')}
    if(elapsed>=e.volley&&!e.wind&&elapsed>=e.charge){
     if(!e.charging){e.charging=true;e.el.classList.add('venom');e.volley=elapsed+.8}
     else{
      e.charging=false;e.el.classList.remove('venom');
-     const count=angry?16:10;
+     const count=growth?(angry?20:14):angry?16:10;
      for(let i=0;i<count;i++)shoot(e,me,true,angry?28:24,i*2*Math.PI/count);
      e.volley=elapsed+(angry?2.9:4.6)
     }
@@ -216,7 +241,7 @@ function openGrove(wreck=false){
   }else if(!e.wind&&!e.charging&&elapsed>=e.next&&d<(big?670:e.color==='cyan'?735:385)&&land.clear(e.u,e.v,me.u,me.v)){
    e.next=elapsed+(big?(angry?2.55:3.3):e.color==='cyan'?rand(2.45,3.3):3.8);
    if(e.color==='cyan'){
-    e.fan=hero||elapsed>16||state.level>=4;
+    e.fan=growth||hero||elapsed>16||state.level>=4;
     e.cast=elapsed+.38;e.aimAt=at(me.u,me.v);e.el.classList.add('spitting')
    }
    else{
@@ -235,7 +260,7 @@ function openGrove(wreck=false){
      else {routeBudget--;e.route=land.route(e.u,e.v,p.u,p.v)}
     }
    }
-   const slow=elapsed<(e.companionSlowUntil||0)?.5:1;
+   const slow=elapsed<(e.companionSlowUntil||0)||growth&&elapsed<e.slowUntil?.5:1;
    if(ranger&&d<290&&land.clear(e.u,e.v,me.u,me.v)){
     const angle=Math.atan2(me.v-e.v,me.u-e.u)+(e.phase<3?1:-1)*(d<165?2.45:1.58);
     move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
@@ -278,7 +303,7 @@ function openGrove(wreck=false){
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
   if(elapsed<dashEnd){dx=dashX;dy=dashY}else me.el.classList.remove('charging-dash');
-  let delta=[0,0],speed=dt*(elapsed<dashEnd?1020:whaleActive()?500:350);
+  let delta=[0,0],speed=dt*(elapsed<dashEnd?1020:whaleActive()?500:growth&&activeTrait()==='cyan'?367.5:350);
   if(dx||dy){path=[];const len=Math.max(1,Math.hypot(dx,dy));delta=move(me,dx*speed/len,dy*speed/len*.76)}
   else if(path.length)delta=toward(me,path,speed);
   ring.hidden=!path.length;
@@ -295,27 +320,74 @@ function openGrove(wreck=false){
   me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<hitAt-.95);
   paint(me);camera()
  }
+ // Growth Forest events share the battle clock so pausing freezes every warning.
+ const roots=[];
+ let rootAt=6,ship=null,reinforcements=0,nextReinforcement=0;
+ function growthEvents(){
+  if(lifeAt!==null&&elapsed>=lifeAt){
+   const orb=item('life',spot(230)||spot());
+   if(orb){lifeAt=null;node('glade-tag',orb.el).textContent='생명구슬';say('생명구슬이 나타났어요!')}
+  }
+  if(shipAt!==null&&elapsed>=shipAt){
+   shipAt=null;ship=entity('growth-ship',800,287,225,'assets/vector/ship.svg');
+   nextReinforcement=elapsed+3;reinforcements=20;say('비행선 접근  ·  3초 후 증원!')
+  }
+  if(ship&&elapsed>=nextReinforcement&&enemies.length<(hero?32:28)){
+   const p=spot(345)||spot(250);
+   if(p){
+    mob(false,p);nextReinforcement=elapsed+.32;
+    if(!--reinforcements){ship.el.remove();ship=null}
+   }
+  }
+  if(elapsed>=rootAt){
+   const rage=bossMob?.angry,spread=rage?2:1;
+   const angle=Math.atan2(me.v-455,me.u-800)+Math.PI/2;
+   for(let k=-spread;k<=spread;k++){
+    const u=me.u+k*154*Math.cos(angle),v=me.v+k*115*Math.sin(angle);
+    if(!land.free(u,v))continue;
+    const el=node('thorn-bed');
+    Object.assign(el.style,{left:u+'px',top:v+'px'});
+    el.innerHTML='<i></i><i></i><i></i>';
+    roots.push({u,v,el,at:elapsed+(hero?.86:1.08)+Math.abs(k)*.13})
+   }
+   if(elapsed>=announceEnd)say('가시뿌리  ·  보라색 그림자를 피하세요');
+   rootAt=elapsed+(rage?3.8:bossMob?5:7)*(hero?.84:1)
+  }
+  for(let j=roots.length-1;j>=0;j--){
+   const r=roots[j],t=elapsed-r.at;
+   if(t>.68){r.el.remove();roots.splice(j,1);continue}
+   if(t<0){r.el.style.opacity=Math.max(.45,1+t*.52);continue}
+   r.el.classList.add('sprout');
+   if(dist(me,r)<105){hurt(26);if(mode!=='running')return}
+  }
+ }
  function update(dt){
   elapsed+=dt;state.time=elapsed;tickAutoHeal();walk(dt);tickTrait();tickRareField();
   if(mode!=='running')return;
-  if(elapsed>=itemAt){itemAt=elapsed+.93;if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
+  if(growth){growthEvents();if(mode!=='running')return}
+  if(elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
    const o=items[i],take=dist(me,o)<(o===portal?94:companionActive('pearl')?215:71);
-   if(!take&&(o===portal||elapsed-o.born<24))continue;
+   if(!take&&(o===portal||o.id==='life'||elapsed-o.born<24))continue;
    o.el.remove();items.splice(i,1);
    if(!take)continue;
    impact(o,'#fff1ac');
    if(o===portal){show('cleared');return}
+   if(growth&&o.id==='life'){
+    records.lifeOrbs=Math.min(999999,records.lifeOrbs+1);DumiRecords.save(gameStorage,records);
+    popup('생명구슬 +1','#fff2a6');continue
+   }
    hit(o.id)
   }
-  if(!bossMob&&!warn&&!bossDone&&(state.level>=5||elapsed>21)){
+  const bossDue=elite?elapsed>=bossPlan.at:((!growth||elapsed>6)&&state.level>=5)||elapsed>21;
+  if(!bossMob&&!warn&&!bossDone&&bossDue){
    const p=spot(460)||spot(240);
-   if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 원을 피하세요')}
+   if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 그림자를 피하세요')}
   }
-  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;say('황금 듀미 등장! 바위 뒤로 피하세요')}
-  const cap=2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
-  if(elapsed>=spawnAt&&enemies.length<cap){
-   spawnAt=elapsed+(hero?1.55:2.15)/2;
+  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;if(elite){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say(bossName+' 등장! 바위 뒤로 피하세요')}
+  const cap=(growth?2:0)+2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
+  if(!ship&&elapsed>=spawnAt&&enemies.length<cap){
+   spawnAt=elapsed+(hero?1.55:2.15)/(growth?2.4:2);
    mob(false,spot(390)||spot(265))
   }
   if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
@@ -326,12 +398,17 @@ function openGrove(wreck=false){
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
   updateBolts(dt);if(mode!=='running')return;
   if(bossMob&&!enemies.includes(bossMob)){
-   bossDone=true;window.DumiAudio?.setBoss(false);say('황금 듀미 격파! 빛의 열매가 피어났어요');
+   bossDone=true;window.DumiAudio?.setBoss(false);say(bossName+' 격파! 빛의 열매가 피어났어요');
+   if(elite){
+    for(let k=0;k<rewardScale();k++)DumiCollection.captureHidden(records,elite.id);
+    // damageEnemy already counted the defeat.
+    grantBossBP(false);DumiRecords.save(gameStorage,records);say(elite.name+' 획득!')
+   }
    for(let j=0;j<5;j++){const p=land.spawn(bossMob.u+110*Math.cos(j*1.257),bossMob.v+85*Math.sin(j*1.257));if(p)item('xp',at(...p))}
    bossMob=null
   }
-  if(state.level>=CLEAR_LEVEL&&!portal){portal=item('exit',at(797,540));say('숲 중앙에 수정체가 나타났어요!')}
-  if(elapsed>=announceEnd)setText(notice,portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':'초보자의 숲   ·   Lv.'+state.level+' / 12');
+  if(state.level>=CLEAR_LEVEL&&!portal){portal=item('exit',growth?at(1260,455):at(797,540));say(growth?'오른쪽 집 앞에 수정체가 나타났어요!':'숲 중앙에 수정체가 나타났어요!')}
+  if(elapsed>=announceEnd)setText(notice,portal&&growth?'오른쪽 집 앞 수정체에 닿으세요':portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':(growth?'성장의 숲':'초보자의 숲')+'   ·   Lv.'+state.level+' / 12');
   notice.hidden=!!bossMob&&elapsed>=announceEnd&&!portal;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
  }
  const input=e=>{
@@ -360,19 +437,25 @@ function openGrove(wreck=false){
    if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
   },rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
  }
+ if(growth){
+  for(const [u,v] of [[681,597],[895,665],[965,515],[572,723],[1240,562],[292,590],[687,391],[1050,355],[531,477],[799,763]])item('xp',at(u,v));
+  item('berry',at(1330,680));item('light',at(351,385));
+  for(let i=0;i<12;i++)mob(false,spot(370)||spot(250))
+ }else{
  for(const [u,v] of [[665,612],[899,582],[976,482],[594,715],[1200,538],[354,617],[750,473],[1100,378]])item('xp',at(u,v));
  item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));mob(false,at(610,365));mob(false,at(304,500));mob(false,at(1340,680));
  for(let j=0;j<5;j++)mob(false,spot(390)||spot(260));
- camera();skillUI();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
+ }
+ camera();skillUI();say(growth?'성장의 숲  ·  ↓↓ 땅울림으로 포위 탈출':'빛을 모으세요  ·  Lv.3부터 공격 가능');
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
  function destroyControls(){controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
  function popupPosition(){return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
- return {update,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
+ return {update,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>portal&&growth?'수정체 수집 · 오른쪽 집 앞':portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
 }
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
  el.className='map-arrival';
- el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 바위 뒤에서 독을 피하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 바위 뒤에서 독을 피하세요':n===1?'가시뿌리를 피하고 Lv.12에 오른쪽 집 앞 수정체를 찾으세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
  const art=window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
  if(art){
   const image=document.createElement('img');image.src=art;image.alt='';el.prepend(image)
