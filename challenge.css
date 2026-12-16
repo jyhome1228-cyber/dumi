@@ -199,15 +199,19 @@ html body #dialog .codex-actions>button{margin:0!important;min-width:0;align-sel
 html body #dialog .codex-actions #detailEquip.selection-complete{--dumi-button:var(--dumi-primary)!important;opacity:.92!important;filter:none!important;box-shadow:none!important;color:#faffea!important;cursor:default}
 html body #dialog .codex-actions #detailEquip.selection-complete::before{content:"✓";font-weight:900;margin-right:6px}
 
-/* V89: compact metallic enhancement badges, shared across character UI. */
+/* V129: tier-colored octagonal enhancement seals, matching the forest UI. */
 html body .enhancement-badge,
 html body #dialog .collection-grid.expanded .collection-card .enhancement-badge{
- --enhance-fill:linear-gradient(#ebeee3,#ced6c7);--enhance-edge:#829281;--enhance-ink:#405445;
- display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;min-width:1.9em;height:1.8em;padding:0 .32em!important;line-height:1!important;border:1px solid var(--enhance-edge)!important;border-radius:3px!important;background:var(--enhance-fill)!important;color:var(--enhance-ink)!important;font-size:.88em!important;font-weight:900!important;letter-spacing:-.04em;white-space:nowrap;box-shadow:inset 0 0 0 1px #ffffff45!important;text-shadow:none!important;font-variant-numeric:tabular-nums;flex:none;
+ --badge-cut:polygon(12% 0,88% 0,100% 18%,100% 82%,88% 100%,12% 100%,0 82%,0 18%);
+ --enhance-fill:linear-gradient(155deg,#f1f3dc,#c5d3ae);--enhance-edge:#355b42;--enhance-rim:#d1c792;--enhance-ink:#284a36;
+ display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;min-width:2.2em;height:1.85em;padding:0 .48em!important;line-height:1!important;position:relative;isolation:isolate;clip-path:var(--badge-cut);border:0!important;border-radius:0!important;background:var(--enhance-edge)!important;color:var(--enhance-ink)!important;font-size:.88em!important;font-weight:900!important;letter-spacing:-.035em;white-space:nowrap;box-shadow:none!important;text-shadow:none!important;font-variant-numeric:tabular-nums;flex:none;
 }
-html body .enhancement-badge.tier-bronze,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-bronze{--enhance-fill:linear-gradient(#e6b18a,#b77647);--enhance-edge:#89522f;--enhance-ink:#48280f}
-html body .enhancement-badge.tier-silver,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-silver{--enhance-fill:linear-gradient(#f4f7f9,#aebbc5);--enhance-edge:#74838e;--enhance-ink:#263c4b}
-html body .enhancement-badge.tier-gold,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-gold{--enhance-fill:linear-gradient(#ffe8a0,#d6a239);--enhance-edge:#9d7022;--enhance-ink:#53370c}
+html body .enhancement-badge::before,html body .enhancement-badge::after{content:"";position:absolute;display:block!important;clip-path:var(--badge-cut);pointer-events:none;box-shadow:none!important;border:0!important;transform:none!important}
+html body .enhancement-badge::before{inset:1px;background:var(--enhance-rim);z-index:-2}
+html body .enhancement-badge::after{inset:3px;background:var(--enhance-fill);z-index:-1}
+html body .enhancement-badge.tier-bronze,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-bronze{--enhance-fill:linear-gradient(155deg,#f4d5a7,#c18458);--enhance-edge:#65432c;--enhance-rim:#e4b77b;--enhance-ink:#522e17}
+html body .enhancement-badge.tier-silver,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-silver{--enhance-fill:linear-gradient(155deg,#f7f9ee,#aebfc7);--enhance-edge:#3e575b;--enhance-rim:#e2dfca;--enhance-ink:#233e48}
+html body .enhancement-badge.tier-gold,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-gold{--enhance-fill:linear-gradient(155deg,#fff1a9,#d9ab48);--enhance-edge:#75531f;--enhance-rim:#f4d679;--enhance-ink:#513a0e}
 html body #dialog .card-top .enhancement-badge{font-size:11px!important}
 html body #dialog .codex-hero .enhancement-badge{font-size:13px!important;position:absolute;top:13px;right:13px}
 html body #dialog .enhance-altar .enhancement-badge{font-size:19px!important;position:absolute;top:10px;left:12px;z-index:4}
