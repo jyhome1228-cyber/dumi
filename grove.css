@@ -419,3 +419,34 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .star-zone.burst:before{background:#43faff8c}
 .star-zone.burst.active{box-shadow:0 0 0 2000px #c619689e,0 0 42px #a6fbff}
 #game.forest-finished:has(.starlight) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#190d47ed,#40298044),url(assets/starlight.webp)!important}
+
+/* 영원의 불꽃 */
+.eternal-fire .glade-field{background:url(assets/eternal-fire.webp) center/100% 100%}
+.eternal-fire .glade-status,.eternal-fire .grove-meter{background:linear-gradient(#612532,#29121e);border-color:#f9c068}
+.eternal-fire .grove-meter i{background:linear-gradient(90deg,#dd2338,#ff8029,#ffe394)}
+.altar-fire{transform-origin:80px 50px;animation:altarFlame .59s ease-in-out infinite alternate;filter:drop-shadow(0 0 7px #ff4712)}
+@keyframes altarFlame{to{transform:scale(.9,1.28) skewX(6deg)}}
+#game .phoenix-lord img{filter:drop-shadow(0 10px 12px #270812) drop-shadow(0 0 14px #ffc25a)}
+#game .phoenix-lord[data-phase="3"] img{filter:drop-shadow(0 0 19px #ff2600) drop-shadow(0 0 8px #fff886)}
+.phoenix-lord.rekindling{animation:phoenixRise 1.3s both}
+@keyframes phoenixRise{0%,24%{opacity:.12;filter:brightness(.05);scale:.45}65%{opacity:1;filter:brightness(4) drop-shadow(0 0 50px #ff4411);scale:1.2}100%{scale:1}}
+.phoenix-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(4)}
+#game .eternal-fire:has(.phoenix-lord) .glade-bolt.hostile{background:radial-gradient(#fffedd,#ffce30 40%,#ff3800 74%);box-shadow:0 0 16px #ff4c00}
+.eternal-fire:has(.phoenix-lord) .glade-bolt.hostile:after{content:"";position:absolute;inset:8% 50% 8% -145%;transform-origin:right;rotate:var(--bearing);background:linear-gradient(90deg,transparent,#ff5500aa,#ffef93);border-radius:100% 30% 30% 100%}
+.ember-zone{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#790b20a6 52%,#da2020bd 85%,#ffbc5b 95%,transparent)}
+.ember-zone:before{content:"";position:absolute;inset:0;border-radius:50%;background:#ff90328c;transform:scale(var(--fill,0))}
+.ember-zone.active{background:radial-gradient(ellipse closest-side,#fff7a4,#ff6f00cf 55%,#f31e04d6 82%,transparent);box-shadow:0 0 32px #ff3d00}
+.ember-zone.rain:after{content:"";position:absolute;left:39%;bottom:38%;width:22%;height:78%;background:linear-gradient(90deg,#ff2d00,#ffe561 44%,white 48%,#ff8300 55%,#c41218);border-radius:90% 0;transform:translateY(var(--fall,-600px)) rotate(19deg)}
+.ember-zone.rain.active:after{transform:rotate(19deg)}
+.ember-zone.regen{background:radial-gradient(ellipse closest-side,transparent 55%,#ffe677bd 87%,#fff7d1 94%,transparent)}
+.ember-zone.regen:before{background:#ffef6299}
+.ember-zone.haven{background:radial-gradient(ellipse closest-side,#08266a,#136bcfcc 60%,#51e9ff 87%,white 95%,transparent);box-shadow:0 0 35px #3ddfff}
+.ember-zone.haven:before{background:#56f9ff9e}
+.ember-zone.haven:after{content:"";position:absolute;inset:15%;border-radius:50%;background:repeating-conic-gradient(#eaffff 0deg 10deg,transparent 10deg 30deg);mask:radial-gradient(ellipse closest-side,transparent 74%,black 76%)}
+.eternal-fire .glade-field:has(.haven.active){box-shadow:inset 0 0 190px 80px #ff3800}
+.eternal-fire .glade-field:has(.haven.active):after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#ffec7566,#ff3300ae);z-index:1}
+#game.forest-finished:has(.eternal-fire) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#2b0c18f0,#73301f44),url(assets/eternal-fire.webp)!important}
+@media(min-width:900px) and (min-height:550px){
+ .eternal-fire .grove-meter.with-tip{top:2%}
+ .eternal-fire:has(.phoenix-lord) .glade-status{top:auto;bottom:9%;left:50%;right:auto;transform:translateX(-50%);max-width:80%;text-align:center;box-shadow:0 3px 10px #25091199}
+}
