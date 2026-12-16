@@ -1,13 +1,30 @@
 // Native raid extensions: use standard stage player, physics, input, HUD and frame loop.
 const RAID=window.DumiRaids;
 const raidArt=n=>'assets/raids/'+n+'.webp';
+const raidAtlas={"width":2048,"height":1584,"art":{"giant-rockfall":[5,5,334,428],"cannon-pillar":[347,5,321,390],"giant-fist":[676,5,411,385],"giant-stomp":[1095,5,422,373],"giant-burst":[1525,5,513,372],"giant-roots":[5,441,404,346],"gear-saw":[417,441,350,336],"liquid-vortex":[775,441,344,319],"machine-core":[1127,441,398,310],"cannon-missiles":[1533,441,329,303],"liquid-ring":[5,795,310,301],"machine-punch":[323,795,367,297],"giant-spikes":[698,795,441,285],"machine-saw":[1147,795,287,284],"liquid-drops":[1442,795,326,278],"gear-dash":[5,1104,346,267],"machine-shield":[359,1104,383,259],"liquid-splash":[750,1104,339,258],"machine-rockets":[1097,1104,319,256],"gear-wave":[1424,1104,567,222],"liquid-puddle":[5,1379,358,200],"cannon-shot":[371,1379,387,189],"liquid-wave":[766,1379,378,167],"machine-beam":[1152,1379,402,165]}};
+const raidAtlasUrl='assets/raids/skill-atlas-v114.webp';
 const raidPatterns={
- machine:[['동력포','beam',.15,.27,20],['회전 톱니','wheel',.08,.21,17],['증기 분출','pillar',.065,.48,18],['궤도 돌진','wave',.12,.18,22],['에메랄드 포격','rain',.09,.65,21],['동력핵 폭발','burst',.17,.38,25]],
- gear:[['회전 톱니','wheel',.08,.17,12],['기어 돌진','wave',.10,.15,15],['증기 분출','pillar',.06,.39,14]],
- armor:[['중장갑 강타','burst',.12,.24,15],['충격파','wave',.12,.16,16],['동력 분출','pillar',.06,.42,16]],
- giant:[['대지 강타','wave',.16,.20,22],['암석 낙하','rain',.08,.70,20],['뿌리 속박','pillar',.08,.45,18],['거인의 발구르기','burst',.16,.28,24],['바위 돌진','wheel',.12,.26,21],['협곡 붕괴','rain',.12,.72,26]],
- liquid:[['침식 파동','wave',.10,.20,16],['액체 분출','pillar',.08,.38,17],['결정 낙하','rain',.08,.62,18],['변종 돌진','wheel',.08,.19,19],['침식 웅덩이','burst',.14,.15,18],['변종 폭발','burst',.15,.37,24]]
+ machine:[['동력포','beam',.18,.28,20,'machine-beam'],['회전 톱니','wheel',.08,.21,17,'machine-saw'],['기계 주먹','burst',.13,.34,18,'machine-punch'],['에메랄드 미사일','wave',.12,.27,22,'machine-rockets'],['동력 방벽','burst',.15,.32,21,'machine-shield'],['동력핵 폭발','burst',.17,.38,25,'machine-core']],
+ gear:[['회전 톱니','wheel',.08,.20,12,'gear-saw'],['이중 톱니 돌진','wave',.13,.20,15,'gear-wave'],['기어 탄환','wheel',.08,.20,14,'gear-dash']],
+ armor:[['중장갑 강타','burst',.12,.30,15,'machine-punch'],['충격파','wave',.12,.19,16,'gear-wave'],['동력 분출','pillar',.06,.42,16,'cannon-pillar']],
+ giant:[['대지 강타','burst',.16,.32,22,'giant-fist'],['암석 낙하','rain',.08,.70,20,'giant-rockfall'],['뿌리 속박','pillar',.10,.45,18,'giant-roots'],['거인의 발구르기','burst',.16,.28,24,'giant-stomp'],['대지 균열','wave',.15,.26,21,'giant-spikes'],['협곡 붕괴','burst',.20,.45,26,'giant-burst']],
+ liquid:[['침식 파동','wave',.13,.20,16,'liquid-wave'],['액체 분출','pillar',.10,.38,17,'liquid-splash'],['분열 액체','rain',.09,.45,18,'liquid-drops'],['변종 회전','wheel',.09,.23,19,'liquid-ring'],['침식 웅덩이','burst',.14,.15,18,'liquid-puddle'],['변종 소용돌이','burst',.15,.37,24,'liquid-vortex']]
 };
+function raidSprite(el,key,d=0){
+ const f=raidAtlas.art[key];if(!f)return;
+ const [sx,sy,sw,sh]=f;
+ el.style.backgroundImage='url("'+raidAtlasUrl+'")';
+ el.style.backgroundSize=(raidAtlas.width/sw*100)+'% '+(raidAtlas.height/sh*100)+'%';
+ el.style.backgroundPosition=(sx/(raidAtlas.width-sw)*100)+'% '+(sy/(raidAtlas.height-sh)*100)+'%';
+ el.style.backgroundRepeat='no-repeat';
+ el.style.setProperty('--raid-art-ratio',sw+'/'+sh);
+ el.style.setProperty('--raid-art-facing',d<0?-1:1);
+}
+function raidFitArt(key,r,h,w,H){
+ const f=raidAtlas.art[key];if(!f||!w||!H)return {r,h};
+ const ratio=f[2]/f[3],px=Math.min(r*2*w,h*H*ratio);
+ return {r:px/(2*w),h:px/ratio/H};
+}
 function startNativeRaid(kind){
  if(!RAID[kind])return;show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:records.equippedCompanion==='forest'?'forest':null};
@@ -32,7 +49,12 @@ function raidXP(n){state.xp=(state.xp||0)+n;while(state.level<10&&state.xp>=requ
 function raidMinionHit(c){const a=abyssRun;if(!a||!a.crabs.includes(c))return;c.hp--;window.DumiAudio?.play('hit');c.el.classList.remove('enemy-hurt');void c.el.offsetWidth;c.el.classList.add('enemy-hurt');setTimeout(()=>c.el.classList.remove('enemy-hurt'),180);if(c.hp>0)return;c.el.remove();a.crabs.splice(a.crabs.indexOf(c),1);a.kills++;state.kills++;if(a.kind==='machine')raidXP(42);if(a.kind==='liquid')a.score=a.kills*10}
 function raidDamageBoss(points){const a=abyssRun,b=boss;if(!a||!b||points<=0)return;const damage=Math.min(b.hp,points);b.hp-=damage;a.score+=damage;window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');void b.el.offsetWidth;b.el.classList.add('boss-hurt');bossPuff(b.x,b.el.offsetHeight/game.clientHeight*.45,b.c.hex);raidBossHP();if(b.hp>0)return;
  b.el.remove();boss=null;$('bossHud').hidden=true;game.classList.remove('boss-active');clearNativeAbyssObjects();if(a.kind==='machine'&&a.completed<2){a.completed++;raidXP(60);a.crabAt=elapsed+1;a.nextDrop=elapsed+.5;window.DumiAudio?.setChallenge('machine');bossMessage('중간 보스 격파','부하를 처치하고 다음 레벨에 도달하세요.',2.1);return}finishNativeAbyss(true,RAID[a.kind].name+' 성공!')}
-function raidHazard(p,xx,d=0,ultimate=false){const [name,art,r,h,base]=p,el=document.createElement('div');el.className='abyss-native-hazard raid-hazard warning raid-fx-'+art+(ultimate?' ultimate-hazard':'');$('stageHazards').append(el);const warn=ultimate?2:1;const q={el,art,x:xx,r,h,d,ultimate,damage:base*(ultimate?2:1),activate:elapsed+warn,until:elapsed+warn+(art==='wave'||art==='wheel'?2.4:1.1),live:false};aRaidHazardPosition(q);abyssRun.hazards.push(q);}
+function raidHazard(p,xx,d=0,ultimate=false){
+ const [name,art,r,h,base,key]=p,el=document.createElement('div');el.className='abyss-native-hazard raid-hazard warning raid-fx-'+art+(ultimate?' ultimate-hazard':'');
+ const fit=raidFitArt(key,r,h,game.clientWidth,game.clientHeight);
+ if(key){const v=document.createElement('span');v.className='raid-skill-art';raidSprite(v,key,d);el.classList.add('raid-custom');el.append(v)}
+ $('stageHazards').append(el);const warn=ultimate?2:1;const q={el,art,key,x:xx,r:fit.r,h:fit.h,d,ultimate,damage:base*(ultimate?2:1),activate:elapsed+warn,until:elapsed+warn+(art==='wave'||art==='wheel'?2.4:1.1),live:false};aRaidHazardPosition(q);abyssRun.hazards.push(q);
+}
 function aRaidHazardPosition(q){q.el.style.left=q.x*100+'%';q.el.style.bottom=(1-ground)*100+'%';q.el.style.width=q.r*200+'%';q.el.style.height=q.h*100+'%'}
 function raidShots(dt,w,h){for(let i=shots.length-1;i>=0&&abyssRun;i--){const q=shots[i];q.x+=q.d*dt*(q.kind==='leaf'?1.26:.53);q.y+=q.vertical*dt;q.life-=dt;q.el.style.left=q.x*100+'%';q.el.style.top=q.y*100+'%';let gone=q.life<=0||q.x<-.15||q.x>1.15||q.y<0||q.y>1.05;if(!gone&&q.kind==='leaf'){const c=abyssRun.crabs.find(e=>Math.abs(e.x-q.x)*w<e.el.offsetWidth*.43+12&&q.y>=ground-e.z-e.el.offsetHeight/h-.025&&q.y<=ground-e.z+.025);if(c){gone=true;raidMinionHit(c)}else if(boss&&Math.abs(boss.x-q.x)*w<boss.el.offsetWidth*.43+12&&q.y>=ground-boss.z-boss.el.offsetHeight/h-.02&&q.y<=ground-boss.z+.025){gone=true;raidDamageBoss(12)}}else if(!gone&&Math.abs(q.x-x)*w<player.offsetWidth*.48+12&&q.y>=ground-z-player.offsetHeight/h-.02&&q.y<=ground-z+.025){gone=true;nativeAbyssHurt(q.damage||8)}if(gone){q.el.remove();const ix=shots.indexOf(q);if(ix>=0)shots.splice(ix,1)}}}
 function raidSlam(){const a=abyssRun;if(!a?.kind)return;for(const c of [...a.crabs])if(Math.abs(c.x-x)<.14&&Math.abs(c.z-z)<.15){c.hitAt=elapsed+.45;raidMinionHit(c)}}
@@ -41,7 +63,7 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  updateNativeAbyssDrops(a,dt,w,h);
  if(a.kind==='machine'&&!boss){const levels=[5,8,10],ids=['gear','armor','machine'];if(state.level>=levels[a.completed]){clearNativeAbyssObjects();raidSpawnBoss(ids[a.completed],a.completed<2?200:800)}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+3.5}}
  if(a.kind==='liquid'&&!boss){if(a.kills>=50){clearNativeAbyssObjects();raidSpawnBoss('liquid',300)}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+5}}
- for(const c of [...a.crabs]){const d=x<c.x?-1:1;const liquid=a.kind==='liquid';c.x=Math.max(.055,Math.min(.945,c.x+d*dt*(liquid?.105:.115)));c.z=liquid?Math.max(0,Math.sin((elapsed-c.spawnAt)*2.4+c.offset)*.075):0;c.el.style.left=c.x*100+'%';c.el.style.bottom=(1-ground+c.z)*100+'%';c.el.style.setProperty('--abyss-facing',d<0?1:-1);if(!liquid&&elapsed>=c.fire){projectile('bossPoison',c.x,ground-.035,d);shots.at(-1).damage=7;c.fire=elapsed+4+Math.random()*2}
+ for(const c of [...a.crabs]){const d=x<c.x?-1:1;const liquid=a.kind==='liquid';c.x=Math.max(.055,Math.min(.945,c.x+d*dt*(liquid?.105:.115)));c.z=liquid?Math.max(0,Math.sin((elapsed-c.spawnAt)*2.4+c.offset)*.075):0;c.el.style.left=c.x*100+'%';c.el.style.bottom=(1-ground+c.z)*100+'%';c.el.style.setProperty('--abyss-facing',d<0?1:-1);if(!liquid&&elapsed>=c.fire){const n=(c.fireCount||0)%3;c.fireCount=(c.fireCount||0)+1;if(n===2){raidHazard(['동력 낙하','pillar',.045,.30,7,'cannon-pillar'],Math.max(.05,Math.min(.95,x)),0,false)}else{projectile('bossPoison',c.x,ground-.035,d);const shot=shots.at(-1);shot.damage=7;shot.el.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';shot.el.classList.add('raid-cannon-shot');raidSprite(shot.el,n===0?'cannon-shot':'cannon-missiles',d)}c.fire=elapsed+4+Math.random()*2}
  const contact=enemyCollision({dx:(c.x-x)*w,pw:player.offsetWidth,ew:c.el.offsetWidth*.8,prevFoot,foot:(ground-z)*h,enemyTop:(ground-c.z)*h-c.el.offsetHeight*.8,playerTop:(ground-z)*h-player.offsetHeight,ground:(ground-c.z)*h,descending:vy<=0});
  if((contact==='stomp'||contact==='side'&&rushTravel())&&elapsed>=c.hitAt&&!slammed){c.hitAt=elapsed+.45;raidMinionHit(c);if(contact==='stomp'){z=Math.max(z,c.z+c.el.offsetHeight/h*.8);vy=.65;grounded=false}}else if(contact==='side'&&!rushTravel())nativeAbyssHurt(liquid?7:9);if(!abyssRun)return;
  }

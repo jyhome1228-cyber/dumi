@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const W=1280,H=720,G=596,JG=H*.857,JGRAV=H*2.25,JUMP=H*1.04,PLAYER_W=74,HOUR=3600000, types=['abyss','journey','catch',...Object.keys(root.DumiRaids||{})], A={...(root.DumiChallengeArt||{}),...(root.DumiAbyssArt||{})}, keynames={abyss:'심연의 듀라켄',journey:'듀미의 여행',catch:'듀미 뽑기'};
-const raids=root.DumiRaids||{},unitFor=k=>raids[k]?' 점':k==='abyss'?' 피해':' m';for(const [k,v] of Object.entries(raids)){keynames[k]=v.name;A[k+'Banner']='assets/raids/'+k+'-banner.webp'}
+const raids=root.DumiRaids||{},unitFor=k=>raids[k]?' 점':k==='abyss'?' 피해':' m';for(const [k,v] of Object.entries(raids)){keynames[k]=v.name;A[k+'Banner']='assets/raids/'+k+'-banner-v114.webp'}
 A.catchBanner='assets/catch-banner.webp';A.seaLegacy=root.DumiChallengeArt?.sea;A.wreckLegacy=root.DumiChallengeArt?.wreck;
 const limit=k=>k==='catch'?5:2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), integer=(v,max=1e8)=>clamp(Math.floor(Number(v)||0),0,max);
@@ -177,7 +177,7 @@ function end(clear){const s=state;if(!s||s.ended)return;if(s.kind==='catch'){fin
  '<div class="hc-result-rewards" '+(k==='journey'&&s.collected?'data-journey-rewards hidden':'')+'>'+
  resultReward('BP','assets/vector/xp.svg',s.loot.bp,k==='journey'?'거리 '+s.distanceBP+' · 수집 '+(s.loot.bp-s.distanceBP):'')+
  resultReward('듀브크 조각',root.DumiDuvkItems?.shard,s.loot.shards)+resultReward('소환권',root.DumiDuvkItems?.ticket,s.loot.tickets)+'</div>'+
- (clear&&raids[k]?'<div class="hc-clear-relic"><img src="assets/raids/'+k+'-relic.svg" alt=""><b>'+raids[k].relic+' +1 · 누적 '+normalize(r)[k].clears+'개</b></div>':clear&&k==='abyss'?'<div class="hc-clear-relic"><img src="'+root.DumiRelicArt?.abyss+'" alt=""><b>심연의 문장 +1</b></div>':'')+'</section>'+
+ (clear&&raids[k]?'<div class="hc-clear-relic"><img src="assets/raids/'+k+'-relic-v114.webp" alt=""><b>'+raids[k].relic+' +1 · 누적 '+normalize(r)[k].clears+'개</b></div>':clear&&k==='abyss'?'<div class="hc-clear-relic"><img src="'+root.DumiRelicArt?.abyss+'" alt=""><b>심연의 문장 +1</b></div>':'')+'</section>'+
  (root.DumiSave?.guestTrialCard()||'')+'<div class="hc-actions hc-result-actions"><button class="hc-sub" data-rank>랭킹 보기</button><button class="hc-primary" data-menu>챌린지 목록</button></div>');dialog.classList.add('hc-result-panel');dialog.querySelector('[data-reveal]')?.addEventListener('click',e=>{e.currentTarget.hidden=true;const rewards=dialog.querySelector('[data-journey-rewards]');rewards.hidden=false;rewards.classList.add('hc-reward-revealed');root.DumiAudio?.play('pickup')},{once:true});dialog.querySelector('[data-guest-signup]')?.addEventListener('click',()=>{close();root.DumiSave.openGuestGate(true)});dialog.querySelector('[data-guest-login]')?.addEventListener('click',()=>{close();root.DumiSave.openGuestGate()});dialog.querySelector('[data-menu]').onclick=()=>{if(root.DumiSave?.guestTrialUsed()){close();root.DumiSave.openGuestGate()}else menu()};dialog.querySelector('[data-rank]').onclick=()=>rank(k)}
 const catchRewards=[{kind:'bp',chance:50,count:10,label:'10 BP'},{kind:'bp',chance:30,count:30,label:'30 BP'},{kind:'bp',chance:10,count:50,label:'50 BP'},{kind:'ticket',chance:8.5,count:1,label:'듀브크 소환권 1장'},{kind:'dumi',chance:.5,count:1,label:'듀미 1마리'},{kind:'spirit',chance:.5,count:1,label:'정령 1개'},{kind:'gem',chance:.5,count:1,label:'원석 1개'}];
 function catchChoice(random=Math.random){let n=random()*100;for(const row of catchRewards){if(n<row.chance)return row;n-=row.chance}return catchRewards.at(-1)}

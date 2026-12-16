@@ -480,3 +480,9 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 @keyframes raidPulse{from{opacity:.55;transform:scale(.83)}to{opacity:1;transform:scale(1)}}
 @keyframes raidSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.raid-hazard::before,.raid-hazard::after,#game.raid-native .raid-boss-liquid img{animation:none!important}}
+
+/* v114 – supplied transparent vector artwork (packed lossless atlas). */
+#game .raid-hazard.raid-custom:not(.warning)::before,#game .raid-hazard.raid-custom:not(.warning)::after{content:none!important}
+.raid-skill-art{position:absolute;inset:0;display:block;pointer-events:none;transform:scaleX(var(--raid-art-facing,1))}
+.raid-hazard.warning .raid-skill-art{visibility:hidden}
+#game .projectile.raid-cannon-shot{width:clamp(48px,7.5%,112px);height:auto;aspect-ratio:var(--raid-art-ratio);object-fit:contain;transform:translate(-50%,-50%) scaleX(var(--raid-art-facing,1));background-origin:border-box;filter:drop-shadow(0 0 5px #72f124)}
