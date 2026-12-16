@@ -6,8 +6,8 @@
  all.forEach(c=>{const label=colors.find(x=>x.id===c.color).name;c.name=label+(c.color==='purple'?'를':'을')+' 품은 '+c.short});
  const hidden=[['rainbow','무지개를','#b0a3f9','purple'],['cosmos','우주를','#6558ba','purple'],['pearl','진주를','#eed8dc','white'],['crystal','수정을','#58d6dd','cyan'],['gold','황금을','#efb52f','yellow'],['aurora','오로라를','#78cfee','blue']].map(([key,label,hex,minion])=>({id:'hidden-'+key,key,color:'hidden-'+key,hex,minion,stage:3,name:label+' 품은 튜미',short:'튜미',level:10,hp:140,skill:skills[3],rare:true,hidden:true}));
  all.push(...hidden);
- function bossPlan(r=Math.random){return r()<.23?{id:hidden[Math.min(5,Math.floor(r()*6))].id,at:22+r()*25}:null}
- function shipPlan(r=Math.random){return r()<.18?25+r()*35:null}
+ function bossPlan(r=Math.random){return r()<.45?{id:hidden[Math.min(5,Math.floor(r()*6))].id,at:22+r()*25}:null}
+ function shipPlan(r=Math.random){return r()<.40?25+r()*35:null}
  function captureHidden(records,id){const c=hidden.find(c=>c.id===id);if(!c)return null;const duplicate=!!records.owned[id];records.owned[id]=Math.min(999999,(records.owned[id]||0)+1);return {...c,duplicate,count:records.owned[id]}}
  const starter={id:'starter',color:'green',name:'기본 듀미',short:'듀미',stage:0,level:1,hp:80,skill:skills[0]};
  const byId=id=>all.find(c=>c.id===id)||starter;
