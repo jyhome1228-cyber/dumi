@@ -1,0 +1,135 @@
+/* Whole-map lobby, independent of the combat viewport and modal skins. */
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) {--lobby-header:64px;background:#10291f}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header{height:var(--lobby-header)!important;min-height:var(--lobby-header);max-width:none!important;padding:0 24px!important;border-bottom:1px solid #a9c19740;background:#142e23}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right{gap:9px!important;flex-wrap:nowrap!important;overflow:visible!important}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header :is(#recordsOpen,#collectionOpen,#bossBookOpen,#helpOpen,#giftOpen,#whaleOpen,#duvkManageOpen,#onlineRewardOpen,.hide-mobile){display:none!important}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) .wrap{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) :is(#controlDock,.bottom,.game-info-footer,#rotateHint){display:none!important}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) #game{width:100%!important;height:calc(100dvh - var(--lobby-header))!important;min-height:340px!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;flex:none!important}
+html body #overlay.splash:not(.hidden){padding:0!important;background:#234a30!important;backdrop-filter:none!important;align-items:stretch!important}
+html body #overlay.splash #dialog.dialog{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;background:transparent!important;border-radius:0!important;display:block!important}
+html body #overlay.splash #dialog.dialog:before,html body #overlay.splash #dialog.dialog:after{display:none!important}
+html body #dialog .map-lobby{width:100%;height:100%;min-height:0;position:relative;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#577f43 url('assets/forest.png') center/cover no-repeat;isolation:isolate;touch-action:manipulation;outline-offset:-4px}
+html body #dialog .map-lobby::before{position:absolute;content:"";inset:0;height:100%;border:0;background:linear-gradient(90deg,#0b281ca8,transparent 29%,transparent 71%,#0b281ca8),linear-gradient(0deg,#0d291ddb,transparent 29%,transparent 74%,#15382838);z-index:-1;pointer-events:none}
+html body #dialog .map-lobby::after{display:none}
+.lobby-top{position:absolute;top:clamp(14px,2.4vh,27px);left:clamp(13px,3vw,48px);right:clamp(13px,3vw,48px);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:12px;z-index:5;pointer-events:none}
+.lobby-top button{pointer-events:auto}
+html body #dialog .map-lobby .lobby-location{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0}
+html body #overlay.splash #dialog .map-lobby .logo{position:static!important;transform:none!important;width:clamp(150px,18vw,280px)!important;max-width:100%!important;height:auto!important;max-height:15vh!important;margin:0!important;min-height:0!important;object-fit:contain;filter:drop-shadow(0 5px 5px #18271a8c)}
+.lobby-location-name{color:#f7f5d6;background:#163c2cbb;border:1px solid #b4ce9c77;border-radius:4px;padding:4px 15px;font-size:14px;line-height:1.25;font-weight:750;text-shadow:0 1px 2px #163325}
+html body #dialog .lobby-profile{display:flex!important;justify-content:flex-start;align-items:center;gap:10px;padding:8px 13px 8px 8px!important;background:#173d2edb!important;color:#fff9e4!important;border:1px solid #c7d5a2!important;border-radius:10px!important;box-shadow:0 3px 9px #0820174d;text-align:left;width:max-content;max-width:100%;min-width:0;min-height:68px}
+.lobby-profile-portrait{width:53px;height:53px;flex:none;display:grid;place-items:center;border-radius:7px;border:1px solid #c1d3a6;background:#254d37}
+html body #dialog .lobby-profile img{width:45px!important;height:45px!important;max-width:100%;margin:0!important;object-fit:contain}
+.lobby-profile-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lobby-profile-info b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.lobby-profile-info small{color:#e7e8d1;font-size:12px;white-space:nowrap}
+.lobby-profile-info>span{font-size:11px;color:#d8e7b5}
+.lobby-crystal-slot{justify-self:end;width:min(220px,100%)}
+html body #overlay.splash #dialog .lobby-crystal-slot .crystal-claim-button{width:100%!important;max-width:none!important;padding:4px 7px!important;font-size:13px!important;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px!important}
+html body #dialog .lobby-crystal-slot img{width:26px!important;height:26px!important;object-fit:contain;margin:0!important}
+html body #dialog .lobby-house{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(150px,24vw,350px)!important;height:auto!important;max-height:39%!important;max-width:44%!important;object-fit:contain;margin:0!important;filter:drop-shadow(0 8px 6px #2b442f55);pointer-events:none;z-index:0}
+html body #dialog .map-lobby .lobby-patrol{bottom:24%;width:clamp(70px,11vw,155px);z-index:2}
+html body #dialog .map-lobby .lobby-patrol img{width:100%!important;height:clamp(70px,11vw,155px)!important;filter:drop-shadow(0 5px 4px #19382060)}
+html body #dialog .map-lobby .lobby-patrol-name{font-size:13px;background:#153a2bdc;line-height:1.2;padding:4px 9px;border-radius:5px}
+.lobby-destinations{position:absolute;top:50%;transform:translateY(-44%);display:flex;flex-direction:column;gap:10px;z-index:4;width:clamp(142px,16vw,210px)}
+.lobby-left{left:clamp(13px,3vw,48px)}
+.lobby-right{right:clamp(13px,3vw,48px)}
+html body #overlay.splash #dialog .lobby-destination{position:relative;width:100%!important;max-width:none!important;min-width:0!important;display:flex!important;align-items:center;justify-content:flex-start;gap:9px;height:clamp(49px,8.6vh,70px)!important;min-height:0!important;padding:5px 10px!important;margin:0!important;background:linear-gradient(145deg,#305840ef,#163b2aef)!important;color:#fffae8!important;border:1px solid #b9ce9fbd!important;border-radius:9px!important;box-shadow:0 3px 0 #0f2c20a6,0 3px 10px #0f2d1f44,inset 0 0 0 2px #cbd6a015!important;text-shadow:0 1px 2px #0b2f21!important;transition:transform .15s,background .15s;white-space:normal!important;text-align:left!important;cursor:pointer}
+html body #overlay.splash #dialog .lobby-destination:hover{background:linear-gradient(145deg,#487c4d,#24533a)!important;transform:translateY(-2px)}
+html body #overlay.splash #dialog .lobby-destination:active{transform:translateY(1px)}
+.lobby-destination-art{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:7px;background:#102b20bb;color:#fff5c9;font-size:24px;font-weight:900}
+html body #dialog .lobby-destination-art img{width:36px!important;height:36px!important;object-fit:contain;margin:0!important;filter:drop-shadow(0 2px 2px #13261d)}
+.lobby-destination b{font-size:clamp(13px,1.1vw,17px);line-height:1.2;word-break:keep-all}
+.lobby-lock{font-size:10px;position:absolute;right:5px;top:4px;opacity:.75}
+.lobby-destination.member-locked{opacity:.85}
+.lobby-footer{position:absolute;bottom:clamp(12px,3vh,28px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:11px;width:min(490px,49%);z-index:5}
+html body #dialog .map-lobby .lobby-world-controls{position:static!important;gap:9px;display:flex;align-items:center;justify-content:center;width:auto;background:#193a2bbd;border:1px solid #b8cb9560;border-radius:8px;padding:4px 6px;font-size:12px}
+html body #dialog .map-lobby .lobby-world-controls button{width:36px;min-width:36px;height:30px;background:#244e37;color:#f8f6d7;border:1px solid #dae7ae70;border-radius:5px}
+.lobby-adventure{display:grid;grid-template-columns:1fr 1.2fr;align-items:stretch;gap:9px;width:100%}
+html body #overlay.splash #dialog .lobby-adventure #chooseStage{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;background:#173d2fe8!important;border:1px solid #bace9b!important;border-radius:8px!important;border-image:none!important;padding:10px 14px!important;box-shadow:0 3px 0 #0c291d88!important;text-shadow:0 1px #163325!important;color:#fff8de!important;width:100%!important;min-width:0!important;margin:0!important;min-height:64px!important}
+.lobby-adventure #chooseStage>span{font-size:12px;color:#d7e4bb}
+.lobby-adventure #chooseStage b{font-size:16px;line-height:1.25;text-align:left}
+.lobby-adventure #chooseStage small{display:block;font-size:11px!important;font-weight:600;color:#e1e5ca;margin-top:3px;white-space:normal!important}
+html body #overlay.splash #dialog .lobby-adventure #start{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;max-width:none!important;min-height:64px!important;padding:9px!important;margin:0!important;font-size:clamp(16px,1.7vw,23px)!important;white-space:normal!important;line-height:1.15!important;border-width:7px!important}
+.sound-mute{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:42px;white-space:nowrap}
+html body>header #soundMute svg{display:block!important;width:19px;height:19px;flex:none}
+.sound-mute .sound-off{display:none}.sound-mute.is-muted .sound-on{display:none}.sound-mute.is-muted .sound-off{display:block}.sound-mute.is-muted{color:#f3cc8b!important}
+html body>header #soundMute span{font-size:12px}
+@media(max-width:760px){
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)){--lobby-header:52px}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header{padding:0 9px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right{gap:4px!important;max-width:none!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .brand{flex:0 0 auto}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .brand-logo{max-width:78px!important}
+ html body #soundMute span{display:none}
+ .lobby-top{top:12px;left:10px;right:10px;gap:5px;grid-template-columns:1.1fr 1fr .85fr}
+ html body #dialog .lobby-profile{min-height:50px;padding:5px!important;gap:5px}
+ .lobby-profile-portrait{width:34px;height:34px}
+ html body #dialog .lobby-profile img{width:30px!important;height:30px!important}
+ .lobby-profile-info b{font-size:12px}.lobby-profile-info small{font-size:10px}.lobby-profile-info>span{font-size:10px}
+ .lobby-location-name{font-size:11px;padding:3px 7px}
+ .lobby-destinations{width:clamp(82px,20vw,132px);gap:8px}
+ .lobby-left{left:8px}.lobby-right{right:8px}
+ html body #overlay.splash #dialog .lobby-destination{height:48px!important;gap:5px;padding:4px!important;border-radius:6px!important}
+ .lobby-destination-art{width:25px;height:30px;flex-basis:25px;font-size:18px}
+ html body #dialog .lobby-destination-art img{width:24px!important;height:24px!important}
+ .lobby-destination b{font-size:12px}
+ .lobby-footer{width:min(410px,62%);bottom:12px;gap:8px}
+ .lobby-adventure{gap:5px}
+ html body #overlay.splash #dialog .lobby-adventure #chooseStage{min-height:52px!important;padding:5px 6px!important}
+ .lobby-adventure #chooseStage b{font-size:12px}.lobby-adventure #chooseStage>span{font-size:10px}
+ html body #overlay.splash #dialog .lobby-adventure #start{min-height:52px!important;font-size:14px!important;border-width:6px!important}
+}
+@media(max-width:500px) and (orientation:portrait){
+ .lobby-top{grid-template-columns:1fr 1.1fr;align-items:start}
+ .lobby-location{grid-column:2}.lobby-crystal-slot{position:absolute;right:0;top:83px;width:112px}
+ .lobby-destinations{top:48%;transform:translateY(-35%);width:78px;gap:9px}
+ html body #overlay.splash #dialog .lobby-destination{flex-direction:column;justify-content:center;gap:3px;min-height:64px!important;height:64px!important;text-align:center!important;padding:4px 3px!important}
+ .lobby-destination-art{flex:none;background:transparent;width:30px;height:28px}
+ .lobby-destination b{font-size:11px}
+ html body #dialog .lobby-house{top:43%;max-width:55%;width:185px!important}
+ html body #dialog .map-lobby .lobby-patrol{bottom:32%;width:82px}
+ html body #dialog .map-lobby .lobby-patrol img{height:82px!important}
+ .lobby-footer{width:92%;bottom:20px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)){--lobby-header:44px}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) #game{min-height:270px!important}
+ .lobby-top{top:8px}
+ .lobby-destinations{top:45%;transform:translateY(-28%);gap:5px}
+ html body #overlay.splash #dialog .lobby-destination{height:clamp(30px,9vh,46px)!important;gap:5px;padding:3px 6px!important}
+ .lobby-destination-art{width:29px;height:26px;flex-basis:29px;font-size:18px}
+ html body #dialog .lobby-destination-art img{width:25px!important;height:25px!important}
+ .lobby-destination b{font-size:12px}
+ html body #dialog .lobby-house{max-height:40%!important}
+ html body #dialog .map-lobby .lobby-patrol{bottom:28%;width:65px}
+ html body #dialog .map-lobby .lobby-patrol img{height:65px!important}
+ .lobby-footer{bottom:8px;gap:5px}
+ html body #dialog .map-lobby .lobby-world-controls{padding:2px 5px}
+ html body #dialog .map-lobby .lobby-world-controls button{height:22px}
+ html body #overlay.splash #dialog .lobby-adventure :is(#chooseStage,#start){min-height:42px!important;padding:3px 6px!important}
+}
+/* Preserve the game's decorative frame, but keep content inside its safe area. */
+html body #overlay:not(.splash){padding:12px!important;box-sizing:border-box;overflow:hidden}
+html body #overlay:not(.splash) #dialog.dialog.records-panel:not(.result-layout){box-sizing:border-box!important;max-height:100%!important;max-width:100%!important;min-height:0!important;border-width:16px!important;padding:12px 15px 14px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+html body #overlay:not(.splash) #dialog.whale-panel{width:min(870px,100%)!important}
+html body #dialog.whale-panel .record-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important;padding:4px 0 10px!important;min-width:0}
+html body #dialog.whale-panel .record-head>div{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;min-width:0}
+html body #dialog.whale-panel .record-head h1{margin:0!important;font-size:clamp(18px,2.2vw,23px)!important;max-width:100%!important}
+html body #dialog.whale-panel .record-head .record-close{flex:none!important;align-self:flex-start}
+html body #dialog.whale-panel .duvk-reveal{min-height:0!important;padding:16px 12px!important;gap:8px!important}
+html body #dialog.whale-panel .duvk-reveal.jackpot .duvk-creature{height:clamp(84px,19vh,162px)!important;width:auto!important;max-width:100%!important;object-fit:contain!important}
+html body #dialog.whale-panel .duvk-reveal strong{font-size:clamp(20px,3vw,29px)!important;line-height:1.15!important}
+html body #dialog.whale-panel .duvk-summon-altar{min-height:0!important;padding:13px!important}
+@media(max-width:550px){html body #overlay:not(.splash){padding:7px!important}html body #overlay:not(.splash) #dialog.dialog.records-panel:not(.result-layout){border-width:10px!important;padding:9px!important}html body #dialog.whale-panel .record-head>div{gap:4px!important}html body #dialog.whale-panel .record-head h1{font-size:17px!important}html body #dialog.whale-panel .duvk-summon-altar{padding:9px!important}}
+@media(prefers-reduced-motion:reduce){.lobby-destination{transition:none!important}.lobby-patrol.walking img{animation:none!important}}
+
+/* Keep the map and the same HUD visible when opening a lobby destination. */
+html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash)){background:#577f43 url('assets/forest.png') center/cover no-repeat!important}
+html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash)) > :not(#overlay){visibility:hidden!important}
+html body #game.map-lobby-context #overlay:not(.splash){background:#102c20a8!important}
+html body #overlay.splash #dialog .lobby-adventure #start{background:linear-gradient(#168449,#0e6539)!important;border:1px solid #d7d19e!important;border-radius:8px!important;border-image:none!important;box-shadow:inset 0 0 0 2px #174b33,0 3px 0 #0e2b21!important;text-shadow:0 1px 2px #0b4728!important}
+html body #overlay.splash #dialog .lobby-adventure #start:before,html body #overlay.splash #dialog .lobby-adventure #start:after{display:none!important}
+html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-right{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin;min-width:0;justify-content:flex-start}
+html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-right>*{flex-shrink:0}
+html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-records{font-size:12px!important;padding-inline:5px!important}
