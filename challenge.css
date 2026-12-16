@@ -4,3 +4,44 @@
 #game button.hidden-entry{background:linear-gradient(115deg,#26375e,#173e36);border-color:#e9be65;color:#fff1c0;min-height:48px;box-shadow:0 3px 0 #17392a;margin-top:8px}#game button.hidden-entry small{display:block;color:#eee0b3;font-size:12px}
 @media(max-width:650px){#hiddenChallenge{padding:14px;max-width:calc(100vw - 26px)}#hiddenChallenge .hc-cards{grid-template-columns:1fr}#hiddenChallenge .hc-cardbody{padding:10px;gap:8px}#hiddenChallenge .hc-playhead h1{font-size:17px}#hiddenChallenge .hc-playhead small{display:none}#hiddenChallenge .hc-controls{flex-wrap:wrap}#hiddenChallenge .hc-controls button{padding:7px;font-size:13px}#hiddenChallenge .hc-record b{font-size:22px}}
 #hiddenChallenge canvas{width:min(100%,calc((100dvh - 180px)*16/9));max-height:none;margin-inline:auto}
+
+/* Match the hand-drawn forest UI, including the fixed corner slices. */
+html body #hiddenChallenge.hc-panel{background:transparent;border:24px solid transparent;border-image:var(--dumi-frame) 68 fill stretch;border-radius:0;box-shadow:none;filter:drop-shadow(0 8px 9px #062b2070);padding:15px 18px;max-width:min(1060px,calc(100vw - 24px));width:960px;color:var(--dumi-ink);scrollbar-width:thin;scrollbar-color:#63934e #f5ead4}
+html body #hiddenChallenge .hc-head{align-items:center;padding:0 0 12px;margin:0 0 14px;border-color:#d5bd89}
+html body #hiddenChallenge .hc-head h1{display:flex;justify-content:center;align-items:center;width:min(100%,290px);height:68px;box-sizing:border-box;padding:21px 10px 5px;font-size:24px;line-height:1.15;background:var(--dumi-plaque) center/100% 100% no-repeat;white-space:nowrap;color:var(--dumi-ink)}
+html body #hiddenChallenge .hc-x{width:45px;height:45px;min-width:45px;min-height:45px;background:transparent;border:0;border-radius:0;box-shadow:none;background-image:var(--dumi-icon);background-size:100% 100%;text-shadow:0 2px 1px #173c25;font-size:24px}
+html body :is(#hiddenChallenge,#dialog .hc-cards) :is(.hc-primary,.hc-sub){--hc-btn:var(--dumi-secondary);background:transparent!important;border:7px solid transparent!important;border-left-width:20px!important;border-right-width:20px!important;border-image:var(--hc-btn) 16 49 fill stretch!important;border-radius:0!important;box-shadow:none!important;color:#fff8dd!important;font-weight:850;font-size:14px;text-shadow:0 1px 1px #07351f!important;padding:3px 2px;min-height:45px;cursor:pointer;transition:filter .15s,transform .15s;max-width:100%;margin:0}
+html body :is(#hiddenChallenge,#dialog .hc-cards) .hc-primary{--hc-btn:var(--dumi-primary)}
+html body :is(#hiddenChallenge,#dialog .hc-cards) :is(.hc-primary,.hc-sub):disabled{--hc-btn:var(--dumi-disabled);opacity:1;cursor:not-allowed;filter:none}
+html body :is(#hiddenChallenge,#dialog .hc-cards) :is(.hc-primary,.hc-sub):not(:disabled):hover{filter:brightness(1.13);transform:translateY(-1px)}
+html body #hiddenChallenge .hc-back{margin-top:16px}
+.hc-cards, #hiddenChallenge .hc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hc-cards .hc-card,#hiddenChallenge .hc-card{min-width:0;padding:5px;border:3px solid #174a35;border-radius:13px;background:linear-gradient(140deg,#f7d985,#a38535 35%,#f7d785 62%,#c4a04a);box-shadow:0 3px 0 #174a35,0 5px 12px #12392726;overflow:hidden;display:flex;flex-direction:column}
+.hc-cards .hc-banner,#hiddenChallenge .hc-banner{background-color:#183c3e;background-size:cover;background-position:center;aspect-ratio:3/1;display:flex;align-items:center;padding:12px;box-sizing:border-box;position:relative;isolation:isolate;border-radius:7px 7px 0 0;overflow:hidden;text-align:left}
+.hc-banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#041d1ecc,transparent 65%);z-index:-1}
+.hc-cards .hc-banner div{color:#fff8dd;text-shadow:0 2px 4px #061e22}
+.hc-cards .hc-banner h2,#hiddenChallenge .hc-banner h2{font-size:clamp(17px,2.1vw,26px);line-height:1.2;font-weight:900;margin:3px 0 0;color:inherit;letter-spacing:-.045em}
+.hc-cards .hc-banner small{color:#eae8c8;font-size:12px;font-weight:750}
+.hc-cards .hc-cardbody,#hiddenChallenge .hc-cardbody{background:#fcf2e5;border-radius:0 0 6px 6px;padding:12px;display:flex;flex-direction:column;gap:9px;flex:1;text-align:left;color:#13422e}
+.hc-cardbody p,#hiddenChallenge .hc-cardbody p{font-size:14px;line-height:1.45;margin:0;min-height:2.9em}
+.hc-loot{display:flex;align-items:center;gap:7px;background:#f2e5c5;padding:4px 8px;border:1px solid #ccb67c;border-radius:5px;font-size:13px;font-weight:800}
+.hc-loot img{width:28px;height:28px;object-fit:contain}
+.hc-stat,#hiddenChallenge .hc-stat{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:650}
+.hc-stat strong{font-size:21px;font-weight:900;color:#17643d;font-variant-numeric:tabular-nums}
+.hc-charge{display:grid;gap:4px;font-size:12px;color:#536b4a;font-weight:750;font-variant-numeric:tabular-nums}
+.hc-pips{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.hc-pips i{height:6px;border:1px solid #899c70;border-radius:7px;background:#d4d9c2}
+.hc-pips i.full{background:linear-gradient(#8ec76b,#237646);border-color:#286e43}
+.hc-card-actions{display:grid;grid-template-columns:1.15fr 1fr;gap:6px;margin-top:auto}
+.hc-clear-relic{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;border:1px solid #bca056;background:#f3e7b8;padding:8px;border-radius:6px;color:#13422e}
+.hc-clear-relic img{width:60px;height:60px;object-fit:contain}
+html body #hiddenChallenge.hc-play{width:min(1260px,calc(100vw - 24px));max-width:none;background:#173d2c;padding:8px;color:#fff6dd;border-width:14px;border-image:var(--dumi-frame) 68 fill stretch}
+html body #hiddenChallenge.hc-play .hc-playhead{background:#17442f;color:#fff6dd;border-radius:5px;padding:5px 8px}
+html body #hiddenChallenge.hc-play .hc-controls button{background:transparent;border:7px solid transparent;border-left-width:20px;border-right-width:20px;border-image:var(--dumi-secondary) 16 49 fill stretch;border-radius:0;box-shadow:none;color:#fff8dd}
+html body #hiddenChallenge.hc-play .hc-controls span{color:#13422e}
+@media(max-width:650px){html body #hiddenChallenge.hc-panel{border-width:18px;padding:9px;max-width:calc(100vw - 14px)}html body #hiddenChallenge .hc-head h1{width:200px;height:56px;font-size:19px;padding-top:18px}.hc-cards,#hiddenChallenge .hc-cards{gap:8px}.hc-cards .hc-cardbody,#hiddenChallenge .hc-cardbody{padding:7px;gap:6px}.hc-cardbody p,#hiddenChallenge .hc-cardbody p{font-size:12px}.hc-cards .hc-banner,#hiddenChallenge .hc-banner{aspect-ratio:2.25/1;padding:6px}.hc-card-actions{grid-template-columns:1fr}.hc-loot{font-size:11px}.hc-stat,#hiddenChallenge .hc-stat{font-size:11px}.hc-stat strong{font-size:17px}.hc-charge{font-size:11px}html body :is(#hiddenChallenge,#dialog .hc-cards) :is(.hc-primary,.hc-sub){min-height:40px;font-size:12px;border-left-width:13px!important;border-right-width:13px!important}.hc-cards .hc-banner h2,#hiddenChallenge .hc-banner h2{font-size:15px}}
+@media(max-width:380px){.hc-cards,#hiddenChallenge .hc-cards{grid-template-columns:1fr}}
+html body #hiddenChallenge .hc-back{margin-top:16px!important}
+html body #dialog .hc-loot{justify-content:flex-start}
+html body #dialog .hc-loot img{margin:0!important;display:block;width:28px!important;height:28px!important;flex:0 0 28px}
+.hc-stat strong:before{content:"남은 도전 ";font-size:11px;vertical-align:middle;letter-spacing:-.03em}
