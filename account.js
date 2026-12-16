@@ -29,12 +29,24 @@ async function publishRank(snapshot=data){if(!current||auth?.currentUser?.uid!==
 async function rankings(metric='kills'){if(!current)return {guest:true};if(!['kills','time','clears','collection','level','hiddenAbyss','hiddenJourney'].includes(metric))metric='kills';try{if(metric.startsWith('hidden'))await publishRank();else await publishRank().catch(()=>{});const q=F.query(F.collection(db,'leaderboard'),F.orderBy(metric,'desc'),F.limit(50));let result=await F.getDocs(q);return {rows:result.docs.map(doc=>{const a=doc.data();return {name:String(a.name||'모험가').slice(0,20),value:int(a[metric]),me:doc.id===current.uid}})}}catch(e){return {error:displayError(e)}}}
 function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush().catch(()=>{}),850)}
 async function flush(){clearTimeout(saveTimer);if(writing)await writing;if(!current||!dirty)return;if(blocked)throw Error('save-conflict');const user=current;if(auth?.currentUser?.uid!==user.uid){blocked=true;cache();header();throw Error('not-signed-in')}const snapshot={...data},base=revision;writing=F.runTransaction(db,async tx=>{const ref=F.doc(db,'users',user.uid);const old=await tx.get(ref);const n=old.exists()?Number(old.data().revision)||0:0;if(n!==base)throw Error('save-conflict');tx.set(ref,{save:snapshot,revision:base+1,updatedAt:F.serverTimestamp()});return base+1}).then(n=>{if(current?.uid!==user.uid)return;revision=n;dirty=JSON.stringify(data)!==JSON.stringify(snapshot);cache();header();if(dirty)saveSoon();publishRank(snapshot).catch(()=>{})}).catch(e=>{if(current?.uid===user.uid){blocked=e?.message==='save-conflict'||/permission-denied|unauthenticated/.test(String(e?.code||''));cache();header();notice(displayError(e))}throw e}).finally(()=>{writing=null});await writing}
+// Best-effort registration index. Failure never blocks account login or game saves.
+async function writeAccountStats(user){
+ if(!user||auth?.currentUser?.uid!==user.uid)return;
+ const created=Date.parse(user.metadata?.creationTime||'');
+ if(!Number.isFinite(created))return;
+ const ref=F.doc(db,'accountStats',user.uid);
+ await F.runTransaction(db,async tx=>{
+  const old=await tx.get(ref);
+  const next={name:nick(user),registeredAt:old.exists()?old.data().registeredAt:F.Timestamp.fromMillis(created),lastLoginAt:F.serverTimestamp()};
+  tx.set(ref,next);
+ });
+}
 async function loadUser(user,copyGuest=false){
  const ref=F.doc(db,'users',user.uid),remote=await F.getDoc(ref),old=cached(user.uid),base=remote.exists()?Number(remote.data().revision)||0:0;
  let next=remote.exists()?clean(remote.data().save):copyGuest?guest():{};
  if(old?.dirty){if(old.revision!==base)throw Error('save-conflict');next=clean(old.data)}
  if(!game?.canSwitch())throw Error('game-running');
- current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||!!old?.dirty;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{})
+ current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||!!old?.dirty;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
 function guestScope(){current=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
