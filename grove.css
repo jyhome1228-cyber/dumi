@@ -147,3 +147,45 @@ html body #game #dialog .crystal-result-head h1{color:#fff3c8!important;font-siz
 .wreck .glade-player:after{border-color:white;box-shadow:0 0 0 4px #005296,0 0 24px cyan}
 @keyframes deepFloat{to{transform:translateY(-6%)}}
 @media(max-height:540px){.wreck .glade-status{bottom:3%}.wreck .grove-meter{font-size:10px;padding:4px 0 10px}.wreck .grove-meter i{height:5px}}
+/* Forest combat: paint cues onto the ground beneath each sprite. */
+.wildwood .glade-object:before{inset:auto 3% -10%;width:94%;height:29%;background:radial-gradient(ellipse,#142312ac 0%,#23320e63 36%,transparent 71%)}
+.wildwood .glade-player:after,.wildwood .glade-mob.aim:after,.wildwood .glade-rift,.wildwood .glade-marker,.wildwood .glade-impact,.wildwood .glade-line,.wildwood .glade-bar,.wildwood .grove-wave,.wildwood .grove-wave:before,.wildwood .grove-wave:after{border:0;box-shadow:none}
+.wildwood .glade-player:after{left:-24%;width:148%;height:47%;bottom:-19%;background:radial-gradient(ellipse,#10261699 11%,#b8ff596b 38%,transparent 70%)}
+.wildwood .glade-player{z-index:947!important}
+.wildwood .glade-mob.aim:after,.wildwood .glade-rift{background:radial-gradient(ellipse,#541324c9 5%,#bc301ad4 29%,#ff733694 48%,transparent 70%);width:142%;height:56%;bottom:-24%}
+.wildwood .glade-rift{width:265px;height:108px;bottom:auto}
+.wildwood .glade-marker{background:radial-gradient(ellipse,#fff,#c1ff6599 38%,transparent 70%)}
+.wildwood .glade-line{height:85px;margin-top:-42px;background:linear-gradient(0deg,transparent,#c439146e 23%,#92202bba 49%,#c439146e 77%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 77%,transparent);animation:groundPulse .45s ease-out alternate infinite}
+.wildwood .glade-line:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffc268c9,transparent 68%) 0 0/36% 100% no-repeat;animation:chargeFlow .64s ease-out infinite}
+.wildwood .glade-impact{background:radial-gradient(ellipse,currentColor 5%,transparent 67%);height:82px;width:106px}
+.wildwood .glade-bar{height:5px;background:#231911b8;box-shadow:0 2px 5px #10210f66;top:-16%}
+.wildwood .glade-bar i{background:linear-gradient(90deg,#ef6447,#ffad62);border-radius:inherit;transition:width .14s}
+.wildwood .glade-mob:not(.glade-king):not([data-hp]) .glade-bar,.wildwood .glade-king .glade-bar{display:none}
+.wildwood .glade-bolt:not(.hostile){width:29px;height:20px;margin:-10px -14px;rotate:var(--bearing);border-radius:90% 10% 90% 15%;background:linear-gradient(150deg,#faffc4 12%,#8fec56 45%,#edffc2 50%,#38b870 55%,#136934);box-shadow:0 0 13px #caff73}
+.wildwood .glade-bolt:before{content:'';position:absolute;inset:-25% 50% -25% -210%;background:radial-gradient(ellipse at right,#edffabcf,transparent 70%);z-index:-1}
+.wildwood .glade-bolt.hostile:before{inset:-15% -55%;rotate:var(--bearing);translate:calc(-20px * cos(var(--bearing))) calc(-20px * sin(var(--bearing)));background:radial-gradient(ellipse,#660997ad,transparent 69%)}
+#game .wildwood .glade-mob.spitting img{filter:drop-shadow(0 0 10px #ae39df) brightness(1.15)}
+#game .wildwood .glade-mob.lunging img{filter:drop-shadow(0 6px 7px #793f1e99)}
+.wildwood .grove-wave{background:radial-gradient(ellipse,transparent 28%,#b4782070 50%,#ffeda6bd 61%,transparent 71%)}
+.wildwood .grove-wave:before,.wildwood .grove-wave:after{background:radial-gradient(ellipse,transparent 36%,#fcffb989 52%,transparent 71%)}
+@keyframes chargeFlow{from{background-position:-48% 0}to{background-position:148% 0}}
+@keyframes groundPulse{from{opacity:.68}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wildwood .glade-line:after{animation:none}}
+/* Keep adventure controls together, with utilities below. */
+html body #game #overlay #dialog.dialog:has(>.pause-heading){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;
+ width:min(480px,94%)!important;max-height:95%!important;height:auto!important;
+ overflow:auto!important;gap:9px!important;padding:clamp(13px,2vw,25px)!important;
+ border:5px double #d6bc76!important;border-image:none!important;border-radius:16px!important;
+ background:radial-gradient(ellipse at top left,#245942,transparent 70%),#0d2925!important;
+ box-shadow:0 0 0 4px #06291c,0 16px 40px #02151494!important}
+.pause-heading{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:14px;text-align:left;margin:0 0 6px}
+html body #game #dialog .pause-heading h1{font-size:23px!important;color:#fff3c9!important;margin:0 0 4px!important;line-height:1.2;text-shadow:none!important}
+html body #game #dialog .pause-heading img{width:62px!important;height:62px!important;object-fit:contain;margin:0!important;background:radial-gradient(#aaffc457,transparent 70%)}
+.pause-heading span{font-size:13px;color:#c7e9d4}
+html body #game #overlay #dialog:has(>.pause-heading)>button:is(.secondary,.primary){width:100%!important;height:43px!important;min-height:43px!important;margin:0!important;font-size:15px!important;padding:0 5px!important}
+html body #game #overlay #dialog:has(>.pause-heading)>button#resume{grid-column:1/-1;height:54px!important;font-size:19px!important}
+html body #game #overlay #dialog:has(>.pause-heading)>button:is(.dialog-records,#mainMenu){border-image:none!important;border:1px solid #54806b!important;border-radius:7px!important;background:#122f29!important;box-shadow:none!important;color:#e2f1dc!important;font-size:14px!important}
+html body #game #overlay #dialog:has(>.pause-heading)>button:is(.dialog-records,#mainMenu):hover{background:#245941!important}
+html body #game #overlay #dialog:has(>.pause-heading)>button#mainMenu{grid-column:1/-1;order:5;color:#ffcdab!important}
+html body #game #overlay #dialog:has(>.pause-heading)>.pause-reward-note{order:6;grid-column:1/-1;color:#c7dbc9!important;border:0!important;padding:0!important;margin:0!important}

@@ -7,7 +7,7 @@ function closeGrove(){
 function openGrove(wreck=false){
  const raid=wreck?abyssRun:null,targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):enemies;
  const root=document.createElement('div'),field=document.createElement('div'),notice=document.createElement('div');
- game.classList.add('in-grove');root.className='glade';field.className='glade-field';notice.className='glade-status';
+ game.classList.add('in-grove');root.className=wreck?'glade':'glade wildwood';field.className='glade-field';notice.className='glade-status';
  root.append(field,notice);game.prepend(root);
  const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
@@ -17,7 +17,7 @@ function openGrove(wreck=false){
  skills.innerHTML='<span></span><span></span>';
  const bossMeter=node('grove-meter',root);bossMeter.hidden=true;
  bossMeter.innerHTML='<b></b><i></i>';
- let quakeAt=0,verticalAt=-Infinity,verticalDir=0,spawnCount=0;
+ let routeBudget=0,quakeAt=0,verticalAt=-Infinity,verticalDir=0,spawnCount=0;
  function verticalTap(sign,windowMs=350){
   const now=performance.now();
   if(!sceneInputReady()||!sign)return;
@@ -103,8 +103,8 @@ function openGrove(wreck=false){
   if(!p)return;
   const color=big?'hidden-gold':['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,color));
-  e.hp=e.maxHp=big?(hero?108:72):(hero?4.5:3);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
-  e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.think=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
+  e.hp=e.maxHp=big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
+  e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
   enemies.push(e);if(big){bossMob=e;window.DumiAudio?.setBoss(true)}
  }
  function move(q,du,dv){
@@ -153,14 +153,15 @@ function openGrove(wreck=false){
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
-  const angle=Math.atan2(to.v-from.v,to.u-from.u)+offset,speed=hostile?(from.big?335:290):800;
-  const b=node('glade-bolt'+(hostile?' hostile':''));bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
+  const angle=Math.atan2(to.v-from.v,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
+  const b=node('glade-bolt'+(hostile?' hostile':''));if(!wreck){b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
+  bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
  function attackGrove(){
   if(!sceneInputReady()||elapsed<attackAt||(!wreck&&state.level<3))return;
   const t=targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0];
   if(!t)return;
-  attackAt=elapsed+.49;if(wreck&&t.big){
+  attackAt=elapsed+(wreck?.49:.76);if(wreck&&t.big){
    const lead=dist(me,t)/800;
    shoot(me,{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead},false,12+collectionAttackBonus(records))
   }else shoot(me,t,false,wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35);window.DumiAudio?.play('attack')
@@ -177,8 +178,12 @@ function openGrove(wreck=false){
  }
  function updateMob(e,dt){
   const d=dist(me,e),before=at(e.u,e.v),big=e.big;
-  if(elapsed<(e.companionStunUntil||0)){e.el.classList.add('frozen');return}
+  if(elapsed<(e.companionStunUntil||0)){
+   e.line?.remove();e.line=null;e.wind=e.charge=e.cast=0;
+   e.el.classList.remove('aim','spitting','lunging');e.el.classList.add('frozen');return
+  }
   e.el.classList.remove('frozen');
+  const ranger=e.color==='cyan';
   const angry=big&&e.hp<=e.maxHp*.5;
   if(big){
    if(angry&&!e.angry){e.angry=true;e.el.classList.add('enraged');say('황금 듀미 분노 · 독 구슬을 피하세요!')}
@@ -192,6 +197,11 @@ function openGrove(wreck=false){
     }
    }
   }
+  if(e.cast&&elapsed>=e.cast){
+   e.cast=0;e.el.classList.remove('spitting');
+   for(const offset of e.fan?[-.23,0,.23]:[0])shoot(e,e.aimAt,true,20,offset);
+   impact(e,'#cf90ff');e.kick=elapsed+.18
+  }
   if(e.wind&&elapsed>=e.wind){
    e.wind=0;e.line.remove();e.line=null;e.charge=elapsed+(big?.59:.3)
   }
@@ -200,15 +210,14 @@ function openGrove(wreck=false){
    if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
    else{e.charge=0;impact(e,'#ffe999');e.companionStunUntil=elapsed+1.25}
    if(dist(me,e)<(big?104:66)&&elapsed>=hopEnd){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
-   }else if(elapsed<e.retreat){
+   }else if(e.cast){ /* Hold the telegraphed aim. */ }else if(elapsed<e.retreat){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
   }else if(!e.wind&&!e.charging&&elapsed>=e.next&&d<(big?670:e.color==='cyan'?735:385)&&land.clear(e.u,e.v,me.u,me.v)){
    e.next=elapsed+(big?(angry?2.55:3.3):e.color==='cyan'?rand(2.45,3.3):3.8);
    if(e.color==='cyan'){
-    const fan=hero||elapsed>16||state.level>=4;
-    for(const offset of fan?[-.23,0,.23]:[0])shoot(e,me,true,20,offset);
-    impact(e,'#cf90ff')
+    e.fan=hero||elapsed>16||state.level>=4;
+    e.cast=elapsed+.38;e.aimAt=at(me.u,me.v);e.el.classList.add('spitting')
    }
    else{
     const angle=Math.atan2(me.v-e.v,me.u-e.u);e.ax=Math.cos(angle);e.ay=Math.sin(angle);
@@ -216,13 +225,21 @@ function openGrove(wreck=false){
     e.line=node('glade-line');Object.assign(e.line.style,{left:e.u+'px',top:e.v+'px',width:(big?(angry?572:493):153)+'px',transform:'rotate('+angle+'rad)'})
    }
   }else if(!e.wind&&!e.charging){
-   const chase=big||d<720;
-   if(elapsed>e.think){
+   const chase=big||d<955;
+   if(elapsed>e.think&&routeBudget>0){
     e.think=elapsed+(chase?.6:2.8);
     const p=chase?me:spot();
-    if(p)e.route=land.route(e.u,e.v,p.u,p.v)
+    if(p){
+     // Direct routes are cheap. Spread detours around the rocks over multiple frames.
+     if(land.clear(e.u,e.v,p.u,p.v))e.route=[[p.u,p.v]];
+     else {routeBudget--;e.route=land.route(e.u,e.v,p.u,p.v)}
+    }
    }
-   if(d>(e.color==='cyan'?220:big?108:60))toward(e,e.route,dt*(chase?big?(angry?182:140):107:58)*(elapsed<(e.companionSlowUntil||0)?.5:1));
+   const slow=elapsed<(e.companionSlowUntil||0)?.5:1;
+   if(ranger&&d<290&&land.clear(e.u,e.v,me.u,me.v)){
+    const angle=Math.atan2(me.v-e.v,me.u-e.u)+(e.phase<3?1:-1)*(d<165?2.45:1.58);
+    move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
+   }else if(d>(big?108:60))toward(e,e.route,dt*(chase?big?(angry?212:158):e.color==='red'?154:125:68)*slow);
    if(d<(big?98:66)&&elapsed>=hopEnd){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
    for(const other of enemies){
     if(other===e)continue;
@@ -234,8 +251,16 @@ function openGrove(wreck=false){
   }
   e.x=e.u/W;e.z=ground-e.v/H;
   const dx=e.u-before.u,dy=e.v-before.v;
-  look(e,e.wind?e.ax:dx,e.wind?e.ay:dy,big?3:1,e.color);
-  e.img.style.transform='translateY('+(-Math.abs(Math.sin(elapsed*8+e.phase))*Math.min(6,Math.hypot(dx,dy)*4))+'px)';
+  const moving=Math.hypot(dx,dy),lunging=elapsed<e.charge,bracing=e.wind||e.cast||e.charging;
+  const faceX=e.wind?e.ax:e.cast?e.aimAt.u-e.u:dx,faceY=e.wind?e.ay:e.cast?e.aimAt.v-e.v:dy;
+  if(bracing||moving>dt*18)look(e,faceX,faceY,big?3:1,e.color);
+  e.stride+=moving/(big?90:59)*Math.PI;
+  const step=moving>dt*18?Math.abs(Math.sin(e.stride)):0;
+  const breath=Math.sin(elapsed*3+e.phase),lift=lunging?3:bracing?0:step*(big?6:9);
+  const lean=lunging?e.ax*13:bracing?-Math.sign(faceX)*6:Math.sin(e.stride*2)*step*4;
+  const bounce=bracing?-.15:elapsed<e.kick?.13:step*.09+breath*.018;
+  e.img.style.transform='translateY('+(-lift)+'px) rotate('+lean+'deg) scale('+(1-bounce*.62)+','+(1+bounce)+')';
+  e.el.classList.toggle('lunging',lunging);
   e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
  }
  function jumpGrove(){
@@ -265,7 +290,8 @@ function openGrove(wreck=false){
   if(elapsed<dashEnd)for(const e of [...targets()])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,wreck?24:e.big?6:5,'stomp')}
   if(!rising&&hopEnd){if(wreck)grounded=true;hopEnd=0;airJumpUsed=false;impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}
   const height=rising?Math.sin((elapsed-hopStart)*Math.PI*2)*95:Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
-  me.img.style.transform='translateY('+(-height)+'px) scale('+(riding?1.5:1+stage(state.level)*.09)+')';
+  const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
+  me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(riding?1.5:1+stage(state.level)*.09)+')';
   me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<hitAt-.95);
   paint(me);camera()
  }
@@ -287,15 +313,16 @@ function openGrove(wreck=false){
    if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 원을 피하세요')}
   }
   if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;say('황금 듀미 등장! 바위 뒤로 피하세요')}
-  const cap=(hero?10:8)+Math.min(4,Math.floor(elapsed/12));
+  const cap=2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
   if(elapsed>=spawnAt&&enemies.length<cap){
-   spawnAt=elapsed+(hero?1.55:2.15);
+   spawnAt=elapsed+(hero?1.55:2.15)/2;
    mob(false,spot(390)||spot(265))
   }
   if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
   tickCompanion(dt);
   if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;for(const e of [...enemies])if(dist(e,me)<225)strike(e,10,'companionKill')}
   if(pendingNova){pendingNova=false;for(const e of [...enemies])strike(e,10,'companionKill');impact(me,'#ffef85')}
+  routeBudget=1;
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
   updateBolts(dt);if(mode!=='running')return;
   if(bossMob&&!enemies.includes(bossMob)){
@@ -334,7 +361,9 @@ function openGrove(wreck=false){
   },rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
  }
  for(const [u,v] of [[665,612],[899,582],[976,482],[594,715],[1200,538],[354,617],[750,473],[1100,378]])item('xp',at(u,v));
- item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));mob(false,at(610,365));mob(false,at(304,500));mob(false,at(1340,680));camera();skillUI();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
+ item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));mob(false,at(610,365));mob(false,at(304,500));mob(false,at(1340,680));
+ for(let j=0;j<5;j++)mob(false,spot(390)||spot(260));
+ camera();skillUI();say('빛을 모으세요  ·  Lv.3부터 공격 가능');
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
  function destroyControls(){controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
  function popupPosition(){return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}

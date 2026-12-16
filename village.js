@@ -11,8 +11,10 @@ function villageTerrain(w,h,size,blocks,bounds=null){
    const u=.5+(x+dx-w/2)/(1672*scale);
    if(u<.07||u>.93||v>.92||v>.83&&(u<.18||u>.74)||v>.69&&u>.87)return false;
    for(let i=1;i<edge.length;i++){
+    if(u>edge[i][0])continue;
     const [a,b]=edge[i-1],[c,d]=edge[i];
-    if(u>=a&&u<=c&&v<b+(u-a)*(d-b)/(c-a))return false;
+    if(v<b+(u-a)*(d-b)/(c-a))return false;
+    break;
    }
   }
   return !blocks.some(([l,t,right,b])=>x>l-r&&x<right+r&&y>t&&y<b);
@@ -25,7 +27,19 @@ function villageTerrain(w,h,size,blocks,bounds=null){
  const step=Math.max(7,Math.round(w/120)),cols=Math.ceil(w/step),rows=Math.ceil(h/step);
  const cells=new Uint8Array(cols*rows),point=i=>[i%cols*step,Math.floor(i/cols)*step];
  for(let i=0;i<cells.length;i++)cells[i]=+free(...point(i));
+ // Static terrain. Reuse verified grid edges between pursuers.
+ const adjacent=[],prev=new Int32Array(cells.length);
+ function neighbors(i,u,v){
+  if(adjacent[i])return adjacent[i];
+  const links=[];
+  for(const j of [i-1,i+1,i-cols,i+cols]){
+   if(cells[j]&&clear(u,v,...point(j)))links.push(j)
+  }
+  return adjacent[i]=links
+ }
  function nearest(x,y){
+  const cx=Math.round(x/step),cy=Math.round(y/step);
+  if(cx>=0&&cx<cols&&cells[cy*cols+cx])return cy*cols+cx;
   let best=-1,dist=Infinity;
   for(let i=0;i<cells.length;i++)if(cells[i]){
    const [a,b]=point(i),d=(a-x)**2+(b-y)**2;
@@ -36,7 +50,7 @@ function villageTerrain(w,h,size,blocks,bounds=null){
  // Flood only reachable grass, then remove intermediate corners with direct sight.
  function route(x,y,a,b){
   if(free(a,b)&&clear(x,y,a,b))return [[a,b]];
-  const start=nearest(x,y),prev=new Int32Array(cells.length).fill(-1),queue=[start];
+  const start=nearest(x,y),queue=[start];prev.fill(-1);
   if(start<0||!clear(x,y,...point(start)))return [];
   prev[start]=start;
   let best=start,dist=Infinity;
@@ -44,7 +58,7 @@ function villageTerrain(w,h,size,blocks,bounds=null){
    const [u,v]=point(i),d=(u-a)**2+(v-b)**2;
    if(d<dist){dist=d;best=i}
    if(d<step*step/2)break;
-   for(const j of [i-1,i+1,i-cols,i+cols])if(cells[j]&&prev[j]===-1&&clear(u,v,...point(j))){
+   for(const j of neighbors(i,u,v))if(prev[j]===-1){
     prev[j]=i;queue.push(j)
    }
   }
