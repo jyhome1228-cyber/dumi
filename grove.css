@@ -276,3 +276,28 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .wind-front:after{content:"";position:absolute;top:var(--gap);left:-18px;background:#beffec;width:36px;height:33px;transform:translateY(-50%);clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
 @keyframes flareDrift{to{background-position:0 58px,0 0}}
 @media(prefers-reduced-motion:reduce){.wind-front i{animation:none}}
+.moonlit .glade-field{background:linear-gradient(#14264a0a,#121b5036 48%,#1c144e50),url(assets/moon.webp) center/100% 100%}
+.moonlit .glade-rock{filter:hue-rotate(157deg) saturate(.86)}
+.moonlit .glade-status,.moonlit .grove-meter{background:linear-gradient(#353582,#191936);border-color:#b3ceff}
+.moonlit .grove-meter i{background:linear-gradient(90deg,#896bff,#94fdff)}
+#game.forest-finished:has(.moonlit) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#100c38ed,#26165d77),url(assets/moon.webp)!important}
+.moon-tide{position:absolute;left:800px;top:545px;width:800px;height:606.06px;z-index:6;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse closest-side,transparent 78%,#5839d49c 90%,#8d91ffcf 95%,#fff 99%,#b4f8ff);box-shadow:0 0 9px #fff,0 0 28px #7963ff;will-change:transform}
+#game.in-grove :is(#companionOrb,#companionAlly,#fx,#nova){display:none!important}
+.field-cast,.field-shell{position:absolute;pointer-events:none}
+.field-shell:not([hidden]){left:-31%;width:162%;height:158%;border-radius:50%;background:radial-gradient(circle at 30% 18%,#ffffffe3,transparent 8%),radial-gradient(ellipse closest-side,#7bffde08 50%,#80ffe23d 82%,#ddffefbd 97%,#80ffda);box-shadow:0 0 16px #8cffe895;z-index:2}
+.plane-orb img,.plane-ally img{filter:drop-shadow(0 0 7px #fff7c2)}
+.field-pulse{transform:translate(-50%,-50%);pointer-events:none}
+.field-pulse i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse closest-side,transparent 49%,currentColor 84%,#fff 92%,transparent 100%);animation:fieldBloom .68s ease-out both}
+.field-pulse i:nth-child(2){animation-delay:.13s}
+@keyframes fieldBloom{from{transform:scale(.08);opacity:.9}54%{opacity:.42}to{transform:scale(1);opacity:0}}
+.pulse-leaf{position:absolute;left:50%;top:50%;width:52px;height:19px;margin:-9px -26px;background:linear-gradient(165deg,currentColor 45%,#fff 50%,currentColor 55%);border-radius:100% 0;box-shadow:0 0 17px currentColor;animation:fieldLeaf .74s ease-out both}
+@keyframes fieldLeaf{0%{transform:rotate(var(--angle)) scale(.15)}65%{opacity:.94}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--angle));opacity:0}}
+.field-flare{width:0;height:0}
+.field-flare:after{content:'';position:absolute;left:-65px;top:-32px;width:130px;height:64px;background:radial-gradient(ellipse,#fff,currentColor 25%,transparent 70%);animation:fieldBloom .56s both}
+.field-flare i{position:absolute;left:-11px;bottom:0;width:22px;height:128px;transform-origin:bottom;background:linear-gradient(90deg,currentColor,#fff,currentColor);box-shadow:0 0 20px currentColor;border-radius:95% 5%;animation:fieldRise .59s ease-out both}
+.field-flare i:first-child{rotate:-32deg;height:96px}
+.field-flare i:last-child{rotate:29deg;height:91px}
+@keyframes fieldRise{from{transform:scaleY(.1)}40%{transform:scaleY(1);opacity:.95}to{transform:translateY(-60px) scale(.4);opacity:0}}
+.field-heal{font:bold 72px/1 sans-serif;text-shadow:0 0 15px #caffd3;animation:fieldHeal .78s ease-out both}
+@keyframes fieldHeal{from{transform:translate(-50%,-105%)}to{transform:translate(-50%,-225%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.field-pulse i,.field-flare i,.field-heal,.pulse-leaf{animation:none;opacity:.35}.pulse-leaf{display:none}}
