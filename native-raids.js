@@ -25,10 +25,10 @@ function raidFitArt(key,r,h,w,H){
  const ratio=f[2]/f[3],px=Math.min(r*2*w,h*H*ratio);
  return {r:px/(2*w),h:px/ratio/H};
 }
-function startNativeRaid(kind){
+function startNativeRaid(kind,difficulty='normal'){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
- state={...initial(),abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
- abyssRun={kind,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
+ state={...initial(),difficulty:difficulty==='hero'?'hero':'normal',abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
+ abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='giant'?[[.12,.11,.15],[.28,.22,.13],[.45,.33,.12],[.62,.43,.13],[.81,.53,.12],[.56,.62,.13],[.24,.46,.14]]:[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
@@ -38,7 +38,7 @@ function startNativeRaid(kind){
 }
 function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+raidArt(a.kind+'-map')+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}
 function raidSpawnBoss(id,hp){
- const a=abyssRun;const names={gear:'듀기어',armor:'듀아머',machine:'듀메카',giant:'듀골리앗',liquid:'변종 액체 듀미'};
+ const a=abyssRun;hp=heroHP(hp);const names={gear:'듀기어',armor:'듀아머',machine:'듀메카',giant:'듀골리앗',liquid:'변종 액체 듀미'};
  const el=document.createElement('div'),im=document.createElement('img');el.className='hidden-boss abyss-native-boss raid-boss raid-boss-'+id+' abyss-emerging';im.src=raidArt(id);im.alt=names[id];el.append(im);$('enemies').append(el);
  boss={id,c:{name:names[id],hex:RAID[a.kind].color},el,x:a.kind==='machine'?(a.bossSpawnX??.75):.75,z:0,hp,max:hp,d:-1,introUntil:elapsed+1.3,contactStunChance:id==='gear'||id==='armor'?.25:.5};a.nextSkill=elapsed+2.5;a.nextUltimateAt=elapsed+24+Math.random()*8;a.skill=0;a.stompAt=0;if(a.kind==='machine')a.nextMalfunctionAt=elapsed+8+Math.random()*3;game.classList.add('boss-active');$('bossHud').hidden=false;game.style.setProperty('--boss-tint',RAID[a.kind].color);raidBossPosition();raidBossHP();window.DumiAudio?.setChallenge(id==='machine'?'machine-final':a.kind+'-boss');DumiEncounter.entrance(boss,boss.x,ground,id==='machine'||id==='giant'||id==='liquid');bossMessage((id==='machine'?'최종 보스 · ':id==='gear'||id==='armor'?'중간 보스 · ':'')+names[id]+' 등장','HP '+hp.toLocaleString()+' · 위험 범위를 피하세요!',2.6);immuneUntil=Math.max(immuneUntil,elapsed+1.6);
 }
@@ -122,7 +122,7 @@ function raidSpawnMinion(i=0){
  const slots=Array.from({length:cap},(_,j)=>j).filter(j=>!a.crabs.some(c=>c.slot===j));
  const mutant=liquid&&raidChooseLiquidMutant(a),slot=slots[i%slots.length],xx=(slot+.5)/cap,el=document.createElement('div'),im=document.createElement('img'),hpEl=document.createElement('div');
  el.className='abyss-native-crab raid-minion'+(liquid?' liquid-minion':'')+(mutant?' liquid-mutant':'');im.src=raidArt(liquid?'liquid':'cannon');im.alt=mutant?'푸른 변종 액체 듀미':liquid?'액체 듀미':'듀캐논';hpEl.className='raid-minion-hp';el.append(im,hpEl);$('enemies').append(el);
- const maxHp=mutant?10:liquid?5:2,c={el,hpEl,mutant,slot,home:xx,x:xx,z:0,hp:maxHp,maxHp,fire:elapsed+2+Math.random()*4,spawnAt:elapsed,offset:Math.random()*6.28,hitAt:0,vx:0,facing:xx<x?1:-1,speedFactor:.82+Math.random()*.36,grounded:true,vy:0,support:null,nextJump:elapsed+.6+slot*.19};
+ const maxHp=heroHP(mutant?10:liquid?5:2),c={el,hpEl,mutant,slot,home:xx,x:xx,z:0,hp:maxHp,maxHp,fire:elapsed+2+Math.random()*4,spawnAt:elapsed,offset:Math.random()*6.28,hitAt:0,vx:0,facing:xx<x?1:-1,speedFactor:.82+Math.random()*.36,grounded:true,vy:0,support:null,nextJump:elapsed+.6+slot*.19};
  a.crabs.push(c);el.style.left='0';el.style.bottom=(1-ground)*100+'%';raidMinionHealth(c);raidRenderMinion(c,game.clientWidth,game.clientHeight);
 }
 function raidBody(c,w,h){
@@ -152,7 +152,7 @@ function raidMinionHit(c,points=1,chain=false){
   }
  }return true;
 }
-function raidDamageBoss(points){const a=abyssRun,b=boss;if(!a||!b||points<=0||elapsed<(b.introUntil||0))return;const damage=Math.min(b.hp,points);b.hp-=damage;a.score+=damage;a.bossDamage=(a.bossDamage||0)+damage;window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');b.el.classList.add('boss-hurt');clearTimeout(b.hurtTimer);b.hurtTimer=setTimeout(()=>b.el.classList.remove('boss-hurt'),270);bossPuff(b.x,raidBody(b,game.clientWidth,game.clientHeight).eh/game.clientHeight*.45,b.c.hex);raidBossHP();if(b.hp>0)return;
+function raidDamageBoss(points){const a=abyssRun,b=boss;if(!a||!b||points<=0||elapsed<(b.introUntil||0))return;const damage=Math.min(b.hp,points);b.hp-=damage;const scored=damage/(state.difficulty==='hero'?1.5:1);a.score+=scored;a.bossDamage=(a.bossDamage||0)+scored;window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');b.el.classList.add('boss-hurt');clearTimeout(b.hurtTimer);b.hurtTimer=setTimeout(()=>b.el.classList.remove('boss-hurt'),270);bossPuff(b.x,raidBody(b,game.clientWidth,game.clientHeight).eh/game.clientHeight*.45,b.c.hex);raidBossHP();if(b.hp>0)return;
  const mid=a.kind==='machine'&&a.completed<2;DumiEncounter.defeat(b,b.x,ground,!mid);boss=null;$('bossHud').hidden=true;if(mid){a.bossSpawnX=Math.max(.12,Math.min(.88,b.x));a.machineTransitionUntil=elapsed+2.0;a.reverseWarnUntil=a.reverseUntil=0;a.nextMalfunctionAt=Infinity;for(const q of a.hazards)q.el.remove();a.hazards=[];for(const q of shots)q.el.remove();shots=[];a.completed++;raidXP(60);a.crabAt=a.machineTransitionUntil+1;a.nextDrop=a.machineTransitionUntil+.5;game.classList.add('encounter-transition');immuneUntil=Math.max(immuneUntil,a.machineTransitionUntil+.2);bossMessage(b.c.name+' 격파!','동력핵 붕괴 · 다음 기계 보스 준비',2);return}finishNativeAbyss(true,RAID[a.kind].name+' 성공!')}
 function raidHazard(p,xx,d=0,ultimate=false){
  const [name,art,r,h,base,key]=p,el=document.createElement('div');el.className='abyss-native-hazard raid-hazard warning raid-fx-'+art+(ultimate?' ultimate-hazard':'');
