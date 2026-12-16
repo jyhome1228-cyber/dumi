@@ -18,6 +18,8 @@ const tracks={
   catch:{bpm:118,base:[60,55,57,53,60,55,53,55],chords:[[60,64,67,72],[55,59,62,67],[57,60,64,69],[53,57,60,65]],melody:[[84,0,79,76,0,79,81,0],[79,83,0,86,83,0,79,0],[81,0,76,72,76,0,79,81],[77,81,84,0,81,77,72,0],[84,79,0,76,79,81,0,84],[83,79,86,0,83,79,74,0],[81,77,84,81,77,0,72,77],[79,83,86,83,79,76,84,0]]}
 };
 // Original, map-specific loops: each recipe has its own key, tempo, harmony and motif.
+tracks.abyss={bpm:88,timbre:'bell',base:[45,45,41,40,45,43,41,40],chords:[[57,60,64,69],[57,60,64,67],[53,57,60,65],[52,56,59,64]],melody:[[57,0,60,0,64,0,63,0],[60,0,57,0,55,0,52,0],[53,0,57,0,60,0,57,0],[56,0,59,0,64,0,56,0],[57,0,64,0,67,0,64,0],[55,0,62,0,65,0,62,0],[53,0,60,0,65,0,60,0],[56,0,59,0,52,0,57,0]]};
+tracks['abyss-boss']={bpm:124,timbre:'dark',battle:true,base:[38,38,34,33,38,41,34,33],chords:[[50,53,57,62],[50,53,56,60],[46,50,53,58],[45,49,52,57],[50,53,57,62],[53,56,60,65],[46,50,53,58],[45,49,52,57]],melody:[[62,0,65,62,69,68,65,62],[62,64,65,68,65,64,62,0],[58,62,65,62,70,65,62,58],[61,64,69,68,64,61,57,0],[62,65,69,74,72,69,65,62],[65,68,72,75,72,68,65,0],[70,65,62,58,62,65,68,65],[64,61,57,61,64,69,62,0]]};
 const mapThemes=[
  [60,120,'wood',[0,4,5,3,0,4,3,4],[0,2,4,2,1,2,0,-1]],
  [60,132,'wood',[0,4,5,3,0,4,3,4],[0,2,4,-1,2,1,0,4]],
@@ -58,7 +60,7 @@ function makeMap(theme,battle=false){
 }
 for(let i=0;i<mapThemes.length;i++){tracks['map-'+i]=makeMap(mapThemes[i]);tracks['map-'+i+'-boss']=makeMap(mapThemes[i],true)}
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
-const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투']];
+const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선']];
 if(!options.some(o=>o[0]===preference))preference='auto';
 function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.classList.toggle('audio-muted',muted);b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
 function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;updateButton();d.showModal();unlock()}
@@ -73,7 +75,7 @@ function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.s
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
 function tone(note,t,d,v,type='triangle',dest=music,cut=0){if(!note||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));o.connect(g);if(cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);f.connect(dest);cleanup(o,g,f)}else{g.connect(dest);cleanup(o,g)}o.start(t);o.stop(t+d+.025)}
 function drum(t,snare=false,v=.045){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(snare?.11:.16));g.connect(music);if(snare){const b=ctx.createBufferSource(),f=ctx.createBiquadFilter();b.buffer=noise;f.type='highpass';f.frequency.value=2000;b.connect(f);f.connect(g);cleanup(b,g,f);b.start(t);b.stop(t+.13)}else{const o=ctx.createOscillator();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);cleanup(o,g);o.start(t);o.stop(t+.18)}}
-function automaticScene(){if(challenge)return challenge==='abyss'?'map-7':challenge==='abyss-boss'?'map-7-boss':challenge;if(mainMode==='running'||mainMode==='paused')return 'map-'+mapStage+((doc?.getElementById('game')?.classList.contains('boss-active')??boss)?'-boss':'');return 'lobby'}
+function automaticScene(){if(challenge)return challenge;if(mainMode==='running'||mainMode==='paused')return 'map-'+mapStage+((doc?.getElementById('game')?.classList.contains('boss-active')??boss)?'-boss':'');return 'lobby'}
 function desired(){if(doc?.hidden)return '';return previewTrack||(preference==='auto'?automaticScene():preference)}
 function lead(note,t,unit,i,tr,soft){
  if(!note)return;
@@ -81,6 +83,7 @@ function lead(note,t,unit,i,tr,soft){
  if(style==='bell'){tone(note,t,d*1.3,.087,'sine');tone(note+12,t,.12,.023,'sine');tone(note+19,t,.065,.008,'sine')}
  else if(style==='marimba'){tone(note,t,d*.76,.12,'sine');tone(note+12,t,.055,.023,'triangle',music,2200)}
  else if(style==='flute'){tone(note,t,d,.102,'sine');tone(note,t,d*.94,.028,'triangle',music,2500);if(i%2===0)tone(note+12,t,.10,.012,'sine')}
+ else if(style==='dark'){tone(note,t,d,.092,'triangle',music,1050);tone(note-12,t,d*.95,.035,'sine');if(i%2===0)tone(note+12,t,.09,.009,'sine')}
  else if(style==='pluck'){tone(note,t,d*.72,.095,'triangle',music,2800);tone(note+12,t,.075,.014,'sine')}
  else {tone(note,t,d,soft?.105:.115,'triangle',music,soft?2400:3300);if(i%2===0)tone(note+12,t+.012,unit*.38,.017,'sine')}
 }

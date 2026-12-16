@@ -349,3 +349,19 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:active{filter:brigh
 html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.65;filter:saturate(.55)}
 @media(max-width:680px){.abyss-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,.65fr);gap:4px}.abyss-player,.abyss-raid,.abyss-score{padding:4px}.abyss-meter{margin-top:4px}.abyss-raid small{display:none}.abyss-warning{top:20%;padding:4px 8px}.abyss-action-controls{flex:0 1 34%}.abyss-move-controls{flex:1}.abyss-move-controls button{padding:0!important;border-left-width:7px!important;border-right-width:7px!important}html body #hiddenChallenge.hc-abyss-play .hc-controls{gap:6px}html body #hiddenChallenge.hc-abyss-play .hc-controls button{font-size:11px;white-space:normal}}
 @media(max-height:550px){html body #hiddenChallenge.hc-abyss-play .hc-stage,html body #hiddenChallenge.hc-abyss-play .hc-playhead,html body #hiddenChallenge.hc-abyss-play .hc-controls{width:min(100%,calc((100dvh - 111px)*16/9))}html body #hiddenChallenge.hc-abyss-play .hc-controls button{min-height:36px}.abyss-warning{top:21%}}
+
+/* Native abyss raid: the regular stage frame and HUD stay in place. */
+#game.abyss-native .abyss-sky{background-size:100% 103%;background-position:center top!important}
+#game.abyss-native .abyss-1{filter:brightness(.78) saturate(.88)}
+#game.abyss-native .abyss-2{filter:brightness(.78) saturate(.94)}
+#game.abyss-native .abyss-native-boss{width:min(23%,40vh);filter:drop-shadow(0 5px 3px #071a2e99)}
+#game.abyss-native .abyss-native-boss.deep{width:min(33%,54vh);filter:drop-shadow(0 5px 3px #050e1aaa) drop-shadow(0 0 13px #457eca77)}
+#game.abyss-native .abyss-native-boss img{scale:var(--abyss-facing,1) 1;animation:none}
+#game.abyss-native .abyss-native-boss.boss-aiming img{animation:telegraph .14s alternate infinite}
+#game.abyss-native .abyss-native-boss.boss-hurt img{animation:bossHurt .27s ease-out both}
+.abyss-native-hazard{position:absolute;transform:translateX(-50%);background-size:100% 100%;background-repeat:no-repeat;pointer-events:none;z-index:4;filter:drop-shadow(0 0 7px #6b9dff99)}
+.abyss-native-hazard.warning{background:linear-gradient(0deg,#ff5f5570,#ff5f5510);border:2px dashed #ffc3a5;filter:none;border-radius:8px}
+.abyss-native-crab{position:absolute;transform:translateX(-50%);width:6.8%;z-index:5;pointer-events:none}
+.abyss-native-crab img{display:block;width:100%;height:auto;scale:var(--abyss-facing,1) 1;animation:enemyBob .35s alternate infinite}
+.abyss-native-run #dialog #restart,.abyss-native-run #dialog #dialogRecords,.abyss-native-run #dialog #dialogCollection,.abyss-native-run #dialog #dialogHelp,.abyss-native-run #dialog #dialogWhale{display:none!important}
+#game.abyss-native .boss-phase-steps #bossPhase3[hidden]{display:none}
