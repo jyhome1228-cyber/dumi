@@ -34,3 +34,20 @@
 #game.scene-paused .scene-veil{opacity:0;animation:none}
 #game #player,#game #shadow{transition:none!important}
 @media(prefers-reduced-motion:reduce){#game.scene-entering .scene-veil{animation:sceneReveal .16s linear both}}
+
+/* Keep actors, pickups and ground warnings above the background tint. */
+.glade-field>.battle-tint{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:radial-gradient(ellipse at 50% 55%,#17162524 20%,#1616294a 70%,#110e2485)}
+.battle-active .battle-tint{opacity:1}
+.battle-cue{--ink:#ffbc83;--haze:#782634;position:absolute;left:50%;top:29%;z-index:950;pointer-events:none;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:min(72%,570px);padding:clamp(6px,1vw,16px) 0;isolation:isolate;text-align:center;color:#fff4d9;line-height:1.16;text-shadow:0 2px 4px #1c0713,0 0 18px var(--haze);background:linear-gradient(90deg,transparent,#1d1026e6 28%,#1d1026e6 72%,transparent);animation:dumiCue 1.78s both}
+.battle-cue:before,.battle-cue:after{content:'';position:absolute;inset:0 4% auto;height:2px;background:linear-gradient(90deg,transparent,var(--ink),#fffadd,var(--ink),transparent)}
+.battle-cue:after{top:auto;bottom:0}
+.battle-cue small{font-size:clamp(11px,1.05vw,16px);font-weight:800;color:var(--ink);letter-spacing:.09em}
+.battle-cue small:before,.battle-cue small:after{content:'✦';margin:0 .9em}
+.battle-cue strong{font-size:clamp(17px,2.4vw,36px);letter-spacing:-.035em;font-weight:950;word-break:keep-all}
+.battle-cue.won{top:46%;--ink:#ffe097;--haze:#086444;background:linear-gradient(90deg,transparent,#063328ec 30%,#063328ec 70%,transparent);animation-duration:1.45s}
+.battle-cue.won strong{font-size:clamp(28px,4vw,62px);color:#fff3c2}
+.scene-paused .battle-cue{animation-play-state:paused}
+@keyframes dumiCue{0%{opacity:0;transform:translate(-50%,-41%) scale(.94)}15%,79%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-58%)}}
+@media(max-height:510px){.battle-cue:not(.won){top:34%;padding:4px 0}}
+@media(prefers-reduced-motion:reduce){.battle-cue{animation-name:dumiCueFade}.glade-field>.battle-tint{transition:none}}
+@keyframes dumiCueFade{0%,82%{opacity:1}100%{opacity:0}}

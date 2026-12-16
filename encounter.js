@@ -18,3 +18,39 @@ const DumiEncounter=(()=>{
  function reset(){const game=g();game.classList.remove('encounter-final','encounter-transition');timers.clear();game.querySelectorAll('.encounter-dust,.encounter-ripple,.encounter-flare,.encounter-break').forEach(e=>e.remove());ship(false)}
  return {entrance,defeat,phase,ship,reset,effects,tick}
 })();
+
+// One cue per boss identity, even when the HUD refreshes or a phase changes.
+const battleCues=(()=>{
+ let current=null,banner=null;
+ function dismiss(){banner?.remove();banner=null}
+ function announce(title,detail,won=false){
+  dismiss();
+  const el=document.createElement('div');
+  el.className='battle-cue'+(won?' won':'');
+  el.setAttribute('role','status');
+  const caption=document.createElement('small'),heading=document.createElement('strong');
+  caption.textContent=detail;heading.textContent=title;
+  el.append(caption,heading);
+  el.addEventListener('animationend',event=>{
+   if(event.target===el&&banner===el)dismiss()
+  });
+  document.getElementById('game').append(el);banner=el
+ }
+ function sync(target,name,playSound=true){
+  if(current===target)return;
+  current=target;
+  const game=document.getElementById('game');
+  game.classList.toggle('battle-active',!!target);
+  window.DumiAudio?.setBoss(!!target);
+  if(!target){dismiss();return}
+  if(playSound)window.DumiAudio?.play('boss-arrival');
+  announce(name,'보스 출현')
+ }
+ function reset(){sync(null);dismiss()}
+ function victory(label){
+  reset();
+  announce('클리어!',label,true);
+  window.DumiAudio?.play('win')
+ }
+ return {sync,reset,victory,active:()=>!!current}
+})();

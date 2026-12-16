@@ -29,6 +29,7 @@ function openGrove(wreck=false){
  if(sunset)root.classList.add('sunset');
  if(gold)root.classList.add('golden');
  if(dew)root.classList.add('dew');
+ const tint=document.createElement('div');tint.className='battle-tint';field.append(tint);
  root.append(field,notice);game.prepend(root);
  const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
@@ -69,6 +70,7 @@ function openGrove(wreck=false){
   setText(skills.lastChild,'↓↓ 땅울림  '+(quakeWait>0?quakeWait+'초':'준비'));
   skills.firstChild.classList.toggle('waiting',dashWait>0);skills.lastChild.classList.toggle('waiting',quakeWait>0);
   setText(label,quakeWait>0?quakeWait+'초':'땅울림');
+  if(mode==='running')battleCues.sync(bossMob,wreck?bossMob?.c.name:bossName);
   bossMeter.hidden=!bossMob;
   if(bossMob){
    const ratio=bossMob.hp/bossMob.maxHp;
@@ -151,7 +153,7 @@ function openGrove(wreck=false){
   e.slot=spawnCount*2.399963;
   e.home=at(e.u,e.v);
   e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
-  enemies.push(e);if(big){bossMob=e;window.DumiAudio?.setBoss(true)}
+  enemies.push(e);if(big){bossMob=e;battleCues.sync(e,bossName)}
  }
  function move(q,du,dv){
   const u=q.u,v=q.v;
@@ -545,7 +547,7 @@ function openGrove(wreck=false){
    enemies.length=bolts.length=items.length=0;
    state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2);
    fight=createFieldFight({desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
-   bossMob=fight.boss;window.DumiAudio?.setBoss(true);skillUI()
+   bossMob=fight.boss;skillUI()
   }
   if(sea&&elapsed>=bubbleAt){
    const bubble=item('berry',spot(190));
@@ -564,7 +566,7 @@ function openGrove(wreck=false){
    o.el.remove();items.splice(i,1);
    if(!take)continue;
    impact(o,'#fff1ac');
-   if(o===portal){show('cleared');return}
+   if(o===portal){finishAdventure();return}
    if(growth&&o.id==='life'){
     records.lifeOrbs=Math.min(999999,records.lifeOrbs+1);DumiRecords.save(gameStorage,records);
     popup('생명구슬 +1','#fff2a6');continue
@@ -576,7 +578,7 @@ function openGrove(wreck=false){
    const p=spot(460)||spot(240)||spot()||(sweep?at(689,450):null);
    if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 그림자를 피하세요')}
   }
-  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;if(elite){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say(bossName+' 등장! 바위 뒤로 피하세요')}
+  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;if(elite){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say('바위 뒤에서 공격을 피하세요')}
   const cap=(desert?14:mushroom?13:phoenix?17:stars?12:sky?11:canyon?10:sea?9:fieldRaid?8:moon?7:sunset?6:gold?5:dew?4:growth?2:0)+2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
   if(!sweep&&!ship&&elapsed>=spawnAt&&enemies.length<cap){
    spawnAt=elapsed+(hero?1.55:2.15)/(desert?4.1:mushroom?3.95:phoenix?4.45:stars?3.8:sky?3.65:canyon?3.5:sea?3.35:fieldRaid?3.25:moon?3.15:sunset?3:gold?2.85:dew?2.7:growth?2.4:2);
@@ -597,7 +599,7 @@ function openGrove(wreck=false){
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
   updateBolts(dt);if(mode!=='running')return;
   if(!fieldRaid&&bossMob&&!enemies.includes(bossMob)){
-   bossDone=true;window.DumiAudio?.setBoss(false);say(bossName+' 격파! 빛의 열매가 피어났어요');
+   bossDone=true;battleCues.reset();say(bossName+' 격파! 빛의 열매가 피어났어요');
    if(elite){
     for(let k=0;k<rewardScale();k++)DumiCollection.captureHidden(records,elite.id);
     // damageEnemy already counted the defeat.

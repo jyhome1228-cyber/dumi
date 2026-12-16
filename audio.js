@@ -59,10 +59,10 @@ function makeMap(theme,battle=false){
  }));
  return {bpm:bpm+(battle?12:0),timbre, battle,base:progression.map(d=>note(d,-1)),chords:progression.map(chord),melody};
 }
-for(let i=0;i<mapThemes.length;i++){tracks['map-'+i]=makeMap(mapThemes[i]);const [k,b,t,pr]=mapThemes[i];tracks['map-'+i+'-boss']=makeMap([k-2,b+12,'dark',pr,[0,4,2,5,7,5,4,1]],true)}
+for(let i=0;i<mapThemes.length;i++){tracks['map-'+i]=makeMap(mapThemes[i]);const [k,b,t,pr]=mapThemes[i];tracks['map-'+i+'-boss']=makeMap([k-2,b,'dark',pr,[0,4,2,5,7,5,4,1]],true)}
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
 const newRaids={machine:[45,112,'dark',[0,0,3,5,0,6,5,3],[0,2,4,2,7,4,2,1]],giant:[50,92,'warm',[0,3,5,4,0,3,6,4],[0,4,7,9,7,4,2,0]],liquid:[47,118,'bell',[0,5,3,6,0,3,5,4],[0,3,5,8,7,5,3,1]]};
-for(const [k,t] of Object.entries(newRaids)){tracks[k]=makeMap(t);tracks[k+'-boss']=makeMap(t,true)}
+for(const [k,t] of Object.entries(newRaids)){tracks[k]=makeMap(t);tracks[k+'-boss']=makeMap([t[0]-2,t[1],'dark',t[3],t[4]],true)}
 tracks['machine-final']={...makeMap([43,148,'dark',[0,5,0,6,0,3,5,6],[0,4,7,9,7,3,1,4]],true),battle:true};
 tracks.ship=makeMap([49,123,'bell',[0,5,3,6,0,5,2,6],[0,7,2,9,4,8,2,1]],true);
 const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
@@ -111,7 +111,7 @@ function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.s
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
 function tone(note,t,d,v,type='triangle',dest=trackBus||music,cut=0){if(!note||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));o.connect(g);if(cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);f.connect(dest);cleanup(o,g,f)}else{g.connect(dest);cleanup(o,g)}o.start(t);o.stop(t+d+.025)}
 function drum(t,snare=false,v=.045){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(snare?.11:.16));g.connect(trackBus||music);if(snare){const b=ctx.createBufferSource(),f=ctx.createBiquadFilter();b.buffer=noise;f.type='highpass';f.frequency.value=2000;b.connect(f);f.connect(g);cleanup(b,g,f);b.start(t);b.stop(t+.13)}else{const o=ctx.createOscillator();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);cleanup(o,g);o.start(t);o.stop(t+.18)}}
-function automaticScene(){if(challenge)return challenge;if(mainMode==='running'||mainMode==='paused')return (doc?.getElementById('game')?.classList.contains('boss-active')??boss)?'map-'+mapStage+'-boss':encounter==='ship'?'ship':'map-'+mapStage;return 'lobby'}
+function automaticScene(){if(challenge)return challenge;if(mainMode==='running'||mainMode==='paused')return boss?'map-'+mapStage+'-boss':encounter==='ship'?'ship':'map-'+mapStage;return 'lobby'}
 function desired(){if(doc?.hidden)return '';return previewTrack||(preference==='auto'?automaticScene():preference)}
 function lead(note,t,unit,i,tr,soft){
  if(!note)return;

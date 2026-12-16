@@ -6,7 +6,7 @@ function createFieldFight({desert,mushroom,phoenix,stars,sky,canyon,land,sea,mov
  });
  const engine=b.engine;
  let zones=[],slowEnd=0,clock=0;
- say(c.boss+' 등장  ·  체력 회복!');
+ say('체력이 모두 회복됐어요!');
  function clear(){
   for(const z of zones)z.el.remove();
   zones=[];slowEnd=0;engine.active=null;
@@ -23,10 +23,9 @@ function createFieldFight({desert,mushroom,phoenix,stars,sky,canyon,land,sea,mov
   }
   if(!b.hp){
    engine.defeated=true;clear();awardStageBoss(b,kind);
-   window.DumiAudio?.setBoss(false);b.el.classList.add('shattered');
+   b.el.classList.add('shattered');
    say(c.boss+' 격파  ·  '+lastRelicReward.name+' ×'+rewardScale());
-   mode='encounter-clear';clearInput();
-   setTimeout(()=>{if(b.el.isConnected&&mode==='encounter-clear'&&stageBossWon)show('cleared')},1450);
+   finishAdventure();
   }else if(phase!==engine.phase){
    clear();engine.phase=phase;engine.nextAt=elapsed+1.6;
    b.el.dataset.phase=phase;
