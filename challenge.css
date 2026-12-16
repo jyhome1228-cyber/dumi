@@ -411,3 +411,7 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.6
 /* v110: abyss artwork stays at native aspect ratio. */
 #game.abyss-native .abyss-native-hazard:not(.warning){background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important}
 #game.abyss-native .projectile.abyss-ink-shot{object-fit:contain!important;aspect-ratio:217/58; height:auto!important}
+
+/* v111: distinct stun feedback above the character, without displacing the sprite. */
+#game #player.player-stunned::after{content:"기절 " attr(data-stun-seconds);position:absolute;left:50%;bottom:105%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1.3vw,15px);font-weight:850;line-height:1.2;color:#fff4c6;background:#3a3126eb;border:1px solid #f3cf78;border-radius:6px;padding:4px 7px;pointer-events:none;z-index:9}
+#game #player.player-stunned #sprite{filter:saturate(.72) brightness(.9)}
