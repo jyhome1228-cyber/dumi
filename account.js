@@ -72,7 +72,7 @@ async function loadUser(user,copyGuest=false,welcome=false){
  const ref=F.doc(db,'users',user.uid),remote=await F.getDoc(ref),old=cached(user.uid),base=remote.exists()?Number(remote.data().revision)||0:0;
  let next=remote.exists()?clean(remote.data().save):copyGuest?guest():{};
  if(old?.dirty){if(old.revision!==base)throw Error('save-conflict');next=clean(old.data)}
- if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);next[k]=JSON.stringify(r)}
+ if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);next[k]=JSON.stringify(r)}
  if(!game?.canSwitch())throw Error('game-running');
  current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||!!old?.dirty;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
