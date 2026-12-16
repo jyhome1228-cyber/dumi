@@ -9,6 +9,7 @@ let auth,db,A,F,game,current=null,data={},revision=0,dirty=false,saveTimer,writi
 const $=id=>document.getElementById(id);
 const clean=v=>Object.fromEntries(KEYS.filter(k=>typeof v?.[k]==='string'&&v[k].length<=150000).map(k=>[k,v[k]]));
 const TRIAL_KEY='dumi-guest-trial-v1';
+function isSignedIn(){return !!current&&auth?.currentUser?.uid===current.uid}
 function guestTrialUsed(){return !current&&storage.getItem(TRIAL_KEY)==='1'}
 function beginGuestTrial(){if(current)return true;if(guestTrialUsed())return false;storage.setItem(TRIAL_KEY,'1');trackGuest().catch(()=>{});return true}
 function guestTrialCard(){return guestTrialUsed()?'<section class="guest-trial-card"><h2>게스트 체험 완료!</h2><p>회원가입하면 이번에 모은 BP와 수집 기록을 새 계정으로 가져올 수 있어요. 계속 모험하려면 로그인해 주세요.</p><div class="guest-trial-actions"><button type="button" class="primary" data-guest-signup>회원가입하고 계속하기</button><button type="button" class="secondary" data-guest-login>로그인</button></div></section>':''}
@@ -71,7 +72,7 @@ async function loadUser(user,copyGuest=false,welcome=false){
  const ref=F.doc(db,'users',user.uid),remote=await F.getDoc(ref),old=cached(user.uid),base=remote.exists()?Number(remote.data().revision)||0:0;
  let next=remote.exists()?clean(remote.data().save):copyGuest?guest():{};
  if(old?.dirty){if(old.revision!==base)throw Error('save-conflict');next=clean(old.data)}
- if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});root.DumiProgress.welcome(r);next[k]=JSON.stringify(r)}
+ if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);next[k]=JSON.stringify(r)}
  if(!game?.canSwitch())throw Error('game-running');
  current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||!!old?.dirty;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
@@ -96,8 +97,8 @@ async function claimDailyReward(kind="daily"){
  dailyClaimBusy=true;
  try{
   const R=root.DumiRecords, key=KEYS[0], challenge=kind.startsWith('challenge:')?kind.slice(10):null, progress=kind.startsWith('progress:')?kind.slice(9):null, claimReward=progress?r=>root.DumiProgress.claim(r,progress):challenge?r=>root.DumiChallenge.enter(r,challenge):kind==="online"?R.claimOnline:R.claimDaily, available=progress?r=>root.DumiProgress.available(r,progress):challenge?r=>root.DumiChallenge.quota(r,challenge).left>0:kind==="online"?R.onlineAvailable:R.dailyAvailable;
-  if(!current){
-   if(progress)return {ok:false,reason:'login'};
+  if(!isSignedIn()){
+   if(!challenge||current)return {ok:false,reason:'login'};
    const claim=()=>{const r=R.read(storage);if(!claimReward(r))return {ok:false,reason:'claimed',record:r};if(!R.save(storage,r))throw Error('local-save');return {ok:true,record:r}};
    return await (root.navigator?.locks?root.navigator.locks.request('dumi-daily-gift',claim):claim());
   }
@@ -115,5 +116,5 @@ async function claimDailyReward(kind="daily"){
   data=result.snapshot;revision=result.revision;dirty=false;cache();header();return result;
  }catch(e){return {ok:false,reason:e?.message==='save-conflict'?'conflict':'save'}}finally{dailyClaimBusy=false}
 }
-root.DumiSave={guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=close;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(signup&&guestTrialUsed())$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountSignout').onclick=logout;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working)e.preventDefault()});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;const splash=$('bootSplash');if(splash)splash.hidden=true;if(!current&&game.canSwitch()){const msg=$('accountMessage').textContent;open();if(msg)notice(msg)}});},isBusy(){return booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open},rankings,openAccount:open};
+root.DumiSave={isSignedIn,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=close;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(signup&&guestTrialUsed())$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountSignout').onclick=logout;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working)e.preventDefault()});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;const splash=$('bootSplash');if(splash)splash.hidden=true;if(!current&&game.canSwitch()){const msg=$('accountMessage').textContent;open();if(msg)notice(msg)}});},isBusy(){return booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open},rankings,openAccount:open};
 })(window);
