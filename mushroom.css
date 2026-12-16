@@ -1,0 +1,32 @@
+.glade.growth.mushroom .glade-field{background:none}
+.glade.mushroom .glade-field:before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--gorge-width,1600px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(#15352700,#14292f33),url(assets/mushroom.webp) center/100% 100%}
+.growth.mushroom .glade-rock{filter:drop-shadow(0 6px 4px #1d231e66)}
+.mushroom .glade-status,.mushroom .grove-meter,.mushroom .grove-skills span{background:linear-gradient(#482b49,#271b30);border-color:#ffce9c;color:#fff3d2}
+.mushroom .grove-meter i{background:linear-gradient(90deg,#ed5581,#ffaf72)}
+#game .myco-lord img{filter:drop-shadow(0 7px 6px #2a163f70) drop-shadow(0 0 8px #ffd1a6);transform-origin:center bottom}
+#game .myco-lord[data-phase="2"] img{filter:drop-shadow(0 0 13px #ffb470) saturate(1.24)}
+#game .myco-lord[data-phase="3"] img{filter:drop-shadow(0 0 18px #f14789) saturate(1.55)}
+.myco-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+#game .mushroom .glade-bolt.hostile{background:radial-gradient(circle at 35% 30%,white 6%,#ffeb9d 16%,#ff6c58 42%,#ae2249 66%,#ffcca2);box-shadow:0 0 13px #ff6855;filter:drop-shadow(0 1px 2px #542348)}
+.myco-zone{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;pointer-events:none;z-index:5;border:6px solid #ff4a40;box-shadow:0 0 0 2px #fff0c0,0 0 0 5px #712637aa,inset 0 0 22px #ff452e;background:#9b122d63}
+.myco-zone:before{content:"";position:absolute;inset:0;border-radius:inherit;background:#ff433887;transform:scale(var(--fill,0))}
+.myco-zone:not(.active):after{content:"!";position:absolute;left:50%;top:15%;transform:translate(-50%,-50%);font:bold 34px sans-serif;color:#fff4cf;text-shadow:0 2px 3px #720719}
+.myco-zone.echo{border:5px dashed #dfb4ff;box-shadow:inset 0 0 24px #8e4acc;background:#723db542}
+.myco-zone.echo:before{background:#ae87ed80}
+.myco-zone.echo:not(.active):after{content:"?";color:#eedaff;text-shadow:0 2px 4px #382851}
+.myco-zone.echo.active{opacity:0;transition:opacity .3s}
+.myco-zone.active:before{display:none}
+.myco-zone.groundWave.active{background:transparent;border:15px solid #ffe689;box-shadow:0 0 0 5px #ff6556,0 0 18px #fd8343,inset 0 0 16px #f66e34}
+.myco-zone.slowZone.active:not(.echo){background:radial-gradient(ellipse,#c89cff99 10%,#ab459fc9 65%,#9d124999);box-shadow:inset 0 0 36px #ffc3ce}
+.myco-zone.slowZone.active:not(.echo):after,.myco-zone.burst.active:not(.echo):after{content:"";position:absolute;inset:-22% 0 0;background:radial-gradient(circle at 20% 58%,#fff5b8 2%,transparent 3%),radial-gradient(circle at 41% 32%,#fff1a8 3%,transparent 4%),radial-gradient(circle at 75% 56%,#fff1b7 3%,transparent 4%),radial-gradient(circle at 59% 77%,#ffe7aa 2%,transparent 3%);animation:sporeRise .95s infinite}
+.myco-zone.burst.active:not(.echo){background:radial-gradient(ellipse,#fff7c6,#ff9366 40%,#fe2756aa);box-shadow:0 0 55px #ff8053}
+.myco-zone.movingZone.active{background:radial-gradient(#fee4ff,#df6a99aa 55%,#9b1c7aa3)}
+.myco-zone.movingZone.active:after{content:"";position:absolute;inset:-26% 0 0;border-radius:50%;background:repeating-conic-gradient(#ffde90,transparent 12%,transparent 25%);animation:sporeSwirl .86s linear infinite}
+@keyframes sporeRise{from{transform:translateY(15%)}to{transform:translateY(-40%);opacity:0}}
+@keyframes sporeSwirl{to{rotate:360deg}}
+#game.forest-finished:has(.mushroom) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#2d132ae6,#3d263744),url(assets/mushroom.webp)!important}
+@media(prefers-reduced-motion:reduce){.myco-zone.active:after{animation:none!important}}
+.glade.mushroom .glade-field:after{content:"";position:absolute;inset:112px 0 auto;height:240px;pointer-events:none;background:radial-gradient(circle at 9% 55%,#ffe692 2px,transparent 5px),radial-gradient(circle at 43% 15%,#fff3b7 1px,transparent 4px),radial-gradient(circle at 65% 78%,#ffd880 1px,transparent 3px),radial-gradient(circle at 87% 39%,#ffc987 1px,transparent 4px);background-size:257px 199px;animation:driftCaps 6s ease-in-out infinite alternate}
+@keyframes driftCaps{from{opacity:.28;transform:translate(-8px,24px)}to{opacity:.85;transform:translate(12px,-22px)}}
+@media(prefers-reduced-motion:reduce){.glade.mushroom .glade-field:after{animation:none}}
+#game.in-grove:has(.mushroom .glade-status:not([hidden])) #goal{display:none!important}
