@@ -214,3 +214,7 @@ html body #dialog .card-top .enhancement-badge{font-size:11px!important}
 html body #dialog .codex-hero .enhancement-badge{font-size:13px!important;position:absolute;top:13px;right:13px}
 html body #dialog .enhance-altar .enhancement-badge{font-size:19px!important;position:absolute;top:10px;left:12px;z-index:4}
 html body #dialog .codex-stat .enhancement-badge{font-size:13px!important}
+
+/* V90: keep banner titles compact across desktop, tablet, and mobile. */
+html body #dialog.whale-panel .duvk-banner-title strong{font-size:clamp(16px,1.5vw,23px)!important;line-height:1.1!important;font-weight:800!important;letter-spacing:-.035em!important}
+@media(max-width:650px){html body #dialog.whale-panel .duvk-banner-title strong{font-size:clamp(16px,3.6vw,22px)!important}}
