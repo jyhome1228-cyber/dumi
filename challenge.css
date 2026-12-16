@@ -491,3 +491,9 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 #game.raid-native .raid-minion{left:0;will-change:transform}
 #game.raid-native .raid-minion.liquid-minion img{animation:none}
 #game.raid-native .raid-minion:not(.liquid-minion) img{animation-duration:.48s}
+
+/* Victory beat: freeze the scene, then open the usual reward panel. */
+#game .raid-clear-banner{position:absolute;inset:0;display:grid;place-items:center;z-index:90;pointer-events:none;background:radial-gradient(ellipse at center,#12382722,#061c16a8);font-size:clamp(38px,8vw,90px);font-weight:950;color:#fff6c4;letter-spacing:-.045em;text-shadow:0 3px 0 #24623e,0 6px 0 #0e3e2a,0 0 24px #d9ac4c;animation:raidClearIn .24s ease-out both}
+@keyframes raidClearIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#game .raid-clear-banner{animation:none}}
+.hc-score-breakdown{font-size:clamp(10px,1.45vw,13px);font-weight:650;color:#e2f2d9;line-height:1.5;white-space:normal}

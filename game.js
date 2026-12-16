@@ -727,8 +727,8 @@ function nativeAbyssBossPosition(){
  if(!boss)return;const b=boss;b.el.style.left=b.x*100+'%';b.el.style.bottom=(1-ground)*100+'%';b.el.style.setProperty('--abyss-facing',b.d<0?1:-1);
 }
 function nativeAbyssHurt(points){
- if(!abyssRun||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
- const a=abyssRun;state.hp=Math.max(0,state.hp-points);immuneUntil=elapsed+1.05;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');
+ if(!abyssRun||abyssRun.clearPending||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
+ const a=abyssRun,oldHP=state.hp;state.hp=Math.max(0,state.hp-points);if(a.kind==='machine'){const lost=oldHP-state.hp;a.score-=lost;a.damageTaken=(a.damageTaken||0)+lost;popup('점수 −'+lost,'#ffc0b4')}immuneUntil=elapsed+1.05;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');
  if(!state.hp&&!a.revived){a.revived=true;state.hp=100;immuneUntil=elapsed+3.5;hurtUntil=0;specialFx('rebirth');popup('소생! HP 100/100','#d2ff9b');return}
  popup('-'+points+' HP','#ffc0b4');if(!state.hp)finishNativeAbyss(false,'체력이 모두 소진되었습니다.');
 }
@@ -745,10 +745,16 @@ function clearNativeAbyssObjects(){
  if(abyssRun){for(const q of [...abyssRun.crabs,...abyssRun.hazards,...(abyssRun.drops||[])])q.el.remove();abyssRun.crabs=[];abyssRun.hazards=[];abyssRun.drops=[]}
  for(const q of shots)q.el.remove();shots=[];
 }
-function finishNativeAbyss(clear,reason){
- const a=abyssRun;if(!a)return;const score=Math.floor(a.score);
+function finishNativeAbyss(clear,reason,afterBanner=false){
+ const a=abyssRun;if(!a||a.clearPending&&!afterBanner)return;
+ if(clear&&a.kind&&!afterBanner){
+  a.clearPending=true;mode='raid-clear';clearInput();clearNativeAbyssObjects();window.DumiAudio?.setChallenge('');
+  const notice=document.createElement('div');notice.className='raid-clear-banner';notice.setAttribute('role','status');notice.textContent='클리어!';game.append(notice);
+  setTimeout(()=>{notice.remove();if(abyssRun===a)finishNativeAbyss(true,reason,true)},1250);return;
+ }
+ const score=Math.max(0,Math.floor(a.score));
  clearNativeAbyssObjects();if(a.kind){platforms.splice(0,platforms.length,...a.originalPlatforms);drawPlatforms();game.classList.remove('raid-native','raid-'+a.kind)}abyssRun=null;runOpen=false;game.classList.remove('abyss-native');document.body.classList.remove('abyss-native-run');$('bossPhase3').hidden=false;$('count').previousElementSibling.textContent='수집';$('kills').previousElementSibling.textContent='처치';regionShown=-1;
- window.DumiAudio?.setChallenge('');show('ready');if(a.kind)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason);else window.DumiChallenge.completeNativeAbyss(score,clear,reason);
+ window.DumiAudio?.setChallenge('');show('ready');if(a.kind)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason,{bossDamage:a.bossDamage||0,minionPoints:a.kills*10,damageTaken:a.damageTaken||0});else window.DumiChallenge.completeNativeAbyss(score,clear,reason);
 }
 const nativeAbyssPatterns=[
  {name:'심연의 소용돌이',art:'vortex',r:.10,h:.43,damage:19,warning:.95,life:2.2},

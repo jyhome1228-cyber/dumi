@@ -33,7 +33,7 @@ service cloud.firestore {
         nonnegative(d.collection,40) && nonnegative(d.runs,100000000) &&
         nonnegative(d.get('hiddenAbyss',0),1000) &&
         nonnegative(d.get('hiddenJourney',0),100000000) &&
-        nonnegative(d.get('hiddenMachine',0),1200) &&
+        nonnegative(d.get('hiddenMachine',0),100000000) &&
         nonnegative(d.get('hiddenGiant',0),1000) &&
         nonnegative(d.get('hiddenLiquid',0),800);
     }
