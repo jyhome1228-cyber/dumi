@@ -165,3 +165,17 @@ html body #hiddenChallenge.hc-play .hc-controls span{flex:0 1 auto;font-size:12p
 html body.ipad-mode #hiddenChallenge.hc-play{max-height:calc(100dvh - 12px);border-width:14px}
 @media(max-width:650px){html body #hiddenChallenge.hc-play .hc-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}html body #hiddenChallenge.hc-play .hc-controls span{grid-column:1/-1;max-width:none}html body #hiddenChallenge.hc-play .hc-playhead h1{font-size:17px}html body #hiddenChallenge.hc-play .hc-x{width:40px;min-height:40px}}
 @media(max-height:550px){html body #hiddenChallenge.hc-play{border-width:8px;padding:4px}html body #hiddenChallenge.hc-play canvas{width:min(100%,calc((100dvh - 112px)*16/9))}html body #hiddenChallenge.hc-play .hc-playhead h1{font-size:16px}html body #hiddenChallenge.hc-play .hc-playhead small{display:none}html body #hiddenChallenge.hc-play .hc-playhead{padding:1px 5px}html body #hiddenChallenge.hc-play .hc-x{min-height:34px;width:34px}html body #hiddenChallenge.hc-play .hc-controls button{min-height:36px}}
+
+/* V86: compact, balanced companion gallery; native-scale artwork. */
+html body #dialog.whale-panel:has(.duvk-view-frame) .duvk-view-frame{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px 12px;padding:12px 16px 7px;margin-top:10px;border-radius:10px;align-items:center;background:radial-gradient(ellipse at center,#e3edd2,#f7f1e2 72%)}
+html body #dialog.whale-panel .duvk-art-slot{height:clamp(100px,17dvh,140px);display:grid;place-items:center;min-width:0}
+html body #dialog.whale-panel .duvk-art-slot img{display:block;width:auto;height:auto;max-width:min(100%,176px);max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #2d573726);margin:auto}
+html body #dialog.whale-panel .duvk-view-frame>button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;line-height:1!important}
+html body #dialog.whale-panel .duvk-angle-dots{gap:2px;align-items:center;margin:0}
+html body #dialog.whale-panel .duvk-angle-dots button{position:relative;width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important;border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+html body #dialog.whale-panel .duvk-angle-dots button::after{content:"";position:absolute;inset:8px;border:1px solid #77905e;border-radius:50%;background:#d5dfc0}
+html body #dialog.whale-panel .duvk-angle-dots button.active::after{background:#296b3e;border-color:#296b3e;box-shadow:0 0 0 2px #dfbe66}
+html body #dialog.whale-panel .duvk-browse-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;margin:8px 0 0!important}
+html body #dialog.whale-panel .duvk-browse-actions button,html body #dialog.whale-panel .duvk-species-tabs button{height:44px!important;min-height:44px!important;width:100%;margin:0!important;align-self:stretch;justify-self:stretch}
+html body #dialog.whale-panel .duvk-view-copy{padding:11px 4px 3px}
+@media(max-width:600px){html body #dialog.whale-panel:has(.duvk-view-frame) .duvk-view-frame{padding:8px;gap:2px 6px}html body #dialog.whale-panel .duvk-art-slot{height:110px}html body #dialog.whale-panel .duvk-art-slot img{max-width:min(100%,144px)}}
