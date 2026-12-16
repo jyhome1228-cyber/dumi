@@ -1,0 +1,113 @@
+/* End screens and summoning share the viewport even when the playfield is short. */
+body:has(#overlay:not(.hidden,.splash) > #dialog:is(.result-layout,.life-panel,.whale-panel)){overflow:hidden}
+html body #game:has(#overlay:not(.hidden,.splash) > #dialog:is(.result-layout,.life-panel,.whale-panel)){z-index:200;transform:none!important;contain:none!important}
+html body #game #overlay:not(.hidden,.splash):has(> #dialog:is(.result-layout,.life-panel,.whale-panel)){
+ position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;box-sizing:border-box!important;
+ padding:max(12px,env(safe-area-inset-top),env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left),env(safe-area-inset-right))!important;
+ align-items:center!important;justify-content:center!important;background:#041c17ba!important;backdrop-filter:blur(4px);z-index:10000!important;
+ & #dialog.dialog:is(.result-layout,.life-panel,.whale-panel){margin:0!important;inset:auto!important;align-self:center!important;transform:none!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important;max-width:100%!important}
+}
+html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-grid){
+ & .record-head{padding:9px 0!important;margin-bottom:10px!important}
+ & .record-head>div{justify-content:flex-start!important}
+ & .record-head h1{min-width:0!important;justify-content:flex-start!important}
+ & .summon-grid{align-items:stretch;gap:14px}
+ & .summon-main,& .summon-side{gap:8px}
+ & .summon-side .duvk-evolution{flex:1;align-content:space-between}
+ & .summon-main .summon-altar{margin-top:auto;align-items:center;padding:10px}
+ & .summon-main .duvk-summon-gift{justify-self:center!important;text-align:center!important}
+ & .whale-wallet{display:grid!important;grid-template-columns:48px auto!important;grid-template-rows:auto auto;justify-content:center;align-content:center;align-items:center;text-align:left!important;column-gap:10px;row-gap:1px}
+ & .whale-wallet img{grid-row:1/3;grid-column:1;width:44px!important;height:36px!important;object-fit:contain;margin:0!important;align-self:center}
+ & .whale-wallet :is(small,b){grid-column:2;line-height:1.25!important;text-align:left!important;margin:0!important}
+ & .whale-wallet b{font-size:18px!important}
+ & #whaleBack{height:40px!important;min-height:40px!important;margin:8px 0 0!important}
+ & :is(.summon-grid button,#whaleBack){display:flex!important;align-items:center;justify-content:center;line-height:1.2!important;padding-block:0!important}
+ & .duvk-banner-stats{display:flex;align-items:center;justify-content:center;min-height:30px;line-height:1.35;text-align:center}
+ @media(min-width:821px) and (max-height:860px){
+  & .summon-main .duvk-banner-image{height:clamp(98px,16dvh,135px)!important}
+  & .summon-side .duvk-banner-image{height:clamp(96px,13dvh,110px)!important}
+  & .summon-scene{min-height:calc(32dvh + 72px)}
+  & .summon-side .duvk-evolution{padding:8px!important;gap:6px}
+  & .summon-side .evolution-locked{padding:4px 8px!important}
+  & .summon-main #rollWhale{height:48px!important}
+  & .summon-side .whale-wallet{min-height:48px!important;padding:3px 6px!important}
+  & .summon-side .whale-settings summary{padding-block:7px!important}
+ }
+}
+html body #game #overlay:not(.splash) #dialog.dialog:is(.victory-panel.result-layout,.life-panel),
+html body #hiddenChallenge.hc-panel:has(.hc-result-hero,.hc-catch-result){
+ --gold:#ffde90;--cream:#fff6dc;--mist:#c7e1d2;--edge:#446b5b;
+ background:linear-gradient(130deg,#194639,#0b2b25 76%)!important;box-shadow:inset 0 0 0 2px #08221e,0 18px 60px #001a15aa!important;
+ border:6px double #cfb676!important;border-image:none!important;border-radius:17px!important;
+ padding:clamp(12px,1.55vw,22px)!important;color:var(--cream)!important;scrollbar-color:#689379 #0a2721!important;word-break:keep-all;
+ & :is(.victory-stats,.stage-unlock,.whale-run-reward,.rare-result-card,.victory-reward,.guest-trial-card,.life-balance,.hc-result-reward,.hc-catch-result,.hc-catch-prize,.hc-clear-relic,.hc-field-rewards b){
+  border:1px solid var(--edge)!important;border-radius:8px!important;background:linear-gradient(120deg,#092820,#173b32)!important;box-shadow:inset 0 2px 5px #011c1666!important;color:var(--mist)!important;
+ }
+ & :is(.guest-trial-card,.life-balance,.victory-reward,.whale-run-reward,.rare-result-copy,.hc-result-loot,.hc-catch-result) :is(span,p,small){color:var(--mist)!important}
+ & :is(h2,h3,.victory-best b,.whale-run-reward strong,.victory-reward strong,.rare-result-copy i,.hc-result-reward b,.life-balance b){color:var(--gold)!important}
+ & :is(.whale-run-reward b,.rare-result-copy b,.victory-reward b,.hc-catch-result b){color:var(--cream)!important}
+ & button{align-items:center;justify-content:center;line-height:1.25!important}
+}
+html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout{
+ width:min(840px,96vw)!important;height:auto!important;gap:12px;
+ & .result-scroll{gap:10px;scrollbar-color:#6b957e #0a2923;padding:0 3px 0 0}
+ & .victory-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(122px,20dvh,180px);padding:12px 20px!important;gap:24px;
+  border:1px solid #caad68!important;border-radius:10px!important;background:linear-gradient(90deg,#06251dcf,#0c3425a6),url(assets/forest.png) center 43%/cover!important}
+ & .victory-scene{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;opacity:.5;z-index:-2;margin:0!important}
+ & .victory-halo{display:block!important;position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08292344,#041e1bba 75%)!important}
+ & .defeat-hero{background:linear-gradient(90deg,#102f3dd9,#081e28ba),url(assets/forest.png) center/cover!important;border-color:#638679!important}
+ & .victory-character{width:clamp(82px,15dvh,138px)!important;height:clamp(80px,15dvh,138px)!important;filter:drop-shadow(0 6px 6px #061812aa)!important}
+ & .victory-heading h1{color:var(--cream)!important;font-size:clamp(21px,2.3vw,29px)!important;text-shadow:0 2px 4px #001911!important;margin:6px 0!important}
+ & .victory-heading span{color:var(--gold)!important;font-size:14px!important}
+ & .victory-heading b{color:#ddf3e3!important;font-size:14px!important}
+ & .victory-stats{padding:13px 0!important}
+ & .victory-stats div{border-color:var(--edge)!important;justify-content:center;align-items:center}
+ & .victory-stats b{color:var(--gold)!important;font-size:clamp(17px,2vw,22px)!important}
+ & :is(.victory-best,.victory-stats span,.stage-unlock){color:var(--mist)!important;font-size:13px!important}
+ & .victory-best{align-self:flex-end}
+ & .stage-unlock{align-self:stretch;text-align:center;padding:9px!important}
+ & .result-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
+ & .result-rewards>*{grid-column:1/-1}
+ & .result-rewards:has(.result-crystal) :is(.whale-run-reward,.result-crystal){grid-column:auto}
+ & .result-rewards h2{font-size:16px!important;margin:0!important}
+ & .hero-reward-tag{background:#624b21!important;color:#ffebad!important;border-color:#b99755!important}
+ & :is(.whale-run-reward,.victory-reward,.result-crystal){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:9px 13px!important;margin:0!important;min-height:60px!important;height:auto!important}
+ & .whale-run-reward strong,& .result-crystal-action{margin-left:auto!important}
+ & .rare-loot-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ & .rare-result-head{grid-column:1/-1}
+ & .rare-result-art{background:#1a493b!important}
+ & .result-footer{border-top:1px solid #927f50!important;padding:12px 0 0!important;background:transparent!important;display:grid;gap:8px;flex:none}
+ & :is(.victory-actions,.victory-nav){display:grid!important;gap:8px;margin:0!important;padding:0!important}
+ & .victory-actions button{display:flex!important;height:48px!important;margin:0!important;padding-block:0!important;font-size:16px!important}
+ & .victory-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ & .victory-nav button{display:flex!important;width:100%!important;min-width:0!important;height:auto!important;min-height:36px!important;margin:0!important;padding:6px 2px!important;border:1px solid var(--edge)!important;border-image:none!important;border-radius:6px!important;background:#10332b!important;color:var(--mist)!important;font-size:13px!important;box-shadow:none!important;white-space:normal!important}
+ & .victory-nav button:hover{border-color:var(--gold)!important;color:var(--cream)!important}
+ @media(max-width:600px){
+  & .victory-hero{gap:10px;padding:10px!important;min-height:105px}
+  & .victory-heading :is(span,b){font-size:12px!important}
+  & .victory-character{width:80px!important;height:80px!important}
+  & .result-rewards,& .rare-loot-results{grid-template-columns:1fr}
+  & .victory-nav{grid-template-columns:1fr 1fr!important}
+  & .victory-stats span{font-size:11px!important}
+ }
+ @media(max-height:520px){
+  gap:6px;padding:8px!important;
+  & .victory-hero{min-height:86px;padding:6px!important}
+  & .victory-character{height:70px!important}
+  & .result-footer{gap:4px;padding-top:5px!important}
+  & .victory-actions button{height:38px!important}
+  & .victory-nav button{min-height:30px!important}
+ }
+}
+html body #game #overlay #dialog.dialog.life-panel{overflow:auto!important}
+html body #game #overlay #dialog.dialog.life-panel :is(h1,p){color:#fff4db!important}
+html body #hiddenChallenge.hc-panel:has(.hc-result-hero,.hc-catch-result){
+ width:min(850px,96vw)!important;max-width:96vw!important;height:fit-content!important;max-height:94dvh!important;margin:auto!important;
+ & .hc-head{background:#12372e!important;border-color:#998554!important}
+ & .hc-head:before{inset:0!important;background:#12372e!important}
+ & .hc-head h1{width:auto!important;height:auto!important;padding:0!important;background:none!important;border:none!important;color:var(--cream)!important;font-size:21px!important;text-shadow:none!important}
+ & .hc-result-hero{border-color:#c6ac6b}
+ & .hc-result-score strong{font-size:30px}
+ & .hc-result-loot,& .hc-catch-total{background:transparent!important;color:var(--cream)!important;border-color:var(--edge)!important}
+ & .hc-actions{align-items:stretch}
+}
