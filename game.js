@@ -697,7 +697,7 @@ setInterval(()=>{const b=$('giftOpen'),was=b?.dataset.available;updateGiftBadge(
 function startNativeAbyss(){
  show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),abyssMode:true,mapStage:7,level:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
- abyssRun={phase:1,score:0,crabs:[],hazards:[],nextSkill:2,skill:0,crabAt:5,stompAt:0,transitionAt:0};
+ abyssRun={phase:1,score:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:2,skill:0,crabAt:5,stompAt:0,transitionAt:0};
  runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=6;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  game.classList.add('abyss-native');document.body.classList.add('abyss-native-run');spawnNativeAbyssBoss();resume();ui();
 }
@@ -714,8 +714,9 @@ function nativeAbyssBossPosition(){
 }
 function nativeAbyssHurt(points){
  if(!abyssRun||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
- state.hp=Math.max(0,state.hp-points);immuneUntil=elapsed+.7;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');popup('-'+points+' HP','#ffc0b4');
- if(!state.hp)finishNativeAbyss(false,'체력이 모두 소진되었습니다.');
+ const a=abyssRun;state.hp=Math.max(0,state.hp-points);immuneUntil=elapsed+1.05;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');
+ if(!state.hp&&!a.revived){a.revived=true;state.hp=100;immuneUntil=elapsed+3.5;hurtUntil=0;specialFx('rebirth');popup('소생! HP 100/100','#d2ff9b');return}
+ popup('-'+points+' HP','#ffc0b4');if(!state.hp)finishNativeAbyss(false,'체력이 모두 소진되었습니다.');
 }
 function nativeAbyssDamage(points){
  const a=abyssRun,b=boss;if(!a||!b||a.transitionAt||points<=0)return;
@@ -723,11 +724,11 @@ function nativeAbyssDamage(points){
  window.DumiAudio?.play('hit');b.el.classList.remove('boss-hurt');void b.el.offsetWidth;b.el.classList.add('boss-hurt');bossPuff(b.x,b.el.offsetHeight/game.clientHeight*.5,b.c.hex);bossHP();
  if(b.hp>0)return;
  if(a.phase===2){finishNativeAbyss(true,'심연의 듀라켄을 격파했습니다!');return}
- b.el.remove();boss=null;$('bossHud').hidden=true;clearNativeAbyssObjects();a.phase=2;a.transitionAt=elapsed+2.5;a.nextSkill=a.transitionAt+1.4;a.crabAt=a.transitionAt+4;a.nextUltimateAt=a.transitionAt+24+Math.random()*10;regionShown=-1;updateRegion();
+ b.el.remove();boss=null;$('bossHud').hidden=true;clearNativeAbyssObjects();a.phase=2;a.transitionAt=elapsed+2.5;a.nextSkill=a.transitionAt+2.2;a.crabAt=a.transitionAt+6;a.nextDrop=a.transitionAt+.6;a.nextUltimateAt=a.transitionAt+24+Math.random()*10;regionShown=-1;updateRegion();
  window.DumiAudio?.setChallenge('abyss-boss');bossMessage('심연으로 내려갑니다','난파선 · 심연의 듀라켄 HP 1,000',2.5);immuneUntil=a.transitionAt+1;
 }
 function clearNativeAbyssObjects(){
- if(abyssRun){for(const q of [...abyssRun.crabs,...abyssRun.hazards])q.el.remove();abyssRun.crabs=[];abyssRun.hazards=[]}
+ if(abyssRun){for(const q of [...abyssRun.crabs,...abyssRun.hazards,...(abyssRun.drops||[])])q.el.remove();abyssRun.crabs=[];abyssRun.hazards=[];abyssRun.drops=[]}
  for(const q of shots)q.el.remove();shots=[];
 }
 function finishNativeAbyss(clear,reason){
@@ -743,16 +744,25 @@ const nativeAbyssPatterns=[
  {name:'먹물 탄막',art:'ink',r:.09,h:.25,damage:15,warning:.75,life:1.5},
  {name:'먹물 구름',art:'cloud',r:.14,h:.36,damage:17,warning:.85,life:2.6}
 ];
+// Fit the visual and collision volume to the source artwork, without stretching.
+const abyssEffectAspect={vortex:525/362,tentacles:435/288,wave:480/311,slam:460/382,ink:217/58,cloud:520/369};
+function fitNativeAbyssHazard(q,w,h){
+ if(w<=0||h<=0)return;
+ const aspect=abyssEffectAspect[q.art]||1,maxWidth=q.baseR*2*w,maxHeight=q.baseH*h;
+ const width=Math.min(maxWidth,maxHeight*aspect),height=width/aspect;
+ q.r=width/(2*w);q.h=height/h;q.fitW=w;q.fitH=h;
+ q.el.style.width=q.r*200+'%';q.el.style.height=q.h*100+'%';
+}
 function nativeAbyssHazard(p,xx,d=0){
  const el=document.createElement('div');el.className='abyss-native-hazard warning'+(p.ultimate?' ultimate-hazard':'');$('stageHazards').append(el);
- const q={...p,el,x:xx,d,activate:elapsed+p.warning,until:elapsed+p.warning+p.life,live:false};
- abyssRun.hazards.push(q);el.style.width=p.r*200+'%';el.style.height=p.h*100+'%';el.style.bottom=(1-ground)*100+'%';el.style.left=xx*100+'%';
+ const q={...p,baseR:p.r,baseH:p.h,el,x:xx,d,activate:elapsed+p.warning,until:elapsed+p.warning+p.life,live:false};
+ abyssRun.hazards.push(q);fitNativeAbyssHazard(q,game.clientWidth,game.clientHeight);el.style.bottom=(1-ground)*100+'%';el.style.left=xx*100+'%';
 }
 function nativeAbyssCrab(){
- const a=abyssRun;if(a.crabs.length>=4)return;const el=document.createElement('div'),im=document.createElement('img');el.className='abyss-native-crab';im.src=window.DumiAbyssArt.crabLeft;im.alt='심해의 게';el.append(im);$('enemies').append(el);
+ const a=abyssRun;if(a.crabs.length>=3)return;const el=document.createElement('div'),im=document.createElement('img');el.className='abyss-native-crab';im.src=window.DumiAbyssArt.crabLeft;im.alt='심해의 게';el.append(im);$('enemies').append(el);
  a.crabs.push({el,x:x<.5?.91:.09,z:0,hp:24,fire:elapsed+1.1});
 }
-function nativeAbyssShot(xx,yy,d,vertical=0){projectile('bossPoison',xx,yy,d,1,vertical);const q=shots.at(-1);q.el.src=window.DumiAbyssArt.ink;q.life=3;q.damage=12;}
+function nativeAbyssShot(xx,yy,d,vertical=0){projectile('bossPoison',xx,yy,d,1,vertical);const q=shots.at(-1);q.el.src=window.DumiAbyssArt.ink;q.el.classList.add('abyss-ink-shot');q.life=3;q.damage=10;}
 function nativeAbyssShots(dt,w,h){
  for(let i=shots.length-1;i>=0&&abyssRun;i--){const q=shots[i];if(!q)continue;q.x+=q.d*dt*(q.kind==='leaf'?1.26:.48);q.y+=q.vertical*dt;q.life-=dt;q.el.style.left=q.x*100+'%';q.el.style.top=q.y*100+'%';
  let remove=q.life<=0||q.x<-.15||q.x>1.15||q.y<0||q.y>1.05;
@@ -764,27 +774,46 @@ function nativeAbyssShots(dt,w,h){
  if(remove){q.el.remove();const ix=shots.indexOf(q);if(ix>=0)shots.splice(ix,1)}
  }
 }
+// Fixed-HP challenge: the falling items are strictly restorative, not XP or harmful rolls.
+function nativeAbyssDropKind(random=Math.random){const r=random();return r<.13?'forest':r<.64?'berry':'light'}
+function spawnNativeAbyssDrop(a){
+ const id=nativeAbyssDropKind(),el=document.createElement('div'),im=document.createElement('img');
+ el.className='drop drop-'+id;el.setAttribute('aria-label',id==='forest'?'숲의 기운 · HP 20 회복':id==='berry'?'열매 · HP 10 회복':'빛 · HP 5 회복');im.className='orb asset';im.src='assets/vector/'+id+'.svg';im.alt='';el.append(im);$('drops').append(el);
+ const xx=Math.max(.075,Math.min(.925,state.hp<70&&Math.random()<.65?x+(Math.random()-.5)*.36:.075+Math.random()*.85));
+ el.style.left=xx*100+'%';el.style.top='-6%';a.drops.push({id,el,x:xx,y:-.06,speed:.20+Math.random()*.035});
+}
+function updateNativeAbyssDrops(a,dt,w,h){
+ if(elapsed>=a.nextDrop){spawnNativeAbyssDrop(a);a.nextDrop=elapsed+2.6+Math.random()*.8}
+ const foot=(ground-z)*h,top=foot-player.offsetHeight;
+ for(let i=a.drops.length-1;i>=0;i--){
+  const o=a.drops[i],prev=o.y;o.y+=o.speed*dt;o.el.style.top=o.y*100+'%';
+  const radius=Math.max(8,o.el.offsetWidth*.4),hitX=Math.abs(o.x-x)*w<player.offsetWidth*.42+radius,hitY=o.y*h>=top-radius&&prev*h<=foot+radius;
+  if(hitX&&hitY){const gain=Math.min(100-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);state.hp+=gain;state.count=(state.count||0)+1;itemPickupFx(o);window.DumiAudio?.play('pickup');if(gain>0)popup('HP +'+gain,'#dcffac');o.el.remove();a.drops.splice(i,1)}
+  else if(o.y>1.08){o.el.remove();a.drops.splice(i,1)}
+ }
+}
 function updateNativeAbyss(dt,w,h,prevFoot,slammed){
  const a=abyssRun;if(!a)return;
  if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
  if(a.transitionAt){if(elapsed>=a.transitionAt){a.transitionAt=0;spawnNativeAbyssBoss()}else return}
  const b=boss;if(!b)return;
- const deep=a.phase===2,rate=deep?(b.hp<=350?.70:b.hp<=700?.85:1):1;
+ updateNativeAbyssDrops(a,dt,w,h);
+ const deep=a.phase===2,rate=deep?(b.hp<=350?.85:b.hp<=700?.95:1.08):1;
  b.d=x<b.x?-1:1;if(Math.abs(x-b.x)>.045)b.x=Math.max(.15,Math.min(.85,b.x+b.d*dt*(deep?.11:.135)/rate));nativeAbyssBossPosition();
  let contact=enemyCollision({dx:(b.x-x)*w,pw:player.offsetWidth,ew:b.el.offsetWidth*.84,prevFoot,foot:(ground-z)*h,enemyTop:ground*h-b.el.offsetHeight*.8,playerTop:(ground-z)*h-player.offsetHeight,ground:ground*h,descending:vy<=0});
  if(contact==='stomp'&&!slammed&&elapsed>=a.stompAt){a.stompAt=elapsed+.4;z=Math.max(z,b.el.offsetHeight/h*.8);vy=.72;grounded=false;motion='squash';motionUntil=elapsed+.15;nativeAbyssDamage(16)}
- else if(contact==='side'&&!rushTravel())nativeAbyssHurt(deep?20:12);
+ else if(contact==='side'&&!rushTravel())nativeAbyssHurt(deep?16:10);
  if(!abyssRun||a.transitionAt)return;
  if(elapsed>=a.nextSkill){
  if(!deep){a.nextSkill=elapsed+2.8}
  else{const ultimate=elapsed>=a.nextUltimateAt,base=ultimate?nativeAbyssPatterns.find(v=>v.art==='slam'):nativeAbyssPatterns[a.skill++%nativeAbyssPatterns.length],p=ultimate?{...base,damage:base.damage*2,warning:2.1,ultimate:true}:base;if(ultimate)a.nextUltimateAt=elapsed+p.warning+28+Math.random()*10;bossMessage(ultimate?'필살기 · '+p.name:p.name,ultimate?'2배 피해! 위험 범위에서 벗어나세요.':'위험 범위에서 벗어나세요!',p.warning+1);b.el.classList.add('boss-aiming');
  if(p.art==='wave')nativeAbyssHazard(p,b.x,b.d);else if(p.art==='tentacles'){for(const xx of [x,x-.21,x+.21])nativeAbyssHazard(p,Math.max(.09,Math.min(.91,xx)))}else if(p.art==='ink'){nativeAbyssHazard(p,x);for(let i=0;i<3;i++)nativeAbyssShot(b.x,ground-.12-i*.09,b.d,(i-1)*.13)}else nativeAbyssHazard(p,Math.max(.12,Math.min(.88,x)));
- a.nextSkill=elapsed+(p.warning+p.life+1.05)*rate;}
+ a.nextSkill=elapsed+(p.warning+p.life+1.45)*rate;}
  }
- if(deep&&elapsed>=a.crabAt){nativeAbyssCrab();a.crabAt=elapsed+5.6*rate}
- for(let i=a.hazards.length-1;i>=0;i--){const q=a.hazards[i];if(elapsed>=q.until){q.el.remove();a.hazards.splice(i,1);continue}if(elapsed>=q.activate){if(!q.live){q.live=true;q.el.classList.remove('warning');q.el.style.backgroundImage='url("'+window.DumiAbyssArt[q.art]+'")';b.el.classList.remove('boss-aiming')}if(q.d){q.x+=q.d*dt*.42;q.el.style.left=q.x*100+'%'}if(Math.abs(q.x-x)<q.r+player.offsetWidth/w*.22&&z<q.h*.76){if(q.art==='vortex')x+=(q.x-x)*dt*1.5;nativeAbyssHurt(q.damage);if(!abyssRun)return}}}
+ if(deep&&elapsed>=a.crabAt){nativeAbyssCrab();a.crabAt=elapsed+7.2*rate}
+ for(let i=a.hazards.length-1;i>=0;i--){const q=a.hazards[i];if(q.fitW!==w||q.fitH!==h)fitNativeAbyssHazard(q,w,h);if(elapsed>=q.until){q.el.remove();a.hazards.splice(i,1);continue}if(elapsed>=q.activate){if(!q.live){q.live=true;q.el.classList.remove('warning');q.el.style.backgroundImage='url("'+window.DumiAbyssArt[q.art]+'")';b.el.classList.remove('boss-aiming')}if(q.d){q.x+=q.d*dt*.42;q.el.style.left=q.x*100+'%'}if(Math.abs(q.x-x)<q.r+player.offsetWidth/w*.22&&z<q.h){if(q.art==='vortex')x+=(q.x-x)*dt*1.5;nativeAbyssHurt(q.damage);if(!abyssRun)return}}}
  for(let i=a.crabs.length-1;i>=0;i--){const c=a.crabs[i],d=x<c.x?-1:1;c.x+=d*dt*.16;c.el.style.left=c.x*100+'%';c.el.style.bottom=(1-ground)*100+'%';c.el.style.setProperty('--abyss-facing',d<0?1:-1);
- if(elapsed>=c.fire){nativeAbyssShot(c.x,ground-.04,d);c.fire=elapsed+2.2}
+ if(elapsed>=c.fire){nativeAbyssShot(c.x,ground-.04,d);c.fire=elapsed+2.8}
  if(Math.abs(c.x-x)*w<(c.el.offsetWidth+player.offsetWidth)*.32&&z<c.el.offsetHeight/h){if(vy<0&&prevFoot<ground*h-c.el.offsetHeight*.45||rushTravel()||slammed){c.el.remove();a.crabs.splice(i,1);state.kills++;if(!rushTravel()){vy=.65;grounded=false}}else nativeAbyssHurt(10);if(!abyssRun)return}}
  nativeAbyssShots(dt,w,h);
 }
@@ -793,7 +822,7 @@ function nativeAbyssUI(){
  setText($('chapter'),'히든 챌린지 · '+(a.phase===2?'심연의 난파선':'물빛 심해'));
  setText($('goal'),a.transitionAt?'심연의 듀라켄이 깨어납니다':a.phase===2?'심연의 듀라켄을 물리치세요':'듀라켄을 물리치고 심연에 진입하세요');
  $('count').previousElementSibling.textContent='심연 피해';setText($('count'),a.score);$('kills').previousElementSibling.textContent='처치';
- $('attack').disabled=mode!=='running';setText($('skillLabel'),'듐 공격');setText($('passive'),'심연 도전 · 고정 HP 100');$('doubleJumpStatus').hidden=false;
+ $('attack').disabled=mode!=='running';setText($('skillLabel'),'듐 공격');setText($('passive'),'심연 도전 · '+(a.revived?'소생 사용 완료':'소생 1회 보유'));$('doubleJumpStatus').hidden=false;
  for(const id of ['ultimateSkill','spirit','companionSkill','relicSkill','whaleSkill'])$(id).disabled=true;
 }
 

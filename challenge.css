@@ -407,3 +407,7 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.6
 #hiddenChallenge .hc-reveal-button{width:100%;min-height:48px;margin:12px 0}
 #hiddenChallenge .hc-reward-revealed{animation:hcRewardReveal .28s ease-out both}@keyframes hcRewardReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#hiddenChallenge .hc-reward-revealed{animation:none}}
+
+/* v110: abyss artwork stays at native aspect ratio. */
+#game.abyss-native .abyss-native-hazard:not(.warning){background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important}
+#game.abyss-native .projectile.abyss-ink-shot{object-fit:contain!important;aspect-ratio:217/58; height:auto!important}
