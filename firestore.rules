@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() {
+      return signedIn() && (request.auth.token.get('admin', false) == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+    function validSave() {
+      let d = request.resource.data;
+      let s = d.save;
+      return d.keys().hasAll(['save','revision','updatedAt']) &&
+        d.keys().hasOnly(['save','revision','updatedAt']) &&
+        d.revision is int && d.revision > 0 &&
+        d.updatedAt == request.time && s is map &&
+        s.keys().hasOnly(['dumi-adventure-records-v1','dumi-drops-best','dumi-clear-best']) &&
+        s.get('dumi-adventure-records-v1','') is string &&
+        s.get('dumi-adventure-records-v1','').size() <= 150000 &&
+        s.get('dumi-drops-best','') is string &&
+        s.get('dumi-drops-best','').size() <= 150000 &&
+        s.get('dumi-clear-best','') is string &&
+        s.get('dumi-clear-best','').size() <= 150000;
+    }
+    function nonnegative(v, max) { return v is int && v >= 0 && v <= max; }
+    function validRank() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name','level','kills','time','clears','collection','runs']) &&
+        d.keys().hasOnly(['name','level','kills','time','clears','collection','runs','hiddenAbyss','hiddenJourney']) &&
+        d.name is string && d.name.size() > 0 && d.name.size() <= 20 &&
+        nonnegative(d.level,1000) && nonnegative(d.kills,100000000) &&
+        nonnegative(d.time,100000000) && nonnegative(d.clears,100000000) &&
+        nonnegative(d.collection,40) && nonnegative(d.runs,100000000) &&
+        nonnegative(d.get('hiddenAbyss',0),1000) &&
+        nonnegative(d.get('hiddenJourney',0),100000000);
+    }
+    function validStats() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['name','registeredAt','lastLoginAt']) &&
+        d.keys().hasOnly(['name','registeredAt','lastLoginAt']) &&
+        d.name is string && d.name.size() > 0 && d.name.size() <= 20 &&
+        d.registeredAt is timestamp && d.registeredAt <= request.time &&
+        d.lastLoginAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow get: if owner(uid) || admin();
+      allow list: if admin();
+      allow create: if owner(uid) && validSave() && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validSave() &&
+        request.resource.data.revision == resource.data.get('revision',0) + 1;
+      allow delete: if false;
+    }
+    match /leaderboard/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owner(uid) && validRank();
+      allow delete: if false;
+    }
+    match /accountStats/{uid} {
+      allow get: if owner(uid) || admin();
+      allow list: if admin();
+      allow create: if owner(uid) && validStats();
+      allow update: if owner(uid) && validStats() &&
+        request.resource.data.registeredAt == resource.data.registeredAt;
+      allow delete: if false;
+    }
+    match /admins/{uid} {
+      allow get: if owner(uid);
+      allow list, create, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
