@@ -207,3 +207,31 @@ html body #game #overlay #dialog:has(>.pause-heading)>.pause-reward-note{order:6
 @keyframes rootBloom{from{transform:scale(.35)}to{transform:scale(1)}}
 @keyframes rootStrike{0%{transform:scaleY(.2)}20%,68%{transform:scaleY(1)}100%{transform:scaleY(.1);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.growth .thorn-bed:before,.growth .thorn-bed.sprout i{animation:none}}
+/* Mounted flight and final wave */
+.forest-remaining:not([hidden]){position:absolute;bottom:2%;right:1.6%;padding:7px 12px;font-size:clamp(11px,1.1vw,15px);font-weight:800;background:#192c21eb;border:1px solid #f7c27f;color:#ffe1a5;border-radius:8px;pointer-events:none}
+.wildwood .glade-player.soaring:before{width:286%;left:-93%;height:54%;bottom:-18%;background:radial-gradient(ellipse,#0c281bb3,transparent 70%)}
+.wildwood .glade-player.soaring:after{background:radial-gradient(ellipse,#e9ffe9aa,transparent 70%)}
+#game .wildwood .glade-player.soaring img{filter:drop-shadow(0 5px 4px #0d321c50) drop-shadow(0 0 4px #bcffe99e);will-change:transform}
+.ride-wake,.ride-surge{pointer-events:none;position:absolute}
+.ride-wake{width:15px;height:15px;z-index:940;border-radius:50%;background:radial-gradient(circle at 35% 30%,white,#a1fff47a 39%,#4ec8ff33 60%,#d4ffff);animation:mountWake .55s ease-out both}
+.ride-wake.leaf-wake{border-radius:95% 5%;background:linear-gradient(135deg,#fbffc4,#65f298)}
+@keyframes mountWake{to{opacity:0;transform:translateY(-70px) rotate(130deg) scale(.2)}}
+.ride-surge{width:450px;height:341px;border-radius:50%;z-index:4;background:radial-gradient(ellipse,transparent 25%,#2ac2f90a 40%,#83fff885 55%,#ebffffd9 62%,transparent 70%);animation:quake-ring .63s ease-out forwards}
+.ride-surge.leaf-surge{background:radial-gradient(ellipse,transparent 30%,#fabb3433 48%,#ffed82d9 58%,#87ffac93 64%,transparent 70%)}
+#game.forest-finished :is(.hud,.glade-status,.grove-skills,.grove-meter,.forest-remaining,#goal,.float,.glade-marker,.glade-impact){display:none!important}
+#game.forest-finished .glade{pointer-events:none}
+#game.forest-finished #overlay:has(.result-layout){background:linear-gradient(#071f1b66,#021611b5)!important}
+html body #game.forest-finished #overlay #dialog.dialog.result-layout{
+ border:5px double #e3c47a!important;border-image:none!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#173f32,#092320 74%)!important;box-shadow:0 0 0 4px #06231b,0 15px 50px #001b1594!important;
+ padding:clamp(10px,1.35vw,18px)!important;max-height:96%!important;width:min(630px,95%)!important;color:#e2f3dd!important}
+#game.forest-finished #dialog.result-layout .victory-hero{background:linear-gradient(90deg,#072820d9,#092d26a6),url(assets/forest.png) center 38%/cover!important;border:1px solid #cfba78aa;border-radius:9px!important}
+#game.forest-finished:has(.growth) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#072820d9,#092d26aa),url(assets/growth.webp)!important}
+#game.forest-finished #dialog .victory-halo{display:none}
+#game.forest-finished #dialog.result-layout .victory-heading h1{color:#fff4bf!important;text-shadow:0 2px 6px #0c1c1b!important;font-size:clamp(19px,2.3vw,29px)!important}
+#game.forest-finished #dialog.result-layout :is(.victory-heading span,.victory-heading b,.victory-stats span,.victory-best,.victory-best b,.result-rewards h2,.whale-run-reward b){color:#cce8da!important}
+#game.forest-finished #dialog.result-layout :is(.victory-stats,.whale-run-reward,.stage-unlock){background:#061e1ba6!important;border:1px solid #59816b!important;color:#e3efc3!important}
+#game.forest-finished #dialog.result-layout :is(.victory-stats b,.whale-run-reward strong){color:#ffde8a!important}
+#game.forest-finished #dialog .victory-stats div{border-color:#43685c!important}
+#game.forest-finished #dialog .result-footer{border-color:#728363!important;background:transparent!important}
+@media(max-width:740px){#game.forest-finished #dialog .victory-hero{gap:7px;padding:7px;min-height:78px}.forest-remaining:not([hidden]){bottom:18%;padding:4px}}
