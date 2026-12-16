@@ -1,0 +1,26 @@
+.glade.wreck.gorge .glade-field{background:none}
+.glade.wreck.gorge .glade-field:before{content:"";position:absolute;display:block;inset:0 auto 0 50%;width:var(--gorge-width);transform:translateX(-50%);opacity:1;z-index:-1;pointer-events:none;background:linear-gradient(#31230a05,#36241036),url(assets/raids/giant-gorge.webp) center/100% 100%}
+
+.glade.gorge .grove-meter,.glade.gorge .grove-skills span,.glade.gorge .glade-status{background:linear-gradient(#39472c,#1b2719);border-color:#edc886;box-shadow:0 3px 8px #25140088;color:#fff3d3}
+.glade.gorge .grove-meter i{background:linear-gradient(90deg,#ef9351,#ffe690)}
+.glade.gorge .gorge-titan:before{width:92%;left:4%;height:21%;background:radial-gradient(ellipse,#30180acc,transparent 70%)}
+#game .gorge-titan img{object-position:center bottom;filter:drop-shadow(0 6px 5px #31190065);transition:transform .23s;transform-origin:center bottom}
+#game .gorge-titan[data-phase="2"] img{filter:drop-shadow(0 0 10px #fbb241)}
+#game .gorge-titan[data-phase="3"] img{filter:drop-shadow(0 0 13px #ff5621) saturate(1.4)}
+#game .gorge-titan.winding img{transform:translateY(-9px) scale(.97,1.055)}
+#game .gorge-titan.struck img{filter:brightness(1.65) drop-shadow(0 0 12px #ffbe73)}
+#game .gorge-titan.fallen img{transition:transform .85s,opacity .85s;transform:scale(1.1,.55);opacity:0}
+.gorge-mark{position:absolute;z-index:870;pointer-events:none;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;border:4px dashed #ffe69e;background:#c1261350;box-shadow:inset 0 0 16px #f32d0d,0 0 0 2px #812715}
+.gorge-mark:before{content:'';position:absolute;inset:0;border-radius:50%;transform:scale(var(--fill,0));background:#f7361e72}
+.gorge-mark.live:before{display:none}
+.gorge-mark.live{border-style:solid}
+.gorge-impact{display:none;position:absolute;inset:-60% 2% 2%;filter:drop-shadow(0 3px 3px #45210599)}
+.live .gorge-impact{display:block;animation:gladeAppear .14s ease-out}
+.gorge-mark.wave.live{background:transparent;border:17px solid #ffe3a0;box-shadow:inset 0 0 14px #ff5000,0 0 0 6px #ed5822,0 0 22px #b03919}
+.gorge-mark.haven{display:grid;place-items:center;background:#46db7573;box-shadow:0 0 0 2100px #49050063,inset 0 0 34px #8bff99;border:6px solid #caffb0}
+.gorge-mark.haven:before{background:#5cffa954}
+.gorge-mark.haven.inside{background:#01b868c2}
+.gorge-mark.haven b{position:absolute;top:10%;font:800 26px sans-serif;text-shadow:0 2px 4px #043e27;color:white}
+.gorge-mark.haven.live{box-shadow:0 0 0 2100px #d440187e,inset 0 0 24px #baffaf}
+@media(max-width:950px){.glade.wreck.gorge .grove-meter{width:29%;left:47%;font-size:10px}}
+@media(prefers-reduced-motion:reduce){#game .gorge-titan img,.gorge-mark.live .gorge-impact{transition:none;animation:none}}

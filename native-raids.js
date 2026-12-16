@@ -30,10 +30,10 @@ function startNativeRaid(kind,difficulty='normal'){
  state={...initial(),difficulty:difficulty==='hero'?'hero':'normal',abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
  abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
- const points=kind==='giant'?[[.12,.11,.15],[.28,.22,.13],[.45,.33,.12],[.62,.43,.13],[.81,.53,.12],[.56,.62,.13],[.24,.46,.14]]:[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]];
+ const points=kind!=='giant'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
- if(kind==='machine'){boss=null;rushReadyAt=0;grove=openGrove(true)}else if(kind==='giant')raidSpawnBoss('giant',1000);else for(let i=0;i<(kind==='liquid'?5:4);i++)raidSpawnMinion(i);
+ if(kind==='machine'||kind==='giant'){boss=null;rushReadyAt=0;grove=openGrove(true)}else for(let i=0;i<(kind==='liquid'?5:4);i++)raidSpawnMinion(i);
  resume(true);
 }
 function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+raidArt(a.kind+'-map')+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}
@@ -184,7 +184,7 @@ function raidShots(dt,w,h){
  }
 }
 function raidFirePlayer(up=false){
- if(grove&&abyssRun?.kind==='machine')return grove.attack(up);
+ if(grove&&abyssRun?.kind)return grove.attack(up);
  const a=abyssRun;if(!a?.kind||mode!=='running'||playerStunned()||rushMove||elapsed<attackAt||a.transitionAt||a.machineTransitionUntil||a.clearPending)return false;
  const w=game.clientWidth,h=game.clientHeight,yy=ground-z-player.offsetHeight/h*.52;
  // Aim at a nearby enemy above the player on touch and desktop; U always fires straight up.
@@ -207,7 +207,7 @@ function raidUltimate(){
 function raidRelic(){
  const a=abyssRun,n=equippedRelic();if(!a?.kind||!n||mode!=='running'||playerStunned()||elapsed<relicAt||a.clearPending)return false;
  const r=relicDefs[n];relicAt=elapsed+r.cool;
- if(grove&&a.kind==='machine'){
+ if(grove){
   if([6,9,12,13,17,20,22].includes(n)){for(const q of a.hazards)q.el.remove();a.hazards=[]}
   return grove.relic(n,r)
  }
