@@ -53,3 +53,10 @@ html body .overlay.splash #dialog #chooseStage b{font-size:20px;font-weight:850}
 html body .overlay.splash #dialog #chooseStage small{font-size:11px;font-weight:700;color:#e5eccb;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 html body #hiddenChallenge .hc-controls button{touch-action:none}
 @media(max-width:720px),(max-height:570px){html body .overlay.splash #dialog :is(#chooseStage,#start){height:49px!important;min-height:49px!important;border-width:6px!important}html body .overlay.splash #dialog #chooseStage b{font-size:16px}html body .overlay.splash #dialog #chooseStage small{font-size:10px}html body #hiddenChallenge .hc-controls button{font-size:12px;padding:3px 5px}}
+
+/* Grounded boss art: breathing changes height, never foot position. */
+.hidden-boss{isolation:isolate}
+.hidden-boss::before{content:"";position:absolute;left:50%;bottom:calc(-5px - var(--boss-lift,0px));transform:translateX(-50%);width:72%;height:clamp(7px,1.5vw,18px);border-radius:50%;background:radial-gradient(ellipse,#102c3666 0,#102c3633 40%,transparent 72%);z-index:-1;pointer-events:none}
+.hidden-boss:not(.boss-aiming):not(.boss-hurt):not(.boss-motion-prep):not(.boss-leaping):not(.boss-rushing) img{animation:bossGroundBreath 1.4s ease-in-out infinite}
+@keyframes bossGroundBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
+.hidden-boss:is(.boss-motion-prep,.boss-leaping,.boss-rushing):not(.boss-aiming):not(.boss-hurt) img{animation:none}
