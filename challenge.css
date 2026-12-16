@@ -365,3 +365,35 @@ html body #hiddenChallenge.hc-abyss-play .hc-controls button:disabled{opacity:.6
 .abyss-native-crab img{display:block;width:100%;height:auto;scale:var(--abyss-facing,1) 1;animation:enemyBob .35s alternate infinite}
 .abyss-native-run #dialog #restart,.abyss-native-run #dialog #dialogRecords,.abyss-native-run #dialog #dialogCollection,.abyss-native-run #dialog #dialogHelp,.abyss-native-run #dialog #dialogWhale{display:none!important}
 #game.abyss-native .boss-phase-steps #bossPhase3[hidden]{display:none}
+
+/* Settings: fixed title/footer, game-styled music menu with local scrolling. */
+#gameSettings{width:min(610px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:4px solid #24573c;border-radius:14px;box-shadow:inset 0 0 0 2px #d9b65c,inset 0 0 0 5px #fff4d7,0 12px 40px #09251f88;margin:auto}
+#gameSettings .settings-head{width:100%;max-width:none;margin:0;padding:18px 24px 14px;justify-content:space-between;position:relative;background:#fff7e7;flex-shrink:0}
+#gameSettings h2{padding:6px 22px;background:#fff6dc;border:3px double #c7a258;border-radius:12px;color:#17482f;font-size:20px;font-weight:850;box-shadow:0 3px 0 #17482f;line-height:1.25}
+#gameSettings .settings-body{padding:0 24px;scrollbar-width:thin;scrollbar-color:#6c9357 #efe8d4}
+#gameSettings .settings-row{gap:9px;padding:14px 0;font-size:15px}
+#gameSettings .settings-row label,#gameSettings .settings-sound>span{font-size:15px;font-weight:800}
+#gameSettings .settings-track-field{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(106px,auto);gap:10px;align-items:stretch}
+#gameSettings #settingsTrack[hidden],#gameSettings #settingsTrackList[hidden]{display:none!important}
+#gameSettings button:not(.settings-track-option){border:2px solid #c7a258;outline:1px solid #1c4e35;outline-offset:0;box-shadow:inset 0 0 0 1px #f3dd9c50;border-radius:7px;font-weight:800;font-size:14px;min-height:44px}
+#gameSettings #settingsClose{width:44px;min-width:44px;font-size:25px}
+#gameSettings #settingsTrackToggle{justify-content:flex-start;gap:9px;min-width:0;background:#f2f2e4;color:#204c34;border-color:#a9b78e;outline:none;box-shadow:none;text-align:left;padding:10px 12px}
+#gameSettings #settingsTrackName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gameSettings .settings-music-icon{color:#3b7850;font-size:21px;font-weight:800;line-height:1}
+#gameSettings .settings-chevron{width:9px;height:9px;border-right:2px solid #306341;border-bottom:2px solid #306341;transform:rotate(45deg);margin:0 3px 4px;flex:none;transition:transform .15s}
+#gameSettings #settingsTrackToggle[aria-expanded=true] .settings-chevron{transform:rotate(225deg);margin-bottom:-4px}
+#gameSettings #settingsPreview{white-space:nowrap;min-width:106px}
+#gameSettings #settingsPreview[aria-pressed=true]{background:#407847}
+#gameSettings .settings-track-list{grid-column:1/-1;position:relative;max-height:min(250px,33dvh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#648c57 #e6e9d6;padding:6px;background:#f5f2e2;border:1px solid #b9c4a0;border-radius:8px}
+#gameSettings .settings-track-group{color:#456448;font-weight:800;font-size:12px;padding:9px 10px 6px;border-bottom:1px solid #dcdcc5;margin:2px 2px 4px}
+#gameSettings button.settings-track-option{display:flex;justify-content:space-between;text-align:left;width:100%;min-height:44px;padding:8px 12px;gap:10px;background:transparent;border:1px solid transparent;border-radius:5px;color:#204c34;box-shadow:none;font-size:14px;font-weight:650}
+#gameSettings button.settings-track-option:hover{background:#e6ecd7}
+#gameSettings button.settings-track-option[aria-selected=true]{background:linear-gradient(#2b7248,#1d5238);border-color:#c7a258;color:#fff8df;font-weight:800}
+#gameSettings .settings-track-check{visibility:hidden;color:#f4d779;font-size:17px}
+#gameSettings [aria-selected=true] .settings-track-check{visibility:visible}
+#gameSettings button:focus-visible{outline:2px solid #ad873b;outline-offset:2px}
+#gameSettings .settings-range output{color:#265f3c;font-weight:800;background:#e9eedc;border-radius:5px;padding:5px 8px;min-width:53px;text-align:center;font-size:14px}
+#gameSettings input[type=range]{min-height:29px;accent-color:#2a7345;touch-action:pan-y}
+#gameSettings .settings-footer{width:100%;max-width:none;margin:0;padding:12px 24px 18px;background:#fff7e7}
+#gameSettings #settingsDone{font-size:16px;min-height:46px}
+@media(max-width:550px){#gameSettings .settings-head{padding:14px 16px 12px}#gameSettings .settings-body{padding-inline:16px}#gameSettings .settings-footer{padding:12px 16px 15px}#gameSettings h2{font-size:18px;padding-inline:16px}#gameSettings .settings-track-field{gap:7px;grid-template-columns:minmax(0,1fr) auto}#gameSettings #settingsPreview{min-width:78px;padding-inline:8px;font-size:13px}#gameSettings #settingsTrackToggle{padding-inline:9px}#gameSettings #settingsTrackName{font-size:13px}}

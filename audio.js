@@ -63,13 +63,44 @@ const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 �
 const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선']];
 if(!options.some(o=>o[0]===preference))preference='auto';
 function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.classList.toggle('audio-muted',muted);b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
-function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;updateButton();d.showModal();unlock()}
+function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;syncTrackPicker();closeTrackPicker();updateButton();d.showModal();unlock()}
+// Native selects can cover the game and scroll the page on Safari. Keep the
+// stored select value but use a bounded, keyboard-accessible in-game list.
+let trackChoices=[];
+function syncTrackPicker(){
+ const title=doc?.getElementById('settingsTrackName');
+ if(title)title.textContent=options.find(row=>row[0]===preference)?.[1]||options[0][1];
+ for(const option of trackChoices){const selected=option.dataset.track===preference;option.setAttribute('aria-selected',String(selected));option.tabIndex=selected?0:-1;}
+}
+function closeTrackPicker(focus=false){
+ const list=doc?.getElementById('settingsTrackList'),toggle=doc?.getElementById('settingsTrackToggle');
+ if(!list||!toggle)return;list.hidden=true;toggle.setAttribute('aria-expanded','false');if(focus)toggle.focus();
+}
+function bindTrackPicker(sel){
+ const list=doc.getElementById('settingsTrackList'),toggle=doc.getElementById('settingsTrackToggle');
+ if(!list||!toggle)return;trackChoices=[];
+ for(const [i,[v,n]] of options.entries()){
+  if(i===0||i===2||i===23){const heading=doc.createElement('div');heading.className='settings-track-group';heading.setAttribute('role','presentation');heading.textContent=i===0?'기본':i===2?'일반 스테이지':'히든 챌린지 · 보스';list.append(heading)}
+  const option=doc.createElement('button');option.type='button';option.className='settings-track-option';option.dataset.track=v;option.setAttribute('role','option');
+  const label=doc.createElement('span');label.textContent=n;option.append(label);
+  const mark=doc.createElement('span');mark.className='settings-track-check';mark.textContent='✓';mark.setAttribute('aria-hidden','true');option.append(mark);
+  option.addEventListener('click',()=>{sel.value=v;sel.dispatchEvent(new Event('change'));closeTrackPicker(true)});list.append(option);trackChoices.push(option);
+ }
+ const open=()=>{list.hidden=false;toggle.setAttribute('aria-expanded','true');syncTrackPicker();const item=trackChoices.find(q=>q.dataset.track===preference)||trackChoices[0];item.focus({preventScroll:true});list.scrollTop=Math.max(0,item.offsetTop-list.clientHeight/2+item.offsetHeight/2)};
+ toggle.addEventListener('click',()=>{if(list.hidden)open();else closeTrackPicker(true)});
+ toggle.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();open()}});
+ list.addEventListener('keydown',e=>{const i=trackChoices.indexOf(e.target);if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeTrackPicker(true);return}
+ const next=e.key==='ArrowDown'?Math.min(trackChoices.length-1,i+1):e.key==='ArrowUp'?Math.max(0,i-1):e.key==='Home'?0:e.key==='End'?trackChoices.length-1:-1;
+ if(next<0)return;e.preventDefault();e.stopPropagation();trackChoices[next].focus({preventScroll:true});const item=trackChoices[next];if(item.offsetTop<list.scrollTop)list.scrollTop=item.offsetTop;else if(item.offsetTop+item.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=item.offsetTop+item.offsetHeight-list.clientHeight;
+ });
+ syncTrackPicker();
+}
 function bindSettings(){const d=doc.getElementById('gameSettings');if(!d)return;const sel=doc.getElementById('settingsTrack'), preview=doc.getElementById('settingsPreview');for(const [v,n] of options){const opt=doc.createElement('option');opt.value=v;opt.textContent=n;sel.append(opt)}
 const stopPreview=()=>{previewTrack='';preview.textContent='미리 듣기';preview.setAttribute('aria-pressed','false');tick()};
-sel.value=preference;sel.addEventListener('change',()=>{preference=sel.value;saveSettings();stopPreview();unlock()});
+sel.value=preference;sel.addEventListener('change',()=>{preference=sel.value;saveSettings();syncTrackPicker();stopPreview();unlock()});bindTrackPicker(sel);
 preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
 for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
-doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',stopPreview)}
+doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',()=>{closeTrackPicker();stopPreview()})}
 function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){next=ctx.currentTime+.055;tick()}};clock=root.setInterval(tick,45);return true}catch{return false}}
 function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.state==='running'){tick();return}pendingResume=true;try{const p=ctx.resume();Promise.resolve(p).then(()=>{next=ctx.currentTime+.055;tick()}).catch(()=>{}).finally(()=>pendingResume=false)}catch{pendingResume=false}}
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
