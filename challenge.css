@@ -530,3 +530,5 @@ html body #game #bossNotice.boss-notice{top:clamp(99px,15.5%,130px)!important;pa
 #bossNotice strong{font-size:clamp(11px,1.4vw,15px)!important}#bossNotice span{font-size:11px!important;margin-top:2px!important}
 @media(max-width:650px) and (orientation:portrait){html body #game #bossHud.boss-hud{top:108px!important;width:73%!important}html body #game #bossNotice.boss-notice{top:162px!important}}
 .stun-locked{pointer-events:none!important;filter:grayscale(.8)!important;opacity:.55!important}
+
+#game.raid-machine #chapter.raid-malfunction{background:#512b26;color:#fff0bd;border-color:#eca76a;box-shadow:0 2px 0 #733b25,0 0 13px #f5ab6255;font-variant-numeric:tabular-nums;white-space:nowrap}
