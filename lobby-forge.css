@@ -1,0 +1,95 @@
+/* A calm, interactive home for the selected character. */
+html body .overlay.splash #dialog.dialog{width:min(1000px,96%)!important;max-width:none!important;max-height:100%!important;padding:6px!important;overflow:auto!important;justify-content:center!important}
+.lobby-layout{width:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;gap:14px;box-sizing:border-box;color:#244b35;text-align:left}
+.lobby-world{position:relative;isolation:isolate;overflow:hidden;min-height:320px;border:2px solid #386846;border-radius:12px;background:linear-gradient(180deg,#e7f5d92e,#eaf7df06 46%,#1e694354),url('assets/vector/forest.svg') center/cover;box-shadow:inset 0 0 0 2px #f4f1c6,0 5px 0 #173e2c75;touch-action:pan-y;outline-offset:3px}
+.lobby-world:before{content:"";position:absolute;inset:auto 0 0;height:29%;background:linear-gradient(#83a86c,#456f42);border-top:2px solid #b3ca86;z-index:-1}
+.lobby-world:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 10%,#faffdf5e,transparent 65%);pointer-events:none;z-index:-1}
+html body .overlay.splash #dialog .lobby-world .logo{position:absolute;top:5%;left:50%;transform:translateX(-50%);max-height:32%!important;width:min(245px,63%)!important;height:auto!important;margin:0!important;pointer-events:none;filter:drop-shadow(0 4px 0 #24452e40)}
+.lobby-world-title{position:absolute;top:40%;left:0;right:0;text-align:center;font-weight:850;font-size:14px;color:#f8ffdc;text-shadow:0 2px 4px #23492c;background:#2c5e3e76;width:max-content;margin:auto;padding:5px 10px;border-radius:30px;pointer-events:none}
+.lobby-patrol{position:absolute;left:50%;bottom:21%;width:clamp(82px,15vw,128px);display:grid;justify-items:center;transform:translateX(-50%);pointer-events:none;z-index:1}
+.lobby-patrol-name{font-size:11px;font-weight:850;color:#f9ffe9;text-shadow:0 1px 2px #183e25;max-width:170px;white-space:nowrap;background:#234a366e;border:1px solid #a2b8908f;border-radius:4px;padding:3px 6px;margin-bottom:6px}
+html body #dialog .lobby-patrol img{width:100%!important;height:clamp(82px,15vw,128px)!important;max-width:none!important;object-fit:contain;margin:0!important;filter:drop-shadow(0 4px 4px #283e2e58);z-index:1;transform-origin:50% 95%}
+.lobby-patrol i{position:absolute;bottom:0;width:62%;height:12%;background:#173b2b54;border-radius:50%;filter:blur(2px);z-index:-1}
+.lobby-patrol.walking img{animation:lobbyWalk .45s ease-in-out infinite alternate}
+@keyframes lobbyWalk{0%{transform:translateY(0) scale(1.04,.96)}100%{transform:translateY(-5px) scale(.98,1.03)}}
+.lobby-world-controls{position:absolute;bottom:9px;left:9px;right:9px;display:flex;align-items:center;justify-content:center;gap:10px;color:white;font-size:11px;font-weight:750;z-index:2}
+.lobby-world-controls button{border:1px solid #dce8b0;border-radius:6px;background:#1c523bc9;color:#fffadd;width:36px;height:32px;min-width:36px;font-size:15px;touch-action:manipulation;cursor:pointer}
+.lobby-menu{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:7px;padding:11px;background:#f9f5e7ed;border:2px solid #517650;border-radius:10px;box-shadow:inset 0 0 0 2px #e0d8ad,0 5px 0 #173e2c75;min-width:0}
+html body .overlay.splash #dialog .lobby-menu :is(.lobby-character,.stage-picker,#start,.lobby-nav,.crystal-claim-button){width:100%!important;max-width:none!important;margin:0!important}
+html body .overlay.splash #dialog .lobby-menu .lobby-character{padding:7px!important;min-width:0;gap:7px!important}
+.lobby-menu .lobby-character div{min-width:0;overflow-wrap:anywhere}.lobby-menu .lobby-character small{white-space:normal}
+html body .overlay.splash #dialog .lobby-menu .lobby-character button{font-size:12px!important;flex:0 0 auto;white-space:normal!important;max-width:88px!important;min-width:0!important}
+html body .overlay.splash #dialog .lobby-menu .stage-picker{display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:46px!important;padding:3px 5px!important;white-space:normal!important}
+html body .overlay.splash #dialog .lobby-menu .stage-picker small{font-size:12px!important;line-height:1.3;white-space:normal!important}
+html body .overlay.splash #dialog .lobby-menu #start{min-height:52px!important}
+html body .overlay.splash #dialog .lobby-menu .lobby-nav{gap:5px!important}
+html body .overlay.splash #dialog .lobby-menu .lobby-nav button{font-size:12px!important;min-width:0!important;white-space:normal!important;line-height:1.2!important;padding:2px!important;min-height:36px!important}
+html body .overlay.splash #dialog .lobby-menu .crystal-claim-button{display:flex!important;justify-content:center!important;align-items:center!important;min-height:40px!important;font-size:13px!important;padding:2px!important;gap:5px!important}
+html body .overlay.splash #dialog .lobby-menu .crystal-claim-button img{width:26px!important;height:26px!important;margin:0!important}
+/* Selected difficulty is visually distinct from other actions. */
+.dungeon-difficulty{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 9px}
+html body :is(#dialog,.hc-panel) .difficulty-choice{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;width:100%!important;min-height:54px!important;height:auto!important;text-align:left!important;border:1px solid #b0c3a2!important;border-radius:7px!important;background:#f1f5e9!important;color:#294831!important;box-shadow:none!important;filter:none!important;padding:8px 12px!important;margin:0!important;text-shadow:none!important;white-space:normal!important;cursor:pointer}
+html body :is(#dialog,.hc-panel) .difficulty-choice.selected{background:#d9efda!important;box-shadow:inset 0 0 0 1px #468a5a!important;border-color:#468a5a!important}
+html body :is(#dialog,.hc-panel) .difficulty-choice[data-difficulty="hero"],html body .hc-panel .difficulty-choice[data-hc-difficulty="hero"]{background:#fcf1d9!important;border-color:#d5b773!important;color:#755221!important}
+html body :is(#dialog,.hc-panel) .difficulty-choice[data-difficulty="hero"].selected,html body .hc-panel .difficulty-choice[data-hc-difficulty="hero"].selected{background:#ffdfa0!important;box-shadow:inset 0 0 0 1px #a77924!important;border-color:#a77924!important}
+.difficulty-choice b{font-size:15px;line-height:1.2}.difficulty-choice span{font-size:12px;line-height:1.35}
+.stage-modes{display:inline-block;font-size:11px;color:#735c31;font-weight:750;margin-top:3px}
+.hero-reward-tag{display:inline-block;font-size:11px;color:#704814;background:#f9df9e;border-radius:4px;padding:3px 6px;margin-left:5px}
+.hc-difficulty{margin:10px 0}
+/* Forge: inventory first, visible collection synergy and compact ten-step track. */
+html body #dialog.dialog.equipment-forge{width:min(850px,96%)!important}
+.equipment-resonance{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:9px 12px;margin:6px 0 9px;background:#e9f0df;border:1px solid #b8cbac;border-radius:7px;color:#284e36}
+#dialog .equipment-resonance h2{font-size:14px!important;margin:0!important;color:#285436}
+#dialog .equipment-resonance p{font-size:12px!important;margin:1px 0 0!important;text-align:left;color:#516b4b}
+.equipment-resonance strong{font-size:17px;color:#245c35;text-align:right}.equipment-resonance small{grid-column:1/-1;font-size:11px;color:#516a4e}
+.resonance-meter{height:5px;grid-column:1/-1;background:#cddbc5;border-radius:3px;overflow:hidden}.resonance-meter i{display:block;height:100%;background:#5a9368}
+html body #dialog.equipment-forge .gem-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:7px 0!important}
+html body #dialog.equipment-forge .gem-card{min-height:0!important;height:auto!important;padding:5px 3px!important;gap:2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+html body #dialog.equipment-forge .gem-card img{width:36px!important;height:36px!important;margin:2px 0!important}
+html body #dialog.equipment-forge .gem-card b{font-size:12px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere}
+html body #dialog.equipment-forge .gem-card :is(span,small,em){font-size:10px!important;line-height:1.25!important;white-space:normal!important}
+html body #dialog.equipment-forge .gem-forge-detail{display:grid!important;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:12px!important;padding:10px!important;margin:8px 0!important;min-height:0!important}
+html body #dialog.equipment-forge .gem-detail-art img{width:64px!important;height:64px!important;margin:0 auto!important}
+html body #dialog.equipment-forge .gem-detail-art b{font-size:17px!important}
+html body #dialog.equipment-forge .gem-forge-detail h2{font-size:19px!important;line-height:1.2!important;margin:0 0 3px!important}
+html body #dialog.equipment-forge .gem-forge-detail p{font-size:12px!important;margin:3px 0!important;line-height:1.4}
+html body #dialog.equipment-forge .gem-forge-detail button{min-height:31px!important;margin-top:4px!important;font-size:12px!important;max-width:160px!important}
+html body #dialog.equipment-forge .gem-track{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:3px!important;margin:7px 0!important}
+html body #dialog.equipment-forge .gem-track>div{padding:6px 2px!important;min-width:0!important;min-height:0!important}
+html body #dialog.equipment-forge .gem-track b{font-size:13px!important}
+html body #dialog.equipment-forge .gem-track small{font-size:10px!important}
+html body #dialog.equipment-forge .gem-status{margin:5px 0!important;font-size:12px!important;padding:5px!important}
+html body #dialog.equipment-forge .equipment-copy-tools{padding:8px!important;margin:7px 0!important}
+html body #dialog.equipment-forge .equipment-copy-grid{gap:6px!important}
+html body #dialog.equipment-forge .equipment-copy-action{padding:7px!important;gap:5px!important}
+html body #dialog.equipment-forge .equipment-copy-action>button{min-height:32px!important;padding:2px!important;font-size:12px!important;border-width:5px!important}
+html body #dialog.equipment-forge .equipment-copy-note{font-size:11px!important;line-height:1.3!important}
+html body #dialog.equipment-forge .equipment-copy-heading{margin-bottom:5px!important;font-size:13px!important}
+html body #dialog.equipment-forge .equipment-copy-label>b{font-size:12px!important}
+html body #dialog.equipment-forge .equipment-copy-quantity input{padding:5px!important}
+html body #dialog.equipment-forge :is(#gemUpgrade,#companionUpgrade){margin:2px 0!important;min-height:40px!important}
+/* Crystal batch: thumb, name, and acquired quantity remain aligned even on mobile. */
+html body .overlay:not(.splash) #dialog.dialog.crystal-batch-panel{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;max-height:100%!important;width:min(640px,96%)!important;overflow:hidden!important;box-sizing:border-box!important;padding:11px 13px!important}
+.crystal-result-head{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:10px;text-align:left;margin:0 0 8px}
+html body #dialog .crystal-result-head img{width:44px!important;height:50px!important;object-fit:contain;margin:0!important}
+html body #dialog .crystal-result-head h1{font-size:22px!important;margin:0!important;text-align:left;line-height:1.25}
+.crystal-result-head span{font-size:12px;color:#5e7854}
+.crystal-result-scroll{overflow:auto;min-height:0;flex:0 1 auto;scrollbar-width:thin}
+.crystal-result-footer{flex:0 0 auto;padding-top:7px;margin-top:7px;border-top:1px solid #d1d4bb}
+html body #dialog .crystal-result-footer button{margin:0!important;width:100%!important;min-height:40px!important}
+.crystal-batch-result{margin:0!important;text-align:left!important}
+.crystal-batch-stats>div{padding:8px 3px!important}
+.crystal-batch-stats .crystal-alive{background:#e0f2db;border-color:#a3bf94}
+.crystal-batch-stats .crystal-failed{background:#f5e8df;border-color:#d9bdb0;color:#785749}
+.crystal-batch-label{font-size:14px!important;margin:11px 0 5px!important;color:#244b33}
+.crystal-batch-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:none!important;overflow:visible!important;margin:0!important;gap:5px!important}
+.crystal-batch-item{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;align-items:center!important;gap:6px!important;text-align:left!important;padding:7px!important;min-width:0}
+html body :is(#dialog,.hc-panel) .crystal-batch-item img{width:42px!important;height:42px!important;object-fit:contain;margin:0!important;max-width:none!important}
+.crystal-batch-item div{min-width:0;display:grid;gap:2px}
+.crystal-batch-item div b{font-size:13px;overflow-wrap:anywhere;line-height:1.3}.crystal-batch-item div small{font-size:11px;line-height:1.3;color:#607454}.crystal-batch-item strong{font-size:14px;color:#275839;white-space:nowrap}
+.crystal-batch-empty{padding:12px;border:1px solid #ddd2b1;border-radius:6px;background:#f6f0e3;text-align:center!important}
+@media(max-width:700px){.lobby-layout{gap:8px}.lobby-world{min-height:270px}.lobby-menu{padding:6px}.lobby-world-title{font-size:12px}.lobby-patrol-name{font-size:10px}.crystal-batch-grid{grid-template-columns:1fr!important}}
+@media(max-width:570px) and (min-height:500px){.lobby-layout{grid-template-columns:1fr;gap:6px}.lobby-world{min-height:225px}.lobby-menu{padding:7px}.lobby-world-title{top:35%}.lobby-patrol{width:73px}.lobby-patrol img{height:73px!important}}
+@media(max-height:500px){.lobby-world{min-height:220px}.lobby-menu{padding:5px;gap:3px}.lobby-layout{gap:7px}.lobby-world-controls{bottom:5px}.lobby-world-controls button{height:25px}.lobby-patrol{width:76px}.lobby-patrol img{height:76px!important}.lobby-world-title{font-size:11px}.lobby-patrol-name{font-size:10px}html body .overlay.splash #dialog .lobby-menu #start{min-height:38px!important}html body .overlay.splash #dialog .lobby-menu .lobby-nav button{min-height:29px!important;font-size:11px!important}html body .overlay.splash #dialog .lobby-menu .stage-picker{min-height:35px!important}}
+@media(max-width:520px){html body #dialog.equipment-forge .gem-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #dialog.equipment-forge .gem-track{grid-template-columns:repeat(5,minmax(0,1fr))!important}.equipment-resonance strong{font-size:14px}.dungeon-difficulty{gap:4px}.difficulty-choice span{font-size:11px}.crystal-result-head{gap:6px}}
+@media(prefers-reduced-motion:reduce){.lobby-patrol.walking img{animation:none!important}}
