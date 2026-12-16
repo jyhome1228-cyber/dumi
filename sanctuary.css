@@ -81,7 +81,7 @@ html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-gri
   flex-direction:column;text-align:center;gap:9px;min-height:calc(2 * clamp(118px,18vh,182px) + 74px);
   background:radial-gradient(ellipse at center,#133b3799,#031a1ae6),url(assets/duvk/whale-banner.webp) center/cover;
   &.omen,&.jackpot{--glow:#ffda76;background-image:radial-gradient(ellipse at center,#694b1fa6,#101c18ee),url(assets/duvk/dragon-banner.webp)}
-  & img{width:48%!important;height:clamp(92px,16vh,165px)!important;object-fit:contain;filter:drop-shadow(0 0 15px var(--glow))!important;animation:arrive .65s ease-out both}
+  & img{width:48%!important;height:clamp(92px,16vh,165px)!important;object-fit:contain;filter:drop-shadow(0 0 15px var(--glow))!important;animation:duvk-arrive .65s ease-out both}
   & strong{font-size:21px;color:var(--glow);text-shadow:0 2px 5px black}
   & span{color:white;font-size:14px}
   & button{width:180px!important}
@@ -97,7 +97,7 @@ html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-gri
 @keyframes gather{0%{opacity:0;transform:translate(var(--x),var(--y))}30%{opacity:1}100%{transform:translateY(-26px) scale(.4);opacity:0}}
 @keyframes scatter{from{transform:scale(0)}25%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.5);opacity:0}}
 @keyframes pulse-in{0%{transform:scale(.15)}65%{transform:scale(1.25)}85%{transform:scale(.65)}100%{transform:scale(3);opacity:.45}}
-@keyframes arrive{from{opacity:0;transform:translateY(18px) scale(.7)}65%{transform:translateY(-4px) scale(1.04)}to{opacity:1;transform:none}}
+@keyframes duvk-arrive{from{opacity:0;transform:translateY(18px) scale(.7)}65%{transform:translateY(-4px) scale(1.04)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.summon-scene *{animation:none!important}.summon-motes{display:none}}
 @media(max-width:820px){
  html body #game #overlay:not(.splash) #dialog.dialog.whale-panel .summon-grid,
