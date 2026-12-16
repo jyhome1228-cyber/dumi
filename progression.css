@@ -1,0 +1,14 @@
+html body #dialog.progress-panel{width:min(760px,94%)!important}
+.progress-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+html body #dialog .progress-tabs button{margin:0!important;min-height:44px!important;display:flex;align-items:center;justify-content:center;font-size:14px!important}
+.progress-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 12px;background:#eaf0dc;border:1px solid #bac99e;border-radius:8px;font-size:13px;font-weight:700;color:#28543a}
+.progress-list{display:grid;gap:10px}
+.progress-card{display:grid;grid-template-columns:1fr minmax(96px,116px);gap:10px;align-items:center;padding:12px;border:1px solid #b2c39e;border-left:4px solid #78a46c;border-radius:8px;background:#f7f7ec;text-align:left;min-width:0}
+.progress-card.claimed{border-left-color:#c6a252}.progress-card h3{font-size:16px;margin:0 0 4px;color:#20452e}.progress-card p{font-size:12px!important;margin:0 0 6px!important;color:#4a654a}.progress-card .progress-count{display:flex;justify-content:space-between;gap:5px;font-size:12px;font-weight:700;color:#31593e}
+.progress-track{height:7px;overflow:hidden;border-radius:5px;background:#dbe4d5;margin:4px 0 7px}.progress-fill{height:100%;background:linear-gradient(90deg,#48865a,#a1c77e);border-radius:5px}.progress-reward{color:#795921;font-size:12px;font-weight:700}
+html body #dialog .progress-card button{min-height:44px!important;margin:0!important;line-height:1.2!important;font-size:12px!important;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+html body #dialog #missionOpen{margin:8px 0!important;min-height:42px!important;width:100%}
+.progress-title{color:#795921!important;font-size:11px!important}.progress-notice{min-height:18px;text-align:center;color:#275d39;font-size:12px;margin-top:10px}
+.signup-guide{width:100%;display:grid;gap:8px;text-align:left;margin:8px 0 14px;font-size:13px;color:#2a5039}.signup-guide div{padding:9px 12px;background:#edf0dd;border:1px solid #b8c69f;border-radius:8px;line-height:1.5}.signup-guide b{display:block;margin-bottom:2px}
+@media(pointer:coarse){#mobileStick,#mobileAttack,#jump,#front,#left,#right{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html body #dialog .progress-card button{min-height:46px!important}.mobile-stick,.mobile-stick *{touch-action:none}body.touch-playing #game{overscroll-behavior:contain}}
+@media(max-width:480px){.progress-card{grid-template-columns:1fr 93px;padding:9px;gap:6px}.progress-card h3{font-size:14px}.progress-tabs{gap:4px}}

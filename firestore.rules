@@ -82,6 +82,23 @@ service cloud.firestore {
           request.resource.data.source.matches('^[a-z0-9.:-]+$'));
       allow update, delete: if false;
     }
+    match /guestTrials/{trialId} {
+      allow get, list: if admin();
+      allow create: if trialId.matches('^[A-Za-z0-9]{20}      allow read, write: if false;
+    }
+  }
+}
+) &&
+        request.resource.data.keys().hasAll(['startedAt','convertedAt']) &&
+        request.resource.data.keys().hasOnly(['startedAt','convertedAt']) &&
+        request.resource.data.startedAt == request.time &&
+        request.resource.data.convertedAt == null;
+      allow update: if signedIn() &&
+        resource.data.convertedAt == null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['convertedAt']) &&
+        request.resource.data.convertedAt == request.time;
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
