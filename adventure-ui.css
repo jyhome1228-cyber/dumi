@@ -88,3 +88,36 @@ html body #game #overlay.splash #dialog .lobby-world-controls button{width:34px;
 html body #game #overlay.splash #dialog .lobby-adventure #chooseStage{gap:4px!important;padding-right:4px!important}
 html body #game #overlay.splash #dialog #chooseStage small{font-size:9px!important}
 }
+html body #game #overlay.splash #dialog #lobbyPatrol{top:0;left:0;bottom:auto;width:var(--pet);height:var(--pet);display:flex;align-items:flex-end;justify-content:center;will-change:transform}
+html body #game #overlay.splash #dialog #lobbyPatrol[hidden]{display:none}
+html body #game #overlay.splash #dialog #lobbyPatrol #lobbySprite{height:100%!important;object-position:center bottom;width:100%!important;flex:none}
+#lobbyPatrol .lobby-patrol-name{position:absolute;bottom:100%;font-size:clamp(10px,1vw,12px)!important;padding:3px 6px!important;margin:0 0 3px}
+html body #game #overlay.splash #dialog #lobbyPatrol.walking img{animation:villageStep .36s ease-in-out infinite}
+@keyframes villageStep{0%,100%{transform:translateY(0) scale(1.025,.975)}50%{transform:translateY(-5%) scale(.99,1.015)}}
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-world-controls{display:grid;grid-template-columns:repeat(3,var(--arrow));grid-template-rows:repeat(2,var(--arrow));gap:2px;--arrow:32px;touch-action:none;user-select:none}
+html body #game #overlay.splash #dialog #lobbyWorld [data-walk]{width:var(--arrow);height:var(--arrow);min-height:0;touch-action:none;font-size:12px}
+#lobbyWorld [data-walk=a]{grid-area:1/1/3/2}
+#lobbyWorld [data-walk=d]{grid-area:1/3/3/4}
+#lobbyWorld [data-walk=w]{grid-area:1/2}
+#lobbyWorld [data-walk=s]{grid-area:2/2}
+#lobbyWorld [data-walk]:active{filter:brightness(1.65)}
+@media(max-width:560px){
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-world-controls{--arrow:35px;padding:3px 6px}
+html body #dialog #lobbyWorld .lobby-house{width:28vw!important}
+#lobbyPatrol .lobby-patrol-name{display:none}
+}
+@media(max-height:520px){
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-world-controls{--arrow:24px}
+html body #dialog #lobbyWorld .lobby-house{max-height:24%!important;top:40%}
+#lobbyPatrol .lobby-patrol-name{display:none}
+}
+@media(prefers-reduced-motion:reduce){html body #game #overlay.splash #dialog #lobbyPatrol.walking img{animation:none}}
+@media(max-height:520px) and (orientation:landscape){
+#lobbyWorld .lobby-destinations{top:41%;gap:4px}
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-footer{width:min(590px,86%);bottom:8px}
+}
+@media(max-width:370px) and (orientation:portrait){
+html body #dialog #lobbyWorld .lobby-house{width:21vw!important}
+#lobbyWorld .lobby-destinations{width:70px;gap:5px}
+html body #overlay.splash #dialog #lobbyWorld .lobby-destination{height:54px!important;min-height:0!important}
+}
