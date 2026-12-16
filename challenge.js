@@ -169,7 +169,7 @@ function updateJourney(dt){
   s.nextEnemy=s.t+journeyEnemyInterval(s.t);
  }
  if(s.t>=s.nextItem){
-  const roll=Math.random();let kind=roll<.05?'ticket':roll<.24?'shard':'bp';if(s.t>=(s.nextRare||15)){kind=['crystal','gem','spirit'][Math.floor(Math.random()*3)];s.nextRare=s.t+24+Math.random()*14}let x=s.cam+W+55;
+  const roll=Math.random();let kind=roll<.05?'ticket':roll<.24?'shard':'bp';if(s.t>=(s.nextRare||15)){kind=['crystal','gem','spirit'][Math.floor(Math.random()*3)];if(kind==='crystal'&&Math.random()>=.4)kind='bp';s.nextRare=s.t+24+Math.random()*14}let x=s.cam+W+55;
   const p=s.platforms.find(p=>x>=p.x+24&&x<=p.x+p.w-24),gap=journeyGapAt(x);if(gap&&!p)x=gap.right+65;
   // Ground rewards are within reach; elevated rewards ride their platform instead of floating away.
   const y=p?p.y-36:JG-35;s.items.push({x,y,kind,platform:p||null,offset:p?x-p.x:0});s.nextItem=s.t+3.8+Math.random()*6.5
@@ -229,11 +229,11 @@ function end(clear){const s=state;if(!s||s.ended)return;if(s.kind==='catch'){fin
  (root.DumiCollection.pendingCrystals(r)?'<section class="hc-crystal-claim"><button class="hc-primary crystal-claim-button" data-crystal-batch><img src="assets/crystal.webp" alt=""><span>수정체 '+root.DumiCollection.pendingCrystals(r)+'개 모두 개봉</span></button><div data-crystal-results></div></section>':'')+(root.DumiSave?.guestTrialCard()||'')+'<div class="hc-actions hc-result-actions"><button class="hc-sub" data-rank>랭킹 보기</button><button class="hc-primary" data-menu>챌린지 목록</button></div>');dialog.classList.add('hc-result-panel');dialog.querySelector('[data-crystal-batch]')?.addEventListener('click',e=>{const button=e.currentTarget;if(button.disabled||root.DumiSave?.isBusy()||!root.DumiCollection.pendingCrystals(r))return;button.disabled=true;const before={pendingCrystals:r.pendingCrystals,owned:{...r.owned},crystalsOpened:r.crystalsOpened||0,crystalsAlive:r.crystalsAlive||0};const batch=root.DumiCollection.openStoredCrystals(r);if(!bridge.persist()){Object.assign(r,before);button.disabled=false;return}button.hidden=true;dialog.querySelector('[data-crystal-results]').innerHTML=root.DumiCollection.crystalBatchHTML(batch);root.DumiAudio?.play(batch.alive?'win':'pickup')});dialog.querySelector('[data-reveal]')?.addEventListener('click',e=>{e.currentTarget.hidden=true;const rewards=dialog.querySelector('[data-journey-rewards]');rewards.hidden=false;rewards.classList.add('hc-reward-revealed');root.DumiAudio?.play('pickup')},{once:true});dialog.querySelector('[data-guest-signup]')?.addEventListener('click',()=>{close();root.DumiSave.openGuestGate(true)});dialog.querySelector('[data-guest-login]')?.addEventListener('click',()=>{close();root.DumiSave.openGuestGate()});dialog.querySelector('[data-menu]').onclick=()=>{if(root.DumiSave?.guestTrialUsed()){close();root.DumiSave.openGuestGate()}else menu()};dialog.querySelector('[data-rank]').onclick=()=>rank(k)}
 const CATCH_BASE_BP=100;
 const catchRewards=[
- {kind:'bp',chance:30,count:50,label:'추가 50 BP'},
+ {kind:'bp',chance:34,count:50,label:'추가 50 BP'},
  {kind:'bp',chance:20,count:100,label:'추가 100 BP'},
  {kind:'bp',chance:10,count:200,label:'추가 200 BP'},
  {kind:'ticket',chance:15,count:2,label:'듀브크 소환권 2장'},
- {kind:'crystal',chance:8,count:2,label:'듀미의 수정체 2개'},
+ {kind:'crystal',chance:4,count:2,label:'듀미의 수정체 2개'},
  {kind:'spirit',chance:6,count:1,label:'정령 1개'},
  {kind:'gem',chance:6,count:1,label:'원석 1개'},
  {kind:'dumi',chance:5,count:1,label:'듀미 1마리'}

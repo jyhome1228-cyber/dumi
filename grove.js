@@ -168,15 +168,16 @@ function openGrove(wreck=false){
    if(mode!=='running')return;
    impact(e,'#aeffff');
    if(e===boss)nativeAbyssDamage(power);
-   else {const idx=raid.crabs.indexOf(e);if(idx>=0&&(e.hp-=power)<=0){raid.crabs.splice(idx,1);e.el.remove();state.kills++}}
+   else {const idx=raid.crabs.indexOf(e);if(idx<0)return;e.hp-=power;mobMeter(e.el,e.hp,e.maxHp);if(e.hp<=0){raid.crabs.splice(idx,1);e.el.remove();state.kills++}}
    return
   }
   const i=enemies.indexOf(e);if(i<0)return;
-  if(growth&&kind==='blast'){
+  if(growth&&kind==='blast'&&e.big){
    const multiplier=doomTraitMultiplier();
-   if(e.big)power=(elite?10:5)*multiplier+playerAttackBonus();
-   else if(power>1.5||multiplier>1)power=power*multiplier+playerAttackBonus()/10
+    power=(elite?10:5)*multiplier+playerAttackBonus();
   }
+  // Regular forest monsters take two basic hits. Keep special attacks and boss scaling.
+  if(!e.big&&kind==='blast')power=e.maxHp/2;
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
@@ -331,7 +332,7 @@ function openGrove(wreck=false){
    frame=vertical?(dy<0?4:0):(dy<0?3:1);
    flip=!vertical&&dx>0
   }else if(!moving&&t<.42)frame=0;
-  setImage(me.img,frames[frame]||frames[0]);me.img.style.scale=flip?'-1 1':'1 1';
+  setImage(me.img,frames[frame]||frames[0]);me.img.style.filter=duvkPaintFilter(whaleRideSpecies);me.img.style.scale=flip?'-1 1':'1 1';
   const phase=t*(whale?3.7:5.1),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-.95)*5);
   const lift=calm?18:27+12*Math.sin(phase)+pulse*10;
   bank+=((moving?Math.sign(dx)*7:0)-bank)*Math.min(1,dt*7);
@@ -356,7 +357,7 @@ function openGrove(wreck=false){
   if(delta[0])attackDirection=delta[0]<0?-1:1;
   const riding=whaleActive();
   if(!riding){
-   if(flightStart>=0){flightStart=-1;me.el.classList.remove('soaring');me.img.style.scale=me.flip?'-1 1':'1 1'}
+   if(flightStart>=0){flightStart=-1;me.img.style.filter='';me.el.classList.remove('soaring');me.img.style.scale=me.flip?'-1 1':'1 1'}
    look(me,...delta,stage(state.level),state.color)
   }
   const rising=elapsed<hopEnd;
@@ -473,7 +474,11 @@ function openGrove(wreck=false){
   if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
    const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
-   for(const e of [...enemies])if(dist(e,me)<225)strike(e,10,'companionKill')}
+   for(const e of [...enemies]){
+    const dragon=whaleRideSpecies==='dragon';
+    if(dist(e,me)>=(dragon?155:225))continue;
+    strike(e,dragon?(e.big?8:e.maxHp/2):10,'companionKill')
+   }}
   if(pendingNova){pendingNova=false;for(const e of [...enemies])strike(e,10,'companionKill');impact(me,'#ffef85')}
   routeBudget=1;
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}

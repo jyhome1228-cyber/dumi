@@ -32,7 +32,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
  function summon(){
   side*=-1;
   const c=entity('wreck-crab',800+side*575,560+Math.random()*95,104,art.crabLeft);
-  Object.assign(c,{fire:elapsed+1.25,hp:27,side});raid.crabs.push(c);impact(c,'#65cfff')
+  Object.assign(c,{fire:elapsed+1.25,hp:24,maxHp:24,side});mobMeter(c.el,c.hp,c.maxHp);raid.crabs.push(c);impact(c,'#65cfff')
  }
  function pressure(){
   king.el.classList.remove('casting');

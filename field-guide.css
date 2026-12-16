@@ -1,0 +1,53 @@
+.enemy.elite[data-hp]::after{display:none!important}
+.mob-life,.wildwood .glade-mob:not(.glade-king) .glade-bar{
+ display:block!important;position:absolute;top:-10px;left:15%;width:70%;height:5px;
+ border:1px solid #172820;border-radius:6px;background:#30201d;box-shadow:0 0 0 1px #ffefb584;pointer-events:none;overflow:hidden
+}
+.mob-life:before{content:"";display:block;height:100%;width:var(--mob-life);background:linear-gradient(#ffd68a,#f16c48);transition:width .13s}
+.defeated .mob-life{visibility:hidden}
+html body #game #overlay:has(#detailClose){
+ position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box
+}
+html body #game:has(#detailClose){transform:none!important;contain:none!important;z-index:200}
+html body #game #overlay #dialog.dialog.records-panel:has(#detailClose){
+ --ink:#fff5dc;--sub:#c0dccf;--gold:#ffde94;
+ background:linear-gradient(125deg,#194637,#092b24 80%)!important;color:var(--ink)!important;border:6px double #d1b67a!important;border-image:none!important;border-radius:17px!important;
+ width:min(1020px,96vw)!important;max-width:100%!important;max-height:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;
+ padding:0 clamp(10px,2vw,24px)!important;scrollbar-color:#639682 #0a3027!important;box-shadow:0 18px 52px #04191399!important;
+ & .record-head,& .codex-actions{background:#11382e!important;border-color:#988450!important;padding:12px 0!important;align-items:center!important;position:sticky!important;z-index:5}
+ & .record-head{top:0!important;margin:0 0 12px!important}
+ & .record-head>div{justify-content:flex-start!important;gap:14px}
+ & .record-head h1{color:var(--ink)!important;font-size:21px!important;min-width:0!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-shadow:none!important}
+ & .record-head h1:before{content:"✧";color:var(--gold);margin-right:10px}
+ & .record-head:before,& .codex-actions:before{inset:0!important;background:#11382e!important}
+ & .record-head span{color:var(--sub)!important}
+ & .codex-actions{bottom:0!important;margin-top:12px!important}
+ & .codex-actions button{display:flex;justify-content:center;align-items:center;min-height:44px!important;line-height:1.25!important}
+ & .codex-detail{align-items:stretch}
+ & .codex-comparison-side{grid-template-rows:auto;align-content:start}
+ & :is(.codex-profile-frame,.codex-compare-panel,.codex-effect-panel,.codex-compare-table,.codex-compare-identity,.codex-profile-base>div,.codex-enhance-info,.codex-effect,.codex-switch-note,.codex-switch-notice,.codex-change-summary>span,.codex-change-effects>span){
+ background:#0c2c25!important;border:1px solid #436d59!important;border-radius:8px!important;box-shadow:none!important;color:var(--sub)!important}
+ & .codex-hero{background:radial-gradient(ellipse at 50% 65%,#55966c88,transparent 63%),linear-gradient(#03271f8c,#0e392cb8),url(assets/forest.png) center/cover!important;border:1px solid #a68c54!important;box-shadow:none!important}
+ & .codex-hero img{filter:drop-shadow(0 6px 6px #041f1bb3)!important}
+ & .codex-hero:before,& .codex-hero:after{opacity:.15}
+ & :is(.codex-tag,.codex-profile-status,.codex-effect-status,.codex-delta){background:#1e513e!important;border-color:#628568!important;color:var(--ink)!important}
+ & :is(.codex-compare-head,.codex-effect-panel>header,.codex-table-head){background:#1f503e!important;color:var(--gold)!important;border-color:#526f52!important}
+ & .codex-detail :is(p,span){color:var(--sub)!important}
+ & .codex-detail :is(h2,b,h3){color:var(--ink)!important}
+ & .codex-detail :is(.codex-profile-base b,.codex-enhance-info b,h3,.codex-tag){color:var(--gold)!important}
+ & .codex-compare-row{border-color:#315445!important;min-height:32px}
+ & .codex-compare-row:not(.codex-table-head){background:#13382e!important}
+ & .codex-compare-row:nth-child(even){background:#103027!important}
+ & .codex-detail .codex-compare-row strong{color:#fff1c5!important}
+ & .codex-detail .codex-level{color:#352413!important;text-shadow:none!important}
+ & .codex-compare-panel.is-current .codex-compare-row{min-height:38px}
+ & .codex-detail .gain{color:#9cf4be!important}
+ & .codex-detail .loss{color:#ffb19d!important}
+ & .codex-enhance-info{background:#173f33!important;border-left:3px solid #c8ab66!important}
+ @media(max-width:640px){
+  & .record-head span{display:none!important}
+  & .codex-actions button{font-size:12px!important;padding-inline:4px!important}
+  & .codex-compare-row{font-size:11px!important}
+  & .codex-compare-panel.is-comparing .codex-compare-row{grid-template-columns:1.25fr 1fr 1fr .85fr!important}
+ }
+}
