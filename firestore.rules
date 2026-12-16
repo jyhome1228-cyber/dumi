@@ -26,13 +26,16 @@ service cloud.firestore {
     function validRank() {
       let d = request.resource.data;
       return d.keys().hasAll(['name','level','kills','time','clears','collection','runs']) &&
-        d.keys().hasOnly(['name','level','kills','time','clears','collection','runs','hiddenAbyss','hiddenJourney']) &&
+        d.keys().hasOnly(['name','level','kills','time','clears','collection','runs','hiddenAbyss','hiddenJourney','hiddenMachine','hiddenGiant','hiddenLiquid']) &&
         d.name is string && d.name.size() > 0 && d.name.size() <= 20 &&
         nonnegative(d.level,1000) && nonnegative(d.kills,100000000) &&
         nonnegative(d.time,100000000) && nonnegative(d.clears,100000000) &&
         nonnegative(d.collection,40) && nonnegative(d.runs,100000000) &&
         nonnegative(d.get('hiddenAbyss',0),1000) &&
-        nonnegative(d.get('hiddenJourney',0),100000000);
+        nonnegative(d.get('hiddenJourney',0),100000000) &&
+        nonnegative(d.get('hiddenMachine',0),1200) &&
+        nonnegative(d.get('hiddenGiant',0),1000) &&
+        nonnegative(d.get('hiddenLiquid',0),800);
     }
     function validStats() {
       let d = request.resource.data;
@@ -84,11 +87,7 @@ service cloud.firestore {
     }
     match /guestTrials/{trialId} {
       allow get, list: if admin();
-      allow create: if trialId.matches('^[A-Za-z0-9]{20}      allow read, write: if false;
-    }
-  }
-}
-) &&
+      allow create: if trialId.matches('^[A-Za-z0-9]{20}$') &&
         request.resource.data.keys().hasAll(['startedAt','convertedAt']) &&
         request.resource.data.keys().hasOnly(['startedAt','convertedAt']) &&
         request.resource.data.startedAt == request.time &&

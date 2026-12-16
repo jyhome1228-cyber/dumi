@@ -460,3 +460,23 @@ html body #hiddenChallenge.hc-result-panel>.hc-head{margin-bottom:10px;padding-b
 #game.abyss-native .abyss-native-boss.abyss-emerging{animation:abyssEmergence .65s ease-out both}
 @keyframes abyssEmergence{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#game.abyss-native .abyss-native-boss.abyss-emerging{animation:none}}
+#game.raid-native .raid-sky{background-size:100% 103%;background-position:center top!important;filter:none}
+#game.raid-native .raid-boss{width:25%;height:auto;max-height:none;filter:drop-shadow(0 4px 4px #131c2466)}
+#game.raid-native .raid-boss-giant{width:43%;max-width:72vh}
+#game.raid-native .raid-boss-gear,#game.raid-native .raid-boss-armor{width:18%}
+#game.raid-native .raid-boss-liquid{width:21%;filter:drop-shadow(0 4px 4px #43174299)}
+#game.raid-native .raid-boss-liquid img{animation:raidMutation 3s linear infinite}
+@keyframes raidMutation{0%,100%{filter:hue-rotate(0deg)}50%{filter:hue-rotate(110deg)}}
+.raid-minion{width:6.1%}.raid-minion.liquid-minion{width:6.8%}
+.raid-hazard{--raid-fx:#62dfb8;border-radius:16px;box-sizing:border-box;pointer-events:none}
+.raid-giant .raid-hazard{--raid-fx:#e3bc72}.raid-liquid .raid-hazard{--raid-fx:#f971d0}
+.raid-hazard:not(.warning){background:none;border:0;box-shadow:none;overflow:visible}
+.raid-hazard:not(.warning)::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,var(--raid-fx),transparent 68%);opacity:.9;animation:raidPulse .55s ease-out infinite alternate}
+.raid-hazard:not(.warning)::after{content:'';position:absolute;inset:8%;border:3px solid var(--raid-fx);border-radius:50%;box-shadow:0 0 16px var(--raid-fx)}
+.raid-fx-pillar:not(.warning)::before,.raid-fx-rain:not(.warning)::before{border-radius:12%;background:linear-gradient(90deg,transparent,var(--raid-fx),transparent)}
+.raid-fx-pillar:not(.warning)::after,.raid-fx-rain:not(.warning)::after{border-radius:12%}
+.raid-fx-wheel:not(.warning)::after{border:6px dashed var(--raid-fx);animation:raidSpin .8s linear infinite}
+.raid-fx-wave:not(.warning)::before,.raid-fx-beam:not(.warning)::before{background:linear-gradient(0deg,var(--raid-fx),transparent);border-radius:50% 50% 10% 10%}
+@keyframes raidPulse{from{opacity:.55;transform:scale(.83)}to{opacity:1;transform:scale(1)}}
+@keyframes raidSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.raid-hazard::before,.raid-hazard::after,#game.raid-native .raid-boss-liquid img{animation:none!important}}

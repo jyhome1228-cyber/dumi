@@ -60,7 +60,9 @@ function makeMap(theme,battle=false){
 }
 for(let i=0;i<mapThemes.length;i++){tracks['map-'+i]=makeMap(mapThemes[i]);tracks['map-'+i+'-boss']=makeMap(mapThemes[i],true)}
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
-const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선']];
+const newRaids={machine:[45,112,'dark',[0,0,3,5,0,6,5,3],[0,2,4,2,7,4,2,1]],giant:[50,92,'warm',[0,3,5,4,0,3,6,4],[0,4,7,9,7,4,2,0]],liquid:[47,118,'bell',[0,5,3,6,0,3,5,4],[0,3,5,8,7,5,3,1]]};
+for(const [k,t] of Object.entries(newRaids)){tracks[k]=makeMap(t);tracks[k+'-boss']=makeMap(t,true)}
+const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
 if(!options.some(o=>o[0]===preference))preference='auto';
 function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.classList.toggle('audio-muted',muted);b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
 function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;syncTrackPicker();closeTrackPicker();updateButton();d.showModal();unlock()}
