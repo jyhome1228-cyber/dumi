@@ -24,9 +24,8 @@ function createSkyWind({node,field,me,move,root}){
   if(!immune&&!sheltered&&t>=0)move(me,dir*gust*1600*dt,0)
  }
 }
-function createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}){
  // The eye follows a clear segment on the floor, even beside a pillar.
- function route(){
+ function safeFieldRoute(me,b,land,dist){
   const a=Math.atan2((550-me.v)*1.32,800-me.u);
   for(const length of [420,310,210]){
    for(let i=0;i<24;i++){
@@ -39,6 +38,7 @@ function createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}){
   }
   return {p:{u:me.u,v:me.v},end:{u:me.u,v:me.v}}
  }
+function createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}){
  function warn(a){
   switch(a.kind){
    case 'crown':
@@ -56,7 +56,7 @@ function createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}){
     }
     break;
    case 'burst':{
-    const {p,end}=route();
+    const {p,end}=safeFieldRoute(me,b,land,dist);
     say('천공의 폭풍  ·  푸른 원을 따라가세요');
     zone(p,137,{...a,p,end});break
    }

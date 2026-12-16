@@ -397,3 +397,25 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .sky-zone.burst.active{box-shadow:0 0 0 2000px #29125eb5,0 0 30px #38dfff}
 .sky-zone.burst.active:before{background:radial-gradient(ellipse closest-side,transparent 77%,#fff7b7 84%,transparent 92%)}
 #game.forest-finished:has(.sky-court) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#0a1c52ed,#2644a044),url(assets/sky-court.webp)!important}
+
+/* 별빛의 성역 */
+.starlight .glade-field{background:linear-gradient(#35127000 22%,#19114b55 80%),url(assets/starlight.webp) center/100% 100%}
+.starlight .glade-status,.starlight .grove-meter{background:linear-gradient(#453472,#191733);border-color:#efcf97}
+.starlight .grove-meter i{background:linear-gradient(90deg,#977bff,#ff90de,#ffdc86)}
+#game .star-lord img{filter:drop-shadow(0 12px 10px #241559cc) drop-shadow(0 0 10px #ffcdff)}
+#game .star-lord[data-phase="3"] img{filter:drop-shadow(0 0 22px #ff52cb) drop-shadow(0 0 9px #ffe48a)}
+.star-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+#game .starlight:has(.star-lord) .glade-bolt.hostile{background:radial-gradient(#fff,#ffd597 36%,#ff49ab 65%,#89133d);box-shadow:0 0 15px #ff679e}
+.star-zone{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#3f1247c9 50%,#a01659db 78%,#ffb98d 95%,transparent)}
+.star-zone:before{content:'';position:absolute;inset:0;border-radius:50%;background:#ff8e85ab;transform:scale(var(--fill,0))}
+.star-zone.rain:after,.star-zone.burst:after{content:'';position:absolute;inset:16% 25%;background:linear-gradient(135deg,#ff95ab,#ffe088,#fff 48%,#97eeff,#d575ff);clip-path:polygon(50% 0,59% 35%,83% 17%,65% 42%,100% 50%,65% 58%,82% 82%,58% 65%,50% 100%,42% 65%,18% 82%,35% 58%,0 50%,35% 42%,18% 18%,41% 35%)}
+.star-zone.rain:not(.active):after{transform:translateY(var(--fall,-600px))}
+.star-zone.rain.active{box-shadow:0 0 45px #ff98ac;background:radial-gradient(ellipse closest-side,#fff,#ff7259,transparent)}
+.star-zone.groundWave.active{background:radial-gradient(ellipse closest-side,transparent calc(100% - 50px),#ff449ea8 calc(100% - 22px),#fff4b7 100%);box-shadow:0 0 22px #ff3881}
+.star-zone.groundWave.active:before{display:none}
+.star-zone.sweep{height:560px!important;border-radius:0;background:linear-gradient(90deg,transparent,#fc388baa 34%,#fff3b9,#fc388baa 66%,transparent)}
+.star-zone.sweep.active{filter:brightness(1.5);box-shadow:inset 0 0 26px #ff8bad}
+.star-zone.burst{background:radial-gradient(ellipse closest-side,#081c77,#0c97dfcf 71%,#71faff 94%,white);box-shadow:0 0 0 2000px #2a07368c,0 0 35px cyan}
+.star-zone.burst:before{background:#43faff8c}
+.star-zone.burst.active{box-shadow:0 0 0 2000px #c619689e,0 0 42px #a6fbff}
+#game.forest-finished:has(.starlight) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#190d47ed,#40298044),url(assets/starlight.webp)!important}
