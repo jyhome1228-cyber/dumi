@@ -193,4 +193,24 @@ html body #accountStatus[data-state="error"]::before{mask-image:url("data:image/
 @media(prefers-reduced-motion:reduce){html body #accountStatus::before{animation:none!important}}
 @media(max-width:650px){html body #accountStatus{display:none}}
 
-undefined
+/* V88: no detached legacy shadow under framed controls. */
+html body :is(button.primary,button.secondary,button.dialog-records,button.header-records,button.stage-picker,button.record-close):disabled,
+html body #dialog .codex-actions>button,
+html body #dialog .codex-actions>button:disabled{box-shadow:none!important}
+html body #dialog .codex-actions>button{margin:0!important;min-width:0;align-self:stretch}
+html body #dialog .codex-actions #detailEquip.selection-complete{--dumi-button:var(--dumi-primary)!important;opacity:.92!important;filter:none!important;box-shadow:none!important;color:#faffea!important;cursor:default}
+html body #dialog .codex-actions #detailEquip.selection-complete::before{content:"✓";font-weight:900;margin-right:6px}
+
+/* V89: compact metallic enhancement badges, shared across character UI. */
+html body .enhancement-badge,
+html body #dialog .collection-grid.expanded .collection-card .enhancement-badge{
+ --enhance-fill:linear-gradient(#ebeee3,#ced6c7);--enhance-edge:#829281;--enhance-ink:#405445;
+ display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;min-width:1.9em;height:1.8em;padding:0 .32em!important;line-height:1!important;border:1px solid var(--enhance-edge)!important;border-radius:3px!important;background:var(--enhance-fill)!important;color:var(--enhance-ink)!important;font-size:.88em!important;font-weight:900!important;letter-spacing:-.04em;white-space:nowrap;box-shadow:inset 0 0 0 1px #ffffff45!important;text-shadow:none!important;font-variant-numeric:tabular-nums;flex:none;
+}
+html body .enhancement-badge.tier-bronze,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-bronze{--enhance-fill:linear-gradient(#e6b18a,#b77647);--enhance-edge:#89522f;--enhance-ink:#48280f}
+html body .enhancement-badge.tier-silver,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-silver{--enhance-fill:linear-gradient(#f4f7f9,#aebbc5);--enhance-edge:#74838e;--enhance-ink:#263c4b}
+html body .enhancement-badge.tier-gold,html body #dialog .collection-grid.expanded .collection-card .enhancement-badge.tier-gold{--enhance-fill:linear-gradient(#ffe8a0,#d6a239);--enhance-edge:#9d7022;--enhance-ink:#53370c}
+html body #dialog .card-top .enhancement-badge{font-size:11px!important}
+html body #dialog .codex-hero .enhancement-badge{font-size:13px!important;position:absolute;top:13px;right:13px}
+html body #dialog .enhance-altar .enhancement-badge{font-size:19px!important;position:absolute;top:10px;left:12px;z-index:4}
+html body #dialog .codex-stat .enhancement-badge{font-size:13px!important}
