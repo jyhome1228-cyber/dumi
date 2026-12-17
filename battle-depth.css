@@ -47,3 +47,11 @@
 .thunder-hall .thunder-arrival img{animation:thunderFlash .39s ease-out}
 @keyframes thunderFlash{from{filter:brightness(3) drop-shadow(0 0 22px #64ecff)}}
 @media(prefers-reduced-motion:reduce){#game .wreck-king.encounter-break{animation:none!important;opacity:0}.thunder-hall .high-zone.active:after,.thunder-hall .thunder-arrival img{animation:none}}
+#game .fever-badge{position:absolute;z-index:1800;left:50%;top:18%;transform:translateX(-50%);display:flex;align-items:center;gap:.55em;white-space:nowrap;padding:.38em .95em;background:linear-gradient(100deg,#64240ef5,#ae460c,#63220cf5);border:1px solid #ffdc78;border-radius:2em;box-shadow:0 2px 12px #5c280c70,0 0 17px #ffbf5259;color:#fff3ce;font-size:clamp(11px,1.35vw,18px);font-weight:700;pointer-events:none;animation:feverOpen .28s ease-out}
+#game .fever-badge b{font-size:1.14em;color:#ffe381}
+#game .fever-badge strong{font-variant-numeric:tabular-nums}
+#game .fever-shot:not(.hostile){filter:drop-shadow(0 0 5px #ffbe31) brightness(1.34)}
+#game .defeat-cue{position:absolute;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:8px;background:radial-gradient(ellipse,#230e11aa,#10080de0);color:#fff3db;font-size:clamp(14px,1.65vw,22px);font-weight:700;animation:defeatIn .2s ease-out}
+#game .defeat-cue strong{font-size:clamp(38px,6vw,82px);line-height:1.3;color:#ffb997;text-shadow:0 3px 20px #a4281a;font-weight:900}
+@keyframes defeatIn{from{opacity:0}}
+@keyframes feverOpen{from{opacity:0;transform:translate(-50%,10px) scale(.94)}}

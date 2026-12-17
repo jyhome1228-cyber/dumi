@@ -15,7 +15,7 @@
  }
  function launchDuration(fresh,reduced=false){return fresh?(reduced?160:420):140}
  function speedFromRest(current,target,dt){return current+(target-current)*(1-Math.exp(-8*Math.max(0,dt)))}
- function protectedMode(mode){return mode==='encounter-clear'||mode==='raid-clear'}
+ function protectedMode(mode){return mode==='defeat'||mode==='encounter-clear'||mode==='raid-clear'}
  function keyCode(e){return e.code||e.key}
  const gameKey=e=>['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyA','KeyD','KeyW','KeyS','KeyR','KeyH','KeyY','KeyE','KeyF','KeyQ','KeyT','KeyU'].includes(e.code)||/^(?:Arrow(?:Left|Right|Up|Down)|[adwsrhyefqtuADWSRHYEFQTU ])$/.test(e.key||'');
  const api={frameDelta,followCamera,launchDuration,speedFromRest,protectedMode,keyCode,gameKey};

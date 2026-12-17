@@ -342,8 +342,8 @@ function openGrove(wreck=false){
  function hurt(amount){
   if(free?.revive||elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
   me.hitTime=elapsed;hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');if(free){
-   const loss=Math.max(2,Math.ceil(Math.min(16,amount*.65)-state.defenseBonus));
-   state.hp=Math.max(0,state.hp-loss);popup('체력 −'+loss,'#ffb0a5');window.DumiAudio?.play('hurt');
+   const loss=Math.round(Math.max(2,Math.ceil(Math.min(16,amount*.65)-state.defenseBonus))*9)/10;
+   state.hp=Math.max(0,Math.round((state.hp-loss)*10)/10);popup('체력 −'+loss,'#ffb0a5');window.DumiAudio?.play('hurt');
    if(!state.hp){free.revive=elapsed+3;clearInput();rebirth.hidden=false;ui()}
   }else hit('bossAttack',false,scaledDamage(amount));return true
  }
@@ -378,25 +378,28 @@ function openGrove(wreck=false){
   const pitch=hostile?1.32:1;
   const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(wreck?(from.big?382:330):from.big?335:290):wreck?800:540;
   const b=node('glade-bolt'+(hostile?' hostile':''));{b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
+  if(!hostile&&feverSeconds())b.classList.add('fever-shot');
   if(hostile&&from.big&&from===bossMob)fx.cast(from);
   if(hostile){node('bolt-foot',b);const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
   bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed/pitch,born:elapsed,large:!!from.big,color:!from.big&&from.color?({cyan:"#cd84ff",red:"#ff8265",purple:"#9b8bff"}[from.color]):null,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
  function attackGrove(priority=false){
   if((factory&&raid.machineTransitionUntil)||((giant||liquid)&&playerStunned()))return;
-  if(!sceneInputReady()||elapsed<attackAt||(!free&&!wreck&&state.level<3))return;
+  if(!sceneInputReady()||elapsed<attackAt||(!free&&!wreck&&state.level<3&&!feverSeconds()))return;
   const blue=liquid&&priority&&raid.crabs.find(e=>e.mutant);
   const t=blue||((giant||liquid)&&priority&&boss?boss:factory&&priority&&boss&&dist(boss,me)<880?boss:targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0]);
   if(!t)return;
-  attackAt=elapsed+(free?.51:wreck?.49:.76);if(wreck&&t.big){
-   const lead=dist(me,t)/800;
-   shoot(me,{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead},false,12+collectionAttackBonus(records));if((giant||liquid)&&priority)bolts[bolts.length-1].end=elapsed+2.3;
-   if(factory&&priority)bolts[bolts.length-1].focus=t
-  }else{
-   const power=wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35;
-   shoot(me,t,false,power);
-   if(blue){const shot=bolts[bolts.length-1];shot.focus=blue;shot.end=elapsed+2.3}
-   if(growth&&stage(state.level)===3)shoot(me,t,false,power,Math.PI)
+  attackAt=elapsed+(free?.51:wreck?.49:.76);
+  const lead=wreck&&t.big?dist(me,t)/800:0;
+  const aim=lead?{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead}:t;
+  const power=wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35;
+  const dual=growth&&stage(state.level)===3;
+  const offsets=feverSeconds()?(dual?[0,.105,Math.PI]:[0,-.105,.105]):dual?[0,Math.PI]:[0];
+  for(const angle of offsets){
+   shoot(me,aim,false,power,angle);
+   const shot=bolts[bolts.length-1];
+   if(blue||(wreck&&t.big&&(giant||liquid)&&priority))shot.end=elapsed+2.3;
+   if(angle===0&&(blue||(factory&&priority&&t.big)))shot.focus=t
   }
   window.DumiAudio?.play('attack')
  }
@@ -967,7 +970,7 @@ function openGrove(wreck=false){
   if(free.revive){
    if(elapsed<free.revive){
     const sec=Math.ceil(free.revive-elapsed);
-    if(free.sec!==sec){free.sec=sec;rebirth.innerHTML='<b>전투 실패</b><span>'+sec+'초 후 부활합니다 · 보상 유지</span>'}
+    if(free.sec!==sec){free.sec=sec;rebirth.innerHTML='<b>전투 실패!</b><span>'+sec+'초 후 부활합니다 · 보상 유지</span>'}
     return true
    }
    free.revive=0;rebirth.hidden=true;me.u=W/2;me.v=655;state.hp=stateHpCap(state);immuneUntil=elapsed+3;clearInput()
