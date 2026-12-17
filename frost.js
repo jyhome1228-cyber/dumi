@@ -111,6 +111,8 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
     el.hidden=t< -1.25;
     if(!el.hidden&&!z.prompted){say('두 번째 푸른 별로 이동하세요');z.prompted=true}
    }
+   if(!el.hidden&&['rain','zones','columns'].includes(a.kind)&&!a.safe&&!el.classList.contains('refuge'))
+    DumiKinetic.paint(el,a.kind,t,Math.min(.65,a.duration||.48),DumiKinetic.region(c.id));
    if((altar||wolf||desert)&&t<0)pattern.preview(z,t);
    if(t<0){el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((zero||phoenix||canyon||sky||stars)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
    el.classList.add('active');

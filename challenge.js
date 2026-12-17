@@ -34,7 +34,27 @@ function section(title,body){dialog.className='hc-panel';dialog.innerHTML='<head
 function cardsHTML(compact=false){if(!bridge)return '';const r=bridge.records(),data=normalize(r);return '<div class="hc-cards '+(compact?'hc-compact':'')+'">'+types.map(k=>'<article class="hc-card hc-'+k+'"><div class="hc-banner" style="background-image:url('+A[k+'Banner']+')"><div><small>'+(raids[k]?raids[k].tag:k==='abyss'?'극한 보스 도전':k==='catch'?'순간 포착':'무한 질주')+'</small><h2>'+keynames[k]+'</h2></div></div><div class="hc-cardbody"><p>'+(raids[k]?raids[k].description:k==='abyss'?'난파선에서 두 단계로 각성하는 듀라켄에 도전하고 전리품을 획득하세요.':k==='catch'?'눈을 깜빡이는 듀미를 찾으면 100 BP와 추가 랜덤 보상 1개를 획득합니다.':'200m에서 2단 점프를 익히고, 300m마다 새로운 풍경을 만나세요.')+'</p><div class="hc-loot">'+(raids[k]?'<img src="assets/raids/'+k+'-relic-v114.webp" alt="">'+raids[k].relic:k==='abyss'?'<img src="'+(root.DumiRelicArt?.abyss||'')+'" alt="">심연의 문장':k==='catch'?'<img src="assets/vector/dumi-0-0.svg" alt="">100 BP 확정 · 추가 랜덤 보상':'<img src="'+(root.DumiDuvkItems?.ticket||'')+'" alt="">소환권 · 듀브크 조각')+'</div><div class="hc-stat"><span>'+(k==='catch'?'누적 성공':'최고 기록')+' <b data-hc-best="'+k+'">'+(k==='catch'?data[k].clears.toLocaleString()+'회 포착':data[k].best.toLocaleString()+unitFor(k))+'</b></span><strong data-hc-quota="'+k+'"></strong></div><div class="hc-charge"><div class="hc-pips" style="grid-template-columns:repeat('+limit(k)+',1fr)">'+'<i></i>'.repeat(limit(k))+'</div><span data-hc-time="'+k+'"></span></div><div class="hc-card-actions"><button type="button" data-hc-start="'+k+'" class="hc-primary">도전하기</button><button type="button" data-hc-rank="'+k+'" class="hc-sub">'+(k==='catch'?'나의 기록':'기록 · 랭킹')+'</button></div></div></article>').join('')+'</div>'}
 function tickCards(){if(!bridge)return;const r=bridge.records(),data=normalize(r);for(const k of types){const q=quota(r,k);document.querySelectorAll('[data-hc-quota="'+k+'"]').forEach(el=>{el.textContent=q.left+'/'+limit(k)+'회';const card=el.closest('.hc-card');card.querySelector('[data-hc-time]').textContent=q.wait?'다음 충전 '+clock(q.wait):'도전권 모두 충전됨';card.querySelectorAll('.hc-pips i').forEach((i,n)=>i.classList.toggle('full',n<q.left));const b=card.querySelector('[data-hc-start]');b.disabled=!q.left;b.textContent=q.left?'도전하기':'충전 대기 중';card.querySelector('[data-hc-best]').textContent=(k==='catch'?data[k].clears.toLocaleString()+'회 포착':data[k].best.toLocaleString()+unitFor(k))});}}
 function bindCards(panel){panel.querySelectorAll('[data-hc-start]').forEach(b=>b.onclick=()=>dialog.open?brief(b.dataset.hcStart):open(b.dataset.hcStart));panel.querySelectorAll('[data-hc-rank]').forEach(b=>b.onclick=()=>dialog.open?rank(b.dataset.hcRank):open(b.dataset.hcRank,true));tickCards()}
-function menu(){view='menu';clearInterval(menuTimer);section('히든 챌린지','<p class="hc-intro">전투와 여행 챌린지는 최대 2회, 듀미 뽑기는 최대 5회 도전할 수 있습니다. 사용한 도전권은 60분 뒤 1회씩 충전됩니다.</p>'+cardsHTML()+'<button class="hc-sub hc-back" data-back>돌아가기</button>');dialog.querySelector('[data-back]').onclick=close;bindCards(dialog)}
+function menu(){
+ view='menu';clearInterval(menuTimer);
+ section('히든 챌린지','<div class="hc-switch" role="group" aria-label="도전 종류"><button data-group="all">전체</button><button data-group="raid">보스전</button><button data-group="fun">여행 · 뽑기</button></div><p class="hc-refill">도전권은 60분마다 1장씩 충전됩니다.</p>'+cardsHTML()+'<button class="hc-sub hc-back" data-back>돌아가기</button>');
+ dialog.classList.add('hc-hall');
+ const descriptions={abyss:'두 번 각성하는 듀라켄을 쓰러뜨리세요.',journey:'200m부터 2단 점프로 장애물을 넘으세요.',catch:'눈을 깜빡이는 듀미를 찾아보세요.',machine:'중간 보스 둘을 거쳐 동력핵을 파괴하세요.',giant:'균열과 충격파를 피해 듀골리앗을 쓰러뜨리세요.',liquid:'액체 듀미 30마리를 처치해 보스를 깨우세요.'};
+ const tabs=dialog.querySelectorAll('[data-group]');
+ const cards=dialog.querySelectorAll('.hc-card');
+ for(const card of cards){
+  const k=card.querySelector('[data-hc-start]').dataset.hcStart;
+  card.dataset.type=k==='journey'||k==='catch'?'fun':'raid';
+  card.querySelector('p').textContent=descriptions[k];
+
+ }
+ function filter(group){
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.group===group));
+  for(const card of cards)card.hidden=group!=='all'&&card.dataset.type!==group;
+ }
+ for(const tab of tabs)tab.onclick=()=>filter(tab.dataset.group);
+ filter('all');dialog.scrollTop=0;
+ dialog.querySelector('[data-back]').onclick=close;bindCards(dialog)
+}
 const landscapes={
  abyss:'물빛 심해를 지나면 부서진 돛대 사이로 푸른 수정이 빛나요. 난파선 아래 잠들어 있던 거대한 듀라켄이 눈을 뜹니다.',
  journey:'숲 그늘을 벗어나면 햇살이 쏟아지는 들판이 펼쳐져요. 노을 들판과 달빛 호수를 지나며 길 위에 흩어진 보물을 모아 보세요.',

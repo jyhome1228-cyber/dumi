@@ -23,7 +23,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
  }
  function zone(type,u,v,r,delay,life,damage){
   const el=circle('wreck-zone '+type,u,v,r);
-  const img=document.createElement('img');img.src=art[type];img.alt='';el.append(img);
+  el.dataset.cast=type;
   zones.push({el,u,v,r,type,fire:elapsed+delay,end:elapsed+delay+life,damage,delay})
  }
  function fan(q,n,spread,power){
@@ -48,7 +48,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
   switch(skill++%5){
    case 0:
     tip('촉수 강타  ·  위아래로 회피',1);
-    for(let k=-2;k<=2;k++)zone('tentacles',u+k*229,v,119,.88,.55,32);
+    for(let k=-2;k<=2;k++)zone('tentacles',u+k*229,v+Math.sin(k*1.6)*39,119,.88+Math.abs(k)*.14,.55,32);
     break;
    case 1:
     tip('심연의 소용돌이  ·  중심에서 탈출',1.3);
@@ -56,7 +56,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    case 2:
     tip('쇄도하는 파도  ·  빈틈으로 이동',1.35);
     const gap=u>800?u-236:u+236;
-    for(let k=gap-6*202;k<1540;k+=202)if(k>50&&Math.abs(k-gap)>100)zone('wave',k,v,115,1.18,.7,34);
+    for(let k=gap-6*202;k<1540;k+=202)if(k>50&&Math.abs(k-gap)>100)zone('wave',k,v,115,1.04+Math.abs(k-gap)/2100,.7,34);
     break;
    case 3:
     tip('먹물 구름  ·  오염 지대 주의',1.2);
@@ -117,6 +117,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    const q=zones[i];
    if(elapsed>=q.end){q.el.remove();zones.splice(i,1);continue}
    const d=dist(q,me);
+   DumiKinetic.paint(q.el,q.type,elapsed-q.fire,q.end-q.fire,q.type==='cloud'?'ink':'sea');
    if(elapsed<q.fire){
     q.el.style.setProperty('--charge',1-(q.fire-elapsed)/q.delay);
     if(q.type==='vortex'&&d<270)move(me,(q.u-me.u)*dt*.56,(q.v-me.v)*dt*.56)

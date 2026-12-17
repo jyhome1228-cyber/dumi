@@ -43,8 +43,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   window.DumiAudio?.setChallenge(i===2?'machine-final':'machine-boss')
  }
  function zone(p,u,v,r,delay,du=0,dv=0){
-  const el=node('wreck-zone factory-zone'),art=node('factory-art',el);
-  raidSprite(art,p[5]);
+  const el=node('wreck-zone factory-zone');el.dataset.cast=p[5];
   Object.assign(el.style,{width:2*r+'px',height:2*r/1.32+'px',left:u+'px',top:v+'px'});
   a.hazards.push({el,u,v,r,du,dv,start:elapsed,fire:elapsed+delay,damage:p[4],life:du||dv?1.6:.48})
  }
@@ -52,14 +51,14 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   const set=raidPatterns[b.id],p=set[a.skill++%set.length],key=p[5],delay=hero?.86:1.06;
   announce(b.c.name+' · '+p[0],delay+.4);
   b.castUntil=elapsed+delay;
-  const angle=Math.atan2(me.v-b.v,me.u-b.u);
+  const angle=Math.atan2((me.v-b.v)*1.32,me.u-b.u);
   if(key.endsWith('saw')||key==='gear-wave'){
    for(const offset of key==='gear-wave'?[-.23,.23]:[0])
-    zone(p,b.u,b.v,80,delay,460*Math.cos(angle+offset),460*Math.sin(angle+offset))
+    zone(p,b.u,b.v,80,delay,460*Math.cos(angle+offset),460*Math.sin(angle+offset)/1.32)
   }else if(key==='gear-dash'){
    for(let i=-2;i<=2;i++)shoot(b,me,true,p[4],i*.25)
   }else if(key==='machine-beam'){
-   for(let i=1;i<=10;i++)zone(p,b.u+i*105*Math.cos(angle),b.v+i*105*Math.sin(angle),75,delay+i*.035)
+   for(let i=1;i<=10;i++)zone(p,b.u+i*105*Math.cos(angle),b.v+i*105*Math.sin(angle)/1.32,75,delay+i*.065)
   }else if(key==='machine-shield'||key==='machine-core'){
    zone(p,b.u,b.v,key==='machine-core'?345:239,delay+.32)
   }else{
@@ -114,6 +113,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   for(let i=a.hazards.length-1;i>=0;i--){
    const q=a.hazards[i],t=elapsed-q.fire;
    if(t>q.life){q.el.remove();a.hazards.splice(i,1);continue}
+   DumiKinetic.paint(q.el,q.el.dataset.cast,t,q.life,'iron');
    if(t<0){q.el.style.setProperty('--charge',1+t/(q.fire-q.start));continue}
    q.el.classList.add('active');
    if(q.du||q.dv){q.u+=dt*q.du;q.v+=dt*q.dv;q.el.style.left=q.u+'px';q.el.style.top=q.v+'px'}

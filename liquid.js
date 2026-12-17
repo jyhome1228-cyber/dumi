@@ -77,7 +77,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
  }
  function zone(i,u,v,r,delay,life,dx=0,dy=0){
   const p=raidPatterns.liquid[i],el=node('ooze-zone ooze-z'+i);
-  raidSprite(node('ooze-art',el),p[5]);
+  el.dataset.cast=p[5];
   Object.assign(el.style,{left:u+'px',top:v+'px',width:r*2+'px',height:r*2/1.32+'px'});
   a.hazards.push({el,i,u,v,r,dx,dy,start:elapsed,fire:elapsed+delay,life,damage:p[4]*(i===5?2:1)})
  }
@@ -121,6 +121,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   for(let j=a.hazards.length-1;j>=0;j--){
    const q=a.hazards[j],t=elapsed-q.fire;
    if(t>=q.life){q.el.remove();a.hazards.splice(j,1);continue}
+   DumiKinetic.paint(q.el,q.el.dataset.cast,t,q.life,'slime');
    if(t<0){
     q.el.style.setProperty('--fill',1+t/(q.fire-q.start));
     if(q.i===5&&dist(me,q)<390&&grounded&&elapsed>=immuneUntil&&!me.el.classList.contains('charging-dash')){
@@ -130,7 +131,9 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
    }
    if(!q.live){q.live=true;q.el.classList.add('live')}
    if(q.i===0){
-    q.u+=q.dx*dt;q.v+=q.dy*dt;q.el.style.left=q.u+'px';q.el.style.top=q.v+'px'
+    // Curl the advancing wave across the arena, moving the damage centre with it.
+    const bend=.29*Math.sin(t*4.2+q.i);
+    q.u+=(q.dx-q.dy*1.32*bend)*dt;q.v+=(q.dy+q.dx*bend/1.32)*dt;q.el.style.left=q.u+'px';q.el.style.top=q.v+'px'
    }
    if(dist(q,me)<q.r&&!q.spent){
     const hp=state.hp;hurt(q.damage);

@@ -15,7 +15,7 @@ function createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stag
   Object.assign(el.style,{left:p.u+'px',top:p.v+'px',width:2*r+'px',height:2*r/1.32+'px'});
   el.style.setProperty('--tint',tint);
   el.innerHTML='<i></i><b></b>';
-  if(kind==='fan')el.firstChild.style.transform='scaleY(.758) rotate('+angle+'rad)';
+  if(kind==='fan')el.firstChild.style.transform='scaleY(.758) rotate('+Math.atan2(Math.sin(angle)*1.32,Math.cos(angle))+'rad)';
   pending.push({el,u:p.u,v:p.v,r,kind,angle,start:elapsed,at:elapsed+delay})
  }
  function cast(b){
@@ -61,14 +61,15 @@ function createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stag
   }
   for(let i=pending.length-1;i>=0;i--){
    const q=pending[i],t=elapsed-q.at;
+   if(q.kind==='seal')DumiKinetic.paint(q.el,'seal',t,.32,wreck?(root.classList.contains('ooze')?'slime':root.classList.contains('factory')?'iron':root.classList.contains('gorge')?'stone':'sea'):DumiKinetic.region(stage));
    if(t<0){q.el.style.setProperty('--fill',1+t/(q.at-q.start));continue}
    if(!q.fired){
     q.fired=true;q.el.classList.add('fired');
     if(q.kind==='fan'){
      const count=hero?9:5;
      for(let j=0;j<count;j++){
-      const angle=q.angle+(j-(count-1)/2)*(hero?.21:.32);
-      shoot({...q,big:true},{u:q.u+Math.cos(angle),v:q.v+Math.sin(angle)},true,damage)
+      const angle=Math.atan2(Math.sin(q.angle)*1.32,Math.cos(q.angle))+(j-(count-1)/2)*(hero?.21:.32);
+      shoot({...q,big:true},{u:q.u+Math.cos(angle),v:q.v+Math.sin(angle)/1.32},true,damage)
      }
     }else{
      impact(q,tint);

@@ -288,10 +288,11 @@ function openGrove(wreck=false){
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
-  const angle=Math.atan2(to.v-from.v,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
+  const pitch=hostile?1.32:1;
+  const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
   const b=node('glade-bolt'+(hostile?' hostile':''));{b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
-  if(hostile){const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
-  bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
+  if(hostile){node('bolt-foot',b);const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
+  bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed/pitch,born:elapsed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
  function attackGrove(priority=false){
   if((factory&&raid.machineTransitionUntil)||((giant||liquid)&&playerStunned()))return;
@@ -326,7 +327,9 @@ function openGrove(wreck=false){
    else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e){strike(e,b.power);gone=true}}
    if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
-    b.el.style.transform='translate('+a+'px,'+(c-38*depth*actorScale)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
+    const altitude=38*actorScale+(b.hostile&&!calm?14*Math.sin(Math.min(1,(elapsed-b.born)/.76)*Math.PI):0);
+    if(b.hostile)b.el.style.setProperty('--bolt-z',altitude+'px');
+    b.el.style.transform='translate('+a+'px,'+(c-altitude*depth)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
     b.el.style.zIndex=Math.round(c)+2;
     if(b.focus||b.hostile)b.el.style.setProperty('--bearing',Math.atan2(b.dy,b.dx)+'rad')
    }

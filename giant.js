@@ -28,7 +28,7 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
   const q={index,u,v,el,type,start:elapsed,fire:elapsed+delay,life,damage:p[4]*(type==='haven'?2:1)};
   resize(q,r);el.style.left=u+'px';el.style.top=v+'px';
   if(type==='haven')node('b',el).textContent='안전지대';
-  else if(type==='spot')raidSprite(node('gorge-impact',el),p[5]);
+  else if(type==='spot')el.dataset.cast=p[5];
   a.hazards.push(q)
  }
  function cast(index){
@@ -81,6 +81,7 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
    const q=a.hazards[i],t=elapsed-q.fire;
    if(t>=q.life){q.el.remove();a.hazards.splice(i,1);continue}
    const d=dist(me,q);
+   if(q.type==='spot')DumiKinetic.paint(q.el,q.el.dataset.cast,t,q.life,q.index===2?'leaf':'stone');
    if(q.type==='haven'){
     q.el.classList.toggle('inside',d<=q.r);
     q.el.firstChild.textContent=t<0?(d<=q.r?'안전 ':'이곳으로 ')+Math.ceil(-t):'안전지대'
