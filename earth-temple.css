@@ -1,0 +1,28 @@
+.glade.growth.earth-temple .glade-field{background:none}
+.glade.earth-temple .glade-field:before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--gorge-width,1600px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:url(assets/earth-temple.webp) center/100% 100%}
+.earth-temple .glade-rock{filter:drop-shadow(8px 6px 4px #2019099a)}
+.glade.earth-temple .glade-status,.glade.earth-temple .grove-meter,.glade.earth-temple .grove-skills span{background:linear-gradient(#254637,#14251c);border-color:#edc779;color:#fff8de}
+.glade.earth-temple .grove-meter i{background:linear-gradient(90deg,#cb6c27,#fcdc71)}
+#game.in-grove:has(.earth-temple .glade-status:not([hidden])) #goal{display:none!important}
+@media(min-width:900px) and (min-height:550px){
+ .earth-temple .grove-meter.with-tip{top:2%}
+ .earth-temple:has(.earth-lord) .glade-status{top:auto;bottom:9%;left:50%;right:auto;transform:translateX(-50%);max-width:82%;text-align:center}
+}
+#game .earth-lord img{filter:drop-shadow(2px 9px 6px #28190499) drop-shadow(0 0 5px #ebffa3);transform-origin:center bottom}
+#game .earth-lord[data-phase="3"] img{filter:drop-shadow(0 0 12px #ff7617) saturate(1.26)}
+.earth-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+.earth-lord.earth-shield:after{content:"";position:absolute;inset:-3%;background:radial-gradient(ellipse closest-side,#1f8c9914 50%,#29ecd060 77%,#befff6 91%,transparent 96%),repeating-conic-gradient(#a5ffda42 0deg 3deg,transparent 3deg 60deg);border-radius:50%;box-shadow:0 0 20px #36ffcd}
+.earth-zone{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#490f0ad9 48%,#db3c13c9 80%,#ffcc70 94%,transparent)}
+.earth-zone:before{content:"";position:absolute;inset:0;background:#ff90298c;border-radius:inherit;transform:scale(var(--fill,0))}
+.earth-zone.guard{background:radial-gradient(ellipse closest-side,#185d57aa 60%,#5dffe4 92%,transparent)}
+.earth-zone.guard:before{background:#68ffcf85}
+.earth-zone.groundWave.active{background:radial-gradient(ellipse closest-side,transparent calc(100% - 55px),#60140899 calc(100% - 42px),#ed6b15 calc(100% - 21px),#fff198 99%,transparent);box-shadow:0 0 20px #ef7620}
+.earth-zone.groundWave.active:before{display:none}
+.earth-zone.columns,.earth-zone.burst{height:490px!important;border-radius:6px;background:linear-gradient(90deg,#ffb74b,#881416b5 6%,#501413bf 50%,#881416b5 94%,#ffb74b)}
+.earth-zone.columns:before,.earth-zone.burst:before{transform:scaleX(var(--fill,0))}
+.earth-zone.zones.active,.earth-zone.columns.active{box-shadow:0 0 28px #ff6712;background:repeating-linear-gradient(56deg,#7b2913,#321c19 22px,#ff9e42 27px,#ffde84 30px,#642610 35px)}
+.earth-zone.zones.active:after,.earth-zone.columns.active:after{content:"";position:absolute;inset:-6% 5% 0;background:linear-gradient(105deg,#af954c,#4d3b2c 43%,#251e16 49%,#aa6a37 72%,#594127);clip-path:polygon(0 81%,8% 31%,23% 15%,36% 61%,46% 12%,65% 0,72% 44%,85% 25%,100% 75%,70% 95%,35% 100%);filter:drop-shadow(0 7px 5px #301506)}
+.earth-zone.burst{background:linear-gradient(90deg,#cdffbf,#17cc84bf 5%,#005243e6 50%,#17cc84bf 95%,#cdffbf);box-shadow:0 0 0 1900px #6e120d91}
+.earth-zone.burst:before{background:repeating-linear-gradient(135deg,#94ffce40 0 18px,transparent 18px 36px)}
+.earth-zone.burst.active{box-shadow:0 0 0 1900px #ec5317ba,inset 0 0 45px #b7ffeb}
+#game.forest-finished:has(.earth-temple) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#0b2e21ed,#19382444),url(assets/earth-temple.webp)!important}

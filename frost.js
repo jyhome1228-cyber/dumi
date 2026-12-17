@@ -1,13 +1,14 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
-function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
+function createFieldFight({titan,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
  const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
- const b=Object.assign(entity(mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
+ const b=Object.assign(entity(titan?'earth-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,titan?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,titan?301:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
  let zones=[],slowEnd=0,clock=0;
  say('체력이 모두 회복됐어요!');
  function clear(){
+  if(titan)pattern.dropGuard();
   for(const z of zones)z.el.remove();
   zones=[];slowEnd=0;engine.active=null;
   // A phase can end inside the projectile loop. Expire shots without changing its indices.
@@ -15,6 +16,7 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
  }
  function damage(power,kind){
   if(engine.defeated||elapsed<b.rebirthUntil)return;
+  if(titan)power=pattern.defend(power,kind);
   b.hp=engine.hp=Math.max(0,Math.round((b.hp-power)*10)/10);
   impact(b,canyon?'#ffda7b':'#ceffff');
   const phase=DumiExpansion.phaseFor(b.hp,hp);
@@ -29,17 +31,17 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
   }else if(phase!==engine.phase){
    clear();engine.phase=phase;engine.nextAt=elapsed+1.6;
    b.el.dataset.phase=phase;
-   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(mirror?'꺾이는 광선을 피하세요':desert?'시계 광선을 점프로 넘으세요':mushroom?'포자 회오리를 따돌리세요':phoenix?'화염 깃털을 피하세요':stars?'심판의 광선을 점프로 넘으세요':sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
+   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(titan?'지각 붕괴를 피하세요':mirror?'꺾이는 광선을 피하세요':desert?'시계 광선을 점프로 넘으세요':mushroom?'포자 회오리를 따돌리세요':phoenix?'화염 깃털을 피하세요':stars?'심판의 광선을 점프로 넘으세요':sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
   }
  }
  function zone(q,r,a,delay=0){
-  const el=node((mirror?'mirror-zone ':desert?'chrono-zone ':mushroom?'myco-zone ':phoenix?'ember-zone ':stars?'star-zone ':sky?'sky-zone ':canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
+  const el=node((titan?'earth-zone ':mirror?'mirror-zone ':desert?'chrono-zone ':mushroom?'myco-zone ':phoenix?'ember-zone ':stars?'star-zone ':sky?'sky-zone ':canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
   Object.assign(el.style,{left:q.u+'px',top:q.v+'px',width:r*2+'px',height:r*2/1.32+'px'});
   if(mushroom&&a.echo)el.classList.add('echo');
   if(mirror||desert)pattern.decorate(el,a);
   zones.push({el,u:q.u,v:q.v,r,a,at:elapsed+a.warning+delay})
  }
- const pattern=mirror?createMirrorPattern({zone,me,b,dist,hurt,shoot,say,land,bolts}):desert?createChronoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.2}}):mushroom?createMycoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.28}}):phoenix?createPhoenixPattern({zone,me,b,dist,hurt,shoot,say}):stars?createStarPattern({zone,me,b,dist,hurt,shoot,say,land}):sky?createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}):canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
+ const pattern=titan?createTitanPattern({zone,me,b,dist,hurt,say,land}):mirror?createMirrorPattern({zone,me,b,dist,hurt,shoot,say,land,bolts}):desert?createChronoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.2}}):mushroom?createMycoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.28}}):phoenix?createPhoenixPattern({zone,me,b,dist,hurt,shoot,say}):stars?createStarPattern({zone,me,b,dist,hurt,shoot,say,land}):sky?createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}):canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
  function warn(a){
   if(pattern)return pattern.warn(a);
   if(a.kind==='crown'){
@@ -59,9 +61,10 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
  function tick(dt){
   if(phoenix&&pattern.recovering())return;
   const stunned=b.companionStunUntil>elapsed;
-  if(!stunned&&!engine.active&&!((mirror||desert)&&zones.some(z=>z.a.kind==="sweep"))&&!((sky||stars||mushroom||mirror)&&zones.some(z=>z.a.kind==="burst"))){
+  if(!stunned&&!engine.active&&!(titan&&zones.length)&&!((mirror||desert)&&zones.some(z=>z.a.kind==="sweep"))&&!((sky||stars||mushroom||mirror)&&zones.some(z=>z.a.kind==="burst"))){
    clock+=dt*(b.companionSlowUntil>elapsed ? .5 : 1)*(.8+.18*engine.phase);
-   if(mirror){b.u=800+214*Math.sin(clock*.95);b.v=525-60*Math.cos(clock*1.9)}
+   if(titan){b.u=800+201*Math.sin(clock*.7);b.v=564-60*Math.cos(clock*1.4)}
+   else if(mirror){b.u=800+214*Math.sin(clock*.95);b.v=525-60*Math.cos(clock*1.9)}
    else if(desert){b.u=800+197*Math.cos(clock*.84);b.v=527+78*Math.sin(clock*.84)}
    else if(mushroom){b.u=800+200*Math.sin(clock*.85);b.v=541-48*Math.cos(clock*1.7)}
    else if(phoenix){b.u=800+208*Math.sin(clock*.94);b.v=551-61*Math.cos(clock*1.88)}
@@ -77,7 +80,8 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
    if(engine.active){engine.active.at+=dt;for(const z of zones)if(z.at>elapsed-dt)z.at+=dt}
   }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600))if(e.type==='telegraph')warn(e.attack);
   const charge=engine.active?1-(engine.active.at-elapsed)/engine.active.attack.warning:0;
-  if(mirror||desert)b.img.style.transform='translateY('+(-11-10*Math.sin(clock*3)-charge*14)+'px) rotate('+Math.sin(clock*1.6)*5+'deg) scale('+(1+.06*charge)+')';
+  if(titan)pattern.pose(clock,charge);
+  else if(mirror||desert)b.img.style.transform='translateY('+(-11-10*Math.sin(clock*3)-charge*14)+'px) rotate('+Math.sin(clock*1.6)*5+'deg) scale('+(1+.06*charge)+')';
   else if(mushroom){
    const hop=Math.abs(Math.sin(clock*3));
    b.img.style.transform='translateY('+(-hop*21)+'px) scale('+(1+.12*charge-.045*hop)+','+(1-.12*charge+.07*hop)+')'
@@ -85,7 +89,7 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
   else if(sky||stars)b.img.style.transform='translateY('+(-20-14*Math.sin(clock*3)-charge*13)+'px) rotate('+Math.cos(clock*.77)*5+'deg) scale('+(1+.055*charge)+')';
   else if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
   else b.img.style.transform='translateY('+(-9-8*Math.sin(clock*3)-charge*(sea?9:22))+'px) rotate('+Math.sin(clock*1.9)*3+'deg) scale('+(1+(sea ? .045 : .1)*charge)+')';
-  if(!stunned&&dist(me,b)<99)hurt(mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
+  if(!stunned&&dist(me,b)<99)hurt(titan?27:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
   for(let i=zones.length-1;i>=0&&mode==='running';i--){
    const z=zones[i],{a,el}=z,t=elapsed-z.at;
    if(stars&&a.second){
@@ -111,5 +115,5 @@ function createFieldFight({mirror,desert,mushroom,phoenix,stars,sky,canyon,land,
    el.remove();zones.splice(i,1)
   }
  }
- return {boss:b,tick,damage,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
+ return {boss:b,tick,damage,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(titan&&b.guardUntil>elapsed?' · 절대 방어':'')+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
 }
