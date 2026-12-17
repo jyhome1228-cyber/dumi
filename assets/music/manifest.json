@@ -1,0 +1,155 @@
+{
+  "source": "Glorytales CC BY 4.0; OpenGameArt CC0 1.0",
+  "tracks": [
+    {
+      "id": "victory",
+      "file": "assets/music/victory.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/001-TrumpetFlourishShort-100BPM-noloop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "001-TrumpetFlourishShort-100BPM-noloop.mp3"
+    },
+    {
+      "id": "lobby",
+      "file": "assets/music/lobby.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/002-StartMenuScreen-80BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "002-StartMenuScreen-80BPM-loop.mp3"
+    },
+    {
+      "id": "dark",
+      "file": "assets/music/dark.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/003-DarkBackstoryMarch-126BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "003-DarkBackstoryMarch-126BPM-loop.mp3"
+    },
+    {
+      "id": "tutorial",
+      "file": "assets/music/tutorial.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/004-Tutorial-160BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "004-Tutorial-160BPM-loop.mp3"
+    },
+    {
+      "id": "village",
+      "file": "assets/music/village.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/005-HistoricVillage-99BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "005-HistoricVillage-99BPM-loop.mp3"
+    },
+    {
+      "id": "battle",
+      "file": "assets/music/battle.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/006-RhythmBattle-170BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "006-RhythmBattle-170BPM-loop.mp3"
+    },
+    {
+      "id": "forest",
+      "file": "assets/music/forest.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/007-MagicalForest-85BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "007-MagicalForest-85BPM-loop.mp3"
+    },
+    {
+      "id": "sky",
+      "file": "assets/music/sky.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/008-TheSkyClears-88BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "008-TheSkyClears-88BPM-loop.mp3"
+    },
+    {
+      "id": "towers",
+      "file": "assets/music/towers.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/009-ChromaticTowers-135BPM-noloop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "009-ChromaticTowers-135BPM-noloop.mp3"
+    },
+    {
+      "id": "melancholy",
+      "file": "assets/music/melancholy.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/010-MoodyAndSad-96BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "010-MoodyAndSad-96BPM-loop.mp3"
+    },
+    {
+      "id": "road",
+      "file": "assets/music/road.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/013-LongRoad-100BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "013-LongRoad-100BPM-loop.mp3"
+    },
+    {
+      "id": "waltz",
+      "file": "assets/music/waltz.mp3",
+      "source": "https://github.com/0xabad1dea/glorytales/blob/master/tracks/014-CatsEyeWaltz-96BPM-loop.mp3",
+      "author": "0xabad1dea",
+      "license": "CC-BY-4.0",
+      "originalFile": "014-CatsEyeWaltz-96BPM-loop.mp3"
+    },
+    {
+      "id": "vulcan",
+      "file": "assets/music/vulcan.mp3",
+      "source": "https://opengameart.org/content/lava-dungeon-battle",
+      "author": "Sorth",
+      "title": "Lava Dungeon Battle",
+      "license": "CC0-1.0",
+      "originalFile": "lava-dungeon-battle/lava_dungeon_8-bit.mp3"
+    },
+    {
+      "id": "laugo",
+      "file": "assets/music/laugo.mp3",
+      "source": "https://opengameart.org/content/laugos-journey",
+      "author": "Grapestar",
+      "title": "Laugo's Journey",
+      "license": "CC0-1.0",
+      "originalFile": "laugos-journey/laugos_journey.mp3"
+    },
+    {
+      "id": "last-journey",
+      "file": "assets/music/last-journey.mp3",
+      "source": "https://opengameart.org/content/last-journey",
+      "author": "Crocdent",
+      "title": "Last Journey",
+      "license": "CC0-1.0",
+      "originalFile": "last-journey/last_journey_0.mp3"
+    },
+    {
+      "id": "mechanical",
+      "file": "assets/music/mechanical.mp3",
+      "source": "https://opengameart.org/content/mechanical-diamonds",
+      "author": "iamoneabe",
+      "title": "Mechanical Diamonds",
+      "license": "CC0-1.0",
+      "originalFile": "mechanical-diamonds/mech_diamonds_0.mp3"
+    },
+    {
+      "id": "paradise",
+      "file": "assets/music/paradise.mp3",
+      "source": "https://opengameart.org/content/lost-paradise",
+      "author": "outer123",
+      "title": "Lost Paradise",
+      "license": "CC0-1.0",
+      "originalFile": "lost-paradise/lost_paradise.mp3"
+    },
+    {
+      "id": "knight",
+      "file": "assets/music/knight.mp3",
+      "source": "https://opengameart.org/content/last-knight",
+      "author": "tamesu",
+      "title": "Last Knight",
+      "license": "CC0-1.0",
+      "originalFile": "last-knight/last_knight_0.mp3"
+    }
+  ]
+}
