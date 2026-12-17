@@ -6,7 +6,7 @@
  function clearedCount(records){return Array.from({length:20},(_,i)=>i+1).filter(n=>stageCleared(records,n)).length}
  const empty=()=>({version:1,pendingCrystals:0,lastHiddenBoss:null,discovered:[0],highest:1,runs:[],totalRuns:0,clears:0,bestTime:0,bestKills:0,bestDrops:0,bestClear:0,clearedStages:0,selectedStage:0,selectedDifficulty:"normal",stageTimes:{},heroStageTimes:{},relics:{},equippedRelic:0,bp:0,enhancements:{},fieldBag:{},fieldSeen:{},gearOwned:{},gearSlots:{},whaleTickets:0,whaleShards:0,whaleTrials:0,whaleOwned:0,dragonOwned:0,dragonTrials:0,theDragonOwned:0,equippedDuvk:"",duvkPaint:{},dailyClaimDate:"",onlineDay:"",onlineSeconds:0,onlineClaims:0,onlineClaimDate:"",bossDefeats:{}});
  function read(storage){let v=empty();try{let raw=JSON.parse(storage.getItem(KEY)||'null');if(raw&&raw.version===1){Object.assign(v,raw);v.discovered=[...new Set([0,...(Array.isArray(raw.discovered)?raw.discovered.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[])])];v.runs=Array.isArray(raw.runs)?raw.runs.filter(r=>r&&typeof r==='object'&&typeof r.date==='string'&&Number.isFinite(Date.parse(r.date))&&['cleared','dead','abandoned'].includes(r.result)).slice(0,30).map(r=>({...r,level:Math.max(1,num(r.level,12)),time:num(r.time),kills:num(r.kills),count:num(r.count),mapStage:num(r.mapStage??1,20)})):[];for(const k of ['totalRuns','clears','bestTime','bestKills','bestDrops','bestClear'])v[k]=num(v[k]);v.highest=Math.max(1,num(v.highest,12));v.clearedStages=raw.clearedStages==null?(v.clears>0?1:0):num(raw.clearedStages,20);v.selectedStage=num(raw.selectedStage??(v.clears>0?Math.min(20,v.clearedStages+1):0),20);if(!stageAvailable(v,v.selectedStage))v.selectedStage=Math.min(5,v.clearedStages+1);v.bp=raw.bp==null?num(v.runs.reduce((sum,r)=>sum+r.kills,0)):num(raw.bp);v.enhancements=Object.create(null);for(const [id,lv] of Object.entries(raw.enhancements||{})){if(/^[a-z0-9-]{1,40}$/.test(id))v.enhancements[id]=num(lv,10)}v.relics={};for(let n=6;n<=20;n++){v.relics[n]=num(raw.relics?.[n],999999)}v.equippedRelic=num(raw.equippedRelic,23);if(v.equippedRelic<6||(v.equippedRelic<=20?v.relics[v.equippedRelic]<5:(Number(v.hiddenChallenges?.[['machine','giant','liquid'][v.equippedRelic-21]]?.clears||0)+Number(v.hiddenChallenges?.[['machine','giant','liquid'][v.equippedRelic-21]]?.heroClears||0))<5))v.equippedRelic=0;v.stageTimes={};for(let st=0;st<=20;st++){let t=num(raw.stageTimes?.[st]);if(t&&(st>=6||st<=v.clearedStages))v.stageTimes[st]=t}if(v.clearedStages&&!v.stageTimes[1]&&!raw.heroStageTimes?.[1]&&v.bestClear)v.stageTimes[1]=v.bestClear;}v.selectedDifficulty=v.selectedDifficulty==="hero"?"hero":"normal";const heroTimes={};for(let n=0;n<=20;n++){const t=num(v.heroStageTimes?.[n]);if(t)heroTimes[n]=t}v.heroStageTimes=heroTimes;v.pendingCrystals=num(v.pendingCrystals,999999);v.lastHiddenBoss=typeof v.lastHiddenBoss==='string'?v.lastHiddenBoss:null;migrateBag(v);v.dailyClaimDate=typeof v.dailyClaimDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.dailyClaimDate)?v.dailyClaimDate:"";for(const k of ["whaleTickets","whaleShards","whaleTrials","whaleOwned","dragonOwned","dragonTrials","theDragonOwned"])v[k]=num(v[k]);normalizeDuvk(v);normalizeOnline(v);normalizeBosses(v);v.bestDrops=Math.max(v.bestDrops,num(storage.getItem('dumi-drops-best')));let old=num(storage.getItem('dumi-clear-best'));if(old)v.bestClear=v.bestClear?Math.min(v.bestClear,old):old;}catch{}return v}
- function save(storage,records){try{storage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
+ function save(storage,records){try{syncRelics(records);storage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
  function discover(records,level,index){let changed=level>records.highest||!records.discovered.includes(index);records.highest=Math.max(level,records.highest);for(let i=0;i<=index;i++)if(!records.discovered.includes(i))records.discovered.push(i);return changed}
  const rewardMultiplier=s=>s?.difficulty==="hero"?2:1;
  function runBP(s){return (num(s.kills)+299*Math.min(num(s.kills),num(s.bossKills)))*rewardMultiplier(s)}
@@ -25,8 +25,20 @@
  function addItem(r,id,n=1){
   r.fieldBag??={};r.fieldSeen??={};r.fieldBag[id]=num(num(r.fieldBag[id])+n,999999);r.fieldSeen[id]=true
  }
+ // Lifetime rewards unlock Q. Only credit the increase, so sales and crafting survive reload.
+ function syncRelics(r){
+  const credited={...r.relicCredited};
+  for(let i=6;i<=24;i++){
+   const raid=r.hiddenChallenges?.[['machine','giant','liquid','abyss'][i-21]];
+   const total=i<21?num(r.relics?.[i],999999):num(raid?.clears)+num(raid?.heroClears);
+   const delta=total-num(credited[i]);
+   if(delta>0){addItem(r,'boss'+i,delta);credited[i]=total}
+  }
+  r.relicCredited=credited
+ }
  function migrateBag(r){
   for(const key of ['fieldBag','fieldSeen','gearOwned','gearSlots'])if(!r[key]||typeof r[key]!=='object'||Array.isArray(r[key]))r[key]={};
+  syncRelics(r);
   if(r.gemLevels||r.companionLevels)r.legacyEnhancements={...r.legacyEnhancements,...r.gemLevels,...r.companionLevels};
   for(const [key,pool] of [['gems',gems],['companions',companions]]){
    for(const o of pool){const n=num(r[key]?.[o.id],999999);if(n)addItem(r,o.id,n)}
