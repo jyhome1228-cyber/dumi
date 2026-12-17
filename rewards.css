@@ -48,3 +48,29 @@
 #game #overlay #dialog .summonReceipt.reveal .r5 img{filter:drop-shadow(0 1px 15px #ffcc6270)}
 #game #overlay #dialog .summonReceipt.reveal .r3 img{filter:drop-shadow(0 1px 12px #7fe7ff55)}
 #game #overlay #dialog .summonReceipt .receiptTitle strong{display:block}
+html body #game #overlay #dialog.whale-panel .summon-main .summonReceipt{
+ background:radial-gradient(ellipse at center,#103837a6,#031a1aeb),url(assets/duvk/whale-banner.webp) center/cover;
+ border:1px solid #72ffce;isolation:isolate;
+ & .receiptTitle strong{color:#89ffda;text-shadow:0 2px 6px #031d19}
+ &.reveal .receiptTitle strong{color:#ffe097}
+ & li:not(.r5,.r4,.r3){background:#062922bc}
+ &.reveal li{background:none}
+}
+#game #overlay #dialog .victory-hero.defeat-hero{background:radial-gradient(ellipse at 30% 25%,#713e42,#201e26)!important}
+#game #overlay #dialog .defeat-hero .victory-heading h1{color:#ffb6a4!important}
+#game #overlay #dialog .defeat-hero .victory-heading :is(b,span){color:#fff0da!important}
+#game>.killChain,#meadow .killChain{
+ position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:2500;pointer-events:none;white-space:nowrap;
+ font:900 clamp(15px,1.6vw,24px)/1 Pretendard,sans-serif;color:#caffe1;text-shadow:0 2px 5px #082217;
+ background:linear-gradient(90deg,transparent,#052e25de 30% 70%,transparent);padding:7px 42px;letter-spacing:-.04em;
+ & b{display:inline-block;font-size:1.7em;vertical-align:middle;color:#fff7c1;margin-right:4px}
+ &.many{color:#ffe696;background:linear-gradient(90deg,transparent,#4e3114de 30% 70%,transparent)}
+ &.many b{color:#ffc953;text-shadow:0 0 14px #ff9300}
+ & i{position:absolute;left:50%;top:50%;width:4px;height:4px;opacity:0;background:currentColor;box-shadow:0 0 5px currentColor}
+}
+@media(prefers-reduced-motion:no-preference){
+ .killChain b{animation:scoreBounce .32s ease-out}
+ .killChain i{animation:scoreSpark .48s ease-out}
+}
+@keyframes scoreBounce{0%{transform:scale(1.8) rotate(-12deg)}65%{transform:scale(.92)}}
+@keyframes scoreSpark{0%{transform:rotate(var(--ray)) translateX(26px);opacity:1}100%{transform:rotate(var(--ray)) translateX(90px);opacity:0}}

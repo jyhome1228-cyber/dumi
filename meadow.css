@@ -55,3 +55,13 @@
  #meadow aside{bottom:13%}
  #meadow button{min-width:0;font-size:clamp(10px,3cqw,13px)}
 }
+#meadow footer{grid-template-columns:repeat(6,minmax(0,1fr)) 1.45fr 1fr}
+#meadow footer button{min-width:0;touch-action:none}
+#meadow #ffUlt{border-image-source:url(assets/vector/ui/control-gold.svg)}
+#meadow #ffFire{border-image-source:url(assets/vector/ui/emerald.svg)}
+#meadow .ffStick{position:absolute;width:92px;height:92px;border-radius:50%;background:#092e2877;transform:translate(-50%,-50%);box-shadow:inset 0 0 0 2px #defad79f;pointer-events:none}
+#meadow .ffStick i{display:block;margin:26px;width:40px;height:40px;border-radius:50%;background:radial-gradient(at 40% 32%,#ffffdd,#8cbe92);box-shadow:0 4px 12px #041b13a8}
+#meadow .ffDown:not([hidden]){position:absolute;inset:0;z-index:20;background:radial-gradient(ellipse,#271920ad,#160d14ed);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;pointer-events:none}
+#meadow .ffDown strong{font-size:clamp(24px,4vw,48px);color:#ffb6a4}
+#meadow .ffDown small{color:#b9d6cc}
+@container(max-width:780px){#meadow footer{grid-template-columns:repeat(4,minmax(0,1fr))}#meadow #ffAuto{font-size:clamp(9px,2.55cqw,12px)}}

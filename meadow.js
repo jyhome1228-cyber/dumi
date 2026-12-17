@@ -1,3 +1,19 @@
+// Count confirmed defeats on the combat clock, including a single area hit.
+function createKillChain(host){
+ let lastRun,previous=0,lastAt=-Infinity,total=0,banner,timer;
+ return (run,kills,now)=>{
+  if(run!==lastRun||kills<previous){
+   lastRun=run;previous=kills;lastAt=-Infinity;total=0;clearTimeout(timer);banner?.remove();banner=null;return
+  }
+  if(!run||kills===previous)return;
+  total=(now-lastAt<=1.25?total:0)+kills-previous;lastAt=now;previous=kills;
+  if(total<2)return;
+  if(!banner){banner=document.createElement('div');banner.className='killChain';host.append(banner)}
+  banner.classList.toggle('many',total>=5);
+  banner.innerHTML='<b>'+total+'</b> 연속 처치'+Array.from({length:Math.min(14,total+5)},(_,i)=>'<i style="--ray:'+i*137+'deg"></i>').join('');
+  clearTimeout(timer);timer=setTimeout(()=>{banner.remove();banner=null},1200)
+ }
+}
 // Continuous field. Keep dungeon state, tickets and rankings untouched.
 function openFreeField(){
  if(mode!=='ready'||document.getElementById('meadow')||!hasMemberAccess()||window.DumiSave?.isBusy())return;
@@ -8,8 +24,9 @@ function openFreeField(){
  <div class="ffProfile"><img alt=""><div><strong></strong><div class="ffHealth"><i></i><b></b></div></div></div>
  <div class="ffTitle"><small>자유 필드</small><b>햇살 초원</b></div>
  <output>${['처치','획득 BP','아이템','수정체'].map(x=>'<span>'+x+'<b>0</b></span>').join('')}</output>
- </div><aside aria-live="polite"></aside></main>
- <footer><button id="ffInfo">게임 방법</button><button id="ffBurst">땅울림 F</button><button id="ffAuto" aria-pressed="false">자동 사냥 OFF</button><button id="ffLeave">마을로</button></footer>`;
+ </div><aside aria-live="polite"></aside>
+ <div class="ffStick" hidden><i></i></div><div class="ffDown" role="alert" hidden></div></main>
+ <footer><button id="ffInfo">도움말</button><button id="ffJump">점프</button><button id="ffFire">듐 R</button><button id="ffDash">돌격</button><button id="ffBurst">땅울림</button><button id="ffUlt">필살 F</button><button id="ffAuto" aria-pressed="false">자동 사냥 OFF</button><button id="ffLeave">마을로</button></footer>`;
  document.body.append(d);d.showModal();
  const el=q=>d.querySelector(q),cv=el('canvas'),ctx=cv.getContext('2d'),tip=el('aside'),autoBtn=el('#ffAuto'),burst=el('#ffBurst');
  const assets=new Map(),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,l,r)=>Math.max(l,Math.min(r,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -21,6 +38,29 @@ function openFreeField(){
  const cap=c.hp+5*stats.enhance,attack=10+stats.attackBonus+collectionAttackBonus(),player={x:1500,y:946,hp:cap,cap,hero:true,color:c.color,stage:c.stage};
  const enemies=[],drops=[],shots=[],keys=new Set(),bag={},cam={x:1500,y:946};
  let w,h,auto=false,goal=null,time=0,last=performance.now(),frame,shotAt=0,hurtAt=0,burstAt=0,revive=0,notice=0,kills=0,bp=0,count=0,rare=0,done=false;
+ const chain=createKillChain(el('main')),stick=el('.ffStick'),downPanel=el('.ffDown');
+ chain(player,0,0);
+ let stickId=null,origin,sx=0,sy=0,lastTap='',tapAt=-1,jumpAt=-1,jumpBase=0,double=false,alt=0,dashEnd=0,dashAt=0,vx=0,vy=0,ultAt=0,firing=false;
+ const waves=[];
+ const ready=()=>!done&&!revive&&!el('article');
+ function clearMove(){keys.clear();goal=null;stickId=null;stick.hidden=true;sx=sy=0;firing=false;lastTap=''}
+ function jump(){
+  if(!ready())return;
+  if(time-jumpAt<.5){if(double||c.stage<2)return;double=true;jumpBase=alt}
+  else{if(time-jumpAt<.65)return;double=false;jumpBase=0}
+  jumpAt=time;window.DumiAudio?.play('jump')
+ }
+ function dash(x,y){
+  if(!ready()||time<dashAt)return;
+  vx=x;vy=y;dashAt=time+RUSH_COOLDOWN;dashEnd=time+.25;goal=null;particles(player,17,'#acffdf');window.DumiAudio?.play('attack')
+ }
+ function ultimate(){
+  if(!ready()||time<ultAt)return;
+  const targets=enemies.filter(m=>m.hp>0&&dist(player,m)<=500).sort((a,b)=>dist(player,a)-dist(player,b)).slice(0,ULTIMATE_TARGET_LIMIT);
+  if(!targets.length){message('공격 범위에 적이 없어요.',1);return}
+  ultAt=time+ULTIMATE_COOLDOWN;waves.push({...player,t:time,r:500});window.DumiAudio?.play('slam');
+  for(const m of targets){particles(m,18,'#afffda');hit(m,m.gold?50:m.hp)}
+ }
  function resize(){
   const r=cv.getBoundingClientRect(),scale=Math.min(1860/r.width,1060/r.height);
   w=r.width*scale;h=r.height*scale;
@@ -67,24 +107,37 @@ function openFreeField(){
   if(m.gold)DumiCollection.queueCrystals(next);
   if(!DumiRecords.save(gameStorage,next)){m.hp=1;message('저장 실패 · 보상 지급을 다시 시도합니다');return}
   Object.assign(records,next);$('bpCount').textContent=records.bp.toLocaleString('ko-KR');
-  kills++;bp+=reward;if(m.gold)rare++;
+  kills++;chain(player,kills,time);bp+=reward;if(m.gold)rare++;
   if(loot){count++;bag[loot.id]=(bag[loot.id]||0)+1;message((m.gold?'수정체 +1 · ':'')+loot.grade+' · '+loot.name+' +1')}
-  totals();float(m,'+'+reward+' BP','#ffef92',coin);if(loot)drops.push({x:m.x,y:m.y,text:loot.name,color:loot.color,image:art(loot.art),t:time,loot:true});window.DumiAudio?.play('pickup');
+  totals();
+  if(drops.some(q=>q.image===coin&&q.t===time)){
+   const batch=drops.find(q=>q.image===coin&&q.t===time);batch.amount+=reward;batch.text='+'+batch.amount+' BP';batch.x=player.x;batch.y=player.y
+  }else{float(m,'+'+reward+' BP','#ffef92',coin);drops.at(-1).amount=reward}if(loot)drops.push({x:m.x,y:m.y,text:loot.name,color:loot.color,image:art(loot.art),t:time,loot:true});window.DumiAudio?.play('pickup');
   m.respawn=time+rand(32,48);m.newGold=!m.gold&&Math.random()<.005&&!enemies.some(e=>e.newGold||e.gold&&e.hp>0)
  }
  function pulse(){
   if(time<burstAt||revive||done||el('article'))return;
-  burstAt=time+9;particles(player,34,"#fff6bb");window.DumiAudio?.play('slam');
-  for(const e of enemies)if(dist(player,e)<205)hit(e,attack*3)
+  burstAt=time+6;jumpAt=-1;alt=0;waves.push({...player,t:time,r:246});particles(player,34,"#fff6bb");window.DumiAudio?.play('slam');
+  for(const e of enemies)if(dist(player,e)<246)hit(e,attack*3)
  }
  function update(dt){
   time+=dt;if(time>notice&&tip.textContent)tip.textContent='';
-  burst.disabled=burstAt>time||!!revive;
-  const caption=burstAt>time?'땅울림 '+Math.ceil(burstAt-time)+'초':'땅울림 F';if(burst.textContent!==caption)burst.textContent=caption;
-  if(revive){
-   if(time<revive)return;
-   revive=0;player.hp=cap;player.x=1500;player.y=946;hurtAt=time+3
+  for(const [button,label,until] of [[burst,'땅울림',burstAt],[el('#ffDash'),'돌격',dashAt],[el('#ffUlt'),'필살 F',ultAt]]){
+   const caption=until>time?label+' '+Math.ceil(until-time)+'초':label;
+   button.disabled=until>time||!!revive;if(button.textContent!==caption)button.textContent=caption
   }
+  if(revive){
+   if(time<revive){downPanel.querySelector('span').textContent=Math.ceil(revive-time)+'초 후 중앙에서 부활합니다';return}
+   downPanel.hidden=true;revive=0;player.hp=cap;player.x=1500;player.y=946;hurtAt=time+3
+  }
+  const jt=(time-jumpAt)/.5;
+  if(jt>=1&&alt>0){
+   particles(player,14,'#caffbf');window.DumiAudio?.play('touchdown');
+   for(const m of enemies)if(dist(player,m)<126)hit(m,attack)
+  }
+  alt=jt<1?jumpBase*(1-jt*jt)+95*Math.sin(Math.PI*jt):0;
+  const rushing=time<dashEnd;
+  if(rushing){walk(player,{x:player.x+vx*120,y:player.y+vy*120},1020,dt);particles(player,3,'#bcffe7')}
   let target=null,near=Infinity;
   for(let i=enemies.length-1;i>=0;i--){
    const m=enemies[i];
@@ -93,7 +146,8 @@ function openFreeField(){
     enemies.splice(i,1);spawn(!!m.newGold);continue
    }
    let r=dist(player,m);
-   if(!target||m.gold||(!target.gold&&r<near)){target=m;near=r}
+   if(rushing&&r<93&&m.rushed!==dashEnd){m.rushed=dashEnd;hit(m,attack*2);if(m.hp<=0)continue}
+   if(!target||r<near){target=m;near=r}
    if(r<175&&r>42)walk(m,player,62,dt);
    else if(r>=175)walk(m,{x:m.sx+95*Math.cos(time*.55+m.phase),y:m.sy+54*Math.sin(time*.71+m.phase)},38,dt);
    // Separate overlapping silhouettes in projected ground space.
@@ -105,21 +159,24 @@ function openFreeField(){
     }
     bound(m)
    }
-   if(r<48&&time>=hurtAt){
+   if(r<48&&time>=hurtAt&&alt<25&&!rushing){
     const loss=Math.max(2,Math.ceil((m.gold?16:9)-stats.defenseBonus));
     player.hp-=loss;hurtAt=time+1.2;player.flash=time+.2;float(player,'−'+loss,'#ffae9e');
-    if(player.hp<=0){revive=time+3;goal=null;message('3초 후 들판 중앙에서 부활해요',3);return}
+    if(player.hp<=0){revive=time+3;player.hp=0;clearMove();shots.length=0;jumpAt=-1;alt=0;
+    downPanel.innerHTML='<strong>전투 실패</strong><span>3초 후 중앙에서 부활합니다</span><small>획득한 보상은 유지됩니다</small>';downPanel.hidden=false;return}
    }
   }
-  const down=(a,b)=>Number(keys.has(a)||keys.has(b)),dx=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),dy=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
-  const to=dx||dy?{x:player.x+dx*80,y:player.y+dy*80}:goal||(auto&&near>150?target:null);
+  const down=(a,b)=>Number(keys.has(a)||keys.has(b)),dx=sx||down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),dy=sy||down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
+  const quarry=auto&&near>300?enemies.find(m=>m.gold&&m.hp>0):null;
+  const to=dx||dy?{x:player.x+dx*80,y:player.y+dy*80}:goal||quarry||(auto&&near>150?target:null);
   player.moving=!!to;
-  if(to){walk(player,to,248,dt);if(goal&&dist(goal,player)<4)goal=null}
-  if(target&&near<300&&time>=shotAt){
-   shots.push({x:player.x,y:player.y,target});shotAt=time+.51;player.fired=time;if(!to){player.angle=target.x<player.x?2:5;player.mirror=false}window.DumiAudio?.play('attack')
+  if(to&&!rushing){walk(player,to,350,dt);if(goal&&dist(goal,player)<4)goal=null}
+  if(target&&near<((firing||keys.has('TapFire')||keys.has('KeyR'))?620:300)&&time>=shotAt){
+   shots.push({height:alt,born:time,x:player.x,y:player.y,target});shotAt=time+.51;player.fired=time;if(!to){player.angle=target.x<player.x?2:5;player.mirror=false}window.DumiAudio?.play('attack')
   }
+  keys.delete('TapFire');
   for(let i=shots.length-1;i>=0;i--){
-   const s=shots[i];walk(s,s.target,540,dt);
+   const s=shots[i];walk(s,s.target,800,dt);
    if(s.target.hp<=0||!enemies.includes(s.target))shots.splice(i,1);
    else if(dist(s,s.target)<18){hit(s.target,attack);shots.splice(i,1)}
   }
@@ -169,13 +226,13 @@ function openFreeField(){
    ctx.lineWidth=3;ctx.strokeStyle=p.gold?'#fff1a0':'#f4fff7';ctx.beginPath();ctx.ellipse(0,0,size*.55,size*.136,0,0,7);ctx.stroke();ctx.restore();
    if(p.gold)glow(0,-size*.45,size,'#ffdc6399')
   }
-  ctx.save();ctx.translate(0,-hop);ctx.scale((p.mirror?-1:1)*(1-stretch),1+stretch);
+  ctx.save();ctx.translate(0,-hop-(p.hero?alt:0));ctx.scale((p.mirror?-1:1)*(1-stretch),1+stretch);
   ctx.rotate((moving?.046:0)*Math.sin(beat)+recoil*.12);
   if(recoil>.5)ctx.globalAlpha=.66;
   if(img.naturalWidth)ctx.drawImage(img,-size/2,-size,size,size);
   if(p.hero&&gear[a]?.naturalWidth)ctx.drawImage(gear[a],-size/2,-size,size,size);
   ctx.restore();
-  const y=-size-17;
+  const y=-size-17-(p.hero?alt:0);
   if(!p.hero){
    bar(-size*.37,y,size*.74,8,'#18251bdb');
    bar(-size*.37+1,y+1,(size*.74-2)*p.hp/p.cap,6,p.gold?'#ffdf84':'#ff856b');
@@ -205,20 +262,23 @@ function openFreeField(){
   }
   ctx.globalAlpha=1;
   if(goal)oval(goal.x,floorY(goal.y),15,6,'#fffabaaf');
-  const u=(time-burstAt+9)/.64;
+  for(let i=waves.length-1;i>=0;i--){
+  const wave=waves[i],u=(time-wave.t)/.64;
+  if(u>=1){waves.splice(i,1);continue}
   if(u>=0&&u<1){
-   ctx.save();ctx.translate(player.x,floorY(player.y));ctx.scale(1,h*.55/990);
+   ctx.save();ctx.translate(wave.x,floorY(wave.y));ctx.scale(1,h*.55/990);
    for(const t of [u,u-.13])if(t>=0){
-    const r=205*Math.sqrt(t);ctx.globalAlpha=1-t;
+    const r=wave.r*Math.sqrt(t);ctx.globalAlpha=1-t;
     const g=ctx.createRadialGradient(0,0,0,0,0,r+1);g.addColorStop(.64,'#fffaa000');g.addColorStop(.94,'#fffabece');g.addColorStop(1,'#fffbd900');oval(0,0,r,r,g)
    }
    ctx.restore()
+  }
   }
   const live=enemies.filter(e=>e.hp>0);
   live.concat(rocks,revive?[]:[player]).filter(e=>Math.abs(e.x-x-w/2)<w/2+160).sort((a,b)=>a.y-b.y).forEach(paint);
   for(const s of shots){
    const angle=Math.atan2(floorY(s.target.y)-floorY(s.y),s.target.x-s.x);
-   ctx.save();ctx.translate(s.x,floorY(s.y)-40);ctx.rotate(angle);
+   ctx.save();ctx.translate(s.x,floorY(s.y)-40-s.height*Math.max(0,1-(time-s.born)*3));ctx.rotate(angle);
    for(let i=4;i>=0;i--)glow(-i*10,0,22-i*3,'#70ffd2a0');
    oval(0,0,11,8,'#f2ffac');ctx.restore()
   }
@@ -233,6 +293,10 @@ function openFreeField(){
    label(a.x,py,a.text,a.image?25:21,a.color)
   }
   ctx.restore();
+  if(player.hp<cap*.25&&!revive){
+   const edge=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w,h)/2);
+   edge.addColorStop(.48,'transparent');edge.addColorStop(1,'rgba(190,15,32,'+(.5+.16*Math.sin(time*5))+')');ctx.fillStyle=edge;ctx.fillRect(0,0,w,h)
+  }
   const mw=compact?128:206,mh=mw*.5,left=w-mw-18,top=h-mh-18;
   ctx.save();ctx.translate(left,top);ctx.beginPath();ctx.roundRect(0,0,mw,mh,10);ctx.clip();
   if(bg.naturalWidth)ctx.drawImage(bg,0,0,mw,mh);ctx.fillStyle='#09281fb8';ctx.fillRect(0,0,mw,mh);
@@ -253,7 +317,7 @@ function openFreeField(){
   if(mode==='ready')show('ready')
  }
  function panel(title,copy,exit){
-  keys.clear();goal=null;el('article')?.remove();
+  clearMove();el('article')?.remove();
   const box=document.createElement('article');
   box.innerHTML='<div><h2>'+title+'</h2><p>'+copy+'</p><button>'+(exit?'마을로 돌아가기':'계속하기')+'</button></div>';
   d.append(box);box.querySelector('button').onclick=()=>exit?close():box.remove();box.querySelector('button').focus()
@@ -266,21 +330,51 @@ function openFreeField(){
  }
  d.oncancel=e=>{e.preventDefault();if(el('article')&&!done)el('article').remove();else leave()};
  el('#ffLeave').onclick=leave;
- el('#ffInfo').onclick=()=>panel('햇살 들판','방향키나 화면 터치로 이동하면 가까운 적을 공격해요.<br>자동 사냥을 켜면 적을 찾아 이동하고 땅울림도 사용해요.<br>일반 몬스터 한 마리당 2 BP · 아이템 확률 3%<br>일반 몬스터가 다시 나타날 때 0.5% 확률로 황금 튜미 등장<br>황금 튜미는 한 번에 한 마리만 45초 동안 머물러요.<br>처치 시 45 BP와 희귀 아이템, 수정체를 하나씩 획득해요.<br>경험치와 입장료는 없어요. 탭을 숨기면 사냥을 멈춰요.');
+ el('#ffInfo').onclick=()=>panel('자유 필드','방향키 · WASD · 화면 드래그로 이동<br>스페이스 점프 · R 원거리 공격 · F 필살기<br>좌우 또는 위 두 번으로 돌격 · 아래 두 번으로 땅울림<br>가까운 적은 자동 공격합니다. 자동 사냥을 켜면 이동도 자동으로 진행해요.');
+ el('#ffJump').onclick=jump;el('#ffUlt').onclick=ultimate;
+ el('#ffDash').onclick=()=>dash(...(sx||sy?[sx,sy]:[player.angle===2?-1:1,0]));
+ const fire=el('#ffFire');
+ fire.onpointerdown=e=>{fire.setPointerCapture(e.pointerId);firing=true};
+ fire.onlostpointercapture=()=>firing=false;
+ fire.onclick=()=>{if(ready())keys.add('TapFire')};
  burst.onclick=pulse;
  autoBtn.onclick=()=>{auto=!auto;goal=null;autoBtn.setAttribute('aria-pressed',auto);autoBtn.textContent='자동 사냥 '+(auto?'ON':'OFF');message(auto?'자동 사냥 시작 · 황금 튜미 우선 추적':'직접 이동 · 근거리 자동 공격')};
  cv.onpointerdown=e=>{
-  const r=cv.getBoundingClientRect();goal={x:viewX()+(e.clientX-r.left)*w/r.width,y:490+((e.clientY-r.top)/r.height-.345)*990/.55};bound(goal)
+  if(!ready()||stickId!==null)return;
+  stickId=e.pointerId;cv.setPointerCapture(stickId);origin={x:e.clientX,y:e.clientY};goal=null
  };
+ cv.onpointermove=e=>{
+  if(e.pointerId!==stickId)return;
+  const x=e.clientX-origin.x,y=e.clientY-origin.y,r=Math.hypot(x,y);
+  if(r<7){sx=sy=0;stick.hidden=true;return}
+  const bounds=cv.getBoundingClientRect();origin.moved=true;stick.hidden=false;
+  stick.style.left=origin.x-bounds.left+'px';stick.style.top=origin.y-bounds.top+'px';
+  sx=x/r;sy=y/r;stick.firstChild.style.transform='translate('+sx*26+'px,'+sy*26+'px)'
+ };
+ cv.onpointerup=e=>{
+  if(e.pointerId!==stickId)return;
+  if(!origin.moved){const r=cv.getBoundingClientRect();goal={x:viewX()+(e.clientX-r.left)*w/r.width,y:490+((e.clientY-r.top)/r.height-.345)*990/.55};bound(goal)}
+  stickId=null;stick.hidden=true;sx=sy=0
+ };
+ cv.onlostpointercapture=e=>{if(stickId===e.pointerId){stickId=null;stick.hidden=true;sx=sy=0}};
+ const dirs={KeyA:'left',KeyD:'right',KeyS:'down',KeyW:'up',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
  window.addEventListener('keydown',e=>{
-  if(el('article')||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(/^(Arrow(Up|Down|Left|Right)|Key[WASDF])$/.test(e.code)){
-   e.preventDefault();e.stopImmediatePropagation();
-   if(e.code==='KeyF'){if(!e.repeat)pulse()}else{keys.add(e.code);goal=null}
+  if(!ready()||e.metaKey||e.ctrlKey||e.altKey)return;
+  const dir=dirs[e.code];
+  if(!dir&&!['Space','KeyF','KeyR'].includes(e.code))return;
+  e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  if(e.code==='Space')jump();
+  else if(e.code==='KeyF')ultimate();
+  else{
+   keys.add(e.code);if(!dir){keys.add('TapFire');return}goal=null;
+   if(lastTap===dir&&time-tapAt<=.35){
+    if(dir==='down')pulse();else dash(dir==='left'?-1:dir==='right'?1:0,dir==='up'?-1:0);
+    lastTap=''
+   }else{lastTap=dir;tapAt=time}
   }
  },{capture:true,signal});
  window.addEventListener('keyup',e=>keys.delete(e.code),{signal});
- window.addEventListener('blur',()=>keys.clear(),{signal});
+ window.addEventListener('blur',clearMove,{signal});
  for(let i=0;i<34;i++)spawn();
- totals();message('방향키 · 터치 이동　근처 적 자동 공격',5);frame=requestAnimationFrame(loop)
+ totals();message('이동 · 방향키 / 드래그　점프 · Space　공격 · R　필살 · F',5);frame=requestAnimationFrame(loop)
 }
