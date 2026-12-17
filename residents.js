@@ -52,7 +52,10 @@ function villageResidents(world,party){
   const limit=Math.min(queue.length,w<560?4:h<420?5:w<1030?8:12);
   for(let i=0;i<limit;i++){
    const spot=place(x,y);if(!spot)break;
-   const el=node('walker'),img=new Image();img.alt='';img.draggable=false;el.append(img);
+   const el=node('walker'),img=new Image();
+   el.style.pointerEvents='auto';el.style.cursor='pointer';el.style.touchAction='manipulation';
+   el.title='머리 쿵! +1 BP · 1% 확률로 +10 BP';
+   img.alt='';img.draggable=false;el.append(img);
    const p={...spot,el,img,speed:random(.65,1.25)*unit,wait:random(0,1.7),phase:random(0,6),turn:0,swap:clock+random(18,36)};
    assign(p,queue.shift());el.style.width=unit+'px';walkers.push(p);
   }
@@ -120,7 +123,17 @@ function villageResidents(world,party){
    p.art.style.transform='scaleX('+((dir>0?-1:1)*Math.max(.55,Math.min(1,Math.abs(dir)*9)))+') rotate('+(Math.sin(clock*1.65+p.i)*4)+'deg)';
   }
  }
- return {layout,tick(dt,x,y){
+ function headAt(x,y,el){
+  let hit=null,best=1;
+  for(const p of walkers){
+   if(p.fade)continue;
+   const size=unit*(.81+.26*p.y/height);
+   const d=el?(el===p.el?0:Infinity):Math.hypot((p.x-x)/(size*.76),(p.y-y)/(size*.64));
+   if(d<best){best=d;hit={x:p.x,y:p.y-size,el:p.el}}
+  }
+  return hit
+ }
+ return {layout,headAt,tick(dt,x,y){
   if(still||(!walkers.length&&!flyers.length))return;
   elapsed+=dt;if(elapsed<1/32)return;
   clock+=elapsed;draw(elapsed,x,y);elapsed=0

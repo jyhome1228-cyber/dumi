@@ -85,11 +85,11 @@ function mountVillage(world,images,active,party){
  const taps=new Set(),keys=new Map(),controller=new AbortController(),opts={signal:controller.signal};
  const directions={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let wearAngle=5,jumpAt=-Infinity;
+ let wearAngle=5,jumpAt=-Infinity,landing=false,lastReward=-Infinity;
  function jump(){
   const now=performance.now();
   if(now-jumpAt<500||patrol.hidden||!active()||document.hidden)return false;
-  jumpAt=now;window.DumiAudio?.play('jump');return true
+  landing=true;if(auto){auto=false;path=[]}jumpAt=now;window.DumiAudio?.play('jump');return true
  }
  world.addEventListener('villagejump',jump,opts);
  let x,y,w,h,terrain,path=[],last=performance.now(),auto=!reduced,wait=last+1800,dirty=true;
@@ -113,7 +113,7 @@ function mountVillage(world,images,active,party){
   if(start){[x,y]=start;residents.layout(w,h,size,terrain,x,y,reduced)}
   path=[];dirty=false;
  }
- function stop(){taps.clear();keys.clear();path=[]}
+ function stop(){landing=false;taps.clear();keys.clear();path=[]}
  function press(id,d){auto=false;path=[];keys.set(id,d);taps.add(id)}
  function release(id){
   const d=keys.get(id);keys.delete(id);
@@ -127,17 +127,27 @@ function mountVillage(world,images,active,party){
  document.addEventListener('keyup',e=>release(e.code||e.key),opts);
  window.addEventListener('blur',stop,opts);
  document.addEventListener('visibilitychange',stop,opts);
- // Only a direct tap on the selected character earns BP. Space stays a movement action.
+ // A tap and a landing share the same reward gate.
  function pet(){
   if(!world.isConnected||!terrain||document.querySelector('dialog[open]:not(#dialog)')||!jump())return;
-  path=[];wait=performance.now()+1800;
+  landing=false;
+  rewardAt(x,y-patrol.offsetHeight-(reduced?46:Math.min(82,h*.17)+28))
+ }
+ function rewardAt(px,py,el){
+  const now=performance.now();
+  if(now-lastReward<500||!world.isConnected||!active()||document.hidden||document.querySelector('dialog[open]:not(#dialog)'))return;
   const amount=party.petReward();
   if(!amount)return;
+  lastReward=now;
+  if(el){
+   window.DumiAudio?.play('jump');
+   if(!reduced)el.animate([{scale:'1'},{scale:'1.16 .76',offset:.18},{scale:'.94 1.1',translate:'0 -9px',offset:.52},{scale:'1',translate:'0 0'}],{duration:365,easing:'ease-out'})
+  }
   const reward=document.createElement('span');
   reward.className='village-reward'+(amount===10?' lucky':'');
   reward.textContent=(amount===10?'✦ ':'')+'+'+amount+' BP';
-  reward.style.left=clampReward(x,w)+'px';
-  reward.style.top=Math.max(105,y-patrol.offsetHeight-(reduced?46:Math.min(82,h*.17)+28))+'px';
+  reward.style.left=clampReward(px,w)+'px';
+  reward.style.top=Math.max(105,py)+'px';
   world.append(reward);
   if(amount===10)window.DumiAudio?.play('pickup');
   setTimeout(()=>reward.remove(),1100)
@@ -149,6 +159,13 @@ function mountVillage(world,images,active,party){
  sprite.addEventListener('click',e=>{if(e.detail===0)pet()},opts);
  world.onpointerdown=e=>{
   if(!terrain||e.target.closest('button,.lobby-footer')||e.button!==0)return;
+  const walker=e.target.closest('.resident.walker');
+  if(walker){
+   e.preventDefault();
+   const hit=e.isPrimary&&residents.headAt(0,0,walker);
+   if(hit)rewardAt(hit.x,hit.y,hit.el);
+   return
+  }
   if(e.target===sprite){
    e.preventDefault();
    if(e.isPrimary)pet();
@@ -173,6 +190,11 @@ function mountVillage(world,images,active,party){
    shadow.style.opacity=rise?String(1-.55*rise):''
   }
   residents.tick(dt,x,y);
+  if(landing&&phase>=.72){
+   const hit=residents.headAt(x,y);
+   if(hit||phase===1)landing=false;
+   if(hit&&now-jumpAt<600)rewardAt(hit.x,hit.y,hit.el)
+  }
   if(auto&&!path.length&&now>wait){path=terrain.route(x,y,w*(x>w*.5?.31:.69),h*.72);wait=now+2400}
   if(!resized&&!keys.size&&!path.length){party.wear?.(sprite,wearAngle);patrol.classList.remove('walking');return}
   taps.clear();
