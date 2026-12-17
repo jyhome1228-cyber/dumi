@@ -57,8 +57,9 @@ function openGrove(wreck=false){
   if(twice)return sign===1?quake():dash(0,-1)
  }
  function quake(){
-  if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||elapsed<quakeAt)return false;
-  lower();quakeAt=elapsed+6;grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
+  const diving=elapsed<hopEnd;
+  if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||(!diving&&elapsed<quakeAt))return false;
+  lower();if(diving)hopStart=0;else quakeAt=elapsed+6;grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
   window.DumiAudio?.play('slam');me.landed=elapsed;battleDepth.foot(me,node,me.v,true);
   const radius=!wreck&&activeTrait()==='orange'?246*1.15:246, killsBefore=state.kills;
   fieldSkills.pulse('#ffcb75',radius);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
@@ -75,11 +76,11 @@ function openGrove(wreck=false){
   popup(count?'땅울림 · '+count+'마리 적중':'땅울림','#ffe695');return true
  }
  function skillUI(){
-  const dashWait=Math.ceil(rushReadyAt-elapsed),quakeWait=Math.ceil(quakeAt-elapsed);
+  const dashWait=Math.ceil(rushReadyAt-elapsed),diving=elapsed<hopEnd,quakeWait=diving?0:Math.ceil(quakeAt-elapsed);
   setText(skills.firstChild,'↑↑ 돌격  '+(dashWait>0?dashWait+'초':'준비'));
-  setText(skills.lastChild,'↓↓ 땅울림  '+(quakeWait>0?quakeWait+'초':'준비'));
+  setText(skills.lastChild,diving?'↓↓ 내려찍기 준비':'↓↓ 땅울림  '+(quakeWait>0?quakeWait+'초':'준비'));
   skills.firstChild.classList.toggle('waiting',dashWait>0);skills.lastChild.classList.toggle('waiting',quakeWait>0);
-  setText(label,quakeWait>0?quakeWait+'초':'땅울림');
+  setText(label,diving?'내려찍기':quakeWait>0?quakeWait+'초':'땅울림');
   if(mode==='running')battleCues.sync(bossMob,wreck?bossMob?.c.name:bossName);
   if(bossMeter.hidden!==!bossMob)bossMeter.hidden=!bossMob;
   if(bossMob){
@@ -368,7 +369,7 @@ function openGrove(wreck=false){
   // Unarmed forest attacks take two hits. Keep special attacks and boss scaling.
   if(free){
    if(kind==='blast')power=10+playerAttackBonus();
-   else if(kind==='skillKill')power=whaleRideSpecies==='dragon'?e.maxHp/2:100;
+   else if(kind==='skillKill'&&whaleRideSpecies!=='dragon')power=100;
    else if(power<e.hp)power*=5;
   }else if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0);
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
@@ -863,7 +864,7 @@ function openGrove(wreck=false){
   }
   if(free){
    if(mobileAttackPointer!==null||free.auto||enemies.some(e=>dist(e,me)<300))attackGrove();
-   if(free.auto&&elapsed>=quakeAt&&enemies.filter(e=>dist(me,e)<200).length>=2)quake()
+   if(free.auto&&elapsed>=hopEnd&&elapsed>=quakeAt&&enemies.filter(e=>dist(me,e)<200).length>=2)quake()
   }else if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
 
   if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
@@ -872,7 +873,7 @@ function openGrove(wreck=false){
    for(const e of [...targets()]){
     const dragon=whaleRideSpecies==='dragon';
     if(dist(e,me)>=(dragon?155:225))continue;
-    strike(e,dragon?(e.big?8:e.maxHp/2):10,'skillKill')
+    strike(e,dragon?(e.big?8:e.golden?e.maxHp/2:e.hp):10,'skillKill')
    }}
   if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'skillKill');impact(me,'#ffef85')}
   routeBudget=1;indexMobs();

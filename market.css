@@ -273,3 +273,12 @@ html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))
  #bazaar.gearing aside:has(.recipe)>p{font-size:12px}
  #bazaar.gearing aside:has(.recipe)>.recipe,#bazaar.gearing aside:has(.recipe)>button{grid-column:1/-1;align-self:stretch}
 }
+
+#bazaar aside:has(.sell) .quantity>div{justify-content:center;gap:6px}
+#bazaar aside .quantity label{padding:0;justify-content:center;flex:0 1 78px}
+#bazaar aside .quantity input{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+#bazaar aside .saleGroup{grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 0;padding:0 0 4px;border-top:1px solid #a6c5a947}
+#bazaar aside .saleGroup summary{cursor:pointer;padding:10px 2px;color:#c9dfd2;font-size:13px;word-break:keep-all}
+#bazaar aside .saleGroup button.bulk{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;align-items:center;width:100%;margin:4px 0;background:#0c2a24;border:1px solid #578171;color:#f1eed8;padding:9px;font-size:13px}
+#bazaar aside .saleGroup button.bulk b{color:#ffdf96;white-space:nowrap}
+#bazaar aside .saleGroup button.bulk:hover{background:#215444}

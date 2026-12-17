@@ -143,6 +143,7 @@ const DumiMarket=(()=>{
   const ask=options=>DumiDecision.ask({...options,balance:records.bp});
   const parts=lines=>lines.map(([x,n])=>[x.name,'× '+fmt(n)]);
   async function sale(lines){
+   if(!lines.length||lines.some(([o,n])=>!Number.isSafeInteger(n)||n<1||n>count(records,o)))return;
    const sum=lines.reduce((s,[o,n])=>s+n*o.price,0);
    if(records.bp+sum>100000000){foot.textContent='BP 한도를 초과합니다.';return}
    const label=lines.length===1?lines[0][0].name+' '+lines[0][1]+'개':'목록에 있는 '+lines.length+'종 전부';
@@ -324,7 +325,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
+   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 일반 아이템 1개당 구매 100 BP / 판매 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
    if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';
@@ -346,7 +347,7 @@ const DumiMarket=(()=>{
    }
    list.scrollTop=keep;const o=selected,n=count(records,o);
    if(equip){equipment(o);return}
-   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(['atk1','def1'].includes(o.id)?' · 듀미 및 장비 강화':common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 판매용')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div><div>판매가<b>'+fmt(o.price)+' BP</b></div></div>';
+   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(['atk1','def1'].includes(o.id)?' · 듀미 및 장비 강화':common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 판매용')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div><div>개당 판매가<b>'+fmt(o.price)+' BP</b></div></div>';
    const usedBy=gear.find(g=>g.material===o);
    if(usedBy)detail.insertAdjacentHTML('beforeend','<small>'+usedBy.name+' 강화 재료</small>');
    if(tab!==3){
@@ -365,7 +366,7 @@ const DumiMarket=(()=>{
    }
    const action=buy?'구매':'판매';
    detail.insertAdjacentHTML('beforeend','<div class="quantity"><small>'+action+' 수량</small><div><button aria-label="한 개 줄이기">−</button><label>×<input aria-label="'+action+' 수량" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+(buy&&refill?refill.n:1)+'"></label><button aria-label="한 개 늘리기">+</button><button>최대</button></div></div>');
-   const input=get('aside input'),[minus,plus,max]=detail.querySelectorAll('.quantity button');
+   const input=detail.querySelector('.quantity input'),[minus,plus,max]=detail.querySelectorAll('.quantity button');
    const submit=button('',async()=>{
     const q=input.valueAsNumber;
     if(!buy)return sale([[o,q]]);
@@ -378,15 +379,29 @@ const DumiMarket=(()=>{
     const q=input.valueAsNumber;minus.disabled=q<=1;plus.disabled=q>=limit;max.disabled=!limit||q===limit;
     const invalid=!Number.isInteger(q)||q<1;
     submit.disabled=invalid||q>limit;
-    submit.textContent=invalid?'수량 확인':q>limit?(buy?(q+n>999999?'보유 한도 초과':'BP 부족'):'보유 수량 부족'):fmt(q*unit)+' BP에 '+action
+    submit.textContent=invalid?'수량 확인':q>limit?(buy?(q+n>999999?'보유 한도 초과':'BP 부족'):'보유 수량 부족'):fmt(q)+'개 '+action+' · '+(buy?'−':'+')+fmt(q*unit)+' BP'
    }
    function set(q){input.value=Math.max(1,Math.min(limit,q||1));update()}
    minus.onclick=()=>set(input.valueAsNumber-1);plus.onclick=()=>set(input.valueAsNumber+1);max.onclick=()=>set(limit);
    input.oninput=update;update();
    if(refill)button('장비 강화로 돌아가기',()=>change(5,refill.gear)).className='bulk';
    const owned=rows.filter(x=>count(records,x)),cheap=owned.filter(x=>x.tier<2);
-   if(cheap.length)button('목록 일반·고급 일괄 판매',()=>sale(cheap.map(x=>[x,count(records,x)]))).className='bulk';
-   if(owned.length>1)button('목록 전체 판매 · '+fmt(owned.reduce((s,x)=>s+count(records,x)*x.price,0))+' BP',()=>sale(owned.map(x=>[x,count(records,x)]))).className='bulk'
+   if(owned.length>1){
+    const group=document.createElement('details');group.className='saleGroup';
+    group.innerHTML='<summary>검색 목록 일괄 판매 · '+owned.length+'종</summary>';
+    detail.append(group);
+    const option=(name,items)=>{
+     const lines=items.map(x=>[x,count(records,x)]);
+     const amount=lines.reduce((v,[x,q])=>v+x.price*q,0);
+     const qty=lines.reduce((v,[x,q])=>v+q,0);
+     const b=button('',()=>sale(lines));b.className='bulk';
+     b.innerHTML='<span>'+name+' · '+fmt(qty)+'개</span><b>+'+fmt(amount)+' BP</b>';
+     group.append(b)
+    };
+    if(cheap.length)option('일반·고급',cheap);
+    if(owned.length>cheap.length)option('전체 등급',owned);
+    group.ontoggle=()=>{if(group.open)group.scrollIntoView({block:'nearest'})}
+   }
   }
   tabs.forEach((b,i)=>b.onclick=()=>change(i));
   filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
