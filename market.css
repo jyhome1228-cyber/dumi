@@ -157,3 +157,6 @@ html body #game #overlay #dialog .forge-tabs[hidden]{display:none!important}
 #openGear .fit-art{width:34px;max-width:100%}
 html body #dialog #openGear .fit-art img{position:absolute;inset:0;width:100%!important;height:100%!important;object-position:center bottom}
 html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bazaar aside .trade-modes{display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-column:1/-1;margin:6px 0}
+#bazaar aside .trade-modes button{margin:0;padding:6px 2px;font-size:13px;background:#0c3028;border:1px solid #587664}
+#bazaar aside .trade-modes button[aria-pressed=true]{color:#ffe9ab;background:#216649;border-color:#e8c979}
