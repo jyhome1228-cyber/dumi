@@ -3,8 +3,8 @@
 const num=(v)=>Math.max(0,Math.min(100000000,Math.floor(Number(v)||0)));
 const day=(now=new Date())=>new Date(now.getTime()+32400000).toISOString().slice(0,10);
 const missions=[
- {id:'m-kills',name:'숲의 수호자',desc:'일반 몬스터 30마리 처치',key:'kills',goal:30,bp:50,tickets:0},
- {id:'m-boss',name:'보스 사냥',desc:'보스 1마리 격파',key:'bosses',goal:1,bp:75,tickets:1},
+ {id:'m-kills',name:'숲의 수호자',desc:'일반 몬스터 30마리 처치',key:'kills',goal:30,bp:150,tickets:0},
+ {id:'m-boss',name:'보스 사냥',desc:'보스 1마리 격파',key:'bosses',goal:1,bp:300,tickets:1},
  {id:'m-items',name:'숲의 보물',desc:'아이템 20개 수집',key:'items',goal:20,bp:50,tickets:0}
 ];
 const achievements=[

@@ -8,7 +8,7 @@ const DumiMarket=(()=>{
  }).concat(DumiRecords.gems.map(o=>({...o,tier:grades.indexOf(o.grade)})),DumiRecords.companions.map((o,i)=>({...o,tier:[2,2,3,2,3,2,4,3,4][i]})));
  const pools=grades.map((_,i)=>items.filter(o=> o.tier===i));
  items.forEach(o=>Object.assign(o,{grade:grades[o.tier],price:prices[o.tier],color:colors[o.tier],chance:12*weights[o.tier]/100/pools[o.tier].length}));
- // Boss rewards are guaranteed by encounters and stay outside random field pools.
+ // Boss drops are rolled separately from the field pools.
  const craftingPools=pools.map(pool=>pool.slice());
  function registerBossItems(){
   if(items.some(o=>o.boss))return;
@@ -16,7 +16,7 @@ const DumiMarket=(()=>{
    const tier=boss<=10?2:boss<=15?3:4;
    const raid=['machine','giant','liquid','abyss'][boss-21];
    const source=raid?(boss===24?'심연의 듀라켄':window.DumiRaids[raid].name):'STAGE '+boss+' · '+DumiExpansion.byStage(boss).boss;
-   const item={id:'boss'+boss,boss,raid,source,tier,name:relicDefs[boss]?.name||'심연의 문장',art:boss===24?window.DumiRelicArt.abyss:relicArt(boss),grade:grades[tier],price:prices[tier],color:colors[tier]};
+   const item={id:'boss'+boss,boss,raid,source,tier,name:relicDefs[boss]?.name||'심연의 문장',art:boss===24?window.DumiRelicArt.abyss:relicArt(boss),grade:grades[tier],price:2*prices[tier],color:colors[tier]};
    items.push(item);craftingPools[tier].push(item)
   }
  }
@@ -92,7 +92,7 @@ const DumiMarket=(()=>{
  const stat=(o,lv=o&&rank(o))=>o?Number((o.value+lv*[.1,.1,.2,.4,.7,1][o.tier]).toFixed(1)):0;
  function upgrade(o,lv,lines){
   if(!records.gearOwned?.[o.id]||rank(o)!==lv||lv>=rates.length||lines.some(([x])=>!common(x)))return false;
-  if(lines.reduce((a,[,n])=>a+n,0)!==lv+1)return false;
+  if(lines.reduce((a,[,n])=>a+n,0)!==materialCount(lv))return false;
   const r=consume(lines);if(!r)return false;
   if(r.bp<fee(o,lv))return false;
   const success=Math.random()<rates[lv]/100;
@@ -100,7 +100,8 @@ const DumiMarket=(()=>{
   r.bp-=fee(o,lv);r.gearRanks={...records.gearRanks,[o.id]:next};
   return commit(r)?{success,next}:false
  }
- const fee=(o,lv)=>[50,100,150,250,400,600][o.tier]*(lv+1);
+ const fee=(o,lv)=>[10,15,20,25,30,40][o.tier]+lv*[3,4,5,6,8,10][o.tier];
+ const materialCount=lv=>lv<4?1:lv<7?2:3;
  function open(shop){
   if(mode!=='ready'||runOpen||document.querySelector('#bazaar'))return;
   registerBossItems();
@@ -137,7 +138,7 @@ const DumiMarket=(()=>{
    }
    if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · '+(records.bp<o.cost?'BP 부족':'구매하기'),()=>{if(confirm(o.name+'을 '+fmt(o.cost)+' BP에 구매할까요?'))crafted([])}).disabled=records.bp<o.cost;return}
    const cost=raising?fee(o,lv):o.cost,action=raising?'+'+(lv+1)+' 강화':'조합하기';
-   const needs=raising?[[0,lv+1]]:o.recipe.map((n,i)=>[i+2,n]);
+   const needs=raising?[[0,materialCount(lv)]]:o.recipe.map((n,i)=>[i+2,n]);
    const fields=[];const materials=document.createElement('div');materials.className='materials';detail.append(materials);
    for(const [i,need] of needs){
     if(!need)continue;
@@ -184,7 +185,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 일반 재료 1~10개와 BP 소모 · 최저 +0강'][tab];
+   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 일반 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
    if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';
