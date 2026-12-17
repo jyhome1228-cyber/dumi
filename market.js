@@ -83,14 +83,18 @@ const DumiMarket=(()=>{
   r.bp-=o.cost;r.gearOwned={...records.gearOwned,[o.id]:true};
   return commit(r)
  }
- const rank=o=>Math.min(5,Math.max(0,Math.trunc(Number(records.gearRanks?.[o.id])||0)));
+ const rates=[100,90,80,70,60,50,40,30,25,20];
+ const rank=o=>Math.min(rates.length,Math.max(0,Math.trunc(Number(records.gearRanks?.[o.id])||0)));
  const stat=(o,lv=o&&rank(o))=>o?Number((o.value+lv*[.1,.1,.2,.4,.7,1][o.tier]).toFixed(1)):0;
  function upgrade(o,lv,lines){
-  if(!records.gearOwned?.[o.id]||rank(o)!==lv||lv>=5||lines.some(([x])=>!common(x)))return false;
+  if(!records.gearOwned?.[o.id]||rank(o)!==lv||lv>=rates.length||lines.some(([x])=>!common(x)))return false;
   if(lines.reduce((a,[,n])=>a+n,0)!==lv+1)return false;
   const r=consume(lines);if(!r)return false;
-  r.bp-=fee(o,lv);r.gearRanks={...records.gearRanks,[o.id]:lv+1};
-  return commit(r)
+  if(r.bp<fee(o,lv))return false;
+  const success=Math.random()<rates[lv]/100;
+  const next=success?lv+1:Math.max(0,lv-(Math.random()<.3?2:1));
+  r.bp-=fee(o,lv);r.gearRanks={...records.gearRanks,[o.id]:next};
+  return commit(r)?{success,next}:false
  }
  const fee=(o,lv)=>[50,100,150,250,400,600][o.tier]*(lv+1);
  function open(shop){
@@ -117,10 +121,11 @@ const DumiMarket=(()=>{
   function equipment(o){
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===5;
    const character=DumiCollection.byId(records.selected);
-   detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<5?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';
+   detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<rates.length?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';
    if(raising){
     button(active===o?'장착 해제':'장착하기',()=>result(commit({...records,gearSlots:{...records.gearSlots,[o.slot]:active===o?null:o.id}}),o.name+(active===o?' 해제':' 장착')));
-    if(lv>=5)return
+    if(lv>=rates.length)return;
+    detail.insertAdjacentHTML('beforeend','<div class="forgeOdds"><b>+'+(lv+1)+'강 성공률 '+rates[lv]+'%</b><small>'+(lv===0?'첫 강화는 반드시 성공합니다':lv===1?'실패 시 +0으로 하락':'실패 시 −1강 70% · −2강 30%')+'</small></div>')
    }else if(owned){button('보유 장비에서 관리',()=>change(5,o));return}
    function crafted(lines){
     if(!craft(o,lines)){result(false);return}
@@ -148,8 +153,14 @@ const DumiMarket=(()=>{
    const choices=()=>fields.map(([x,input])=>[x,input.valueAsNumber]).filter(([,q])=>q>0);
    const buy=button('',()=>{
     const lines=choices();
-    if(!confirm(lines.map(([x,n])=>x.name+' × '+n).join(', ')+' 및 '+fmt(cost)+' BP 소모 · '+o.name+' '+action+' 진행할까요?'))return;
-    if(raising)result(upgrade(o,lv,lines),o.name+' +'+(lv+1)+' 강화 완료 · '+o.stat+' +'+stat(o,lv+1));
+    const warning=raising?'성공률 '+rates[lv]+'%'+(lv===0?'':(lv===1?' · 실패 시 +0':' · 실패 시 −1강 70% / −2강 30%')+'\n실패해도 재료와 BP가 소모됩니다.')+'\n':'';
+    if(!confirm(warning+lines.map(([x,n])=>x.name+' × '+n).join(', ')+' 및 '+fmt(cost)+' BP 소모 · '+o.name+' '+action+' 진행할까요?'))return;
+    if(raising){
+     const outcome=upgrade(o,lv,lines);
+     if(!outcome){result(false);return}
+     const {success,next}=outcome;
+     result(true,(success?'강화 성공':'강화 실패')+' · '+o.name+' +'+lv+' → +'+next+' · '+o.stat+' +'+stat(o,next));
+    }
     else crafted(lines)
    });
    function update(){
@@ -169,7 +180,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','강화는 최대 +5까지 성공률 100% · 일반 재료 1~5개와 BP가 소모됩니다.'][tab];
+   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 일반 재료 1~10개와 BP 소모 · 최저 +0강'][tab];
    if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';

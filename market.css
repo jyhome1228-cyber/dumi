@@ -160,3 +160,6 @@ html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))
 #bazaar aside .trade-modes{display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-column:1/-1;margin:6px 0}
 #bazaar aside .trade-modes button{margin:0;padding:6px 2px;font-size:13px;background:#0c3028;border:1px solid #587664}
 #bazaar aside .trade-modes button[aria-pressed=true]{color:#ffe9ab;background:#216649;border-color:#e8c979}
+#bazaar .forgeOdds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 8px;padding:8px;background:#0b2923;border-radius:7px;font-size:14px;color:#ffdf8b}
+#bazaar .forgeOdds small{color:#ffe2c8;font-size:12px}
+@media(max-height:540px){#bazaar .forgeOdds{padding:3px;font-size:12px}#bazaar.gearing aside:has(.materials){gap:2px}}
