@@ -58,14 +58,14 @@ function openGrove(wreck=false){
  function quake(){
   if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||elapsed<quakeAt)return false;
   lower();quakeAt=elapsed+6;grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
-  window.DumiAudio?.play('slam');
+  window.DumiAudio?.play('slam');me.landed=elapsed;battleDepth.foot(me,node,me.v,true);
   const radius=!wreck&&activeTrait()==='orange'?246*1.15:246, killsBefore=state.kills;
   fieldSkills.pulse('#ffcb75',radius);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
   setTimeout(()=>wave.remove(),600);
   let count=0;
   for(const e of [...targets()]){
    if(dist(me,e)>radius)continue;
-   strike(e,e.big?(wreck?32:9):Math.ceil(e.hp),titan&&fight?'quake':'stomp');count++
+   strike(e,e.big?(wreck?32:9):Math.ceil(e.hp),titan&&fight?'quake':'stomp',true);count++
   }
   for(let i=bolts.length-1;i>=0;i--){
    const b=bolts[i];if(b.hostile&&dist(me,b)<=radius){b.el.remove();bolts.splice(i,1)}
@@ -331,11 +331,11 @@ function openGrove(wreck=false){
  }
  function hurt(amount){
   if(elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
-  hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');hit('bossAttack',false,scaledDamage(amount));return true
+  me.hitTime=elapsed;hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');hit('bossAttack',false,scaledDamage(amount));return true
  }
- function strike(e,power,kind='blast'){
+ function strike(e,power,kind='blast',slam=false,angle=Math.atan2(e.v-me.v,e.u-me.u)){
   if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
-   battleDepth.contact(e,me,node,field,power>=30||kind==='quake');
+   battleDepth.contact(e,me,node,field,slam||power>=30||kind==='quake'||kind==='skillKill'||(kind==='stomp'&&elapsed<dashEnd),scaleAt(e.v),angle);
   if(fight&&e===bossMob){if(mode==='running')fight.damage(kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power,kind);return}
   if(wreck){
    if(mode!=='running')return;
@@ -394,7 +394,7 @@ function openGrove(wreck=false){
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
    if(!gone&&b.hostile&&!me.perched&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
-   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e){strike(e,b.power);gone=true}}
+   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e){strike(e,b.power,'blast',false,Math.atan2(b.dy,b.dx));gone=true}}
    if(gone){if(b.hostile&&elapsed<b.end)fx.shatter(a,c,b.color);b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
     const altitude=38*actorScale+(b.hostile&&!calm?14*Math.sin(Math.min(1,(elapsed-b.born)/.76)*Math.PI):0);
@@ -616,6 +616,11 @@ function openGrove(wreck=false){
   const rising=elapsed<hopEnd;
   elevation(dt,rising,riding);
   if(elapsed<dashEnd)for(const e of [...targets()])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,wreck?24:e.big?6:5,'stomp')}
+  if(!rising&&hopEnd&&!riding){
+   me.landed=elapsed;
+   battleDepth.foot(me,node,me.v-lift*scaleAt(me.v),false);
+   window.DumiAudio?.play('touchdown')
+  }
   if(!rising&&hopEnd){grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;if(!ledge){impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}}
   // Keep the launch height through takeoff, then ease it out by touchdown.
   const t=rising?(elapsed-hopStart)/hopDuration:1;
@@ -625,9 +630,23 @@ function openGrove(wreck=false){
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
   me.airHeight=height;
   if(riding)fly(...delta,dt,height);
-  else me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(1+stage(state.level)*.09)+')';
+  else {
+   // Only deform the drawing, keeping feet, equipment and airtime synchronized.
+   const size=1+stage(state.level)*.09;
+   let squash=0;
+   if(!calm){
+    const landTime=(elapsed-(me.landed??-1))/.235;
+    if(elapsed<me.hitTime+.16)squash=.12*Math.sin(Math.PI*(elapsed-me.hitTime)/.16);
+    else if(elapsed<dashEnd)squash=.11*Math.sin(Math.PI*(dashEnd-elapsed)/.25);
+    else if(rising)squash=-.09*Math.cos(t*Math.PI*2)+.026;
+    else if(landTime<1)squash=.19*Math.sin(landTime*2*Math.PI)*(1-landTime);
+    else if(elapsed<me.recoil)squash=.065*Math.sin((me.recoil-elapsed)*Math.PI/.19);
+    else if(Math.hypot(...delta)>.01)squash=.038-hop*.009;
+   }
+   me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(size*(1+squash))+','+(size/(1+squash))+')'
+  }
   Wardrobe.dress(me.img,me.angle||0,stage(state.level),state.color,riding||!!wreck);
-  me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<hitAt-.95);
+  me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<me.hitTime+.145);
   if(elapsed<dashEnd&&!calm&&elapsed>=(me.wakeAt||0)){
    me.wakeAt=elapsed+.045;
    const after=node('depth-wake');Object.assign(after.style,{left:me.u+'px',top:me.v+'px',zIndex:Math.round(me.v)-1});

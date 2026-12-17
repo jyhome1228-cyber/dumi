@@ -89,34 +89,61 @@ const battleDepth=(()=>{
   }
   setTimeout(()=>el.remove(),470)
  }
- function contact(q,me,node,field,heavy){
-  const strong=heavy||q.big;
-  const now=performance.now();
-  if(now-(field.lastSound||-500)>(strong?115:145)){
-   window.DumiAudio?.play(strong?'impact-heavy':'impact-light');field.lastSound=now
+ // Animate around the foot anchor. Never write back into arena positions or clocks.
+ function pulse(node,x,y,z,r,color,floor=false){
+  const el=node('strike-pulse');
+  Object.assign(el.style,{position:'absolute',pointerEvents:'none',left:x+'px',top:y+'px',
+   width:2*r+'px',height:2*r+'px',margin:-r+'px',zIndex:z,borderRadius:'50%',
+   background:floor?'radial-gradient(closest-side,transparent 70%,'+color+'99 86%,transparent)':
+    'radial-gradient(closest-side,#fff 5%,'+color+'dd 26%,'+color+'44 54%,transparent)'});
+  const ellipse=floor?'scaleY(.34) ':'';
+  el.animate([{transform:ellipse+'scale(.26)'},{transform:ellipse+'scale(.7)',offset:.26,opacity:.88},
+   {transform:ellipse+'scale(1)',opacity:0}],{duration:floor?265:154,easing:'ease-out',fill:'forwards'}).onfinish=()=>el.remove()
+ }
+ function foot(me,node,y,heavy){
+  if(!reduced.matches)pulse(node,me.u,y,Math.round(me.v)-1,heavy?109:62,heavy?'#ffcb73':'#e0ffd6',true)
+ }
+ function contact(q,me,node,field,heavy,scale,angle){
+  const now=performance.now(),strong=heavy||q.big;
+  if(now-(field.lastSound??-500)>(strong?115:145)){
+   window.DumiAudio?.play(heavy?'impact-crush':strong?'impact-heavy':'impact-light');field.lastSound=now
   }
-  if(reduced.matches||now-(q.contactTime||-500)<95)return;
+  if(reduced.matches||now-(q.contactTime??-500)<95)return;
   q.contactTime=now;
-  const angle=Math.atan2(q.v-me.v,q.u-me.u),dx=Math.cos(angle),dy=Math.sin(angle);
-  const force=heavy?6:strong?3.5:1.8;
-  if(strong&&now-(field.lastShake||-500)>180){
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  if(heavy&&now-(field.lastShake??-500)>240){
    field.lastShake=now;
-   field.animate([{translate:'0 0'},{translate:(force*dx)+'px '+(dy*force-2)+'px',offset:.18},{translate:(-force*dx*.6)+'px 1px',offset:.48},{translate:'0 0'}],{duration:heavy?155:106,easing:'ease-out'})
+   field.animate([{translate:'0 0'},{translate:3*dx+'px '+(dy*2-3)+'px',offset:.12},
+    {translate:-dx+'px 1px',offset:.48},{translate:'0 0'}],{duration:148,easing:'ease-out'})
   }
   if(q.img){
-   q.img.animate([{opacity:1},{opacity:.65,offset:.28},{opacity:1}],{duration:112});
+   const force=q.big?.045:heavy?.16:.11;
+   const press=(1+force)+' '+(1-force);
+   q.img.animate([{scale:'1 1'},{scale:press,offset:.1},{scale:press,offset:.26},
+    {scale:(1-force*.42)+' '+(1+force*.42),offset:.62},{scale:'1 1'}],
+    {composite:'add',duration:heavy?235:172,easing:'ease-out'});
    if(!q.big)kick(q)
   }
-  const fan=node('contact-fan'),h=Math.min(118,(q.size||80)*.42);
-  Object.assign(fan.style,{left:(q.u-dx*16)+'px',top:(q.v-h)+'px',zIndex:Math.round(q.v)+4});
+  // One area attack can touch an entire wave. Keep the sprite response on every target.
+  if(now-(field.burstAt??-500)>55){field.burstAt=now;field.bursts=0}
+  if(++field.bursts>5&&!q.big)return;
+  const size=q.size||80;
+  const x=q.u-dx*Math.min(46,size*.22)*scale,y=q.v-Math.min(125,size*.44)*scale;
+  const z=Math.round(q.v)+5,color=heavy?'#ffb84c':q.big?'#85edff':'#ffe78a';
+  pulse(node,x,y,z,(heavy?61:strong?46:33)*scale,color);
+  const fan=node('strike-embers');
+  Object.assign(fan.style,{position:'absolute',pointerEvents:'none',left:x+'px',top:y+'px',zIndex:z});
   for(let i=-2;i<=2;i++){
-   const ray=document.createElement('i');fan.append(ray);
-   ray.style.setProperty('--ray',(angle+i*.55)+'rad');
-   ray.style.setProperty('--len',((strong?78:49)-Math.abs(i)*12)+'px')
+   const a=angle+i*.62,d=(strong?84:57)*scale*(1-.13*Math.abs(i)),p=node('strike-bit',fan);
+   Object.assign(p.style,{position:'absolute',width:strong?'15px':'10px',height:'4px',borderRadius:'50%',
+    background:'linear-gradient(90deg,transparent,'+color+',white)',boxShadow:'0 0 5px '+color});
+   const pose=t=>'translate('+d*Math.cos(a)*t+'px,'+(d*Math.sin(a)*t*.64-4*d*.39*t*(1-t)+12*t*t)+'px) rotate('+a+'rad) ';
+   p.animate([{transform:pose(0)+'scale(.45)'},{transform:pose(.58)+'scale(1)',offset:.38},
+    {transform:pose(1)+'scale(.12)',opacity:0}],{duration:196+19*(i+2),fill:'forwards'})
   }
-  setTimeout(()=>fan.remove(),270)
+  setTimeout(()=>fan.remove(),300)
  }
- return {attach,face,kick,spark,contact}
+ return {attach,face,kick,spark,contact,foot}
 })();
 function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slow,bolts}){
  const depth=1.32;

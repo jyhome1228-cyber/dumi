@@ -152,6 +152,17 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'prism-rescue':seq([72,76,79,84,91],.103,.086);break;
  case 'prism-rare':seq([72,79,83,86,91,95,98],.086,.092);tone(79,t+.54,.9,.076,'sine',sfx);break;
  case 'prism-quiet':seq([79,74,72],.064,.15);break;
+ case 'touchdown':case 'impact-crush':{
+  const hard=k==='impact-crush',d=hard?.18:.085,o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.setValueAtTime(hard?212:158,t);
+  o.frequency.exponentialRampToValueAtTime(hard?49:72,t+d*.75);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(hard?.19:.055,t+.004);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(sfx);cleanup(o,g);o.start(t);o.stop(t+d+.01);
+  if(hard)tone(87,t,.056,.045,'triangle',sfx);
+  break
+ }
  case 'impact-heavy':tone(35,t,.17,.16,'triangle',sfx);tone(49,t+.025,.11,.115,'triangle',sfx);tone(79,t,.045,.045,'sine',sfx);break;
  case 'pressure-warning':seq([67,74],.063,.12);break;
  case 'impact-light':tone(50,t,.092,.09,'triangle',sfx);tone(81,t,.042,.042,'triangle',sfx);break;
