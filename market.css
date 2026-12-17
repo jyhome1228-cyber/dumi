@@ -193,3 +193,32 @@ html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))
 @keyframes forgeWave{from{transform:scale(.55)}to{transform:scale(2);opacity:0}}
 @keyframes forgeRise{0%{transform:scale(.72);filter:brightness(2)}48%{transform:translateY(-8%) scale(1.14)}}
 @keyframes forgeShake{20%,60%{transform:translateX(-8%) rotate(-5deg)}40%,80%{transform:translateX(8%) rotate(5deg)}}
+
+#bazaar .forgeFlash.charging{--glow:#ffe38c}
+#bazaar .forgeFocus{position:relative;isolation:isolate;display:grid;place-items:center;margin:10px 0}
+#bazaar .forgeFocus:before,#bazaar .forgeFocus:after{content:"";position:absolute;inset:-38%;pointer-events:none;z-index:-1;border-radius:50%;background:repeating-conic-gradient(from 10deg,var(--glow) 0 2deg,transparent 3deg 18deg);mask-image:radial-gradient(transparent 24%,#000 46%,transparent 70%);opacity:0}
+#bazaar .forgeFocus:after{background:radial-gradient(circle,#fffbd9 8%,var(--glow) 30%,transparent 70%);mask-image:none;opacity:.38}
+#bazaar .forgeFlash .forgeCard{overflow:hidden;box-sizing:border-box;border:2px solid var(--glow);box-shadow:0 0 34px color-mix(in srgb,var(--glow) 24%,transparent),0 12px 40px #00181199}
+#bazaar .forgeCard .fit-art{max-height:26dvh}
+@media(prefers-reduced-motion:no-preference){
+ #bazaar .charging .forgeFocus:before{animation:forgeIn .9s ease-in both}
+ #bazaar .charging .forgeFocus:after{animation:forgeLight .9s ease-in both}
+ #bazaar .charging .fit-art{animation:forgeLift .9s ease-in-out both}
+ #bazaar .won .forgeFocus:before{animation:forgeBurst 1.25s ease-out both}
+ #bazaar .won .forgeFocus:after{animation:forgeGlow 1s ease-out both}
+ #bazaar .won .forgeCard b,#bazaar .won .forgeCard strong{animation:forgeStamp .42s ease-out both}
+ #bazaar .lost .forgeCard strong{animation:forgeDrop .46s ease-out both}
+ #bazaar .lost .forgeFocus:before{animation:forgeDrop .56s ease-out reverse both}
+}
+@keyframes forgeIn{0%{opacity:0;transform:scale(1.9)}40%{opacity:.68}100%{opacity:1;transform:scale(.53) rotate(108deg)}}
+@keyframes forgeLight{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.5)}}
+@keyframes forgeLift{65%{transform:translateY(-9%) scale(1.09);filter:brightness(1.28)}100%{transform:scale(.76);filter:brightness(2.3)}}
+@keyframes forgeBurst{from{opacity:1;transform:scale(.5)}35%{opacity:.86}to{opacity:0;transform:scale(1.8) rotate(32deg)}}
+@keyframes forgeGlow{from{opacity:1;transform:scale(1.7)}}
+@keyframes forgeStamp{from{opacity:0;transform:scale(1.6)}55%{transform:scale(.92)}}
+@keyframes forgeDrop{from{opacity:0;transform:translateY(-18px)}65%{transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-height:500px){
+ #bazaar .forgeFlash .forgeCard{padding:6px;gap:3px;font-size:14px}
+ #bazaar .forgeFocus{margin:2px 0}
+ #bazaar .forgeCard .fit-art{width:21dvh}
+}

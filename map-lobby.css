@@ -162,3 +162,34 @@ html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .heade
 #lobbyWorld .map-hint:after{content:"";position:absolute;bottom:-7px;left:50%;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:#ffebaa;border:solid #173e32;border-width:0 2px 2px 0}
 @media(prefers-reduced-motion:no-preference){#lobbyWorld .map-hint{animation:mapHintPulse 1.45s ease-in-out infinite}}
 @keyframes mapHintPulse{50%{transform:translate(-50%,-5px);opacity:.73}}
+
+/* Leave room above the adventure bar for the sixth destination. */
+#lobbyWorld .lobby-right{transform:translateY(-45%)}
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-right .lobby-destination{max-height:8.1dvh!important}
+html body #overlay.splash #dialog #lobbyGift.has-gift{overflow:visible!important;z-index:3;border-color:#ffdf86!important}
+#lobbyGift .gift-hint{position:absolute;right:calc(100% + 8px);top:50%;translate:0 -50%;padding:8px 20px 8px 13px;white-space:nowrap;color:#163b2a;background:linear-gradient(#fff7d1,#ffda75);font-size:clamp(12px,1.08vw,16px);font-weight:900;text-shadow:none;clip-path:polygon(0 0,calc(100% - 9px) 0,calc(100% - 9px) 32%,100% 50%,calc(100% - 9px) 68%,calc(100% - 9px) 100%,0 100%);border-radius:9px 0 0 9px}
+@media(prefers-reduced-motion:no-preference){#lobbyGift .gift-hint{animation:giftNudge 2.6s ease-in-out infinite}}
+@keyframes giftNudge{0%,34%,100%{transform:translateX(0)}16%{transform:translateX(-5px)}}
+@media(orientation:portrait) and (max-width:600px){
+ #lobbyWorld .lobby-right{top:50%;gap:5px}
+ #lobbyGift .gift-hint{padding:6px 13px 6px 7px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ #game #lobbyWorld .lobby-destinations.lobby-right{top:auto;bottom:84px;transform:none;gap:4px}
+ #game #lobbyWorld .lobby-destinations.lobby-left{top:auto;bottom:84px;transform:none;gap:3px}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-left .lobby-destination{max-height:7.4dvh!important}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #game #lobbyWorld .lobby-left{top:50%;transform:translateY(-45%)}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations .lobby-destination{max-height:8dvh!important}
+}
+@media(orientation:landscape) and (max-height:410px){
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-left .lobby-destination{max-height:clamp(21px,(100dvh - 239px)/5,7.4dvh)!important}
+ #lobbyWorld .lobby-left .lobby-destination-art{height:20px}
+ html body #dialog #lobbyWorld .lobby-left .lobby-destination-art img{height:20px!important}
+}
+@media(orientation:portrait) and (max-height:680px){
+ #game #lobbyWorld .lobby-left{transform:translateY(-54%)}
+ #lobbyWorld .lobby-destination-art{height:19px}
+ html body #dialog #lobbyWorld .lobby-destination-art img{height:19px!important}
+}

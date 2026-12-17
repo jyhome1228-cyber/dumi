@@ -163,23 +163,40 @@ const DumiMarket=(()=>{
   }
   function forgeFlash(o,character,lv,next,success){
    const flash=document.createElement('button');
-   flash.className='forgeFlash '+(success?'won':'lost');
-   flash.innerHTML='<span class="forgeCard"><b>'+(success?'강화 성공!':'강화 실패')+'</b>'+
-    Wardrobe.portrait(o,character.stage,character.color,true)+
-    '<span>'+o.name+'</span><strong>+'+lv+' → +'+next+'</strong>'+
-    '<span>'+o.stat+' +'+stat(o,lv)+' → +'+stat(o,next)+'</span>'+
+   flash.className='forgeFlash charging';
+   flash.innerHTML='<span class="forgeCard"><b role="status">강화 중…</b>'+
+    '<span class="forgeFocus">'+Wardrobe.portrait(o,character.stage,character.color,true)+'</span>'+
+    '<span>'+o.name+'</span><strong>+'+lv+' → +'+(lv+1)+'</strong>'+
+    '<span class="forgeStat">기운을 모으고 있어요</span>'+
     '<small>'+o.material.name+' ×'+materialCount(lv)+' · '+fmt(fee(o,lv))+' BP 소모</small></span>';
    const controls=[...box.children];
    controls.forEach(el=>el.inert=true);
    box.append(flash);flash.focus({preventScroll:true});
-   const timer=setTimeout(dismiss,2200);
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   let timer;
+   function reveal(){
+    clearTimeout(timer);
+    if(!box.open)return dismiss();
+    flash.className='forgeFlash '+(success?'won':'lost');
+    flash.querySelector('b').textContent=success?'강화 성공!':'강화 실패';
+    flash.querySelector('strong').textContent='+'+lv+' → +'+next;
+    flash.querySelector('.forgeStat').textContent=o.stat+' +'+stat(o,lv)+' → +'+stat(o,next);
+    foot.textContent=(success?'강화 성공':'강화 실패')+' · '+o.name+' +'+lv+' → +'+next+' · '+o.stat+' +'+stat(o,next);
+    window.DumiAudio?.play(success?'forge-win':'forge-loss');
+    flash.onclick=dismiss;
+    timer=setTimeout(dismiss,2400);
+   }
    function dismiss(){
     clearTimeout(timer);flash.remove();
     controls.forEach(el=>el.inert=false);
     if(box.open)tabs[tab].focus({preventScroll:true})
    }
-   flash.onclick=dismiss;
-   window.DumiAudio?.play(success?'level':'hurt')
+   if(reduced)reveal();
+   else{
+    flash.onclick=reveal;
+    window.DumiAudio?.play('forge-charge');
+    timer=setTimeout(reveal,900);
+   }
   }
   function equipment(o){
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===5;
@@ -233,7 +250,7 @@ const DumiMarket=(()=>{
      const outcome=upgrade(o,lv,lines);
      if(!outcome){result(false);return}
      const {success,next}=outcome;
-     result(true,(success?'강화 성공':'강화 실패')+' · '+o.name+' +'+lv+' → +'+next+' · '+o.stat+' +'+stat(o,next));
+     result(true,o.name+' 강화 중…');
      forgeFlash(o,character,lv,next,success);
     }
     else crafted(lines)

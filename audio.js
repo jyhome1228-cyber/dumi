@@ -148,6 +148,15 @@ function bootChime(t){
 }
 function du(t,high=1){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(490*high,t);o.frequency.exponentialRampToValueAtTime(295*high,t+.13);f.type='bandpass';f.Q.value=2.7;f.frequency.setValueAtTime(1450,t);f.frequency.exponentialRampToValueAtTime(540,t+.10);f2.type='lowpass';f2.frequency.value=1900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.011);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(f2);f2.connect(g);g.connect(sfx);cleanup(o,g,f,f2);o.start(t);o.stop(t+.19);tone(72,t+.009,.12,.035,'sine',sfx)}
 function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
+ case 'forge-charge':{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='triangle';osc.frequency.setValueAtTime(145,t);osc.frequency.exponentialRampToValueAtTime(1090,t+.81);
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.09,t+.68);gain.gain.linearRampToValueAtTime(0,t+.85);
+  osc.connect(gain);gain.connect(sfx);osc.start(t);osc.stop(t+.86);
+  seq([60,67,72,79,84],.048,.146);break;
+ }
+ case 'forge-win':tone(43,t,.27,.15,'triangle',sfx);seq([72,76,79,84,88],.12,.065);tone(96,t+.32,.72,.06,'sine',sfx);break;
+ case 'forge-loss':tone(39,t,.25,.16,'triangle',sfx);seq([64,59,52],.09,.095);break;
  case 'prism-open':seq([67,74,79,83,86],.063,.115);tone(91,t+.73,.68,.06,'sine',sfx);break;
  case 'prism-rescue':seq([72,76,79,84,91],.103,.086);break;
  case 'prism-rare':seq([72,79,83,86,91,95,98],.086,.092);tone(79,t+.54,.9,.076,'sine',sfx);break;
