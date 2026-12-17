@@ -199,7 +199,7 @@ function openGrove(wreck=false){
  }
  function item(id,p=spot(105)){
   if(!p)return;
-  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
+  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
   o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
  }
  function mob(big=false,p=spot(430)){
@@ -588,10 +588,6 @@ function openGrove(wreck=false){
  const vents=canyon?createVents({node,me,dist,hurt,land}):null;
  function growthEvents(){
   if(vents&&!sweep)vents.tick();
-  if(lifeAt!==null&&elapsed>=lifeAt){
-   const orb=item('life',spot(230)||spot());
-   if(orb){lifeAt=null;node('glade-tag',orb.el).textContent='생명구슬';say('생명구슬이 나타났어요!')}
-  }
   if(!sweep&&shipAt!==null&&elapsed>=shipAt){
    shipAt=null;ship=entity('growth-ship',800,287,225,'assets/vector/ship.svg');
    nextReinforcement=elapsed+3;reinforcements=20;say('비행선 접근  ·  3초 후 증원!')
@@ -655,9 +651,10 @@ function openGrove(wreck=false){
   elapsed+=dt;state.time=elapsed;tickAutoHeal();walk(dt);tickTrait();tickRareField();
   if(mode!=='running')return;
   if(fieldRaid&&!sweep&&state.level>=10){
-   sweep=true;vents?.clear();shipAt=lifeAt=null;ship?.el.remove();ship=null;
-   for(const q of [...enemies,...bolts,...items]){q.line?.remove();q.el.remove()}
-   enemies.length=bolts.length=items.length=0;
+   sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
+   for(const q of [...enemies,...bolts]){q.line?.remove();q.el.remove()}
+   enemies.length=bolts.length=0;
+   for(let i=items.length-1;i>=0;i--)if(items[i].id!=='life'){items[i].el.remove();items.splice(i,1)}
    state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2);
    fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
    bossMob=fight.boss;skillUI()
@@ -670,17 +667,21 @@ function openGrove(wreck=false){
   if(!fieldRaid&&!sweep&&state.level>=CLEAR_LEVEL){
    sweep=true;shipAt=null;say('마지막 전투  ·  남은 적을 모두 처치하세요')
   }
+  if(!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
+   const orb=item('life',spot(230)||spot());
+   if(orb){lifeAt=null;node('glade-tag',orb.el).textContent='생명구슬';say('생명구슬이 나타났어요!')}
+  }
   if(growth&&!portal){growthEvents();if(mode!=='running')return}
   if(!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(me,o)<(o===portal?94:71);
+   const o=items[i],take=dist(me,o)<(o.id==='life'?96:o===portal?94:71);
    if(o===portal&&elapsed-o.born<.75)continue;
    if(!take&&(o===portal||o.id==='life'||elapsed-o.born<24))continue;
    o.el.remove();items.splice(i,1);
    if(!take)continue;
    impact(o,'#fff1ac');
    if(o===portal){finishAdventure();return}
-   if(growth&&o.id==='life'){
+   if(o.id==='life'){
     records.lifeOrbs=Math.min(999999,records.lifeOrbs+1);DumiRecords.save(gameStorage,records);
     popup('생명구슬 +1','#fff2a6');continue
    }
