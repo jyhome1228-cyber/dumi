@@ -191,9 +191,8 @@ function raidFirePlayer(up=false){
  const overhead=[...a.crabs,...(boss?[boss]:[])].map(c=>({c,cy:ground-c.z-raidBody(c,w,h).eh/h*.5})).filter(v=>v.cy<yy-.045&&Math.abs(v.c.x-x)<.16).sort((a,b)=>Math.hypot(a.c.x-x,a.cy-yy)-Math.hypot(b.c.x-x,b.cy-yy))[0];
  let dx=attackDirection,dy=0;
  if(up){dx=0;dy=-1.4}else if(overhead){const vx=(overhead.c.x-x)*w,vy=(overhead.cy-yy)*h,len=Math.hypot(vx,vy)||1;dx=vx/len;dy=vy/len*1.26*w/h}
- attackAt=elapsed+.57;window.DumiAudio?.play('attack');motion='fire';motionUntil=elapsed+.18;dir=attackDirection<0?2:6;backJump=false;
- projectile('leaf',x+(dx?dx*player.offsetWidth/w*.44:0),yy,dx,1,dy);
- if(dy){const q=shots.at(-1);q.el.classList.add('raid-aim-shot');q.el.style.setProperty('--raid-shot-angle',Math.atan2(dy*h,dx*1.26*w)*180/Math.PI+'deg')}
+ window.DumiAudio?.play('attack');motion='fire';motionUntil=elapsed+.18;dir=attackDirection<0?2:6;backJump=false;
+ sideVolley(dx,dy,.57);
  return true;
 }
 function raidSlam(wide=false){const a=abyssRun;if(!a?.kind)return 0;let defeated=0;const victims=wide?groundShockTargets(a.crabs,0,x):[...a.crabs];for(const c of victims){let {ew,eh}=raidBody(c,game.clientWidth,game.clientHeight);if(wide||Math.abs(c.x-x)<ew/game.clientWidth*.5+.10&&z>=c.z-.04&&z<=c.z+eh/game.clientHeight+.10&&elapsed>=c.hitAt){c.hitAt=elapsed+.45;const count=a.kills;raidMinionHit(c,wide?c.hp:1,wide);defeated+=a.kills-count}}return defeated}

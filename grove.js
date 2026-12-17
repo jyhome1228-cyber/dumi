@@ -385,22 +385,22 @@ function openGrove(wreck=false){
  }
  function attackGrove(priority=false){
   if((factory&&raid.machineTransitionUntil)||((giant||liquid)&&playerStunned()))return;
-  if(!sceneInputReady()||elapsed<attackAt||(!free&&!wreck&&state.level<3&&!feverSeconds()))return;
+  if(!sceneInputReady()||elapsed<attackAt||state.hp<=0)return;
   const blue=liquid&&priority&&raid.crabs.find(e=>e.mutant);
-  const t=blue||((giant||liquid)&&priority&&boss?boss:factory&&priority&&boss&&dist(boss,me)<880?boss:targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0]);
+  const targetMob=blue||((giant||liquid)&&priority&&boss?boss:factory&&priority&&boss&&dist(boss,me)<880?boss:targets().filter(e=>dist(e,me)<(wreck?880:690)&&land.clear(me.u,me.v,e.u,e.v)).sort((a,b)=>dist(a,me)-dist(b,me))[0]);
+  const t=targetMob||(stage(state.level)===3?{u:me.u+1,v:me.v}:null);
   if(!t)return;
-  attackAt=elapsed+(free?.51:wreck?.49:.76);
+
   const lead=wreck&&t.big?dist(me,t)/800:0;
   const aim=lead?{u:t.u+(t.du||0)*lead,v:t.v+(t.dv||0)*lead}:t;
   const power=wreck?12+collectionAttackBonus(records):1+stage(state.level)*.35;
-  const dual=growth&&stage(state.level)===3;
-  const offsets=feverSeconds()?(dual?[0,.105,Math.PI]:[0,-.105,.105]):dual?[0,Math.PI]:[0];
-  for(const angle of offsets){
-   shoot(me,aim,false,power,angle);
+  const heading=Math.atan2(aim.v-me.v,aim.u-me.u);
+  doomVolley(heading,free?.51:wreck?.49:.76,(angle,primary)=>{
+   shoot(me,aim,false,power,angle-heading);
    const shot=bolts[bolts.length-1];
    if(blue||(wreck&&t.big&&(giant||liquid)&&priority))shot.end=elapsed+2.3;
-   if(angle===0&&(blue||(factory&&priority&&t.big)))shot.focus=t
-  }
+   if(primary&&(blue||(factory&&priority&&t.big)))shot.focus=t
+  });
   window.DumiAudio?.play('attack')
  }
  function updateBolts(dt){
@@ -1004,7 +1004,7 @@ function openGrove(wreck=false){
  item('berry',at(1230,717));item('light',at(382,408));mob(false,at(1230,465));mob(false,at(352,709));mob(false,at(610,365));mob(false,at(304,500));mob(false,at(1340,680));
  for(let j=0;j<5;j++)mob(false,spot(390)||spot(260));
  }
- camera();skillUI();say(free?'자동 사냥으로 이동과 공격을 맡길 수 있어요':thunder?'뇌명의 성전  ·  번개 순서를 확인하세요':altar?'천공의 제단  ·  기둥 뒤에서 독 구슬을 피하세요':wolf?'폭풍의 황야  ·  번개 바위 뒤로 몸을 숨기세요':titan?'대지의 신전  ·  비석 뒤에서 독 구슬을 피하세요':dark?'태초의 어둠  ·  제단 뒤에서 탄환을 피하세요':zero?'무중력의 균열  ·  점프하면 더 오래 떠 있어요':mirror?'거울의 미궁  ·  한 번 튕긴 탄환은 분홍색으로 변해요':desert?'시간의 사막  ·  석탑 뒤에서 화살을 피하세요':mushroom?'환각의 버섯숲  ·  큰 버섯 뒤로 포자를 피하세요':phoenix?'영원의 불꽃  ·  화로 뒤로 화염구를 피하세요':stars?'별빛의 성역  ·  수정 뒤에서 탄환을 피하세요':sky?'구름의 왕국  ·  기둥 뒤에서 돌풍을 피하세요':canyon?'불꽃의 협곡  ·  불길이 솟기 전에 이동하세요':sea?'물빛 심해  ·  초록 물방울은 HP +10':fieldRaid?'서리의 설산  ·  Lv.10에 듀미엘 등장':moon?'달빛의 숲  ·  은빛 파동을 점프로 넘으세요':sunset?'노을의 숲  ·  민트빛 길로 불바람을 피하세요':gold?'황금빛 숲  ·  불꽃이 번지면 초록 잎 쪽으로!':dew?'이슬의 숲  ·  물기둥이 솟기 전에 이동하세요':growth?'성장의 숲  ·  ↓↓ 땅울림으로 포위 탈출':'빛을 모으세요  ·  Lv.3부터 공격 가능');
+ camera();skillUI();say(free?'자동 사냥으로 이동과 공격을 맡길 수 있어요':thunder?'뇌명의 성전  ·  번개 순서를 확인하세요':altar?'천공의 제단  ·  기둥 뒤에서 독 구슬을 피하세요':wolf?'폭풍의 황야  ·  번개 바위 뒤로 몸을 숨기세요':titan?'대지의 신전  ·  비석 뒤에서 독 구슬을 피하세요':dark?'태초의 어둠  ·  제단 뒤에서 탄환을 피하세요':zero?'무중력의 균열  ·  점프하면 더 오래 떠 있어요':mirror?'거울의 미궁  ·  한 번 튕긴 탄환은 분홍색으로 변해요':desert?'시간의 사막  ·  석탑 뒤에서 화살을 피하세요':mushroom?'환각의 버섯숲  ·  큰 버섯 뒤로 포자를 피하세요':phoenix?'영원의 불꽃  ·  화로 뒤로 화염구를 피하세요':stars?'별빛의 성역  ·  수정 뒤에서 탄환을 피하세요':sky?'구름의 왕국  ·  기둥 뒤에서 돌풍을 피하세요':canyon?'불꽃의 협곡  ·  불길이 솟기 전에 이동하세요':sea?'물빛 심해  ·  초록 물방울은 HP +10':fieldRaid?'서리의 설산  ·  Lv.10에 듀미엘 등장':moon?'달빛의 숲  ·  은빛 파동을 점프로 넘으세요':sunset?'노을의 숲  ·  민트빛 길로 불바람을 피하세요':gold?'황금빛 숲  ·  불꽃이 번지면 초록 잎 쪽으로!':dew?'이슬의 숲  ·  물기둥이 솟기 전에 이동하세요':growth?'성장의 숲  ·  ↓↓ 땅울림으로 포위 탈출':'빛을 모으세요  ·  R로 듐 발사');
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
  function destroyControls(){observer?.disconnect();controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
  function popupPosition(){if(!lastWidth||!lastHeight)return [50,45];return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}

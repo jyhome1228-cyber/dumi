@@ -1,6 +1,6 @@
 (function(root){
  const colors=[{id:'green',name:'초록',hex:'#35a66e'},{id:'blue',name:'파랑',hex:'#4688d8'},{id:'yellow',name:'노랑',hex:'#e5bb40'},{id:'red',name:'빨강',hex:'#dc5365'},{id:'orange',name:'주황',hex:'#ed9247'},{id:'purple',name:'보라',hex:'#9870cc'},{id:'pink',name:'분홍',hex:'#e587b2'},{id:'cyan',name:'하늘',hex:'#44bfc9'},{id:'black',name:'검정',hex:'#303740'},{id:'white',name:'하양',hex:'#e9efef'}];
- const names=['듀미','듀듀미','듀듀듀미','튜미'],levels=[1,3,6,10],hp=[80,100,120,140],skills=['점프 밟기','듐','듐','양방향 듐'],weights=[50,30,20,10];
+ const names=['듀미','듀듀미','듀듀듀미','튜미'],levels=[1,3,6,10],hp=[80,100,120,140],skills=['듐 1발','듐 2발','듐 3발','사방 듐 12발'],weights=[50,30,20,10];
  const all=names.flatMap((name,stage)=>colors.map(c=>({id:c.id+'-'+stage,color:c.id,hex:c.hex,stage,name:c.name+'을 품은 '+name,short:name,level:levels[stage],hp:hp[stage],skill:skills[stage],rare:stage===3&&(c.id==='black'||c.id==='white')})));
  // Korean color particles: 초록/파랑/노랑/빨강/주황/분홍/검정/하양 have a final consonant, 보라/하늘 differ.
  all.forEach(c=>{const label=colors.find(x=>x.id===c.color).name;c.name=label+(c.color==='purple'?'를':'을')+' 품은 '+c.short});
