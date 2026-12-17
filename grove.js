@@ -348,6 +348,20 @@ function openGrove(wreck=false){
   }else hit('bossAttack',false,scaledDamage(amount));return true
  }
  function strike(e,power,kind='blast',slam=false,angle=Math.atan2(e.v-me.v,e.u-me.u)){
+  const roll=(kind==='blast'||kind==='stomp'&&!slam)&&chainTarget(e)&&e!==bossMob&&!raid?.machineTransitionUntil;
+  const hp=e.hp,chance=roll?chainChance():0;
+  applyStrike(e,power,kind,slam,angle);
+  if(!roll||e.hp>=hp||mode!=='running'||Math.random()>=chance)return;
+  let kills=0;
+  for(const other of [...targets()]){
+   if(mode!=='running')break;
+   if(other===e||other===bossMob||!chainTarget(other)||dist(e,other)>145||!land.clear(e.u,e.v,other.u,other.v))continue;
+   applyStrike(other,other.hp,'chain',true,Math.atan2(other.v-e.v,other.u-e.u));
+   if(other.hp<=0)kills++
+  }
+  if(kills)popup('연쇄 처치 ×'+kills,'#ffe58c')
+ }
+ function applyStrike(e,power,kind,slam,angle){
   if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
    battleDepth.contact(e,me,node,field,slam||power>=30||kind==='quake'||kind==='skillKill'||(kind==='stomp'&&elapsed<dashEnd),scaleAt(e.v),angle);
   if(fight&&e===bossMob){if(mode==='running')fight.damage(kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power,kind);return}
@@ -372,7 +386,7 @@ function openGrove(wreck=false){
    else if(kind==='skillKill'&&whaleRideSpecies!=='dragon')power=100;
    else if(power<e.hp)power*=5;
   }else if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0);
-  impact(e,'#ffea85');damageEnemy(i,kind,power,true)
+  impact(e,'#ffea85');damageEnemy(i,kind==='chain'?'skillKill':kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
   const pitch=hostile?1.32:1;
@@ -805,6 +819,21 @@ function openGrove(wreck=false){
    if(dist(me,r)<(gold?94:105)){hurt(gold||dew?30:26);if(mode!=='running')return}
   }
  }
+ function combatAssist(){
+  if(raid?.machineTransitionUntil||raid?.clearPending||raid?.transitionAt||state.hp<=0||!sceneInputReady())return;
+  if((free?free.auto:autoAttackEnabled)&&!whaleActive()&&grounded&&!ledge&&elapsed>=hopEnd&&elapsed>=dashEnd&&elapsed>=quakeAt&&!playerStunned()){
+   let near=0;
+   for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake();break}
+  }
+  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
+   const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
+   Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
+   for(const e of [...targets()]){
+    const dragon=whaleRideSpecies==='dragon';
+    if(dist(e,me)>=(dragon?155:225))continue;
+    strike(e,dragon?(e.big?8:e.golden?e.maxHp/2:e.hp):10,'skillKill')
+   }}
+ }
  function update(dt){
   elapsed+=dt;state.time=elapsed;
   if(free&&freeTick(dt))return;
@@ -867,17 +896,10 @@ function openGrove(wreck=false){
   }
   if(free){
    if(mobileAttackPointer!==null||free.auto||enemies.some(e=>dist(e,me)<300))attackGrove();
-   if(free.auto&&elapsed>=hopEnd&&elapsed>=quakeAt&&enemies.filter(e=>dist(me,e)<200).length>=2)quake()
+
   }else if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
 
-  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
-   const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
-   Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
-   for(const e of [...targets()]){
-    const dragon=whaleRideSpecies==='dragon';
-    if(dist(e,me)>=(dragon?155:225))continue;
-    strike(e,dragon?(e.big?8:e.golden?e.maxHp/2:e.hp):10,'skillKill')
-   }}
+  combatAssist();if(mode!=='running')return;
   if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'skillKill');impact(me,'#ffef85')}
   routeBudget=1;indexMobs();
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
@@ -917,6 +939,11 @@ function openGrove(wreck=false){
  window.addEventListener('blur',()=>keys.clear(),opts);
  if(wreck){
   grounded=true;airJumpUsed=false;vy=0;slamActive=slamArmed=false;root.classList.add('wreck');game.classList.add('in-wreck');
+  if(factory&&machineMount()){
+   const aim=document.createElement('button');aim.className='machineAim';aim.textContent='보스 조준 U';
+   aim.onpointerdown=e=>e.stopPropagation();
+   aim.onclick=e=>{e.stopPropagation();attackGrove(true)};root.append(aim)
+  }
   if(factory||giant||liquid){
    root.classList.add(liquid?'ooze':giant?'gorge':'factory');
    const battle=(liquid?createLiquid:giant?createGiant:createFactory)({fx,raid,me,bolts,impact,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
@@ -926,6 +953,7 @@ function openGrove(wreck=false){
     if(mode!=='running')return;
     tickRareField();
     if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
+    combatAssist();if(mode!=="running")return;
     updateBolts(dt);
     if(mode!=='running')return;
     battle(dt);bossMob=boss;
@@ -955,6 +983,7 @@ function openGrove(wreck=false){
    }
    tickRareField();
    if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
+   combatAssist();if(mode!=='running')return;
    updateBolts(dt);
    if(mode!=='running')return;
    if(!raid.transitionAt)battle(dt);

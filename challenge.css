@@ -926,3 +926,15 @@ html body .crystal-claim-button[hidden]{display:none!important}
 #hiddenChallenge .hc-catch-total b{font-size:18px}
 #hiddenChallenge .hc-catch-crystal-note{font-size:12px;margin:8px 0;color:#355f43}
 @media(max-width:470px){#hiddenChallenge .hc-catch-reward-grid{grid-template-columns:1fr;gap:7px}#hiddenChallenge .hc-catch-reward-grid .hc-catch-prize{padding:10px 12px}#hiddenChallenge .hc-catch-reward-grid .hc-catch-prize img{width:40px;height:40px}}
+
+#hiddenChallenge .crystal-batch-result .crystal-batch-empty{
+ display:block;margin:8px 0 0;padding:12px 8px;background:#102f28!important;color:#f8eac9!important;
+ border:1px solid #577765;border-radius:7px;text-align:center;font-size:14px;line-height:1.5;word-break:keep-all
+}
+#hiddenChallenge .crystal-batch-result .crystal-batch-stats>div,
+#hiddenChallenge .crystal-batch-result .crystal-batch-item{background:#103229!important;color:#fff1ce!important;border-color:#527566}
+#hiddenChallenge .crystal-batch-result .crystal-batch-stats span,
+#hiddenChallenge .crystal-batch-result .crystal-batch-item small{color:#cee5da!important}
+#hiddenChallenge .crystal-batch-result .crystal-alive b{color:#a5ffba!important}
+#hiddenChallenge .crystal-batch-result .crystal-failed b{color:#ffc8aa!important}
+#game .glade .machineAim{position:absolute;right:2%;bottom:5%;z-index:110;pointer-events:auto;border:1px solid #ebcc7f;border-radius:7px;background:#10392ef5;color:#fff3c7;min-height:38px;padding:6px 12px;font-size:13px;touch-action:manipulation}
