@@ -227,16 +227,65 @@ const DumiMarket=(()=>{
      refill={gear:o,n:missing};change(3,x)
     })
    }
-   for(const [i,need] of needs){
-    if(!need)continue;
-    const pool=craftingPools[i].filter(x=>count(records,x)),total=pool.reduce((s,x)=>s+count(records,x),0);
-    const group=document.createElement('details');group.open=!!pool.length;
-    group.innerHTML='<summary style="color:'+colors[i]+'">'+grades[i]+' '+need+'개 필요 · 보유 '+total+'</summary>';
-    materials.append(group);let left=need;
-    for(const x of pool){
-     const line=document.createElement('label'),max=Math.min(need,count(records,x)),v=Math.min(left,max);left-=v;
-     line.innerHTML=art(x)+'<span>'+x.name+' ×'+count(records,x)+'</span><input type="number" min="0" max="'+max+'" value="'+v+'" aria-label="'+x.name+' 소모량">';
-     group.append(line);fields.push([x,line.querySelector('input')])
+   const groups=[];
+   if(!raising){
+    materials.classList.add('recipe');
+    materials.innerHTML='<div class="recipeTabs"></div><div class="recipeTools"><span aria-live="polite"></span><button type="button">초기화</button><button type="button">자동 선택</button></div><div class="recipeList"></div>';
+    const tabs=materials.querySelector('.recipeTabs'),tools=materials.querySelector('.recipeTools'),list=materials.querySelector('.recipeList');
+    for(const [i,need] of needs){
+     if(!need)continue;
+     const pool=craftingPools[i].filter(x=>count(records,x)),total=pool.reduce((s,x)=>s+count(records,x),0);
+     const tab=document.createElement('button'),rows=document.createElement('div');
+     tab.type='button';tab.innerHTML='<b style="color:'+colors[i]+'">'+grades[i]+'</b><span></span>';
+     tabs.append(tab);list.append(rows);
+     const entries=[],group={entries,tab,rows,need,total,i};groups.push(group);
+     tab.onclick=()=>{select(group);update()};
+     if(!total)rows.innerHTML='<div class="recipeEmpty">'+grades[i]+' 재료가 없어요. 도감에서 획득처를 확인하세요.</div>';
+     let left=need;
+     for(const x of pool){
+      const have=count(records,x),max=Math.min(need,have),v=Math.min(left,max);left-=v;
+      const row=document.createElement('div');row.className='recipeRow';
+      row.innerHTML=art(x)+'<div><b>'+x.name+'</b><small>보유 '+fmt(have)+'개</small></div><div class="stepper"><button type="button" aria-label="'+x.name+' 줄이기">−</button><input type="number" inputmode="numeric" min="0" max="'+max+'" value="'+v+'" aria-label="'+x.name+' 투입량"><button type="button" aria-label="'+x.name+' 늘리기">+</button></div>';
+      const input=row.querySelector('input'),[minus,plus]=row.querySelectorAll('button');
+      const set=n=>{input.value=Math.max(0,Math.min(max,need-sum(group,input),Math.floor(n)||0));update()};
+      minus.onclick=()=>set(+input.value-1);plus.onclick=()=>set(+input.value+1);
+      input.onfocus=()=>input.select();
+      input.onblur=()=>set(+input.value);
+      input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}};
+      rows.append(row);fields.push([x,input]);entries.push({row,input,minus,plus,max})
+     }
+    }
+    function sum(g,except){return g.entries.reduce((s,{input})=>s+(input===except?0:Math.max(0,Math.floor(+input.value)||0)),0)}
+    let active;
+    function select(g){
+     active=g;
+     groups.forEach(t=>{t.rows.hidden=t!==g;t.tab.setAttribute('aria-pressed',t===g)});
+     list.scrollTop=0
+    }
+    select(groups[0]);
+    const [clear,fill]=tools.querySelectorAll('button');
+    function allocate(left){
+     for(const {input,max} of active.entries){input.value=Math.min(left,max);left-=+input.value}
+     update()
+    }
+    clear.onclick=()=>allocate(0);fill.onclick=()=>allocate(active.need);
+    materials.refresh=()=>{
+     for(const g of groups){
+      const used=sum(g),valid=g.entries.every(({input})=>input.value!==''&&input.validity.valid);
+      g.tab.querySelector('span').textContent=used+' / '+g.need;
+      g.tab.classList.toggle('complete',valid&&used===g.need);
+      if(g!==active)continue;
+      const msg=tools.firstElementChild;
+      msg.textContent=!valid||used>g.need?'수량 확인':g.total<g.need?'보유량 '+(g.need-g.total)+'개 부족':used<g.need?(g.need-used)+'개 더 선택':'선택 완료';
+      msg.classList.toggle('done',valid&&used===g.need);
+      clear.disabled=!used;fill.disabled=!g.total;
+      for(const {row,input,minus,plus,max} of g.entries){
+       const n=+input.value;
+       row.classList.toggle('picked',n>0);
+       minus.disabled=n<=0;plus.disabled=n>=max||used>=g.need;
+       input.setAttribute('aria-invalid',!input.validity.valid||input.value===''||used>g.need)
+      }
+     }
     }
    }
    const choices=()=>raising?[[o.material,materialCount(lv)]]:fields.map(([x,input])=>[x,input.valueAsNumber]).filter(([,q])=>q>0);
@@ -256,9 +305,12 @@ const DumiMarket=(()=>{
     else crafted(lines)
    });
    function update(){
+    materials.refresh?.();
     const ready=raising?count(records,o.material)>=materialCount(lv):fields.every(([,el])=>el.value!==''&&el.validity.valid)&&needs.every(([i,n])=>choices().reduce((s,[x,q])=>s+(x.tier===i?q:0),0)===n);
     buy.disabled=!ready||records.bp<cost;
-    buy.textContent=fmt(cost)+' BP · '+(!ready?'재료 수량 확인':records.bp<cost?'BP 부족':action)
+    const missing=groups.find(g=>!g.tab.classList.contains('complete'));
+    const reason=missing?grades[missing.i]+' 재료 '+(missing.total<missing.need?'부족':'확인'):!ready?'재료 수량 확인':records.bp<cost?fmt(cost-records.bp)+' BP 부족':action;
+    buy.textContent=fmt(cost)+' BP · '+reason
    }
    fields.forEach(([,el])=>el.oninput=update);update()
   }
