@@ -3,7 +3,7 @@
 const W=1280,H=720,G=596,JG=H*.857,JGRAV=H*2.25,JUMP=H*1.04,PLAYER_W=74*root.DumiRules.actorScale,HOUR=3600000, types=['abyss','journey','catch',...Object.keys(root.DumiRaids||{})], A={...(root.DumiChallengeArt||{}),...(root.DumiAbyssArt||{})}, keynames={abyss:'심연의 듀라켄',journey:'듀미의 여행',catch:'듀미 뽑기'};
 const raids=root.DumiRaids||{},unitFor=k=>raids[k]?' 점':k==='abyss'?' 피해':' m';for(const [k,v] of Object.entries(raids)){keynames[k]=v.name;A[k+'Banner']='assets/raids/'+k+'-banner-v114.webp'}
 A.catchBanner='assets/catch-banner.webp';A.seaLegacy=root.DumiChallengeArt?.sea;A.wreckLegacy=root.DumiChallengeArt?.wreck;
-const limit=k=>k==='catch'?5:2;
+const limit=k=>k==='journey'?10:k==='catch'?5:2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), integer=(v,max=1e8)=>clamp(Math.floor(Number(v)||0),0,max);
 function normalize(r,now=Date.now()){
  const c=r.hiddenChallenges&&typeof r.hiddenChallenges==='object'?r.hiddenChallenges:{};
@@ -39,7 +39,7 @@ function tickCards(){if(!bridge)return;const r=bridge.records(),data=normalize(r
 function bindCards(panel){panel.querySelectorAll('[data-hc-start]').forEach(b=>b.onclick=()=>dialog.open?brief(b.dataset.hcStart):open(b.dataset.hcStart));panel.querySelectorAll('[data-hc-rank]').forEach(b=>b.onclick=()=>dialog.open?rank(b.dataset.hcRank):open(b.dataset.hcRank,true));tickCards()}
 function menu(){
  view='menu';clearInterval(menuTimer);
- section('히든 챌린지','<div class="hc-switch" role="group" aria-label="도전 종류"><button data-group="all">전체</button><button data-group="raid">보스전</button><button data-group="fun">여행 · 뽑기</button></div><p class="hc-refill">도전권은 60분마다 1장씩 충전됩니다.</p>'+cardsHTML()+'<button class="hc-sub hc-back" data-back>돌아가기</button>');
+ section('히든 챌린지','<div class="hc-switch" role="group" aria-label="도전 종류"><button data-group="all">전체</button><button data-group="raid">보스전</button><button data-group="fun">여행 · 뽑기</button></div><p class="hc-refill">사용한 도전권은 각각 60분 후 충전됩니다.</p>'+cardsHTML()+'<button class="hc-sub hc-back" data-back>돌아가기</button>');
  dialog.classList.add('hc-hall');
  const descriptions={abyss:'두 번 각성하는 듀라켄을 쓰러뜨리세요.',journey:'200m부터 2단 점프로 장애물을 넘으세요.',catch:'눈을 깜빡이는 듀미를 찾아보세요.',machine:'중간 보스 둘을 거쳐 동력핵을 파괴하세요.',giant:'균열과 충격파를 피해 듀골리앗을 쓰러뜨리세요.',liquid:'액체 듀미 30마리를 처치해 보스를 깨우세요.'};
  const tabs=dialog.querySelectorAll('[data-group]');
@@ -81,7 +81,7 @@ function presentBrief(k){
   heading.textContent=labels[i];card.append(heading,part);rules.append(card);
  });
 }
-function brief(k){if(k==='journey'&&!images.gate)img('gate','assets/golden.webp');if(k==='catch')return catchBrief();challengeDifficulty='normal';clearInterval(menuTimer);view='brief';const r=bridge.records(),q=quota(r,k);section(keynames[k],'<div class="hc-hero" style="background-image:url('+A[k+'Banner']+')"></div><div class="hc-rules">'+(raids[k]?'<h2>'+raids[k].map+'</h2><p>'+raids[k].rules+'</p><p>'+(k==='giant'||k==='liquid'?'방향키 이동 · Space 점프 · ↑↑ 돌격 · ↓↓ 땅울림 · R 공격 · F 듐 이펙트 · H 회복.':'일반 스테이지와 같은 조작 · 이동, 2단 점프, 돌격, R 공격, H 회복.')+' HP 100 · 소생 1회 · 독 없는 회복 아이템 · 보스 접촉 시 50% (기계 중간 보스 25%) 확률로 2초 기절. 필살기는 2배 피해입니다.</p><p>점수의 65% BP + 점수에 따른 추가 BP 최대 40 · 60/200/400/650점 조각 1/2/3/4개 · 200/600점 소환권 1/2장 · 성공 시 추가 450 BP, 조각 총 6개, 소환권 총 4장, 전리품 드롭 확률 20%.</p>':k==='abyss'?'<h2>햇살의 난파선 → 심연의 난파선</h2><p>노멀 HP 300 → 1,500 · 히어로 HP 450 → 2,250</p><p>처음부터 상하좌우로 움직이며 먹물과 촉수를 피하세요. 바다가 어두워지면 심연의 듀라켄과 게가 등장합니다. 심해 붕괴 때는 푸른 보호막 안으로 들어가세요.</p><p>난파선 이동 방향키 · ↑↑ 돌격 · ↓↓ 땅울림으로 먹물 제거 · Space 점프 · 공격 R · 듐 이펙트 F (보스 50 피해) · 돌격 ←← / →→ · 회복 H (+40, 30초). 고정 HP 100 · 소생 1회(HP 100 전부 회복, 3.5초 무적). 독 없이 빛(+5), 열매(+10), 숲의 기운(+20)이 해저에 나타납니다. 아이패드는 일반 스테이지의 원형 스틱을 이용하세요. 난파선에서는 위로 두 번 밀면 돌격합니다.</p><p>심연 점수(최대 1,000)의 65% BP + 점수에 따른 추가 BP 최대 40 · 60/200/400/650점 달성 시 조각 1/2/3/4개 · 200/600점 달성 시 소환권 1/2장 · 성공 시 추가 450 BP, 조각 총 6개, 소환권 총 4장, 심연의 문장 드롭 확률 20%.</p>':'<h2>달리고, 피하고, 보상을 잡아라!</h2><p>자동으로 달려요. ← → 또는 A·D로 한 칸씩 길을 바꾸고 ↑ ↓로 속도를 조절하세요. Space나 화면 탭으로 발판 위에 올라갈 수 있어요. 낭떠러지는 초록 길로 피하거나 뛰어넘으세요. 적과 닿으면 즉시 종료됩니다.</p><p>BP와 듀브크 조각, 소환권은 접촉하거나 터치해 모으세요. 수정체와 재료 아이템은 가까이에서만 획득할 수 있어요. 획득한 보상은 도전 종료 후 한 번에 확인합니다.</p><p>2m마다 1 BP(100m당 50 BP), BP 아이템은 개당 15 BP를 지급합니다. 200m부터 모든 듀미가 2단 점프를 사용할 수 있고, 300m부터 낭떠러지가 등장합니다. 떨어지면 도전이 종료됩니다.</p>')+'</div>'+((raids[k]||k==='abyss')?'<div class="dungeon-difficulty hc-difficulty" role="group" aria-label="던전 난이도"><button type="button" class="difficulty-choice selected" data-hc-difficulty="normal" aria-pressed="true"><b>노멀</b><span>기본 보상</span></button><button type="button" class="difficulty-choice" data-hc-difficulty="hero" aria-pressed="false"><b>히어로</b><span>적 HP 1.5배 · 보상 2배</span></button></div>':'')+'<div class="hc-actions"><button class="hc-sub" data-back>돌아가기</button><button class="hc-primary" data-confirm '+(!q.left?'disabled':'')+'>도전 시작 · '+q.left+'/2</button></div>');presentBrief(k);dialog.querySelector('[data-back]').onclick=()=>{if(!reserving)menu()};dialog.querySelector('[data-confirm]').onclick=()=>start(k);dialog.querySelectorAll('[data-hc-difficulty]').forEach(b=>b.onclick=()=>{if(reserving)return;challengeDifficulty=b.dataset.hcDifficulty;dialog.querySelectorAll('[data-hc-difficulty]').forEach(x=>{const selected=x===b;x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))})});const tick=()=>{if(view!=='brief'||reserving)return;const now=quota(bridge.records(),k),b=dialog.querySelector('[data-confirm]');b.disabled=!now.left;b.textContent=now.left?'도전 시작 · '+now.left+'/2':'0/2 · '+clock(now.wait)+' 후 충전'};tick();menuTimer=setInterval(tick,1000)}
+function brief(k){if(k==='journey'&&!images.gate)img('gate','assets/golden.webp');if(k==='catch')return catchBrief();challengeDifficulty='normal';clearInterval(menuTimer);view='brief';const r=bridge.records(),q=quota(r,k);section(keynames[k],'<div class="hc-hero" style="background-image:url('+A[k+'Banner']+')"></div><div class="hc-rules">'+(raids[k]?'<h2>'+raids[k].map+'</h2><p>'+raids[k].rules+'</p><p>'+(k==='giant'||k==='liquid'?'방향키 이동 · Space 점프 · ↑↑ 돌격 · ↓↓ 땅울림 · R 공격 · F 듐 이펙트 · H 회복.':'일반 스테이지와 같은 조작 · 이동, 2단 점프, 돌격, R 공격, H 회복.')+' HP 100 · 소생 1회 · 독 없는 회복 아이템 · 보스 접촉 시 50% (기계 중간 보스 25%) 확률로 2초 기절. 필살기는 2배 피해입니다.</p><p>점수의 65% BP + 점수에 따른 추가 BP 최대 40 · 60/200/400/650점 조각 1/2/3/4개 · 200/600점 소환권 1/2장 · 성공 시 추가 450 BP, 조각 총 6개, 소환권 총 4장, 전리품 드롭 확률 20%.</p>':k==='abyss'?'<h2>햇살의 난파선 → 심연의 난파선</h2><p>노멀 HP 300 → 1,500 · 히어로 HP 450 → 2,250</p><p>처음부터 상하좌우로 움직이며 먹물과 촉수를 피하세요. 바다가 어두워지면 심연의 듀라켄과 게가 등장합니다. 심해 붕괴 때는 푸른 보호막 안으로 들어가세요.</p><p>난파선 이동 방향키 · ↑↑ 돌격 · ↓↓ 땅울림으로 먹물 제거 · Space 점프 · 공격 R · 듐 이펙트 F (보스 50 피해) · 돌격 ←← / →→ · 회복 H (+40, 30초). 고정 HP 100 · 소생 1회(HP 100 전부 회복, 3.5초 무적). 독 없이 빛(+5), 열매(+10), 숲의 기운(+20)이 해저에 나타납니다. 아이패드는 일반 스테이지의 원형 스틱을 이용하세요. 난파선에서는 위로 두 번 밀면 돌격합니다.</p><p>심연 점수(최대 1,000)의 65% BP + 점수에 따른 추가 BP 최대 40 · 60/200/400/650점 달성 시 조각 1/2/3/4개 · 200/600점 달성 시 소환권 1/2장 · 성공 시 추가 450 BP, 조각 총 6개, 소환권 총 4장, 심연의 문장 드롭 확률 20%.</p>':'<h2>달리고, 피하고, 보상을 잡아라!</h2><p>자동으로 달려요. ← → 또는 A·D로 한 칸씩 길을 바꾸고 ↑ ↓로 속도를 조절하세요. Space나 화면 탭으로 발판 위에 올라갈 수 있어요. 낭떠러지는 초록 길로 피하거나 뛰어넘으세요. 적과 닿으면 즉시 종료됩니다.</p><p>BP와 듀브크 조각, 소환권은 접촉하거나 터치해 모으세요. 수정체와 재료 아이템은 가까이에서만 획득할 수 있어요. 획득한 보상은 도전 종료 후 한 번에 확인합니다.</p><p>최근 60분 동안 10회 도전할 수 있어요. 100m부터 붉게 빛나는 길로 불꽃이 날아옵니다. 옆으로 피하거나 점프하세요.</p><p>2m마다 1 BP(100m당 50 BP), BP 아이템은 개당 15 BP를 지급합니다. 200m부터 모든 듀미가 2단 점프를 사용할 수 있고, 300m부터 낭떠러지가 등장합니다. 떨어지면 도전이 종료됩니다.</p>')+'</div>'+((raids[k]||k==='abyss')?'<div class="dungeon-difficulty hc-difficulty" role="group" aria-label="던전 난이도"><button type="button" class="difficulty-choice selected" data-hc-difficulty="normal" aria-pressed="true"><b>노멀</b><span>기본 보상</span></button><button type="button" class="difficulty-choice" data-hc-difficulty="hero" aria-pressed="false"><b>히어로</b><span>적 HP 1.5배 · 보상 2배</span></button></div>':'')+'<div class="hc-actions"><button class="hc-sub" data-back>돌아가기</button><button class="hc-primary" data-confirm '+(!q.left?'disabled':'')+'>도전 시작 · '+q.left+'/2</button></div>');presentBrief(k);dialog.querySelector('[data-back]').onclick=()=>{if(!reserving)menu()};dialog.querySelector('[data-confirm]').onclick=()=>start(k);dialog.querySelectorAll('[data-hc-difficulty]').forEach(b=>b.onclick=()=>{if(reserving)return;challengeDifficulty=b.dataset.hcDifficulty;dialog.querySelectorAll('[data-hc-difficulty]').forEach(x=>{const selected=x===b;x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))})});const tick=()=>{if(view!=='brief'||reserving)return;const now=quota(bridge.records(),k),b=dialog.querySelector('[data-confirm]');b.disabled=!now.left;b.textContent=now.left?'도전 시작 · '+now.left+'/2':'0/2 · '+clock(now.wait)+' 후 충전'};tick();menuTimer=setInterval(tick,1000)}
 function rank(k){
  if(k==='catch')return catchHistory();
  clearInterval(menuTimer);view='rank';rankKind=k;
@@ -184,14 +184,14 @@ function updateJourney(dt){
  const s=state,previousX=s.x,previousY=s.y,base=Math.min(460,245+s.t*2.2),target=held.has('down')?base*.56:held.has('up')?base*1.28:base;
  s.lane+=clamp(s.goal-s.lane,-dt*5,dt*5);
  s.velocity+=(target-s.velocity)*Math.min(1,dt*8);
- while(s.platformNext<s.cam+W+500){const n=s.platformIndex++,h=[62,80,94,70,62][n%5],w=150+(n%3)*22;s.platforms.push({lane:[-1,1,0,1,-1][n%5],base:s.platformNext,x:s.platformNext,y:JG-h,w,phase:n*.8,moving:n%2===1,amp:76+(n%3)*4,rate:1.22+(n%3)*.16});s.platformNext+=w+410+(n%3)*55}
+ while(s.platformNext<s.cam+W+500){const n=s.platformIndex++,h=[62,80,94,70,62][n%5],w=236+(n%3)*22;s.platforms.push({lane:[-1,1,0,1,-1][n%5],base:s.platformNext,x:s.platformNext,y:JG-h,w,phase:n*.8,moving:n%2===1,amp:44+(n%3)*4,rate:1.22+(n%3)*.16});s.platformNext+=w+410+(n%3)*55}
  for(const p of s.platforms){const x=journeyPlatformX(p,s.t);if(s.support===p)s.x+=x-p.x;p.x=x}
  s.x+=s.velocity*dt;s.distance=Math.max(s.distance,(s.x-160)/12);
  if(!s.doubleUnlocked&&s.distance>=DOUBLE_JUMP_M){s.doubleUnlocked=true;notice("2단 점프 사용 가능! 공중에서 한 번 더 점프",2.8)}if(!s.pitWarned&&s.distance>=PIT_START_M-40){s.pitWarned=true;notice("앞에 낭떠러지가 있어요! 2단 점프 준비",2.8)}
  const onSurface=s.grounded;
- if(s.support&&(Math.abs(s.lane-s.support.lane)>.46||s.x<s.support.x-15||s.x>s.support.x+s.support.w+15)){s.support=null;s.grounded=false}
+ if(s.support&&(Math.abs(s.lane-s.support.lane)>.46||s.x<s.support.x-35||s.x>s.support.x+s.support.w+25)){s.support=null;s.grounded=false}
  const previous=s.y,wasGrounded=s.grounded;s.vy+=JGRAV*dt;s.y+=s.vy*dt;s.grounded=false;s.support=null;
- if(s.vy>=0){let surface=trailGap(s.x,s.lane)?Infinity:JG,platform=null;for(const p of s.platforms){if(Math.abs(s.lane-p.lane)<.46&&s.x>=p.x-12&&s.x<=p.x+p.w+12&&previous<=p.y+3&&s.y>=p.y&&p.y<surface){surface=p.y;platform=p}}if(previous<=surface+3&&s.y>=surface){s.y=surface;s.vy=0;s.grounded=true;s.support=platform;s.airJumpUsed=false;if(!wasGrounded)s.landedAt=s.t}}
+ if(s.vy>=0){let surface=trailGap(s.x,s.lane)?Infinity:JG,platform=null;for(const p of s.platforms){if(Math.abs(s.lane-p.lane)<.46&&s.x>=p.x-35&&previousX<=p.x+p.w+24&&previous<=p.y+12&&s.y>=p.y&&p.y<surface){surface=p.y;platform=p}}if((platform||previous<=surface+3)&&s.y>=surface){s.y=surface;s.vy=0;s.grounded=true;s.support=platform;s.airJumpUsed=false;if(!wasGrounded)s.landedAt=s.t}}
  if(onSurface&&!s.grounded)s.edgeUntil=s.t+.095;
  if(s.grounded&&s.t<s.jumpQueued)jump();
  if(s.best&&Math.floor(s.distance)>s.best&&!s.passedBest){s.passedBest=true;notice('최고 기록 돌파!',1.5)}
@@ -203,7 +203,9 @@ function updateJourney(dt){
   let x=s.cam+W+75;const gap=journeyGapAt(x);if(gap)x=gap.right+45;
   const lastEnemy=s.obstacles.at(-1);if(lastEnemy&&x-lastEnemy.x<105)x=lastEnemy.x+105;
   const nextGap=journeyGapAt(x);if(nextGap)x=nextGap.right+45;
-  s.obstacles.push({lane:n%3===0?s.goal:Math.floor(Math.random()*3)-1,x,y:JG,vy:0,w:(jumping?57:52)*root.DumiRules.actorScale,kind:Math.floor(Math.random()*3),jumping,nextJump:s.t+.4+Math.random()*.5,jumpReach:390+Math.random()*100,jumpForce:H*(.85+Math.random()*.11),speed:75+Math.min(100,s.t*1.5)+Math.random()*55});
+  if(s.distance>=100&&n%4===0){
+   s.obstacles.push({fire:true,lane:s.goal,x,y:JG-12,vy:0,w:40,speed:310})
+  }else s.obstacles.push({lane:n%3===0?s.goal:Math.floor(Math.random()*3)-1,x,y:JG,vy:0,w:(jumping?57:52)*root.DumiRules.actorScale,kind:Math.floor(Math.random()*3),jumping,nextJump:s.t+.4+Math.random()*.5,jumpReach:390+Math.random()*100,jumpForce:H*(.85+Math.random()*.11),speed:75+Math.min(100,s.t*1.5)+Math.random()*55});
   s.nextEnemy=s.t+journeyEnemyInterval(s.t);
  }
  if(s.t>=s.nextItem){
@@ -216,8 +218,8 @@ function updateJourney(dt){
   const o=s.items[i];o.previousX=o.x;o.previousY=o.y;if(o.platform){o.x=o.platform.x+o.offset;o.y=o.platform.y-36}
   if(Math.abs(o.lane-s.lane)<.43&&journeyItemTouches(o,s,previousX,previousY))collectJourneyItem(i)
  }
- for(const e of s.obstacles){e.x-=e.speed*dt;if(e.jumping&&e.vy===0&&e.y>=JG-1&&s.t>=e.nextJump&&e.x-s.x<e.jumpReach&&e.x>s.x-90){e.vy=-e.jumpForce;e.nextJump=s.t+1.4+Math.random()*.9}const old=e.y;e.vy+=JGRAV*dt;e.y+=e.vy*dt;let floor=trailGap(e.x,e.lane)?Infinity:JG;if(e.vy>=0&&e.jumping)for(const p of s.platforms)if(p.lane===e.lane&&e.x>p.x&&e.x<p.x+p.w&&old<=p.y+2&&e.y>=p.y)floor=Math.min(floor,p.y);if(e.vy>=0&&old<=floor+3&&e.y>=floor){e.y=floor;e.vy=0}if(e.jumping&&e.vy===0&&e.y<JG-1&&s.t>=e.nextJump&&e.x-s.x<e.jumpReach&&e.x>s.x-90){e.vy=-e.jumpForce;e.nextJump=s.t+1.6+Math.random()*.9}
- const plTop=s.y-PLAYER_W*.72,enemyTop=e.y-e.w*.72;if(Math.abs(e.lane-s.lane)<.36&&Math.abs(e.x-s.x)<(e.w+PLAYER_W)*.54&&plTop<e.y-7&&s.y-7>enemyTop){s.endReason="적과 충돌";end(false);return}}
+ for(const e of s.obstacles){e.x-=e.speed*dt;if(!e.fire){if(e.jumping&&e.vy===0&&e.y>=JG-1&&s.t>=e.nextJump&&e.x-s.x<e.jumpReach&&e.x>s.x-90){e.vy=-e.jumpForce;e.nextJump=s.t+1.4+Math.random()*.9}const old=e.y;e.vy+=JGRAV*dt;e.y+=e.vy*dt;let floor=trailGap(e.x,e.lane)?Infinity:JG;if(e.vy>=0&&e.jumping)for(const p of s.platforms)if(p.lane===e.lane&&e.x>p.x&&e.x<p.x+p.w&&old<=p.y+2&&e.y>=p.y)floor=Math.min(floor,p.y);if(e.vy>=0&&old<=floor+3&&e.y>=floor){e.y=floor;e.vy=0}if(e.jumping&&e.vy===0&&e.y<JG-1&&s.t>=e.nextJump&&e.x-s.x<e.jumpReach&&e.x>s.x-90){e.vy=-e.jumpForce;e.nextJump=s.t+1.6+Math.random()*.9}}
+ const plTop=s.y-PLAYER_W*.72,enemyTop=e.y-e.w*.72;if(Math.abs(e.lane-s.lane)<.36&&Math.abs(e.x-s.x)<(e.w+PLAYER_W)*.54&&plTop<e.y-7&&s.y-7>enemyTop){s.endReason=e.fire?"불꽃에 맞았어요":"적과 충돌";end(false);return}}
  s.obstacles=s.obstacles.filter(e=>e.x>s.cam-100&&e.y<H+100);s.items=s.items.filter(i=>i.x>s.cam-55);s.platforms=s.platforms.filter(p=>p.x+p.w>s.cam-150)
 }
 function pick(e){if(view!=='play'||state.kind!=='journey'||state.paused||state.ended)return;const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*W,y=(e.clientY-rect.top)/rect.height*H;const s=state,i=s.items.findIndex(o=>o.screen&&Math.hypot(x-o.screen.x,y-o.screen.y)<Math.max(27,50*o.screen.k));if(i<0){jump();return}if(['crystal','gem','spirit'].includes(s.items[i].kind)&&Math.hypot((s.items[i].lane-s.lane)*258,s.items[i].x-s.x,s.items[i].y-(s.y-PLAYER_W*.5))>125)return;collectJourneyItem(i)}
@@ -254,9 +256,9 @@ function drawStone(p,cam){
  }
 }
 // One projection for the runner, landing shadows, pickups and pointer targets.
-function projectTrail(s,x,lane,height=0){
+function projectTrail(s,x,lane,height=0,bend){
  const d=x-s.x,k=500/(500+Math.max(-200,d));
- return {x:640+(lane*258-35*s.lane)*k+35*s.lane+Math.sin(s.x/750)*42*(1-k),y:100+(470-height)*k,k}
+ return {x:640+(lane*258-35*s.lane)*k+35*s.lane+bend*(1-k),y:100+(470-height)*k,k}
 }
 function trailGap(x,lane){
  const gap=journeyGapAt(x);
@@ -292,7 +294,7 @@ function drawTrail(s){
  const sky=i=>drawImg(journeyScenes[i],0,0,W,H)||drawImg('forest',0,0,W,H);
  if(zone&&blend<1){sky((n+2)%3);ctx.globalAlpha=blend}
  sky(n);ctx.globalAlpha=1;
- const P=(x,l,h)=>projectTrail(s,x,l,h);
+ const bend=Math.sin(s.x/750)*42,P=(x,l,h)=>projectTrail(s,x,l,h,bend);
  function strip(x,z,a,b,h,color,top=h){
   const u=P(x,a,h),v=P(x,b,h),w=P(z,b,top),q=P(z,a,top);
   trailShape(color,u.x,u.y,v.x,v.y,w.x,w.y,q.x,q.y)
@@ -305,12 +307,11 @@ function drawTrail(s){
  for(let i=Math.floor(far/104);i>=Math.floor(near/104);i--){
   const a=i*104,b=a+104;
   for(let j=-1;j<=1;j++){
-   strip(a+2,b,j-.494,j+.494,0,base);
-   strip(a+4,b,j-.49,j+.49,0,light+(i%2?'56':'48'));
+   strip(a+2,b,j-.494,j+.494,0,[['#cfab65','#cba35f'],['#cf8757','#cb8255'],['#6682b0','#607da9']][n][i%2?1:0]);
    strip(a+2,a+6,j-.49,j+.49,0,light+'aa');
    const off=Math.sin(i*39+j*73)*.26;
    strip(a+30,a+36,j+off-.068,j+off+.068,0,light+'45');
-   for(let q=0;q<3;q++){
+   for(let q=0;q<(a-s.x<420?2:0);q++){
     const f=P(a+15+q*32,j+Math.sin(i*35+j*763+q*258)*.41);
     oval(f.x,f.y,(4+q*5)*f.k,2*f.k,dark+'38')
    }
@@ -354,8 +355,9 @@ function drawTrail(s){
   }})
  }
  for(const p of s.platforms){
+  if(p.x+p.w<near)continue;
   const h=JG-p.y,l=p.lane;
-  scene.push({x:p.x,paint(){
+  scene.push({x:s.support===p?s.x+1:p.x,paint(){
    strip(p.x,p.x+p.w,l-.4,l+.4,0,'#1b13265a');
    const edge=p.moving?'#9b5518':'#2d644c';
    strip(p.x,p.x,l-.4,l+.4,h,edge,h-17);
@@ -384,6 +386,24 @@ function drawTrail(s){
   const self=e===s,p=P(e.x,e.lane,JG-e.y),w=(self?116:91)*p.k;
   const g=P(e.x,e.lane,e===s&&s.support?JG-s.support.y:0);
   if(!trailGap(e.x,e.lane)||self&&s.support)softShade(g.x,g.y,w*.8,.68);
+  if(e.fire){
+   if(e.x<s.x-65)continue;
+   if(e.x>s.x){
+    strip(s.x-30,e.x,e.lane-.32,e.lane+.32,0,'#e635315e');
+    scene.push({x:near-1,paint(){
+    const warn=P(s.x+145,e.lane,165);
+    oval(warn.x,warn.y,18,18,'#aa271a');txt('!',warn.x,warn.y+9,26,'#fff6c9')
+    }})
+   }
+   scene.push({x:e.x,paint(){
+    for(let j=6;j>=0;j--){
+     const f=P(e.x+j*23,e.lane,33+Math.sin(s.t*13+j)*3),r=(25-j*3)*f.k;
+     oval(f.x,f.y,r*1.55,r*1.55,'#ff582957');oval(f.x,f.y,r,r,'#fc5723')
+     oval(f.x,f.y,r*.72,r*.72,'#ffc332');if(!j)oval(f.x,f.y,r*.44,r*.44,'#fffbd7')
+    }
+   }});
+   continue
+  }
   if(!self){
    oval(g.x,g.y,w*.47,6*p.k,'#ff5b37bd');
    if(e.x>s.x&&e.x-s.x<410&&Math.abs(s.lane-e.lane)<.48){
@@ -447,7 +467,7 @@ function draw(){const s=state;ctx.clearRect(0,0,W,H);ctx.fillStyle='#183c35';ctx
  drawAbyssBackground(s);drawAbyssArena(s);
  ctx.save();if(s.t<s.immune&&Math.floor(s.t*16)%2)ctx.globalAlpha=.45;{let floor=G;for(const p of s.platforms)if(s.x>=p.x&&s.x<=p.x+p.w&&s.y<=p.y+2)floor=Math.min(floor,p.y);shadowAt(s.x,floor,PLAYER_W,floor-s.y);const pulse=Math.max(0,1-(s.t-Math.max(s.motionAt,s.landedAt))/.12);movingSprite(s.facing===1?'playerRight':'playerLeft',s.x,s.y,PLAYER_W,s.vy,s.grounded,s.t,pulse,s.moving);if(s.t<s.healGlow){ctx.strokeStyle='#a9ffb6';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x,s.y-25,47,58,0,0,Math.PI*2);ctx.stroke()}if(s.t<s.attackMotion){ctx.strokeStyle='#eaffab';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x+s.facing*26,s.y-38,27,s.facing>0?-1.2:Math.PI-1.2,s.facing>0?1.2:Math.PI+1.2);ctx.stroke()}}ctx.restore();drawAbyssFX(s);if(s.t<s.noticeUntil)txt(s.notice,W/2,190,26,'#fff6b4');
 }
-function loop(now){if(view!=='play'||!state||state.ended)return;if(state.kind==='catch'){catchLoop(now);return}let dt=Math.min(.035,Math.max(0,(now-last)/1000));if(now-last>250){held.clear();dt=0}last=now;let s=state;if(s.sceneReadyAt&&now<s.sceneReadyAt){frame=requestAnimationFrame(loop);return}if(s.sceneReadyAt){s.sceneReadyAt=0;held.clear();frame=requestAnimationFrame(loop);return}if(!s.paused){s.t+=dt;if(s.kind==='abyss'){updateAbyss(dt)}else updateJourney(dt);if(s.ended)return;draw();let status=dialog.querySelector('#hcStatus');if(s.kind==='abyss')updateAbyssHUD();else status.textContent=(held.has('down')?'감속':held.has('up')?'가속':'자동 달리기')+' · '+(s.distance>=DOUBLE_JUMP_M?(s.airJumpUsed?'착지 대기':'2단 점프'):'점프')}frame=requestAnimationFrame(loop)}
+function loop(now){if(view!=='play'||!state||state.ended)return;if(state.kind==='catch'){catchLoop(now);return}let dt=Math.min(state.kind==="journey" ? .09 : .035,Math.max(0,(now-last)/1000));if(now-last>250){held.clear();dt=0}last=now;let s=state;if(s.sceneReadyAt&&now<s.sceneReadyAt){frame=requestAnimationFrame(loop);return}if(s.sceneReadyAt){s.sceneReadyAt=0;held.clear();frame=requestAnimationFrame(loop);return}if(!s.paused){if(s.kind==='abyss'){s.t+=dt;updateAbyss(dt)}else {const steps=Math.max(1,Math.ceil(dt*90));for(let i=0;i<steps&&!s.ended;i++){s.t+=dt/steps;updateJourney(dt/steps)}}if(s.ended)return;draw();let status=dialog.querySelector('#hcStatus');if(s.kind==='abyss')updateAbyssHUD();else {const label=(held.has('down')?'감속':held.has('up')?'가속':'자동 달리기')+' · '+(s.distance>=DOUBLE_JUMP_M?(s.airJumpUsed?'착지 대기':'2단 점프'):'점프');if(status.textContent!==label)status.textContent=label}}frame=requestAnimationFrame(loop)}
 function resultReward(label,art,value,note=''){return '<div class="hc-result-reward '+(!value?'hc-no-reward':'')+'">'+(art?'<img src="'+art+'" alt="">':'')+'<div><span>'+label+'</span><b>+'+Number(value||0).toLocaleString('ko-KR')+'</b>'+(note?'<small>'+note+'</small>':'')+'</div></div>'}
 function resultHero(k,clear,score,best,previousBest,reason,breakdown){
  const abyss=k==='abyss',unit=k==='machine'?' 점':raids[k]?' / '+raids[k].max.toLocaleString():abyss?' / 1,000':' m',record=score>previousBest;
@@ -505,15 +525,15 @@ function catchPosition(c,t){
  if(state.boardW<W){
   const i=c.row*6+c.col,row=Math.floor(i/4),z=row+.08*Math.cos(step*.87),k=1/(1.37-.074*z);
   const x=256+(i%4-1.5)*(89+31*k)+Math.sin(step)*10*k+(row%2?5:-5);
-  const foot=149+91*z+3*z*z,w=108*k,hop=9*k*Math.max(0,Math.sin(step*2.5));
+  const foot=149+91*z+3*z*z,w=89*k,hop=7*k*Math.max(0,Math.sin(step*2.5));
   return {x,y:foot-.43*w-hop,foot,w,hop,lean:.045*Math.cos(step)}
  }
  const row=c.row;
  const z=row+.13*Math.cos(step*.87);
  const k=1/(1.44-z*.14);
- const y=181+126*row+25*row*(row-1)/2+90*(z-row);
- const x=640+(c.col-2.5)*(149+60*k)+Math.sin(step)*31*k+(row%2?12:-12);
- const w=134*k,hop=16*k*Math.pow(Math.max(0,Math.sin(step*2.5)),2);
+ const y=209+119*row+21*row*(row-1)/2+90*(z-row);
+ const x=640+(c.col-2.5)*(143+54*k)+Math.sin(step)*23*k+(row%2?12:-12);
+ const w=98*k,hop=11*k*Math.pow(Math.max(0,Math.sin(step*2.5)),2);
  return {x,y:y-.43*w-hop,foot:y,w,hop,lean:.052*Math.cos(step)}
 }
 function meadow(s){
@@ -541,7 +561,7 @@ function catchHit(x,y){const s=state;if(!s||s.kind!=='catch'||s.paused||s.ended|
  for(let j=s.order.length-1;j>=0;j--){
   const i=s.order[j],p=s.creatures[i].shown,dx=x-p.x,dy=y-p.y;
   const a=Math.cos(p.lean),b=Math.sin(p.lean);
-  if(Math.hypot((dx*a+dy*b)/.54,(dy*a-dx*b)/.51)<=p.w){index=i;break}
+  if(Math.hypot((dx*a+dy*b)/.54,(dy*a-dx*b)/.51)<=p.w*1.12){index=i;break}
  }
  const correct=index>=0&&index===s.shownIndex;
 s.press={x,y,at:s.t,correct,index};if(correct){root.DumiAudio?.play('pickup');s.resolving=true;s.resolveClear=true;s.resolveUntil=s.t+.32;return true}

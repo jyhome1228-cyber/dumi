@@ -12,3 +12,39 @@ html body #dialog #missionOpen{margin:8px 0!important;min-height:42px!important;
 .signup-guide{width:100%;display:grid;gap:8px;text-align:left;margin:8px 0 14px;font-size:13px;color:#2a5039}.signup-guide div{padding:9px 12px;background:#edf0dd;border:1px solid #b8c69f;border-radius:8px;line-height:1.5}.signup-guide b{display:block;margin-bottom:2px}
 @media(pointer:coarse){#mobileStick,#mobileAttack,#jump,#front,#left,#right{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}html body #dialog .progress-card button{min-height:46px!important}.mobile-stick,.mobile-stick *{touch-action:none}body.touch-playing #game{overscroll-behavior:contain}}
 @media(max-width:480px){.progress-card{grid-template-columns:1fr 93px;padding:9px;gap:6px}.progress-card h3{font-size:14px}.progress-tabs{gap:4px}}
+
+/* Mission board */
+html body #dialog.progress-panel{
+ width:min(820px,95%)!important;background:linear-gradient(140deg,#19473a,#0a2825)!important;
+ color:#fff8db!important;border:2px solid #d5b66d!important;border-image:none!important;border-radius:17px!important;
+ box-shadow:0 0 0 5px #102d26,0 16px 52px #061f1ac9!important;padding:clamp(14px,2vw,27px)!important;
+ scrollbar-color:#a5c28f #0b2a23;
+}
+#dialog.progress-panel .progress-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #dialog.progress-panel .progress-tabs button{padding:6px!important;word-break:keep-all}
+#dialog.progress-panel .record-head,#dialog.progress-panel .record-head h1,#dialog.progress-panel .progress-card h3{color:#fff9df!important}
+#dialog.progress-panel .record-head{background:#153e34!important;border-bottom:1px solid #977f4d;padding:6px 0 12px!important;margin-bottom:12px}
+#dialog.progress-panel .record-head span{color:#c1dbc9!important}
+#dialog.progress-panel .progress-summary{background:#0b2c25;border-color:#436c5b;color:#dbead8}
+#dialog.progress-panel .progress-summary b{white-space:nowrap;color:#ffdc87;font-size:16px}
+#dialog.progress-panel .progress-card{background:linear-gradient(110deg,#143c32,#0d302a);border:1px solid #446e60;border-left:4px solid #70ac91;column-gap:22px;padding:13px 16px}
+#dialog.progress-panel .progress-card.ready{border-color:#e0c079;background:linear-gradient(110deg,#205540,#103a2f)}
+#dialog.progress-panel .progress-card.claimed{border-color:#3c6458;opacity:.77}
+#dialog.progress-panel .progress-card h3{display:inline-block;margin:0 12px 0 0}
+html body #dialog.progress-panel .progress-card p{display:inline-block;color:#d5e8db!important;font-size:14px!important;margin:0!important}
+#dialog.progress-panel .progress-count{color:#bbd4c7;margin-top:6px}
+#dialog.progress-panel .progress-count b{color:#faf6d7}
+#dialog.progress-panel .progress-track{background:#061e1b;height:6px}
+#dialog.progress-panel .progress-fill{background:linear-gradient(90deg,#44be95,#f6d573)}
+#dialog.progress-panel .progress-reward{color:#ffe099;display:flex;align-items:center;gap:6px;font-size:15px;min-height:25px;line-height:1.35;word-break:keep-all}
+html body #dialog.progress-panel .progress-reward img{width:25px!important;height:25px!important;margin:0!important;object-fit:contain}
+html body #dialog.progress-panel .progress-notice:not(:empty){background:#12372e;border-radius:6px;padding:6px;color:#e6f5e4!important;font-size:14px!important;word-break:keep-all}
+html body #dialog.progress-panel .progress-card button{font-size:14px!important;padding:4px!important}
+#dialog.progress-panel #progressBack{margin:0!important;width:100%}
+#lobbyGift.has-gift:after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ffcd58;border:1px solid #fff2c4;border-radius:50%;box-shadow:0 0 8px #ffd665}
+@media(max-width:580px){
+ html body #dialog.progress-panel .progress-tabs button{font-size:12px!important;letter-spacing:-.05em;padding:2px!important}
+ #dialog.progress-panel .progress-card{grid-template-columns:minmax(0,1fr) 80px;padding:10px;column-gap:9px}
+ html body #dialog.progress-panel .progress-card p{display:block;font-size:12px!important}
+ #dialog.progress-panel .progress-reward,html body #dialog.progress-panel .progress-card button{font-size:13px!important}
+}

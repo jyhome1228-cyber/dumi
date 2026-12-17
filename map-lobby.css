@@ -157,3 +157,8 @@ html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .heade
 @media(prefers-reduced-motion:reduce){
  #lobbyWorld .village-reward{animation:none;transform:translate(-50%,-100%)}
 }
+#lobbyWorld .map-switch{position:relative}
+#lobbyWorld .map-hint{position:absolute;bottom:calc(100% + 20px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#113a2b;background:#ffebaa;border:2px solid #173e32;box-shadow:0 4px 10px #07231870,inset 0 0 0 2px #fff6cf;border-radius:16px;padding:7px 15px;font-size:clamp(12px,1vw,15px);font-weight:850;text-shadow:none}
+#lobbyWorld .map-hint:after{content:"";position:absolute;bottom:-7px;left:50%;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:#ffebaa;border:solid #173e32;border-width:0 2px 2px 0}
+@media(prefers-reduced-motion:no-preference){#lobbyWorld .map-hint{animation:mapHintPulse 1.45s ease-in-out infinite}}
+@keyframes mapHintPulse{50%{transform:translate(-50%,-5px);opacity:.73}}
