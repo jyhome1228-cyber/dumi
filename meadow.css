@@ -7,31 +7,51 @@
 }
 #meadow::backdrop{background:#041912e8}
 #meadow[open]{display:flex;flex-direction:column}
-#meadow header,#meadow footer{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#11382f;position:static;height:auto;width:auto;flex:none}
-#meadow header strong{font-size:1.3em}
 #meadow small{display:block;color:#b3dcc7;font-size:.82em}
-#meadow output{margin-left:auto;color:#ffdf88;font-weight:850;white-space:pre}
-#meadow button{background:linear-gradient(#226349,#134632);border:1px solid #9ab999;border-radius:8px;color:inherit;min-height:40px;padding:6px 16px;font:inherit;cursor:pointer;white-space:nowrap}
-#meadow button:hover,#meadow button:focus-visible{border-color:#fff1b8}
-#meadow button[aria-pressed=true]{color:#163424;background:linear-gradient(#fff1a9,#edbb5f);border-color:#ffe6a0}
 #meadow main{position:relative;min-height:0;flex:1;overflow:hidden;display:block;width:100%;margin:0;padding:0}
 #meadow canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #meadow aside{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);padding:7px 14px;background:#0b281eee;color:#fff6d1;border-radius:8px;pointer-events:none;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
 #meadow aside:empty{display:none}
-#meadow footer span{margin-right:auto}
 #meadow article{position:absolute;inset:0;background:#051e19bf;display:grid;place-content:center;text-align:center;line-height:1.8;padding:18px}
 #meadow article div{background:#123d30;padding:18px 30px;border:1px solid #e2c67f;border-radius:14px;max-height:80dvh;overflow:auto}
 #meadow h2{color:#ffe199;margin:0 0 6px;font-size:1.45em}
 #meadow article p{margin:8px 0 14px}
+#meadow{width:min(98vw,164dvh,1780px);height:min(96dvh,60vw,1050px);container-type:inline-size}
+#meadow main{border-radius:13px;isolation:isolate}
+#meadow .ffTop{position:absolute;inset:2.5% 1.5% auto;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#meadow :is(.ffProfile,.ffTitle,output span){background:linear-gradient(145deg,#184738f5,#082a24f5);border:1px solid #d3c586b0;box-shadow:0 3px 0 #07211ad4,0 5px 13px #00271044;border-radius:8px;text-align:center}
+#meadow .ffProfile{display:flex;align-items:center;gap:.75em;text-align:left;padding:.6em .85em}
+#meadow .ffProfile img{width:3em;height:3em;object-fit:contain}
+#meadow .ffProfile strong{display:block;font-size:1.05em;margin-bottom:4px}
+#meadow .ffHealth{width:clamp(110px,11cqw,188px);background:#071f1c;border-radius:6px;overflow:hidden;position:relative;text-align:center}
+#meadow .ffHealth i{position:absolute;inset:0;background:linear-gradient(#65d79e,#178555);transition:width .15s}
+#meadow .ffHealth b{position:relative;color:white;text-shadow:0 1px 3px #05221c;font-size:.9em}
+#meadow .ffTitle{position:absolute;left:50%;transform:translateX(-50%);padding:.42em 2em;color:#ffe8a4}
+#meadow .ffTitle b{font-size:1.14em}
+#meadow output{display:flex;gap:5px}
+#meadow output span{font-size:.86em;color:#d5ead9;min-width:4.6em;padding:.44em}
+#meadow output b{display:block;font-size:1.48em;color:#fff5cf}
+#meadow output span:nth-child(2) b{color:#ffda75}
+#meadow footer{display:grid;grid-template-columns:1fr 1.35fr 1.35fr 1fr;gap:6px;padding:7px;background:#0b2a22;margin:0;max-width:none;width:auto;position:static;flex:none}
+#meadow button{background:transparent;border:9px solid transparent;border-image:url(assets/vector/ui/forest.svg) 20 fill stretch;min-height:clamp(38px,4cqw,65px);padding:0 3px;color:#fff7d9;font:inherit;cursor:pointer;white-space:nowrap}
+#meadow #ffBurst{border-image-source:url(assets/vector/ui/control-violet.svg)}
+#meadow #ffAuto{border-image-source:url(assets/vector/ui/emerald.svg)}
+#meadow #ffAuto[aria-pressed=true]{border-image-source:url(assets/vector/ui/control-gold.svg);color:#fff1a8}
+#meadow button:hover{filter:brightness(1.18)}
+#meadow button:disabled{filter:saturate(.35);opacity:.8}
+#meadow aside{bottom:3%;font-size:.96em}
+#meadow article button{min-width:145px}
 @media(max-width:780px),(max-height:560px){
  #meadow{width:100vw;height:100dvh;border:0;border-radius:0}
- #meadow header,#meadow footer{padding:6px;gap:6px}
- #meadow button{min-height:34px;padding:4px 8px}
- #meadow header strong{font-size:1em}
- #meadow small,#meadow footer span{display:none}
- #meadow footer button{flex:1}
- #meadow output{font-size:12px;white-space:normal}
+ #meadow footer{gap:3px;padding:4px}
+ #meadow button{font-size:12px;padding:0;border-width:6px}
+ #meadow .ffTop{font-size:11px}
 }
-#meadow header,#meadow footer{max-width:none!important;margin:0!important;justify-content:flex-start;align-self:stretch}
-#meadow header{background:#10372e!important}
-#meadow button:disabled{opacity:.62}
+@container(max-width:660px){
+ #meadow .ffTitle{top:calc(100% + 8px);font-size:11px;padding:5px 12px}
+ #meadow .ffTitle small,#meadow .ffProfile img{display:none}
+ #meadow output{gap:2px}
+ #meadow output span{min-width:3.9em}
+ #meadow aside{bottom:13%}
+ #meadow button{min-width:0;font-size:clamp(10px,3cqw,13px)}
+}

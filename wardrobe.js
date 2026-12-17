@@ -106,5 +106,5 @@ const Wardrobe=(()=>{
   if(el.getAttribute('src')!==link)el.src=link;
   el.style.scale=base.style.scale;el.style.transform=base.style.transform
  }
- return {portrait,dress}
+ return {portrait,dress,worn(a,s,color){const [h,n]=pair();return h<0&&n<0?null:layer(h,n,a,s,color)}}
 })();
