@@ -197,27 +197,27 @@ function openGrove(wreck=false){
  }
  function checkRare(q){
   if(elapsed>=q.until){q.el.remove();fieldRare.splice(fieldRare.indexOf(q),1)}
-  else if(dist(me,q)<79)collectRareField(q)
+  else if(touchesPickup(q))collectRareField(q)
  }
  // Include the visible body and its ground position, including jumps and pads.
- function touchesFruit(o){
-  const dx=o.u-me.u,dy=o.v-o.size*.5-me.v;
+ function touchesPickup(o){
+  const dx=o.u-me.u,dy=o.v-o.size*scaleAt(o.v)*.5-me.v;
   const gap=Math.max(0,dy,-dy-me.size*scaleAt(me.v)-(me.airHeight||0));
-  return Math.hypot(dx,gap*1.32)<88
+  return Math.hypot(dx,gap*1.32)<88||dist(me,o)<79
  }
  function raidPickups(){
   const cap=stateHpCap(state);
   for(let i=items.length-1;i>=0;i--){
    const o=items[i],value=o.id==='berry'?10:o.id==='forest'?20:o.id==='light'?5:0;
    if(!value)continue;
-   const take=touchesFruit(o)&&(state.hp<cap||o.id==='berry');
+   const take=touchesPickup(o);
    if(!take&&elapsed-o.born<16)continue;
    o.el.remove();items.splice(i,1);
    if(!take)continue;
    const gain=Math.max(0,Math.min(value,cap-state.hp));
    state.hp+=gain;state.count=(state.count||0)+1;
    impact(o,'#fff1ac');
-   popup(gain?(o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' · HP +'+gain:'사과 획득 · 체력 최대','#caffcf');
+   popup(gain?(o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' · HP +'+gain:(o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' 획득 · 체력 최대','#caffcf');
    window.DumiAudio?.play('pickup')
   }
  }
@@ -595,12 +595,6 @@ function openGrove(wreck=false){
   q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
  }
  function walk(dt){
-  for(let i=floorLoot.length-1;i>=0;i--){
-   const q=floorLoot[i],expired=elapsed>=q.expires;
-   if(!expired&&dist(me,q)>(71))continue;
-   q.el.remove();floorLoot.splice(i,1);
-   if(!expired)DumiMarket.collect(q.loot)
-  }
   fx.begin(elapsed,scale);
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
@@ -633,6 +627,13 @@ function openGrove(wreck=false){
   const height=Math.max(hop+lift,approach?66:0);
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
   me.airHeight=height;
+  for(let i=floorLoot.length-1;i>=0;i--){
+   const q=floorLoot[i],expired=elapsed>=q.expires;
+   if(!expired&&!touchesPickup(q))continue;
+   q.el.remove();floorLoot.splice(i,1);
+   if(!expired)DumiMarket.collect(q.loot)
+  }
+
   if(riding)fly(...delta,dt,height);
   else {
    // Only deform the drawing, keeping feet, equipment and airtime synchronized.
@@ -780,7 +781,7 @@ function openGrove(wreck=false){
    sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
    // Keep live enemies, their windups and projectiles across the boss entrance.
    nextWave=elapsed+10;
-   for(let i=items.length-1;i>=0;i--)if(items[i].id!=='life'){items[i].el.remove();items.splice(i,1)}
+   for(let i=items.length-1;i>=0;i--)if(items[i].id==='xp'){items[i].el.remove();items.splice(i,1)}
    const capHP=stateHpCap(state);
    state.hp=hero?Math.min(capHP,state.hp+Math.ceil(capHP*.25)):capHP;
    immuneUntil=Math.max(immuneUntil,elapsed+2);
@@ -802,7 +803,7 @@ function openGrove(wreck=false){
   if(growth&&!portal){growthEvents();if(mode!=='running')return}
   if(!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=o.id==='berry'?touchesFruit(o):dist(me,o)<(o.id==='life'?96:o===portal?94:71);
+   const o=items[i],take=o===portal?dist(me,o)<94:touchesPickup(o)||(o.id==='life'&&dist(me,o)<96);
    if(o===portal&&elapsed-o.born<.75)continue;
    if(!take&&(o===portal||o.id==='life'||elapsed-o.born<24))continue;
    o.el.remove();items.splice(i,1);

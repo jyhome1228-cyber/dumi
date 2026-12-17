@@ -602,10 +602,12 @@ function renderEnhance(result=null){$('dialog').classList.remove('equipment-forg
  if(plan){
   const {rows,missing}=DumiRecords.stonePlan(records,plan,firstStone);
   const tray=document.createElement('div');tray.className='forgeStones';
-  tray.innerHTML='<b>필요 원석 ×'+plan.stones+'</b>'+rows.map(({id,count,used})=>{
-   const gem=DumiRecords.gemById(id);
-   return '<button type="button" data-stone="'+id+'" aria-pressed="'+(id===firstStone)+'"><img alt="" src="'+gem.art+'">'+gem.name+' ×'+count+'<b>'+used+'개 사용</b></button>'
-  }).join('')+(missing?'<button type="button" id="fillStone">부족분 ×'+missing+' 구매 · '+(missing*100)+' BP</button>':'<small>먼저 쓸 원석을 선택하세요</small>');
+  const gemName=DumiRecords.gemById(firstStone).name;
+  tray.innerHTML=`<div class="receiptTitle"><b>강화 원석 <em>${plan.stones-missing} / ${plan.stones}</em></b><small>${missing?missing+'개 부족':'준비 완료'} · ${gemName} 우선 사용</small></div>`+
+   [...rows].sort((a,b)=>a.id.localeCompare(b.id)).map(({id,count,used})=>{
+    const gem=DumiRecords.gemById(id);
+    return `<button type="button" data-stone="${id}" aria-pressed="${id===firstStone}"><img alt="" src="${gem.art}"><span>${gem.name}<small>보유 ${count.toLocaleString()}개</small></span><b>${used?used+'개 사용':id===firstStone?'우선':'선택'}</b></button>`
+   }).join('')+(missing?`<button type="button" id="fillStone">${gemName} ${missing}개 구매 · ${missing*100} BP</button>`:'');
   $('doEnhance').before(tray);
   for(const b of tray.querySelectorAll('[data-stone]'))b.onclick=()=>{if(!forgeBusy){firstStone=b.dataset.stone;renderEnhance()}};
   if(missing){
@@ -615,7 +617,7 @@ function renderEnhance(result=null){$('dialog').classList.remove('equipment-forg
     if(DumiMarket.buyStones(firstStone,missing))renderEnhance();
     else $('forgeStatus').textContent='구매 실패 · BP와 저장 상태를 확인하세요.'
    };
-   $('doEnhance').disabled=true;$('doEnhance').textContent=bp<plan.cost?'BP와 원석 부족':'원석 '+missing+'개 부족';
+   $('doEnhance').disabled=true;$('doEnhance').textContent=bp<plan.cost+missing*100?'구매 후 강화까지 '+(plan.cost+missing*100-bp).toLocaleString()+' BP 부족':'원석 구매 후 강화 가능';
   }else if(bp>=plan.cost)$('doEnhance').textContent='+'+(lv+1)+'강 도전 · '+plan.cost+' BP + 원석 ×'+plan.stones;
  }
  const options=$('forgeCharacter'),chosen=options.querySelector('.chosen');
@@ -1027,13 +1029,18 @@ function pullInfo(key){
 }
 function pullSummary(keys,spotlight){
  const draws=keys.map(pullInfo),featured=draws.filter(o=>o.rank>=3).sort((a,b)=>b.rank-a.rank);
- const prizes=spotlight?featured:draws;
- const returned=keys.filter(k=>k==='tickets').length*2;
- return `<section class="pull-board ${spotlight?'spotlight':''}" role="status">
-  <strong>${spotlight?'특별 보상 획득!':'듀브크 10회 소환 결과'}</strong>
-  <small>${spotlight?'전체 결과가 잠시 후 표시됩니다':'소환권 10장 사용 · '+returned+'장 획득 · 잔여 '+records.whaleTickets+'장'}</small>
-  <ol>${prizes.map(o=>`<li class="rank-${o.rank}">${o.icon?'<img alt="" src="'+o.icon+'">':'<i aria-hidden="true">–</i>'}<div>${o.type?'<small>'+o.type+'</small>':''}<b>${o.label}</b></div></li>`).join('')}</ol>
-  ${spotlight?'<button id="pullAll" class="secondary">전체 결과 보기</button>':''}
+ const grouped=new Map();
+ for(const o of spotlight?featured:draws){
+  if(o.key==='miss')continue;
+  if(!grouped.has(o.key))grouped.set(o.key,{...o,n:0});
+  grouped.get(o.key).n+=o.key==='tickets'?2:1
+ }
+ const prizes=[...grouped.values()].sort((a,b)=>b.rank-a.rank),hits=draws.filter(o=>o.rank).length;
+ const card=o=>`<li class="r${o.rank}"><img src="${o.icon}" alt=""><div><small>${o.type||'소환 재료'}</small><b>${o.label.replace(/ ×[12]$/,'')}</b></div><em>×${o.n}</em></li>`;
+ return `<section class="summonReceipt ${spotlight?'reveal':''}" role="status">
+  <div class="receiptTitle"><small>${spotlight?'듀브크 10회 소환':'듀브크 소환'}</small><strong>${spotlight?(prizes.length>1?'특별 보상 '+prizes.length+'종 획득!':prizes[0].label+' 획득!'):'10회 소환 결과'}</strong></div>
+  ${prizes.length?'<ul>'+prizes.map(card).join('')+'</ul>':'<p>이번에는 획득한 보상이 없어요.</p>'}
+  ${spotlight?'<button id="pullAll" class="secondary">전체 결과 보기</button>':`<div class="receiptFoot">획득 ${hits}회 · 꽝 ${10-hits}회<br>소환권 10장 사용 · ${grouped.get('tickets')?.n||0}장 획득 · 잔여 ${records.whaleTickets}장</div>`}
  </section>`
 }
 function renderWhale(){
@@ -1128,7 +1135,7 @@ function renderWhale(){
     if(n!==10||!special.length||mode!=='whale'){finish();return}
     whalePrize='spotlight';renderWhale();panel.scrollTop=0;
     $('pullAll').onclick=finish;
-    timer=setTimeout(finish,2200+Math.min(special.length-1,4)*400)
+    timer=setTimeout(finish,3400+Math.min(special.length-1,4)*550)
    },calm?150:special.length?1450:850)
   }
 

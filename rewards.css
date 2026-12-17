@@ -1,0 +1,50 @@
+#game #overlay #dialog.enhance-panel .forgeStones{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;background:#102f27;border:0;border-radius:9px;margin-block:6px!important;
+ & .receiptTitle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ & .receiptTitle b{color:#fff5d9;font-size:14px}
+ & em{color:#ffe08a;font-style:normal;margin-left:6px}
+ & small{display:block;font-size:12px;color:#c8e3d4}
+ & button[data-stone]{width:100%;border:0;border-radius:6px;justify-content:flex-start!important;background:#204439;color:#fff8de;text-align:left;font-size:14px;padding:8px;gap:7px}
+ & button[aria-pressed=true]{background:#21634a;box-shadow:inset 0 -2px #f4d681}
+ & button b{margin-left:auto;font-size:12px}
+ & img{width:30px;height:30px}
+ & #fillStone{grid-column:1/-1;width:100%;background:#ffe29b;color:#3e3012;font-weight:800;border:none;border-radius:6px;font-size:14px;min-height:36px}
+ & #fillStone:disabled{opacity:.65}
+}
+#game #overlay #dialog .summon-main .summonReceipt{
+ flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;text-align:center;align-items:center;gap:14px;padding:clamp(10px,2vw,24px);background:radial-gradient(ellipse at 50% 20%,#235945,#0b2923 80%);border-radius:12px;color:#fff6d9;word-break:keep-all;
+ & .receiptTitle{margin-top:auto}
+ & .receiptTitle small{display:block;color:#f7d781;font-size:13px;margin-bottom:5px}
+ & .receiptTitle strong{font-size:clamp(18px,2vw,24px)}
+ & ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,194px),1fr));gap:7px;margin:0;padding:0;width:100%}
+ & li{--tone:#fff5da;display:flex;gap:9px;align-items:center;background:#061d19a8;padding:9px;border-radius:8px;color:var(--tone);font-size:14px;text-align:left}
+ & li small{font-size:11px;display:block;color:#c9ded6;margin-bottom:2px}
+ & li img{position:static!important;width:44px!important;height:44px!important;margin:0!important;object-fit:contain!important;filter:drop-shadow(0 4px 6px #021b18)}
+ & em{margin-left:auto;font-size:16px;font-style:normal;font-weight:850;font-variant-numeric:tabular-nums}
+ & .r5{--tone:#ffe08b;background:linear-gradient(120deg,#745327,#382d1e)}
+ & .r4{--tone:#e2c0ff;background:#352c4d}
+ & .r3{--tone:#a3ebff;background:#123841}
+ & .receiptFoot{margin-bottom:auto;font-size:13px;color:#d3e7d8;line-height:1.65}
+ &.reveal{background:radial-gradient(ellipse at center,#36684e,#10382e 48%,#071e1c 95%)}
+ &.reveal ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+ &.reveal li{background:transparent;flex-direction:column;text-align:center;font-size:17px;padding:0;gap:6px}
+ &.reveal li img{width:clamp(92px,11vw,144px)!important;height:clamp(88px,14vh,144px)!important;filter:drop-shadow(0 0 16px #ffde872f)}
+ &.reveal li small{color:var(--tone);font-size:13px}
+ &.reveal em{margin:0;background:#0a2421;border-radius:20px;padding:3px 12px;color:#ffdf93;font-size:14px}
+ & #pullAll{margin:4px auto auto!important;flex-shrink:0}
+}
+@media(max-width:540px){
+ #game #overlay #dialog.enhance-panel .forgeStones button[data-stone]{display:grid;grid-template-columns:auto 1fr;font-size:13px;gap:3px;padding:6px}
+ #game #overlay #dialog.enhance-panel .forgeStones button b{grid-column:1/-1;margin:0;text-align:center}
+ #game #overlay #dialog .summon-main .summonReceipt ul{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ #game #dialog .summonReceipt li{animation:pullRise .32s ease-out both}
+ #game #dialog .summonReceipt.reveal img{animation:duvkHover 2.5s ease-in-out infinite}
+}
+@keyframes duvkHover{50%{translate:0 -6px}}
+#game #overlay #dialog .summonReceipt.reveal li{position:relative;isolation:isolate}
+#game #overlay #dialog .summonReceipt.reveal li:before{content:"";position:absolute;inset:0 0 30%;z-index:-1;background:radial-gradient(ellipse at 50% 85%,#ffedac99 1%,transparent 31%),repeating-conic-gradient(from 5deg at 50% 85%,#ffedaa17 0deg,transparent 12deg,transparent 25deg);mask-image:radial-gradient(ellipse,#000 20%,transparent 72%)}
+#game #overlay #dialog .summonReceipt.reveal .r5 img{filter:drop-shadow(0 1px 15px #ffcc6270)}
+#game #overlay #dialog .summonReceipt.reveal .r3 img{filter:drop-shadow(0 1px 12px #7fe7ff55)}
+#game #overlay #dialog .summonReceipt .receiptTitle strong{display:block}
