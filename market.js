@@ -115,18 +115,20 @@ const DumiMarket=(()=>{
   box.innerHTML='<header><strong></strong><b></b><button aria-label="닫기">×</button></header><nav><button>아이템</button><button>아이템 도감</button><button>조합하기</button><button>거래소</button><button>거래 내역</button><button>보유 장비</button></nav><section><div class="filters"><select aria-label="아이템 분류 및 등급"><option value="">전체 분류</option><option value="boss">보스 전리품</option>'+grades.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')+'</select><input type="search" placeholder="이름 검색" aria-label="이름 검색"><select aria-label="정렬"><option>기본순</option><option>가격순</option><option>수량순</option></select></div><div class="shelf"><div class="stock"></div><aside></aside></div></section><ol></ol><footer role="status"></footer>';
   const get=s=>box.querySelector(s),tabs=[...box.querySelectorAll('nav button')],list=get('.stock'),detail=get('aside'),filter=get('select'),search=get('input'),order=get('select:last-child'),foot=get('footer');
   let refill=null,buying=true,tab=shop==="gear"?5:shop?3:0,selected;
-  const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();box.close()}};
+  const escape=e=>{if(DumiDecision.active)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();box.close()}};
   window.addEventListener('keydown',escape,true);box.addEventListener('keydown',e=>e.stopPropagation());
   box.onclose=()=>{window.removeEventListener('keydown',escape,true);box.remove()};
   get('header button').onclick=()=>box.close();
   function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;detail.append(b);return b}
   function change(i,o){buying=true;if(i!==3)refill=null;tab=i;selected=o;filter.value=search.value='';draw();list.scrollTop=0}
   function result(ok,msg){draw();tabs[tab].focus();foot.textContent=ok?msg:'처리할 수 없습니다. 보유 수량과 BP, 저장 상태를 확인하세요.'}
-  function sale(lines){
+  const ask=options=>DumiDecision.ask({...options,balance:records.bp});
+  const parts=lines=>lines.map(([x,n])=>[x.name,'× '+fmt(n)]);
+  async function sale(lines){
    const sum=lines.reduce((s,[o,n])=>s+n*o.price,0);
    if(records.bp+sum>100000000){foot.textContent='BP 한도를 초과합니다.';return}
    const label=lines.length===1?lines[0][0].name+' '+lines[0][1]+'개':'목록에 있는 '+lines.length+'종 전부';
-   if(confirm(label+' 판매 시 '+fmt(sum)+' BP를 받습니다.'+(lines.some(([o])=>common(o)||o.tier>=2)?' 장비 강화 또는 조합 재료가 포함되어 있습니다.':'')+' 판매할까요?'))result(sell(lines),'판매 완료 · +'+fmt(sum)+' BP')
+   if(await ask({action:'판매',subject:lines.length===1?'거래소':label,image:lines.length===1?lines[0][0].art:null,lines:parts(lines),delta:sum,note:lines.some(([o])=>common(o)||o.tier>=2)?'장비 강화 또는 조합에 쓰는 재료가 포함되어 있습니다.':''}))result(sell(lines),'판매 완료 · +'+fmt(sum)+' BP')
   }
   function equipment(o){
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===5;
@@ -141,7 +143,7 @@ const DumiMarket=(()=>{
     if(!craft(o,lines)){result(false);return}
     change(5,o);foot.textContent=o.name+' 획득 · 장착하면 다음 모험부터 적용됩니다.'
    }
-   if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · '+(records.bp<o.cost?'BP 부족':'구매하기'),()=>{if(confirm(o.name+'을 '+fmt(o.cost)+' BP에 구매할까요?'))crafted([])}).disabled=records.bp<o.cost;return}
+   if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · '+(records.bp<o.cost?'BP 부족':'구매하기'),async()=>{if(await ask({action:'구매',subject:o.name,lines:[[o.stat,'+'+stat(o)]],delta:-o.cost}))crafted([])}).disabled=records.bp<o.cost;return}
    const cost=raising?fee(o,lv):o.cost,action=raising?'+'+(lv+1)+' 강화':'조합하기';
    const needs=raising?[[0,materialCount(lv)]]:o.recipe.map((n,i)=>[i+2,n]);
    const fields=[];const materials=document.createElement('div');materials.className='materials';detail.append(materials);
@@ -161,10 +163,12 @@ const DumiMarket=(()=>{
     }
    }
    const choices=()=>fields.map(([x,input])=>[x,input.valueAsNumber]).filter(([,q])=>q>0);
-   const buy=button('',()=>{
+   const buy=button('',async()=>{
     const lines=choices();
-    const warning=raising?'성공률 '+rates[lv]+'%'+(lv===0?'':(lv===1?' · 실패 시 +0':' · 실패 시 −1강 70% / −2강 30%')+'\n실패해도 재료와 BP가 소모됩니다.')+'\n':'';
-    if(!confirm(warning+lines.map(([x,n])=>x.name+' × '+n).join(', ')+' 및 '+fmt(cost)+' BP 소모 · '+o.name+' '+action+' 진행할까요?'))return;
+    const risk=lv===1?'실패 시 +0강으로 하락합니다.':'실패 시 70% 확률로 1단계, 30% 확률로 2단계 하락합니다.';
+    if(!await ask({action:raising?'강화':'조합',subject:o.name,delta:-cost,
+     lines:raising?[['강화 단계','+'+lv+' → +'+(lv+1)],['성공률',rates[lv]+'%'],...parts(lines)]:parts(lines),
+     note:raising&&lv>0?risk+'\n실패해도 재료와 BP가 소모됩니다.':''}))return;
     if(raising){
      const outcome=upgrade(o,lv,lines);
      if(!outcome){result(false);return}
@@ -202,7 +206,7 @@ const DumiMarket=(()=>{
    if(!rows.includes(selected))selected=rows[0];
    const keep=list.scrollTop;list.replaceChildren();detail.replaceChildren();
    if(!rows.length&&equip){list.innerHTML='<div class="emptyGear"><b>아직 보유한 장비가 없어요</b>투구는 방어력, 목걸이는 공격력을 높여요.</div>';detail.innerHTML=art(gear[0])+'<strong>첫 장비 만들기</strong><p>새싹 투구와 잎사귀 목걸이는 각각 1,000 BP로 구매할 수 있어요.</p>';button('조합하기',()=>change(2));return}
-   if(!rows.length){list.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';button('아이템 도감 보기',()=>{const boss=filter.value==='boss';change(1);if(boss){filter.value='boss';draw()}});return}
+   if(!rows.length){const empty=document.createElement('div');empty.className='stock-empty';empty.setAttribute('role','status');empty.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';list.append(empty);if(search.value||filter.value)button('검색 초기화',()=>{filter.value=search.value='';draw();search.focus()});button('아이템 도감 보기',()=>{const boss=filter.value==='boss';change(1);if(boss){filter.value='boss';draw()}});return}
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
     const caption=equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):tab===3?(common(o)?'구매 '+fmt(2*o.price):'판매 '+fmt(o.price))+' BP':'';
@@ -230,10 +234,10 @@ const DumiMarket=(()=>{
    const action=buy?'구매':'판매';
    detail.insertAdjacentHTML('beforeend','<div class="quantity"><small>'+action+' 수량</small><div><button aria-label="한 개 줄이기">−</button><label>×<input aria-label="'+action+' 수량" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+(buy&&refill?refill.n:1)+'"></label><button aria-label="한 개 늘리기">+</button><button>최대</button></div></div>');
    const input=get('aside input'),[minus,plus,max]=detail.querySelectorAll('.quantity button');
-   const submit=button('',()=>{
+   const submit=button('',async()=>{
     const q=input.valueAsNumber;
     if(!buy)return sale([[o,q]]);
-    if(!confirm(o.name+' '+q+'개를 '+fmt(unit*q)+' BP에 구매할까요?'))return;
+    if(!await ask({action:'구매',subject:'거래소',image:o.art,lines:[[o.name,'× '+fmt(q)]],delta:-unit*q}))return;
     const ok=purchase(o,q);
     if(ok&&refill)change(5,refill.gear);
     result(ok,o.name+' '+q+'개 구매 완료')
@@ -253,7 +257,7 @@ const DumiMarket=(()=>{
    if(owned.length>1)button('목록 전체 판매 · '+fmt(owned.reduce((s,x)=>s+count(records,x)*x.price,0))+' BP',()=>sale(owned.map(x=>[x,count(records,x)]))).className='bulk'
   }
   tabs.forEach((b,i)=>b.onclick=()=>change(i));
-  filter.onchange=search.oninput=order.onchange=()=>{draw();list.scrollTop=0;detail.scrollTop=0};
+  filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
  return {summonItem,buyStones,stat,open,roll,collect,items,gear,equipped,art}

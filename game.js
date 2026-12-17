@@ -575,8 +575,8 @@ function renderEnhance(result=null){$('dialog').classList.remove('equipment-forg
   for(const b of tray.querySelectorAll('[data-stone]'))b.onclick=()=>{if(!forgeBusy){firstStone=b.dataset.stone;renderEnhance()}};
   if(missing){
    const fill=$('fillStone');fill.disabled=bp<missing*100;
-   fill.onclick=()=>{
-    if(forgeBusy||!confirm(DumiRecords.gemById(firstStone).name+' '+missing+'개를 '+(missing*100)+' BP에 구매할까요?'))return;
+   fill.onclick=async()=>{
+    if(forgeBusy||!await DumiDecision.ask({action:'구매',subject:'강화 원석',image:DumiRecords.gemById(firstStone).art,lines:[[DumiRecords.gemById(firstStone).name,'× '+missing]],delta:-missing*100,balance:bp}))return;
     if(DumiMarket.buyStones(firstStone,missing))renderEnhance();
     else $('forgeStatus').textContent='구매 실패 · BP와 저장 상태를 확인하세요.'
    };
@@ -590,7 +590,13 @@ function renderEnhance(result=null){$('dialog').classList.remove('equipment-forg
   options.scrollLeft=chosen.offsetLeft-(options.clientWidth-chosen.offsetWidth)/2;
  }
  panel.scrollTop=0;let working=false;function chooseForge(id){if(working||forgeBusy||window.DumiSave?.isBusy()||id!=='starter'&&!records.owned[id])return;forgeDumiId=id;renderEnhance()}panel.querySelectorAll('[data-forge-dumi]').forEach(b=>b.onclick=()=>chooseForge(b.dataset.forgeDumi));$('forgeCharacter').onchange=e=>chooseForge(e.target.value);$('closeEnhance').onclick=$('enhanceBack').onclick=()=>show('ready');
- $('doEnhance').onclick=()=>{if(working||forgeBusy||mode!=='enhance'||window.DumiSave?.isBusy())return;const next={...records,enhancements:{...records.enhancements},fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};
+ $('doEnhance').onclick=async()=>{if(working||forgeBusy||!plan||mode!=='enhance'||window.DumiSave?.isBusy())return;
+ const materials=DumiRecords.stonePlan(records,plan,firstStone).rows.filter(row=>row.used).map(row=>[DumiRecords.gemById(row.id).name,'× '+row.used]);
+ if(!await DumiDecision.ask({action:'강화',subject:c.name,image:src(c.stage,1,false,c.color),delta:-plan.cost,balance:bp,
+  lines:[['강화 단계','+'+lv+' → +'+(lv+1)],['성공률',plan.rate+'%'],...materials],
+  note:(lv?'실패하면 1단계 하락합니다. ':'')+'실패해도 원석과 BP가 소모됩니다.'}))return;
+ if(working||forgeBusy||mode!=='enhance'||window.DumiSave?.isBusy()||DumiRecords.enhancement(records,c.id)!==lv)return;
+ const next={...records,enhancements:{...records.enhancements},fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};
  const attempt=DumiRecords.upgrade(next,c.id,undefined,firstStone);if(!attempt.ok){renderEnhance();return}
  if(!DumiRecords.save(gameStorage,next)){$('forgeStatus').textContent='저장 실패 · 재료와 BP가 유지되었습니다.';return}
  Object.assign(records,next);working=true;forgeBusy=true;panel.querySelectorAll('[data-forge-dumi]').forEach(b=>b.disabled=true);const token=++enhanceToken;$('bpCount').textContent=records.bp.toLocaleString('ko-KR');$('doEnhance').disabled=true;$('doEnhance').textContent='강화 중…';$('forgeStatus').textContent='숲의 기운을 모으는 중…';$('enhanceAltar').classList.remove('forge-success','forge-fail');$('enhanceAltar').classList.add('forge-charging');setTimeout(()=>{if(mode==='enhance'&&enhanceToken===token){forgeBusy=false;window.DumiAudio?.play(attempt.success?'win':'lose');renderEnhance(attempt)}},1000)};
@@ -964,7 +970,7 @@ function renderWhale(){
   const jump=document.createElement('button');jump.className='secondary duvk-evolution-shortcut';jump.textContent='상위 듀브크 교환 · 듀베일 '+Math.min(owned('dragon'),3)+'/3';panel.querySelector('.duvk-cards').after(jump);jump.onclick=()=> $('duvkEvolution').scrollIntoView({block:'start'});panel.querySelectorAll('[data-duvk]').forEach(el=>el.onclick=()=>{duvkInspect=el.dataset.duvk;duvkPaintNotice='';renderWhale()});
   $('duvkEquip').onclick=()=>{if(hasMemberAccess()&&!runOpen&&!window.DumiSave?.isBusy()&&DumiRecords.equipDuvk(records,duvkInspect)){DumiRecords.save(gameStorage,records);renderWhale();updateWhaleUI()}};
   if($('duvkPaint'))$('duvkPaint').onclick=()=>{if(!hasMemberAccess()||!owned(duvkInspect)||runOpen||window.DumiSave?.isBusy())return;const n=DumiRecords.paintDuvk(records,duvkInspect);if(n===null)return;duvkPaintNotice=duvkColors[n][0]+' 컬러 획득!';DumiRecords.save(gameStorage,records);setText($('bpCount'),records.bp.toLocaleString('ko-KR'));renderWhale();panel.querySelector('.duvk-paint-portrait').classList.add('paint-reveal');whaleSound(true)};
-  if($('duvkSell'))$('duvkSell').onclick=()=>{if(!hasMemberAccess()||runOpen||window.DumiSave?.isBusy()||!confirm(name+' 1마리를 3,000 BP에 판매할까요?'))return;if(DumiRecords.sellWhale(records,duvkInspect)){DumiRecords.save(gameStorage,records);duvkPaintNotice='판매 완료';setText($('bpCount'),records.bp.toLocaleString('ko-KR'));renderWhale()}};
+  if($('duvkSell'))$('duvkSell').onclick=async()=>{if(!hasMemberAccess()||runOpen||window.DumiSave?.isBusy()||!await DumiDecision.ask({action:'판매',subject:'듀브크 관리',image:duvkArt(duvkInspect)[0],lines:[[name,'1마리']],delta:3000,balance:records.bp}))return;if(DumiRecords.sellWhale(records,duvkInspect)){DumiRecords.save(gameStorage,records);duvkPaintNotice='판매 완료';setText($('bpCount'),records.bp.toLocaleString('ko-KR'));renderWhale()}};
  }else{
   const rare=whalePrize?.endsWith('Owned'),omen=duvkPending?.endsWith('Owned'),species=whalePrize?.startsWith('dragon')?'dragon':'whale',prize=whalePrizes[whalePrize];
   const gift=whalePrize?.startsWith('item:')?DumiMarket.items.find(o=>o.id===whalePrize.slice(5)):null;
@@ -990,11 +996,11 @@ function renderWhale(){
    }
   }
   panel.querySelector('.whale-settings').ontoggle=e=>{whaleOddsOpen=e.target.open};
-  $('whaleGift').onclick=openGift;$('rollWhale').onclick=()=>{if(!hasMemberAccess()||whaleBusy||window.DumiSave?.isBusy())return;const prize=DumiRecords.rollWhale(records);if(!prize)return;if(prize==='full'){alert('아이템 보유 한도에 도달했어요. 소환권은 사용되지 않았어요.');return}whaleBusy=true;duvkManagementNotice='';duvkPending=prize;whalePrize=null;DumiRecords.save(gameStorage,records);renderWhale();panel.scrollTop=0;whaleSound();setTimeout(()=>{whaleBusy=false;duvkPending=null;whalePrize=prize;if(mode==='whale'){renderWhale();if(prize!=='miss')whaleSound(true)}},matchMedia('(prefers-reduced-motion: reduce)').matches?200:prize.endsWith('Owned')?1900:1100)};
+  $('whaleGift').onclick=openGift;$('rollWhale').onclick=()=>{if(!hasMemberAccess()||whaleBusy||window.DumiSave?.isBusy())return;const prize=DumiRecords.rollWhale(records);if(!prize)return;if(prize==='full'){DumiDecision.notice('아이템 보유 한도에 도달했어요. 소환권은 사용되지 않았어요.');return}whaleBusy=true;duvkManagementNotice='';duvkPending=prize;whalePrize=null;DumiRecords.save(gameStorage,records);renderWhale();panel.scrollTop=0;whaleSound();setTimeout(()=>{whaleBusy=false;duvkPending=null;whalePrize=prize;if(mode==='whale'){renderWhale();if(prize!=='miss')whaleSound(true)}},matchMedia('(prefers-reduced-motion: reduce)').matches?200:prize.endsWith('Owned')?1900:1100)};
   $('exchangeWhale').onclick=()=>{if(!hasMemberAccess()||whaleBusy||window.DumiSave?.isBusy())return;if(DumiRecords.exchangeWhale(records)){DumiRecords.save(gameStorage,records);whalePrize=null;renderWhale()}};
   if($('duvkGoManage'))$('duvkGoManage').onclick=()=>{duvkInspect=species;duvkTab='manage';duvkManagementNotice='';renderWhale()};
  }
- if($('evolveTheDragon'))$('evolveTheDragon').onclick=()=>{if(!hasMemberAccess()||runOpen||whaleBusy||window.DumiSave?.isBusy()||owned('dragon')<3)return;if(!confirm('영구 듀베일 3마리를 더듀베일 1마리로 교환할까요? 교환 후 되돌릴 수 없습니다.'))return;if(DumiRecords.evolveDuvk(records)){DumiRecords.save(gameStorage,records);duvkTab='manage';duvkInspect='theDragon';duvkPaintNotice='더듀베일 교환 완료!';renderWhale();panel.scrollTop=0;updateWhaleUI();whaleSound(true)}};
+ if($('evolveTheDragon'))$('evolveTheDragon').onclick=async()=>{if(!hasMemberAccess()||runOpen||whaleBusy||window.DumiSave?.isBusy()||owned('dragon')<3)return;if(!await DumiDecision.ask({action:'교환',subject:'듀브크 진화',image:duvkArt('theDragon')[0],lines:[['영구 듀베일','−3마리'],['더듀베일','+1마리']],note:'교환 후에는 되돌릴 수 없습니다.'}))return;if(DumiRecords.evolveDuvk(records)){DumiRecords.save(gameStorage,records);duvkTab='manage';duvkInspect='theDragon';duvkPaintNotice='더듀베일 교환 완료!';renderWhale();panel.scrollTop=0;updateWhaleUI();whaleSound(true)}};
  if($('duvkBrowse'))$('duvkBrowse').onclick=()=>{duvkTab='browse';duvkInspect='whale';duvkViewAngle=0;renderWhale();panel.scrollTop=0};
  $('closeWhale').onclick=$('whaleBack').onclick=closeWhale;
 }
