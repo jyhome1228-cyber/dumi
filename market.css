@@ -267,3 +267,9 @@ html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))
  #bazaar.gearing aside:has(.recipe)>.fit-art{display:none}
  #bazaar.gearing aside:has(.recipe) .recipe{min-height:152px}
 }
+@media (orientation:landscape) and (max-height:540px) and (min-width:700px){
+ #bazaar.gearing aside:has(.recipe){display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto minmax(152px,1fr) auto;padding:5px;align-items:center}
+ #bazaar.gearing aside:has(.recipe)>strong{font-size:15px}
+ #bazaar.gearing aside:has(.recipe)>p{font-size:12px}
+ #bazaar.gearing aside:has(.recipe)>.recipe,#bazaar.gearing aside:has(.recipe)>button{grid-column:1/-1;align-self:stretch}
+}
