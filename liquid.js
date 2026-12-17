@@ -54,7 +54,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   say('변종 액체 듀미 등장!',1.6)
  }
  function track(e,dt){
-  const d=Math.max(1,dist(e,me)),b=e.big,stop=b?136:48;
+  const d=Math.max(1,dist(e,me)),b=e.big,stop=(b?136:48)*DumiRules.actorScale;
   const speed=b?112+a.phase*24:e.mutant?116:85+Math.min(a.kills,24);
   const k=d>stop&&!(elapsed<e.cast)?speed/d:0;
   let du=(me.u-e.u)*k,dv=(me.v-e.v)*k;
@@ -70,7 +70,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   e.du=delta[0]/(dt||1);e.dv=delta[1]/(dt||1);
   e.img.style.scale=e.u<me.u?'-1 1':'1 1';paint(e);
   e.el.classList.toggle('struck',elapsed<e.flash);
-  if(d<(b?96:58)){
+  if(d<(b?96:58)*DumiRules.actorScale){
    const before=state.hp;if(!me.perched)hurt(b?12:7);
    if(b&&mode==='running'&&state.hp<before)tryBossContactStun(e)
   }else e.contactStunRolled=false

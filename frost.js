@@ -100,7 +100,7 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
   else if(sky||stars)b.img.style.transform='translateY('+(-20-14*Math.sin(clock*3)-charge*13)+'px) rotate('+Math.cos(clock*.77)*5+'deg) scale('+(1+.055*charge)+')';
   else if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
   else b.img.style.transform='translateY('+(-9-8*Math.sin(clock*3)-charge*(sea?9:22))+'px) rotate('+Math.sin(clock*1.9)*3+'deg) scale('+(1+(sea ? .045 : .1)*charge)+')';
-  if(!me.perched&&!stunned&&!(altar&&elapsed<b.contactAfter)&&!((thunder||altar||wolf)&&zones.length)&&dist(me,b)<99)hurt(thunder?30:altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
+  if(!me.perched&&!stunned&&!(altar&&elapsed<b.contactAfter)&&!((thunder||altar||wolf)&&zones.length)&&dist(me,b)<99*DumiRules.actorScale)hurt(thunder?30:altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
   for(let i=zones.length-1;i>=0&&mode==='running';i--){
    const z=zones[i],{a,el}=z,t=elapsed-z.at;
    if(stars&&a.second){

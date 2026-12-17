@@ -88,7 +88,7 @@ function mountVillage(world,images,active,party){
   w=world.clientWidth;h=world.clientHeight;
   if(!w||!h)return;
   const sx=w/box.width,sy=h/box.height,size=Math.min(110,Math.max(38,Math.min(Math.max(54,w*.081),h*.148)),w<560?54:110);
-  patrol.style.setProperty('--pet',size+'px');
+  patrol.style.setProperty('--pet',size*DumiRules.actorScale+'px');
   const blocks=objects.map(el=>{
    const rect=el.getBoundingClientRect(),house=el.matches('.lobby-house');
    const l=(rect.left-box.left)*sx,t=(rect.top-box.top)*sy;

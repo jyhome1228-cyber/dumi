@@ -79,7 +79,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   }
   move(e,e.du*dt,e.dv*dt);paint(e);
   e.img.style.scale=e.u<me.u?'-1 1':'1 1';
-  if(!me.perched&&d<(e.big?96:54))hurt(e.big?14:7)
+  if(!me.perched&&d<(e.big?96:54)*DumiRules.actorScale)hurt(e.big?14:7)
  }
  return dt=>{
   if(a.machineTransitionUntil>elapsed){setText(notice,names[a.completed-1]+' 격파 · 동력핵 붕괴');notice.hidden=false;return}

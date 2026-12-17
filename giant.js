@@ -124,13 +124,13 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
    if(!a.hazards.some(q=>q.type==='haven'))say(phase===2?'2단계 · 연속 충격파':'3단계 · 듀골리앗 분노',1.4)
   }
   const d=dist(b,me),stopped=elapsed<Math.max(b.introUntil,b.companionStunUntil||0);
-  const speed=stopped||elapsed<b.cast||d<134?0:(56+phase*13)/d;
+  const speed=stopped||elapsed<b.cast||d<134*DumiRules.actorScale?0:(56+phase*13)/d;
   const [du,dv]=move(b,(me.u-b.u)*speed*dt,(me.v-b.v)*speed*dt);
   b.du=du/(dt||1);b.dv=dv/(dt||1);
   b.img.style.scale=b.u<me.u?'-1 1':'1 1';
   b.el.classList.toggle('winding',elapsed<b.cast&&!stopped);
   b.el.classList.toggle('struck',elapsed<b.flash);paint(b);
-  if(d>=113)b.contactStunRolled=false;
+  if(d>=113*DumiRules.actorScale)b.contactStunRolled=false;
   else if(!stopped){
    const before=state.hp;if(!me.perched)hurt(16);
    if(mode!=='running')return;

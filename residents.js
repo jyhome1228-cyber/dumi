@@ -44,7 +44,7 @@ function villageResidents(world,party){
   return score>unit*.81?best:null;
  }
  function layout(w,h,size,terrain,x,y,reduced){
-  width=w;height=h;field=terrain;unit=size*.74;still=reduced;
+  width=w;height=h;field=terrain;unit=size*.74*DumiRules.actorScale;still=reduced;
   layer.replaceChildren();walkers=[];flyers=[];queue=party.friends.slice();
   for(let i=queue.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]
@@ -60,7 +60,7 @@ function villageResidents(world,party){
   ids.forEach(({id,filter},i)=>{
    const el=node('flyer');el.dataset.species=id;el.innerHTML=villageFlyer(id);
    const art=el.firstElementChild;art.style.filter=filter;
-   const span=Math.min(size*1.56,w*.205,h*.19);
+   const span=DumiRules.actorScale*Math.min(size*1.56,w*.205,h*.19);
    el.style.width=span+'px';el.style.setProperty('--beat',random(.68,.96)+'s');
    const compact=w<560,low=h<425;
    const center=low && ids.length===1 ? .29 : low && i===2 ? .64 : ids.length===1 || i===2 ? .5 : i===0 ? (compact ? .18 : .265) : (compact ? .82 : .735);

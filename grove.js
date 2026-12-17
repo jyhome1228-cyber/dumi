@@ -90,7 +90,10 @@ function openGrove(wreck=false){
  const scaleAt=v=>.69+.39*v/H;
  let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
  function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
+ const actorScale=DumiRules.actorScale;
  function entity(cls,u,v,size,url){
+  // Scale the sprite box around its foot anchor, leaving terrain and loot in world units.
+  if(!/^(growth-home|growth-ship|glade-item|plane-orb)\b/.test(cls))size*=actorScale;
   const el=node('glade-object '+cls);el.style.width=size+'px';el.style.height=size+'px';
   const img=document.createElement('img');img.alt='';img.draggable=false;img.src=url;el.append(img);
   const q={el,img,u,v,size};paint(q);if(/-lord|glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen/.test(cls))battleDepth.attach(q);return q
@@ -309,11 +312,11 @@ function openGrove(wreck=false){
    const a=b.u+b.dx*dt,c=b.v+b.dy*dt;
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
-   if(!gone&&b.hostile&&!me.perched&&dist(b,me)<48){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
-   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<(e.big?87:52));if(e){strike(e,b.power);gone=true}}
+   if(!gone&&b.hostile&&!me.perched&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
+   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72:37)*actorScale);if(e){strike(e,b.power);gone=true}}
    if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
-    b.el.style.transform='translate('+a+'px,'+(c-38*depth)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
+    b.el.style.transform='translate('+a+'px,'+(c-38*depth*actorScale)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
     b.el.style.zIndex=Math.round(c)+2;
     if(b.focus||b.hostile)b.el.style.setProperty('--bearing',Math.atan2(b.dy,b.dx)+'rad')
    }
@@ -353,7 +356,7 @@ function openGrove(wreck=false){
    const du=e.ax*dt*(big?(angry?970:835):510),dv=e.ay*dt*(big?(angry?970:835):510);
    if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
    else{e.charge=0;impact(e,'#ffe999');e.companionStunUntil=elapsed+1.25}
-   if(dist(me,e)<(big?104:66)&&elapsed>=hopEnd&&!me.perched){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
+   if(dist(me,e)<(big?104:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
    }else if(e.cast){ /* Hold the telegraphed aim. */ }else if(elapsed<e.retreat){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
@@ -393,7 +396,7 @@ function openGrove(wreck=false){
     const angle=Math.atan2(me.v-e.v,me.u-e.u)+(e.phase<3?1:-1)*(d<165?2.45:1.58);
     move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
    }else if(d>(big?108:60))toward(e,e.route,dt*(chase?big?(angry?212:158):e.color==='red'?154:125:68)*slow);
-   if(d<(big?98:66)&&elapsed>=hopEnd&&!me.perched){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
+   if(d<(big?98:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
    for(const other of enemies){
     if(other===e)continue;
     const gap=dist(e,other),radius=big||other.big?148:111;
