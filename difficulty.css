@@ -1,0 +1,41 @@
+html:root,html:root body{
+ background-color:var(--map-tone,#102c20)!important;
+ transition:background-color 1.65s ease-in-out;
+}
+html:root[style*="--map-tone"] body>header{background-color:transparent!important}
+html body #game .map-arrival{
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--map-tone) 73%,#82bacc),var(--map-tone) 72%,color-mix(in srgb,var(--map-tone) 68%,black))!important;
+ animation:arrivalTint 1.25s ease-out both;
+}
+@keyframes arrivalTint{from{box-shadow:inset 0 0 15vw 4vw #102c20}to{box-shadow:inset 0 0 0 transparent}}
+@layer difficulty {
+html body :is(#game #dialog,#hiddenChallenge) :is(.atlas-level,.dungeon-difficulty,.hc-difficulty):has([data-difficulty="easy"]){
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;container-type:inline-size;
+}
+html body :is(#game #dialog,#hiddenChallenge) button.difficulty-choice[data-difficulty]{
+ --tint:#83e9b4;--base:#124333;--active:#1e704c;
+ background:linear-gradient(145deg,var(--base),#091f20)!important;
+ border:1px solid color-mix(in srgb,var(--tint) 54%,#15302a)!important;
+ border-radius:8px!important;box-shadow:none!important;align-items:center!important;text-align:center!important;
+ padding:9px 3px!important;gap:4px!important;min-width:0!important;height:auto!important;white-space:normal!important;word-break:keep-all;
+ &[data-difficulty="easy"]{--tint:#8cdcff;--base:#123e58;--active:#19628a}
+ &[data-difficulty="hero"]{--tint:#e3b6ff;--base:#412658;--active:#673889}
+ &[data-difficulty="legend"]{--tint:#ffca70;--base:#58271b;--active:#984721}
+ & b{color:var(--tint)!important;font-size:clamp(14px,2.6cqw,17px)!important}
+ & span{color:#e1ede8!important;font-size:clamp(11px,2cqw,13px)!important;line-height:1.35!important}
+ &:hover,&:focus-visible{border-color:var(--tint)!important}
+ &[aria-pressed="true"]{
+  background:linear-gradient(125deg,var(--active),var(--base))!important;border-color:var(--tint)!important;
+  box-shadow:inset 0 0 0 1px var(--tint),0 2px 9px #05191470!important;
+  & b{color:#fff8da!important}
+  & b:before{content:"✓ ";color:var(--tint)}
+ }
+}
+@media(max-width:680px){
+ html body :is(#game #dialog,#hiddenChallenge) :is(.atlas-level,.dungeon-difficulty,.hc-difficulty):has([data-difficulty="easy"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+}
+}
+@media(prefers-reduced-motion:reduce){
+ html:root,html:root body{transition:none}
+ html body #game .map-arrival{animation:none}
+}

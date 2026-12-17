@@ -5,7 +5,7 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
- engine.hero=state.difficulty!=='normal';
+ engine.hero=rewardScale()===2;
  engine.tempo=engine.hero?.56:.86;
  engine.nextAt=start+(engine.hero?1.55:2);
  engine.nextUltimateAt=start+(engine.hero?5:9)+Math.random()*2;

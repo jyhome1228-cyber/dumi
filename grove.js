@@ -38,7 +38,7 @@ function openGrove(wreck=false){
  if(dew)root.classList.add('dew');
  const tint=document.createElement('div');tint.className='battle-tint';field.append(tint);
  root.append(field,notice);game.prepend(root);
- const W=1600,H=900,hero=state.difficulty!=='normal',controller=new AbortController(),opts={signal:controller.signal};
+ const W=1600,H=900,hero=rewardScale()===2,controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
  const oldLabel=label.textContent,oldAria=front.getAttribute('aria-label'),oldStick=stick.getAttribute('aria-label');
  label.textContent='땅울림';front.setAttribute('aria-label','땅울림');stick.setAttribute('aria-label','이동 · 위나 좌우 두 번 돌격 · 아래 두 번 땅울림');
@@ -948,4 +948,16 @@ function startMapLoad(){
 }
 function endMapLoad(){
  game.querySelector('.map-arrival')?.remove();game.classList.remove('map-loading')
+}
+
+// Keep the surrounding canvas dark enough for the HUD throughout the transition.
+function setMapPalette(key){
+ const tones=['#183822','#0f3226','#11353b','#433219','#472136','#201e42',
+  '#182f47','#052c40','#421c18','#1c3554','#221c48','#382044','#422c1d',
+  '#1b2c48','#072f38','#30132e','#431c12','#183323','#122447','#342b47','#191940'];
+ const raids={abyss:'#071e35',machine:'#26312c',giant:'#342820',liquid:'#1d2548'};
+ const tone=tones[key]||raids[key];
+ const root=document.documentElement;
+ if(tone)root.style.setProperty('--map-tone',tone);
+ else root.style.removeProperty('--map-tone');
 }
