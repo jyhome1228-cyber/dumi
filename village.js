@@ -79,6 +79,7 @@ function mountVillage(world,images,active,party){
  const taps=new Set(),keys=new Map(),controller=new AbortController(),opts={signal:controller.signal};
  const directions={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let wearAngle=5;
  let x,y,w,h,terrain,path=[],last=performance.now(),auto=!reduced,wait=last+1800,dirty=true;
  const observer=new ResizeObserver(()=>dirty=true);
  const objects=[...world.querySelectorAll('.lobby-house,.lobby-destinations,.lobby-footer,.lobby-location,.lobby-profile,.lobby-crystal-slot button')];
@@ -127,7 +128,7 @@ function mountVillage(world,images,active,party){
   if(!active()||!terrain||patrol.hidden||document.hidden){stop();patrol.classList.remove('walking');return}
   residents.tick(dt,x,y);
   if(auto&&!path.length&&now>wait){path=terrain.route(x,y,w*(x>w*.5?.31:.69),h*.72);wait=now+2400}
-  if(!resized&&!keys.size&&!path.length){patrol.classList.remove('walking');return}
+  if(!resized&&!keys.size&&!path.length){party.wear?.(sprite,wearAngle);patrol.classList.remove('walking');return}
   taps.clear();
   let dx=0,dy=0;
   for(const [a,b] of keys.values()){dx+=a;dy+=b}
@@ -148,12 +149,13 @@ function mountVillage(world,images,active,party){
   if(moving){
    const a=x-px,b=y-py,side=Math.abs(b)<Math.abs(a)*.42,straight=Math.abs(a)<Math.abs(b)*.42;
    const angle=side?(a<0?2:5):straight?(b<0?4:0):b<0?3:1;
-   if(sprite.getAttribute('src')!==images[angle])sprite.src=images[angle];
+   wearAngle=angle;if(sprite.getAttribute('src')!==images[angle])sprite.src=images[angle];
    sprite.style.scale=!side&&!straight&&a>0?'-1 1':'1 1'
   }
   patrol.classList.toggle('walking',moving);
   patrol.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-100%)';
   sprite.style.setProperty("width",(.83+.21*y/h)*100+"%","important");
+  party.wear?.(sprite,wearAngle);
  }
  requestAnimationFrame(frame)
 }

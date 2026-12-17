@@ -8,12 +8,17 @@ const DumiMarket=(()=>{
  }).concat(DumiRecords.gems.map(o=>({...o,tier:grades.indexOf(o.grade)})),DumiRecords.companions.map((o,i)=>({...o,tier:[2,2,3,2,3,2,4,3,4][i]})));
  const pools=grades.map((_,i)=>items.filter(o=> o.tier===i));
  items.forEach(o=>Object.assign(o,{grade:grades[o.tier],price:prices[o.tier],color:colors[o.tier],chance:12*weights[o.tier]/100/pools[o.tier].length}));
- const gear=['숲지기 검','빙하의 검','뇌명의 대검','숲지기 방패','빙하의 방패','뇌명의 방패'].map((name,i)=>({
-  name,id:'gear'+i,slot:i<3?'attack':'defense',stat:i<3?'공격':'방어',value:[2,4,7][i%3],tier:i%3+2,
-  recipe:[[3,0,0],[5,2,0],[7,3,1]][i%3],cost:[300,900,2000][i%3],pos:(i%3*50)+'% '+(i<3?0:100)+'%'
- }));
+ const gearNames=['새싹 투구','모험가 투구','강철 투구','수정 투구','용기사 투구','고대룡의 왕관','잎사귀 목걸이','도토리 목걸이','청옥 목걸이','루비 목걸이','정령의 목걸이','생명의 심장'];
+ // Retain the exact ownership and stats of all previously crafted pieces.
+ const gear=gearNames.map((name,i)=>{
+  const tier=i%6,slot=i<6?'defense':'attack';
+  const id=tier>=2&&tier<=4?'gear'+(tier-2+(i<6?3:0)):slot+tier;
+  return {name,id,slot,stat:i<6?'방어':'공격',value:[.5,1,2,4,7,10][tier],tier,
+   recipe:[[0,0,0],[0,0,0],[3,0,0],[5,2,0],[7,3,1],[10,6,3]][tier],cost:[50,150,300,900,2000,5000][tier]}
+ });
+ const labels=[...grades,'신화'],tints=[...colors,'#ff9eab'];
  const equipped=(r,slot)=>gear.find(o=>o.slot===slot&&r.gearSlots?.[slot]===o.id&&r.gearOwned?.[o.id]===true);
- const art=o=>o.pos?'<i class="gear-art" style="background-position:'+o.pos+'"></i>':'<img src="'+o.art+'" alt="">';
+ const art=o=>o.slot?Wardrobe.portrait(o,0,'green'):'<img src="'+o.art+'" alt="">';
  const fmt=n=>n.toLocaleString('ko-KR');
  const count=(r,o)=>Math.max(0,Math.min(999999,Math.floor(Number(r.fieldBag?.[o.id])||0)));
  const seen=o=>records.fieldSeen?.[o.id]||count(records,o);
@@ -79,10 +84,11 @@ const DumiMarket=(()=>{
   }
   function equipment(o){
    const active=equipped(records,o.slot);
-   detail.innerHTML=art(o)+'<strong>'+o.name+'</strong><p>'+o.stat+' +'+o.value+'　현재 +'+(active?.value||0)+'</p>';
+   const character=DumiCollection.byId(records.selected);detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+'</strong><p>'+o.stat+' +'+o.value+'　현재 +'+(active?.value||0)+'</p>';
    if(records.gearOwned?.[o.id]){
     button(active===o?'장착 해제':'장착하기',()=>result(commit({...records,gearSlots:{...records.gearSlots,[o.slot]:active===o?null:o.id}}),o.name+(active===o?' 해제':' 장착')));return
    }
+   if(o.tier<2){button(fmt(o.cost)+' BP · 구매하기',()=>{if(confirm(o.name+'을 '+fmt(o.cost)+' BP에 구매할까요?'))result(craft(o,[]),'구매 완료 · 장착할 수 있어요.')}).disabled=records.bp<o.cost;return}
    const fields=[];const materials=document.createElement('div');materials.className='materials';detail.append(materials);
    for(const [i,need] of o.recipe.entries()){
     if(!need)continue;
@@ -114,7 +120,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 처치 시 12% 확률로 드롭 · 가까이 가면 자동 수집','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','검 1개와 방패 1개 장착 가능 · 재료는 직접 변경 가능하며 조합 성공률은 100%입니다.','마을 상인에게 즉시 판매 · 도감 기록은 유지됩니다.','거래소에서 판매한 최근 30건'][tab];
+   foot.textContent=['일반 몬스터 처치 시 12% 확률로 드롭 · 가까이 가면 자동 수집','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','마을 상인에게 즉시 판매 · 도감 기록은 유지됩니다.','거래소에서 판매한 최근 30건'][tab];
    if(history){
     const log=get('ol');log.textContent='';
     for(const s of past()){if(!s)continue;const li=document.createElement('li');li.textContent=new Date(s.at).toLocaleString('ko-KR')+'　'+s.name+' × '+s.qty;const b=document.createElement('b');b.textContent='+'+fmt(s.earned)+' BP';li.append(b);log.append(li)}
@@ -123,21 +129,21 @@ const DumiMarket=(()=>{
    const rows=equip?gear:items.filter(o=>(!filter.value||o.tier===+filter.value)&&o.name.includes(search.value.trim())&&(book||count(records,o)));
    if(!equip&&order.selectedIndex)rows.sort((a,b)=>order.selectedIndex===1?b.price-a.price:count(records,b)-count(records,a));
    if(!rows.includes(selected))selected=rows[0];
-   list.replaceChildren();detail.replaceChildren();
+   const keep=list.scrollTop;list.replaceChildren();detail.replaceChildren();
    if(!rows.length){list.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';button('아이템 도감 보기',()=>change(1));return}
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
     const caption=equip?(equipped(records,o.slot)===o?'장착 중':records.gearOwned?.[o.id]?'보유':o.stat+' +'+o.value):book?(seen(o)?'발견':'미발견'):tab===3?fmt(o.price)+' BP · × '+fmt(n):'× '+fmt(n);
-    b.innerHTML='<small style="color:'+colors[o.tier]+'">'+grades[o.tier]+'</small>'+art(o)+'<b>'+o.name+'</b><small>'+caption+'</small>';
+    b.innerHTML='<small style="color:'+tints[o.tier]+'">'+labels[o.tier]+'</small>'+art(o)+'<b>'+o.name+'</b><small>'+caption+'</small>';
     b.classList.toggle('unknown',book&&!seen(o));b.setAttribute('aria-pressed',o===selected);
     b.onclick=()=>{selected=o;draw();detail.scrollTop=0};list.append(b)
    }
-   const o=selected,n=count(records,o);
+   list.scrollTop=keep;const o=selected,n=count(records,o);
    if(equip){equipment(o);return}
    detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(o.tier>=2?' · 장비 재료':' · 판매용')+'</small>'+art(o)+'<strong>'+o.name+'</strong><p>보유 '+fmt(n)+'개　개당 '+fmt(o.price)+' BP</p>';
    if(tab!==3){
     detail.insertAdjacentHTML('beforeend','<p>일반 몬스터 처치당 약 '+Number(o.chance.toFixed(5))+'%</p><small>12% × '+weights[o.tier]+'% ÷ '+pools[o.tier].length+'종</small>');
-    if(o.tier>=2)button('장비 조합 보기',()=>change(2,gear[o.tier-2]));
+    if(o.tier>=2)button('장비 조합 보기',()=>change(2,gear[o.tier]));
     button('거래소에서 판매',()=>change(3,o)).disabled=!n;return
    }
    detail.insertAdjacentHTML('beforeend','<label>판매 수량 <input aria-label="판매 수량" type="number" min="1" max="'+n+'" value="1"></label>');

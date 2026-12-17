@@ -523,6 +523,7 @@ function openGrove(wreck=false){
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
   if(riding)fly(...delta,dt,height);
   else me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(1+stage(state.level)*.09)+')';
+  Wardrobe.dress(me.img,me.angle||0,stage(state.level),state.color,riding||!!wreck);
   me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<hitAt-.95);
   if(elapsed<dashEnd&&!calm&&elapsed>=(me.wakeAt||0)){
    me.wakeAt=elapsed+.045;

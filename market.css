@@ -101,3 +101,26 @@ html body #game #overlay #dialog .forge-tabs[hidden]{display:none!important}
  #bazaar.gearing aside p{margin:1px}
  #bazaar.gearing aside strong{font-size:15px}
 }
+.fit-art{display:block;position:relative;width:100%;max-width:92px;aspect-ratio:1;margin:0 auto}
+#bazaar .fit-art img,.my128-slot-art .fit-art img{position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;filter:none!important}
+#bazaar .fit-art img:first-child{filter:drop-shadow(0 4px 3px #011b1790)!important}
+#bazaar.gearing .stock{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#bazaar.gearing .stock button{padding:5px 3px;font-size:14px}
+#bazaar.gearing .stock .fit-art{width:clamp(54px,8.4vh,80px)}
+#bazaar.gearing aside .fit-art{flex:none;margin-bottom:6px;max-width:104px}
+#bazaar.gearing aside button{flex-shrink:0}
+#game .glade-object .worn-layer,#game #overlay.splash #dialog #lobbyPatrol img.worn-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-position:center bottom!important;object-fit:contain!important;margin:0!important;pointer-events:none;filter:none!important;z-index:3}
+@media(max-width:650px),(max-height:600px){
+ #bazaar.gearing .stock .fit-art{width:44px}
+ #bazaar.gearing .stock button{font-size:11px}
+ #bazaar.gearing aside .fit-art{max-width:52px}
+ #bazaar.gearing aside{display:flex;align-items:center;flex-direction:column}
+ #bazaar.gearing aside>*{width:100%}
+}
+#bazaar .stock{grid-auto-rows:max-content}
+#bazaar .stock button{height:max-content;max-height:none}
+#bazaar.gearing .stock .fit-art{height:clamp(54px,8.4vh,80px)}
+#game #overlay.splash #dialog #lobbyPatrol img.worn-layer{margin:auto!important}
+@media(max-width:650px),(max-height:600px){
+ #bazaar.gearing .stock .fit-art{height:44px}
+}
