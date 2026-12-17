@@ -1,0 +1,21 @@
+.glade.growth.storm-wilds .glade-field{background:none}
+.glade.storm-wilds .glade-field:before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--gorge-width,1600px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:url(assets/storm-wilds.webp) center/100% 100%}
+.storm-wilds .glade-rock{filter:drop-shadow(8px 6px 4px #2019099a)}
+.glade.storm-wilds .glade-status,.glade.storm-wilds .grove-meter,.glade.storm-wilds .grove-skills span{background:linear-gradient(#223f66,#0e1831);border-color:#83dafa;color:#fff8de}
+.glade.storm-wilds .grove-meter i{background:linear-gradient(90deg,#5260dc,#62f7ff)}
+#game.in-grove:has(.storm-wilds .glade-status:not([hidden])) #goal{display:none!important}
+@media(min-width:900px) and (min-height:550px){
+ .storm-wilds .grove-meter.with-tip{top:2%}
+ .storm-wilds:has(.storm-lord) .glade-status{top:auto;bottom:9%;left:50%;right:auto;transform:translateX(-50%);max-width:82%;text-align:center}
+}
+#game .storm-lord img{transform-origin:center bottom;filter:drop-shadow(0 7px 6px #050c27) drop-shadow(0 0 5px #7fe2ff)}
+#game .storm-lord[data-phase="3"] img{filter:drop-shadow(0 0 12px #ae83ff) drop-shadow(0 0 4px #fff)}
+.storm-zone{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;z-index:5;background:radial-gradient(ellipse,#3435b94f,#446cff99 72%);box-shadow:0 0 14px #47ccff,inset 0 0 16px #99faff;overflow:hidden}
+.storm-zone:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse,#f7ffff35,#80f4ffbf);transform:scale(var(--fill,1))}
+.storm-zone.locked,.storm-zone.multiDash{background:#c02842a6;box-shadow:0 0 12px #ff744d,inset 0 0 16px #ffb584;border-radius:90px}
+.storm-zone.multiDash:before{transform-origin:left;transform:scaleX(var(--fill,1));background:linear-gradient(transparent,#ffca7eaa,transparent)}
+.storm-zone.multiDash:after{content:"";position:absolute;inset:27% 0;background:linear-gradient(60deg,transparent 42%,#ffefd6ae 43% 52%,transparent 53%) top/65px 50% repeat-x,linear-gradient(120deg,transparent 42%,#ffefd6ae 43% 52%,transparent 53%) bottom/65px 50% repeat-x}
+.storm-zone.active{background:#a6fbff;box-shadow:0 0 26px #67a5ff;animation:stormFlash .46s ease-out both}
+.storm-zone.slowZone.active{animation:none;background:repeating-radial-gradient(ellipse,#111942b0 0,#4752b78a 12%,#81d3ff96 15%)}
+.storm-zone.slowZone.active:before{opacity:.36}
+@keyframes stormFlash{to{opacity:0}}
