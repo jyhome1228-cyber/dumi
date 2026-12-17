@@ -1,0 +1,89 @@
+/* Two-thumb battle controls, scoped to phones. */
+body.touch-device.touch-running:not(.ipad-mode) #controlDock {
+ --pad:clamp(74px,21dvh,92px);
+ display:grid!important;
+ grid-template-areas:"stick bag gear mount rush jump attack" "stick heal shield ult slam jump attack";
+ grid-template-columns:1.25fr repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.12fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ height:calc(var(--pad) + 14px)!important;
+ padding:5px max(6px,env(safe-area-inset-right)) 5px max(6px,env(safe-area-inset-left))!important;
+ gap:5px!important;
+ background:linear-gradient(#204e40,#0c2d27)!important;
+ touch-action:none;-webkit-tap-highlight-color:transparent;
+}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #mobileStick{grid-area:stick!important;width:100%;height:100%}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .stick-label{display:none}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .stick-track{width:min(var(--pad),100%);height:auto;aspect-ratio:1}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .stick-thumb{width:53%;height:53%;transition:none}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .control{
+ min-width:0!important;max-width:none!important;width:100%!important;height:100%!important;min-height:0!important;
+ padding:2px!important;gap:2px!important;touch-action:none;align-items:center;justify-content:center;
+ font-size:12px!important;line-height:1.1;white-space:nowrap
+}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .control span{font-size:12px!important;max-width:100%}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock#controlDock .control b[data-phone]{font-size:0!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock#controlDock .control b[data-phone]::after{content:attr(data-phone);font-size:12px;font-weight:800}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .control.touch-pressed{filter:brightness(1.3)!important;transform:scale(.95)!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #mobileRush{grid-area:rush!important;display:flex!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #front{grid-area:slam!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #gearInspect{grid-area:gear!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #bagInspect{grid-area:bag!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #ultimateSkill{grid-area:ult!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #spirit{grid-area:shield!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #whaleSkill{grid-area:mount!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #healSkill{grid-area:heal!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #jump{grid-area:jump!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #attack{grid-area:attack!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#jump,#attack){
+ width:min(100%,var(--pad))!important;height:auto!important;aspect-ratio:1;align-self:center;justify-self:center;
+ border-radius:50%!important;flex-direction:column!important
+}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #attack img{display:none!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #attack:before{content:"";display:block;width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 34% 26%,white,#b7ff97 23%,#48ce71 52%,#16845f 72%,#beffc0);box-shadow:0 0 8px #99ff9e83}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock #jump .ipad-action-icon{display:block!important;font-size:20px!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#front,#mobileRush){flex-direction:row!important;background:linear-gradient(#337c62,#164837)!important;border:1px solid #e7c980!important;border-radius:8px!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#ultimateSkill,#whaleSkill,#spirit,#healSkill) :is(img,svg,.ultimate-icon){display:none!important}
+@media(orientation:portrait){
+ body.touch-device.touch-running:not(.ipad-mode) #controlDock{
+  --pad:clamp(68px,20vw,94px);
+  grid-template-areas:"bag gear mount heal shield ult" "stick stick rush rush jump attack" "stick stick slam slam jump attack";
+  grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,1.5fr)!important;
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;height:clamp(152px,21dvh,180px)!important;gap:4px!important
+ }
+}
+#battleReadout,#battleGoal{display:none}
+body.touch-running #battleReadout{display:flex;flex:none;align-items:center;background:#0b2d25;padding:3px 6px;border-top:1px solid #978961}
+body.touch-running #battleReadout .status,body.touch-running #battleReadout .status-body{display:grid!important;width:100%!important;max-width:none!important;padding:0!important;gap:2px 6px!important;background:none!important;border:none!important;box-shadow:none!important;min-height:0!important}
+body.touch-running #battleReadout .status-body{grid-template-columns:auto minmax(72px,1fr) auto auto;grid-template-rows:repeat(2,16px);align-items:center}
+#battleReadout :is(.avatar,.passive-status){display:none!important}
+#battleReadout .status-title{grid-area:1/1/3/2;display:flex;flex-direction:column;align-items:start;font-size:11px!important;gap:0}
+#battleReadout .meter{grid-column:2;display:grid;grid-template-columns:18px 1fr auto;gap:3px;margin:0!important;font-size:11px!important;line-height:1;color:#efffee}
+#battleReadout .meter .line{height:8px}
+#battleReadout .meter span:last-child{min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+#battleReadout #autoHealToggle,#battleReadout #autoAttackToggle{grid-area:1/3/3/4;display:flex;flex-direction:column;justify-content:center;gap:1px;margin:0!important;padding:1px 5px!important;font-size:10px!important;min-height:34px!important;height:34px!important;white-space:nowrap}
+#battleReadout #autoAttackToggle{grid-column:4}
+#battleReadout .auto-heal-toggle b{line-height:12px;padding:0 4px}
+#game #battleGoal:not([hidden]){display:block;position:absolute;left:8px;top:8px;z-index:910;font-size:clamp(11px,1.35vw,15px);color:#fff1bf;background:#082a22e8;padding:7px 9px;border:1px solid #c5a862;border-radius:7px;max-width:40%;word-break:keep-all;pointer-events:none}
+body.touch-running #game .hud .score{margin-left:auto}
+body.touch-running #game .hud{justify-content:flex-end}
+@media(max-width:370px){
+ #battleReadout .status-title b{display:none}
+ #battleReadout .status-title span{max-width:58px;white-space:normal}
+ #battleReadout #autoAttackToggle,#battleReadout #autoHealToggle{padding:1px!important}
+}
+#battleReadout .status-body button.auto-heal-toggle{
+ appearance:none!important;align-items:center;touch-action:manipulation;
+ background:#143830!important;border:1px solid #608777!important;border-radius:6px!important;
+ color:#f4fff6!important;text-shadow:none!important;line-height:1.15;box-shadow:none!important
+}
+#battleReadout .status-body button.auto-heal-toggle[aria-pressed=true]{background:#186448!important;border-color:#94ce9d!important}
+#battleReadout .status-body .auto-heal-toggle b{font-size:10px!important;color:#ffeb9e!important;background:transparent!important}
+#battleReadout .status-body .auto-heal-toggle span{font-size:10px!important;color:#fff!important}
+#battleReadout .meter .line:not(.xp){height:10px}
+#battleReadout .meter .line.xp{height:6px}
+@media(orientation:portrait) and (max-width:390px){
+ body.touch-device.touch-running:not(.ipad-mode) #controlDock{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-areas:"bag gear mount heal shield ult" "stick stick rush rush jump jump" "stick stick slam slam attack attack"}
+ body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#jump,#attack){height:100%!important;width:100%!important;aspect-ratio:auto;border-radius:12px!important;flex-direction:row!important;gap:6px!important}
+ body.touch-device.touch-running:not(.ipad-mode) #controlDock#controlDock .control b[data-phone]::after{font-size:11px}
+}
+.result-scroll .series-goal{color:#d4f5d8;font-size:clamp(12px,1vw,15px);line-height:1.45;word-break:keep-all;padding:6px 0}
