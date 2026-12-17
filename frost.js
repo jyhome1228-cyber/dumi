@@ -6,13 +6,13 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
  });
  const engine=b.engine;
  engine.hero=state.difficulty==='hero';
- engine.tempo=engine.hero?.68:.86;
+ engine.tempo=engine.hero?.56:.86;
  engine.nextAt=start+(engine.hero?1.55:2);
- engine.nextUltimateAt=start+(engine.hero?13:18)+Math.random()*4;
+ engine.nextUltimateAt=start+(engine.hero?10:18)+Math.random()*4;
  let lowWave=false;
  function hurt(amount){if(!lowWave||!me.perched)return takeHit(amount)}
  let zones=[],slowEnd=0,clock=0;
- say('체력이 모두 회복됐어요!');
+ say((engine.hero?'최대 체력의 25% 회복':'체력 전부 회복')+' · 10초마다 적 10마리 합류');
  function clear(){
   if(titan)pattern.dropGuard();
   for(const z of zones)z.el.remove();

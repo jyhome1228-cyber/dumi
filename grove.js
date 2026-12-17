@@ -27,7 +27,7 @@ function openGrove(wreck=false){
  const elite=growth&&!fieldRaid&&bossPlan?DumiCollection.byId(bossPlan.id):null;
  const bossName=fieldRaid?DumiExpansion.byStage(state.mapStage).boss:growth?(elite?.name||(moon?'달빛의 파수꾼':sunset?'노을의 파수꾼':gold?'태양의 문지기':dew?'새벽 이슬의 수호자':'고목의 수호자')):'황금 듀미';
  let fight=null;
- const raid=wreck?abyssRun:null,factory=raid?.kind==="machine",giant=raid?.kind==="giant",liquid=raid?.kind==="liquid",targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):fight?[bossMob]:enemies;
+ const raid=wreck?abyssRun:null,factory=raid?.kind==="machine",giant=raid?.kind==="giant",liquid=raid?.kind==="liquid",targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):fight?[bossMob,...enemies]:enemies;
  const root=document.createElement('div'),field=document.createElement('div'),notice=document.createElement('div');
  game.classList.add('in-grove');root.className=wreck?'glade':'glade wildwood';field.className='glade-field';notice.className='glade-status';
  if(growth)root.classList.add('growth');
@@ -204,6 +204,28 @@ function openGrove(wreck=false){
   const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
   o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
  }
+ // Use combat time so pausing never creates a backlog. Sample walkable, distant
+ // positions even when the normal spacing checks have filled the arena.
+ let nextWave=Infinity;
+ function wavePoint(){
+  let best=null,score=-1;
+  for(let i=0;i<32;i++){
+   const p=at(rand(90,1510),rand(355,820));
+   if(!land.free(p.u,p.v)||dist(me,p)<350||dist(bossMob,p)<150)continue;
+   let gap=100;
+   for(const e of enemies){
+    const dx=p.u-e.u,dy=(p.v-e.v)*1.32;
+    if(Math.abs(dx)<gap&&Math.abs(dy)<gap)gap=Math.min(gap,Math.hypot(dx,dy))
+   }
+   if(gap>=90)return p;
+   if(gap>score){score=gap;best=p}
+  }
+  if(best)return best;
+  for(const u of me.u<800?[1420,1320,1220]:[180,280,380]){
+   for(let v=440;v<=780;v+=40)if(land.free(u,v)&&dist(bossMob,{u,v})>150)return at(u,v)
+  }
+  return spot(250)
+ }
  function mob(big=false,p=spot(430)){
   if(!p)return;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
@@ -281,18 +303,18 @@ function openGrove(wreck=false){
  function scaledDamage(amount){
   if(amount<=0)return 0;
   const bossLive=bossMob&&bossMob.hp>0;
-  const factor=bossLive?(hero?1.38:1.14):(hero?1.14:1.04);
+  const factor=bossLive?(hero&&!wreck?1.52:hero?1.38:1.14):(hero?1.14:1.04);
   const limit=wreck?(hero?61:52):(hero?68:60);
   return Math.max(amount,Math.min(limit,Math.round(amount*factor)))
  }
  function hurt(amount){
   if(elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
-  hitAt=elapsed+1.05;impact(me,'#ff8566');hit('bossAttack',false,scaledDamage(amount));return true
+  hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');hit('bossAttack',false,scaledDamage(amount));return true
  }
  function strike(e,power,kind='blast'){
   if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
    battleDepth.contact(e,me,node,field,power>=30||kind==='quake');
-  if(fight){if(e===bossMob&&mode==='running')fight.damage(kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power,kind);return}
+  if(fight&&e===bossMob){if(mode==='running')fight.damage(kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power,kind);return}
   if(wreck){
    if(mode!=='running')return;
    impact(e,'#aeffff');
@@ -360,6 +382,25 @@ function openGrove(wreck=false){
     if(b.focus||b.hostile)b.el.style.setProperty('--bearing',Math.atan2(b.dy,b.dx)+'rad')
    }
   }
+ }
+ // Avoid scanning the entire population for every separation check in long fights.
+ const cells=new Map();
+ function indexMobs(){
+  cells.clear();
+  if(enemies.length<40)return;
+  for(const e of enemies){
+   const key=Math.floor(e.u/190)+16*Math.floor(e.v/190);
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(e)
+  }
+ }
+ function nearbyMobs(e){
+  if(!cells.size)return enemies;
+  const key=Math.floor(e.u/190)+16*Math.floor(e.v/190),near=[];
+  for(let j=-16;j<=16;j+=16)for(let i=-1;i<=1;i++){
+   const group=cells.get(key+j+i);if(group)near.push(...group)
+  }
+  return near
  }
  function updateMob(e,dt){
   const d=dist(me,e),before=at(e.u,e.v),big=e.big;
@@ -436,7 +477,7 @@ function openGrove(wreck=false){
     move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
    }else if(d>(big?108:60))toward(e,e.route,dt*(chase?big?(angry?212:158):e.color==='red'?154:125:68)*slow);
    if(d<(big?98:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
-   for(const other of enemies){
+   for(const other of nearbyMobs(e)){
     if(other===e)continue;
     const gap=dist(e,other),radius=big||other.big?148:111;
     if(gap>=radius)continue;
@@ -462,7 +503,11 @@ function openGrove(wreck=false){
   if((giant||liquid)&&playerStunned())return;
   if(!sceneInputReady())return;
   if(elapsed<hopEnd){if((!wreck&&!sky&&stage(state.level)<2)||airJumpUsed)return;airJumpUsed=true}
-  else{if(elapsed<hopStart+(zero ? 1.02 : .65)&&hopStart>0)return;airJumpUsed=false}
+  else{
+   const cooldown=zero?1.02:hero&&!wreck&&bossMob?.hp>0?(sky?.84:sea?.8:.7):.65;
+   if(hopStart>0&&elapsed<hopStart+cooldown)return;
+   airJumpUsed=false
+  }
   lower();if(wreck)grounded=false;hopStart=elapsed;hopEnd=elapsed+(zero ? .74 : sky ? .64 : sea ? .6 : .5);window.DumiAudio?.play('jump')
  }
  function dash(d,forward=0){
@@ -612,11 +657,11 @@ function openGrove(wreck=false){
  const vents=canyon?createVents({node,me,dist,hurt,land}):null;
  function growthEvents(){
   if(vents&&!sweep)vents.tick();
-  if(!sweep&&shipAt!==null&&elapsed>=shipAt){
+  if(!bossMob&&!sweep&&shipAt!==null&&elapsed>=shipAt){
    shipAt=null;ship=entity('growth-ship',800,287,225,'assets/vector/ship.svg');
    nextReinforcement=elapsed+3;reinforcements=20;say('비행선 접근  ·  3초 후 증원!')
   }
-  if(ship&&elapsed>=nextReinforcement&&enemies.length<(hero?32:28)){
+  if(!bossMob&&ship&&elapsed>=nextReinforcement&&enemies.length<(hero?32:28)){
    const p=spot(345)||spot(250);
    if(p){
     mob(false,p);nextReinforcement=elapsed+.32;
@@ -676,10 +721,12 @@ function openGrove(wreck=false){
   if(mode!=='running')return;
   if(fieldRaid&&!sweep&&state.level>=10){
    sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
-   for(const q of [...enemies,...bolts]){q.line?.remove();q.el.remove()}
-   enemies.length=bolts.length=0;
+   // Keep live enemies, their windups and projectiles across the boss entrance.
+   nextWave=elapsed+10;
    for(let i=items.length-1;i>=0;i--)if(items[i].id!=='life'){items[i].el.remove();items.splice(i,1)}
-   state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2);
+   const capHP=stateHpCap(state);
+   state.hp=hero?Math.min(capHP,state.hp+Math.ceil(capHP*.25)):capHP;
+   immuneUntil=Math.max(immuneUntil,elapsed+2);
    fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
    bossMob=fight.boss;skillUI()
   }
@@ -716,9 +763,14 @@ function openGrove(wreck=false){
    const p=spot(460)||spot(240)||spot()||(sweep?at(689,450):null);
    if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 그림자를 피하세요')}
   }
-  if(warn&&elapsed>=warn.time){mob(true,warn);warn.el.remove();warn=null;if(elite){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say('바위 뒤에서 공격을 피하세요')}
+  if(warn&&elapsed>=warn.time){mob(true,warn);nextWave=elapsed+10;warn.el.remove();warn=null;if(elite){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say('바위 뒤에서 공격을 피하세요')}
   const cap=(thunder?21:altar?20:wolf?19:titan?18:dark?17:zero?16:mirror?15:desert?14:mushroom?13:phoenix?17:stars?12:sky?11:canyon?10:sea?9:fieldRaid?8:moon?7:sunset?6:gold?5:dew?4:growth?2:0)+2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
-  if(!sweep&&!ship&&elapsed>=spawnAt&&enemies.length<cap){
+  if(bossMob&&bossMob.hp>0){
+   if(elapsed+1e-8>=nextWave){
+    nextWave+=10;
+    for(let n=0;n<10;n++)mob(false,wavePoint());
+   }
+  }else if(!sweep&&!ship&&elapsed>=spawnAt&&enemies.length<cap){
    spawnAt=elapsed+(hero?1.55:2.15)/(thunder?5:altar?4.9:wolf?4.75:titan?4.6:dark?4.5:zero?4.4:mirror?4.25:desert?4.1:mushroom?3.95:phoenix?4.45:stars?3.8:sky?3.65:canyon?3.5:sea?3.35:fieldRaid?3.25:moon?3.15:sunset?3:gold?2.85:dew?2.7:growth?2.4:2);
    mob(false,spot(390)||spot(265))
   }
@@ -733,7 +785,7 @@ function openGrove(wreck=false){
     strike(e,dragon?(e.big?8:e.maxHp/2):10,'skillKill')
    }}
   if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'skillKill');impact(me,'#ffef85')}
-  routeBudget=1;
+  routeBudget=1;indexMobs();
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
   updateBolts(dt);if(mode!=='running')return;
   if(!fieldRaid&&bossMob&&!enemies.includes(bossMob)){
