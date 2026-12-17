@@ -34,4 +34,16 @@
 .high-zone strong{position:absolute;bottom:7%;font:bold 50px/1 sans-serif;color:#fff;text-shadow:0 2px 6px #4d132c}
 .high-zone:is(.chain,.zones,.teleport).active:after{content:"";position:absolute;bottom:45%;height:530px;width:128px;clip-path:polygon(65% 0,47% 43%,84% 41%,44% 70%,69% 66%,37% 100%,46% 74%,20% 79%,61% 46%,29% 48%);background:linear-gradient(90deg,#ffad00,#fff 50%,#ffda4d)}
 #game .thunder-hall .glade-bolt.hostile{background:radial-gradient(circle,#fff,#fff298 45%,#fa9300 60%,#a3286f);box-shadow:0 0 20px #ffcc6d}
-@media(prefers-reduced-motion:reduce){.depth-ring,.depth-wake,.depth-spire{display:none}.high-zone:is(.pullZone,.movingZone).active:after{animation:none}}
+@media(prefers-reduced-motion:reduce){.depth-ring,.depth-wake,.depth-spire{display:none}.high-zone:is(.pullZone,.movingZone).active:after{animation:none}}#game .wreck-king.encounter-break{pointer-events:none;animation:wreckSink .85s ease-in both!important}
+@keyframes wreckSink{0%{opacity:1}100%{translate:0 42px;opacity:0}}
+.thunder-hall .high-zone{border:0;background:radial-gradient(ellipse closest-side,#731d60a6 38%,#c44246ba 84%,#ffca78);box-shadow:0 0 18px #ff764caa,inset 0 0 15px #fff2a8}
+.thunder-hall .high-zone:before{background:radial-gradient(ellipse closest-side,#fff6b4a6,#ff7c32d9 75%,#ffe285)}
+.thunder-hall .high-zone strong{bottom:8%;font-size:38px;background:#301444dc;padding:3px 11px;border-radius:24px;color:#fff8c5}
+.thunder-hall .high-zone.active strong{display:none}
+.thunder-hall .high-zone.active:after{animation:skyStrike .4s ease-out both;transform-origin:bottom;filter:drop-shadow(0 0 12px #fefcb0)}
+@keyframes skyStrike{0%{scale:.17 1;opacity:.65}23%{scale:1 1;opacity:1}100%{scale:.4 1;opacity:0}}
+.thunder-hall .high-zone.groundWave{background:radial-gradient(ellipse closest-side,#281c77,#744cecf0 68%,#77fdff);box-shadow:0 0 34px #65c5ff;z-index:6}
+.thunder-hall .high-zone.groundWave.active{width:calc(2 * var(--radius))!important;height:calc(2 * var(--radius) / 1.32)!important;box-shadow:none;background:radial-gradient(ellipse closest-side,transparent max(0px,100% - 36px),#7048fa99 calc(100% - 20px),#83faff calc(100% - 7px),#fff 99%,#b290ff 100%,transparent 100%)}
+.thunder-hall .thunder-arrival img{animation:thunderFlash .39s ease-out}
+@keyframes thunderFlash{from{filter:brightness(3) drop-shadow(0 0 22px #64ecff)}}
+@media(prefers-reduced-motion:reduce){#game .wreck-king.encounter-break{animation:none!important;opacity:0}.thunder-hall .high-zone.active:after,.thunder-hall .thunder-arrival img{animation:none}}

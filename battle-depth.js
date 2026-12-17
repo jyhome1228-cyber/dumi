@@ -135,7 +135,14 @@ function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slo
  function warn(a){
   const phase=b.engine.phase;
   switch(a.kind){
-   case 'chain':say(a.name+' · 숫자 순서대로 번개가 떨어져요');scatter(a,a.zones+phase-1,a.ultimate?149:108,a.ultimate ? .35 : .25);break;
+   case 'chain':
+    if(a.ultimate){
+     const double=b.engine.hero||phase===3;
+     say('뇌명의 심판  ·  '+(double?'전기 고리 2회':'전기 고리')+'  ·  점프 또는 공중 발판으로 회피');
+     zone(b,92,{...a,kind:'groundWave',double});
+     break
+    }
+    say(a.name+' · 숫자 순서대로 번개가 떨어져요');scatter(a,a.zones+phase-1,108,.29);break;
    case 'zones':say('감전 폭발 · 금빛 원 밖으로!');scatter(a,a.zones+phase-1,140,.14);break;
    case 'teleport':say('뇌전 순간이동 · 표식에서 멀어지세요');zone(me,164,a);break;
    case 'crown':say('뇌광 탄환 · 기둥 뒤로 숨으세요');zone(me,68,a)
@@ -151,6 +158,8 @@ function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slo
   move(b,u*k,v*k)
  }
  function decorate(el,a){
+  if(a.kind==='teleport')b.el.classList.remove('thunder-arrival');
+  if(a.kind==='groundWave')el.innerHTML='<strong>'+(a.double?'×2':'×1')+'</strong>';
   if(a.kind==='chain')el.innerHTML='<strong>'+a.order+'</strong>';
 
  }
@@ -158,6 +167,21 @@ function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slo
   const {a,r,el}=z,d=dist(me,z);
   function damage(){if(hurt(a.damage)&&a.shock)slow(a.shock)}
   switch(a.kind){
+   case 'groundWave':{
+    // Match the screen ellipse to the same ground distance used for damage.
+    const speed=b.engine.hero?624:547,span=1.48;
+    const radius=36+speed*t;
+    if(!z.started){
+     z.started=true;
+     if(a.double)zone(z,r,{...a,double:false,warning:span,echo:true});
+    }
+    el.style.setProperty('--radius',radius+'px');
+    if(!z.hit&&d<=radius&&d>=radius-36&&hurt(a.damage)){
+     z.hit=true;slow(.72)
+    }
+    b.engine.nextAt=Math.max(b.engine.nextAt,elapsed+.52);
+    return radius<Math.hypot(Math.max(z.u-105,1495-z.u),Math.max(z.v-360,815-z.v)*depth)+40
+   }
    case 'crown':{
     const n=a.count+2*(b.engine.phase-1);
     for(let j=0;j<n;j++){
@@ -167,7 +191,8 @@ function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slo
     return false
    }
    case 'teleport':
-    if(!z.moved){z.moved=true;b.u=z.u;b.v=z.v;paint(b)}
+    if(!z.moved){z.moved=true;b.u=z.u;b.v=z.v;paint(b);b.el.classList.add('thunder-arrival')}
+    if(t>=.4)b.el.classList.remove('thunder-arrival')
     if(d<r)damage();return t<.44;
    default:if(d<r)damage();return t<.42
   }

@@ -750,6 +750,8 @@ function openGrove(wreck=false){
     }
     if(elapsed<raid.transitionAt)return;
     raid.transitionAt=0;regionShown=-1;updateRegion();
+    // Never carry a defeated body into the deep phase, even on a skipped transition.
+    field.querySelectorAll('.wreck-king.encounter-break').forEach(el=>el.remove());
     battle=beginPhase();bossMob=boss;skillUI()
    }
    tickRareField();
@@ -778,7 +780,7 @@ function openGrove(wreck=false){
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
  el.className='map-arrival';
- el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순서대로 번개가 떨어져요. 뇌광 탄환은 기둥 뒤에서 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순으로 낙뢰가 떨어져요. 심판의 전기 고리는 점프하거나 공중 발판으로 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
  const art=n===20?'assets/thunder-hall.webp':n===19?'assets/high-altar.webp':n===18?'assets/storm-wilds.webp':n===17?'assets/earth-temple.webp':n===15?'assets/first-dark.webp':n===14?'assets/zero-rift.webp':n===13?'assets/mirror-hall.webp':n===12?'assets/time-sands.webp':n===11?'assets/mushroom.webp':window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
  if(art){
   const image=document.createElement('img');image.src=art;image.alt='';el.prepend(image)
