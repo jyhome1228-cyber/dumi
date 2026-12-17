@@ -26,7 +26,7 @@
 }
 
 /* Utility windows */
-html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.help122-tabs,.record-tabs)){
+html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.help122-tabs,.record-tabs)):not(:has(>.stat-sheet)){
  --paper:#f6f4df;--muted:#bcd7ca;--gold:#ffdf93;--line:#41675b;--inset:#0d2b25;
  width:min(1140px,96vw)!important;max-width:96vw!important;height:auto!important;max-height:calc(100dvh - 98px)!important;
  background:linear-gradient(135deg,#174437,#0b2723 85%)!important;border:6px double #ceb573!important;border-image:none!important;border-radius:16px!important;
@@ -114,7 +114,7 @@ html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.he
 }
 html body #game #overlay:not(.splash) #dialog.dialog:has(>.record-tabs){
  & :is(.my128-heading,.my128-details,.collection-summary,.my128-core,.my128-slot,.my128-sub,.my128-set,.collection-feature,.collection-card,.my128-passive),
- & :is(.my128-heading,.my128-details,.collection-summary,.my128-core,.my128-slot,.my128-sub,.my128-set,.collection-feature,.collection-card,.my128-passive) :is(h2,summary,small,p,b,span,strong,div):not(.card-top *,button){
+ & :is(.my128-heading,.my128-details,.collection-summary,.my128-core,.my128-slot,.my128-sub,.my128-set,.collection-feature,.collection-card,.my128-passive) :is(h2,summary,small,p,b,span,strong,div):not(.card-top *,button,.enhancement-badge){
   color:#e4f1e6!important;
  }
  & :is(.my128-heading h2,.my128-core strong,.my128-sub strong,.collection-summary strong,.collection-summary b,.my128-set-title b,.card-info b){color:#ffdf96!important}
@@ -128,62 +128,70 @@ html body #game #overlay:not(.splash) #dialog.dialog:has(>.record-tabs){
  & .rank-results{padding:12px!important}
  @media(max-width:720px){& .ranking-filters button{font-size:11px!important}}
 }
-html body #game #overlay #dialog.dialog .my128-stats .my128-stat-detail *{color:#bedac9!important}
-
-/* Character sheet */
-html body #game #overlay:not(.splash) #dialog.dialog:has(.my128-profile):has(.record-tabs){
- .my128-profile{gap:16px;grid-template-columns:minmax(180px,26%) minmax(0,1fr)}
- .my128-charpanel{gap:9px;padding:14px;background:radial-gradient(ellipse at 50% 40%,#548758,#174937 55%,#0a3028)}
- .my128-portrait{flex:1 0 120px;height:145px;min-height:120px;display:block}
- .my128-portrait img{position:absolute;inset:4% 5% 6%;width:90%!important;height:90%!important;max-height:190px!important;margin:auto!important;object-fit:contain!important}
- .my128-portrait:before{border:0}
- .my128-charname strong{font-size:18px;word-break:keep-all}
- .my128-charname span,.my128-charbar,.my128-heading>span,.my128-passive :is(b,span),.my128-details,.my128-sub span,.my128-slot-text :is(small,span){font-size:14px}
- .my128-core-grid,.my128-subgrid{gap:10px}
- .my128-core{--tone:#ffdc83;background:linear-gradient(150deg,#244c3e,#0b2b26)!important;border-radius:9px;border-top:3px solid var(--tone)!important;padding:13px 14px;gap:9px;justify-content:flex-start}
- .my128-core.atk{--tone:#8de6ac}
- .my128-core.def{--tone:#93d9ee}
- .my128-stat-label,.my128-slot-text b{font-size:16px}
- .my128-core>strong{font-size:34px;color:var(--tone)!important}
- .my128-stats .my128-stat-detail{display:grid;gap:4px;background:none!important;border-top:1px solid #ffffff26;padding-top:8px}
- .my128-stats .my128-stat-detail .stat-line{display:flex;align-items:center;justify-content:space-between;font-size:16px;line-height:1.35;font-weight:600;font-variant-numeric:tabular-nums}
- .my128-stats .my128-stat-detail .stat-line b{font-size:18px;color:#fff9e5!important}
- .my128-stats .my128-stat-detail .stat-line.added b{color:#91f6b9!important}
- .my128-sub{padding:10px;gap:10px}
- .my128-sub small,.my128-set-title b,.my128-set-title span{font-size:14px;font-weight:700}
- .my128-sub b{font-size:20px}
- .my128-set-footer,.my128-bonus-progress span{font-size:13px}
- .my128-set-avatars .missing{background:#0c2723;opacity:.65;color:#fff!important}
- .my128-set-avatars .missing img{opacity:.55}
- .my128-set-track{background:#07251f}
- .my128-set-title,.my128-set-footer{background:none!important}
- @media(max-width:960px){
-  .my128-core{padding:10px 8px}
-  .my128-sub{display:grid;gap:3px}
-  .my128-sub img{display:none!important}
-  .my128-profile{gap:9px}
-  .my128-set-title b,.my128-sub span{font-size:12px}
+/* Keep the original Dumi frame, plaque and controls from records-panel. */
+html body #game #overlay #dialog.dialog.records-panel .enhancement-badge[class]{
+ color:var(--enhance-ink)!important;-webkit-text-fill-color:currentColor!important;
+ text-shadow:none!important;-webkit-text-stroke:0!important;
+ background:var(--enhance-fill)!important
+}
+html body #game #overlay #dialog.dialog.records-panel .enhancement-badge:before,
+html body #game #overlay #dialog.dialog.records-panel .enhancement-badge:after{content:none!important}
+html body #game #overlay #dialog.dialog.records-panel:has(>.stat-sheet){
+ width:min(1110px,96vw)!important;max-height:min(100%,calc(100dvh - 98px))!important;
+ & .record-head:before,& .record-head:after{display:none!important}
+ & .record-head{border:0!important;padding:0!important}
+ & .record-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+ & .record-tabs button{text-shadow:none!important}
+ & .stat-sheet{color:#153f30;text-align:left;word-break:keep-all;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+ & .stat-sheet *{text-shadow:none!important;-webkit-text-stroke:0!important;min-width:0}
+ & .sheet-top{display:grid;grid-template-columns:27% 1fr;gap:24px}
+ & .sheet-person{display:grid;align-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse closest-side at 50% 44%,#bbdfad99,transparent);gap:12px}
+ & .sheet-person>img{width:155px!important;height:150px!important;object-fit:contain;margin:0!important;filter:drop-shadow(0 5px 3px #31553830)}
+ & .sheet-person b{font-size:18px}
+ & .sheet-person small{display:block;font-size:13px}
+ & .sheet-title,.sheet-extra,.sheet-gear,.sheet-row>div{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+ & .sheet-title{justify-content:space-between;margin:20px 0 9px;font-weight:700}
+ & .sheet-title strong{font-size:18px}
+ & .sheet-title span,.sheet-note,details{font-size:14px;color:#486046}
+ & .sheet-values .sheet-title{margin-top:0}
+ & .sheet-note{margin-bottom:8px}
+ & .sheet-row{display:grid;align-items:center;grid-template-columns:100px 86px 1fr;gap:8px;padding:5px 14px}
+ & .sheet-row:nth-of-type(odd),.sheet-equipment{background:#f3e6c8}
+ & .sheet-row strong{font-size:26px;color:#075638}
+ & em{font-weight:800;font-style:normal;color:#007243}
+ & .sheet-extra{justify-content:space-between;padding:12px 0;font-size:14px}
+ & summary{cursor:pointer;font-weight:700}
+ & .sheet-equipment{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+ & .sheet-gear .fit-art{position:relative;width:36px;height:36px;margin:0;flex:none}
+ & .sheet-gear .fit-art img{position:absolute!important;inset:0!important}
+ & .sheet-gear img{width:36px!important;height:36px!important;object-fit:contain;margin:0!important}
+ & .sheet-sets{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+ & .sheet-series{font-size:13px}
+ & .sheet-series>span{float:right}
+ & .sheet-series>div{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:6px 0}
+ & .sheet-series>div>span{display:grid;place-items:center;aspect-ratio:1;background:#d9e9be;border-radius:5px}
+ & .sheet-series>div>.missing{background:#eae1cb;color:#776c50}
+ & .sheet-series img{width:92%!important;height:auto!important;max-height:100%!important;object-fit:contain;margin:0!important}
+ & .missing img{filter:grayscale(1);opacity:.35}
+ & .sheet-series small{font-size:12px}
+ @media(max-width:900px){
+  & .sheet-sets{grid-template-columns:repeat(3,1fr)}
+  & .sheet-top{grid-template-columns:1fr;gap:12px}
+  & .sheet-person{display:flex;text-align:left;align-items:center;justify-content:flex-start;background:none}
+  & .sheet-person>img{width:72px!important;height:72px!important}
  }
- @media(max-width:760px){
-  .my128-profile{grid-template-columns:1fr}
-  .my128-charpanel{display:grid;grid-template-columns:25% 1fr;gap:3px 9px;padding:9px}
-  .my128-charbar,.my128-charname,.my128-passive{grid-column:2;text-align:left}
-  .my128-portrait{grid-column:1;grid-row:1/4;min-height:0;height:100%!important}
-  .my128-charname strong{font-size:16px}
-  .my128-core-grid,.my128-subgrid{gap:5px}
-  .my128-stat-label,.my128-stats .my128-stat-detail .stat-line{font-size:14px}
-  .my128-stats .my128-stat-detail .stat-line b{font-size:16px}
- }
- @media(max-width:530px){
-  .my128-core-grid{grid-template-columns:1fr}
-  .my128-core{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:3px 10px;border-top:1px solid #43665a!important;border-left:3px solid var(--tone)!important;padding:10px 14px}
-  .my128-stat-detail{grid-area:1/2/3/3;border-top:none!important;border-left:1px solid #ffffff26;padding:0 0 0 12px!important}
-  .my128-core>strong{font-size:26px}
-  .my128-sub{padding:7px 4px;text-align:center}
-  .my128-sub small{font-size:13px}
-  .my128-sub span{word-break:keep-all}
-  .my128-heading>span{font-size:12px}
-  .my128-sets{grid-template-columns:1fr 1fr}
-  .my128-slot{flex-wrap:wrap}
+ @media(max-width:640px){
+  border-width:15px!important;border-image-width:15px!important;padding:4px 6px 12px!important;
+  & .record-tabs{grid-template-columns:repeat(2,1fr)!important;gap:4px!important}
+  & .record-head span{display:none!important}
+  & .record-head h1{width:154px!important;height:42px!important;font-size:16px!important;padding-top:13px!important}
+  & .sheet-equipment{grid-template-columns:1fr}
+  & .sheet-sets{grid-template-columns:repeat(2,1fr);gap:12px}
+  & .sheet-row{grid-template-columns:65px 52px 1fr;padding:8px 4px;gap:4px;font-size:14px}
+  & .sheet-row strong{font-size:21px}
+  & .sheet-extra{font-size:12px;gap:4px}
+  & .sheet-extra b{display:block}
+  & .sheet-title strong,.sheet-person b{font-size:16px}
+  & .sheet-title span,.sheet-note,.sheet-series{font-size:12px}
  }
 }
