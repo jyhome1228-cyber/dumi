@@ -29,7 +29,7 @@ function startNativeRaid(kind,difficulty='normal'){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty:difficulty==='hero'?'hero':'normal',abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,hp:100,enhance:0,attackBonus:0,defenseBonus:0,companionId:null};
  abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
- if(typeof resetRareField==='function')resetRareField(true);resetSpirit();relicAt=0;cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
+ if(typeof resetRareField==='function')resetRareField(true);resetSpirit();cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
@@ -203,21 +203,6 @@ function raidUltimate(){
  if(!b&&!victims.length){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
  ultimateAt=elapsed+ULTIMATE_COOLDOWN;const fx=document.createElement('div');fx.className='ultimate-fx';fx.style.left=x*100+'%';fx.style.top=(ground-z-player.offsetHeight/game.clientHeight*.5)*100+'%';fx.innerHTML='<i></i><i></i><i></i><em></em>'+Array.from({length:12},(_,i)=>'<u style="--ray:'+i*30+'deg"></u>').join('')+'<strong>듐 이펙트!</strong>';game.append(fx);setTimeout(()=>fx.remove(),1050);
  for(const c of victims){if(a.kind)raidMinionHit(c,c.hp);else{const i=a.crabs.indexOf(c);if(i>=0){c.el.remove();a.crabs.splice(i,1);state.kills++}}}if(b&&boss===b)nativeAbyssDamage(ULTIMATE_DAMAGE);popup('듐 이펙트'+(victims.length?' · '+victims.length+'마리 처치':'')+(b?' · 보스 50 피해':'')+'!','#fff2ae');ui();return true;
-}
-function raidRelic(){
- const a=abyssRun,n=equippedRelic();if(!a?.kind||!n||mode!=='running'||playerStunned()||elapsed<relicAt||a.clearPending)return false;
- const r=relicDefs[n];relicAt=elapsed+r.cool;
- if(grove){
-  if([6,9,12,13,17,20,22].includes(n)){for(const q of a.hazards)q.el.remove();a.hazards=[]}
-  return grove.relic(n,r)
- }
- const fx=document.createElement('div');fx.className='relic-fx relic-fx-'+n;fx.innerHTML='<i></i><i></i><i></i><strong>'+r.skill+'</strong>';game.append(fx);setTimeout(()=>fx.remove(),1150);
- if(n===7||n===16)state.hp=Math.min(100,state.hp+(n===16?40:25));
- if([9,13,17,22].includes(n)){for(const q of shots.filter(q=>q.kind!=='leaf'))q.el.remove();shots=shots.filter(q=>q.kind==='leaf');for(const q of a.hazards)q.el.remove();a.hazards=[];immuneUntil=Math.max(immuneUntil,elapsed+([17,22].includes(n)?5:3))}
- if([6,12,20].includes(n)&&boss){boss.companionStunUntil=elapsed+3;a.nextSkill=Math.max(a.nextSkill,elapsed+3);for(const q of a.hazards)q.el.remove();a.hazards=[]}
- const limit=n===6?2:[8,18,23].includes(n)?5:[10,15,19].includes(n)?8:[11,21].includes(n)?4:n===14?6:0;
- for(const c of a.crabs.filter(c=>Math.abs(c.x-x)<.65).slice(0,limit))raidMinionHit(c,3);
- if(boss&&r.damage>0)raidDamageBoss(r.damage);popup(r.skill+'!','#eef5dc');ui();return true;
 }
 // All bosses share one head/ground-slam gate. Only a safe ground landing outside the body re-arms it.
 function raidUpdateStompLock(b,w,playerX,isGrounded,pw,bw,floorZ=0,now=Infinity){

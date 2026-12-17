@@ -125,3 +125,35 @@ html body #game #overlay #dialog .forge-tabs[hidden]{display:none!important}
  #bazaar.gearing .stock .fit-art{height:44px}
 }
 #bazaar aside progress{display:block;width:100%;height:8px;margin:9px auto;accent-color:#8ee0a9}
+#bazaar.gearing nav button:last-child{order:-1}
+#bazaar .stock button{position:relative}
+#bazaar .qty{display:block;width:fit-content;margin:4px auto 0;padding:2px 11px;background:#061f1dcc;border:1px solid #55836c;border-radius:12px;color:#ffde91;font-size:12px;font-variant-numeric:tabular-nums}
+#bazaar .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#bazaar .facts>div,#bazaar .quantity{padding:9px 4px;border:1px solid #476957;background:#081f1cb3;border-radius:8px;color:#bcd6c7;font-size:12px}
+#bazaar .facts b{display:block;color:#ffdd92;font-size:16px}
+#bazaar .quantity>div{display:flex;align-items:center;gap:4px;padding:5px}
+#bazaar .quantity label{display:flex;align-items:center;min-width:0;padding-left:5px;font-size:16px;color:#fff4d5}
+#bazaar .quantity input{appearance:textfield;border:0;background:transparent;min-width:0;padding:0;font-size:16px;margin:0}
+#bazaar .quantity input::-webkit-inner-spin-button{appearance:none}
+#bazaar aside .quantity button{margin:0;flex:none;width:auto;min-width:33px;padding:5px;background:#215542;border:1px solid #609480;font-size:14px}
+#bazaar aside button.sell{background:linear-gradient(#20a466,#096142);border:1px solid #f2d179;min-height:44px}
+#bazaar .emptyGear{grid-column:1/-1;padding:18% 8px;text-align:center;color:#adccbf}
+#bazaar .emptyGear b{display:block;margin-bottom:8px;color:#ffdf96;font-size:17px}
+#bazaar.gearing aside:has(.materials){gap:5px}
+#bazaar.gearing aside:has(.materials) button{margin:0}
+#bazaar.gearing aside:has(.materials) p{margin:2px 0}
+#bazaar.gearing aside:has(.materials) .fit-art{max-width:84px}
+@media(max-width:650px){
+ #bazaar .facts,#bazaar .quantity,#bazaar aside button.sell{grid-column:1/-1;margin:0}
+ #bazaar .facts>div,#bazaar .quantity{padding:3px}
+ #bazaar .quantity>div{padding:1px}
+ #bazaar .quantity small{display:none}
+ #bazaar .facts b{display:inline;margin-left:7px;font-size:13px}
+}
+@media(max-height:600px),(max-width:650px){
+ #bazaar.gearing aside:has(.materials) .fit-art{display:none}
+ #bazaar.gearing aside:has(.materials){max-height:none}
+}
+#openGear .fit-art{width:34px;max-width:100%}
+html body #dialog #openGear .fit-art img{position:absolute;inset:0;width:100%!important;height:100%!important;object-position:center bottom}
+html body #dialog .my128-equipment{grid-template-columns:repeat(2,minmax(0,1fr))}
