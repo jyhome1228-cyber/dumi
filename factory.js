@@ -104,7 +104,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   if(boss){
    const b=boss,rage=b.hp<=b.maxHp*.5;
    b.el.classList.toggle('hot',rage);b.el.classList.toggle('flash',elapsed<b.flashUntil);
-   if(elapsed>=b.introUntil&&elapsed>=(b.companionStunUntil||0)){
+   if(elapsed>=b.introUntil&&elapsed>=(b.stunnedUntil||0)){
     track(b,dt,elapsed<b.castUntil?0:rage?138:96,153);
     if(mode!=='running')return;
     if(elapsed>=a.nextSkill)cast(b,rage)

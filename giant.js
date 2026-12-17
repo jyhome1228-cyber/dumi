@@ -124,7 +124,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
    a.phase=phase;b.el.dataset.phase=phase;
    if(!a.hazards.some(q=>q.type==='haven'))say(phase===2?'2단계 · 연속 충격파':'3단계 · 듀골리앗 분노',1.4)
   }
-  const d=dist(b,me),stopped=elapsed<Math.max(b.introUntil,b.companionStunUntil||0);
+  const d=dist(b,me),stopped=elapsed<Math.max(b.introUntil,b.stunnedUntil||0);
   const speed=stopped||elapsed<b.cast||d<134*DumiRules.actorScale?0:(56+phase*13)/d;
   const [du,dv]=move(b,(me.u-b.u)*speed*dt,(me.v-b.v)*speed*dt);
   b.du=du/(dt||1);b.dv=dv/(dt||1);

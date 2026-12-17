@@ -177,7 +177,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
    const b=boss;
    a.phase=b.hp>b.maxHp*.7?1:b.hp>b.maxHp*.3?2:3;
    b.el.classList.toggle('rage',a.phase===3);
-   if(elapsed>=Math.max(b.introUntil,b.companionStunUntil||0)){
+   if(elapsed>=Math.max(b.introUntil,b.stunnedUntil||0)){
     track(b,dt);if(mode!=='running')return;
     if(elapsed>=a.nextSkill)cast(b)
    }

@@ -49,7 +49,7 @@ function createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,s
    owner=live;phase=current;next=elapsed+(hero?3.6:5.2)
   }
   if(!live)return;
-  if(elapsed<Math.max(b.introUntil||0,b.rebirthUntil||0,b.companionStunUntil||0)||b.engine?.active?.attack.ultimate){
+  if(elapsed<Math.max(b.introUntil||0,b.rebirthUntil||0,b.stunnedUntil||0)||b.engine?.active?.attack.ultimate){
    clear();next=Math.max(next,elapsed+1.1);return
   }
   // Never force the player out of a mandatory refuge, including one spawned mid-windup.

@@ -2,7 +2,6 @@
 html body #dialog.dialog.equipment-forge.equipment-v143{width:min(1130px,96%)!important;text-align:left}
 html body #dialog.equipment-v143 .enhance-top{margin-bottom:10px!important}
 html body #dialog.equipment-v143 .forge-tabs{margin:0 0 12px!important}
-html body #dialog.equipment-v143 .gem-loadout{margin:0 0 12px!important}
 .equipment-workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start;text-align:left}
 .equipment-inventory,.equipment-actions{min-width:0;display:flex;flex-direction:column;gap:9px}
 html body #dialog.equipment-v143 .equipment-workspace h2{font-size:17px!important;line-height:1.25!important;text-align:left;margin:0!important;color:#26533c}
@@ -10,22 +9,12 @@ html body #dialog.equipment-v143 .equipment-workspace h2{font-size:17px!importan
 .equipment-group{padding:9px;border:1px solid #b7c8ab;background:#f2f5e7;border-radius:10px}
 .equipment-group h3{font-size:13px;margin:0 0 8px;color:#315d42}
 .equipment-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-html body #dialog.equipment-v143 .equipment-items .gem-card{position:relative;min-height:100px!important;display:grid!important;grid-template-columns:1fr;grid-template-rows:auto 38px auto auto auto;justify-items:center;align-items:center;gap:2px!important;padding:5px 3px!important;border:1px solid #b7c7ad!important;border-radius:7px!important;background:#fffdf2!important;box-shadow:none!important;color:#294a36!important;outline:none!important}
-html body #dialog.equipment-v143 .equipment-items .gem-card.chosen{border:2px solid #358259!important;background:#e9f3df!important;box-shadow:0 0 0 1px #83ad72!important;padding:4px 2px!important}
-html body #dialog.equipment-v143 .equipment-items .gem-card img{height:38px!important;width:44px!important;object-fit:contain;margin:0!important;background:none!important;filter:none}
-html body #dialog.equipment-v143 .equipment-items .gem-card b{font-size:12px!important;line-height:1.3!important}
-html body #dialog.equipment-v143 .equipment-items .gem-card :is(span,small,em){font-size:10px!important;line-height:1.2!important;font-style:normal;text-align:center}
-html body #dialog.equipment-v143 .equipment-items .gem-card.missing{opacity:.46!important}
 .equipment-equipped-mark{position:absolute;top:3px;right:3px;background:#286b48;color:white;font-size:9px;font-weight:700;padding:2px 4px;border-radius:3px;font-style:normal}
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail{margin:0!important;border-radius:9px!important;grid-template-columns:74px minmax(0,1fr)!important}
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail h2{color:#fff3ce!important;font-size:17px!important}
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail img{object-fit:contain}
 .equipment-random{background:#f5f5e5;border:1px solid #bfcbac;border-radius:9px;padding:11px;display:flex;flex-direction:column;gap:6px}
 .equipment-action-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:#254e39}
 .equipment-action-heading strong{font-size:13px;color:#976d25}
 .equipment-action-meta{font-weight:700;color:#335b3e;font-size:13px}
 .equipment-random>small{font-size:11px;color:#6a755d}
-html body #dialog.equipment-v143 .equipment-random .gem-status{margin:1px 0 0!important;background:transparent!important;border:0!important;text-align:left!important;padding:0!important}
 html body #dialog.equipment-v143 .equipment-random button{width:100%!important;min-height:40px!important}
 html body #dialog.equipment-v143 .equipment-copy-tools{margin:0!important;padding:10px!important;border-radius:9px!important}
 html body #dialog.equipment-v143 .equipment-copy-heading{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between}
@@ -41,7 +30,6 @@ html body #dialog.equipment-v143 .equipment-copy-quantity button{padding:2px 5px
 .equipment-resonance-details,.equipment-all-rates{border:1px solid #bcc9aa;background:#f3f4e5;border-radius:7px;padding:8px 10px;color:#395e44;font-size:12px}
 .equipment-resonance-details summary,.equipment-all-rates summary{cursor:pointer;font-weight:700}
 html body #dialog.equipment-v143 .equipment-resonance-details .equipment-resonance{margin:5px 0 0!important;padding:6px!important}
-html body #dialog.equipment-v143 .equipment-all-rates .gem-track{grid-template-columns:repeat(5,minmax(0,1fr))!important;margin:5px 0 0!important}
 .equipment-empty-note{border:1px solid #c2cdb0;padding:18px;border-radius:10px;background:#f3f4e4;font-size:13px;line-height:1.5}
 html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash))>.equip-forge-fx{visibility:visible!important}
 .duvk-evolution{display:flex;flex-direction:column;gap:10px;border:1px solid #c6cba5;border-radius:12px;padding:13px;margin:16px 0;background:#edf2df;text-align:left}
@@ -63,23 +51,8 @@ html body #dialog.whale-panel .evolution-exchange button{margin:0!important;min-
 @media(min-width:900px){
 html body #game #overlay #dialog.dialog.records-panel.enhance-panel.equipment-v143{width:min(1110px,96vw)!important;max-width:96%!important}
 html body #dialog.equipment-v143 .equipment-group:has([data-gem]) .equipment-items{grid-template-columns:repeat(5,minmax(0,1fr))}
-html body #dialog.equipment-v143 .equipment-items .gem-card img{height:43px!important;width:49px!important}
-html body #dialog.equipment-v143 .equipment-items .gem-card b{font-size:13px!important}
-html body #dialog.equipment-v143 .equipment-items .gem-card :is(span,small,em){font-size:11px!important}
 }
 html body #dialog.whale-panel .duvk-evolution-shortcut{display:block;width:100%;min-height:41px;margin:10px 0!important;font-size:13px!important}
 html body #dialog.whale-panel #duvkEvolution{scroll-margin-top:90px}
 
 /* The detail artwork must fit its own track, including on narrow tablets. */
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail>.gem-detail-art{
- min-width:0!important;width:100%!important;max-width:100%;box-sizing:border-box;
- display:grid;justify-items:center;align-content:center;gap:4px;
- padding:4px 0!important;background:transparent!important;isolation:isolate
-}
-html body #dialog.equipment-v143 .equipment-workspace .gem-detail-art img{
- display:block;max-width:100%!important;object-fit:contain;position:static
-}
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail>div:nth-child(2){
- min-width:0;overflow-wrap:anywhere;word-break:keep-all
-}
-html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail button{width:min(100%,160px)!important;box-sizing:border-box}

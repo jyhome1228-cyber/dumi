@@ -4,7 +4,7 @@ function stormCover(){
 function createStormPattern({zone,me,b,dist,hurt,shoot,say,land,paint,move,canPull,slow}){
  const depth=1.32;
  function stalk(dt,clock){
-  const speed=dt*(115+18*b.engine.phase)*(b.companionSlowUntil>elapsed?.5:1);
+  const speed=dt*(115+18*b.engine.phase);
   const theta=clock*.92;
   const x=800+216*Math.sin(theta)-b.u,y=558-110*Math.cos(theta*2)-b.v;
   const k=Math.min(1,speed/(Math.hypot(x,y*depth)||1));

@@ -26,7 +26,7 @@
 }
 
 /* Utility windows */
-html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.help122-tabs,.relic-grid,.record-tabs)){
+html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.help122-tabs,.record-tabs)){
  --paper:#f6f4df;--muted:#bcd7ca;--gold:#ffdf93;--line:#41675b;--inset:#0d2b25;
  width:min(1140px,96vw)!important;max-width:96vw!important;height:auto!important;max-height:calc(100dvh - 98px)!important;
  background:linear-gradient(135deg,#174437,#0b2723 85%)!important;border:6px double #ceb573!important;border-image:none!important;border-radius:16px!important;
@@ -43,12 +43,12 @@ html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.he
   & span{font-size:13px!important;color:var(--muted)!important}
   & button{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;margin:0!important}
  }
- & :is(.record-tabs,.help122-tabs,.relic-tabs){
+ & :is(.record-tabs,.help122-tabs){
   display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px!important;
   padding:4px;border:1px solid var(--line);border-radius:9px;background:#081f1b!important;margin:0 0 14px!important;
  }
  & .record-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- & :is(.record-tabs,.help122-tabs,.relic-tabs,.ranking-filters) button{
+ & :is(.record-tabs,.help122-tabs,.ranking-filters) button{
   width:100%!important;min-width:0!important;height:auto!important;min-height:38px!important;border:1px solid #426255!important;border-image:none!important;
   background:linear-gradient(115deg,#1c4439,#112f29)!important;color:#ebf3df!important;
   box-shadow:inset 0 0 0 2px #102c25!important;border-radius:6px!important;font-size:14px!important;margin:0!important;padding:7px 3px!important;
@@ -56,14 +56,14 @@ html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.he
   &:hover{border-color:#c5d8a9!important}
   &:is(.selected,.active,[aria-selected=true],[aria-pressed=true]){background:linear-gradient(110deg,#26795a,#15503e)!important;border-color:var(--gold)!important;color:#fff2c7!important}
  }
- & :is(.daily-panel,.online-gift-card,.daily-reward,.help122-card,.life-inventory,.record-stats>div,.record-list,.rank-results,.relic-card){
+ & :is(.daily-panel,.online-gift-card,.daily-reward,.help122-card,.life-inventory,.record-stats>div,.record-list,.rank-results){
   background:linear-gradient(120deg,#0b2823,#163a30)!important;border:1px solid var(--line)!important;border-radius:9px!important;box-shadow:inset 0 2px 4px #00181366!important;color:var(--paper)!important;
  }
- & :is(.help122-card,.life-inventory,.record-stats,.record-list,.rank-results,.relic-card,.gift-columns) :is(small,p,span,li,div):not(.bp-medal,.daily-visual *){
+ & :is(.help122-card,.life-inventory,.record-stats,.record-list,.rank-results,.gift-columns) :is(small,p,span,li,div):not(.bp-medal,.daily-visual *){
   color:var(--muted)!important;border-color:#35594e!important;
  }
- & :is(.help122-card,.record-stats,.life-inventory,.rank-results,.record-list,.relic-card,.gift-columns) :is(b,strong){color:var(--paper)!important}
- & :is(.help122-card h2,.gift-columns h2,.record-list-title b,.relic-card em,.relic-card strong,.daily-reward strong,.life-inventory strong,.rank-row strong){color:var(--gold)!important;border-color:var(--line)!important}
+ & :is(.help122-card,.record-stats,.life-inventory,.rank-results,.record-list,.gift-columns) :is(b,strong){color:var(--paper)!important}
+ & :is(.help122-card h2,.gift-columns h2,.record-list-title b,.daily-reward strong,.life-inventory strong,.rank-row strong){color:var(--gold)!important;border-color:var(--line)!important}
  & .gift-columns{display:grid;grid-template-columns:1fr 1.16fr;gap:14px;margin-bottom:12px}
  & :is(.daily-panel,.online-gift-card){display:flex!important;flex-direction:column;justify-content:space-between;gap:14px;padding:16px!important;margin:0!important;min-width:0}
  & .daily-box{flex:1;background:radial-gradient(ellipse at 25% 46%,#337753,#10372c 80%)!important;border:1px solid #957f4f!important;box-shadow:none!important;margin:0!important;min-height:135px;padding:14px!important}
@@ -96,24 +96,13 @@ html body #game #overlay:not(.splash) #dialog.dialog:has(> :is(.gift-columns,.he
  & :is(.record-row,.rank-row,.record-empty){background:transparent!important;color:var(--muted)!important}
  & :is(.record-row:nth-child(even),.rank-row.mine){background:#194237!important}
  & .record-row .success{color:#8ce3b4!important}
- & .relic-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
- & .relic-card{display:grid!important;grid-template-columns:64px minmax(0,1fr) 92px!important;padding:14px!important;gap:12px!important;align-items:center;border-left:3px solid var(--relic-color)!important}
- & .relic-card[hidden]{display:none!important}
- & .relic-card img{width:64px!important;height:72px!important;object-fit:contain;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--relic-color) 35%,transparent))}
- & .relic-card button{min-width:0!important;width:100%!important;margin:0!important;font-size:13px!important;padding:6px!important}
- & .relic-progress{background:#041d19!important}
- & .relic-progress i{background:linear-gradient(90deg,#5ec59a,#f7d581)!important}
- & .relic-card .relic-earned{color:#7ae2a7!important}
  @media(max-width:960px){
-  & .relic-grid,& .gift-columns{grid-template-columns:minmax(0,1fr)!important}
+  & .gift-columns{grid-template-columns:minmax(0,1fr)!important}
  }
  @media(max-width:720px){
   &>.record-head span{display:none!important}
-  & :is(.record-tabs,.help122-tabs,.relic-tabs) button{font-size:12px!important;line-height:1.35!important;padding:4px 1px!important}
+  & :is(.record-tabs,.help122-tabs) button{font-size:12px!important;line-height:1.35!important;padding:4px 1px!important}
   & .record-tabs small{display:block}
-  & .relic-card{grid-template-columns:50px minmax(0,1fr)!important;gap:6px 10px!important;padding:10px!important}
-  & .relic-card img{width:48px!important;height:54px!important}
-  & .relic-card button{grid-column:1/-1}
   & .daily-panel,& .online-gift-card{padding:9px!important}
   & .daily-reward{padding:7px!important;grid-template-columns:36px 1fr!important}
   & .daily-reward img{max-width:36px!important}

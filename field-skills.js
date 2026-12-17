@@ -1,7 +1,6 @@
 // Ground-plane targeting and camera-relative effects for forests and the wreck.
-function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,paint,entity}){
+function createFieldSkills({node,me,targets,dist,strike,wreck,raid}){
  const effects=[],shield=node('field-shell',me.el);
- let orb,ally,lastId;
  const ordered=(list,r)=>list.filter(e=>dist(me,e)<=r).sort((a,b)=>dist(me,a)-dist(me,b));
  function fx(cls,p,life,color){
   const el=node('field-cast '+cls);
@@ -51,33 +50,10 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
   popup(['듐 이펙트',group.length?group.length+'마리 처치':'',b&&!protectedBoss?'보스 50 피해':''].filter(Boolean).join(' · '),'#fff2ae');
   ui();return true
  }
- function clearShots(radius,count=Infinity){
-  for(let i=bolts.length-1;i>=0&&count;i--){
-   const b=bolts[i];if(!b.hostile||dist(b,me)>radius)continue;
-   b.el.remove();bolts.splice(i,1);count--
-  }
- }
- function relic(n,r){
-  const defense=[9,13,17,22].includes(n),heal=n===7||n===16;
-  const color=defense?'#9aeaff':heal?'#9effb5':'#ffce80';
-  pulse(color,520);
-  if(heal){state.hp=Math.min(stateHpCap(state),state.hp+(n===16?40:25));flash('heal')}
-  if(defense){clearShots(Infinity);immuneUntil=Math.max(immuneUntil,elapsed+([17,22].includes(n)?5:3))}
-  const limit=({6:2,8:5,10:8,11:4,14:6,15:8,18:5,19:8,21:4,23:5})[n]||0;
-  for(const e of ordered(targets().filter(e=>!e.big),520).slice(0,limit)){
-   flare(e,color);strike(e,e.hp,'companionKill')
-  }
-  const b=targets().find(e=>e.big);
-  if(b){
-   if([6,12,20].includes(n))b.companionStunUntil=elapsed+3;
-   flare(b,color);strike(b,r.damage,'companionKill')
-  }
-  popup(r.skill+'!','#fff2ce');ui();return true
- }
  function follow(height,riding){
   for(let i=effects.length-1;i>=0;i--)if(elapsed>=effects[i].end){effects[i].el.remove();effects.splice(i,1)}
   shield.hidden=!(spiritActive()||elapsed<immuneUntil&&!riding);
   shield.style.bottom=height+'px';
  }
- return {pulse,ultimate,relic,follow,flash}
+ return {pulse,ultimate,follow,flash}
 }

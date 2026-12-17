@@ -59,16 +59,18 @@ function openGrove(wreck=false){
   if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||elapsed<quakeAt)return false;
   lower();quakeAt=elapsed+6;if(wreck)grounded=true;hopEnd=0;airJumpUsed=false;
   window.DumiAudio?.play('slam');
-  fieldSkills.pulse('#ffcb75',246);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
+  const radius=!wreck&&activeTrait()==='orange'?246*1.15:246, killsBefore=state.kills;
+  fieldSkills.pulse('#ffcb75',radius);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
   setTimeout(()=>wave.remove(),600);
   let count=0;
   for(const e of [...targets()]){
-   if(dist(me,e)>246)continue;
+   if(dist(me,e)>radius)continue;
    strike(e,e.big?(wreck?32:9):Math.ceil(e.hp),titan&&fight?'quake':'stomp');count++
   }
   for(let i=bolts.length-1;i>=0;i--){
-   const b=bolts[i];if(b.hostile&&dist(me,b)<=246){b.el.remove();bolts.splice(i,1)}
+   const b=bolts[i];if(b.hostile&&dist(me,b)<=radius){b.el.remove();bolts.splice(i,1)}
   }
+  if(!wreck&&state.enhance>=8&&state.kills>killsBefore)state.hp=Math.min(stateHpCap(state),state.hp+(state.kills-killsBefore));
   popup(count?'땅울림 · '+count+'마리 적중':'땅울림','#ffe695');return true
  }
  function skillUI(){
@@ -175,7 +177,7 @@ function openGrove(wreck=false){
   rim.classList.toggle('critical',ratio<=.15&&ratio>0);
   me.el.classList.toggle('perched',!!ledge)
  }
- const fieldSkills=createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,paint,entity});
+ const fieldSkills=createFieldSkills({node,me,targets,dist,strike,wreck,raid});
  const ring=node('glade-marker');ring.hidden=true;
  function at(u,v){return {u,v}}
  function spot(min=0){
@@ -339,7 +341,7 @@ function openGrove(wreck=false){
  }
  function updateMob(e,dt){
   const d=dist(me,e),before=at(e.u,e.v),big=e.big;
-  if(elapsed<(e.companionStunUntil||0)){
+  if(elapsed<(e.stunnedUntil||0)){
    e.line?.remove();e.line=null;e.wind=e.charge=e.cast=0;
    e.el.classList.remove('aim','spitting','lunging');e.el.classList.add('frozen');return
   }
@@ -370,7 +372,7 @@ function openGrove(wreck=false){
   if(elapsed<e.charge){
    const du=e.ax*dt*(big?(angry?970:835):510),dv=e.ay*dt*(big?(angry?970:835):510);
    if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
-   else{e.charge=0;impact(e,'#ffe999');e.companionStunUntil=elapsed+1.25}
+   else{e.charge=0;impact(e,'#ffe999');e.stunnedUntil=elapsed+1.25}
    if(dist(me,e)<(big?104:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
    }else if(e.cast){ /* Hold the telegraphed aim. */ }else if(elapsed<e.retreat){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
@@ -406,7 +408,7 @@ function openGrove(wreck=false){
      else {routeBudget--;e.route=land.route(e.u,e.v,p.u,p.v)}
     }
    }
-   const slow=elapsed<(e.companionSlowUntil||0)||growth&&elapsed<e.slowUntil?.5:1;
+   const slow=growth&&elapsed<e.slowUntil?.5:1;
    if(ranger&&d<290&&land.clear(e.u,e.v,me.u,me.v)){
     const angle=Math.atan2(me.v-e.v,me.u-e.u)+(e.phase<3?1:-1)*(d<165?2.45:1.58);
     move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
@@ -706,9 +708,9 @@ function openGrove(wreck=false){
    for(const e of [...targets()]){
     const dragon=whaleRideSpecies==='dragon';
     if(dist(e,me)>=(dragon?155:225))continue;
-    strike(e,dragon?(e.big?8:e.maxHp/2):10,'companionKill')
+    strike(e,dragon?(e.big?8:e.maxHp/2):10,'skillKill')
    }}
-  if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'companionKill');impact(me,'#ffef85')}
+  if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'skillKill');impact(me,'#ffef85')}
   routeBudget=1;
   for(const e of [...enemies]){updateMob(e,dt);if(mode!=='running')return}
   updateBolts(dt);if(mode!=='running')return;
@@ -717,8 +719,10 @@ function openGrove(wreck=false){
    if(elite){
     for(let k=0;k<rewardScale();k++)DumiCollection.captureHidden(records,elite.id);
     // damageEnemy already counted the defeat.
-    grantBossBP(false);DumiRecords.save(gameStorage,records);say(elite.name+' 획득!')
+    say(elite.name+' 획득!')
    }
+   grantBossBP(false,elite?300:DumiRecords.forestBP(state.mapStage));
+   DumiRecords.save(gameStorage,records)
    for(let j=0;j<5;j++){const p=land.spawn(bossMob.u+110*Math.cos(j*1.257),bossMob.v+85*Math.sin(j*1.257));if(p)item('xp',at(...p))}
    bossMob=null
   }

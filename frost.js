@@ -70,7 +70,7 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   if(phoenix&&pattern.recovering())return;
   const stunned=b.companionStunUntil>elapsed;
   if(!stunned&&!engine.active&&!((thunder||altar||wolf||titan)&&zones.length)&&!(zero&&zones.some(z=>z.a.kind==="dash"))&&!((dark||mirror||desert)&&zones.some(z=>z.a.kind==="sweep"))&&!((sky||stars||mushroom||mirror||dark)&&zones.some(z=>z.a.kind==="burst"))){
-   clock+=dt*(b.companionSlowUntil>elapsed ? .5 : 1)*(.8+.18*engine.phase);
+   clock+=dt*(.8+.18*engine.phase);
    if(altar)pattern.glide(dt,clock);
    else if(thunder||wolf)pattern.stalk(dt,clock);
    else if(titan){b.u=800+201*Math.sin(clock*.7);b.v=564-60*Math.cos(clock*1.4)}

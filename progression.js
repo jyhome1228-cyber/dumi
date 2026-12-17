@@ -5,16 +5,16 @@ const day=(now=new Date())=>new Date(now.getTime()+32400000).toISOString().slice
 const missions=[
  {id:'m-kills',name:'숲의 수호자',desc:'일반 몬스터 30마리 처치',key:'kills',goal:30,bp:150,tickets:0},
  {id:'m-boss',name:'보스 사냥',desc:'보스 1마리 격파',key:'bosses',goal:1,bp:300,tickets:1},
- {id:'m-items',name:'숲의 보물',desc:'아이템 20개 수집',key:'items',goal:20,bp:50,tickets:0}
+ {id:'m-items',name:'숲의 보물',desc:'아이템 20개 수집',key:'items',goal:20,bp:150,tickets:0}
 ];
 const achievements=[
- {id:'a-start',name:'새로운 모험가',desc:'모험 1회 완료',key:'runs',goal:1,bp:50,tickets:1},
- {id:'a-kills',name:'숲의 수호자',desc:'일반 몬스터 누적 300마리 처치',key:'kills',goal:300,bp:200,tickets:2},
- {id:'a-boss',name:'보스 토벌자',desc:'보스 누적 10마리 격파',key:'bosses',goal:10,bp:300,tickets:3},
- {id:'a-items',name:'보물 탐험가',desc:'아이템 누적 500개 수집',key:'items',goal:500,bp:200,tickets:2},
- {id:'a-clears',name:'숲의 전설',desc:'모험 누적 30회 성공',key:'clears',goal:30,bp:500,tickets:5}
+ {id:'a-start',name:'새로운 모험가',desc:'모험 1회 완료',key:'runs',goal:1,bp:200,tickets:1},
+ {id:'a-kills',name:'숲의 수호자',desc:'일반 몬스터 누적 300마리 처치',key:'kills',goal:300,bp:600,tickets:2},
+ {id:'a-boss',name:'보스 토벌자',desc:'보스 누적 10마리 격파',key:'bosses',goal:10,bp:900,tickets:3},
+ {id:'a-items',name:'보물 탐험가',desc:'아이템 누적 500개 수집',key:'items',goal:500,bp:800,tickets:2},
+ {id:'a-clears',name:'숲의 전설',desc:'모험 누적 30회 성공',key:'clears',goal:30,bp:1500,tickets:5}
 ];
-const collection=[{goal:5,bp:100,tickets:1},{goal:10,bp:200,tickets:2},{goal:20,bp:400,tickets:3},{goal:30,bp:600,tickets:5},{goal:40,bp:800,tickets:8},{goal:46,bp:1000,tickets:10}].map(x=>({...x,id:'c-'+x.goal,name:'듀미 '+x.goal+'종 수집',desc:'도감 수집 보상'}));
+const collection=[{goal:5,bp:200,tickets:1},{goal:10,bp:400,tickets:2},{goal:20,bp:800,tickets:3},{goal:30,bp:1200,tickets:5},{goal:40,bp:1800,tickets:8},{goal:46,bp:3000,tickets:10}].map(x=>({...x,id:'c-'+x.goal,name:'듀미 '+x.goal+'종 수집',desc:'도감 수집 보상'}));
 function normalize(r,now=new Date()){
  const old=r.progression||{},d=day(now),recent=Array.isArray(r.runs)?r.runs:[],tot=old.total||{};
  const oldBoss=Object.values(r.bossDefeats||{}).reduce((n,v)=>n+num(v),0);

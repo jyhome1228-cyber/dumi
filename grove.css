@@ -282,7 +282,7 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
 .moonlit .grove-meter i{background:linear-gradient(90deg,#896bff,#94fdff)}
 #game.forest-finished:has(.moonlit) #dialog.result-layout .victory-hero{background-image:linear-gradient(90deg,#100c38ed,#26165d77),url(assets/moon.webp)!important}
 .moon-tide{position:absolute;left:800px;top:545px;width:800px;height:606.06px;z-index:6;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse closest-side,transparent 78%,#5839d49c 90%,#8d91ffcf 95%,#fff 99%,#b4f8ff);box-shadow:0 0 9px #fff,0 0 28px #7963ff;will-change:transform}
-#game.in-grove :is(#companionOrb,#companionAlly,#fx,#nova){display:none!important}
+#game.in-grove :is(#fx,#nova){display:none!important}
 .field-cast,.field-shell{position:absolute;pointer-events:none}
 .field-shell:not([hidden]){left:-31%;width:162%;height:158%;border-radius:50%;background:radial-gradient(circle at 30% 18%,#ffffffe3,transparent 8%),radial-gradient(ellipse closest-side,#7bffde08 50%,#80ffe23d 82%,#ddffefbd 97%,#80ffda);box-shadow:0 0 16px #8cffe895;z-index:2}
 .plane-orb img,.plane-ally img{filter:drop-shadow(0 0 7px #fff7c2)}

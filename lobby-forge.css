@@ -43,22 +43,6 @@ html body #dialog.dialog.equipment-forge{width:min(850px,96%)!important}
 #dialog .equipment-resonance p{font-size:12px!important;margin:1px 0 0!important;text-align:left;color:#516b4b}
 .equipment-resonance strong{font-size:17px;color:#245c35;text-align:right}.equipment-resonance small{grid-column:1/-1;font-size:11px;color:#516a4e}
 .resonance-meter{height:5px;grid-column:1/-1;background:#cddbc5;border-radius:3px;overflow:hidden}.resonance-meter i{display:block;height:100%;background:#5a9368}
-html body #dialog.equipment-forge .gem-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:7px 0!important}
-html body #dialog.equipment-forge .gem-card{min-height:0!important;height:auto!important;padding:5px 3px!important;gap:2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important}
-html body #dialog.equipment-forge .gem-card img{width:36px!important;height:36px!important;margin:2px 0!important}
-html body #dialog.equipment-forge .gem-card b{font-size:12px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere}
-html body #dialog.equipment-forge .gem-card :is(span,small,em){font-size:10px!important;line-height:1.25!important;white-space:normal!important}
-html body #dialog.equipment-forge .gem-forge-detail{display:grid!important;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:12px!important;padding:10px!important;margin:8px 0!important;min-height:0!important}
-html body #dialog.equipment-forge .gem-detail-art img{width:64px!important;height:64px!important;margin:0 auto!important}
-html body #dialog.equipment-forge .gem-detail-art b{font-size:17px!important}
-html body #dialog.equipment-forge .gem-forge-detail h2{font-size:19px!important;line-height:1.2!important;margin:0 0 3px!important}
-html body #dialog.equipment-forge .gem-forge-detail p{font-size:12px!important;margin:3px 0!important;line-height:1.4}
-html body #dialog.equipment-forge .gem-forge-detail button{min-height:31px!important;margin-top:4px!important;font-size:12px!important;max-width:160px!important}
-html body #dialog.equipment-forge .gem-track{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:3px!important;margin:7px 0!important}
-html body #dialog.equipment-forge .gem-track>div{padding:6px 2px!important;min-width:0!important;min-height:0!important}
-html body #dialog.equipment-forge .gem-track b{font-size:13px!important}
-html body #dialog.equipment-forge .gem-track small{font-size:10px!important}
-html body #dialog.equipment-forge .gem-status{margin:5px 0!important;font-size:12px!important;padding:5px!important}
 html body #dialog.equipment-forge .equipment-copy-tools{padding:8px!important;margin:7px 0!important}
 html body #dialog.equipment-forge .equipment-copy-grid{gap:6px!important}
 html body #dialog.equipment-forge .equipment-copy-action{padding:7px!important;gap:5px!important}
@@ -91,5 +75,5 @@ html body :is(#dialog,.hc-panel) .crystal-batch-item img{width:42px!important;he
 @media(max-width:700px){.lobby-layout{gap:8px}.lobby-world{min-height:270px}.lobby-menu{padding:6px}.lobby-world-title{font-size:12px}.lobby-patrol-name{font-size:10px}.crystal-batch-grid{grid-template-columns:1fr!important}}
 @media(max-width:570px) and (min-height:500px){.lobby-layout{grid-template-columns:1fr;gap:6px}.lobby-world{min-height:225px}.lobby-menu{padding:7px}.lobby-world-title{top:35%}.lobby-patrol{width:73px}.lobby-patrol img{height:73px!important}}
 @media(max-height:500px){.lobby-world{min-height:220px}.lobby-menu{padding:5px;gap:3px}.lobby-layout{gap:7px}.lobby-world-controls{bottom:5px}.lobby-world-controls button{height:25px}.lobby-patrol{width:76px}.lobby-patrol img{height:76px!important}.lobby-world-title{font-size:11px}.lobby-patrol-name{font-size:10px}html body .overlay.splash #dialog .lobby-menu #start{min-height:38px!important}html body .overlay.splash #dialog .lobby-menu .lobby-nav button{min-height:29px!important;font-size:11px!important}html body .overlay.splash #dialog .lobby-menu .stage-picker{min-height:35px!important}}
-@media(max-width:520px){html body #dialog.equipment-forge .gem-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body #dialog.equipment-forge .gem-track{grid-template-columns:repeat(5,minmax(0,1fr))!important}.equipment-resonance strong{font-size:14px}.dungeon-difficulty{gap:4px}.difficulty-choice span{font-size:11px}.crystal-result-head{gap:6px}}
+@media(max-width:520px){.equipment-resonance strong{font-size:14px}.dungeon-difficulty{gap:4px}.difficulty-choice span{font-size:11px}.crystal-result-head{gap:6px}}
 @media(prefers-reduced-motion:reduce){.lobby-patrol.walking img{animation:none!important}}
