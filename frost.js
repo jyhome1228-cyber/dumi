@@ -1,7 +1,7 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
-function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
+function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
  const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
- const b=Object.assign(entity(altar?'altar-lord':wolf?'storm-lord':titan?'earth-lord':dark?'chaos-lord':zero?'rift-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,altar?527:wolf?505:titan?504:dark?512:zero?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,altar?300:wolf?288:titan?301:dark?280:zero?274:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
+ const b=Object.assign(entity(thunder?'thunder-lord':altar?'altar-lord':wolf?'storm-lord':titan?'earth-lord':dark?'chaos-lord':zero?'rift-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,thunder?523:altar?527:wolf?505:titan?504:dark?512:zero?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,thunder?302:altar?300:wolf?288:titan?301:dark?280:zero?274:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
@@ -31,17 +31,19 @@ function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,pho
   }else if(phase!==engine.phase){
    clear();engine.phase=phase;engine.nextAt=elapsed+1.6;
    b.el.dataset.phase=phase;
-   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(altar?'흡입하는 회오리를 조심하세요':wolf?'폭풍의 발톱을 바위 뒤에서 피하세요':titan?'지각 붕괴를 피하세요':dark?'심연 광선의 경로를 피하세요':zero?'돌진 경로를 피하세요':mirror?'꺾이는 광선을 피하세요':desert?'시계 광선을 점프로 넘으세요':mushroom?'포자 회오리를 따돌리세요':phoenix?'화염 깃털을 피하세요':stars?'심판의 광선을 점프로 넘으세요':sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
+   say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(thunder?'번개 순서를 확인하세요':altar?'흡입하는 회오리를 조심하세요':wolf?'폭풍의 발톱을 바위 뒤에서 피하세요':titan?'지각 붕괴를 피하세요':dark?'심연 광선의 경로를 피하세요':zero?'돌진 경로를 피하세요':mirror?'꺾이는 광선을 피하세요':desert?'시계 광선을 점프로 넘으세요':mushroom?'포자 회오리를 따돌리세요':phoenix?'화염 깃털을 피하세요':stars?'심판의 광선을 점프로 넘으세요':sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
   }
  }
  function zone(q,r,a,delay=0){
-  const el=node((altar?'altar-zone ':wolf?'storm-zone ':titan?'earth-zone ':dark?'chaos-zone ':zero?'rift-zone ':mirror?'mirror-zone ':desert?'chrono-zone ':mushroom?'myco-zone ':phoenix?'ember-zone ':stars?'star-zone ':sky?'sky-zone ':canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
+  const el=node((thunder?'high-zone ':altar?'altar-zone ':wolf?'storm-zone ':titan?'earth-zone ':dark?'chaos-zone ':zero?'rift-zone ':mirror?'mirror-zone ':desert?'chrono-zone ':mushroom?'myco-zone ':phoenix?'ember-zone ':stars?'star-zone ':sky?'sky-zone ':canyon?'lava-zone ':sea?'sea-zone ':'ice-zone ')+a.kind);
   Object.assign(el.style,{left:q.u+'px',top:q.v+'px',width:r*2+'px',height:r*2/1.32+'px'});
+  el.classList.add('depth-zone');
   if(mushroom&&a.echo)el.classList.add('echo');
-  if(wolf||dark||zero||mirror||desert)pattern.decorate(el,a);
+  if(thunder||wolf||dark||zero||mirror||desert)pattern.decorate(el,a);
   zones.push({el,u:q.u,v:q.v,r,a,at:elapsed+a.warning+delay})
  }
- const pattern=altar?createAltarPattern({zone,me,b,dist,hurt,say,land,paint,move,canPull}):wolf?createStormPattern({zone,me,b,dist,hurt,shoot,say,land,paint,move,canPull,slow:()=>{slowEnd=elapsed+.24}}):titan?createTitanPattern({zone,me,b,dist,hurt,say,land}):dark?createChaosPattern({zone,me,b,dist,hurt,shoot,say,land}):zero?createRiftPattern({zone,me,b,dist,hurt,shoot,say,land,move,canPull,paint}):mirror?createMirrorPattern({zone,me,b,dist,hurt,shoot,say,land,bolts}):desert?createChronoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.2}}):mushroom?createMycoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.28}}):phoenix?createPhoenixPattern({zone,me,b,dist,hurt,shoot,say}):stars?createStarPattern({zone,me,b,dist,hurt,shoot,say,land}):sky?createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}):canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
+ const shock=seconds=>{slowEnd=Math.max(slowEnd,elapsed+seconds);say('감전  ·  이동 속도 감소')};
+ const pattern=thunder?createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slow:shock,bolts}):altar?createAltarPattern({zone,me,b,dist,hurt,say,land,paint,move,canPull}):wolf?createStormPattern({zone,me,b,dist,hurt,shoot,say,land,paint,move,canPull,slow:()=>{slowEnd=elapsed+.24}}):titan?createTitanPattern({zone,me,b,dist,hurt,say,land}):dark?createChaosPattern({zone,me,b,dist,hurt,shoot,say,land}):zero?createRiftPattern({zone,me,b,dist,hurt,shoot,say,land,move,canPull,paint}):mirror?createMirrorPattern({zone,me,b,dist,hurt,shoot,say,land,bolts}):desert?createChronoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.2}}):mushroom?createMycoPattern({zone,me,b,dist,hurt,shoot,say,land,canPull,slow:()=>{slowEnd=elapsed+.28}}):phoenix?createPhoenixPattern({zone,me,b,dist,hurt,shoot,say}):stars?createStarPattern({zone,me,b,dist,hurt,shoot,say,land}):sky?createSkyPattern({zone,me,b,dist,hurt,shoot,say,land}):canyon?createCaldera({zone,me,b,dist,hurt,shoot,say,land}):sea?createTide({zone,me,b,move,canPull,dist,hurt,shoot,say}):null;
  function warn(a){
   if(pattern)return pattern.warn(a);
   if(a.kind==='crown'){
@@ -61,10 +63,10 @@ function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,pho
  function tick(dt){
   if(phoenix&&pattern.recovering())return;
   const stunned=b.companionStunUntil>elapsed;
-  if(!stunned&&!engine.active&&!((altar||wolf||titan)&&zones.length)&&!(zero&&zones.some(z=>z.a.kind==="dash"))&&!((dark||mirror||desert)&&zones.some(z=>z.a.kind==="sweep"))&&!((sky||stars||mushroom||mirror||dark)&&zones.some(z=>z.a.kind==="burst"))){
+  if(!stunned&&!engine.active&&!((thunder||altar||wolf||titan)&&zones.length)&&!(zero&&zones.some(z=>z.a.kind==="dash"))&&!((dark||mirror||desert)&&zones.some(z=>z.a.kind==="sweep"))&&!((sky||stars||mushroom||mirror||dark)&&zones.some(z=>z.a.kind==="burst"))){
    clock+=dt*(b.companionSlowUntil>elapsed ? .5 : 1)*(.8+.18*engine.phase);
    if(altar)pattern.glide(dt,clock);
-   else if(wolf)pattern.stalk(dt,clock);
+   else if(thunder||wolf)pattern.stalk(dt,clock);
    else if(titan){b.u=800+201*Math.sin(clock*.7);b.v=564-60*Math.cos(clock*1.4)}
    else if(dark){b.u=800+210*Math.sin(clock);b.v=560-48*Math.cos(clock*2)}
    else if(zero){b.u=800+220*Math.sin(clock*.91);b.v=544-40*Math.cos(clock*1.82)}
@@ -84,8 +86,9 @@ function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,pho
    if(engine.active){engine.active.at+=dt;for(const z of zones)if(z.at>elapsed-dt)z.at+=dt}
   }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600))if(e.type==='telegraph')warn(e.attack);
   const charge=engine.active?1-(engine.active.at-elapsed)/engine.active.attack.warning:0;
+  battleDepth.face(b,me,engine,charge,stunned);
   if(altar)pattern.pose(charge);
-  else if(wolf)pattern.pose(clock,charge);
+  else if(thunder||wolf)pattern.pose(clock,charge);
   else if(titan)pattern.pose(clock,charge);
   else if(dark||zero||mirror||desert)b.img.style.transform='translateY('+(-11-10*Math.sin(clock*3)-charge*14)+'px) rotate('+Math.sin(clock*1.6)*5+'deg) scale('+(1+.06*charge)+')';
   else if(mushroom){
@@ -95,7 +98,7 @@ function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,pho
   else if(sky||stars)b.img.style.transform='translateY('+(-20-14*Math.sin(clock*3)-charge*13)+'px) rotate('+Math.cos(clock*.77)*5+'deg) scale('+(1+.055*charge)+')';
   else if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
   else b.img.style.transform='translateY('+(-9-8*Math.sin(clock*3)-charge*(sea?9:22))+'px) rotate('+Math.sin(clock*1.9)*3+'deg) scale('+(1+(sea ? .045 : .1)*charge)+')';
-  if(!stunned&&!(altar&&elapsed<b.contactAfter)&&!((altar||wolf)&&zones.length)&&dist(me,b)<99)hurt(altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
+  if(!stunned&&!(altar&&elapsed<b.contactAfter)&&!((thunder||altar||wolf)&&zones.length)&&dist(me,b)<99)hurt(thunder?30:altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
   for(let i=zones.length-1;i>=0&&mode==='running';i--){
    const z=zones[i],{a,el}=z,t=elapsed-z.at;
    if(stars&&a.second){
@@ -121,5 +124,5 @@ function createFieldFight({altar,wolf,titan,dark,zero,mirror,desert,mushroom,pho
    el.remove();zones.splice(i,1)
   }
  }
- return {boss:b,tick,damage,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(titan&&b.guardUntil>elapsed?' · 절대 방어':'')+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
+ return {boss:b,tick,damage,shock,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(titan&&b.guardUntil>elapsed?' · 절대 방어':'')+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
 }

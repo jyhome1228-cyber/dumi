@@ -11,7 +11,14 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
  function pulse(color,r){
   const el=fx('field-pulse',me,.9,color);
   Object.assign(el.style,{width:2*r+'px',height:2*r/1.32+'px',zIndex:4});
-  el.innerHTML='<i></i><i></i>';
+  el.innerHTML='<i></i><i></i><span class="depth-ring"></span>';
+  if(r>=400&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(let j=0;j<8;j++){
+    const angle=j*Math.PI/4,u=me.u+Math.cos(angle)*r*.74,v=me.v+Math.sin(angle)*r*.74/1.32;
+    const spire=fx('depth-spire',{u,v},.77,color);
+    spire.style.setProperty('--s',.69+.39*v/900)
+   }
+  }
   for(let i=0;i<12;i++){
    const a=i*Math.PI/6,leaf=node('pulse-leaf',el);
    leaf.style.setProperty('--dx',Math.cos(a)*r+'px');
@@ -20,7 +27,7 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
   }
  }
  function flare(p,color){
-  const el=fx('field-flare',p,.62,color);
+  const el=fx('field-flare',p,.62,color);el.style.scale=.69+.39*p.v/900;
   el.innerHTML='<i></i><i></i><i></i>'
  }
  function flash(kind){
@@ -36,7 +43,7 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
   const group=ordered(list.filter(e=>!e.big),range).slice(0,ULTIMATE_TARGET_LIMIT);
   if(!group.length&&(!b||elapsed<(b.introUntil||0))){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
   ultimateAt=elapsed+ULTIMATE_COOLDOWN;
-  const color=wreck?'#7adeff':'#94ff9c';
+  const color=wreck?'#7adeff':({red:'#ff9863',cyan:'#83edff',purple:'#d5acff',yellow:'#ffdc69'})[state.color]||'#94ff9c';
   pulse(color,range);window.DumiAudio?.play('slam');
   for(const e of group){flare(e,color);strike(e,wreck?e.hp:2,'stomp')}
   const protectedBoss=b&&elapsed<(b.introUntil||0);
@@ -105,5 +112,5 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
    ally.u=me.u-85*attackDirection;ally.v=me.v-14;ally.img.style.scale=attackDirection<0?'-1 1':'1 1';paint(ally)
   }else if(ally){ally.el.remove();ally=null}
  }
- return {ultimate,relic,companion,follow,flash}
+ return {pulse,ultimate,relic,companion,follow,flash}
 }
