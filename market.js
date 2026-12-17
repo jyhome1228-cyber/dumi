@@ -95,6 +95,21 @@ const DumiMarket=(()=>{
  const rates=[100,90,80,70,60,50,40,30,25,20];
  const rank=o=>Math.min(rates.length,Math.max(0,Math.trunc(Number(records.gearRanks?.[o.id])||0)));
  const stat=(o,lv=o&&rank(o))=>o?Number((o.value+lv*[.1,.1,.2,.4,.7,1][o.tier]).toFixed(1)):0;
+ // Only the two BP-only tiers can be exchanged. Keep enhancement and the worn slot.
+ function tradeSource(target){
+  if(target.tier!==1||records.gearOwned?.[target.id])return;
+  return gear.find(g=>g.slot===target.slot&&g.tier===0&&records.gearOwned?.[g.id]===true)
+ }
+ function promote(from,to,lv){
+  if(!gear.includes(to)||tradeSource(to)!==from||rank(from)!==lv)return false;
+  const cost=to.cost-from.cost;
+  if(cost<=0||records.bp<cost)return false;
+  const r={...records,bp:records.bp-cost,gearOwned:{...records.gearOwned,[to.id]:true},
+   gearRanks:{...records.gearRanks,[to.id]:lv},gearSlots:{...records.gearSlots}};
+  delete r.gearOwned[from.id];delete r.gearRanks[from.id];
+  if(r.gearSlots[from.slot]===from.id)r.gearSlots[from.slot]=to.id;
+  return commit(r)
+ }
  function upgrade(o,lv,lines){
   if(!records.gearOwned?.[o.id]||rank(o)!==lv||lv>=rates.length||lines.some(([x])=>!common(x)))return false;
   if(lines.reduce((a,[,n])=>a+n,0)!==materialCount(lv))return false;
@@ -130,10 +145,27 @@ const DumiMarket=(()=>{
    const label=lines.length===1?lines[0][0].name+' '+lines[0][1]+'개':'목록에 있는 '+lines.length+'종 전부';
    if(await ask({action:'판매',subject:lines.length===1?'거래소':label,image:lines.length===1?lines[0][0].art:null,lines:parts(lines),delta:sum,note:lines.some(([o])=>common(o)||o.tier>=2)?'장비 강화 또는 조합에 쓰는 재료가 포함되어 있습니다.':''}))result(sell(lines),'판매 완료 · +'+fmt(sum)+' BP')
   }
+  function promotion(from,to){
+   const price=to.cost-from.cost,lv=rank(from),short=price-records.bp;
+   const label=to.name+' 업그레이드';
+   const rows=[[from.name,'−'+fmt(from.cost)+' BP'],[to.name,fmt(to.cost)+' BP'],
+    [to.stat,'+'+stat(from)+' → +'+stat(to,lv)],['강화 단계','+'+lv+' 유지']];
+   detail.insertAdjacentHTML('beforeend','<div class="forgeOdds"><b>'+from.name+' → '+to.name+'</b><small>'+fmt(to.cost)+' BP − '+fmt(from.cost)+' BP = '+fmt(price)+' BP</small><small>'+to.stat+' +'+stat(from)+' → +'+stat(to,lv)+' · +'+lv+'강 유지</small></div>');
+   button(fmt(price)+' BP · '+(short>0?fmt(short)+' BP 부족':'업그레이드'),async()=>{
+    if(!await ask({action:'업그레이드',subject:to.name,lines:rows,delta:-price,
+     note:'기존 장비는 새 장비로 교체됩니다. 장착 상태는 유지됩니다.'}))return;
+    if(!promote(from,to,lv)){result(false);return}
+    change(5,to);detail.scrollTop=0;foot.textContent=label+' 완료 · '+fmt(price)+' BP 사용'
+   }).disabled=short>0
+  }
   function equipment(o){
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===5;
    const character=DumiCollection.byId(records.selected);
    detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<rates.length?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';
+   const source=tradeSource(o);
+   if(source){promotion(source,o);return}
+   const target=owned&&o.tier===0&&gear.find(g=>tradeSource(g)===o);
+   if(target)promotion(o,target);
    if(raising){
     button(active===o?'장착 해제':'장착하기',()=>result(commit({...records,gearSlots:{...records.gearSlots,[o.slot]:active===o?null:o.id}}),o.name+(active===o?' 해제':' 장착')));
     if(lv>=rates.length)return;
@@ -194,7 +226,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 일반 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
+   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 구매가 100 BP / 판매가 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 일반 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
    if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';
@@ -209,7 +241,7 @@ const DumiMarket=(()=>{
    if(!rows.length){const empty=document.createElement('div');empty.className='stock-empty';empty.setAttribute('role','status');empty.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';list.append(empty);if(search.value||filter.value)button('검색 초기화',()=>{filter.value=search.value='';draw();search.focus()});button('아이템 도감 보기',()=>{const boss=filter.value==='boss';change(1);if(boss){filter.value='boss';draw()}});return}
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
-    const caption=equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):tab===3?(common(o)?'구매 '+fmt(2*o.price):'판매 '+fmt(o.price))+' BP':'';
+    const caption=equip&&tradeSource(o)?'차액 '+fmt(o.cost-tradeSource(o).cost)+' BP':equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):tab===3?(common(o)?'구매 '+fmt(2*o.price):'판매 '+fmt(o.price))+' BP':'';
     b.innerHTML='<small style="color:'+tints[o.tier]+'">'+labels[o.tier]+'</small>'+art(o)+'<b>'+o.name+(equip&&rank(o)?' +'+rank(o):'')+'</b>'+(caption?'<small>'+caption+'</small>':'')+(!equip&&n?'<span class="qty">×'+fmt(n)+'</span>':'');
     b.classList.toggle('unknown',book&&!seen(o));b.setAttribute('aria-pressed',o===selected);
     b.onclick=()=>{buying=true;selected=o;draw();detail.scrollTop=0};list.append(b)
