@@ -32,7 +32,7 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   if(!b.hp){
    engine.defeated=true;clear();awardStageBoss(b,kind);
    b.el.classList.add('shattered');
-   say(c.boss+' 격파  ·  '+lastRelicReward.name+' ×'+rewardScale());
+   say(c.boss+' 격파'+(lastRelicReward?'  ·  '+lastRelicReward.name+' ×'+lastRelicReward.quantity:''));
    finishAdventure();
   }else if(phase!==engine.phase){
    clear();engine.phase=phase;engine.nextAt=elapsed+(engine.hero?1:1.35);

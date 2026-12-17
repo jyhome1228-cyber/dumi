@@ -129,7 +129,7 @@ const DumiMarket=(()=>{
   }
   function bossDetail(o){
    const skill=relicDefs[o.boss],total=records.relicCredited?.[o.boss]||0;
-   detail.insertAdjacentHTML('beforeend','<p>'+o.source+'</p><small>격파 시 확정 · 노멀 1개 / 히어로 2개</small>');
+   detail.insertAdjacentHTML('beforeend','<p>'+o.source+'</p><small>격파 시 20% · 노멀 1개 / 히어로 2개</small>');
    if(skill){
     const active=equippedRelic()===o.boss;
     detail.insertAdjacentHTML('beforeend','<p>Q · '+skill.skill+'　'+Math.min(total,5)+'/5</p><small>'+skill.desc+' · 재사용 '+skill.cool+'초</small><progress max="5" value="'+Math.min(5,total)+'"></progress><small>누적 5개로 해금 · 판매와 조합 후에도 유지</small>');
@@ -143,8 +143,8 @@ const DumiMarket=(()=>{
    get('header strong').textContent=tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 자동 수집','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','마을 상인에게 즉시 판매 · 도감 기록은 유지됩니다.','거래소에서 판매한 최근 30건'][tab];
-   if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 · 판매하거나 조합해도 누적 획득 수와 Q 스킬은 유지됩니다.';
+   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','투구와 목걸이를 하나씩 착용합니다. 일반·고급은 BP로 구매하고 희귀 이상은 재료와 BP로 조합합니다.','마을 상인에게 즉시 판매 · 도감 기록은 유지됩니다.','거래소에서 판매한 최근 30건'][tab];
+   if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 판매하거나 조합해도 누적 획득 수와 Q 스킬은 유지됩니다.';
    if(history){
     const log=get('ol');log.textContent='';
     for(const s of past()){if(!s)continue;const li=document.createElement('li');li.textContent=new Date(s.at).toLocaleString('ko-KR')+'　'+s.name+' × '+s.qty;const b=document.createElement('b');b.textContent='+'+fmt(s.earned)+' BP';li.append(b);log.append(li)}
