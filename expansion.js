@@ -58,12 +58,12 @@ function hit(b,source='doom'){
 function step(b,now,position=.5,random=Math.random){
  if(b.defeated)return [];
  const s=byStage(b.stage);
- if(b.active&&now>=b.active.at){const active=b.active;b.active=null;b.nextAt=now+Math.max(.9,s.interval-(b.phase-1)*.2);return [{type:'cast',...active}]}
+ if(b.active&&now>=b.active.at){const active=b.active;b.active=null;b.nextAt=now+Math.max(1.15,(s.interval-(b.phase-1)*.2)*(b.tempo||1));return [{type:'cast',...active}]}
  if(!b.active&&now>=b.nextAt){
-  const count=b.phase===1?3:Math.min(4,s.attacks.length-1);
+  const count=b.phase===1&&!b.hero?3:Math.min(4,s.attacks.length-1);
   const ultimate=now>=b.nextUltimateAt,base=ultimate?s.attacks.at(-1):s.attacks[b.sequence++%count];
   const a=ultimate?{...base,damage:base.damage*2,warning:Math.max(2.1,base.warning),ultimate:true}:base;
-  if(ultimate)b.nextUltimateAt=now+a.warning+28+random()*10;
+  if(ultimate)b.nextUltimateAt=now+a.warning+(28+random()*10)*(b.tempo||1);
   const p=Math.max(.08,Math.min(.92,Number.isFinite(position)?position:.5));
   const element=a.elements?a.elements[Math.floor((b.sequence-1)/count)%a.elements.length]:undefined;
   b.active={attack:a,target:p,element,at:now+a.warning};return [{type:'telegraph',...b.active}];

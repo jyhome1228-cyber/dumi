@@ -91,12 +91,14 @@ function openGrove(wreck=false){
  let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
  function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
  const actorScale=DumiRules.actorScale;
+ const bossScale=.91;
+ const bossClass=/\b(glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen|[a-z]+-lord)\b/;
  function entity(cls,u,v,size,url){
   // Scale the sprite box around its foot anchor, leaving terrain and loot in world units.
-  if(!/^(growth-home|growth-ship|glade-item|plane-orb)\b/.test(cls))size*=actorScale;
+  if(!/^(growth-home|growth-ship|glade-item|plane-orb)\b/.test(cls))size*=bossClass.test(cls)?bossScale:actorScale;
   const el=node('glade-object '+cls);el.style.width=size+'px';el.style.height=size+'px';
   const img=document.createElement('img');img.alt='';img.draggable=false;img.src=url;el.append(img);
-  const q={el,img,u,v,size};paint(q);if(/-lord|glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen/.test(cls))battleDepth.attach(q);return q
+  const q={el,img,u,v,size};paint(q);if(bossClass.test(cls))battleDepth.attach(q);return q
  }
  function paint(q){
   q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+scaleAt(q.v)+')';
@@ -250,9 +252,17 @@ function openGrove(wreck=false){
   if(q.img&&(q.big||q===me)){battleDepth.spark(q,color,node);if(q.big)battleDepth.kick(q)}
   const el=node('glade-impact');el.style.left=q.u+'px';el.style.top=q.v+'px';el.style.color=color;setTimeout(()=>el.remove(),450)
  }
+ // Base damage, before equipment and the existing field multiplier. Cap burst spikes.
+ function scaledDamage(amount){
+  if(amount<=0)return 0;
+  const bossLive=bossMob&&bossMob.hp>0;
+  const factor=bossLive?(hero?1.38:1.14):(hero?1.14:1.04);
+  const limit=wreck?(hero?61:52):(hero?68:60);
+  return Math.max(amount,Math.min(limit,Math.round(amount*factor)))
+ }
  function hurt(amount){
   if(elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
-  hitAt=elapsed+1.05;impact(me,'#ff8566');hit('bossAttack',false,amount);return true
+  hitAt=elapsed+1.05;impact(me,'#ff8566');hit('bossAttack',false,scaledDamage(amount));return true
  }
  function strike(e,power,kind='blast'){
   if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
@@ -313,7 +323,7 @@ function openGrove(wreck=false){
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
    if(!gone&&b.hostile&&!me.perched&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
-   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72:37)*actorScale);if(e){strike(e,b.power);gone=true}}
+   else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e){strike(e,b.power);gone=true}}
    if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
     b.el.style.transform='translate('+a+'px,'+(c-38*depth*actorScale)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
@@ -340,7 +350,7 @@ function openGrove(wreck=false){
      e.charging=false;e.el.classList.remove('venom');
      const count=growth?(angry?20:14):angry?16:10;
      for(let i=0;i<count;i++)shoot(e,me,true,angry?28:24,i*2*Math.PI/count);
-     e.volley=elapsed+(angry?2.9:4.6)
+     e.volley=elapsed+(angry?2.9:4.6)*(hero?.74:.9)
     }
    }
   }
@@ -361,7 +371,7 @@ function openGrove(wreck=false){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
   }else if(!e.wind&&!e.charging&&(!guard||ranger)&&elapsed>=e.next&&d<(big?670:e.color==='cyan'?735:385)&&land.clear(e.u,e.v,me.u,me.v)){
-   e.next=elapsed+(big?(angry?2.55:3.3):e.color==='cyan'?rand(2.45,3.3):3.8);
+   e.next=elapsed+(big?(angry?2.55:3.3)*(hero?.76:.9):e.color==='cyan'?rand(2.45,3.3):3.8);
    if(e.color==='cyan'){
     e.fan=growth||hero||elapsed>16||state.level>=4;
     e.cast=elapsed+.38;e.aimAt=at(me.u,me.v);e.el.classList.add('spitting')
@@ -462,6 +472,7 @@ function openGrove(wreck=false){
   }
  }
  const wind=sky?createSkyWind({node,field,me,move,root}):null;
+ const pressure=createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
  function walk(dt){
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
@@ -495,7 +506,7 @@ function openGrove(wreck=false){
    setTimeout(()=>after.remove(),280)
   }
   me.el.style.setProperty('--lift',Math.min(1,height/140).toFixed(2));
-  paint(me);if(ledge)me.el.style.zIndex=Math.round(me.v+64);camera();fieldSkills.follow(height,riding)
+  paint(me);if(ledge)me.el.style.zIndex=Math.round(me.v+64);camera();fieldSkills.follow(height,riding);pressure(bossMob)
  }
  // Growth Forest events share the battle clock so pausing freezes every warning.
  const roots=[];

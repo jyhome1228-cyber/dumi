@@ -1,0 +1,13 @@
+.pressure-tip{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);z-index:915;color:#fff2c7;font-weight:800;font-size:clamp(12px,1.3vw,17px);white-space:nowrap;letter-spacing:-.03em;background:linear-gradient(90deg,transparent,#280d21ed 15% 85%,transparent);padding:6px 3em;pointer-events:none}
+.pressure-zone{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;box-sizing:border-box;z-index:285;background:radial-gradient(ellipse,#ff461524 38%,#f7432677 83%);border:3px solid var(--tint);box-shadow:0 0 12px #ff592d9c,inset 0 0 26px #ff6535}
+.pressure-zone i,.pressure-zone b{position:absolute;inset:0;border-radius:inherit}
+.pressure-zone i{transform:scale(var(--fill,0));background:radial-gradient(ellipse,#ff77503b 35%,#ff612c99 70%);box-shadow:0 0 12px var(--tint)}
+.pressure-zone b{inset:8%;border:2px dashed var(--tint)}
+.pressure-zone.ring{mask-image:radial-gradient(ellipse closest-side,transparent 46%,black 48%)}
+.pressure-zone.fan{border:none;box-shadow:none;background:none}
+.pressure-zone.fan i{inset:50% auto auto 50%;width:480px;height:480px;transform-origin:0 0;box-shadow:none;border-radius:0}
+.pressure-zone.fan i,.pressure-zone.fan b{background:none}
+.pressure-zone.fan i:before{content:"";position:absolute;inset:-100% -100% 0 0;border-radius:50%;background:conic-gradient(from 42deg,#ff974860 0deg,#ff7b3dba 48deg,#ff974860 96deg,transparent 96deg);mask-image:radial-gradient(closest-side,#000,transparent);opacity:calc(.45 + .55 * var(--fill))}
+.pressure-zone.fan b{border:3px solid var(--tint);transform:scale(var(--fill))}
+.pressure-zone.fired{background:radial-gradient(ellipse,#fffbe9dd,var(--tint) 34%,#ff643db3 65%,transparent 72%);opacity:0;transition:opacity .32s ease-out}
+@media(prefers-reduced-motion:reduce){.pressure-zone.fired{transition:none}}

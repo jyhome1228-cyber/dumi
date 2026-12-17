@@ -477,7 +477,7 @@ function applyAdventureBanner(hero,key){
  art.onerror=()=>{if(art.src!==url){art.src=url;return;}art.remove();hero.classList.remove('banner-illustrated');};
  hero.classList.add('banner-pending');hero.prepend(art);art.src=window.DumiExpansionArt?.[key]?.banner||url;
 }
-function difficultyChoices(current){return ['normal','hero'].map(k=>'<button type="button" data-difficulty="'+k+'" class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+(k==='hero'?'히어로':'노멀')+'</b><span>'+(k==='hero'?'적 HP 1.5배 · 획득 보상 2배':'기본 난이도 · 기본 보상')+'</span></button>').join('')}
+function difficultyChoices(current){return ['normal','hero'].map(k=>'<button type="button" data-difficulty="'+k+'" class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+(k==='hero'?'히어로':'노멀')+'</b><span>'+(k==='hero'?'적 HP 1.5배 · 연속 공격 · 보상 2배':'기본 난이도 · 기본 보상')+'</span></button>').join('')}
 function renderStageBrief(){
  const n=briefStage??records.selectedStage,rift=n>=11,raid=n>=6,locked=!DumiRecords.stageAvailable(records,n),m=rift?chapter3Plans[n-11]:null,c=raid?DumiExpansion.byStage(n):null,r=raid?relicDefs[n]:null,story=stageStories[n],name=m?m[0]:mapConfig(n).name;
  const frame=['#9ebd70','#80ac87','#79b8cb','#c5a457','#c88788','#a191c5','#86b9d6','#43a9b6','#db8b69','#92b5cf','#a497c7'][n]||m[3];

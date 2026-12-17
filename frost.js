@@ -5,6 +5,10 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
+ engine.hero=state.difficulty==='hero';
+ engine.tempo=engine.hero?.68:.86;
+ engine.nextAt=start+(engine.hero?1.55:2);
+ engine.nextUltimateAt=start+(engine.hero?13:18)+Math.random()*4;
  let lowWave=false;
  function hurt(amount){if(!lowWave||!me.perched)return takeHit(amount)}
  let zones=[],slowEnd=0,clock=0;
@@ -31,7 +35,7 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
    say(c.boss+' 격파  ·  '+lastRelicReward.name+' ×'+rewardScale());
    finishAdventure();
   }else if(phase!==engine.phase){
-   clear();engine.phase=phase;engine.nextAt=elapsed+1.6;
+   clear();engine.phase=phase;engine.nextAt=elapsed+(engine.hero?1:1.35);
    b.el.dataset.phase=phase;
    say(c.boss+'  ·  '+phase+'단계  ·  '+(phase===2?(thunder?'번개 순서를 확인하세요':altar?'흡입하는 회오리를 조심하세요':wolf?'폭풍의 발톱을 바위 뒤에서 피하세요':titan?'지각 붕괴를 피하세요':dark?'심연 광선의 경로를 피하세요':zero?'돌진 경로를 피하세요':mirror?'꺾이는 광선을 피하세요':desert?'시계 광선을 점프로 넘으세요':mushroom?'포자 회오리를 따돌리세요':phoenix?'화염 깃털을 피하세요':stars?'심판의 광선을 점프로 넘으세요':sky?'깃털 폭격에 주의하세요':canyon?'불기둥에 주의하세요':sea?'소용돌이에 주의하세요':'눈보라에 주의하세요'):'최종 폭주'))
   }
