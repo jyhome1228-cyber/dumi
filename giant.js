@@ -92,7 +92,7 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
    }
    if(q.type==='wave')resize(q,109+440*t);
    const danger=q.type==='wave'?Math.abs(d-q.r)<34:q.type==='haven'?d>q.r:d<q.r;
-   if(!danger||q.hit)continue;
+   if(!danger||q.hit||(me.perched&&q.type==='wave'))continue;
    const old=state.hp;
    hurt(q.damage);
    if(mode!=='running')return;
@@ -132,7 +132,7 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
   b.el.classList.toggle('struck',elapsed<b.flash);paint(b);
   if(d>=113)b.contactStunRolled=false;
   else if(!stopped){
-   const before=state.hp;hurt(16);
+   const before=state.hp;if(!me.perched)hurt(16);
    if(mode!=='running')return;
    if(state.hp<before)tryBossContactStun(b)
   }

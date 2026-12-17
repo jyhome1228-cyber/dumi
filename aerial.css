@@ -1,0 +1,52 @@
+/* The vignette belongs to the viewport, independent of the moving camera. */
+.battle-rim,.battle-rim:before,.battle-rim:after{position:absolute;inset:0;pointer-events:none}
+.battle-rim{z-index:910;overflow:hidden}
+.battle-rim:before,.battle-rim:after{content:"";opacity:0;transition:opacity .55s ease}
+.battle-rim:before{background:radial-gradient(ellipse at 50% 52%,transparent 46%,#02030bac 108%);box-shadow:inset 0 0 5vmin #0005}
+.battle-active .battle-rim:before{opacity:.84}
+.battle-rim:after{background:radial-gradient(ellipse,transparent 52%,#df00177a 94%);box-shadow:inset 0 0 9vmin 1.3vmin #ff183ad9;filter:blur(5px);inset:-4px}
+.battle-rim.danger:after{opacity:.65;animation:heartRim 1.65s ease-in-out infinite}
+.battle-rim.critical:after{opacity:1;animation-duration:.98s;box-shadow:inset 0 0 12vmin 2.5vmin #f50726}
+@keyframes heartRim{50%{filter:blur(8px) brightness(.72)}}
+.forest-finished .battle-rim{display:none}
+.glade{--turf:#89ba5b;--ledge:#386247;--rune:#fff3a0;--plume:#ce71ff}
+.glade:is(.deepsea,.summit,.sky-court,.wreck,.thunder-hall,.storm-wilds){--turf:#87cde0;--ledge:#355575;--rune:#b0ffff;--plume:#70dfff}
+.glade:is(.canyon,.eternal-fire,.sunset,.earth-temple,.time-sands,.gorge,.factory){--turf:#df995d;--ledge:#894536;--rune:#ffea8e;--plume:#ff9057}
+.glade:is(.mirror-hall,.zero-rift,.starlight,.moonlit,.first-dark,.mushroom){--turf:#998edb;--ledge:#544078;--rune:#bcfaff}
+.air-stone{position:absolute;width:208px;height:0;margin-left:-104px;pointer-events:none;transform-origin:center}
+.air-stone:before{content:"";position:absolute;inset:-27px -6px auto;height:61px;background:radial-gradient(ellipse,#091426a3,transparent 70%)}
+.air-rock{position:absolute;inset:-110px 0 auto;height:113px;filter:drop-shadow(0 5px 6px #04162457);animation:islet 3s ease-in-out infinite;transition:opacity .25s,translate .25s}
+.air-rock:before{content:"";position:absolute;inset:33px 0 0;background:linear-gradient(175deg,#bfa87d 6%,var(--ledge) 31%,transparent 37%,#14192c80 76%),linear-gradient(100deg,#353f49 12%,#8b8875 13% 23%,#646769 24% 36%,#3b414b 37% 41%,#746f63 42% 61%,#333645 62% 78%,#575159 79%);clip-path:polygon(1% 8%,97% 0,93% 44%,79% 56%,74% 77%,63% 70%,52% 100%,35% 76%,31% 60%,18% 65%,8% 41%)}
+.air-rock i{position:absolute;inset:0 0 36px;border-radius:48% 53% 46% 52%;background:radial-gradient(ellipse at 45% 40%,#ffffff4f,transparent 60%),radial-gradient(ellipse,var(--ledge) 38%,var(--turf) 67%,var(--ledge) 71%);box-shadow:0 8px 0 var(--ledge),inset 0 3px 4px #fff9,0 -3px 13px #fff4}
+.air-rock i:before{content:"";position:absolute;inset:9px 19px;border-radius:50%;border:2px solid var(--rune);opacity:.65;box-shadow:0 0 9px var(--rune),inset 0 0 8px var(--rune)}
+.air-rock i:after{content:"";position:absolute;left:44%;top:34%;width:24px;height:24px;transform:scaleY(.58) rotate(45deg);border:3px solid var(--rune);box-shadow:0 0 12px var(--rune)}
+.air-rock b{position:absolute;top:100px;left:50%;width:6px;height:6px;background:var(--rune);transform:rotate(45deg);box-shadow:0 0 10px var(--rune),-68px 3px var(--rune),0 -61px var(--rune)}
+.air-stone span{display:none;position:absolute;left:50%;top:-144px;transform:translateX(-50%);color:#fffada;background:#10252ed9;padding:4px 13px;font:bold 18px sans-serif;border-radius:18px}
+.air-stone.near span{display:block}
+.air-stone.occupied:after{content:"";position:absolute;top:-18px;left:26%;width:48%;height:6px;background:var(--rune);transform:scaleX(var(--time));box-shadow:0 0 7px var(--rune);border-radius:8px}
+.air-stone.occupied .air-rock{filter:drop-shadow(0 0 10px var(--rune));animation:none}
+.air-stone.cool .air-rock{opacity:.43;translate:0 26px;filter:grayscale(.7)}
+.glade-player.perched:before{translate:0 -66px}
+@keyframes islet{50%{translate:0 -5px}}
+/* Retain attack footprints and the native phase colours. */
+#game .glade .depth-boss[data-phase="2"]>img,#game .glade .depth-boss[data-phase="3"]>img{backface-visibility:hidden}
+#game .glade .depth-boss{isolation:isolate}
+#game .glade .depth-boss:before{background:radial-gradient(ellipse,#090822ad 5%,#140f304a 49%,transparent 71%);filter:blur(3px)}
+#game .glade .depth-boss:not([data-phase="2"],[data-phase="3"],.depth-wind,.depth-stun,.struck,.casting,.winding,.flash,.enraged,.spitting,.venom,.boss-hurt,.hot,.rage)>img{filter:url(#dumi-light) drop-shadow(0 7px 5px #110e2999) drop-shadow(0 -2px 4px #fff1c47a)}
+#game .glade .glade-bolt.hostile:not(.mirror-blade,.reflected,.prism){background:radial-gradient(circle at 33% 28%,white 2%,var(--plume) 28%,#661b92 72%,#41146a);box-shadow:inset -2px -3px 5px #230b4966,0 0 10px var(--plume);filter:none}
+.glade-bolt .comet-tail{position:absolute;pointer-events:none;top:50%;right:50%;width:245%;height:81%;transform-origin:right center;transform:translateY(-50%) rotate(var(--bearing));background:radial-gradient(ellipse at right,#fff9,var(--plume) 24%,transparent 70%);mask-image:linear-gradient(90deg,#000 50%,transparent 93%);filter:blur(2px);animation:jetIn .19s ease-out both}
+.mirror-blade .comet-tail{--bearing:0rad}
+@keyframes jetIn{from{clip-path:inset(0 0 0 100%);opacity:0}to{clip-path:inset(0)}}
+#game .glade .glade-line,#game .glade :is(.mirror-zone.sweep,.chaos-zone.sweep,.rift-zone.dash){border:none;background:linear-gradient(0deg,transparent,#fd354381 16%,#ffbb828c 48%,#fd354381 84%,transparent);animation:sweepIn .2s cubic-bezier(.15,.65,.3,1) both}
+#game .glade :is(.mirror-zone.sweep,.chaos-zone.sweep,.rift-zone.dash).active{background:linear-gradient(transparent,#ff4185a8 22%,#ffe3b5 46%,white 50%,#ffe3b5 54%,#ff4185a8 78%,transparent);box-shadow:none;filter:drop-shadow(0 0 9px #ff6555)}
+#game .glade :is(.mirror-zone.sweep,.chaos-zone.sweep,.rift-zone.dash,.glade-line):before{content:"";display:block;position:absolute;inset:0;background:radial-gradient(ellipse,#fff,transparent 69%) 0 50%/32% 84% no-repeat;animation:glideRay .54s ease-in-out infinite}
+@keyframes sweepIn{from{clip-path:inset(0 94% 0 0)}to{clip-path:inset(0)}}
+@keyframes glideRay{from{background-position:-44% 50%}to{background-position:145% 50%}}
+.glade :is(.depth-zone.active,.wreck-zone.active,.ooze-zone.live,.gorge-mark.live):not(.haven,.refuge,.burst,.sweep,.dash,.groundWave){outline:none;box-shadow:inset 0 0 19px #fff0a688,0 0 17px #ff854e7a}
+#game .glade :is(.live .ooze-art,.live .gorge-impact,.active .factory-art,.wreck-zone.active img){filter:drop-shadow(0 5px 6px #31163580) drop-shadow(0 0 8px #ffdf987a);animation:riseStrike .28s ease-out both}
+@keyframes riseStrike{0%{opacity:.35;translate:0 14%;scale:.82}55%{scale:1.08;translate:0 -5%}100%{scale:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.battle-rim:after,.air-rock,.glade-bolt .comet-tail,#game .glade :is(.mirror-zone.sweep,.chaos-zone.sweep,.rift-zone.dash,.glade-line),#game .glade :is(.mirror-zone.sweep,.chaos-zone.sweep,.rift-zone.dash,.glade-line):before,#game .glade :is(.live .ooze-art,.live .gorge-impact,.active .factory-art,.wreck-zone.active img){animation:none}}
+@media(prefers-reduced-motion:no-preference){
+ .glade .depth-zone:not(.sweep,.dash,.burst,.refuge,.haven,.groundWave).active{animation:depthBloom .32s ease-out}
+ @keyframes depthBloom{0%{filter:brightness(1.55) drop-shadow(0 0 7px #ffbb69)}60%{filter:brightness(1.18) drop-shadow(0 3px 13px #ff826c)}}
+}

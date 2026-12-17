@@ -1,10 +1,12 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
-function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt,dist,impact,say,bolts}){
+function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt:takeHit,dist,impact,say,bolts}){
  const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
  const b=Object.assign(entity(thunder?'thunder-lord':altar?'altar-lord':wolf?'storm-lord':titan?'earth-lord':dark?'chaos-lord':zero?'rift-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,thunder?523:altar?527:wolf?505:titan?504:dark?512:zero?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,thunder?302:altar?300:wolf?288:titan?301:dark?280:zero?274:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
+ let lowWave=false;
+ function hurt(amount){if(!lowWave||!me.perched)return takeHit(amount)}
  let zones=[],slowEnd=0,clock=0;
  say('체력이 모두 회복됐어요!');
  function clear(){
@@ -98,7 +100,7 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
   else if(sky||stars)b.img.style.transform='translateY('+(-20-14*Math.sin(clock*3)-charge*13)+'px) rotate('+Math.cos(clock*.77)*5+'deg) scale('+(1+.055*charge)+')';
   else if(canyon)b.img.style.transform='translateY('+(-Math.abs(Math.sin(clock*3.4))*11)+'px) scale('+(1+.09*charge)+','+(1-.1*charge)+')';
   else b.img.style.transform='translateY('+(-9-8*Math.sin(clock*3)-charge*(sea?9:22))+'px) rotate('+Math.sin(clock*1.9)*3+'deg) scale('+(1+(sea ? .045 : .1)*charge)+')';
-  if(!stunned&&!(altar&&elapsed<b.contactAfter)&&!((thunder||altar||wolf)&&zones.length)&&dist(me,b)<99)hurt(thunder?30:altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
+  if(!me.perched&&!stunned&&!(altar&&elapsed<b.contactAfter)&&!((thunder||altar||wolf)&&zones.length)&&dist(me,b)<99)hurt(thunder?30:altar?29:wolf?28:titan?27:dark?26.5:zero?26:mirror?25:desert?24:mushroom?23:phoenix?26:stars?22:sky?21:canyon?20:sea?19:18);
   for(let i=zones.length-1;i>=0&&mode==='running';i--){
    const z=zones[i],{a,el}=z,t=elapsed-z.at;
    if(stars&&a.second){
@@ -108,14 +110,19 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
    if((altar||wolf||desert)&&t<0)pattern.preview(z,t);
    if(t<0){el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((zero||phoenix||canyon||sky||stars)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
    el.classList.add('active');
-   if(pattern){if(pattern.cast(z,t,dt))continue}
+   if(pattern){
+    lowWave=a.kind==='groundWave';
+    const retain=pattern.cast(z,t,dt);
+    lowWave=false;
+    if(retain)continue
+   }
    else if(a.kind==='crown'){
     const n=engine.phase+1;
     for(let j=-n;j<=n;j++)shoot(b,z,true,a.damage,j*.19)
    }else if(a.kind==='groundWave'){
     const radius=105+t*505;
     el.style.setProperty('--wave',radius/105);
-    if(Math.abs(dist(me,z)-radius)<33)hurt(a.damage);
+    if(!me.perched&&Math.abs(dist(me,z)-radius)<33)hurt(a.damage);
     if(radius<1280)continue
    }else if(t<(a.duration||.48)){
     if(dist(me,z)<z.r){hurt(a.damage);if(a.kind==='slowZone')slowEnd=elapsed+.25}

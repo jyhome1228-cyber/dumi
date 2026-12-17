@@ -71,7 +71,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   e.img.style.scale=e.u<me.u?'-1 1':'1 1';paint(e);
   e.el.classList.toggle('struck',elapsed<e.flash);
   if(d<(b?96:58)){
-   const before=state.hp;hurt(b?12:7);
+   const before=state.hp;if(!me.perched)hurt(b?12:7);
    if(b&&mode==='running'&&state.hp<before)tryBossContactStun(e)
   }else e.contactStunRolled=false
  }

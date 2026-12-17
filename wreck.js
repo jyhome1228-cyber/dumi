@@ -111,7 +111,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    c.x=c.u/1600;c.z=ground-c.v/900;c.img.style.scale=c.u>me.u?'1 1':'-1 1';paint(c);
    if(!shield&&elapsed>=c.fire){fan(c,rage?3:1,.27,16);c.fire=elapsed+3.8/speed}
   }
-  if(dist(king,me)<112)hurt(deep?24:12);
+  if(!me.perched&&dist(king,me)<112)hurt(deep?24:12);
   if(mode!=='running')return;
   for(let i=zones.length-1;i>=0;i--){
    const q=zones[i];
