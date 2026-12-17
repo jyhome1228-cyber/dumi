@@ -2,18 +2,40 @@
 // once at display density, with a mild luminance sharpen inside opaque regions.
 const battleDepth=(()=>{
  const cache=new Map(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Derive relief from silhouette and painted facets once per facing, never in tick().
+ function relief(canvas,p,w,h){
+  const pad=8,N=112+2*pad;
+  const map=document.createElement('canvas');map.width=map.height=N;
+  const g=map.getContext('2d',{willReadFrequently:true});
+  g.filter='blur(3px)';g.drawImage(canvas,pad,pad,112,112);
+  const d=g.getImageData(0,0,N,N).data;
+  const heights=new Float32Array(N*N);
+  for(let i=0;i<d.length;i+=4)heights[i/4]=d[i+3]*(.67+(.25*d[i]+.6*d[i+1]+.15*d[i+2])*.0013);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const j=(y*w+x)*4;
+   if(!p[j+3])continue;
+   const u=x/w,v=y/h,i=(pad+Math.round(v*112))*N+pad+Math.round(u*112);
+   const edge=(heights[i+1]-heights[i-1]+1.6*(heights[i+N]-heights[i-N]))/205;
+   const light=Math.min(.4,Math.max(-.38,edge+.19-.32*v-.18*u));
+   const rim=Math.max(0,1-d[i*4+3]/255);
+   const shine=105*rim+Math.max(0,light)*70;
+   p[j]=p[j]*(1+light)+shine;p[j+1]=p[j+1]*(1+light*.91)+shine;
+   p[j+2]=p[j+2]*(1+light*.72)+shine*.86+v*9
+  }
+ }
  function texture(img,source,size){
+  const guardian=img.parentElement?.classList.contains('ancient-guardian');
   if(!source||source.startsWith('data:image/svg')||/\.svg($|\?)/.test(source))return;
   const density=Math.min(2,Math.max(1.5,devicePixelRatio||1)),target=Math.min(896,Math.ceil(size*density*1.25));
-  const key=target+'|'+source;
+  const key=(guardian?'lit':'base')+target+'|'+source;
   let pending=cache.get(key);
   if(!pending){
    const im=new Image();im.src=source;
    pending=im.decode().then(()=>new Promise(resolve=>{
     const render=()=>{
      try{
-      const factor=Math.min(2.5,target/Math.max(im.naturalWidth,im.naturalHeight));
-      if(factor<=1.04)return resolve(source);
+      const factor=Math.max(guardian?1:0,Math.min(2.5,target/Math.max(im.naturalWidth,im.naturalHeight)));
+      if(!guardian&&factor<=1.04)return resolve(source);
       const canvas=document.createElement('canvas'),w=canvas.width=Math.round(im.naturalWidth*factor),h=canvas.height=Math.round(im.naturalHeight*factor);
       const g=canvas.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
       const pixels=g.getImageData(0,0,w,h),p=pixels.data,old=p.slice(),row=w*4;
@@ -21,6 +43,7 @@ const battleDepth=(()=>{
        if(old[i+3]<245||old[i+7]<240||old[i-1]<240||old[i+row+3]<240||old[i-row+3]<240)continue;
        for(let j=i;j<i+3;j++)p[j]+=Math.max(-16,Math.min(16,(4*old[j]-old[j+4]-old[j-4]-old[j-row]-old[j+row])*.28))
       }
+      if(guardian)relief(canvas,p,w,h);
       g.putImageData(pixels,0,0);
       canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):source),'image/png')
      }catch{resolve(source)}
@@ -40,6 +63,7 @@ const battleDepth=(()=>{
  function attach(q){
   q.el.classList.add('depth-boss');
   q.img.decoding='async';
+  if(q.el.matches('.phoenix-lord,.earth-lord,.storm-lord,.altar-lord,.thunder-lord'))q.el.classList.add('ancient-guardian');
   texture(q.img,q.img.getAttribute('src'),q.size)
  }
  function face(b,me,engine,charge,stunned){
@@ -74,6 +98,18 @@ const battleDepth=(()=>{
   if(!cast&&q.lastDepthHit>elapsed-.13)return;
   if(!cast)q.lastDepthHit=elapsed;
   q.depthMotion?.cancel();
+  if(cast&&q.el.classList.contains('ancient-guardian')){
+   const heavy=q.engine.stage===17,wing=q.engine.stage===16||q.engine.stage===19;
+   const side=q.facingRight?1:-1;
+   const dx=heavy?0:side*(wing?6:14),dy=heavy?12:wing?17:-5;
+   q.depthMotion=q.img.animate([
+    {translate:'0 0',rotate:'0deg'},
+    {translate:dx+'px '+dy+'px',rotate:side*(heavy?1:4)+'deg',offset:.23},
+    {translate:-dx*.33+'px '+(-dy*.32)+'px',rotate:-side+'deg',offset:.64},
+    {translate:'0 0',rotate:'0deg'}
+   ],{duration:heavy?460:340,easing:'ease-out'});
+   return
+  }
   q.depthMotion=q.img.animate([{translate:'0 0'},{translate:cast?'0 10px':'0 -8px',offset:.24},{translate:'0 0'}],{duration:cast?310:190,easing:'ease-out'})
  }
  function spark(q,color,node){

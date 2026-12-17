@@ -258,6 +258,10 @@ function openGrove(wreck=false){
   if(!p)return;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,big?color:mobTint));
+  if(!big&&!golden&&(phoenix||titan||wolf||altar||thunder)){
+   e.light=node('mob-light',e.el);
+   e.light.style.cssText='position:absolute;inset:0;transform-origin:center bottom;pointer-events:none;background:radial-gradient(ellipse at 31% 21%,#fff8da85,transparent 36%,#18143333 62%,#120d36a1 83%);'
+  }
   if(golden){
    e.golden=true;e.until=elapsed+45;e.el.style.width=e.el.style.height='98px';
    node('glade-tag',e.el).textContent='황금 튜미';setImage(e.img,src(3,0,false,'hidden-gold'))
@@ -553,6 +557,11 @@ function openGrove(wreck=false){
   const lean=lunging?e.ax*13:bracing?-Math.sign(faceX)*6:Math.sin(e.stride*2)*step*4;
   const bounce=bracing?-.15:elapsed<e.kick?.13:step*.09+breath*.018;
   e.img.style.transform='translateY('+(-lift)+'px) rotate('+lean+'deg) scale('+(1-bounce*.62)+','+(1+bounce)+')';
+  if(e.light){
+   const frame=e.img.getAttribute('src');
+   if(frame!==e.litFrame){e.litFrame=frame;e.light.style.mask='url("'+frame+'") center bottom / contain no-repeat'}
+   e.light.style.scale=e.img.style.scale;e.light.style.transform=e.img.style.transform
+  }
   fx.mob(e);e.el.classList.toggle('lunging',lunging);
   e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
  }

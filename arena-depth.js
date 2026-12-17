@@ -2,7 +2,7 @@
 function createArenaDepth(field,stage,raid,calm){
  const plane=document.createElement('canvas'),ctx=plane.getContext('2d');
  const noop=()=>{};
- if(!ctx)return {begin:noop,cast:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
+ if(!ctx)return {begin:noop,guardian:noop,cast:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
  plane.className='arena-depth';plane.setAttribute('aria-hidden','true');
  Object.assign(plane.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'899'});
  field.append(plane);
@@ -66,10 +66,65 @@ function createArenaDepth(field,stage,raid,calm){
  function shatter(x,y,color=tint){
   if(!calm&&sparks.length<22)sparks.push({x,y,color,start:time})
  }
+ const ancient=!raid&&stage>=16&&stage<=20;
+ // Local +X follows velocity. Two curved faces meet at the illuminated spine.
+ function plume(x,y,a,length,width,bend,col=tint){
+  dirty=true;ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  const g=ctx.createLinearGradient(-length,0,0,0);
+  g.addColorStop(0,col+'00');g.addColorStop(.56,col+'bd');g.addColorStop(1,'#fffce0');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);
+  ctx.quadraticCurveTo(-length*.34,bend-width,-length,bend);
+  ctx.quadraticCurveTo(-length*.26,bend+width,0,0);ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-length*.32,bend,-length*.8,bend);
+  ctx.strokeStyle=g;ctx.lineWidth=2;ctx.stroke();ctx.restore()
+ }
+ function stone(x,y,h,w){
+  glow(x,y,w*2,w*.55,'#382020');
+  ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+  for(const [color,points] of [['#563f30',[-1,0,-.74,-.74,.18,-1,1,-.56,.84,0]],['#bf8c4c',[-1,0,-.74,-.74,.18,-1,-.1,-.08]],['#ffe096',[-.74,-.74,.18,-1,1,-.56,.05,-.69]]]){
+   ctx.beginPath();for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);
+   ctx.fillStyle=color;ctx.fill()
+  }
+  ctx.restore()
+ }
+ function discharge(x,y,r,t){
+  const p=clamp(t/.46);
+  if(p>=1||calm)return;
+  ctx.save();ctx.globalAlpha=1-p*p;
+  for(let i=0;i<9;i++){
+   const a=i*2.4,d=r*(.4+i%3*.22)*p,H=(42+i%4*21)*4*p*(1-p);
+   const u=x+cos(a)*d,v=y+sin(a)*d*.72;
+   glow(u,v,15,5,tint);
+   if(stage===17)stone(u,v-H,14,8);
+   else plume(u,v-H,Math.atan2(sin(a)*r*.6-(1-2*p)*300,cos(a)*r),22+25*(1-p),8,i%2?8:-8)
+  }
+  ctx.restore()
+ }
+ function guardian(b,charge,stunned){
+  if(!ancient||stunned||calm)return;
+  const x=b.u,y=b.v,s=b.size*depth(y),air=stage===16||stage===19;
+  const pulse=clamp(charge),beat=sin(clock*(stage===16?4:4.6));
+  const h=s*.43+(air?27+beat*14+pulse*36:0);
+  const age=time-b.releaseTime;
+  if(age>=0&&age<.46)discharge(x,y,s*.64,age);
+  if(!air&&!pulse&&stage!==20)return;
+  ctx.save();ctx.globalAlpha=.52+pulse*.46;
+  for(let i=0;i<8;i++){
+   const f=(clock*(.76+pulse*.7)+i*.375)%1,side=i%2?1:-1;
+   const u=x+side*s*(.35+.16*f-.23*pulse),v=y-h+(f-.4)*82+beat*15;
+   if(stage===20){
+    const j=sin(i*19+Math.floor(clock*12))*12;
+    if(i<4&&pulse>.1){line(u,v,u+j,v-18,3,tint);line(u+j,v-18,u-6,v-30,2,'#ffffdc')}
+   }else if(stage===17)stone(u,v,9+f*10,6);
+   else plume(u,v,stage===16?-1.45:1.3*side+1.6,26+f*30,6+4*pulse,side*14);
+   glow(u,v,15,12,tint)
+  }
+  ctx.restore()
+ }
  function bolt(b,z,scale){
   const {u:x,v:y,dx,dy,el}=b;
   const mirror=el.classList.contains('mirror-blade'),rebound=el.classList.contains('reflected');
-  const col=rebound?'#ff69b3':b.color||tint;
+  const col=rebound?'#ff69b3':ancient?tint:b.color||tint;
   const r=(b.large?15:11)*scale,top=y-z*scale;
   const theta=Math.atan2(dy,dx),age=Math.max(0,time-b.born);
   const tail=calm?16:Math.min(1,age*8)*(b.large?87:58)*scale;
@@ -82,7 +137,16 @@ function createArenaDepth(field,stage,raid,calm){
    line(0,0,-tail*k,skew,Math.max(1,r*(1.3-k)),col+'48')
   }
   glow(0,0,r*2.1,r*2.1,col);
-  if(mirror||(!raid&&[6,9,13,19].includes(stage)&&b.large&&!rebound)){
+  if(ancient&&!rebound&&!mirror){
+   const len=tail+r*1.6;
+   if(stage===17&&b.large)stone(0,r,r*2,r);
+   else{
+    const count=b.large?1:0;
+    for(let j=-count;j<=count;j++)plume(r,0,j*.18,len*(j?.78:1),r*(j?.74:1.4),j*(stage===18?34:14)+(calm?0:sin(clock*17)*4),col);
+    if(stage===20){line(0,0,-len*.4,r,3,'#fff');line(-len*.4,r,-len*.7,-r,2,col)}
+    dot(0,0,r*.51,'#fffadd')
+   }
+  }else if(mirror||(!raid&&[6,9,13,19].includes(stage)&&b.large&&!rebound)){
    const h=r*(.7+.23*cos(clock*13));
    for(const [sign,c] of [[-1,'#fffef5'],[1,col]]){
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(r*1.62,0);ctx.lineTo(-r*.74,h*sign);ctx.lineTo(-r*1.4,0);ctx.fill()
@@ -106,7 +170,8 @@ function createArenaDepth(field,stage,raid,calm){
   if(e.charge>time){
    for(let j=-1;j<=1;j++){
     const u=x-e.ay*j*16,v=y+e.ax*j*16;
-    line(u,v,u-e.ax*(j?60:86),v-e.ay*(j?60:86),j?3:8,col+'99')
+    if(ancient&&!calm)plume(u,v,Math.atan2(e.ay,e.ax),j?65:97,j?6:14,j*12,tint);
+    else line(u,v,u-e.ax*(j?60:86),v-e.ay*(j?60:86),j?3:8,col+'99')
    }
   }else{
    const r=(e.big?44:21)*(1+.12*sin(clock*17));
@@ -189,6 +254,49 @@ function createArenaDepth(field,stage,raid,calm){
   const {a,el,u:x,v:y,r}=z,t=time-z.at,k=a.kind;
   if(el.hidden||a.echo&&stage===11||t<-.62)return;
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
+  if(ancient&&!calm&&!safe){
+   if(stage===16&&['rain','burst'].includes(k)&&t<0){
+    const p=clamp(1+t/.62),u=x+95*(1-p),v=y-305*(1-p*p);
+    glow(x,y,14+48*p,8+20*p,tint);glow(u,v,31,44,tint);
+    plume(u,v,1.83,55+85*p,27,12);return
+   }
+   if(stage===19&&(k==='movingZone'||k==='pullZone')&&t>=0){
+    for(let i=0;i<22;i++){
+     const f=i/22,a=f*17+clock*6,d=r*(.23+.74*f);
+     const X=x+cos(a)*d,Y=y+sin(a)*d*.48-f*126;
+     plume(X,Y,Math.atan2(.48*cos(a),-sin(a)),26+34*f,6+6*f,-8)
+    }
+    return
+   }
+   if(stage===19&&k==='zones'&&t<0){
+    const f=clamp(-t/.62),X=x+sin(f*5)*42*f,Y=y-f*236;
+    plume(X,Y,1.6+f,82,24,16);glow(X,Y,21,32,tint)
+   }
+   if(stage===18&&k==='multiDash'&&t>=0){
+    const a0=Math.atan2(a.y,a.x);
+    for(let i=-1;i<=1;i++)plume(b.u-i*sin(a0)*22,b.v-47+i*cos(a0)*22,a0,Math.min(195,Math.hypot(b.u-x,b.v-y)),20,i*28);
+    return
+   }
+   if(t>=0&&['rain','burst','zones','dive','dash','chain','teleport'].includes(k))discharge(x,y,r,t);
+   if(stage===17&&k==='columns'&&t>=0){
+    for(let i=0;i<9;i++){
+     const p=clamp((t-i*.027)*8)*clamp((.68-t)*6);
+     if(p>0)stone(x+sin(i*8)*34,315+i*60,96*p,35*p)
+    }
+   }
+   if(stage===20&&['chain','teleport'].includes(k)&&t>=0){
+    const p=clamp(t/.095);
+    ctx.save();ctx.globalAlpha=clamp(1-t*2.4);
+    let u=x,v=y-364;
+    for(let i=1;i<=14;i++){
+     const X=x+(i===14?0:sin(i*27+Math.floor(clock*17))*24),Y=y-364+i*26;
+     line(u,v,X,Y,14,'#ffbf3944');line(u,v,X,Y,4,'#fffce3');
+     if(i%4===0)plume(X,Y,-2,52,5,12);
+     u=X;v=Y
+    }
+    glow(x,y,135*p,72*p,tint);ctx.restore();return
+   }
+  }
   if(k==='groundWave'){
    if(t<0)return;
    if(stage===7)return surge(parseFloat(el.style.top),y<500?1:-1);
@@ -250,5 +358,5 @@ function createArenaDepth(field,stage,raid,calm){
    if(t>=0){glow(x,y,r,r*.76,tint);ring(x,y,r*clamp(t*4.2))}
   }
  }
- return {begin,cast,bolt,mob,zone,ring,wall,shatter}
+ return {begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
 }

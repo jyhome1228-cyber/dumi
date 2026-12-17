@@ -92,6 +92,8 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
    if(engine.active){engine.active.at+=dt;for(const z of zones)if(z.at>elapsed-dt)z.at+=dt}
   }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600))if(e.type==='telegraph')warn(e.attack);
   const charge=engine.active?1-(engine.active.at-elapsed)/engine.active.attack.warning:0;
+  if(b.aiming&&!engine.active&&!stunned)b.releaseTime=elapsed;
+  fx.guardian(b,charge,stunned);
   battleDepth.face(b,me,engine,charge,stunned);
   if(altar)pattern.pose(charge);
   else if(thunder||wolf)pattern.pose(clock,charge);
@@ -112,7 +114,7 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
     if(!el.hidden&&!z.prompted){say('두 번째 푸른 별로 이동하세요');z.prompted=true}
    }
    if(sea&&['columns','burst'].includes(a.kind))DumiKinetic.paint(el,a.kind==='columns'?'tentacles':'wave',t,.62,'sea');
-   else if(!el.hidden&&!(titan&&a.kind==='columns')&&['rain','zones','columns'].includes(a.kind)&&!a.safe&&!el.classList.contains('refuge'))
+   else if(c.id<16&&!el.hidden&&!(titan&&a.kind==='columns')&&['rain','zones','columns'].includes(a.kind)&&!a.safe&&!el.classList.contains('refuge'))
     DumiKinetic.paint(el,a.kind,t,Math.min(.65,a.duration||.48),DumiKinetic.region(c.id));
    if((altar||wolf||desert)&&t<0)pattern.preview(z,t);
    if(t<0){fx.zone(z,b);el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((zero||phoenix||canyon||sky||stars)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
