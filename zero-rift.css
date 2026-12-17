@@ -1,0 +1,29 @@
+.glade.growth.zero-rift .glade-field{background:none}
+.glade.zero-rift .glade-field:before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--gorge-width,1600px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(#1c224000,#1e24562b),url(assets/zero-rift.webp) center/100% 100%}
+.glade.zero-rift .glade-field>.battle-tint{width:var(--gorge-width);left:50%;transform:translateX(-50%)}
+.growth.zero-rift .glade-rock{filter:drop-shadow(1px 6px 3px #2728538c)}
+.glade.zero-rift .glade-status,.glade.zero-rift .grove-meter,.glade.zero-rift .grove-skills span{background:linear-gradient(#174b71,#181c40);border-color:#c5d3ff;color:#fff8de}
+.glade.zero-rift .grove-meter i{background:linear-gradient(90deg,#9674fe,#81e6ff)}
+#game.in-grove:has(.zero-rift .glade-status:not([hidden])) #goal{display:none!important}
+#game .rift-lord img{filter:drop-shadow(0 8px 6px #171f5aa6) drop-shadow(0 0 8px #effbff);transform-origin:center bottom}
+#game .rift-lord[data-phase="2"] img{filter:drop-shadow(0 0 15px #80ffff)}
+#game .rift-lord[data-phase="3"] img{filter:drop-shadow(0 0 18px #fe70e5) saturate(1.35)}
+.rift-lord.shattered{opacity:0;transition:opacity 1s;filter:brightness(3)}
+.rift-zone{position:absolute;pointer-events:none;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #ffcc98;box-shadow:0 0 0 3px #8b255c,inset 0 0 14px #ff659d;z-index:5;background:#72114c75}
+.rift-zone:before{content:"";position:absolute;inset:0;transform:scale(var(--fill,0));border-radius:inherit;background:#ff4c8994}
+.zero-rift .glade-rock g{animation:riftHover 2.4s ease-in-out infinite alternate}
+@keyframes riftHover{to{transform:translateY(-7px)}}
+.zero-rift .glade-rock svg>path:nth-last-child(-n+3){animation:riftHover 2.4s ease-in-out infinite alternate}
+#game .zero-rift .glade-bolt.hostile{background:radial-gradient(circle,#272046 27%,#e5ffff 36%,#bc71ff 59%,#5118a1);box-shadow:0 0 15px #f9baff}
+.rift-zone.active:before,.rift-zone.dash:before{display:none}
+.rift-zone.active{background:radial-gradient(#fff,#ffd083 33%,#ff3764aa 70%);box-shadow:0 0 29px #ff6887}
+.rift-zone.rain:not(.active):after{content:"";position:absolute;left:25%;width:50%;height:80%;bottom:38%;transform:translateY(var(--fall,-500px));clip-path:polygon(50% 0,100% 43%,65% 100%,10% 70%,0 32%);background:linear-gradient(120deg,#fff 12%,#fba954 33%,#a63462 35%,#422464 64%,#ffda60 66%)}
+.rift-zone.pullZone.active{background:radial-gradient(#140833 25%,#ff77cd 29%,#fff 31%,#792cec99 33%,#1d114962 68%);border-color:#deafff}
+.rift-zone.pullZone.active:after{content:"";position:absolute;inset:0;border:7px dashed #e0cdff;border-radius:50%;animation:riftPull .82s linear infinite}
+@keyframes riftPull{to{transform:scale(.32);opacity:.1}}
+.rift-zone.dash{transform-origin:left center;border-radius:0;border-width:6px 0;background:linear-gradient(135deg,#ff968c 15%,transparent 16%) 0 50%/85px 50%,#f72b6766}
+.rift-zone.dash:after{content:"";position:absolute;right:-65px;top:0;width:128px;height:100%;background:#fff3ab;clip-path:polygon(0 0,100% 50%,0 100%,45% 50%)}
+.rift-zone.burst{display:grid;place-items:center;border-color:#ff91e4;background:#611564aa}
+.rift-zone strong{position:relative;font:bold 70px sans-serif;color:white;text-shadow:0 4px 6px #49083f}
+.rift-zone.burst.active{background:radial-gradient(#fff 8%,#fea2fb 38%,#be28e5 62%,transparent 72%)}
+.rift-zone.burst strong{position:absolute;bottom:9%;font-size:62px;line-height:1}
