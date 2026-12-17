@@ -288,7 +288,7 @@ const DumiMarket=(()=>{
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
     const caption=equip&&tradeSource(o)?'차액 '+fmt(o.cost-tradeSource(o).cost)+' BP':equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):tab===3?(common(o)?'구매 '+fmt(2*o.price):'판매 '+fmt(o.price))+' BP':'';
-    b.innerHTML='<small style="color:'+tints[o.tier]+'">'+labels[o.tier]+'</small>'+art(o)+'<b>'+o.name+(equip&&rank(o)?' +'+rank(o):'')+'</b>'+(caption?'<small>'+caption+'</small>':'')+(!equip&&n?'<span class="qty">×'+fmt(n)+'</span>':'');
+    b.innerHTML='<small style="color:'+tints[o.tier]+'">'+labels[o.tier]+'</small>'+art(o)+'<b>'+o.name+(equip&&rank(o)?' +'+rank(o):'')+'</b>'+(caption?'<small>'+caption+'</small>':'')+(!equip?'<span class="qty'+(n?'':' none')+'">'+(n?'보유 '+fmt(n):'미보유')+'</span>':'');
     b.classList.toggle('unknown',book&&!seen(o));b.setAttribute('aria-pressed',o===selected);
     b.onclick=()=>{buying=true;selected=o;draw();detail.scrollTop=0};list.append(b)
    }

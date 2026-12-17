@@ -1,0 +1,59 @@
+/* Summon and reward presentation */
+html body #game #overlay:not(.splash) #dialog.dialog.whale-panel .summon-main{
+ & .summon-scene.omen{--glow:#afa2ff;background:radial-gradient(ellipse at 50% 40%,#584078,#191735 47%,#050f17 82%);border:none}
+ & .omen .summon-light{animation-duration:1.4s}
+ & .pull-board{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;padding:12px 8px;gap:5px;background:#092a24;flex:1;color:#fff4d4;word-break:keep-all}
+ & .pull-board>strong{font-size:20px;color:#ffe69c}
+ & .pull-board small{font-size:13px;color:#c8e9da}
+ & .pull-board ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0;margin:8px 0 0;list-style:none}
+ & .pull-board li{display:flex;align-items:center;gap:9px;text-align:left;padding:5px 9px;background:#163c34;min-height:46px;font-size:14px;line-height:1.28}
+ & .pull-board li small{display:block;font-size:11px}
+ & .pull-board :is(img,i){width:40px!important;height:38px!important;object-fit:contain!important;margin:0!important;text-align:center;flex:none}
+ & .pull-board i{line-height:38px}
+ & .pull-board .rank-0{color:#a2b8ae;background:#102f29}
+ & .pull-board .rank-2{color:#9ef2c5}
+ & .pull-board .rank-3{background:#17404a;color:#a1eeff}
+ & .pull-board .rank-4{background:#393457;color:#e4d6ff}
+ & .pull-board .rank-5{background:linear-gradient(115deg,#715226,#423d29);color:#ffedaa}
+ & .spotlight{background:radial-gradient(ellipse,#4e4333,#16182d 76%);gap:12px}
+ & .spotlight ol{display:flex;flex-wrap:wrap;justify-content:center}
+ & .spotlight li{flex-direction:column;text-align:center;justify-content:center;background:none;padding:2px;font-size:18px}
+ & .spotlight li img{width:clamp(94px,13vw,162px)!important;height:clamp(83px,16vh,150px)!important;filter:drop-shadow(0 4px 12px #ffd57552)}
+ & .spotlight li small{font-size:14px;color:#ffde85}
+ & #pullAll{width:185px!important;margin:8px auto!important}
+ @media(prefers-reduced-motion:no-preference){& .pull-board li{animation:pullRise .29s ease-out both}}
+ @media(max-width:600px){
+  & .pull-board{padding:9px 3px}
+  & .pull-board li{flex-direction:column;text-align:center;font-size:12px;gap:3px;padding:4px 1px;justify-content:center}
+  & .pull-board small{font-size:11px}
+  & .pull-board :is(img,i){height:28px!important;line-height:28px}
+  & .summon-altar{padding:4px!important;gap:4px!important}
+  & .summon-altar :is(#rollWhale,#rollTen){font-size:14px!important}
+ }
+}
+@keyframes pullRise{from{opacity:0;transform:translateY(9px) scale(.96)}}
+#bazaar:not(.gearing) .stock button{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;border:0;box-shadow:none;padding:9px 3px;word-break:keep-all}
+#bazaar:not(.gearing) .stock button[aria-pressed=true]{background:linear-gradient(#247453,#165139);box-shadow:inset 0 -3px #ffdf89}
+#bazaar:not(.gearing) .stock button .qty{border:0;background:none;margin:auto 0 0;padding:3px 0 0;font-size:12px}
+#bazaar:not(.gearing) .stock .qty.none{color:#a8c2b5}
+#bazaar:not(.gearing) .stock button img{width:46px;height:46px;object-fit:contain;margin:2px auto}
+#bazaar:not(.gearing) :is(.stock,aside,.facts>div,.quantity){border:0}
+#bazaar:not(.gearing) aside .quantity>div{justify-content:center}
+#bazaar:not(.gearing) aside .quantity label{width:80px}
+@media(min-width:761px){
+ #bazaar:not(.gearing) aside>img{width:clamp(48px,9vh,80px);height:clamp(48px,9vh,80px);margin:3px auto}
+ #bazaar:not(.gearing) aside .facts{margin:6px 0}
+ #bazaar:not(.gearing) aside .facts>div{padding:5px}
+}
+#game.in-grove .status-title #level{white-space:nowrap;font-variant-numeric:tabular-nums}
+#game .glade .sea-zone.kinetic-host.active:before,#game .glade .sea-zone.groundWave.active:before{content:none!important}
+#game .glade .sea-zone.groundWave.active{background:linear-gradient(transparent,#217aaa88,#89f4ff99,#217aaa88,transparent);outline:none;box-shadow:none}
+#game .glade .sea-zone.kinetic-host.active{background:radial-gradient(ellipse closest-side,#092555a8,#08497670 75%,#93fcffac 96%,transparent);box-shadow:none;outline:none}
+@media(max-width:650px){
+ #bazaar:not(.gearing) aside:has(.sell){max-height: min(41dvh,320px);gap:4px;align-content:start}
+ #bazaar:not(.gearing) aside .trade-modes{margin:1px 0}
+ #bazaar:not(.gearing) aside:has(.sell)>small:not(:first-child){grid-column:1/-1}
+ #bazaar:not(.gearing) .stock button{padding:6px 2px;gap:1px}
+ #bazaar:not(.gearing) .stock button img{width:36px;height:36px}
+}
+#game #dialog.whale-panel:has(.summon-scene.omen,.summon-scene.calling) :is(.whale-inventory,.duvk-evolution,.duvk-summon-copy){visibility:hidden}

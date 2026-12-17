@@ -299,7 +299,7 @@ function updateWhaleTicketBadge(){
 let nextHudRefresh=0;
 let stunControlState=false;
 function ui(){const stamp=performance.now();if(mode!=='running'||stamp>=nextHudRefresh){nextHudRefresh=stamp+100;updateHealUI();updateAutoAttackUI();updateMemberLocks();updateWhaleTicketBadge();updateGiftBadge();if($('lifeCount').textContent!==String(records.lifeOrbs))$('lifeCount').textContent=records.lifeOrbs;setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(game.dataset.stage!==String(state.mapStage??0))game.dataset.stage=String(state.mapStage??0);updateRegion();updateGearUI();updateUltimateUI();updateBagUI();updateWhaleUI();updateIpadActions();}let i=stage(state.level),shown=visualStage??i,req=requirement(state.level),cap=stateHpCap(state),key=[state.hp,state.level,state.color,state.xp,state.count,state.kills,Math.floor(state.time)].join(',');
- if(key!==prevUI){prevUI=key;$('hp').textContent=state.hp+'/'+cap;$('hpbar').style.width=(state.hp/cap*100)+'%';$('hpbar').style.background=state.hp<=cap*.3?'#eb7974':'#8fe1aa';$('xp').textContent=state.level>=CLEAR_LEVEL?'MAX':state.xp+'/'+req;$('xpbar').style.width=(state.level>=CLEAR_LEVEL?100:state.xp/req*100)+'%';$('name').textContent=names[i];$('level').textContent='Lv.'+state.level+(state.enhance?' +'+state.enhance:'');$('count').textContent=state.count;$('kills').textContent=state.kills;$('time').textContent=Math.floor(state.time)+'초';}
+ if(key!==prevUI){prevUI=key;$('hp').textContent=state.hp+'/'+cap;$('hpbar').style.width=(state.hp/cap*100)+'%';$('hpbar').style.background=state.hp<=cap*.3?'#eb7974':'#8fe1aa';$('xp').textContent=state.level>=CLEAR_LEVEL?'MAX':state.xp+'/'+req;$('xpbar').style.width=(state.level>=CLEAR_LEVEL?100:state.xp/req*100)+'%';$('name').textContent=names[i];$('level').textContent=(grove&&(abyssRun||state.mapStage>=1)?difficultyName(state.difficulty)+' · ':'')+'Lv.'+state.level+(state.enhance?' +'+state.enhance:'');$('count').textContent=state.count;$('kills').textContent=state.kills;$('time').textContent=Math.floor(state.time)+'초';}
  setImage($('avatar'),src(i,1,false,state.color));const angles=[0,1,2,3,4,3,5,1];if(facing!==dir&&performance.now()>=turnAt){facing=DumiRecords.turnStep(facing,dir);turnAt=performance.now()+43;}setImage(sprite,src(shown,angles[facing],hurtUntil>performance.now(),state.color));sprite.style.scale=(facing===5||facing===7)?'-1 1':'1 1';updateRushUI();if(!grove){player.style.left=(x-cam)*100+'%';game.style.backgroundPositionX=(-cam*game.clientWidth)+'px';$('house').style.left=(HOUSE-cam)*100+'%';$('house').hidden=!journey||state.mapStage>=6;const crystalVisible=runOpen&&journey&&state.mapStage<6&&state.level>=CLEAR_LEVEL;$('returnCrystal').hidden=!crystalVisible;$('returnCrystal').style.left=(RETURN_CRYSTAL-cam)*100+'%';$('doorHint').hidden=true}const goal=grove?grove.goal():journey?(state.mapStage>=6?(stageBossWon?'보스 처치 완료!':boss?'보스를 물리치세요':'보스 전투 지역으로 이동하세요'):state.level>=CLEAR_LEVEL?'집 앞 수정체에 닿으세요':'Lv.12 달성 후 집 앞 수정체 발견'):'튜미로 진화하세요 · Lv.10';if($('goal').textContent!==goal)$('goal').textContent=goal;$('journeyHud').hidden=!journey||!!boss?.stageConfig||stageBossWon;setText($('destinationLabel'),state.mapStage>=6?'보스까지':'수정체까지');const finishX=state.mapStage>=6?BOSS_GATE:RETURN_CRYSTAL;const progressPct=Math.min(100,Math.max(0,(x-.5)/(finishX-.5)*100));$('progress').style.width=progressPct+'%';setText($('distance'),Math.round(progressPct)+'%');$('attack').disabled=stage(state.level)<1;const skill=i?DumiCollection.skills[i]:'Lv.3부터 사용';if($('skillLabel').textContent!==skill)$('skillLabel').textContent=skill;$('attack').classList.toggle('charging',elapsed<attackAt);const sp=spiritActive(),spWait=Math.max(0,Math.ceil(spiritCooldown-elapsed));$('spirit').disabled=mode!=='running'||spWait>0;$('spirit').classList.toggle('spirit-on',sp);setText($('spiritLabel'),sp?'무적 '+Math.ceil(spiritUntil-elapsed)+'초':spWait?'재사용 '+spWait+'초':'듐의 보호막');player.classList.toggle('spirit-active',sp&&mode==='running');setText($('chapter'),mapLabel(state.mapStage)+(state.difficulty==='easy'?' · 이지':state.difficulty==='legend'?' · LEGEND':state.difficulty==='hero'?' · HERO':'')+' · '+(journey?(state.mapStage>=6?(boss||stageBossWon?'보스전':'보스 진입'):'귀환'):mapConfig(state.mapStage).name));if(!grove){player.style.bottom=((1-ground+z)*100)+'%';player.classList.toggle('airborne',!grounded);player.classList.toggle('ascending',!grounded&&vy>0);player.classList.toggle('descending',!grounded&&vy<=0);player.classList.toggle('squash',motionUntil>elapsed&&motion==='squash');player.classList.toggle('firing',motionUntil>elapsed&&motion==='fire');$('shadow').style.left=(x-cam)*100+'%';let shadowFloor=0;const shadowHalf=player.offsetWidth/Math.max(1,game.clientWidth)*.22;for(const p of platforms)if(p.z<=z+.002&&Math.abs(p.x-x)<p.w/2+shadowHalf)shadowFloor=Math.max(shadowFloor,p.z);let shadowGap=z-shadowFloor;$('shadow').style.bottom=(1-ground+shadowFloor)*100+'%';$('shadow').style.transform='translate(-50%,50%) scale('+Math.max(.25,1-shadowGap*2)+')';$('shadow').style.opacity=Math.max(.12,1-shadowGap*2);player.classList.toggle('invulnerable',immuneUntil>elapsed)}setText($('passive'),((playerAttackBonus()||state.defenseBonus)?'공격 +'+playerAttackBonus().toFixed(1)+' · 방어 +'+(state.defenseBonus||0).toFixed(1)+' / ':'')+'소생 '+(revived?'사용 완료':'1회 보유')+(i===3?' · 숲의 심판 '+(novaUsed?'사용 완료':'준비'):''));$('doubleJumpStatus').hidden=i<2;setText($('doubleJumpStatus'),'2단 점프 '+(airJumpUsed?'사용 완료':'준비'));if(i+state.color!==prevStage){prevStage=i+state.color;sprite.alt=names[i];$('evolutions').innerHTML=names.slice(0,i+1).map((n,j)=>'<div class="evo '+(j<=i?'unlocked ':'')+(i===j?'current':'')+'"><img src="'+src(j,1,false,state.color)+'" alt=""><span>'+n+'</span></div>').join('')}
  if(abyssRun)nativeAbyssUI();
  const stunnedNow=playerStunned();if(stunnedNow!==stunControlState){stunControlState=stunnedNow;for(const id of ['attack','ultimateSkill','spirit','healSkill','bagInspect','gearInspect','whaleSkill','mobileRush','mobileDoubleJump','jump','left','right','front','mobileStick'])$(id)?.classList.toggle('stun-locked',stunnedNow)}player.classList.toggle('player-stunned',playerStunned());if(playerStunned())player.dataset.stunSeconds=Math.ceil(state.stunUntil-elapsed)+'초';else delete player.dataset.stunSeconds;
@@ -1017,6 +1017,25 @@ function renderGift(){
   updateGiftBadge();updateWhaleTicketBadge();setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='gift')renderGift()
  };
 }
+function pullInfo(key){
+ const item=key.startsWith('item:')?DumiMarket.items.find(o=>o.id===key.slice(5)):null;
+ const permanent=key.endsWith('Owned'),trial=key.endsWith('Trial');
+ const rank=permanent?5:item?.tier>=2?4:trial?3:item?.tier===1?2:key==='miss'?0:1;
+ const species=key.startsWith('dragon')?'dragon':'whale';
+ const icon=item?.art||(permanent||trial?duvkArt(species,10,DumiCollection.byId(records.selected).color)[0]:key==='tickets'?whaleItemArt.ticket:key==='shard'?whaleItemArt.shard:'');
+ return {key,rank,icon,label:item?.name||whalePrizes[key]?.[0]||'아이템',type:permanent?'영구 동반자':trial?'1회 탑승':item?.grade||''}
+}
+function pullSummary(keys,spotlight){
+ const draws=keys.map(pullInfo),featured=draws.filter(o=>o.rank>=3).sort((a,b)=>b.rank-a.rank);
+ const prizes=spotlight?featured:draws;
+ const returned=keys.filter(k=>k==='tickets').length*2;
+ return `<section class="pull-board ${spotlight?'spotlight':''}" role="status">
+  <strong>${spotlight?'특별 보상 획득!':'듀브크 10회 소환 결과'}</strong>
+  <small>${spotlight?'전체 결과가 잠시 후 표시됩니다':'소환권 10장 사용 · '+returned+'장 획득 · 잔여 '+records.whaleTickets+'장'}</small>
+  <ol>${prizes.map(o=>`<li class="rank-${o.rank}">${o.icon?'<img alt="" src="'+o.icon+'">':'<i aria-hidden="true">–</i>'}<div>${o.type?'<small>'+o.type+'</small>':''}<b>${o.label}</b></div></li>`).join('')}</ol>
+  ${spotlight?'<button id="pullAll" class="secondary">전체 결과 보기</button>':''}
+ </section>`
+}
 function renderWhale(){
  updateWhaleTicketBadge();updateGiftBadge();const panel=$('dialog'),locked=whaleBusy||!!window.DumiSave?.isBusy(),inRun=runOpen;
  const dis=b=>b?'disabled':'',equipped=DumiRecords.duvkSpecies(records),owned=id=>Number(records[id+'Owned']||0),trial=id=>Number(records[id+'Trials']||0);
@@ -1054,16 +1073,11 @@ function renderWhale(){
   if($('duvkPaint'))$('duvkPaint').onclick=()=>{if(!hasMemberAccess()||!owned(duvkInspect)||runOpen||window.DumiSave?.isBusy())return;const n=DumiRecords.paintDuvk(records,duvkInspect);if(n===null)return;duvkPaintNotice=duvkColors[n][0]+' 컬러 획득!';DumiRecords.save(gameStorage,records);setText($('bpCount'),records.bp.toLocaleString('ko-KR'));renderWhale();panel.querySelector('.duvk-paint-portrait').classList.add('paint-reveal');whaleSound(true)};
   if($('duvkSell'))$('duvkSell').onclick=async()=>{if(!hasMemberAccess()||runOpen||window.DumiSave?.isBusy()||!await DumiDecision.ask({action:'판매',subject:'듀브크 관리',image:duvkArt(duvkInspect)[0],lines:[[name,'1마리']],delta:3000,balance:records.bp}))return;if(DumiRecords.sellWhale(records,duvkInspect)){DumiRecords.save(gameStorage,records);duvkPaintNotice='판매 완료';setText($('bpCount'),records.bp.toLocaleString('ko-KR'));renderWhale()}};
  }else{
-  const rare=whalePrize?.endsWith('Owned'),omen=duvkPending?.endsWith('Owned'),species=whalePrize?.startsWith('dragon')?'dragon':'whale',prize=whalePrizes[whalePrize];
+  const rare=whalePrize?.endsWith('Owned'),omen=!!duvkPending&&pullInfo(duvkPending).rank>=3,species=whalePrize?.startsWith('dragon')?'dragon':'whale',prize=whalePrizes[whalePrize];
   const gift=whalePrize?.startsWith('item:')?DumiMarket.items.find(o=>o.id===whalePrize.slice(5)):null;
   const giftScene=gift?'<div class="summon-scene ordinary carried-item" style="--glow:'+gift.color+'" role="status"><b>'+whalePrizes.item[0]+'</b><img src="'+gift.art+'" alt=""><strong>'+gift.grade+' · '+gift.name+' ×1</strong><span>아이템에 보관했어요 · 현재 보유 '+records.fieldBag[gift.id]+'개</span></div>':'';
-  const batch=whalePrize==='batch'?'<div class="batch-results" role="status"><b>듀브크 10회 소환 결과</b>'+batchRewards.map(key=>{
-   const item=key.startsWith('item:')&&DumiMarket.items.find(x=>x.id===key.slice(5));
-   const label=item?item.name:whalePrizes[key][0];
-   const icon=item?item.art:key==='tickets'?whaleItemArt.ticket:key==='shard'?whaleItemArt.shard:'';
-   return '<div class="'+(key.endsWith('Owned')?'rare':'')+'">'+(icon?'<img alt="" src="'+icon+'">':key==='miss'?'·':'✦')+' '+label+'</div>'
-  }).join('')+'</div>':'';
-  const result=batch|| (whaleBusy?'<div class="summon-scene '+(omen?'omen':'calling')+'" role="status"><div class="summon-light"></div><strong>'+(omen?'황금빛이 번지고 있어요…':'듀브크를 부르는 중…')+'</strong><span>'+(omen?'숲의 동반자가 다가옵니다.':'숲의 기운이 모이고 있어요.')+'</span></div>':giftScene?giftScene:prize?'<div class="summon-scene '+(rare?'jackpot':'ordinary')+'" role="status">'+(rare?'<div class="summon-light"></div>'+art(species,false):whalePrize==='miss'?'':whalePrize==='shard'?'<img src="'+whaleItemArt.shard+'" alt="">':whalePrize==='tickets'?'<img src="'+whaleItemArt.ticket+'" alt="">':art(species,false))+'<strong>'+(rare?'대박! '+prize[0]+' 획득!':prize[0])+'</strong><span>'+prize[1]+'</span>'+(rare?'<button id="duvkGoManage" class="secondary">듀브크 관리</button>':'')+'</div>':'');
+  const batch=whalePrize==='batch'||whalePrize==='spotlight'?pullSummary(batchRewards,whalePrize==='spotlight'):'';
+  const result=batch|| (whaleBusy?'<div class="summon-scene '+(omen?'omen':'calling')+'" role="status"><div class="summon-light"></div><strong>'+(omen?'음산한 기운이 느껴져요…':'듀브크를 부르는 중…')+'</strong><span>'+(omen?'특별한 무언가가 다가옵니다.':'숲의 기운이 모이고 있어요.')+'</span></div>':giftScene?giftScene:prize?'<div class="summon-scene '+(rare?'jackpot':'ordinary')+'" role="status">'+(rare?'<div class="summon-light"></div>'+art(species,false):whalePrize==='miss'?'':whalePrize==='shard'?'<img src="'+whaleItemArt.shard+'" alt="">':whalePrize==='tickets'?'<img src="'+whaleItemArt.ticket+'" alt="">':art(species,false))+'<strong>'+(rare?'대박! '+prize[0]+' 획득!':prize[0])+'</strong><span>'+prize[1]+'</span>'+(rare?'<button id="duvkGoManage" class="secondary">듀브크 관리</button>':'')+'</div>':'');
   panel.innerHTML=head+(duvkManagementNotice?'<div class="duvk-empty-notice" role="status"><strong>아직 듀브크가 없어요</strong><span>소환을 통해 첫 번째 동반자를 만나보세요.</span></div>':'')+'<div class="summon-grid"><div class="summon-main">'+(result||'<div class="duvk-banners">'+banner('whale')+banner('dragon')+'</div><button id="duvkBrowse" class="secondary duvk-browse-cta">듀브크 구경하기</button>')+'<div class="summon-altar"><div class="duvk-summon-copy"><strong>듀브크 랜덤 소환</strong><span>소환권 1장 사용</span><small>보유 '+records.whaleTickets+'장</small></div><button id="rollWhale" class="primary summon-roll" '+dis(locked||!records.whaleTickets)+' aria-label="'+(whaleBusy?'소환 중':records.whaleTickets?'듀브크 랜덤 소환, 소환권 1장':'소환권이 필요해요')+'"><img src="'+whaleItemArt.ticket+'" alt=""><strong>'+(whaleBusy?'소환 중…':'소환하기')+'</strong><small>'+(records.whaleTickets?'1장 사용':'소환권 필요')+'</small></button><button id="rollTen" class="primary" '+dis(locked||records.whaleTickets<10)+'>10회 소환 <small>10장 사용</small></button><div class="duvk-summon-gift"><button id="whaleGift" class="secondary" '+dis(whaleBusy)+'>선물함</button><small>매일 소환권 2장</small></div></div>'+'</div><div class="summon-side"><div class="whale-inventory">'+wallet(whaleItemArt.ticket,'소환권',records.whaleTickets+'장')+wallet(whaleItemArt.shard,'조각',records.whaleShards+'개')+wallet(whaleItemArt.ticket,'체험권',(trial('whale')+trial('dragon'))+'장')+wallet(duvkArt('whale',1,0)[0],'영구 보유',(owned('whale')+owned('dragon')+owned('theDragon'))+'마리')+'</div>'+'<div class="carried-note"><b>듀브크가 품은 아이템</b><strong>10%</strong><small>아이템 당첨 시 일반 70% · 고급 25% · 희귀 5%</small></div><p class="whale-reward-note">모험 완료 시 소환권 1장 지급 (중도 종료 제외)</p><button id="exchangeWhale" class="secondary" '+dis(locked||records.whaleShards<3)+'>조각 '+records.whaleShards+' / 3 · 소환권으로 교환</button><details class="whale-settings" '+(whaleOddsOpen?'open':'')+'><summary>소환 확률</summary><div class="whale-odds">'+Object.values(whalePrizes).map(v=>'<div><span>'+v[0]+'</span><b>'+v[2]+'</b></div>').join('')+'</div></details>'+evolutionHTML()+'</div></div><button id="whaleBack" class="secondary" '+dis(whaleBusy)+'>돌아가기</button>';
 
   const scene=panel.querySelector('.summon-scene');
@@ -1098,12 +1112,24 @@ function renderWhale(){
    if(!DumiRecords.save(gameStorage,draft)){DumiDecision.notice('저장 실패 · 소환권은 사용되지 않았어요.');return}
    Object.assign(records,draft);
    batchRewards=results;whaleBusy=true;duvkManagementNotice='';
-   duvkPending=results.find(k=>k.endsWith('Owned'))||results[0];whalePrize=null;
+   const special=results.map(pullInfo).filter(o=>o.rank>=3).sort((a,b)=>b.rank-a.rank);
+   duvkPending=special[0]?.key||results[0];whalePrize=null;
+   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
    renderWhale();panel.scrollTop=0;whaleSound();
    setTimeout(()=>{
-    whaleBusy=false;duvkPending=null;whalePrize=n===10?'batch':results[0];
-    if(mode==='whale'){renderWhale();if(results.some(k=>k!=='miss'))whaleSound(true)}
-   },matchMedia('(prefers-reduced-motion: reduce)').matches?200:duvkPending.endsWith('Owned')?1900:1100)
+    duvkPending=null;
+    let timer,finished=false;
+    const finish=()=>{
+     if(finished)return;
+     finished=true;clearTimeout(timer);whaleBusy=false;whalePrize=n===10?'batch':results[0];
+     if(mode==='whale'){renderWhale();panel.scrollTop=0}
+    };
+    if(mode==='whale'&&results.some(k=>k!=='miss'))whaleSound(true);
+    if(n!==10||!special.length||mode!=='whale'){finish();return}
+    whalePrize='spotlight';renderWhale();panel.scrollTop=0;
+    $('pullAll').onclick=finish;
+    timer=setTimeout(finish,2200+Math.min(special.length-1,4)*400)
+   },calm?150:special.length?1450:850)
   }
 
   $('exchangeWhale').onclick=()=>{if(!hasMemberAccess()||whaleBusy||window.DumiSave?.isBusy())return;if(DumiRecords.exchangeWhale(records)){DumiRecords.save(gameStorage,records);whalePrize=null;renderWhale()}};

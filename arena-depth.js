@@ -140,14 +140,49 @@ function createArenaDepth(field,stage,raid,calm){
   dirty=true;ctx.beginPath();ctx.ellipse(x,y,r,r/1.32,0,0,tau);
   ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()
  }
+ // Keep the moving crest over the same +/-39 floor band as createTide.
+ function surge(y,dir){
+  if(y<175||y>940)return;
+  dirty=true;ctx.save();
+  const d=depth(y),phase=clock*6;
+  for(let band=0;band<3;band++){
+   const base=y+(band-1)*dir*22;
+   const crest=x=>base-d*(14+band*5+7*sin(x*.028+phase+band)+5*cos(x*.058-phase*.7)+3*sin(x*.117+phase*2));
+   const g=ctx.createLinearGradient(0,base-40*d,0,base+12);
+   g.addColorStop(0,'#edffffee');g.addColorStop(.39,'#38d4ffc0');
+   g.addColorStop(.74,'#1166bf92');g.addColorStop(1,'#0b2b6b00');
+   ctx.beginPath();ctx.moveTo(0,base+12);
+   for(let x=0;x<=1600;x+=8)ctx.lineTo(x,crest(x));
+   ctx.lineTo(1600,base+12);ctx.fillStyle=g;ctx.fill();
+   ctx.beginPath();
+   for(let x=0;x<=1600;x+=8)ctx.lineTo(x,crest(x));
+   ctx.strokeStyle=band===2?'#edffffdc':'#97efff9e';ctx.lineWidth=band+1;ctx.stroke();
+   if(!calm)for(let i=0;i<38;i++){
+    const f=(clock*1.7+i*.618+band*.35)%1,x=42*i+21+sin(i*47)*17;
+    dot(x+11*f,crest(x)-4*f*(1-f)*(9+18*cos(i)**2),2.6*(1-f),'#e2ffffcf')
+   }
+  }
+  ctx.restore()
+ }
  function wall(x,y,u,v,col=tint){
   const len=Math.hypot(x-u,y-v),steps=Math.max(1,Math.min(75,Math.ceil(len/22)));
-  line(x,y,u,v,16,col+'40');line(x,y-5,u,v-5,4,col);
-  for(let i=0;i<steps;i++){
-   const k=(i+(clock*4)%1)/steps,a=x+(u-x)*k,b=y+(v-y)*k;
+  if(!len)return;
+  // A translucent curtain follows the projected hazard. The bright base is the hit line.
+  const g=ctx.createLinearGradient(x,y,x-(v-y)/len*32,y+(u-x)/len*32);
+  g.addColorStop(0,col+'94');g.addColorStop(1,col+'00');
+  line(x,y,u,v,19,col+'32');line(x,y,u,v,3,'#fffce3');
+  ctx.save();ctx.beginPath();ctx.moveTo(x,y);
+  for(let i=0;i<=steps;i++){
+   const k=i/steps,a=x+(u-x)*k,b=y+(v-y)*k;
+   const h=depth(b)*(22+9*sin(i*.67+clock*7)+5*sin(i*1.84-clock*4));
+   ctx.lineTo(a+(v-y)/len*h*.55,b-h)
+  }
+  ctx.lineTo(u,v);ctx.fillStyle=g;ctx.fill();ctx.restore();
+  if(!calm)for(let i=0;i<steps;i++){
+   const k=(i+(clock*3)%1)/steps,a=x+(u-x)*k,b=y+(v-y)*k;
    if(a<0||a>1600||b<140||b>950)continue;
-   const h=depth(b)*(24+16*sin(i*2+clock*8));
-   line(a,b,a-5,b-h,6,col+'84');dot(a-5,b-h,2.2,'#fffbdc')
+   const p=(i*.618+clock*1.9)%1;
+   dot(a+sin(i)*8*p,b-depth(b)*p*41,2.6*(1-p),'#fffbdc')
   }
  }
  function zone(z,b){
@@ -156,7 +191,7 @@ function createArenaDepth(field,stage,raid,calm){
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
   if(k==='groundWave'){
    if(t<0)return;
-   if(stage===7)return wall(90,parseFloat(el.style.top),1510,parseFloat(el.style.top));
+   if(stage===7)return surge(parseFloat(el.style.top),y<500?1:-1);
    const radius=stage===20?parseFloat(el.style.getPropertyValue('--radius')):stage===6?105+505*t:parseFloat(el.style.width)*.5;
    ring(x,y,radius);return
   }
