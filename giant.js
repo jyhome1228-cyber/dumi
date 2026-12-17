@@ -1,7 +1,6 @@
 // Foot positions use the same elliptical distance as the field attacks.
 function giantBounds(u,v){
- const edge=Math.abs(u-800)/700;
- return edge<=1&&v>=390+edge**4*85&&v<=816-edge**4*90
+ return arenaFloor(u,v,390,40)
 }
 function giantHit(a,b,power){
  if(b!==boss||a.clearPending||elapsed<b.introUntil||power<=0)return;

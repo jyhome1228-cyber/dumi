@@ -1,7 +1,6 @@
 // Both phases of the native abyss raid. All distances are measured at seabed level.
 function wreckBounds(u,v){
- const edge=Math.abs(u-800)/700;
- return edge<=1&&v>=350+edge**4*105&&v<=811-edge**4*110
+ return arenaFloor(u,v,350,40)
 }
 function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
  const art=window.DumiAbyssArt,start=elapsed;

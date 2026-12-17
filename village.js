@@ -1,5 +1,9 @@
 // Positions are foot anchors in local CSS pixels. Map coordinates follow center/cover.
-function villageTerrain(w,h,size,blocks,bounds=null){
+function arenaFloor(u,v,back,corner=32){
+ const edge=Math.abs(u-800)/752;
+ return edge<=1&&v>=back+54*edge**6&&v<=866-corner*edge**6
+}
+function villageTerrain(w,h,size,blocks,bounds=null,combat=false){
  const scale=Math.max(w/1672,h/941),r=size*.32;
  // Top edge of the clearing, including tree roots, rocks and pond.
  const edge=[[0,.62],[.13,.53],[.23,.44],[.24,.36],[.26,.32],[.36,.285],[.49,.27],[.62,.225],[.66,.33],[.76,.34],[.8,.325],[.94,.345],[1,.39]];
@@ -9,7 +13,9 @@ function villageTerrain(w,h,size,blocks,bounds=null){
   const v=.5+(y-h/2-r*.35)/(941*scale);
   for(const dx of [-r,0,r]){
    const u=.5+(x+dx-w/2)/(1672*scale);
-   if(u<.07||u>.93||v>.92||v>.83&&(u<.18||u>.74)||v>.69&&u>.87)return false;
+   if(combat){
+    if(!arenaFloor(x,y,0,42))return false
+   }else if(u<.07||u>.93||v>.92||v>.83&&(u<.18||u>.74)||v>.69&&u>.87)return false;
    for(let i=1;i<edge.length;i++){
     if(u>edge[i][0])continue;
     const [a,b]=edge[i-1],[c,d]=edge[i];
@@ -79,7 +85,13 @@ function mountVillage(world,images,active,party){
  const taps=new Set(),keys=new Map(),controller=new AbortController(),opts={signal:controller.signal};
  const directions={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let wearAngle=5;
+ let wearAngle=5,jumpAt=-Infinity;
+ function jump(){
+  const now=performance.now();
+  if(now-jumpAt<500||patrol.hidden)return;
+  jumpAt=now;window.DumiAudio?.play('jump')
+ }
+ world.addEventListener('villagejump',jump,opts);
  let x,y,w,h,terrain,path=[],last=performance.now(),auto=!reduced,wait=last+1800,dirty=true;
  const observer=new ResizeObserver(()=>dirty=true);
  const objects=[...world.querySelectorAll('.lobby-house,.lobby-destinations,.lobby-footer,.lobby-location,.lobby-profile,.lobby-crystal-slot button')];
@@ -126,6 +138,15 @@ function mountVillage(world,images,active,party){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const resized=dirty;if(dirty)layout();
   if(!active()||!terrain||patrol.hidden||document.hidden){stop();patrol.classList.remove('walking');return}
+  const phase=Math.min(1,(now-jumpAt)/500),rise=4*phase*(1-phase);
+  if(rise||patrol.style.translate){
+   const lift=rise*Math.min(reduced?12:82,h*.17,Math.max(0,y-patrol.offsetHeight));
+   patrol.style.translate=rise?'0 '+(-lift)+'px':'';
+   const shadow=patrol.querySelector('i');
+   shadow.style.translate=rise?'0 '+lift+'px':'';
+   shadow.style.scale=rise?String(1-.36*rise):'';
+   shadow.style.opacity=rise?String(1-.55*rise):''
+  }
   residents.tick(dt,x,y);
   if(auto&&!path.length&&now>wait){path=terrain.route(x,y,w*(x>w*.5?.31:.69),h*.72);wait=now+2400}
   if(!resized&&!keys.size&&!path.length){party.wear?.(sprite,wearAngle);patrol.classList.remove('walking');return}

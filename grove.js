@@ -113,11 +113,11 @@ function openGrove(wreck=false){
   entity('growth-home',1260,391,272,'assets/house.png');
   blocks.push([1162,277,1358,397])
  }
- // The waterfall, the ruined arch and the foreground ferns border the meadow.
+ // Clip only the corners of the floor. Collision uses the scaled foot, not the canopy.
  function meadow(u,v){
-  const edge=Math.abs(u-800)/695;
-  if(edge>1||v<(thunder?360:altar?365:wolf?365:titan?354:dark?355:zero?325:296)+115*edge**4||v>815-124*edge**4)return false;
-  return !blocks.some(([l,t,r,b])=>u>l-25&&u<r+25&&v>t&&v<b)
+  const back=thunder?360:altar||wolf?365:titan?354:dark?355:zero?325:296;
+  if(!arenaFloor(u,v,back,sky?48:32))return false;
+  return !blocks.some(([l,t,r,b])=>u>l-16&&u<r+16&&v>t&&v<b)
  }
  for(const [u,v,s] of wreck?[]:thunder?[[409,569,150],[1191,569,150]]:altar?[[410,545,147],[1190,615,147]]:wolf?[[421,577,151],[1179,577,151]]:titan?[[417,560,146],[1183,560,146]]:dark?[[404,587,150],[1196,587,150]]:zero?[[390,583,147],[1210,583,147]]:mirror?[[408,548,148],[1192,548,148]]:desert?[[414,605,149],[1190,487,149]]:mushroom?[[426,522,162],[1178,642,172]]:phoenix?phoenixAltars:stars?[[420,555,146],[1180,555,146]]:sky?skyPillars:canyon?[[415,613,156],[1184,498,148]]:sea?[[418,528,155],[1175,638,159]]:fieldRaid?[[449,561,151],[1146,559,153]]:moon?[[395,560,141],[651,429,127],[968,631,146],[1220,461,137]]:sunset?[[455,470,140],[624,669,134],[1030,431,148],[1150,661,150]]:gold?[[410,572,148],[666,449,142],[979,693,140],[1198,466,153]]:dew?[[489,476,147],[1046,507,158],[670,686,138],[1280,715,125]]:growth?[[425,539,156],[860,435,129],[1102,694,158]]:[[506,518,143],[1064,636,158],[835,392,104]]){
   const el=node('glade-rock glade-object');el.innerHTML='<svg viewBox="0 0 160 130"><path fill="#344641" d="M3 108L19 55 38 23 97 10 134 39 157 99 123 120 48 121Z"/><path fill="#657765" d="M5 101L21 56 45 32 103 28 90 81 59 115 25 113Z"/><path fill="#93a082" d="M20 57L42 23 96 14 114 37 65 71Z"/><path fill="#4b5c52" d="M90 81L106 28 133 40 151 95 125 109 83 114Z"/><path fill="#2e6039" d="M8 74Q22 26 40 22Q98 -13 139 46L114 44 94 63 77 49 43 72 40 54Z"/><path fill="#719739" d="M15 58Q26 14 67 12Q112 2 135 37L107 32 85 45 67 38 39 52 42 41Z"/><path fill="#b8cc54" d="M26 39Q40 6 94 13L74 23 64 19Z"/><path fill="#437235" d="M0 120L13 101 16 113 34 93 29 114 49 108 42 122 114 120 126 98 129 112 154 89 148 114 160 111 154 124Z"/><path fill="#ffc" d="M77 23L81 34 92 38 81 41 77 53 73 41 62 38 73 34Z"/></svg>';
@@ -134,9 +134,9 @@ function openGrove(wreck=false){
   if(stars)el.innerHTML=starCrystal();
   if(phoenix)el.innerHTML=phoenixAltarArt();
   el.style.width=s+'px';el.style.height=s*.81+'px';paint({el,u,v});
-  blocks.push([u-s*.42,v-s*.46,u+s*.42,v+14])
+  blocks.push([u-s*.40,v-s*.29,u+s*.40,v+10])
  }
- const land=villageTerrain(W,H,84,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null),me=entity('glade-player',792,655,96,src(0,0,false,state.color));
+ const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',792,655,96,src(0,0,false,state.color));
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
  rim.setAttribute('aria-hidden','true');
@@ -220,6 +220,21 @@ function openGrove(wreck=false){
   const u=q.u,v=q.v;
   if(land.clear(u,v,u+du,v+dv)){q.u+=du;q.v+=dv}
   else{if(land.clear(u,v,u+du,v))q.u+=du;if(land.clear(q.u,v,q.u,v+dv))q.v+=dv}
+  // Reach the edge even on large time steps, and slide along the rounded rim.
+  if(q===me&&q.u===u&&q.v===v&&(du||dv)){
+   const len=Math.hypot(du,dv);
+   for(const f of [.5,.25,.125,.0625]){
+    if(len*f<.2)break;
+    if(land.clear(u,v,u+du*f,v+dv*f)){q.u+=du*f;q.v+=dv*f;break}
+   }
+   if(q.u===u&&q.v===v&&dv&&!du&&Math.abs(u-800)>580&&(v>805||v<455)&&!blocks.some(([l,t,r,b])=>u>=l-20&&u<=r+20&&v>=t-len&&v<=b+len)){
+    const side=Math.sign(800-u);
+    for(const slope of [.35,.7,1.25,2.5]){
+     const y=dv/Math.hypot(1,slope),x=side*Math.abs(y)*slope;
+     if(land.clear(u,v,u+x,v+y)){q.u+=x;q.v+=y;break}
+    }
+   }
+  }
   return [q.u-u,q.v-v]
  }
  function toward(q,route,speed){
@@ -239,14 +254,13 @@ function openGrove(wreck=false){
   const w=game.clientWidth,h=game.clientHeight;
   if(w!==lastWidth||h!==lastHeight){lastWidth=w;lastHeight=h;scale=Math.max(w/W,h/H);
    if(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom){
-    scale=Math.min(scale,h/(thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom?790:710));
     field.style.setProperty('--gorge-width',Math.max(W,w/scale)+'px')
    }
    field.style.width=W+'px';field.style.height=H+'px'}
   left=Math.max(w-W*scale,Math.min(0,w*.5-me.u*scale));top=Math.max(h-H*scale,Math.min(0,h*.64-me.v*scale));
   if(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom){
    if(w>W*scale)left=(w-W*scale)/2;
-   top=Math.min(0,h-H*scale+Math.min((thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom?52:38)*scale,H*scale-h))
+   top=Math.max(h-H*scale,Math.min(0,h*.67-me.v*scale))
   }
   field.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';
   x=me.u/W;z=ground-me.v/H
