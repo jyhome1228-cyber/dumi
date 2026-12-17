@@ -13,10 +13,10 @@ function giantHit(a,b,power){
  finishNativeAbyss(true,'듀골리앗을 격파했습니다!')
 }
 function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){
- const hp=heroHP(1300),b=entity('gorge-titan',980,531,386,raidArt('giant'));
+ const hp=heroHP(1300),b=entity('gorge-titan',980,531,579,raidArt('giant'));
  boss=Object.assign(b,{big:true,id:'giant',c:{name:'듀골리앗'},hp,maxHp:hp,introUntil:1.3,du:0,dv:0,cast:0});
  game.classList.add('boss-active');window.DumiAudio?.setChallenge('giant-boss');
- immuneUntil=1.8;a.nextSkill=2.5;a.nextUltimateAt=18;a.rootUntil=0;
+ immuneUntil=1.8;a.nextSkill=2.5;a.nextUltimateAt=9;a.rootUntil=0;
  let message='듀골리앗 등장 · 붉은 범위를 피하세요',until=2;
  function say(s,t){message=s;until=elapsed+t}
  function resize(q,r){
@@ -130,8 +130,8 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
   if(!stopped&&elapsed>=a.nextSkill){
    const ultimate=elapsed>=a.nextUltimateAt;
    cast(ultimate?5:a.skill++%5);
-   if(ultimate)a.nextUltimateAt=elapsed+21;
-   a.nextSkill=elapsed+(ultimate?4.6:3.35-(phase-1)*.32)*(hero?.91:1)
+   if(ultimate)a.nextUltimateAt=elapsed+10.5;
+   a.nextSkill=elapsed+(ultimate?3.45:(1.675-(phase-1)*.16)*(hero?.91:1))
   }
   hazards();if(mode!=='running')return;
   recover();

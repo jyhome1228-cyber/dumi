@@ -27,7 +27,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
  function cannon(){
   if(a.crabs.length>=8)return;
   const k=serial++,u=k%2?1320:280,v=445+(k*83)%265,hp=heroHP(2);
-  const e=entity('factory-unit',u,v,96,raidArt('cannon'));
+  const e=entity('factory-unit',u,v,192,raidArt('cannon'));
   Object.assign(e,{hp,maxHp:hp,fire:elapsed+2+k%4*.6,side:k%2?1:-1});
   mobMeter(e.el,hp,hp);a.crabs.push(e)
  }
@@ -35,7 +35,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
  a.crabAt=3;
  function enter(i){
   const id=ids[i],hp=heroHP(i===2?800:200);
-  boss=entity('factory-unit factory-chief',me.u<800?1080:520,490,[198,221,264][i],raidArt(id));
+  boss=entity('factory-unit factory-chief',me.u<800?1080:520,490,[297,331.5,528][i],raidArt(id));
   Object.assign(boss,{id,c:{name:names[i]},hp,maxHp:hp,big:true,introUntil:elapsed+1.25});
   game.classList.add('boss-active');a.phase=i+1;a.skill=0;a.nextSkill=elapsed+2;
   a.nextMalfunctionAt=elapsed+8;immuneUntil=elapsed+1.6;
@@ -65,7 +65,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
    const n=key==='machine-rockets'?5:key==='cannon-pillar'?3:1;
    for(let i=0;i<n;i++)zone(p,me.u+(i%2?1:-1)*Math.ceil(i/2)*145,me.v+Math.sin(i*2)*65,n===1?157:104,delay+i*.12)
   }
-  a.nextSkill=elapsed+(rage?1.92:2.48)*(hero?.87:1)
+  a.nextSkill=elapsed+(rage?.96:1.24)*(hero?.87:1)
  }
  function track(e,dt,speed,stop){
   const d=Math.max(1,dist(e,me)),step=d>stop?speed/d:0;
@@ -90,13 +90,13 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   for(const e of a.crabs){
    track(e,dt,88+12*a.completed,214);
    if(mode!=='running')return;
-   if(elapsed>=e.fire&&dist(e,me)<700){shoot(e,me,true,8);e.fire=elapsed+3.8+Math.random()}
+   if(elapsed>=e.fire&&dist(e,me)<700){shoot(e,me,true,8);e.fire=elapsed+2.3+Math.random()*.6}
   }
   if(boss){
    const b=boss,rage=b.hp<=b.maxHp*.5;
    b.el.classList.toggle('hot',rage);b.el.classList.toggle('flash',elapsed<b.flashUntil);
    if(elapsed>=b.introUntil&&elapsed>=(b.stunnedUntil||0)){
-    track(b,dt,elapsed<b.castUntil?0:rage?138:96,153);
+    track(b,dt,elapsed<b.castUntil?(rage?48:24):rage?138:96,153);
     if(mode!=='running')return;
     if(elapsed>=a.nextSkill)cast(b,rage)
    }

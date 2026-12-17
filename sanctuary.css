@@ -133,3 +133,14 @@ html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-gri
 #dialog.whale-panel .carried-note small{grid-column:1/-1;font-size:13px;color:#d4efdf;line-height:1.4;word-break:keep-all}
 html body #game #overlay #dialog.whale-panel .carried-item img{width:clamp(64px,12vh,120px)!important;height:clamp(64px,12vh,120px)!important}
 #dialog.whale-panel .carried-item>b{font-size:16px;color:#ffecb2}
+
+html body #game #dialog .summon-altar :is(#rollWhale,#rollTen){grid-column:auto!important;grid-row:1!important;display:flex!important;align-items:center;justify-content:center;gap:6px;width:100%!important;min-width:0;height:50px!important;margin:0!important;padding:4px!important;font-size:17px!important}
+#dialog #rollTen small{font-size:13px}
+#dialog .batch-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#092b24;border:1px solid #9ac89b;border-radius:10px;padding:12px;flex:1;overflow:auto}
+#dialog .batch-results b{grid-column:1/-1;align-self:center;text-align:center;color:#ffe299;font-size:19px}
+#dialog .batch-results div{display:flex;align-items:center;gap:6px;padding:6px;background:#163f35;border-radius:6px;color:#efffe7;font-size:14px}
+#dialog .batch-results .rare{background:#605423;color:#ffe789}
+#dialog .batch-results img{width:30px;height:30px;object-fit:contain}
+html body #game #dialog :is(.atlas-level,.dungeon-difficulty):has([data-difficulty="legend"]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body #game #dialog [data-difficulty="legend"].selected{background:linear-gradient(120deg,#823a31,#452040)!important;border-color:#ffdb88!important}
+@media(max-width:760px){#dialog .summon-altar #rollWhale img,#dialog .summon-altar :is(#rollWhale,#rollTen) small{display:none!important}}

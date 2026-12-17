@@ -76,11 +76,11 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    king.img.style.scale=king.u>me.u?'1 1':'-1 1';
    king.el.classList.toggle('casting',volley-elapsed<.65);
    if(elapsed>=volley){
-    fan(king,rage?7:5,.26,15);volley=elapsed+3.05/speed
+    fan(king,rage?7:5,.26,15);volley=elapsed+1.525/speed
    }
    if(elapsed>=next){
     zone('tentacles',me.u,me.v,114,1.3,.48,18);
-    tip('촉수 강타  ·  붉은 그림자 밖으로!',1.3);next=elapsed+4.25/speed
+    tip('촉수 강타  ·  붉은 그림자 밖으로!',1.3);next=elapsed+2.125/speed
    }
   }else if(elapsed>=collapse)pressure();
   if(shield){
@@ -95,12 +95,12 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
     tip(safe?'보호 성공':'심해 붕괴',.8)
    }
   }else if(deep){
-   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+2.48/speed}
+   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+1.24/speed}
    king.el.classList.toggle('casting',volley-elapsed<.55);
    if(elapsed>=volley){
     fan(king,rage?11:7,.19,23);
     if(rage)for(let i=0;i<12;i++)shoot(king,me,true,21,(i+.5)*tau/12);
-    volley=elapsed+2.55/speed
+    volley=elapsed+1.275/speed
    }
   }
   if(deep&&elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+3.4/speed}

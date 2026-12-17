@@ -5,10 +5,10 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
- engine.hero=state.difficulty==='hero';
+ engine.hero=state.difficulty!=='normal';
  engine.tempo=engine.hero?.56:.86;
  engine.nextAt=start+(engine.hero?1.55:2);
- engine.nextUltimateAt=start+(engine.hero?10:18)+Math.random()*4;
+ engine.nextUltimateAt=start+(engine.hero?5:9)+Math.random()*2;
  let lowWave=false;
  function hurt(amount){if(!lowWave||!me.perched)return takeHit(amount)}
  let zones=[],slowEnd=0,clock=0;

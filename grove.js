@@ -38,7 +38,7 @@ function openGrove(wreck=false){
  if(dew)root.classList.add('dew');
  const tint=document.createElement('div');tint.className='battle-tint';field.append(tint);
  root.append(field,notice);game.prepend(root);
- const W=1600,H=900,hero=state.difficulty==='hero',controller=new AbortController(),opts={signal:controller.signal};
+ const W=1600,H=900,hero=state.difficulty!=='normal',controller=new AbortController(),opts={signal:controller.signal};
  const front=$('front'),label=front.querySelector('span'),stick=$('mobileStick');
  const oldLabel=label.textContent,oldAria=front.getAttribute('aria-label'),oldStick=stick.getAttribute('aria-label');
  label.textContent='땅울림';front.setAttribute('aria-label','땅울림');stick.setAttribute('aria-label','이동 · 위나 좌우 두 번 돌격 · 아래 두 번 땅울림');
@@ -199,28 +199,26 @@ function openGrove(wreck=false){
   if(elapsed>=q.until){q.el.remove();fieldRare.splice(fieldRare.indexOf(q),1)}
   else if(dist(me,q)<79)collectRareField(q)
  }
- // Compare the floating pickup with the whole standing sprite, including its feet.
- let fullTipAt=0;
+ // Include the visible body and its ground position, including jumps and pads.
+ function touchesFruit(o){
+  const dx=o.u-me.u,dy=o.v-o.size*.5-me.v;
+  const gap=Math.max(0,dy,-dy-me.size*scaleAt(me.v)-(me.airHeight||0));
+  return Math.hypot(dx,gap*1.32)<88
+ }
  function raidPickups(){
   const cap=stateHpCap(state);
   for(let i=items.length-1;i>=0;i--){
    const o=items[i],value=o.id==='berry'?10:o.id==='forest'?20:o.id==='light'?5:0;
    if(!value)continue;
-   const dy=Math.max(0,Math.abs(o.v-me.v)-me.size*.36);
-   const near=Math.hypot(o.u-me.u,dy*1.32)<84;
-   const gain=near?Math.min(value,cap-state.hp):0;
-   if(gain<=0&&elapsed-o.born<16){
-    if(near&&!o.fullTip&&elapsed>=fullTipAt){
-     popup('체력이 가득 찼어요','#fff3b0');o.fullTip=true;fullTipAt=elapsed+3
-    }
-    continue
-   }
+   const take=touchesFruit(o)&&(state.hp<cap||o.id==='berry');
+   if(!take&&elapsed-o.born<16)continue;
    o.el.remove();items.splice(i,1);
-   if(gain>0){
-    state.hp+=gain;state.count=(state.count||0)+1;
-    popup((o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' · HP +'+gain,'#caffcf');
-    window.DumiAudio?.play('pickup')
-   }
+   if(!take)continue;
+   const gain=Math.max(0,Math.min(value,cap-state.hp));
+   state.hp+=gain;state.count=(state.count||0)+1;
+   impact(o,'#fff1ac');
+   popup(gain?(o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' · HP +'+gain:'사과 획득 · 체력 최대','#caffcf');
+   window.DumiAudio?.play('pickup')
   }
  }
  function item(id,p=spot(105)){
@@ -327,8 +325,8 @@ function openGrove(wreck=false){
  function scaledDamage(amount){
   if(amount<=0)return 0;
   const bossLive=bossMob&&bossMob.hp>0;
-  const factor=wreck?(bossLive?(hero?1.62:1.34):(hero?1.3:1.16)):bossLive?(hero?1.52:1.14):(hero?1.14:1.04);
-  const limit=wreck?(hero?61:52):(hero?68:60);
+  const factor=wreck?(bossLive?1.34:1.16):state.difficulty==='hero'?(bossLive?1.52:1.14):(bossLive?1.14:1.04);
+  const limit=wreck?52:state.difficulty==='hero'?68:60;
   return Math.max(amount,Math.min(limit,Math.round(amount*factor)))
  }
  function hurt(amount){
@@ -444,7 +442,7 @@ function openGrove(wreck=false){
      e.charging=false;e.el.classList.remove('venom');
      const count=growth?(angry?20:14):angry?16:10;
      for(let i=0;i<count;i++)shoot(e,me,true,angry?28:24,i*2*Math.PI/count);
-     e.volley=elapsed+(angry?2.9:4.6)*(hero?.74:.9)
+     e.volley=elapsed+(angry?1.45:2.3)*(hero?.74:.9)
     }
    }
   }
@@ -465,7 +463,7 @@ function openGrove(wreck=false){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
   }else if(!e.wind&&!e.charging&&(!guard||ranger)&&elapsed>=e.next&&d<(big?670:e.color==='cyan'?735:385)&&land.clear(e.u,e.v,me.u,me.v)){
-   e.next=elapsed+(big?(angry?2.55:3.3)*(hero?.76:.9):e.color==='cyan'?rand(2.45,3.3):3.8);
+   e.next=elapsed+(big?(angry?1.275:1.65)*(hero?.76:.9):e.color==='cyan'?rand(2.45,3.3):3.8);
    if(e.color==='cyan'){
     e.fan=growth||hero||elapsed>16||state.level>=4;
     e.cast=elapsed+.38;e.aimAt=at(me.u,me.v);e.el.classList.add('spitting')
@@ -614,6 +612,7 @@ function openGrove(wreck=false){
   const approach=rising&&!riding&&pads.some(p=>elapsed>=p.ready&&over(p))&&elapsed-hopStart>.22;
   const height=Math.max(hop+lift,approach?66:0);
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
+  me.airHeight=height;
   if(riding)fly(...delta,dt,height);
   else me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(1+stage(state.level)*.09)+')';
   Wardrobe.dress(me.img,me.angle||0,stage(state.level),state.color,riding||!!wreck);
@@ -665,7 +664,7 @@ function openGrove(wreck=false){
    const front=el.lastElementChild;
    gust={el,front,gap,half,dir:windDir,start:elapsed+(hero?.95:1.2),speed:(rage?745:645)*(hero?1.1:1)};
    windDir*=-1;
-   rootAt=elapsed+(rage?4.35:bossMob?5.1:6.4)*(hero?.93:1);
+   rootAt=elapsed+(bossMob ? .5 : 1)*(rage?4.35:bossMob?5.1:6.4)*(hero?.93:1);
    if(elapsed>=announceEnd)say('불바람  ·  민트빛 길로 이동하세요')
   }
   if(!gust)return;
@@ -701,7 +700,7 @@ function openGrove(wreck=false){
      roots.push({el,at:elapsed+(hero?.95:1.2)+i*1.28})
     }
     say(double?'연속 달물결  ·  두 번 점프하세요':'달물결  ·  은빛 고리를 뛰어넘으세요');
-    rootAt=elapsed+(double?5.2:bossMob?5.6:6.2)*(hero?.92:1)
+    rootAt=elapsed+(bossMob ? .5 : 1)*(double?5.2:bossMob?5.6:6.2)*(hero?.92:1)
    }
    for(let i=roots.length-1;i>=0;i--){
     const q=roots[i],t=elapsed-q.at,r=56+Math.max(0,t)*(hero?392:342);
@@ -715,7 +714,7 @@ function openGrove(wreck=false){
   }
   if(sunset){sunsetWind();return}
   if(gold&&elapsed>=rootAt){
-   sunBloom();rootAt=elapsed+(bossMob?.angry?3.1:bossMob?4:5.6)*(hero?.84:1)
+   sunBloom();rootAt=elapsed+(bossMob ? .5 : 1)*(bossMob?.angry?3.1:bossMob?4:5.6)*(hero?.84:1)
   }else if(!portal&&elapsed>=rootAt){
    const rage=bossMob?.angry,spread=dew?(rage?3:2):rage?2:1;
    const angle=dew?Math.floor(elapsed/5)*2.4:Math.atan2(me.v-455,me.u-800)+Math.PI/2;
@@ -728,7 +727,7 @@ function openGrove(wreck=false){
     roots.push({u,v,el,at:elapsed+(hero?.86:1.08)+Math.abs(k)*(dew?.26:.13)})
    }
    if(elapsed>=announceEnd)say(dew?'이슬 폭발  ·  푸른 물결을 벗어나세요':'가시뿌리  ·  보라색 그림자를 피하세요');
-   rootAt=elapsed+(dew?.8:1)*(rage?3.8:bossMob?5:7)*(hero?.84:1)
+   rootAt=elapsed+(bossMob ? .5 : 1)*(dew?.8:1)*(rage?3.8:bossMob?5:7)*(hero?.84:1)
   }
   for(let j=roots.length-1;j>=0;j--){
    const r=roots[j],t=elapsed-r.at;
@@ -769,7 +768,7 @@ function openGrove(wreck=false){
   if(growth&&!portal){growthEvents();if(mode!=='running')return}
   if(!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(me,o)<(o.id==='life'?96:o===portal?94:71);
+   const o=items[i],take=o.id==='berry'?touchesFruit(o):dist(me,o)<(o.id==='life'?96:o===portal?94:71);
    if(o===portal&&elapsed-o.born<.75)continue;
    if(!take&&(o===portal||o.id==='life'||elapsed-o.born<24))continue;
    o.el.remove();items.splice(i,1);
@@ -909,7 +908,7 @@ function openGrove(wreck=false){
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
  el.className='map-arrival';
- el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(state.difficulty==='hero'?'히어로':'노멀')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순으로 낙뢰가 떨어져요. 심판의 전기 고리는 점프하거나 공중 발판으로 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(difficultyName(state.difficulty))+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순으로 낙뢰가 떨어져요. 심판의 전기 고리는 점프하거나 공중 발판으로 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
  const art=n===20?'assets/thunder-hall.webp':n===19?'assets/high-altar.webp':n===18?'assets/storm-wilds.webp':n===17?'assets/earth-temple.webp':n===15?'assets/first-dark.webp':n===14?'assets/zero-rift.webp':n===13?'assets/mirror-hall.webp':n===12?'assets/time-sands.webp':n===11?'assets/mushroom.webp':window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
  if(art){
   const image=document.createElement('img');image.src=art;image.alt='';el.prepend(image)

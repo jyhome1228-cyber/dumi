@@ -63,7 +63,9 @@ function step(b,now,position=.5,random=Math.random){
   b.active=null;
   // Keep Hero recovery decreasing across the stage 11 and 17 transitions.
   const interval=b.hero&&s.id>10?Math.min(s.interval,2.95-(s.id-10)*.05):s.interval;
-  b.nextAt=now+Math.max(b.hero?1.08:1.15,(interval-(b.phase-1)*.2)*(b.tempo||1));
+  // Halve the cast cycle without cutting the warning players use to dodge.
+  const rest=Math.max(b.hero?1.08:1.15,(interval-(b.phase-1)*.2)*(b.tempo||1));
+  b.nextAt=now+Math.max(.24,(rest-active.attack.warning)/2);
   return [{type:'cast',...active}];
  }
  if(!b.active&&now>=b.nextAt){
@@ -72,7 +74,7 @@ function step(b,now,position=.5,random=Math.random){
   const a=ultimate?{...base,damage:base.damage*2,warning:Math.max(2.1,base.warning),ultimate:true}:base;
   if(ultimate){
    const reduction=b.hero?Math.min(11,Math.max(0,s.id-9))*.5:0;
-   b.nextUltimateAt=now+a.warning+(28+random()*10-reduction)*(b.tempo||1);
+   b.nextUltimateAt=now+a.warning+(28+random()*10-reduction)*(b.tempo||1)/2;
   }
   const p=Math.max(.08,Math.min(.92,Number.isFinite(position)?position:.5));
   const element=a.elements?a.elements[Math.floor((b.sequence-1)/count)%a.elements.length]:undefined;

@@ -3,14 +3,15 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
  const cfg=RAID.liquid,art=raidArt('liquid'),tau=2*Math.PI;
  const pads=[[345,490],[635,443],[1050,445],[1260,666],[475,720],[830,754],[216,631],[1380,550]];
  let tip='',until=0,emerge=0;
+ a.crabAt=elapsed+2.5;
  function say(s,t){tip=s;until=elapsed+t}
  function spawn(){
   if(a.crabs.length>=6||a.kills+a.crabs.length>=cfg.killGoal)return;
   const mutant=raidChooseLiquidMutant(a),hp=heroHP(mutant?10:5);
   const slot=pads.map(([u,v],i)=>({u,v,i})).filter(p=>dist(p,me)>235)
    .sort((p,q)=>Math.min(...a.crabs.map(c=>dist(q,c)),600)-Math.min(...a.crabs.map(c=>dist(p,c)),600))[0];
-  const e=entity('ooze-unit'+(mutant?' liquid-mutant':''),slot.u,slot.v,mutant?132:108,art);
-  Object.assign(e,{mutant,hp,maxHp:hp,hpEl:node('raid-minion-hp',e.el),fire:elapsed+2.7+a.crabs.length*.73,seed:a.liquidSpawnCount*2.4});
+  const e=entity('ooze-unit'+(mutant?' liquid-mutant':''),slot.u,slot.v,mutant?264:216,art);
+  Object.assign(e,{mutant,hp,maxHp:hp,hpEl:node('raid-minion-hp',e.el),fire:elapsed+1.45+a.crabs.length*.38,seed:a.liquidSpawnCount*2.4});
   raidMinionHealth(e);a.crabs.push(e);
   if(mutant)say('푸른 변종 등장 · U로 우선 조준',2.4)
  }
@@ -47,15 +48,15 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
  };
  function enter(){
   const hp=heroHP(390);
-  boss=entity('ooze-unit ooze-queen',me.u<800?1040:560,533,274,art);
+  boss=entity('ooze-unit ooze-queen',me.u<800?1040:560,533,548,art);
   Object.assign(boss,{big:true,id:'liquid',c:{name:'변종 액체 듀미'},hp,maxHp:hp,du:0,dv:0,cast:elapsed+1.2,introUntil:elapsed+1.2});
-  a.nextSkill=elapsed+1.75;a.nextUltimateAt=elapsed+13;immuneUntil=elapsed+1.8;
+  a.nextSkill=elapsed+1.75;a.nextUltimateAt=elapsed+6.5;immuneUntil=elapsed+1.8;
   game.classList.add('boss-active');window.DumiAudio?.setChallenge('liquid-boss');
   say('변종 액체 듀미 등장!',1.6)
  }
  function track(e,dt){
   const d=Math.max(1,dist(e,me)),b=e.big,stop=(b?136:48)*DumiRules.actorScale;
-  const speed=b?136+a.phase*29:e.mutant?116:85+Math.min(a.kills,24);
+  const speed=b?164+a.phase*33:e.mutant?144:108+Math.min(a.kills,24);
   const k=d>stop&&!(elapsed<e.cast)?speed/d:0;
   let du=(me.u-e.u)*k,dv=(me.v-e.v)*k;
   if(!b){
@@ -112,10 +113,10 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
     for(let n=0;n<=a.phase;n++)zone(i,me.u+n*171*Math.cos(t),me.v+n*130*Math.sin(t),136,delay+n*.14,3.7);
     break;
    case 5:
-    zone(i,me.u,me.v,275,2.15,.65);b.cast=elapsed+2.8;a.nextUltimateAt=elapsed+18;a.vortexUsed=true;
+    zone(i,me.u,me.v,275,2.15,.65);b.cast=elapsed+2.8;a.nextUltimateAt=elapsed+9;a.vortexUsed=true;
     break
   }
-  a.nextSkill=elapsed+(i===5?3.7:2.6-a.phase*.25)*(hero?.9:1)
+  a.nextSkill=elapsed+(i===5?2.85:(1.3-a.phase*.125)*(hero?.9:1))
  }
  function hazards(dt){
   for(let j=a.hazards.length-1;j>=0;j--){
@@ -157,12 +158,12 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
     say('30마리 처치 · 동굴이 흔들립니다',1.45)
    }
    if(elapsed>=emerge)enter()
-  }else if(!boss&&elapsed>=a.crabAt){spawn();spawn();a.crabAt=elapsed+5}
+  }else if(!boss&&elapsed>=a.crabAt){spawn();spawn();a.crabAt=elapsed+2.5}
   for(const e of a.crabs){
    track(e,dt);if(mode!=='running')return;
    if(elapsed>=e.fire){
-    if(bolts.filter(q=>q.hostile).length<8)shoot(e,me,true,7);
-    e.fire=elapsed+4+Math.random()*2
+    if(bolts.filter(q=>q.hostile).length<16)shoot(e,me,true,7);
+    e.fire=elapsed+2+Math.random()
    }
   }
   if(boss){
