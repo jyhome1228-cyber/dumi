@@ -40,15 +40,15 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
  function ultimate(){
   if(!sceneInputReady()||playerStunned()||state.hp<=0||(!wreck&&state.level<6)||elapsed<ultimateAt||raid?.transitionAt||raid?.clearPending)return false;
   const range=wreck?560:500,list=targets(),b=list.find(e=>e.big&&(wreck||dist(me,e)<=range));
-  const group=ordered(list.filter(e=>!e.big),range).slice(0,ULTIMATE_TARGET_LIMIT);
+  const group=list.filter(e=>!e.big&&dist(me,e)<=range);
   if(!group.length&&(!b||elapsed<(b.introUntil||0))){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
   ultimateAt=elapsed+ULTIMATE_COOLDOWN;
   const color=wreck?'#7adeff':({red:'#ff9863',cyan:'#83edff',purple:'#d5acff',yellow:'#ffdc69'})[state.color]||'#94ff9c';
   pulse(color,range);window.DumiAudio?.play('slam');
-  for(const e of group){flare(e,color);strike(e,wreck?e.hp:2,'stomp')}
+  for(const e of group){flare(e,color);strike(e,e.hp??2,'stomp')}
   const protectedBoss=b&&elapsed<(b.introUntil||0);
   if(b&&!protectedBoss){flare(b,'#ffe488');strike(b,ULTIMATE_DAMAGE,'stomp')}
-  popup(['듐 이펙트',group.length?group.length+'마리 적중':'',b&&!protectedBoss?'보스 50 피해':''].filter(Boolean).join(' · '),'#fff2ae');
+  popup(['듐 이펙트',group.length?group.length+'마리 처치':'',b&&!protectedBoss?'보스 50 피해':''].filter(Boolean).join(' · '),'#fff2ae');
   ui();return true
  }
  function clearShots(radius,count=Infinity){
