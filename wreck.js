@@ -4,14 +4,14 @@ function wreckBounds(u,v){
 }
 function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
  const art=window.DumiAbyssArt,start=elapsed;
- const deep=raid.phase===2,hp=heroHP(deep?1500:300);
+ const deep=raid.phase===2,hp=heroHP(deep?1875:375);
  root.classList.toggle('shallows',!deep);
  const king=entity('wreck-king',800,429,deep?338:234,deep?art.abyssFront:art.normalLeft);
  game.classList.add('boss-active');
  boss=Object.assign(king,{big:true,c:{name:deep?'심연의 듀라켄':'듀라켄',hex:'#6ff3ff'},hp,maxHp:hp,x:.5,z:0,introUntil:start+1.25});
  bossHP();immuneUntil=Math.max(immuneUntil,start+2);
  const zones=[],tau=2*Math.PI;
- let skill=0,next=start+2,spawn=start+3,drop=start+4,volley=start+4.5,collapse=start+15,shield=null,tipEnd=0,side=1;
+ let skill=0,next=start+2,spawn=start+3,drop=start+4,volley=start+3.6,collapse=start+12,shield=null,tipEnd=0,side=1;
  function tip(t,duration){setText(notice,t);notice.hidden=false;tipEnd=elapsed+duration}
  tip(!deep?'햇살의 난파선  ·  좌우로 먹물을 피하세요':'심연의 난파선   ·   붉은 원을 피하세요',2);
  const gauge=node('wreck-cast',root);
@@ -40,7 +40,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
   shield={u,v,el:circle('wreck-safe',u,v,139),end:elapsed+(hero?1.74:2.12)};
   shield.el.innerHTML='<b>보호막</b>';root.classList.add('pressure');
   tip('심해 붕괴  ·  푸른 보호막 안으로!',shield.end-elapsed);
-  next=shield.end+1;volley=shield.end+1.45;collapse=elapsed+(hero?13:16)
+  next=shield.end+1;volley=shield.end+1.45;collapse=elapsed+(hero?11:13)
  }
  function pattern(rage){
   const u=me.u,v=me.v;
@@ -76,11 +76,11 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    king.img.style.scale=king.u>me.u?'1 1':'-1 1';
    king.el.classList.toggle('casting',volley-elapsed<.65);
    if(elapsed>=volley){
-    fan(king,rage?5:3,.32,13);volley=elapsed+3.9/speed
+    fan(king,rage?7:5,.26,15);volley=elapsed+3.05/speed
    }
    if(elapsed>=next){
     zone('tentacles',me.u,me.v,114,1.3,.48,18);
-    tip('촉수 강타  ·  붉은 그림자 밖으로!',1.3);next=elapsed+5.6/speed
+    tip('촉수 강타  ·  붉은 그림자 밖으로!',1.3);next=elapsed+4.25/speed
    }
   }else if(elapsed>=collapse)pressure();
   if(shield){
@@ -95,20 +95,20 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
     tip(safe?'보호 성공':'심해 붕괴',.8)
    }
   }else if(deep){
-   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+3.05/speed}
+   if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+2.48/speed}
    king.el.classList.toggle('casting',volley-elapsed<.55);
    if(elapsed>=volley){
-    fan(king,rage?9:5,.207,22);
+    fan(king,rage?11:7,.19,23);
     if(rage)for(let i=0;i<12;i++)shoot(king,me,true,21,(i+.5)*tau/12);
-    volley=elapsed+3.15/speed
+    volley=elapsed+2.55/speed
    }
   }
-  if(deep&&elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+4.3/speed}
+  if(deep&&elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+3.4/speed}
   for(const c of raid.crabs){
    const d=dist(c,me),a=Math.atan2(me.v-c.v,me.u-c.u),pace=d>340?110:d<155?-68:0;
    move(c,dt*(pace*Math.cos(a)-c.side*65*Math.sin(a)),dt*(pace*Math.sin(a)+c.side*65*Math.cos(a)));
    c.x=c.u/1600;c.z=ground-c.v/900;c.img.style.scale=c.u>me.u?'1 1':'-1 1';paint(c);
-   if(!shield&&elapsed>=c.fire){fan(c,rage?3:1,.27,16);c.fire=elapsed+3.8/speed}
+   if(!shield&&elapsed>=c.fire){fan(c,rage?3:1,.27,16);c.fire=elapsed+3.2/speed}
   }
   if(!me.perched&&dist(king,me)<112*DumiRules.actorScale)hurt(deep?24:12);
   if(mode!=='running')return;
@@ -126,14 +126,5 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    }
   }
   if(elapsed>=drop){if(items.length<3)item(nativeAbyssDropKind());drop=elapsed+(hero?8:6)}
-  for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(o,me)<70&&state.hp<100;
-   if(!take&&elapsed-o.born<16)continue;
-   o.el.remove();items.splice(i,1);
-   if(take){
-    const gain=Math.min(100-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);
-    state.hp+=gain;state.count=(state.count||0)+1;popup('HP +'+gain,'#caffcf');window.DumiAudio?.play('pickup')
-   }
-  }
  }
 }

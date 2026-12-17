@@ -65,7 +65,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
    const n=key==='machine-rockets'?5:key==='cannon-pillar'?3:1;
    for(let i=0;i<n;i++)zone(p,me.u+(i%2?1:-1)*Math.ceil(i/2)*145,me.v+Math.sin(i*2)*65,n===1?157:104,delay+i*.12)
   }
-  a.nextSkill=elapsed+(rage?2.25:3.1)*(hero?.87:1)
+  a.nextSkill=elapsed+(rage?1.92:2.48)*(hero?.87:1)
  }
  function track(e,dt,speed,stop){
   const d=Math.max(1,dist(e,me)),step=d>stop?speed/d:0;
@@ -84,22 +84,13 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   if(a.machineTransitionUntil>elapsed){setText(notice,names[a.completed-1]+' 격파 · 동력핵 붕괴');notice.hidden=false;return}
   a.machineTransitionUntil=0;
   if(!boss&&state.level>=levels[a.completed])enter(a.completed);
-  if(elapsed>=a.crabAt){cannon();if(!boss)cannon();a.crabAt=elapsed+3.5}
+  if(elapsed>=a.crabAt){cannon();if(!boss)cannon();a.crabAt=elapsed+2.9}
   if(elapsed>=a.nextDrop){if(items.length<3)item(nativeAbyssDropKind());a.nextDrop=elapsed+2.6+Math.random()*.8}
-  for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(o,me)<70&&state.hp<100;
-   if(!take&&elapsed-o.born<16)continue;
-   o.el.remove();items.splice(i,1);
-   if(take){
-    const gain=Math.min(100-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);
-    state.hp+=gain;state.count=(state.count||0)+1;popup('HP +'+gain,'#caffcf');window.DumiAudio?.play('pickup')
-   }
-  }
   raidTickMalfunction(a,boss);
   for(const e of a.crabs){
    track(e,dt,88+12*a.completed,214);
    if(mode!=='running')return;
-   if(elapsed>=e.fire&&dist(e,me)<700){shoot(e,me,true,8);e.fire=elapsed+4.8+Math.random()}
+   if(elapsed>=e.fire&&dist(e,me)<700){shoot(e,me,true,8);e.fire=elapsed+3.8+Math.random()}
   }
   if(boss){
    const b=boss,rage=b.hp<=b.maxHp*.5;

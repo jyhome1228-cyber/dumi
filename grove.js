@@ -199,6 +199,30 @@ function openGrove(wreck=false){
   if(elapsed>=q.until){q.el.remove();fieldRare.splice(fieldRare.indexOf(q),1)}
   else if(dist(me,q)<79)collectRareField(q)
  }
+ // Compare the floating pickup with the whole standing sprite, including its feet.
+ let fullTipAt=0;
+ function raidPickups(){
+  const cap=stateHpCap(state);
+  for(let i=items.length-1;i>=0;i--){
+   const o=items[i],value=o.id==='berry'?10:o.id==='forest'?20:o.id==='light'?5:0;
+   if(!value)continue;
+   const dy=Math.max(0,Math.abs(o.v-me.v)-me.size*.36);
+   const near=Math.hypot(o.u-me.u,dy*1.32)<84;
+   const gain=near?Math.min(value,cap-state.hp):0;
+   if(gain<=0&&elapsed-o.born<16){
+    if(near&&!o.fullTip&&elapsed>=fullTipAt){
+     popup('체력이 가득 찼어요','#fff3b0');o.fullTip=true;fullTipAt=elapsed+3
+    }
+    continue
+   }
+   o.el.remove();items.splice(i,1);
+   if(gain>0){
+    state.hp+=gain;state.count=(state.count||0)+1;
+    popup((o.id==='berry'?'사과':o.id==='forest'?'숲의 기운':'빛')+' · HP +'+gain,'#caffcf');
+    window.DumiAudio?.play('pickup')
+   }
+  }
+ }
  function item(id,p=spot(105)){
   if(!p)return;
   const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
@@ -303,7 +327,7 @@ function openGrove(wreck=false){
  function scaledDamage(amount){
   if(amount<=0)return 0;
   const bossLive=bossMob&&bossMob.hp>0;
-  const factor=bossLive?(hero&&!wreck?1.52:hero?1.38:1.14):(hero?1.14:1.04);
+  const factor=wreck?(bossLive?(hero?1.62:1.34):(hero?1.3:1.16)):bossLive?(hero?1.52:1.14):(hero?1.14:1.04);
   const limit=wreck?(hero?61:52):(hero?68:60);
   return Math.max(amount,Math.min(limit,Math.round(amount*factor)))
  }
@@ -336,7 +360,7 @@ function openGrove(wreck=false){
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
   const pitch=hostile?1.32:1;
-  const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
+  const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(wreck?(from.big?382:330):from.big?335:290):wreck?800:540;
   const b=node('glade-bolt'+(hostile?' hostile':''));{b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
   if(hostile&&from.big&&from===bossMob)fx.cast(from);
   if(hostile){node('bolt-foot',b);const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
@@ -828,7 +852,7 @@ function openGrove(wreck=false){
    const battle=(liquid?createLiquid:giant?createGiant:createFactory)({fx,raid,me,bolts,impact,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
    bossMob=boss;camera();skillUI();
    return {update(dt){
-    elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);
+    elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);raidPickups();
     if(mode!=='running')return;
     tickRareField();
     if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
@@ -843,6 +867,7 @@ function openGrove(wreck=false){
   return {update(dt){
    elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);
    if(mode!=='running')return;
+   raidPickups();
    if(raid.transitionAt){
     if(battle){
      battle=null;bossMob=null;skillUI();

@@ -13,10 +13,10 @@ function giantHit(a,b,power){
  finishNativeAbyss(true,'듀골리앗을 격파했습니다!')
 }
 function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){
- const hp=heroHP(1000),b=entity('gorge-titan',980,531,386,raidArt('giant'));
+ const hp=heroHP(1300),b=entity('gorge-titan',980,531,386,raidArt('giant'));
  boss=Object.assign(b,{big:true,id:'giant',c:{name:'듀골리앗'},hp,maxHp:hp,introUntil:1.3,du:0,dv:0,cast:0});
  game.classList.add('boss-active');window.DumiAudio?.setChallenge('giant-boss');
- immuneUntil=1.8;a.nextSkill=2.5;a.nextUltimateAt=24;a.rootUntil=0;
+ immuneUntil=1.8;a.nextSkill=2.5;a.nextUltimateAt=18;a.rootUntil=0;
  let message='듀골리앗 등장 · 붉은 범위를 피하세요',until=2;
  function say(s,t){message=s;until=elapsed+t}
  function resize(q,r){
@@ -38,7 +38,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
   switch(index){
    case 0:
     mark(0,me.u,me.v,157+stage*11,delay,.4);
-    if(stage===3)mark(0,me.u+Math.cos(angle)*244,me.v+Math.sin(angle)*184,145,delay+.33,.4);
+    if(stage>=2)mark(0,me.u+Math.cos(angle)*244,me.v+Math.sin(angle)*184,145,delay+.33,.4);
     break;
    case 1:
     for(let i=0;i<stage+2;i++){
@@ -55,7 +55,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
     break;
    case 3:
     mark(3,b.u,b.v,109,delay,2.8,'wave');
-    if(stage>1)mark(3,b.u,b.v,109,delay+.94,2.8,'wave');
+    if(stage>1||hero)mark(3,b.u,b.v,109,delay+.94,2.8,'wave');
     break;
    case 4:
     for(const t of stage===3?[angle-.31,angle,angle+.31]:[angle]){
@@ -90,7 +90,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
     q.live=true;q.el.classList.add('live');
     if(q.type!=='spot'||q.index===0)window.DumiAudio?.play('slam')
    }
-   if(q.type==='wave'){resize(q,109+440*t);fx.ring(q.u,q.v,q.r)}
+   if(q.type==='wave'){resize(q,109+500*t);fx.ring(q.u,q.v,q.r)}
    const danger=q.type==='wave'?Math.abs(d-q.r)<34:q.type==='haven'?d>q.r:d<q.r;
    if(!danger||q.hit||(me.perched&&q.type==='wave'))continue;
    const old=state.hp;
@@ -107,15 +107,6 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
    if(items.length<4)item(nativeAbyssDropKind());
    a.nextDrop=elapsed+2.6+Math.random()*.8
   }
-  for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(o,me)<70&&state.hp<100;
-   if(!take&&elapsed-o.born<16)continue;
-   o.el.remove();items.splice(i,1);
-   if(!take)continue;
-   const gain=Math.min(100-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);
-   state.hp+=gain;state.count=(state.count||0)+1;
-   popup('HP +'+gain,'#caffcf');window.DumiAudio?.play('pickup')
-  }
  }
  return dt=>{
   const phase=b.hp>b.maxHp*.7?1:b.hp>b.maxHp*.3?2:3;
@@ -124,7 +115,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
    if(!a.hazards.some(q=>q.type==='haven'))say(phase===2?'2단계 · 연속 충격파':'3단계 · 듀골리앗 분노',1.4)
   }
   const d=dist(b,me),stopped=elapsed<Math.max(b.introUntil,b.stunnedUntil||0);
-  const speed=stopped||elapsed<b.cast||d<134*DumiRules.actorScale?0:(56+phase*13)/d;
+  const speed=stopped||elapsed<b.cast||d<134*DumiRules.actorScale?0:(71+phase*17)/d;
   const [du,dv]=move(b,(me.u-b.u)*speed*dt,(me.v-b.v)*speed*dt);
   b.du=du/(dt||1);b.dv=dv/(dt||1);
   b.img.style.scale=b.u<me.u?'-1 1':'1 1';
@@ -139,8 +130,8 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
   if(!stopped&&elapsed>=a.nextSkill){
    const ultimate=elapsed>=a.nextUltimateAt;
    cast(ultimate?5:a.skill++%5);
-   if(ultimate)a.nextUltimateAt=elapsed+27;
-   a.nextSkill=elapsed+(ultimate?5.5:4.3-(phase-1)*.38)*(hero?.91:1)
+   if(ultimate)a.nextUltimateAt=elapsed+21;
+   a.nextSkill=elapsed+(ultimate?4.6:3.35-(phase-1)*.32)*(hero?.91:1)
   }
   hazards();if(mode!=='running')return;
   recover();

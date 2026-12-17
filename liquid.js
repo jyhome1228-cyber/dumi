@@ -46,16 +46,16 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   finishNativeAbyss(true,'변종 액체 듀미를 격파했습니다!')
  };
  function enter(){
-  const hp=heroHP(cfg.max-cfg.minionScore);
+  const hp=heroHP(390);
   boss=entity('ooze-unit ooze-queen',me.u<800?1040:560,533,274,art);
   Object.assign(boss,{big:true,id:'liquid',c:{name:'변종 액체 듀미'},hp,maxHp:hp,du:0,dv:0,cast:elapsed+1.2,introUntil:elapsed+1.2});
-  a.nextSkill=elapsed+1.75;a.nextUltimateAt=elapsed+17;immuneUntil=elapsed+1.8;
+  a.nextSkill=elapsed+1.75;a.nextUltimateAt=elapsed+13;immuneUntil=elapsed+1.8;
   game.classList.add('boss-active');window.DumiAudio?.setChallenge('liquid-boss');
   say('변종 액체 듀미 등장!',1.6)
  }
  function track(e,dt){
   const d=Math.max(1,dist(e,me)),b=e.big,stop=(b?136:48)*DumiRules.actorScale;
-  const speed=b?112+a.phase*24:e.mutant?116:85+Math.min(a.kills,24);
+  const speed=b?136+a.phase*29:e.mutant?116:85+Math.min(a.kills,24);
   const k=d>stop&&!(elapsed<e.cast)?speed/d:0;
   let du=(me.u-e.u)*k,dv=(me.v-e.v)*k;
   if(!b){
@@ -112,10 +112,10 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
     for(let n=0;n<=a.phase;n++)zone(i,me.u+n*171*Math.cos(t),me.v+n*130*Math.sin(t),136,delay+n*.14,3.7);
     break;
    case 5:
-    zone(i,me.u,me.v,275,2.15,.65);b.cast=elapsed+2.8;a.nextUltimateAt=elapsed+22;a.vortexUsed=true;
+    zone(i,me.u,me.v,275,2.15,.65);b.cast=elapsed+2.8;a.nextUltimateAt=elapsed+18;a.vortexUsed=true;
     break
   }
-  a.nextSkill=elapsed+(i===5?4.2:3.18-a.phase*.31)*(hero?.9:1)
+  a.nextSkill=elapsed+(i===5?3.7:2.6-a.phase*.25)*(hero?.9:1)
  }
  function hazards(dt){
   for(let j=a.hazards.length-1;j>=0;j--){
@@ -147,14 +147,6 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
    if(items.length<4)item(nativeAbyssDropKind());
    a.nextDrop=elapsed+2.6+Math.random()*.8
   }
-  for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(o,me)<70&&state.hp<100;
-   if(!take&&elapsed-o.born<16)continue;
-   o.el.remove();items.splice(i,1);
-   if(!take)continue;
-   const gain=Math.min(100-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);
-   state.hp+=gain;state.count=(state.count||0)+1;popup('HP +'+gain,'#caffcf');window.DumiAudio?.play('pickup')
-  }
  }
  for(let i=0;i<5;i++)spawn();
  return dt=>{
@@ -170,7 +162,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
    track(e,dt);if(mode!=='running')return;
    if(elapsed>=e.fire){
     if(bolts.filter(q=>q.hostile).length<8)shoot(e,me,true,7);
-    e.fire=elapsed+5+Math.random()*3
+    e.fire=elapsed+4+Math.random()*2
    }
   }
   if(boss){
