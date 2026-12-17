@@ -18,6 +18,7 @@ function createVents({node,me,dist,hurt,land}){
   }
   for(let i=vents.length-1;i>=0;i--){
    const z=vents[i],t=elapsed-z.at;
+   DumiKinetic.paint(z.el,'pillar',t,.7,'fire');
    if(t<0)z.el.style.setProperty('--fill',1+t/config.warning);
    else if(t<.7){
     z.el.classList.add('active');

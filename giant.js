@@ -13,7 +13,7 @@ function giantHit(a,b,power){
  b.el.classList.add('fallen');
  finishNativeAbyss(true,'듀골리앗을 격파했습니다!')
 }
-function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){
+function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){
  const hp=heroHP(1000),b=entity('gorge-titan',980,531,386,raidArt('giant'));
  boss=Object.assign(b,{big:true,id:'giant',c:{name:'듀골리앗'},hp,maxHp:hp,introUntil:1.3,du:0,dv:0,cast:0});
  game.classList.add('boss-active');window.DumiAudio?.setChallenge('giant-boss');
@@ -91,7 +91,7 @@ function createGiant({raid:a,me,item,items,entity,paint,move,dist,hurt,node,noti
     q.live=true;q.el.classList.add('live');
     if(q.type!=='spot'||q.index===0)window.DumiAudio?.play('slam')
    }
-   if(q.type==='wave')resize(q,109+440*t);
+   if(q.type==='wave'){resize(q,109+440*t);fx.ring(q.u,q.v,q.r)}
    const danger=q.type==='wave'?Math.abs(d-q.r)<34:q.type==='haven'?d>q.r:d<q.r;
    if(!danger||q.hit||(me.perched&&q.type==='wave'))continue;
    const old=state.hp;

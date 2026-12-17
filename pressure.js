@@ -1,5 +1,5 @@
 // Additional patterns use the simulation clock and ground-plane coordinates.
-function createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stage}){
+function createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage}){
  let owner=null,phase=0,next=0,sequence=0;
  const pending=[],caption=node('pressure-tip',root);
  caption.hidden=true;
@@ -61,6 +61,8 @@ function createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stag
   }
   for(let i=pending.length-1;i>=0;i--){
    const q=pending[i],t=elapsed-q.at;
+   if(q.kind==='ring'){fx.ring(q.u,q.v,156);fx.ring(q.u,q.v,q.r);if(t>=0)fx.ring(q.u,q.v,156+(q.r-156)*Math.min(1,t/.32))}
+   if(q.kind==='fan'&&t<0)fx.ring(q.u,q.v,20+70*Math.min(1,-t))
    if(q.kind==='seal')DumiKinetic.paint(q.el,'seal',t,.32,wreck?(root.classList.contains('ooze')?'slime':root.classList.contains('factory')?'iron':root.classList.contains('gorge')?'stone':'sea'):DumiKinetic.region(stage));
    if(t<0){q.el.style.setProperty('--fill',1+t/(q.at-q.start));continue}
    if(!q.fired){

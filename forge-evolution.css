@@ -69,3 +69,17 @@ html body #dialog.equipment-v143 .equipment-items .gem-card :is(span,small,em){f
 }
 html body #dialog.whale-panel .duvk-evolution-shortcut{display:block;width:100%;min-height:41px;margin:10px 0!important;font-size:13px!important}
 html body #dialog.whale-panel #duvkEvolution{scroll-margin-top:90px}
+
+/* The detail artwork must fit its own track, including on narrow tablets. */
+html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail>.gem-detail-art{
+ min-width:0!important;width:100%!important;max-width:100%;box-sizing:border-box;
+ display:grid;justify-items:center;align-content:center;gap:4px;
+ padding:4px 0!important;background:transparent!important;isolation:isolate
+}
+html body #dialog.equipment-v143 .equipment-workspace .gem-detail-art img{
+ display:block;max-width:100%!important;object-fit:contain;position:static
+}
+html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail>div:nth-child(2){
+ min-width:0;overflow-wrap:anywhere;word-break:keep-all
+}
+html body #dialog.equipment-v143 .equipment-workspace .gem-forge-detail button{width:min(100%,160px)!important;box-sizing:border-box}

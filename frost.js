@@ -1,5 +1,5 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
-function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt:takeHit,dist,impact,say,bolts}){
+function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt:takeHit,dist,impact,say,bolts}){
  const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
  const b=Object.assign(entity(thunder?'thunder-lord':altar?'altar-lord':wolf?'storm-lord':titan?'earth-lord':dark?'chaos-lord':zero?'rift-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,thunder?523:altar?527:wolf?505:titan?504:dark?512:zero?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,thunder?302:altar?300:wolf?288:titan?301:dark?280:zero?274:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
@@ -111,15 +111,16 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
     el.hidden=t< -1.25;
     if(!el.hidden&&!z.prompted){say('두 번째 푸른 별로 이동하세요');z.prompted=true}
    }
-   if(!el.hidden&&['rain','zones','columns'].includes(a.kind)&&!a.safe&&!el.classList.contains('refuge'))
+   if(!el.hidden&&!(titan&&a.kind==='columns')&&['rain','zones','columns'].includes(a.kind)&&!a.safe&&!el.classList.contains('refuge'))
     DumiKinetic.paint(el,a.kind,t,Math.min(.65,a.duration||.48),DumiKinetic.region(c.id));
    if((altar||wolf||desert)&&t<0)pattern.preview(z,t);
-   if(t<0){el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((zero||phoenix||canyon||sky||stars)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
+   if(t<0){fx.zone(z,b);el.style.setProperty('--fill',Math.max(0,1+t/a.warning));if((zero||phoenix||canyon||sky||stars)&&a.kind==='rain')el.style.setProperty('--fall',Math.min(0,t*450)+'px');continue}
    el.classList.add('active');
    if(pattern){
     lowWave=a.kind==='groundWave';
     const retain=pattern.cast(z,t,dt);
     lowWave=false;
+    fx.zone(z,b);
     if(retain)continue
    }
    else if(a.kind==='crown'){
@@ -127,10 +128,11 @@ function createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mush
     for(let j=-n;j<=n;j++)shoot(b,z,true,a.damage,j*.19)
    }else if(a.kind==='groundWave'){
     const radius=105+t*505;
-    el.style.setProperty('--wave',radius/105);
+    el.style.setProperty('--wave',radius/105);fx.zone(z,b);
     if(!me.perched&&Math.abs(dist(me,z)-radius)<33)hurt(a.damage);
     if(radius<1280)continue
    }else if(t<(a.duration||.48)){
+    fx.zone(z,b);
     if(dist(me,z)<z.r){hurt(a.damage);if(a.kind==='slowZone')slowEnd=elapsed+.25}
     continue
    }

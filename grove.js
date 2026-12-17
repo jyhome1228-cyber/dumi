@@ -90,6 +90,8 @@ function openGrove(wreck=false){
  const scaleAt=v=>.69+.39*v/H;
  let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
  function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
+ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const fx=createArenaDepth(field,state.mapStage,raid,calm);
  const actorScale=DumiRules.actorScale;
  const bossScale=.91;
  const bossClass=/\b(glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen|[a-z]+-lord)\b/;
@@ -292,7 +294,7 @@ function openGrove(wreck=false){
   const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
   const b=node('glade-bolt'+(hostile?' hostile':''));{b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
   if(hostile){node('bolt-foot',b);const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
-  bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed/pitch,born:elapsed,hostile,power,end:elapsed+(hostile?2.65:1.9)})
+  bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed/pitch,born:elapsed,large:!!from.big,color:!from.big&&from.color?({cyan:"#cd84ff",red:"#ff8265",purple:"#9b8bff"}[from.color]):null,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
  function attackGrove(priority=false){
   if((factory&&raid.machineTransitionUntil)||((giant||liquid)&&playerStunned()))return;
@@ -325,10 +327,10 @@ function openGrove(wreck=false){
    b.u=a;b.v=c;
    if(!gone&&b.hostile&&!me.perched&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
    else if(!gone&&!b.hostile){const e=targets().find(e=>(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e){strike(e,b.power);gone=true}}
-   if(gone){b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
+   if(gone){if(b.hostile&&elapsed<b.end)fx.shatter(a,c,b.color);b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
     const altitude=38*actorScale+(b.hostile&&!calm?14*Math.sin(Math.min(1,(elapsed-b.born)/.76)*Math.PI):0);
-    if(b.hostile)b.el.style.setProperty('--bolt-z',altitude+'px');
+    if(b.hostile){fx.bolt(b,altitude,depth);if(b.el.hidden)continue;b.el.style.setProperty('--bolt-z',altitude+'px')}
     b.el.style.transform='translate('+a+'px,'+(c-altitude*depth)+'px) scale('+depth+')'+(!b.hostile||b.el.classList.contains('mirror-blade')?' rotate('+Math.atan2(b.dy,b.dx)+'rad)':'');
     b.el.style.zIndex=Math.round(c)+2;
     if(b.focus||b.hostile)b.el.style.setProperty('--bearing',Math.atan2(b.dy,b.dx)+'rad')
@@ -429,7 +431,7 @@ function openGrove(wreck=false){
   const lean=lunging?e.ax*13:bracing?-Math.sign(faceX)*6:Math.sin(e.stride*2)*step*4;
   const bounce=bracing?-.15:elapsed<e.kick?.13:step*.09+breath*.018;
   e.img.style.transform='translateY('+(-lift)+'px) rotate('+lean+'deg) scale('+(1-bounce*.62)+','+(1+bounce)+')';
-  e.el.classList.toggle('lunging',lunging);
+  fx.mob(e);e.el.classList.toggle('lunging',lunging);
   e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
  }
  function jumpGrove(){
@@ -445,7 +447,6 @@ function openGrove(wreck=false){
   const a=d||mobileStickX||Number(held.has('right'))-Number(held.has('left')),b=d?0:mobileStickY||Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
   dashX=forward?0:raidControlDirection(a,raid)||(!b?attackDirection:0);dashY=forward||b;dashEnd=elapsed+.25;me.el.classList.add('charging-dash');rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
  }
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let flightStart=-1,bank=0,lastWake=0;
  function fly(dx,dy,dt,jumpHeight){
   const moving=Math.hypot(dx,dy)>.01;
@@ -475,8 +476,9 @@ function openGrove(wreck=false){
   }
  }
  const wind=sky?createSkyWind({node,field,me,move,root}):null;
- const pressure=createBossPressure({hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
+ const pressure=createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
  function walk(dt){
+  fx.begin(elapsed,scale);
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
@@ -558,6 +560,7 @@ function openGrove(wreck=false){
   if(travel>1560){g.el.remove();gust=null;return}
   const u=g.dir===1?50+travel:1550-travel;
   g.front.style.transform='translateX('+u+'px) scaleX('+g.dir+')';
+  if(t>=0){fx.wall(u,280,u,g.gap-g.half);fx.wall(u,g.gap+g.half,u,840)}
   if(t>=0&&!g.hit&&Math.abs(me.u-u)<43&&Math.abs(me.v-g.gap)>g.half){
    g.hit=true;hurt(30)
   }
@@ -596,6 +599,7 @@ function openGrove(wreck=false){
     if(r>880){q.el.remove();roots.splice(i,1);continue}
     q.el.style.opacity=t< -1.2?0:t<0?.65:1;
     q.el.style.transform='translate(-50%,-50%) scale('+r/400+')';
+    if(t>=0)fx.ring(800,545,r);
     if(t>=0&&!q.hit&&!me.perched&&Math.abs(dist(me,{u:800,v:545})-r)<26){q.hit=true;hurt(30);if(mode!=='running')return}
    }
    return
@@ -621,6 +625,7 @@ function openGrove(wreck=false){
    const r=roots[j],t=elapsed-r.at;
    if(t>.68){r.el.remove();roots.splice(j,1);continue}
    if(r.safe)continue;
+   DumiKinetic.paint(r.el,dew?'wave':gold?'bloom':'roots',t,.68,dew?'sea':gold?'fire':'leaf');
    if(t<0){r.el.style.opacity=Math.max(.45,1+t*.52);continue}
    r.el.classList.add('sprout');
    if(dist(me,r)<(gold?94:105)){hurt(gold||dew?30:26);if(mode!=='running')return}
@@ -634,7 +639,7 @@ function openGrove(wreck=false){
    for(const q of [...enemies,...bolts,...items]){q.line?.remove();q.el.remove()}
    enemies.length=bolts.length=items.length=0;
    state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2);
-   fight=createFieldFight({thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
+   fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
    bossMob=fight.boss;skillUI()
   }
   if(sea&&elapsed>=bubbleAt){
@@ -721,7 +726,7 @@ function openGrove(wreck=false){
   grounded=true;airJumpUsed=false;vy=0;slamActive=slamArmed=false;root.classList.add('wreck');game.classList.add('in-wreck');
   if(factory||giant||liquid){
    root.classList.add(liquid?'ooze':giant?'gorge':'factory');
-   const battle=(liquid?createLiquid:giant?createGiant:createFactory)({raid,me,bolts,impact,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
+   const battle=(liquid?createLiquid:giant?createGiant:createFactory)({fx,raid,me,bolts,impact,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
    bossMob=boss;camera();skillUI();
    return {update(dt){
     elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);
