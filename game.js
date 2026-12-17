@@ -621,7 +621,7 @@ function renderMapLobby(c){
  return '<section class="lobby-world map-lobby" id="lobbyWorld" tabindex="0" aria-label="듀미 마을 · 방향키, WASD 또는 잔디밭 터치로 이동 · 스페이스바로 점프">'+
  '<div class="lobby-top"><button type="button" id="chooseCharacter" class="lobby-profile" aria-label="캐릭터 변경"><span class="lobby-profile-portrait"><img src="'+src(c.stage,1,false,c.color)+'" alt=""></span><span class="lobby-profile-info"><b>'+c.name+(state.enhance?' '+enhancementBadge(state.enhance):'')+'</b><small>Lv.'+(records.selectedStage!==1?1:c.level)+' · HP '+state.hp+'</small><span>캐릭터 변경</span></span></button><div class="lobby-location"><img class="logo" src="assets/vector/logo.svg" alt="듀미의 삶"><div class="lobby-location-name">듀미 마을</div></div><div class="lobby-crystal-slot">'+(pending?crystalButtonHTML():'')+'</div></div>'+
  '<img class="lobby-house" src="assets/house.png" alt="" aria-hidden="true">'+
- '<div class="lobby-patrol" id="lobbyPatrol"><span class="lobby-patrol-name">'+c.name+'</span><img id="lobbySprite" src="'+src(c.stage,5,false,c.color)+'" alt="'+c.name+'"><i></i></div>'+
+ '<div class="lobby-patrol" id="lobbyPatrol"><span class="lobby-patrol-name">'+c.name+'</span><img id="lobbySprite" draggable="false" role="button" tabindex="0" aria-label="내 듀미 톡톡 · 1 BP 획득, 1% 확률로 10 BP" title="톡톡! +1 BP · 1% 확률로 +10 BP" src="'+src(c.stage,5,false,c.color)+'" alt="'+c.name+'"><i></i></div>'+
  '<nav class="lobby-destinations lobby-left" aria-label="성장 및 수집">'+destination('enhanceOpen','듀미 강화소','', 'assets/crystal.webp')+destination('openGear','장비',DumiMarket.art(DumiMarket.gear[4]))+destination('openItems','아이템','','assets/drops/drop11.png')+destination('dialogCollection','듀미의 도감','',src(c.stage,1,false,c.color))+destination('dialogRecords','모험 기록실','▤')+'</nav>'+
  '<nav class="lobby-destinations lobby-right" aria-label="동반자 및 도움말">'+destination('dialogWhale','듀브크 소환','',duvkArt('dragon',10,c.color)[0],true)+destination('lobbyManage','듀브크 관리','',duvkArt('whale',10,c.color)[0],true)+destination('openMarket','거래소','','assets/drops/drop21.png')+destination('lobbyGift','선물함','🎁','',true)+destination('dialogHelp','게임 방법','?')+'</nav>'+
  '<div class="lobby-footer"><div class="lobby-adventure"><div class="map-switch"><button type="button" class="map-arrow" data-step="-1" aria-label="이전 맵"></button><button class="stage-picker secondary" id="chooseStage" title="던전 선택" aria-live="polite">'+villageMapCard(records.selectedStage)+'</button><button type="button" class="map-arrow" data-step="1" aria-label="다음 맵"></button></div><button class="primary" id="start">모험 시작</button></div></div></section>';
@@ -661,6 +661,14 @@ function mountLobby(c){
  };
  card.addEventListener('click',e=>{if(swiped&&e.detail)e.stopImmediatePropagation();swiped=false},true);
  mountVillage(world,Array.from({length:6},(_,i)=>src(c.stage,i,false,c.color)),()=>mode==='ready'&&!$('accountDialog').open&&!$('gameSettings')?.open&&!window.DumiSave?.isBusy(),{
+  petReward(){
+   const before=Number(records.bp)||0;
+   if(before>=100000000)return 0;
+   records.bp=Math.min(100000000,before+(Math.random()<.01?10:1));
+   if(!DumiRecords.save(gameStorage,records)){records.bp=before;return 0}
+   setText($('bpCount'),records.bp.toLocaleString('ko-KR'));
+   return records.bp-before
+  },
   wear:(base,a)=>Wardrobe.dress(base,a,c.stage,c.color),friends:[DumiCollection.byId('starter'),...DumiCollection.all.filter(d=>records.owned[d.id]>0)].filter(d=>d.id!==c.id),
   image:(d,i)=>src(d.stage,i,false,d.color),
   mounts:['whale','dragon','theDragon'].filter(id=>records[id+'Owned']>0).map(id=>({id,filter:duvkPaintFilter(id)}))

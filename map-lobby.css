@@ -133,3 +133,27 @@ html body #overlay.splash #dialog .lobby-adventure #start:before,html body #over
 html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-right{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:thin;min-width:0;justify-content:flex-start}
 html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-right>*{flex-shrink:0}
 html body:not(:has(#game.map-lobby-context #overlay:not(.hidden)))>header .header-records{font-size:12px!important;padding-inline:5px!important}
+
+#lobbyWorld #lobbySprite{pointer-events:auto;cursor:pointer;user-select:none;touch-action:manipulation;-webkit-touch-callout:none}
+#lobbyWorld #lobbySprite:focus-visible{outline:2px solid #ffed9b;border-radius:45%}
+#lobbyWorld .village-reward{
+ position:absolute;z-index:5;pointer-events:none;white-space:nowrap;
+ color:#fffbd7;background:linear-gradient(#287544,#11402e);border:1px solid #f7df89;border-radius:24px;
+ padding:4px 12px;font:900 clamp(15px,1.25vw,21px)/1.2 Pretendard,sans-serif;
+ box-shadow:0 3px 0 #15362488,0 0 14px #ffed9877;text-shadow:0 1px 2px #173f26;
+ animation:villageGain .89s ease-out both
+}
+#lobbyWorld .village-reward.lucky{
+ color:#60370a;background:linear-gradient(#fff7c3,#ffbd34);border:2px solid #fff4aa;
+ text-shadow:0 1px #ffed92;box-shadow:0 0 22px #fff3a9,0 3px 0 #975d18;
+ font-size:clamp(18px,1.6vw,25px);animation-duration:1.05s
+}
+@keyframes villageGain{
+ 0%{transform:translate(-50%,-100%) scale(.7)}
+ 22%{transform:translate(-50%,calc(-100% - 30px)) scale(1.12)}
+ 66%{opacity:1}
+ 100%{transform:translate(-50%,calc(-100% - 65px));opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ #lobbyWorld .village-reward{animation:none;transform:translate(-50%,-100%)}
+}

@@ -88,8 +88,8 @@ function mountVillage(world,images,active,party){
  let wearAngle=5,jumpAt=-Infinity;
  function jump(){
   const now=performance.now();
-  if(now-jumpAt<500||patrol.hidden)return;
-  jumpAt=now;window.DumiAudio?.play('jump')
+  if(now-jumpAt<500||patrol.hidden||!active()||document.hidden)return false;
+  jumpAt=now;window.DumiAudio?.play('jump');return true
  }
  world.addEventListener('villagejump',jump,opts);
  let x,y,w,h,terrain,path=[],last=performance.now(),auto=!reduced,wait=last+1800,dirty=true;
@@ -127,8 +127,33 @@ function mountVillage(world,images,active,party){
  document.addEventListener('keyup',e=>release(e.code||e.key),opts);
  window.addEventListener('blur',stop,opts);
  document.addEventListener('visibilitychange',stop,opts);
+ // Only a direct tap on the selected character earns BP. Space stays a movement action.
+ function pet(){
+  if(!world.isConnected||!terrain||document.querySelector('dialog[open]:not(#dialog)')||!jump())return;
+  path=[];wait=performance.now()+1800;
+  const amount=party.petReward();
+  if(!amount)return;
+  const reward=document.createElement('span');
+  reward.className='village-reward'+(amount===10?' lucky':'');
+  reward.textContent=(amount===10?'✦ ':'')+'+'+amount+' BP';
+  reward.style.left=clampReward(x,w)+'px';
+  reward.style.top=Math.max(105,y-patrol.offsetHeight-(reduced?46:Math.min(82,h*.17)+28))+'px';
+  world.append(reward);
+  if(amount===10)window.DumiAudio?.play('pickup');
+  setTimeout(()=>reward.remove(),1100)
+ }
+ function clampReward(px,width){return Math.max(60,Math.min(width-60,px))}
+ sprite.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)pet()}
+ },opts);
+ sprite.addEventListener('click',e=>{if(e.detail===0)pet()},opts);
  world.onpointerdown=e=>{
   if(!terrain||e.target.closest('button,.lobby-footer')||e.button!==0)return;
+  if(e.target===sprite){
+   e.preventDefault();
+   if(e.isPrimary)pet();
+   return
+  }
   const box=world.getBoundingClientRect();
   auto=false;path=terrain.route(x,y,(e.clientX-box.left)*w/box.width,(e.clientY-box.top)*h/box.height)
  };
