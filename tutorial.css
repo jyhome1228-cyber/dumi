@@ -1,0 +1,43 @@
+#practiceRoom {
+ width:min(790px,96vw); max-width:none; max-height:96dvh; margin:auto; padding:clamp(10px,2vw,20px);
+ background:linear-gradient(135deg,#184a39,#092c26);color:#fff9da;border:2px solid #e6c77a;border-radius:18px;
+ box-shadow:0 0 0 5px #082e26,0 16px 50px #001e19a1;box-sizing:border-box;letter-spacing:-.03em;
+ &::backdrop{background:#031f1ccb}
+ & .practice-head,& .practice-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ & .practice-head strong{font-size:21px}
+ & button{font:inherit;color:#fff5cf;border:1px solid #81ab91;border-radius:8px;background:#123c32;min-height:40px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+ & button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ & [data-action]{font-weight:800;font-size:17px;min-height:47px;min-width:34%;background:linear-gradient(#209457,#05603c);border:2px solid #f2d286;box-shadow:0 3px #041f18}
+ & nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 14px}
+ & nav span{padding:7px 0;text-align:center;color:#aac9b8;border-bottom:3px solid #437263;font-weight:700;font-size:clamp(12px,2vw,15px)}
+ & nav .current{color:#ffdf84;border-color:currentColor}
+ & nav .passed{color:#81eab0;border-color:currentColor}
+ & .practice-field{height:clamp(245px,49dvh,396px);position:relative;border:1px solid #b59858;border-radius:11px;overflow:hidden;touch-action:none;background:linear-gradient(#052e25db,#0a321e12 50%,transparent 80%,#082e26aa),url(assets/forest.png) center/cover}
+ & .practice-guide{position:absolute;top:6%;left:3%;width:94%;text-align:center;text-shadow:0 2px 5px #002715,0 1px 3px #00170f;word-break:keep-all}
+ & h2{font-size:clamp(18px,3vw,26px);margin:0;color:white}
+ & p{margin:5px 0;font-size:clamp(13px,2vw,16px);font-weight:650}
+ & .practice-actor{position:absolute;height:100%;width:0;transform:translateY(-100%);pointer-events:none}
+ & .practice-actor:before{content:'';position:absolute;bottom:-1%;transform:translateX(-50%);width:clamp(48px,10vw,85px);height:4%;background:#20341790;border-radius:50%;filter:blur(3px)}
+ & .practice-actor img{position:absolute;height:22%;max-width:none;translate:-50% 0;filter:drop-shadow(0 4px 3px #19381345)}
+ & small,& .practice-note{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;padding:3px 9px;background:#0c352dea;border-radius:6px;font-weight:750}
+ & small{top:102%;font-size:12px}
+ & .practice-note{bottom:3%;color:#ffec9c;font-size:14px}
+ & .practice-note:empty{display:none}
+ & .practice-target,& .practice-shot{position:absolute;top:65%;height:13%;translate:-50% -50%;filter:drop-shadow(0 0 7px #ffec98)}
+ &[data-step="0"] .practice-target{cursor:pointer;animation:practiceFloat 1s infinite alternate}
+ &[data-step="2"] .practice-target{height:20%;top:63%;filter:drop-shadow(0 5px 4px #26341380)}
+ & .practice-shot{height:5%;aspect-ratio:1;border-radius:100%;background:#b4ff81;box-shadow:0 0 12px 5px #49cf45,inset 0 -4px #269540}
+ & .practice-foot{margin-top:14px;color:#c2ddcc;font-size:14px;word-break:keep-all}
+}
+@keyframes practiceFloat{to{filter:drop-shadow(0 0 12px #fff) brightness(1.18)}}
+#signupFeedback #signupSkip,#dialog.help-panel #practiceReplay{background:#123c32;color:#ffdf84;border:1px solid #bea56a;border-radius:8px;font-weight:700;padding:7px 14px;cursor:pointer}
+#signupFeedback #signupSkip{width:100%;margin-top:8px;min-height:40px}
+@media(max-height:500px){
+ #practiceRoom{padding:8px 12px}
+ #practiceRoom nav{margin:0 0 5px}
+ #practiceRoom .practice-field{height:clamp(190px,56dvh,270px)}
+ #practiceRoom .practice-foot{margin-top:6px}
+ #practiceRoom button{min-height:32px;padding:4px 10px}
+ #practiceRoom h2{font-size:17px}
+ #practiceRoom p{font-size:13px}
+}
