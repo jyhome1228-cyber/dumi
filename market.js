@@ -26,7 +26,7 @@ const DumiMarket=(()=>{
   const tier=i%6,slot=i<6?'defense':'attack';
   const id=tier>=2&&tier<=4?'gear'+(tier-2+(i<6?3:0)):slot+tier;
   return {name,id,slot,stat:i<6?'방어':'공격',value:[.5,1,2,4,7,10][tier],tier,
-   recipe:[[0,0,0],[0,0,0],[3,0,0],[5,2,0],[7,3,1],[10,6,3]][tier],cost:[50,150,300,900,2000,5000][tier]}
+   recipe:[[0,0,0],[0,0,0],[3,0,0],[5,2,0],[7,3,1],[10,6,3]][tier],cost:[1000,1800,2800,4000,5500,7000][tier]}
  });
  const labels=[...grades,'신화'],tints=[...colors,'#ff9eab'];
  const equipped=(r,slot)=>gear.find(o=>o.slot===slot&&r.gearSlots?.[slot]===o.id&&r.gearOwned?.[o.id]===true);
@@ -48,8 +48,8 @@ const DumiMarket=(()=>{
   DumiRecords.save(gameStorage,records);window.DumiAudio?.play('pickup');
   popup('['+o.grade+'] '+o.name+' +'+add,o.color)
  }
- function commit(r){
-  if(runOpen||mode!=='ready'||window.DumiSave?.isBusy()||!Number.isSafeInteger(r.bp)||r.bp<0||r.bp>100000000||!DumiRecords.save(gameStorage,r))return false;
+ function commit(r,expectedMode="ready"){
+  if(runOpen||mode!==expectedMode||window.DumiSave?.isBusy()||!Number.isSafeInteger(r.bp)||r.bp<0||r.bp>100000000||!DumiRecords.save(gameStorage,r))return false;
   Object.assign(records,r);$('bpCount').textContent=fmt(r.bp);return true
  }
  function consume(lines){
@@ -69,12 +69,16 @@ const DumiMarket=(()=>{
  }
  const common=o=>o.tier===0&&!o.boss&&pools[0].includes(o);
  const buyLimit=o=>Math.min(999999-count(records,o),Math.floor(records.bp/(2*o.price)));
- function purchase(o,n){
+ function purchase(o,n,expectedMode){
   if(!common(o)||!Number.isInteger(n)||n<1||n>buyLimit(o))return false;
   const r=consume([]),cost=n*o.price*2;
   DumiRecords.addItem(r,o.id,n);r.bp-=cost;
   r.sales=[{at:Date.now(),name:o.name,qty:n,earned:-cost},...past()].slice(0,30);
-  return commit(r)
+  return commit(r,expectedMode)
+ }
+ function buyStones(id,n){
+  const o=pools[0].find(x=>x.id===id);
+  return !!o&&['atk1','def1'].includes(id)&&!forgeBusy&&purchase(o,n,'enhance')
  }
  function craft(o,lines){
   if(!gear.includes(o)||records.gearOwned?.[o.id]||lines.some(([x])=>x.tier<2))return false;
@@ -131,7 +135,7 @@ const DumiMarket=(()=>{
     if(!craft(o,lines)){result(false);return}
     change(5,o);foot.textContent=o.name+' 획득 · 장착하면 다음 모험부터 적용됩니다.'
    }
-   if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · 구매하기',()=>{if(confirm(o.name+'을 '+fmt(o.cost)+' BP에 구매할까요?'))crafted([])}).disabled=records.bp<o.cost;return}
+   if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · '+(records.bp<o.cost?'BP 부족':'구매하기'),()=>{if(confirm(o.name+'을 '+fmt(o.cost)+' BP에 구매할까요?'))crafted([])}).disabled=records.bp<o.cost;return}
    const cost=raising?fee(o,lv):o.cost,action=raising?'+'+(lv+1)+' 강화':'조합하기';
    const needs=raising?[[0,lv+1]]:o.recipe.map((n,i)=>[i+2,n]);
    const fields=[];const materials=document.createElement('div');materials.className='materials';detail.append(materials);
@@ -191,7 +195,7 @@ const DumiMarket=(()=>{
    if(!equip&&order.selectedIndex)rows.sort((a,b)=>order.selectedIndex===1?b.price-a.price:count(records,b)-count(records,a));
    if(!rows.includes(selected))selected=rows[0];
    const keep=list.scrollTop;list.replaceChildren();detail.replaceChildren();
-   if(!rows.length&&equip){list.innerHTML='<div class="emptyGear"><b>아직 보유한 장비가 없어요</b>투구는 방어력, 목걸이는 공격력을 높여요.</div>';detail.innerHTML=art(gear[0])+'<strong>첫 장비 만들기</strong><p>새싹 투구와 잎사귀 목걸이는 각각 50 BP로 구매할 수 있어요.</p>';button('조합하기',()=>change(2));return}
+   if(!rows.length&&equip){list.innerHTML='<div class="emptyGear"><b>아직 보유한 장비가 없어요</b>투구는 방어력, 목걸이는 공격력을 높여요.</div>';detail.innerHTML=art(gear[0])+'<strong>첫 장비 만들기</strong><p>새싹 투구와 잎사귀 목걸이는 각각 1,000 BP로 구매할 수 있어요.</p>';button('조합하기',()=>change(2));return}
    if(!rows.length){list.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';button('아이템 도감 보기',()=>{const boss=filter.value==='boss';change(1);if(boss){filter.value='boss';draw()}});return}
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
@@ -202,7 +206,7 @@ const DumiMarket=(()=>{
    }
    list.scrollTop=keep;const o=selected,n=count(records,o);
    if(equip){equipment(o);return}
-   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 판매용')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div><div>판매가<b>'+fmt(o.price)+' BP</b></div></div>';
+   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(['atk1','def1'].includes(o.id)?' · 듀미 및 장비 강화':common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 판매용')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div><div>판매가<b>'+fmt(o.price)+' BP</b></div></div>';
    if(tab!==3){
     if(o.boss)bossDetail(o);
     else detail.insertAdjacentHTML('beforeend','<p>일반 몬스터 처치당 약 '+Number(o.chance.toFixed(5))+'%</p><small>12% × '+weights[o.tier]+'% ÷ '+pools[o.tier].length+'종</small>');
@@ -246,5 +250,5 @@ const DumiMarket=(()=>{
   filter.onchange=search.oninput=order.onchange=()=>{draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {stat,open,roll,collect,items,gear,equipped,art}
+ return {buyStones,stat,open,roll,collect,items,gear,equipped,art}
 })();
