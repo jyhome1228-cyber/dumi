@@ -190,7 +190,7 @@ function openGrove(wreck=false){
   const p=spot(120);if(!p)return false;
   const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);
   q.kind=kind;q.item=item;q.until=elapsed+32;
-  node('glade-tag',q.el).textContent=kind==='crystal'?'보너스 수정체':kind==='gem'?'원석':'정령';
+  node('glade-tag',q.el).textContent=kind==='crystal'?'보너스 수정체':item.grade;
   fieldRare.push(q);popup(item.name+' 발견!','#ffed94');return true
  }
  function checkRare(q){
@@ -285,8 +285,8 @@ function openGrove(wreck=false){
    const multiplier=doomTraitMultiplier();
     power=(elite?10:5)*multiplier+playerAttackBonus();
   }
-  // Regular forest monsters take two basic hits. Keep special attacks and boss scaling.
-  if(!e.big&&kind==='blast')power=e.maxHp/2;
+  // Unarmed forest attacks take two hits. Keep special attacks and boss scaling.
+  if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0);
   impact(e,'#ffea85');damageEnemy(i,kind,power,true)
  }
  function shoot(from,to,hostile=false,power=1,offset=0){
@@ -485,12 +485,15 @@ function openGrove(wreck=false){
   const pos=land.spawn(e.u,e.v);
   if(!pos)return;
   const q=entity('glade-item market-drop',pos[0],pos[1],51,loot.art);
+  q.el.style.setProperty('--aura',loot.color);
+  q.el.dataset.tier=loot.tier;
+  if(loot.tier>=2)node('glade-tag',q.el).textContent=loot.grade+' · '+loot.name;
   q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
  }
  function walk(dt){
   for(let i=floorLoot.length-1;i>=0;i--){
    const q=floorLoot[i],expired=elapsed>=q.expires;
-   if(!expired&&dist(me,q)>(companionActive('pearl')?215:71))continue;
+   if(!expired&&dist(me,q)>(71))continue;
    q.el.remove();floorLoot.splice(i,1);
    if(!expired)DumiMarket.collect(q.loot)
   }
@@ -669,7 +672,7 @@ function openGrove(wreck=false){
   if(growth&&!portal){growthEvents();if(mode!=='running')return}
   if(!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
-   const o=items[i],take=dist(me,o)<(o===portal?94:companionActive('pearl')?215:71);
+   const o=items[i],take=dist(me,o)<(o===portal?94:71);
    if(o===portal&&elapsed-o.born<.75)continue;
    if(!take&&(o===portal||o.id==='life'||elapsed-o.born<24))continue;
    o.el.remove();items.splice(i,1);
@@ -694,7 +697,7 @@ function openGrove(wreck=false){
    mob(false,spot(390)||spot(265))
   }
   if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
-  tickCompanion(dt);
+
   if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
    const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);

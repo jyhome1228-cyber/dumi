@@ -49,3 +49,55 @@
 html body #game #overlay.splash #dialog #lobbyWorld .lobby-destination{min-height:0!important;max-height:11dvh!important}
 #game .glade-item.market-drop img{filter:drop-shadow(0 3px 3px #0a271ecc) drop-shadow(0 0 6px #ffe789)}
 @media(max-height:520px) and (orientation:landscape){#lobbyWorld .lobby-destinations{transform:translateY(-40%);top:42%}html body #game #overlay.splash #dialog #lobbyWorld .lobby-destination{max-height:8.5dvh!important}}
+html body #game #overlay #dialog .forge-tabs[hidden]{display:none!important}
+.gear-art{display:block;width:100%;max-width:112px;aspect-ratio:1;margin:auto;background-image:url(assets/gear.png);background-size:300% 200%;border-radius:10px}
+#bazaar nav button{white-space:nowrap}
+#bazaar .stock button b{display:block;word-break:keep-all}
+#bazaar .stock button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffdf8d}
+#bazaar.gearing .shelf{grid-template-columns:1.5fr 1fr}
+#bazaar.gearing .stock{grid-template-columns:repeat(3,1fr)}
+#bazaar.gearing .stock button{padding:10px 6px;background-color:#0b211e}
+#bazaar.gearing aside details{text-align:left;border-top:1px solid #406457;padding:8px 0}
+#bazaar.gearing summary{cursor:pointer;font-size:14px}
+#bazaar.gearing label{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px}
+#bazaar.gearing label img{width:32px;height:32px;margin:0}
+#bazaar.gearing label input{width:58px;margin:0 0 0 auto;padding:3px}
+#bazaar.gearing aside button{position:sticky;bottom:0}
+#game .market-drop:after{background:radial-gradient(closest-side,var(--aura),transparent);opacity:.55}
+#game .market-drop[data-tier="0"]:after{opacity:.22}
+#game .market-drop img{filter:drop-shadow(0 2px 3px #091f1c) drop-shadow(0 0 6px var(--aura))!important}
+#game .market-drop .glade-tag{color:var(--aura);white-space:nowrap;background:#0c211feb;padding:4px 8px;border-radius:6px}
+#game .market-drop:is([data-tier="3"],[data-tier="4"]):before{content:"";position:absolute;bottom:3px;left:-25%;width:150%;height:240%;background:linear-gradient(transparent,var(--aura));clip-path:polygon(0 0,100% 0,75% 100%,25% 100%);opacity:.52;z-index:-1}
+#game .market-drop[data-tier="4"]:before{height:350%;width:190%;left:-45%}
+@media(prefers-reduced-motion:no-preference){
+ #game .market-drop:is([data-tier="2"],[data-tier="3"],[data-tier="4"]):after{animation:lootGlow 1.15s ease-in-out infinite alternate}
+ @keyframes lootGlow{from{opacity:.42;transform:scale(.86)}to{opacity:.94;transform:scale(1.25)}}
+}
+@media(max-width:650px){
+ #bazaar nav{gap:3px}
+ #bazaar nav button{font-size:clamp(10px,3.05vw,13px);padding:5px 2px}
+ #bazaar.gearing .shelf{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ #bazaar.gearing .stock{gap:4px;max-height:36dvh}
+ #bazaar.gearing .stock button{padding:3px;font-size:12px}
+ #bazaar.gearing .gear-art{width:clamp(38px,7vh,64px)}
+ #bazaar.gearing aside{display:block;max-height:none}
+ #bazaar.gearing aside .gear-art{display:none}
+ #bazaar.gearing aside details{padding:4px}
+ #bazaar.gearing aside button{bottom:-6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #bazaar.gearing .shelf{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+ #bazaar.gearing .stock{max-height:none}
+ #bazaar.gearing .gear-art{width:48px}
+ #bazaar.gearing aside{display:block}
+}
+#bazaar header{position:static;width:100%;padding:0;min-height:36px;height:auto;margin:0;justify-content:space-between}
+#bazaar.gearing aside:has(.materials){display:flex;flex-direction:column;align-items:stretch}
+#bazaar.gearing .materials{flex:1 1 auto;overflow:auto;min-height:70px;scrollbar-width:thin;scrollbar-color:#739779 transparent}
+#bazaar.gearing aside button{position:static}
+#bazaar.gearing aside .gear-art{flex-shrink:0}
+@media(max-height:600px),(max-width:650px){
+ #bazaar.gearing aside .gear-art{display:none}
+ #bazaar.gearing aside p{margin:1px}
+ #bazaar.gearing aside strong{font-size:15px}
+}

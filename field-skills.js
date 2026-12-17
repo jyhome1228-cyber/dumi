@@ -74,43 +74,10 @@ function createFieldSkills({node,me,targets,dist,strike,bolts,items,wreck,raid,p
   }
   popup(r.skill+'!','#fff2ce');ui();return true
  }
- function companion(c,dt){
-  if(c.id==='pearl')for(const o of items){
-   if(!['xp','light','berry'].includes(o.id)||dist(o,me)>400)continue;
-   o.u+=(me.u-o.u)*Math.min(1,dt*6);o.v+=(me.v-o.v)*Math.min(1,dt*6);paint(o)
-  }
-  if(elapsed+1e-8<state.companionPulse)return;
-  state.companionPulse=elapsed+c.pulse;
-  const nearby=ordered(targets(),c.id==='sun'?660:450),mobs=nearby.filter(e=>!e.big);
-  const b=targets().find(e=>e.big&&dist(e,me)<640);
-  const zap=(e,d)=>{if(e){flare(e,c.color);strike(e,d,'companionKill')}};
-  if(c.id==='flame'||c.id==='sun')mobs.length?zap(mobs[0],1):zap(b,6);
-  if(c.id==='aurora')b?zap(b,10):zap(mobs[0],1);
-  if(c.id==='venom'){for(const e of mobs.slice(0,2))zap(e,.5);zap(b,5)}
-  if(c.id==='shadow')clearShots(450,1);
-  if(c.id==='frost'){
-   for(const e of mobs.slice(0,3)){e.companionStunUntil=Math.min(state.companionUntil,elapsed+1.2);flare(e,c.color)}
-   if(b&&!state.companionBossStun){state.companionBossStun=true;b.companionStunUntil=elapsed+1;flare(b,c.color)}
-  }
-  if(c.id==='cosmos')for(const e of nearby.slice(0,4)){e.companionSlowUntil=Math.min(state.companionUntil,elapsed+2);flare(e,c.color)}
- }
  function follow(height,riding){
   for(let i=effects.length-1;i>=0;i--)if(elapsed>=effects[i].end){effects[i].el.remove();effects.splice(i,1)}
   shield.hidden=!(spiritActive()||elapsed<immuneUntil&&!riding);
   shield.style.bottom=height+'px';
-  if(!state.companionId||wreck)return;
-  const active=elapsed<state.companionUntil;
-  if(!orb||lastId!==state.companionId){
-   const c=DumiRecords.companionById(state.companionId);if(!c)return;
-   orb?.el.remove();orb=entity('plane-orb',me.u,me.v,33,c.art);lastId=c.id
-  }
-  const a=elapsed*(active?3:1.6);
-  orb.u=me.u+Math.cos(a)*(active?94:60);orb.v=me.v+Math.sin(a)*29;
-  orb.img.style.transform='translateY(-'+(height+70)+'px) scale('+(active?1:.62)+')';paint(orb);
-  if(active&&lastId==='sun'){
-   if(!ally)ally=entity('plane-ally',me.u,me.v,63,src(0,5,false,state.color));
-   ally.u=me.u-85*attackDirection;ally.v=me.v-14;ally.img.style.scale=attackDirection<0?'-1 1':'1 1';paint(ally)
-  }else if(ally){ally.el.remove();ally=null}
  }
- return {pulse,ultimate,relic,companion,follow,flash}
+ return {pulse,ultimate,relic,follow,flash}
 }

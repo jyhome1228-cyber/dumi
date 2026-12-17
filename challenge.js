@@ -170,7 +170,7 @@ function journeyPlatformX(p,t){return p.base+(p.moving?Math.sin(t*p.rate+p.phase
 function settleJourneyLoot(r,s,score){
  const distanceBP=journeyReward(score);s.distanceBP=distanceBP;s.loot.bp+=distanceBP;
  if(s.difficulty==='hero')for(const key of ['bp','shards','tickets'])s.loot[key]*=2;r.bp=integer(r.bp)+s.loot.bp;r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets;
- s.rareRewards=[];for(const kind of s.rareCollected||[]){let item=null;if(kind==='crystal'){s.rareRewards.push('수정체 1개 보관 · 도전 종료 후 개봉');continue}let first=true;const rng=()=>{if(first){first=false;return 0}return Math.random()};item=kind==='gem'?root.DumiRecords.rollGem(r,rng):root.DumiRecords.rollCompanion(r,false,rng);if(item)s.rareRewards.push(item.name+' 획득')}
+ s.rareRewards=[];for(const kind of s.rareCollected||[]){let item=null;if(kind==='crystal'){s.rareRewards.push('수정체 1개 보관 · 도전 종료 후 개봉');continue}const pool=kind==='gem'?root.DumiRecords.gems:root.DumiRecords.companions;item=pool[Math.floor(Math.random()*pool.length)];root.DumiRecords.addItem(r,item.id);if(item)s.rareRewards.push(item.name+' 획득')}
 }
 function updateJourney(dt){
  const s=state,previousX=s.x,previousY=s.y,base=Math.min(460,245+s.t*2.2),target=held.has('left')?base*.56:held.has('right')?base*1.28:base;
@@ -377,8 +377,8 @@ function catchReward(r,random=Math.random){const row=catchChoice(random);let lab
  else if(row.kind==='ticket'){tickets=row.count;r.whaleTickets=integer(r.whaleTickets)+tickets;art=root.DumiDuvkItems?.ticket||''}
  else if(row.kind==='crystal'){crystals=row.count;root.DumiCollection.queueCrystals(r,crystals);art='assets/crystal.webp'}
  else if(row.kind==='dumi'){r.owned=r.owned||{};const c=root.DumiCollection.rescue(r,random);label=c.name+' 1마리';art=root.DumiCollection.image(c.stage,0,c.color)}
- else if(row.kind==='spirit'){const pool=list.companions,c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.companions=r.companions||{};r.companions[c.id]=Math.min(999999,integer(r.companions[c.id])+row.count);label=c.name+' '+row.count+'개';art=c.art}
- else if(row.kind==='gem'){const pool=list.gems,g=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.gems=r.gems||{};r.gems[g.id]=Math.min(999999,integer(r.gems[g.id])+row.count);label=g.name+' '+row.count+'개';art=g.art}
+ else if(row.kind==='spirit'){const pool=list.companions,c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];list.addItem(r,c.id,row.count);label=c.name+' '+row.count+'개';art=c.art}
+ else if(row.kind==='gem'){const pool=list.gems,g=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];list.addItem(r,g.id,row.count);label=g.name+' '+row.count+'개';art=g.art}
  r.bp=integer(r.bp)+bp;
  return {reward:row.kind==='bp'?bp+' BP':CATCH_BASE_BP+' BP + '+label,bonusLabel:label,kind:row.kind,art,bp,baseBP:CATCH_BASE_BP,tickets,crystals,shards:0}
 }
