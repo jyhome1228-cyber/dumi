@@ -248,10 +248,14 @@ function openGrove(wreck=false){
   }
   return spot(250)
  }
+ // Keep combat archetypes independent from the map's visual palette.
+ const fieldColors=['green','green','cyan','yellow','orange','purple','white','cyan','red','blue','purple',
+  'purple','yellow','blue','cyan','black','orange','green','blue','white','purple'];
+ const mobTint=wreck?'blue':fieldColors[state.mapStage]||'green';
  function mob(big=false,p=spot(430)){
   if(!p)return;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
-  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,color));
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,big?color:mobTint));
   e.hp=e.maxHp=growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
@@ -511,7 +515,7 @@ function openGrove(wreck=false){
   const dx=e.u-before.u,dy=e.v-before.v;
   const moving=Math.hypot(dx,dy),lunging=elapsed<e.charge,bracing=e.wind||e.cast||e.charging;
   const faceX=e.wind?e.ax:e.cast?e.aimAt.u-e.u:dx,faceY=e.wind?e.ay:e.cast?e.aimAt.v-e.v:dy;
-  if(bracing||moving>dt*18)look(e,faceX,faceY,big?3:1,e.color);
+  if(bracing||moving>dt*18)look(e,faceX,faceY,big?3:1,big?e.color:mobTint);
   e.stride+=moving/(big?90:59)*Math.PI;
   const step=moving>dt*18?Math.abs(Math.sin(e.stride)):0;
   const breath=Math.sin(elapsed*3+e.phase),lift=lunging?3:bracing?0:step*(big?6:9);

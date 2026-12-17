@@ -20,11 +20,15 @@ function cache(){if(current)try{storage.setItem(cacheKey(current.uid),JSON.strin
 const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&!v.endsWith('@id.dumi-bddeb.invalid');
 const isLegacy=user=>user?.email?.endsWith('@id.dumi-bddeb.invalid');
 function nick(user){const n=user?.displayName||(isLegacy(user)?user.email.split('@')[0]:'');return /^[a-zA-Z0-9_]{3,20}$/.test(n)?n:'모험가'}
-function header(){const b=$('accountOpen');if(!b)return;b.textContent=current?nick(current):'로그인';b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';const status=$('accountStatus'),state=current?(blocked?'error':dirty?'saving':'saved'):'none',label=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):'';status.dataset.state=state;status.title=label;if(status.textContent!==label)status.textContent=label;document.dispatchEvent(new Event('dumi-auth-state'))}
+function header(){if($('accountResolve'))$('accountResolve').hidden=!current||!blocked;const b=$('accountOpen');if(!b)return;b.textContent=current?nick(current):'로그인';b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';const status=$('accountStatus'),state=current?(blocked?'error':dirty?'saving':'saved'):'none',label=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):'';status.dataset.state=state;status.title=label;if(status.textContent!==label)status.textContent=label;document.dispatchEvent(new Event('dumi-auth-state'))}
 function notice(s){$('accountMessage').textContent=s}
 function setWorking(v){working=v;$('accountSubmit').disabled=v;$('accountClose').disabled=v;$('accountSignout').disabled=v;$('accountToggle').disabled=v;$('accountRecoverSubmit').disabled=v;$('accountLinkEmail').disabled=v;header()}
 function idEmail(id){return id.trim().toLowerCase()+'@id.dumi-bddeb.invalid'}
-function displayError(e){const c=e?.code||'';if(c.includes('operation-not-allowed'))return 'Firebase에서 이메일/비밀번호 로그인을 활성화해 주세요.';if(c.includes('email-already-in-use'))return '이미 사용 중인 아이디입니다.';if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return '아이디 또는 비밀번호를 확인해 주세요.';if(c.includes('weak-password'))return '비밀번호를 8자 이상으로 입력해 주세요.';if(c.includes('permission-denied'))return '데이터 저장 권한을 확인해 주세요. Firestore 규칙 게시가 필요합니다.';if(c.includes('network')||c.includes('unavailable'))return '인터넷 연결을 확인해 주세요.';return e?.message==='save-conflict'?'다른 기기의 최신 기록과 충돌했어요. 기존 기록은 보존했습니다.':'계정 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'}
+function displayError(e){
+ if(e?.message==='keep-local')return '이 기기의 기록을 그대로 뒀어요. 다시 연결하면 최신 기록을 선택할 수 있어요.';
+ if(e?.message==='backup-failed')return '기기 기록을 백업할 공간이 부족해요. 저장 공간을 확인해 주세요.';
+ if(e?.message==='server-missing')return '서버 기록을 확인할 수 없어 이 기기의 기록을 그대로 뒀어요.';
+ const c=e?.code||'';if(c.includes('operation-not-allowed'))return 'Firebase에서 이메일/비밀번호 로그인을 활성화해 주세요.';if(c.includes('email-already-in-use'))return '이미 사용 중인 아이디입니다.';if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return '아이디 또는 비밀번호를 확인해 주세요.';if(c.includes('weak-password'))return '비밀번호를 8자 이상으로 입력해 주세요.';if(c.includes('permission-denied'))return '데이터 저장 권한을 확인해 주세요. Firestore 규칙 게시가 필요합니다.';if(c.includes('network')||c.includes('unavailable'))return '인터넷 연결을 확인해 주세요.';return e?.message==='save-conflict'?'다른 기기에 새 기록이 있어요. 계정에서 최신 기록을 확인해 주세요.':'계정 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'}
 async function checkAdmin(user=current){
  const link=$('accountAdmin');
  if(!link)return;
@@ -68,13 +72,49 @@ async function trackGuest(convert=false){
  if(guestEventWrite)await guestEventWrite.catch(()=>{});
  await F.updateDoc(ref,{convertedAt:F.serverTimestamp()});
 }
+function progressSummary(save){
+ try{
+  const r=JSON.parse(save?.[KEYS[0]]);
+  if(r?.version!==1)return '';
+  return (Number(r.bp)||0).toLocaleString('ko-KR')+' BP · '+(Number(r.clearedStages)||0)+'단계 완료'
+ }catch{return ''}
+}
+async function chooseCloud(user,old,remote,ref){
+ for(;;){
+  const cloud=remote.data(),save=clean(cloud?.save);
+  if(!progressSummary(save)||!(cloud.revision>old.revision))throw Error('server-missing');
+  const stamp=cloud.updatedAt?.toDate?.();
+  const yes=await root.DumiDecision.ask({
+   subject:'계정 기록 선택',title:'다른 기기의 최신 기록으로 이어갈까요?',
+   lines:[['이 기기',progressSummary(old.data)||'미동기화 기록'],['최신 기록',progressSummary(save)],
+    ...(stamp?[['서버 저장',stamp.toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'})]]:[])],
+   note:'최신 기록을 사용하면 이 기기의 미저장 진행도는 합쳐지지 않아요. 기존 기록은 이 브라우저에 백업해요. 취소하면 두 기록 모두 그대로 유지돼요.',
+   action:'최신 기록 사용'
+  });
+  if(!yes)throw Error('keep-local');
+  if(auth.currentUser?.uid!==user.uid||!game.canSwitch())throw Error('game-running');
+  remote=await F.getDocFromServer(ref);
+  if(remote.data()?.revision===cloud.revision){
+   if(JSON.stringify(cached(user.uid))!==JSON.stringify(old))throw Error('save-conflict');
+   const key=cacheKey(user.uid)+':backup:'+old.revision+':'+Date.now(),raw=JSON.stringify(old);
+   try{persistent.setItem(key,raw);if(persistent.getItem(key)!==raw)throw Error()}catch{throw Error('backup-failed')}
+   return remote
+  }
+ }
+}
 async function loadUser(user,copyGuest=false,welcome=false){
- const ref=F.doc(db,'users',user.uid),remote=await F.getDoc(ref),old=cached(user.uid),base=remote.exists()?Number(remote.data().revision)||0:0;
- let next=remote.exists()?clean(remote.data().save):copyGuest?guest():{};
- if(old?.dirty){if(old.revision!==base)throw Error('save-conflict');next=clean(old.data)}
+ const ref=F.doc(db,'users',user.uid),old=cached(user.uid);
+ let pending=!!old?.dirty,remote=pending?await F.getDocFromServer(ref):await F.getDoc(ref);
+ if(pending&&old.revision!==(Number(remote.data()?.revision)||0)){
+  remote=await chooseCloud(user,old,remote,ref);
+  pending=false
+ }
+ if(auth.currentUser?.uid!==user.uid)throw Error('not-signed-in');
+ const base=Number(remote.data()?.revision)||0;
+ let next=pending?clean(old.data):remote.exists()?clean(remote.data().save):copyGuest?guest():{};
  if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);next[k]=JSON.stringify(r)}
  if(!game?.canSwitch())throw Error('game-running');
- current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||!!old?.dirty;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
+ current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
 function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
@@ -89,6 +129,12 @@ async function submit(e){e.preventDefault();if(working||!game?.canSwitch())retur
 }
 async function recover(e){e.preventDefault();const email=$('accountRecoverEmail').value.trim().toLowerCase();if(!isEmail(email)){notice('가입 시 사용한 실제 이메일을 입력해 주세요.');return}setWorking(true);try{await initialize();try{await A.sendPasswordResetEmail(auth,email)}catch(err){if(!/user-not-found|invalid-credential/.test(String(err.code)))throw err}notice('등록된 이메일이라면 비밀번호 재설정 메일이 발송됩니다. 메일함과 스팸함을 확인해 주세요.')}catch(err){notice(displayError(err))}finally{setWorking(false)}}
 async function linkEmail(){if(!current||!isLegacy(current))return;const email=$('accountLinkAddress').value.trim().toLowerCase();if(!isEmail(email)){notice('사용 가능한 실제 이메일 주소를 입력해 주세요.');return}setWorking(true);try{if(!current.displayName)await A.updateProfile(current,{displayName:nick(current)});await A.verifyBeforeUpdateEmail(current,email);notice('인증 메일을 확인하세요. 인증이 끝나면 기존 기록은 유지되고 새 이메일로 로그인합니다.')}catch(e){notice(String(e.code).includes('requires-recent-login')?'다시 로그인한 후 이메일을 등록해 주세요.':displayError(e))}finally{setWorking(false)}}
+async function reconnect(){
+ if(working||!isSignedIn()||!blocked||!game.canSwitch())return;
+ setWorking(true);
+ try{await loadUser(current);notice('계정 기록을 불러왔어요.');render()}
+ catch(e){notice(displayError(e))}finally{setWorking(false)}
+}
 async function logout(){if(working||!game?.canSwitch())return;setWorking(true);try{try{await flush()}catch(e){if(!await DumiDecision.ask({action:'로그아웃',subject:'계정 관리',note:'아직 서버에 저장되지 않은 기록이 이 브라우저에 있습니다.'})){notice(displayError(e));return}}await A.signOut(auth);guestScope();$('accountForm').reset();signup=false;recovery=false;render();notice('')}catch(e){notice(displayError(e))}finally{setWorking(false)}}
 root.addEventListener?.('online',()=>{if(current&&dirty&&!blocked)saveSoon()});
 let dailyClaimBusy=false;
@@ -116,5 +162,5 @@ async function claimDailyReward(kind="daily"){
   data=result.snapshot;revision=result.revision;dirty=false;cache();header();return result;
  }catch(e){return {ok:false,reason:e?.message==='save-conflict'?'conflict':'save'}}finally{dailyClaimBusy=false}
 }
-root.DumiSave={isSignedIn,isRestoring:()=>booting||!!auth?.currentUser&&!current,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=close;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(signup&&guestTrialUsed())$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountSignout').onclick=logout;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working)e.preventDefault()});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open},rankings,openAccount:open};
+root.DumiSave={isSignedIn,isRestoring:()=>booting||!!auth?.currentUser&&!current,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=close;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(signup&&guestTrialUsed())$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountSignout').onclick=logout;$('accountResolve').onclick=reconnect;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working)e.preventDefault()});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open},rankings,openAccount:open};
 })(window);

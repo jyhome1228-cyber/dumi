@@ -42,7 +42,7 @@ function openFreeField(){
    x=rand(255,2745);y=rand(540,1430)
   }
   if(gold){x=player.x+(player.x>1500?-215:215);y=player.y;message('✦ 황금 튜미 출현! 45초 안에 잡으세요',4);window.DumiAudio?.play('up')}
-  enemies.push({x,y,sx:x,sy:y,hp,cap:hp,gold,stage:gold?3:side%2,color:gold?'hidden-gold':['pink','purple','cyan','orange','blue','red'][side+(Math.random()<.38?3:0)],phase:rand(0,7),until:time+45})
+  enemies.push({x,y,sx:x,sy:y,hp,cap:hp,gold,stage:gold?3:side%2,color:gold?'hidden-gold':'green',phase:rand(0,7),until:time+45})
  }
  function bound(p){p.x=clamp(p.x,180,2820);p.y=clamp(p.y,490,1480)}
  function walk(p,to,speed,dt){
