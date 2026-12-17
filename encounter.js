@@ -22,7 +22,7 @@ const DumiEncounter=(()=>{
 // One cue per boss identity, even when the HUD refreshes or a phase changes.
 const battleCues=(()=>{
  let current=null,banner=null;
- function dismiss(){banner?.remove();banner=null}
+ function dismiss(){clearTimeout(banner?.fallback);banner?.remove();banner=null}
  function announce(title,detail,won=false){
   dismiss();
   const el=document.createElement('div');
@@ -34,7 +34,8 @@ const battleCues=(()=>{
   el.addEventListener('animationend',event=>{
    if(event.target===el&&banner===el)dismiss()
   });
-  document.getElementById('game').append(el);banner=el
+  document.getElementById('game').append(el);banner=el;
+  el.fallback=setTimeout(()=>{if(banner===el)dismiss()},4000)
  }
  function sync(target,name,playSound=true){
   if(current===target)return;

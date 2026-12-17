@@ -80,7 +80,7 @@ function openGrove(wreck=false){
   skills.firstChild.classList.toggle('waiting',dashWait>0);skills.lastChild.classList.toggle('waiting',quakeWait>0);
   setText(label,quakeWait>0?quakeWait+'초':'땅울림');
   if(mode==='running')battleCues.sync(bossMob,wreck?bossMob?.c.name:bossName);
-  bossMeter.hidden=!bossMob;
+  if(bossMeter.hidden!==!bossMob)bossMeter.hidden=!bossMob;
   if(bossMob){
    const ratio=bossMob.hp/bossMob.maxHp;
    if(fight)setText(bossMeter.firstChild,fight.label());
@@ -250,8 +250,15 @@ function openGrove(wreck=false){
   }
   setImage(q.img,src(level,q.angle||0,false,color))
  }
+ // Avoid synchronously laying out the entire battlefield after each actor moves.
+ let resized=true;
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{resized=true}):null;
+ observer?.observe(game);
  function camera(){
-  const w=game.clientWidth,h=game.clientHeight;
+  const measure=resized||!observer||!lastWidth||!lastHeight;
+  const w=measure?game.clientWidth:lastWidth,h=measure?game.clientHeight:lastHeight;
+  resized=false;
+  if(!w||!h)return;
   if(w!==lastWidth||h!==lastHeight){lastWidth=w;lastHeight=h;scale=Math.max(w/W,h/H);
    if(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom){
     field.style.setProperty('--gorge-width',Math.max(W,w/scale)+'px')
@@ -265,7 +272,7 @@ function openGrove(wreck=false){
   field.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';
   x=me.u/W;z=ground-me.v/H
  }
- function say(message){notice.textContent=message;announceEnd=elapsed+2.4}
+ function say(message){notice.hidden=false;setText(notice,message);announceEnd=elapsed+2.4}
  function impact(q,color){
   if(q.img&&(q.big||q===me)){battleDepth.spark(q,color,node);if(q.big)battleDepth.kick(q)}
   const el=node('glade-impact');el.style.left=q.u+'px';el.style.top=q.v+'px';el.style.color=color;setTimeout(()=>el.remove(),450)
@@ -309,6 +316,7 @@ function openGrove(wreck=false){
   const pitch=hostile?1.32:1;
   const angle=Math.atan2((to.v-from.v)*pitch,to.u-from.u)+offset,speed=hostile?(from.big?335:290):wreck?800:540;
   const b=node('glade-bolt'+(hostile?' hostile':''));{b.style.setProperty('--bearing',angle+'rad');if(!hostile)me.recoil=elapsed+.19}
+  if(hostile&&from.big&&from===bossMob)fx.cast(from);
   if(hostile){node('bolt-foot',b);const trail=node('comet-tail',b);trail.setAttribute('aria-hidden','true')}
   bolts.push({el:b,u:from.u,v:from.v,dx:Math.cos(angle)*speed,dy:Math.sin(angle)*speed/pitch,born:elapsed,large:!!from.big,color:!from.big&&from.color?({cyan:"#cd84ff",red:"#ff8265",purple:"#9b8bff"}[from.color]):null,hostile,power,end:elapsed+(hostile?2.65:1.9)})
  }
@@ -522,7 +530,7 @@ function openGrove(wreck=false){
   let delta=[0,0],speed=dt*((giant||liquid)&&playerStunned()?0:1)*((fight?.slowed()||giant&&elapsed<raid.rootUntil) && elapsed>=dashEnd ? (desert ? .25 : .6) : 1)*(elapsed<dashEnd?1020:whaleActive()?500:growth&&activeTrait()==='cyan'?367.5:350);
   if(dx||dy){path=[];const len=Math.max(1,Math.hypot(dx,dy));delta=move(me,dx*speed/len,dy*speed/len*.76)}
   else if(path.length)delta=toward(me,path,speed);
-  ring.hidden=!path.length;
+  if(ring.hidden!==!path.length)ring.hidden=!path.length;
   if(delta[0])attackDirection=delta[0]<0?-1:1;
   const riding=whaleActive();
   if(!riding){
@@ -748,7 +756,7 @@ function openGrove(wreck=false){
   remaining.hidden=fieldRaid||!sweep||!!portal;
   if(!remaining.hidden)setText(remaining,'남은 적 '+(enemies.length+(bossMob||bossDone?0:1)+(ship?reinforcements:0))+'마리');
   if(elapsed>=announceEnd)setText(notice,fieldRaid?mapConfig(state.mapStage).name+'  ·  Lv.'+state.level+' / 10':portal&&moon?'위쪽 달의 제단에서 수정체를 모으세요':portal&&sunset?'위쪽 석등 사이 수정체에 닿으세요':portal&&gold?'위쪽 태양의 문 앞 수정체에 닿으세요':portal&&dew?'위쪽 돌다리 앞 수정체에 닿으세요':portal&&growth?'오른쪽 집 앞 수정체에 닿으세요':portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':sweep?'남은 적을 모두 처치하세요':(moon?'달빛의 숲':sunset?'노을의 숲':gold?'황금빛 숲':dew?'이슬의 숲':growth?'성장의 숲':'초보자의 숲')+'   ·   Lv.'+state.level+' / 12');
-  notice.hidden=!!bossMob&&elapsed>=announceEnd&&!portal;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
+  const hideTip=!!bossMob&&elapsed>=announceEnd&&!portal;if(notice.hidden!==hideTip)notice.hidden=hideTip;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
  }
  const input=e=>{
   if(!sceneInputReady()||e.button!==0)return;
@@ -817,8 +825,8 @@ function openGrove(wreck=false){
  }
  camera();skillUI();say(thunder?'뇌명의 성전  ·  번개 순서를 확인하세요':altar?'천공의 제단  ·  기둥 뒤에서 독 구슬을 피하세요':wolf?'폭풍의 황야  ·  번개 바위 뒤로 몸을 숨기세요':titan?'대지의 신전  ·  비석 뒤에서 독 구슬을 피하세요':dark?'태초의 어둠  ·  제단 뒤에서 탄환을 피하세요':zero?'무중력의 균열  ·  점프하면 더 오래 떠 있어요':mirror?'거울의 미궁  ·  한 번 튕긴 탄환은 분홍색으로 변해요':desert?'시간의 사막  ·  석탑 뒤에서 화살을 피하세요':mushroom?'환각의 버섯숲  ·  큰 버섯 뒤로 포자를 피하세요':phoenix?'영원의 불꽃  ·  화로 뒤로 화염구를 피하세요':stars?'별빛의 성역  ·  수정 뒤에서 탄환을 피하세요':sky?'구름의 왕국  ·  기둥 뒤에서 돌풍을 피하세요':canyon?'불꽃의 협곡  ·  불길이 솟기 전에 이동하세요':sea?'물빛 심해  ·  초록 물방울은 HP +10':fieldRaid?'서리의 설산  ·  Lv.10에 듀미엘 등장':moon?'달빛의 숲  ·  은빛 파동을 점프로 넘으세요':sunset?'노을의 숲  ·  민트빛 길로 불바람을 피하세요':gold?'황금빛 숲  ·  불꽃이 번지면 초록 잎 쪽으로!':dew?'이슬의 숲  ·  물기둥이 솟기 전에 이동하세요':growth?'성장의 숲  ·  ↓↓ 땅울림으로 포위 탈출':'빛을 모으세요  ·  Lv.3부터 공격 가능');
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
- function destroyControls(){controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
- function popupPosition(){return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
+ function destroyControls(){observer?.disconnect();controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
+ function popupPosition(){if(!lastWidth||!lastHeight)return [50,45];return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
  return {update,dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>thunder?(fight?'듀라이오 격파  ·  번개 순서를 확인하세요':'Lv.10 달성  ·  듀라이오와 대결'):altar?(fight?'듀그리폰 격파  ·  심판은 푸른 문양 안에서 피하세요':'Lv.10 달성  ·  듀그리폰과 대결'):wolf?(fight?'듀펜리르 격파  ·  돌진을 바위로 유도하세요':'Lv.10 달성  ·  듀펜리르와 대결'):titan?(fight?'듀타이탄 격파  ·  ↓↓ 땅울림으로 방어 파괴':'Lv.10 달성  ·  듀타이탄과 대결'):dark?(fight?'듀카오스 격파  ·  폭발 때 금빛 띠로 이동':'Lv.10 달성  ·  듀카오스와 대결'):zero?(fight?'듀비온 격파  ·  점프로 중력장 탈출':'Lv.10 달성  ·  듀비온과 대결'):mirror?(fight?'듀미러 격파  ·  붕괴 때는 푸른 거울로 이동':'Lv.10 달성  ·  듀미러와 대결'):desert?(fight?'듀크로노 격파  ·  시계 광선은 점프로 회피':'Lv.10 달성  ·  듀크로노와 대결'):mushroom?(fight?'듀미코 격파  ·  붉은 실선 밖으로 이동하세요':'Lv.10 달성  ·  듀미코와 대결'):phoenix?(fight?'듀피닉스 격파  ·  재생 중 피해 25로 차단':'Lv.10 달성  ·  듀피닉스와 대결'):stars?(fight?'더듀미 격파  ·  폭발할 때 푸른 별로 이동':'Lv.10 달성  ·  더듀미와 대결'):sky?(fight?'듀엘 격파  ·  푸른 폭풍의 눈을 따라가세요':'Lv.10 달성  ·  듀엘과 대결'):canyon?(fight?'듀레인 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  화산의 문 열기'):sea?(fight?'듀라켄 격파  ·  해일은 점프로 회피':'Lv.10 달성  ·  해저 유적 깨우기'):fieldRaid?(fight?'듀미엘 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  빙하의 문 열기'):portal&&moon?'수정체 수집 · 위쪽 달의 제단':portal&&sunset?'수정체 수집 · 위쪽 석등 사이':portal&&gold?'수정체 수집 · 위쪽 태양의 문':portal&&dew?'수정체 수집 · 위쪽 돌다리 앞':portal&&growth?'수정체 수집 · 오른쪽 집 앞':portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
 }
 function startMapLoad(){

@@ -450,3 +450,7 @@ html body #game.forest-finished #overlay #dialog.dialog.result-layout{
  .eternal-fire .grove-meter.with-tip{top:2%}
  .eternal-fire:has(.phoenix-lord) .glade-status{top:auto;bottom:9%;left:50%;right:auto;transform:translateX(-50%);max-width:80%;text-align:center;box-shadow:0 3px 10px #25091199}
 }
+#game .float{max-width:min(64%,360px);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2;text-align:center;font-size:clamp(13px,1.45vw,19px);transition:translate .12s ease-out}
+#hiddenChallenge .hc-overlay[hidden]{display:none!important}
+#hiddenChallenge .hc-overlay:not([hidden]){overflow:auto;overscroll-behavior:contain}
+@media(max-height:460px){#hiddenChallenge .hc-overlay>div{max-height:100%;overflow:auto;padding:10px}}

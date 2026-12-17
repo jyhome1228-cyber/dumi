@@ -9,10 +9,13 @@ const DumiKinetic=(()=>{
   ice:['#203670','#5676c8','#a3edff','#fff'],fire:['#511535','#d84224','#ffac42','#fff7cd']
  };
  function paint(el,key,t,life,theme){
-  if(t<-.68||t>=life)return;
+  if(t<-.68||t>=life){
+   if(el._kinetic){el._kinetic.canvas.remove();delete el._kinetic;el.classList.remove('kinetic-host')}
+   return
+  }
   let fx=el._kinetic;
   if(!fx){
-   const canvas=document.createElement('canvas'),w=Math.min(640,Math.max(230,Math.round(parseFloat(el.style.width)*1.55)));
+   const canvas=document.createElement('canvas'),w=Math.min(520,Math.max(180,Math.round((parseFloat(el.style.width)||180)*1.4)));
    canvas.width=w;canvas.height=Math.round(w*1.4);canvas.className='kinetic-cast';canvas.setAttribute('aria-hidden','true');
    const ctx=canvas.getContext('2d');if(!ctx)return;
    el.append(canvas);el.classList.add('kinetic-host');

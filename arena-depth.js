@@ -2,7 +2,7 @@
 function createArenaDepth(field,stage,raid,calm){
  const plane=document.createElement('canvas'),ctx=plane.getContext('2d');
  const noop=()=>{};
- if(!ctx)return {begin:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
+ if(!ctx)return {begin:noop,cast:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
  plane.className='arena-depth';plane.setAttribute('aria-hidden','true');
  Object.assign(plane.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'899'});
  field.append(plane);
@@ -11,12 +11,32 @@ function createArenaDepth(field,stage,raid,calm){
  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,clamp=n=>Math.max(0,Math.min(n,1)),depth=y=>.69+.39*y/900;
  let time=0,clock=0,dirty=false,density=0;
  const sparks=[];
+ let flash=null;
+ function cast(b){
+  // One flash per volley, including fan attacks. Never advance on pause.
+  if(calm||flash?.at===time)return;
+  flash={at:time,x:b.u,y:b.v-Math.min(90,(b.size||160)*.35)}
+ }
  function begin(now,scale){
   time=now;clock=calm?0:now;
   const quality=Math.max(.55,Math.min(1.4,Math.ceil(scale*(devicePixelRatio||1)*4)/4));
   if(density!==quality){density=quality;plane.width=Math.round(1600*density);plane.height=Math.round(900*density);ctx.setTransform(density,0,0,density,0,0)}
   if(dirty)ctx.clearRect(0,0,1600,900);
   dirty=false;
+  if(flash){
+   const p=(time-flash.at)/.22;
+   if(p>=1)flash=null;
+   else {
+    const {x,y}=flash;
+    ctx.save();ctx.globalAlpha=1-p;
+    glow(x,y,78,60,tint);dot(x,y,14*(1-p),'#fff9da');
+    for(let i=0;i<8;i++){
+     const angle=i*tau/8+.24,r=12+45*p;
+     dot(x+r*cos(angle),y+r*.72*sin(angle),4*(1-p),'#ffefba')
+    }
+    ctx.restore()
+   }
+  }
   for(let i=sparks.length-1;i>=0;i--){
    const s=sparks[i],p=(time-s.start)/.31;
    if(p>=1){sparks.splice(i,1);continue}
@@ -53,7 +73,7 @@ function createArenaDepth(field,stage,raid,calm){
   const r=(b.large?15:11)*scale,top=y-z*scale;
   const theta=Math.atan2(dy,dx),age=Math.max(0,time-b.born);
   const tail=calm?16:Math.min(1,age*8)*(b.large?87:58)*scale;
-  el.hidden=true;el.style.display='none';
+  if(!el.hidden){el.hidden=true;el.style.display='none'}
   glow(x,y,2.1*r,.76*r,'#0b1029');
   glow(x,y,1.32*r,.48*r,col);
   ctx.save();ctx.translate(x,top);ctx.rotate(theta);
@@ -97,16 +117,26 @@ function createArenaDepth(field,stage,raid,calm){
    }
   }
  }
+ // Submit the raised rim as two paths instead of one draw per particle.
+ const rim=new Float32Array(88*3);
  function ring(x,y,r,col=tint,safe=false){
   if(!(r>0))return;
   const n=Math.min(88,Math.max(18,Math.ceil(r*.21)));
+  let count=0;
+  ctx.beginPath();
   for(let i=0;i<n;i++){
    const a=tau*i/n,u=x+cos(a)*r,v=y+sin(a)*r/1.32;
    if(u<0||v<200||u>1600||v>925)continue;
    const lift=(safe?11:17)+9*sin(a*7+clock*6);
-   line(u,v,u,v-lift,3,col+'73');
-   dot(u,v-lift,2.4,col)
+   ctx.moveTo(u,v);ctx.lineTo(u,v-lift);
+   rim[count++]=u;rim[count++]=v-lift
   }
+  ctx.lineWidth=3;ctx.strokeStyle=col+'73';ctx.stroke();
+  ctx.beginPath();
+  for(let i=0;i<count;i+=2){
+   const u=rim[i],v=rim[i+1];ctx.moveTo(u+2.4,v);ctx.arc(u,v,2.4,0,tau)
+  }
+  ctx.fillStyle=col;ctx.fill();
   dirty=true;ctx.beginPath();ctx.ellipse(x,y,r,r/1.32,0,0,tau);
   ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()
  }
@@ -122,7 +152,7 @@ function createArenaDepth(field,stage,raid,calm){
  }
  function zone(z,b){
   const {a,el,u:x,v:y,r}=z,t=time-z.at,k=a.kind;
-  if(el.hidden||t<-.62)return;
+  if(el.hidden||a.echo&&stage===11||t<-.62)return;
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
   if(k==='groundWave'){
    if(t<0)return;
@@ -143,7 +173,7 @@ function createArenaDepth(field,stage,raid,calm){
    return
   }
   if(safe){ring(x,y,r,'#80ffba',true);return}
-  if(k==='burst'&&stage===15){ring(x,y,a.inner);ring(x,y,r);return}
+  if(k==='burst'&&stage===15){ring(x,y,a.inner,'#ffdf78',true);ring(x,y,r,'#ffdf78',true);return}
   if(k==='burst'&&stage===13)return;
   if(k==='multiDash'||k==='dash'&&a.du!=null){
    if(t>=0)wall(x,y,b.u,b.v);
@@ -178,9 +208,12 @@ function createArenaDepth(field,stage,raid,calm){
    }
    return
   }
+  if(['rain','zones','columns'].includes(k)&&t>=0&&t<.36){
+   const p=t/.36;glow(x,y,r*(1-p),r*.76*(1-p),tint);ring(x,y,r*p);return
+  }
   if(k==='burst'||k==='dive'||k==='dash'){
    if(t>=0){glow(x,y,r,r*.76,tint);ring(x,y,r*clamp(t*4.2))}
   }
  }
- return {begin,bolt,mob,zone,ring,wall,shatter}
+ return {begin,cast,bolt,mob,zone,ring,wall,shatter}
 }
