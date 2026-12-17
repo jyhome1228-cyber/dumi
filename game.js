@@ -734,8 +734,9 @@ function houseReady(){return houseNear()&&z<.065}
 function enterHouse(){if(!houseReady())return false;clearInput();$('doorHint').hidden=true;finishAdventure();return true}
 function jump(back=false){if(grove)return grove.jump();if(!sceneInputReady()||playerStunned()||boss?.stompPush)return;if(houseReady()){enterHouse();return}if(slamActive||rushMove)return;lastDownAt=-Infinity;const second=!grounded&&(abyssRun||stage(state.level)>=2)&&!airJumpUsed;if(!grounded&&!second)return;window.DumiAudio?.play('jump');if(back){dir=4;backJump=true}if(second){airJumpUsed=true;vy=.98*(activeTrait()==='cyan'?1.05:1);groundBurst('double-jump',ground-z);popup('2단 점프!','#d8ffc7')}else{airJumpUsed=false;vy=1.04*(activeTrait()==='cyan'?1.05:1);groundBurst('jump',ground-z)}slamArmed=true;grounded=false;z+=.003;motion='squash';motionUntil=elapsed+.09;player.classList.add('airborne')}
 // One touch performs the normal jump followed by the existing second jump.
+function canDoubleJump(){return !!abyssRun||(!!grove&&state.mapStage===9)||stage(state.level)>=2}
 function castMobileDoubleJump(){
- if(mode!=='running'||(!abyssRun&&stage(state.level)<2)||slamActive||rushMove||mobileDoubleAt!==null)return false;
+ if(mode!=='running'||!canDoubleJump()||slamActive||rushMove||mobileDoubleAt!==null)return false;
  if(!grounded){if(airJumpUsed)return false;jump(false);return true}
  jump(false);if(mode==='running'&&!grounded)mobileDoubleAt=elapsed+.23;
  return mobileDoubleAt!==null;
@@ -743,7 +744,7 @@ function castMobileDoubleJump(){
 function tickMobileDoubleJump(){
  if(mobileDoubleAt===null||elapsed<mobileDoubleAt)return;
  mobileDoubleAt=null;
- if(!grounded&&!airJumpUsed&&(abyssRun||stage(state.level)>=2)&&!slamActive&&!rushMove)jump(false);
+ if(!grounded&&!airJumpUsed&&canDoubleJump()&&!slamActive&&!rushMove)jump(false);
 }
 function updateIpadActions(){
  if(!ipadControls)return;
@@ -756,8 +757,8 @@ function updateIpadActions(){
  }
  const d=$('mobileDoubleJump'),r=$('mobileRush'),left=Math.max(0,rushReadyAt-elapsed);
  if(!d||!r)return;
- d.disabled=mode!=='running'||(!abyssRun&&stage(state.level)<2)||(!grounded&&airJumpUsed)||slamActive||!!rushMove||mobileDoubleAt!==null;
- d.title=!abyssRun&&stage(state.level)<2?'Lv.6부터 2단 점프 가능':'한 번 누르면 2단 점프';
+ d.disabled=mode!=='running'||!canDoubleJump()||(!grounded&&airJumpUsed)||slamActive||!!rushMove||mobileDoubleAt!==null;
+ d.title=!canDoubleJump()?'Lv.6부터 2단 점프 가능':'한 번 누르면 2단 점프';
  r.disabled=mode!=='running'||state.hp<=0||left>0||!!rushMove||!grounded||slamActive||whaleActive()||!!(boss?.stageConfig&&elapsed<boss.knockUntil);
  setText($('mobileRushLabel'),left>0?'돌격 '+Math.ceil(left)+'초':'돌격');
 }

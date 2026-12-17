@@ -57,7 +57,7 @@ function openGrove(wreck=false){
  }
  function quake(){
   if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||elapsed<quakeAt)return false;
-  lower();quakeAt=elapsed+6;if(wreck)grounded=true;hopEnd=0;airJumpUsed=false;
+  lower();quakeAt=elapsed+6;grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
   window.DumiAudio?.play('slam');
   const radius=!wreck&&activeTrait()==='orange'?246*1.15:246, killsBefore=state.kills;
   fieldSkills.pulse('#ffcb75',radius);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
@@ -521,16 +521,25 @@ function openGrove(wreck=false){
   fx.mob(e);e.el.classList.toggle('lunging',lunging);
   e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
  }
+ const hopDuration=zero ? .74 : sky ? .64 : sea ? .6 : .5;
+ const hopPeak=zero?129:95;
+ let hopBase=0;
  function jumpGrove(){
   if((giant||liquid)&&playerStunned())return;
   if(!sceneInputReady())return;
-  if(elapsed<hopEnd){if((!wreck&&!sky&&stage(state.level)<2)||airJumpUsed)return;airJumpUsed=true}
-  else{
+  if(elapsed<hopEnd){
+   if(!canDoubleJump()||airJumpUsed)return;
+   airJumpUsed=true;
+   hopBase=me.airHeight||0;
+   impact({u:me.u,v:me.v-hopBase*scaleAt(me.v)},'#b2fff5');
+  }else{
    const cooldown=zero?1.02:hero&&!wreck&&bossMob?.hp>0?(sky?.84:sea?.8:.7):.65;
    if(hopStart>0&&elapsed<hopStart+cooldown)return;
-   airJumpUsed=false
+   airJumpUsed=false;
+   hopBase=lift;
   }
-  lower();if(wreck)grounded=false;hopStart=elapsed;hopEnd=elapsed+(zero ? .74 : sky ? .64 : sea ? .6 : .5);window.DumiAudio?.play('jump')
+  lower();lift=0;grounded=false;hopStart=elapsed;hopEnd=elapsed+hopDuration;
+  window.DumiAudio?.play('jump')
  }
  function dash(d,forward=0){
   if((giant||liquid)&&playerStunned())return false;
@@ -607,8 +616,10 @@ function openGrove(wreck=false){
   const rising=elapsed<hopEnd;
   elevation(dt,rising,riding);
   if(elapsed<dashEnd)for(const e of [...targets()])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,wreck?24:e.big?6:5,'stomp')}
-  if(!rising&&hopEnd){if(wreck)grounded=true;hopEnd=0;airJumpUsed=false;if(!ledge){impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}}
-  const hop=rising?Math.sin((elapsed-hopStart)*Math.PI/(zero ? .74 : sky ? .64 : sea ? .6 : .5))*(zero?129:95):Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
+  if(!rising&&hopEnd){grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;if(!ledge){impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}}
+  // Keep the launch height through takeoff, then ease it out by touchdown.
+  const t=rising?(elapsed-hopStart)/hopDuration:1;
+  const hop=rising?hopBase*(1-t*t)+hopPeak*Math.sin(t*Math.PI):Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
   const approach=rising&&!riding&&pads.some(p=>elapsed>=p.ready&&over(p))&&elapsed-hopStart>.22;
   const height=Math.max(hop+lift,approach?66:0);
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
@@ -740,7 +751,7 @@ function openGrove(wreck=false){
   }
  }
  function update(dt){
-  elapsed+=dt;state.time=elapsed;tickAutoHeal();walk(dt);tickTrait();tickRareField();
+  elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);tickTrait();tickRareField();
   if(mode!=='running')return;
   if(fieldRaid&&!sweep&&state.level>=10){
    sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
