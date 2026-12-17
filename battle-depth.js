@@ -89,7 +89,34 @@ const battleDepth=(()=>{
   }
   setTimeout(()=>el.remove(),470)
  }
- return {attach,face,kick,spark}
+ function contact(q,me,node,field,heavy){
+  const strong=heavy||q.big;
+  const now=performance.now();
+  if(now-(field.lastSound||-500)>(strong?115:145)){
+   window.DumiAudio?.play(strong?'impact-heavy':'impact-light');field.lastSound=now
+  }
+  if(reduced.matches||now-(q.contactTime||-500)<95)return;
+  q.contactTime=now;
+  const angle=Math.atan2(q.v-me.v,q.u-me.u),dx=Math.cos(angle),dy=Math.sin(angle);
+  const force=heavy?6:strong?3.5:1.8;
+  if(strong&&now-(field.lastShake||-500)>180){
+   field.lastShake=now;
+   field.animate([{translate:'0 0'},{translate:(force*dx)+'px '+(dy*force-2)+'px',offset:.18},{translate:(-force*dx*.6)+'px 1px',offset:.48},{translate:'0 0'}],{duration:heavy?155:106,easing:'ease-out'})
+  }
+  if(q.img){
+   q.img.animate([{opacity:1},{opacity:.65,offset:.28},{opacity:1}],{duration:112});
+   if(!q.big)kick(q)
+  }
+  const fan=node('contact-fan'),h=Math.min(118,(q.size||80)*.42);
+  Object.assign(fan.style,{left:(q.u-dx*16)+'px',top:(q.v-h)+'px',zIndex:Math.round(q.v)+4});
+  for(let i=-2;i<=2;i++){
+   const ray=document.createElement('i');fan.append(ray);
+   ray.style.setProperty('--ray',(angle+i*.55)+'rad');
+   ray.style.setProperty('--len',((strong?78:49)-Math.abs(i)*12)+'px')
+  }
+  setTimeout(()=>fan.remove(),270)
+ }
+ return {attach,face,kick,spark,contact}
 })();
 function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slow,bolts}){
  const depth=1.32;

@@ -212,6 +212,8 @@ function openGrove(wreck=false){
   hitAt=elapsed+1.05;impact(me,'#ff8566');hit('bossAttack',false,amount);return true
  }
  function strike(e,power,kind='blast'){
+  if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
+   battleDepth.contact(e,me,node,field,power>=30||kind==='quake');
   if(fight){if(e===bossMob&&mode==='running')fight.damage(kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power,kind);return}
   if(wreck){
    if(mode!=='running')return;
