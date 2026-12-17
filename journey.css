@@ -1,0 +1,17 @@
+#hiddenChallenge.hc-journey-play .hc-controls [data-hold="jump"]{background-color:#087945;color:#ffefae}
+#hiddenChallenge.hc-journey-play .hc-controls button:active{filter:brightness(1.35);transform:translateY(2px)}
+html body #hiddenChallenge.hc-journey-play .hc-controls span{display:none}
+html body #hiddenChallenge.hc-journey-play .hc-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #hiddenChallenge.hc-journey-play #hcStatus{font-variant-numeric:tabular-nums;color:#fff4ce}
+@media(max-height:550px) and (min-aspect-ratio: 19/10){
+ html body #hiddenChallenge.hc-play.hc-journey-play{width:100vw;max-height:100dvh;height:100dvh;padding:0;border:0;border-image:none;background:#113627}
+ html body #hiddenChallenge.hc-journey-play .hc-playhead{height:42px;box-sizing:border-box;padding:0 max(10px,env(safe-area-inset-left))}
+ html body #hiddenChallenge.hc-journey-play .hc-stage{width:calc((100dvh - 42px)*16/9);margin:auto}
+ html body #hiddenChallenge.hc-journey-play .hc-stage canvas{width:100%;height:auto}
+ html body #hiddenChallenge.hc-journey-play .hc-controls{position:absolute;inset:42px 0 0;pointer-events:none;display:grid;grid-template-columns:1fr calc((100dvh - 42px)*16/9) 1fr;grid-template-rows:1fr 1fr;gap:0;margin:0}
+ html body #hiddenChallenge.hc-journey-play .hc-controls button{pointer-events:auto;height:clamp(56px,19dvh,96px);align-self:center;margin:4px;white-space:normal;font-size:14px;line-height:1.6;padding:0;word-break:keep-all}
+ #hiddenChallenge.hc-journey-play [data-hold=left]{grid-area:1/1}
+ #hiddenChallenge.hc-journey-play [data-hold=down]{grid-area:2/1}
+ #hiddenChallenge.hc-journey-play [data-hold=jump]{grid-area:2/3}
+ #hiddenChallenge.hc-journey-play [data-hold=right]{grid-area:1/3}
+}
