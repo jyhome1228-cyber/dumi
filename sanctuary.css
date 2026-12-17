@@ -124,3 +124,12 @@ html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-gri
 }
 html body #hiddenChallenge.hc-panel:has(>.hc-difficulty) .hc-hero{height:clamp(160px,25dvh,290px)!important}
 html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-grid) .summon-main .duvk-banner-image{background-position:78% center!important}
+#dialog.whale-panel .carried-note{
+ display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center;
+ padding:11px 13px;text-align:left;background:linear-gradient(110deg,#225440,#10332d);
+ border:1px solid #a69b5f;border-radius:9px;font-size:15px;color:#fff5d6
+}
+#dialog.whale-panel .carried-note strong{color:#ffe08e;font-size:18px}
+#dialog.whale-panel .carried-note small{grid-column:1/-1;font-size:13px;color:#d4efdf;line-height:1.4;word-break:keep-all}
+html body #game #overlay #dialog.whale-panel .carried-item img{width:clamp(64px,12vh,120px)!important;height:clamp(64px,12vh,120px)!important}
+#dialog.whale-panel .carried-item>b{font-size:16px;color:#ffecb2}

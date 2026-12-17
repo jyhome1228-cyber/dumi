@@ -101,7 +101,16 @@
  function equipDuvk(r,id){if(!["whale","dragon","theDragon"].includes(id)||!(num(r[id+"Owned"])+(id==="theDragon"?0:num(r[id+"Trials"]))))return false;r.equippedDuvk=id;return true}
  function evolveDuvk(r,id="theDragon"){if(id!=="theDragon"||num(r.dragonOwned)<3||num(r.theDragonOwned)>=99999999)return false;r.dragonOwned=num(r.dragonOwned)-3;r.theDragonOwned=num(num(r.theDragonOwned)+1);if(r.equippedDuvk==="dragon"&&!r.dragonOwned&&!num(r.dragonTrials))r.equippedDuvk="theDragon";normalizeDuvk(r);return true}
  function paintDuvk(r,id,random=Math.random){if(!["whale","dragon"].includes(id)||!num(r[id+"Owned"])||num(r.bp)<500)return null;r.bp-=500;r.duvkPaint=r.duvkPaint||{};const color=Math.min(19,Math.max(0,Math.floor(random()*20)));r.duvkPaint[id]=color;return color}
- function rollWhale(r,random=Math.random){if(num(r.whaleTickets)<1)return null;r.whaleTickets--;const p=random();let prize=p<.5?'miss':p<.7?'shard':p<.9?'tickets':p<.94?'whaleTrial':p<.98?'dragonTrial':p<.99?'whaleOwned':'dragonOwned';const k={shard:'whaleShards',tickets:'whaleTickets',whaleTrial:'whaleTrials',dragonTrial:'dragonTrials',whaleOwned:'whaleOwned',dragonOwned:'dragonOwned'}[prize];if(k)r[k]=num(num(r[k])+(prize==='tickets'?2:1));return prize}
+ function rollWhale(r,random=Math.random){if(num(r.whaleTickets)<1)return null;const p=random();
+  if(p>=.4&&p<.5){
+   const item=DumiMarket.summonItem(random);
+   if(num(r.fieldBag?.[item.id])>=999999)return 'full';
+   r.whaleTickets--;
+   addItem(r,item.id);
+   return 'item:'+item.id
+  }
+  r.whaleTickets--;
+  const prize=p<.4?'miss':p<.7?'shard':p<.9?'tickets':p<.94?'whaleTrial':p<.98?'dragonTrial':p<.99?'whaleOwned':'dragonOwned';const k={shard:'whaleShards',tickets:'whaleTickets',whaleTrial:'whaleTrials',dragonTrial:'dragonTrials',whaleOwned:'whaleOwned',dragonOwned:'dragonOwned'}[prize];if(k)r[k]=num(num(r[k])+(prize==='tickets'?2:1));return prize}
  function exchangeWhale(r){if(num(r.whaleShards)<3)return false;r.whaleShards-=3;r.whaleTickets=num(num(r.whaleTickets)+1);return true}
  function sellWhale(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Owned"])<1||num(r.bp)>99997000)return false;r[id+"Owned"]--;r.bp=num(num(r.bp)+3000);normalizeDuvk(r);return true}
  function consumeWhaleTrial(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Trials"])<1)return false;r[id+"Trials"]--;return true}

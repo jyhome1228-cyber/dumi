@@ -40,6 +40,11 @@ const DumiMarket=(()=>{
   const pool=pools[weights.findIndex(w=>(v-=w)<0)];
   return pool[Math.floor(random()*pool.length)]
  }
+ function summonItem(random){
+  const roll=random();
+  const pool=pools[roll<.70?0:roll<.95?1:2];
+  return pool[Math.floor(random()*pool.length)]
+ }
  function collect(o){
   const n=count(records,o),add=Math.min(rewardScale(),999999-n);
   if(!add)return popup('보유 한도에 도달했습니다','#ffd287');
@@ -251,5 +256,5 @@ const DumiMarket=(()=>{
   filter.onchange=search.oninput=order.onchange=()=>{draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {buyStones,stat,open,roll,collect,items,gear,equipped,art}
+ return {summonItem,buyStones,stat,open,roll,collect,items,gear,equipped,art}
 })();
