@@ -1,0 +1,26 @@
+.glade.growth.high-altar .glade-field{background:none}
+.glade.high-altar .glade-field:before{content:"";position:absolute;inset:0 auto 0 50%;width:var(--gorge-width,1600px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:url(assets/high-altar.webp) center/100% 100%}
+.high-altar .glade-rock{filter:drop-shadow(8px 6px 4px #2019099a)}
+.glade.high-altar .glade-status,.glade.high-altar .grove-meter,.glade.high-altar .grove-skills span{background:linear-gradient(#524473,#231f42);border-color:#ffd992;color:#fff8de}
+.glade.high-altar .grove-meter i{background:linear-gradient(90deg,#c76538,#ffde73)}
+#game.in-grove:has(.high-altar .glade-status:not([hidden])) #goal{display:none!important}
+@media(min-width:900px) and (min-height:550px){
+ .high-altar .grove-meter.with-tip{top:2%}
+ .high-altar:has(.altar-lord) .glade-status{top:auto;bottom:9%;left:50%;right:auto;transform:translateX(-50%);max-width:82%;text-align:center}
+}
+#game .altar-lord img{transform-origin:center bottom;filter:drop-shadow(0 7px 6px #43285b80) drop-shadow(0 0 5px #ffed9b)}
+#game .altar-lord[data-phase="3"] img{filter:drop-shadow(0 0 10px #ffac21) drop-shadow(0 0 6px #ffe6a1)}
+.altar-zone{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;z-index:5;background:radial-gradient(ellipse,#93173952,#a61c4ab8);box-shadow:0 0 12px #a51c47,inset 0 0 16px #ffce94}
+.altar-zone:before,.altar-zone:after{content:"";position:absolute;inset:0;border-radius:inherit}
+.altar-zone:before{background:radial-gradient(ellipse,#fff5bf40,#ff9632cc);transform:scale(var(--fill,1))}
+.altar-zone.movingZone,.altar-zone.pullZone{background:#853956aa;box-shadow:0 0 12px #cd6922,inset 0 0 21px #ffdf79}
+.altar-zone:is(.movingZone,.pullZone):after{background:repeating-conic-gradient(transparent 0deg,#fff4ae 58deg,transparent 64deg 90deg);mask-image:radial-gradient(ellipse,transparent 10%,black 58%,transparent 70%);animation:altarWind .85s linear infinite}
+.altar-zone.dive.locked{background:#de1f3aab;box-shadow:0 0 18px #fa3e2a,inset 0 0 12px #ffedbb}
+.altar-zone.rain:after{inset:auto 44% 45%;height:80%;background:linear-gradient(90deg,#ffea92,#fff,#e58721);transform:translateY(calc((var(--fill,0) - 1)*340px)) rotate(26deg);border-radius:100% 0 100% 0}
+.altar-zone.active{background:#f57d22ca;box-shadow:inset 0 0 28px #fff7bb,0 0 22px #ff9b47}
+.altar-zone.burst{background:radial-gradient(ellipse,#54faff,#227ce3 60%,#063aaf);box-shadow:0 0 0 2000px #891f496b,inset 0 0 17px white,0 0 24px #0ff}
+.altar-zone.burst:before{background:#afffff66}
+.altar-zone.burst:after{inset:10%;background:#fff;clip-path:polygon(50% 0,59% 37%,88% 12%,63% 41%,100% 50%,63% 59%,88% 88%,59% 63%,50% 100%,41% 63%,12% 88%,37% 59%,0 50%,37% 41%,12% 12%,41% 37%)}
+.altar-zone.burst.active{box-shadow:0 0 0 2000px #ffb12a99,inset 0 0 20px white}
+@keyframes altarWind{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.altar-zone:is(.movingZone,.pullZone):after{animation:none}}
