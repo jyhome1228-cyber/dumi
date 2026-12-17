@@ -37,7 +37,7 @@ function createFieldSkills({node,me,targets,dist,strike,wreck,raid}){
   else flare(me,color)
  }
  function ultimate(){
-  if(!sceneInputReady()||playerStunned()||state.hp<=0||(!wreck&&state.level<6)||elapsed<ultimateAt||raid?.transitionAt||raid?.clearPending)return false;
+  if(!sceneInputReady()||playerStunned()||state.hp<=0||(!wreck&&!state.fieldSession&&state.level<6)||elapsed<ultimateAt||raid?.transitionAt||raid?.clearPending)return false;
   const range=wreck?560:500,list=targets(),b=list.find(e=>e.big&&(wreck||dist(me,e)<=range));
   const group=ordered(list.filter(e=>!e.big),range).slice(0,ULTIMATE_TARGET_LIMIT);
   if(!group.length&&(!b||elapsed<(b.introUntil||0))){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
