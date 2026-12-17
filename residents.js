@@ -55,7 +55,10 @@ function villageResidents(world,party){
    const el=node('walker'),img=new Image();
    el.style.pointerEvents='auto';el.style.cursor='pointer';el.style.touchAction='manipulation';
    el.title='머리 쿵! +1 BP · 1% 확률로 +10 BP';
-   img.alt='';img.draggable=false;el.append(img);
+   // Keep the foot position and shadow on the outer node. Only the art bounces.
+   const body=document.createElement('div');
+   body.style.cssText='position:absolute;inset:0;transform-origin:center bottom';
+   img.alt='';img.draggable=false;body.append(img);el.append(body);
    const p={...spot,el,img,speed:random(.65,1.25)*unit,wait:random(0,1.7),phase:random(0,6),turn:0,swap:clock+random(18,36)};
    assign(p,queue.shift());el.style.width=unit+'px';walkers.push(p);
   }
@@ -129,7 +132,7 @@ function villageResidents(world,party){
    if(p.fade)continue;
    const size=unit*(.81+.26*p.y/height);
    const d=el?(el===p.el?0:Infinity):Math.hypot((p.x-x)/(size*.76),(p.y-y)/(size*.64));
-   if(d<best){best=d;hit={x:p.x,y:p.y-size,el:p.el}}
+   if(d<best){best=d;hit={x:p.x,y:p.y-size,body:p.img.parentElement}}
   }
   return hit
  }

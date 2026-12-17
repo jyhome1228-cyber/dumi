@@ -133,15 +133,21 @@ function mountVillage(world,images,active,party){
   landing=false;
   rewardAt(x,y-patrol.offsetHeight-(reduced?46:Math.min(82,h*.17)+28))
  }
- function rewardAt(px,py,el){
+ function rewardAt(px,py,body){
   const now=performance.now();
   if(now-lastReward<500||!world.isConnected||!active()||document.hidden||document.querySelector('dialog[open]:not(#dialog)'))return;
   const amount=party.petReward();
   if(!amount)return;
   lastReward=now;
-  if(el){
+  if(body){
    window.DumiAudio?.play('jump');
-   if(!reduced)el.animate([{scale:'1'},{scale:'1.16 .76',offset:.18},{scale:'.94 1.1',translate:'0 -9px',offset:.52},{scale:'1',translate:'0 0'}],{duration:365,easing:'ease-out'})
+   if(!reduced)body.animate([
+    {transform:'none',easing:'ease-out'},
+    {transform:'scale(1.08,.84)',offset:.16,easing:'cubic-bezier(.22,.7,.32,1)'},
+    {transform:'translateY(-20%) scale(.98,1.04)',offset:.49,easing:'ease-in'},
+    {transform:'scale(1.035,.945)',offset:.78,easing:'ease-out'},
+    {transform:'none'}
+   ],{duration:380})
   }
   const reward=document.createElement('span');
   reward.className='village-reward'+(amount===10?' lucky':'');
@@ -163,7 +169,7 @@ function mountVillage(world,images,active,party){
   if(walker){
    e.preventDefault();
    const hit=e.isPrimary&&residents.headAt(0,0,walker);
-   if(hit)rewardAt(hit.x,hit.y,hit.el);
+   if(hit)rewardAt(hit.x,hit.y,hit.body);
    return
   }
   if(e.target===sprite){
@@ -193,7 +199,7 @@ function mountVillage(world,images,active,party){
   if(landing&&phase>=.72){
    const hit=residents.headAt(x,y);
    if(hit||phase===1)landing=false;
-   if(hit&&now-jumpAt<600)rewardAt(hit.x,hit.y,hit.el)
+   if(hit&&now-jumpAt<600)rewardAt(hit.x,hit.y,hit.body)
   }
   if(auto&&!path.length&&now>wait){path=terrain.route(x,y,w*(x>w*.5?.31:.69),h*.72);wait=now+2400}
   if(!resized&&!keys.size&&!path.length){party.wear?.(sprite,wearAngle);patrol.classList.remove('walking');return}
