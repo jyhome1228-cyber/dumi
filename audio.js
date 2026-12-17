@@ -4,15 +4,15 @@
 const doc=root.document, key='dumi-audio-muted-v1';
 let muted=false, preference='auto', musicLevel=52, effectsLevel=100, previewTrack='';
 const settingsKey='dumi-audio-settings-v1';
-try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');if(typeof saved.track==='string')preference=saved.track;if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
-function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({track:preference,music:musicLevel,effects:effectsLevel}))}catch{}}
+try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');/* Music selection resets to automatic on each new game visit. */if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
+function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({music:musicLevel,effects:effectsLevel}))}catch{}}
 function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
 let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,pendingResume=false;
 const last={}, voices=new Set(), fadingBuses=[];
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
 const hz=n=>440*Math.pow(2,(n-69)/12);
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
-const options=[['auto','지역에 따라 자동 변경'],['lobby','메인 테마'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
+const options=[['auto','메인 테마 · 지역 자동 전환'],['lobby','메인 테마 고정'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
 if(!options.some(o=>o[0]===preference))preference='auto';
 function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const direct=doc?.getElementById('soundMute');if(direct){direct.classList.toggle('is-muted',muted);direct.title=muted?'소리 켜기':'소리 끄기';direct.setAttribute('aria-label',direct.title);direct.setAttribute('aria-pressed',String(muted));direct.querySelector('span').textContent=muted?'음소거':'소리 켜짐'}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
 function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;syncTrackPicker();closeTrackPicker();updateButton();d.showModal();unlock()}
