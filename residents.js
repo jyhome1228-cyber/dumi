@@ -55,7 +55,7 @@ function villageResidents(world,party){
    const el=node('walker'),img=new Image();
    el.style.pointerEvents='auto';el.style.cursor='pointer';el.style.touchAction='manipulation';
    el.title='머리 쿵! +1 BP · 1% 확률로 +10 BP';
-   // Keep the foot position and shadow on the outer node. Only the art bounces.
+   // Keep the foot position and shadow on the outer node. Compress only the artwork.
    const body=document.createElement('div');
    body.style.cssText='position:absolute;inset:0;transform-origin:center bottom';
    img.alt='';img.draggable=false;body.append(img);el.append(body);
@@ -101,9 +101,37 @@ function villageResidents(world,party){
   p.img.style.scale=!side&&!straight&&dx>0?'-1 1':'1 1';
   p.x=nx;p.y=ny;p.phase+=step/unit*12;return true
  }
+ function impact(p){
+  if(still)return;
+  // Keep the current facing, route and ground anchor. Settle even a mid-step hit.
+  p.resume=performance.now()+340;
+  p.phase=0;
+  const pose=p.img.style.transform;
+  p.img.style.transform='none';
+  p.img.animate([
+   {transform:pose,easing:'ease-out'},
+   {transform:'scale(1.14,.72)',offset:.20},
+   {transform:'scale(1.14,.72)',offset:.37,easing:'cubic-bezier(.25,0,.24,1)'},
+   {transform:'scale(1,1)'}
+  ],{duration:320});
+  for(const side of [-1,1]){
+   const dust=document.createElement('i');
+   dust.style.cssText='position:absolute;pointer-events:none;bottom:1%;left:'+(side<0?10:76)+'%;width:14%;height:8%;background:#fff1be;border-radius:50%;box-shadow:0 0 4px #ffe7a6';
+   p.el.append(dust);
+   const puff=dust.animate([
+    {opacity:0,transform:'scale(.4)'},
+    {opacity:.85,offset:.18},
+    {opacity:0,transform:'translate('+side*190+'%,-85%) scale(1.6)'}
+   ],{duration:230,delay:45,fill:'both',easing:'ease-out'});
+   puff.onfinish=()=>dust.remove()
+  }
+ }
  function draw(dt,x,y){
+  const now=performance.now();
   for(const p of walkers){
-   const moving=!p.fade&&dt&&walk(p,dt,x,y);
+   if(now<p.resume)continue;
+   const stride=p.resume?Math.min(1,(now-p.resume)/160):1;
+   const moving=!p.fade&&dt&&walk(p,dt*stride,x,y);
    if((p.fade||!moving)&&queue.length&&clock>p.swap){
     if(!p.fade){p.fade=clock+.42;p.el.style.opacity='0'}
     else if(clock>=p.fade){
@@ -113,7 +141,7 @@ function villageResidents(world,party){
    const hop=moving?Math.abs(Math.sin(p.phase))*unit*.095:0;
    p.el.style.transform='translate3d('+p.x+'px,'+p.y+'px,0) translate(-50%,-100%) scale('+(.81+.26*p.y/height)+')';
    p.el.style.zIndex=Math.round(p.y);
-   p.img.style.transform='translateY(-'+hop+'px) rotate('+(moving?Math.sin(p.phase)*4:0)+'deg) scaleY('+(moving?1:1+.023*Math.sin(clock*3+p.phase))+')';
+   p.img.style.transform='translateY(-'+hop+'px) rotate('+(moving?Math.sin(p.phase)*4:0)+'deg) scaleY('+(moving?1:1+stride*.023*Math.sin(clock*3+p.phase))+')';
   }
   for(const p of flyers){
    const a=p.phase+clock*p.speed,dir=Math.cos(a),u=Math.sin(a);
@@ -132,7 +160,7 @@ function villageResidents(world,party){
    if(p.fade)continue;
    const size=unit*(.81+.26*p.y/height);
    const d=el?(el===p.el?0:Infinity):Math.hypot((p.x-x)/(size*.76),(p.y-y)/(size*.64));
-   if(d<best){best=d;hit={x:p.x,y:p.y-size,body:p.img.parentElement}}
+   if(d<best){best=d;hit={x:p.x,y:p.y-size,impact:()=>impact(p)}}
   }
   return hit
  }
