@@ -8,7 +8,7 @@ try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.local
 function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({music:musicLevel,effects:effectsLevel}))}catch{}}
 function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
 let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,pendingResume=false;
-const last={}, voices=new Set(), fadingBuses=[];
+const last={}, voices=new Set();
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
 const hz=n=>440*Math.pow(2,(n-69)/12);
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
@@ -47,10 +47,15 @@ function bindTrackPicker(sel){
  });
  syncTrackPicker();
 }
+function clearPreview(){
+ previewTrack='';
+ const button=doc?.getElementById('settingsPreview');
+ if(button){button.textContent='미리 듣기';button.setAttribute('aria-pressed','false')}
+}
 function bindSettings(){const d=doc.getElementById('gameSettings');if(!d)return;const sel=doc.getElementById('settingsTrack'), preview=doc.getElementById('settingsPreview');for(const [v,n] of options){const opt=doc.createElement('option');opt.value=v;opt.textContent=n;sel.append(opt)}
-const stopPreview=()=>{previewTrack='';preview.textContent='미리 듣기';preview.setAttribute('aria-pressed','false');tick()};
-sel.value=preference;sel.addEventListener('change',()=>{preference=sel.value;saveSettings();syncTrackPicker();stopPreview();unlock()});bindTrackPicker(sel);
-preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
+const stopPreview=()=>{clearPreview();tick()};
+sel.value=preference;sel.addEventListener('change',()=>{stopVictory();preference=sel.value;saveSettings();syncTrackPicker();stopPreview();unlock()});bindTrackPicker(sel);
+preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}stopVictory();if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
 for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
 doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',()=>{closeTrackPicker();stopPreview()})}
 function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){next=ctx.currentTime+.055;tick()}};clock=root.setInterval(tick,45);return true}catch{return false}}
@@ -62,8 +67,8 @@ function automaticScene(){if(challenge)return challenge;if(mainMode==='running'|
 function desired(){if(doc?.hidden)return '';return previewTrack||(['auto','lobby'].includes(preference)?automaticScene():preference)}
 
 /* Composer tracks are loaded lazily from our own origin. Only a few decoded
-   buffers are kept in memory. Scene changes cancel obsolete starts and retain
-   the old source until the new one is ready, then crossfade. */
+   buffers are kept in memory. Scene changes invalidate pending starts. Only one recording
+   may be connected, even while waiting for a slow download. */
 const stageMusic=['tutorial','village','forest','waltz','melancholy','paradise','melancholy','sky','vulcan','sky','last-journey','waltz','road','towers','paradise','dark','vulcan','knight','battle','last-journey','towers'];
 const stageBoss=['battle','battle','knight','battle','knight','dark','knight','dark','vulcan','battle','last-journey','battle','knight','towers','mechanical','dark','vulcan','knight','battle','last-journey','mechanical'];
 const sceneMusic={lobby:'lobby',forest:'forest',journey:'laugo',catch:'waltz',boss:'battle',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
@@ -85,41 +90,37 @@ function getRecording(id){
  const pending=root.fetch('assets/music/'+encodeURIComponent(id)+'.mp3').then(r=>{if(!r.ok)throw Error('Audio HTTP '+r.status);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{failedAt.delete(id);return remember(id,buffer)}).catch(error=>{failedAt.set(id,Date.now());throw error}).finally(()=>loading.delete(id));
  loading.set(id,pending);return pending;
 }
-function beginRecording(id,buffer){
- const now=ctx.currentTime,fade=currentSong?0.85:0.30;
- const source=ctx.createBufferSource(),gain=ctx.createGain();
- source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+fade);
- source.connect(gain);gain.connect(music);source.start(now);
- const previous=currentSong;currentSong={id,source,gain};
- if(previous){
-  previous.gain.gain.cancelScheduledValues(now);
-  previous.gain.gain.setValueAtTime(previous.gain.gain.value,now);
-  previous.gain.gain.linearRampToValueAtTime(0,now+fade);
-  previous.source.onended=()=>{try{previous.source.disconnect();previous.gain.disconnect()}catch{}};
-  try{previous.source.stop(now+fade+.03)}catch{}
- }
-}
-// Stop the menu loop before fetching a dungeon track, even on a slow or failed download.
-function leaveLobby(){
- if(requestedSong==='lobby'){requestedSong='';requestToken++}
- if(currentSong?.id!=='lobby')return;
+function stopRecording(){
+ if(requestedSong){requestedSong='';requestToken++}
+ if(!currentSong)return;
  const {source,gain}=currentSong;
  currentSong=null;activeTrack='';
- gain.gain.cancelScheduledValues(ctx.currentTime);
- gain.gain.setValueAtTime(0,ctx.currentTime);
+ source.onended=null;
+ source.disconnect();gain.disconnect();
  try{source.stop()}catch{}
- source.disconnect();gain.disconnect()
+}
+function stopVictory(){
+ if(currentSong?.id==='victory')stopRecording()
+}
+function beginRecording(id,buffer){
+ stopRecording();
+ const now=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();
+ source.buffer=buffer;source.loop=true;
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.25);
+ source.connect(gain);gain.connect(music);source.start(now);
+ currentSong={id,source,gain}
 }
 function tick(){
- if(!previewTrack&&automaticScene()!=='lobby')leaveLobby();
- if(!ctx||ctx.state!=='running'||muted||doc?.hidden)return;
+ if(!ctx||currentSong?.id==='victory')return;
  const scene=desired();if(!scene)return;
+ const id=composerSong(scene);
+ if((currentSong&&currentSong.id!==id)||(requestedSong&&requestedSong!==id))stopRecording();
+ if(ctx.state!=='running'||muted)return;
  const now=ctx.currentTime;
  if(bootPending){bootPending=false;if(effectsLevel>0){bootChime(now+.018);bootMusicAt=now+.64}}
  if(now<bootMusicAt)return;
  if(!victoryPrefetched){victoryPrefetched=true;getRecording('victory').catch(()=>{})}
- const id=composerSong(scene);
- if(currentSong?.id===id){if(requestedSong){requestedSong='';requestToken++}activeTrack=scene;return}
+ if(currentSong?.id===id){activeTrack=scene;return}
  if(requestedSong===id)return;
  if(failedAt.has(id)&&Date.now()-failedAt.get(id)<30000)return;
  requestedSong=id;const token=++requestToken;
@@ -132,11 +133,18 @@ function tick(){
 }
 function victoryRecording(t){
  const buffer=decoded.get('victory');
- if(!buffer)return false;
+ if(!buffer||effectsLevel===0)return false;
+ stopRecording();
  const source=ctx.createBufferSource(),gain=ctx.createGain(),length=Math.min(buffer.duration,5.5);
  source.buffer=buffer;gain.gain.setValueAtTime(.55,t);
  gain.gain.setValueAtTime(.55,t+Math.max(0,length-.35));gain.gain.linearRampToValueAtTime(0,t+length);
- source.connect(gain);gain.connect(sfx);cleanup(source,gain);source.start(t);source.stop(t+length+.015);return true;
+ source.connect(gain);gain.connect(sfx);
+ currentSong={id:'victory',source,gain};
+ source.onended=()=>{
+  if(currentSong?.source!==source)return;
+  stopRecording();tick()
+ };
+ source.start(t);source.stop(t+length+.015);return true;
 }
 // Original Dumi logo signature: a rounded rising glide followed by a tiny bell sparkle.
 function bootChime(t){
@@ -176,12 +184,12 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'pressure-warning':seq([67,74],.063,.12);break;
  case 'impact-light':tone(50,t,.092,.09,'triangle',sfx);tone(81,t,.042,.042,'triangle',sfx);break;
  case 'attack':du(t);du(t+.095,1.13);break;case 'hit':du(t,.82);tone(52,t,.11,.1,'triangle',sfx);break;case 'jump':tone(69,t,.12,.08,'sine',sfx);tone(76,t+.055,.13,.08,'sine',sfx);break;case 'slam':tone(37,t,.22,.17,'triangle',sfx);du(t+.025,.65);break;case 'pickup':seq([79,84,88],.08,.055);break;case 'hurt':seq([63,56],.12,.045);break;case 'level':seq([72,76,79,84],.125,.09);break;case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':seq([45,52,57,60],.09,.16);tone(34,t,.6,.12,'triangle',sfx);break;case 'final-arrival':tone(33,t,.95,.17,'triangle',sfx);tone(40,t+.14,.8,.12,'triangle',sfx);seq([45,52,57,64,69],.10,.14);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
-function setMode(m){if(m==='running')previewTrack='';mainMode=m;if(m==='ready'){boss=false;encounter=''}tick()}
+function setMode(m){if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){boss=false;encounter=''}tick()}
 function setMap(n){const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=20?id:1;tick()}
 function setBoss(b){boss=!!b;tick()}
-function setChallenge(c){if(c)previewTrack='';challenge=c||'';tick()}
+function setChallenge(c){if(c){clearPreview();stopVictory()}challenge=c||'';tick()}
 function setEncounter(c){encounter=c||'';tick()}
-function toggle(){muted=!muted;if(muted)bootPending=false;try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock();updateButton()}
+function toggle(){muted=!muted;if(muted){bootPending=false;stopVictory()}try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock();updateButton()}
 if(doc){for(const e of ['pointerdown','touchend','click','keydown'])doc.addEventListener(e,unlock,{capture:true,passive:true});doc.addEventListener('visibilitychange',()=>{if(!ctx)return;if(doc.hidden){ctx.suspend().catch(()=>{})}else{unlock()}});doc.getElementById('audioToggle')?.addEventListener('click',openSettings);doc.getElementById('soundMute')?.addEventListener('click',toggle);bindSettings();updateButton()}
 if(bootPending&&!doc?.hidden&&setup()){if(ctx.state==='running')tick();else try{Promise.resolve(ctx.resume()).then(tick).catch(()=>{})}catch{}}
 root.DumiAudio={play,setMode,setMap,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
