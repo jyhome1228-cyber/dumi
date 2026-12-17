@@ -277,7 +277,7 @@ function openGrove(wreck=false){
    else if(giant)giantHit(raid,e,power);
    else if(factory)factoryHit(raid,e,power,kind,bolts);
    else if(e===boss)nativeAbyssDamage(power);
-   else {const idx=raid.crabs.indexOf(e);if(idx<0)return;e.hp-=power;mobMeter(e.el,e.hp,e.maxHp);if(e.hp<=0){raid.crabs.splice(idx,1);e.el.remove();state.kills++}}
+   else {const idx=raid.crabs.indexOf(e);if(idx<0)return;e.hp-=power;mobMeter(e.el,e.hp,e.maxHp);if(e.hp<=0){raid.crabs.splice(idx,1);dropLoot(e);e.el.remove();state.kills++}}
    return
   }
   const i=enemies.indexOf(e);if(i<0)return;
@@ -477,7 +477,23 @@ function openGrove(wreck=false){
  }
  const wind=sky?createSkyWind({node,field,me,move,root}):null;
  const pressure=createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
+ const floorLoot=[];
+ function dropLoot(e){
+  if(floorLoot.length>=18)return;
+  const loot=DumiMarket.roll();
+  if(!loot)return;
+  const pos=land.spawn(e.u,e.v);
+  if(!pos)return;
+  const q=entity('glade-item market-drop',pos[0],pos[1],51,loot.art);
+  q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
+ }
  function walk(dt){
+  for(let i=floorLoot.length-1;i>=0;i--){
+   const q=floorLoot[i],expired=elapsed>=q.expires;
+   if(!expired&&dist(me,q)>(companionActive('pearl')?215:71))continue;
+   q.el.remove();floorLoot.splice(i,1);
+   if(!expired)DumiMarket.collect(q.loot)
+  }
   fx.begin(elapsed,scale);
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
@@ -737,7 +753,7 @@ function openGrove(wreck=false){
     if(mode!=='running')return;
     battle(dt);bossMob=boss;
     if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
-   },...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
+   },dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
   }
   const beginPhase=()=>createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root});
   let battle=beginPhase();bossMob=boss;camera();skillUI();
@@ -765,7 +781,7 @@ function openGrove(wreck=false){
    if(mode!=='running')return;
    if(!raid.transitionAt)battle(dt);
    if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
-  },...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
+  },dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
  }
  if(growth){
   for(const [u,v] of moon?[[668,532],[898,706],[798,410],[439,704],[1160,550],[272,475],[519,399],[1020,407],[510,571],[811,764]]:sunset?[[681,542],[926,635],[805,424],[479,720],[1260,550],[283,531],[606,386],[1190,406],[501,576],[802,758]]:gold?[[695,592],[909,558],[810,404],[585,700],[1210,608],[283,578],[525,396],[1000,378],[510,540],[791,763]]:[[681,597],[895,665],[dew?894:965,515],[572,723],[1240,562],[292,590],[687,391],[1050,355],[dew?621:531,477],[799,763]])item('xp',at(u,v));
@@ -780,7 +796,7 @@ function openGrove(wreck=false){
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
  function destroyControls(){controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
  function popupPosition(){return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
- return {update,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>thunder?(fight?'듀라이오 격파  ·  번개 순서를 확인하세요':'Lv.10 달성  ·  듀라이오와 대결'):altar?(fight?'듀그리폰 격파  ·  심판은 푸른 문양 안에서 피하세요':'Lv.10 달성  ·  듀그리폰과 대결'):wolf?(fight?'듀펜리르 격파  ·  돌진을 바위로 유도하세요':'Lv.10 달성  ·  듀펜리르와 대결'):titan?(fight?'듀타이탄 격파  ·  ↓↓ 땅울림으로 방어 파괴':'Lv.10 달성  ·  듀타이탄과 대결'):dark?(fight?'듀카오스 격파  ·  폭발 때 금빛 띠로 이동':'Lv.10 달성  ·  듀카오스와 대결'):zero?(fight?'듀비온 격파  ·  점프로 중력장 탈출':'Lv.10 달성  ·  듀비온과 대결'):mirror?(fight?'듀미러 격파  ·  붕괴 때는 푸른 거울로 이동':'Lv.10 달성  ·  듀미러와 대결'):desert?(fight?'듀크로노 격파  ·  시계 광선은 점프로 회피':'Lv.10 달성  ·  듀크로노와 대결'):mushroom?(fight?'듀미코 격파  ·  붉은 실선 밖으로 이동하세요':'Lv.10 달성  ·  듀미코와 대결'):phoenix?(fight?'듀피닉스 격파  ·  재생 중 피해 25로 차단':'Lv.10 달성  ·  듀피닉스와 대결'):stars?(fight?'더듀미 격파  ·  폭발할 때 푸른 별로 이동':'Lv.10 달성  ·  더듀미와 대결'):sky?(fight?'듀엘 격파  ·  푸른 폭풍의 눈을 따라가세요':'Lv.10 달성  ·  듀엘과 대결'):canyon?(fight?'듀레인 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  화산의 문 열기'):sea?(fight?'듀라켄 격파  ·  해일은 점프로 회피':'Lv.10 달성  ·  해저 유적 깨우기'):fieldRaid?(fight?'듀미엘 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  빙하의 문 열기'):portal&&moon?'수정체 수집 · 위쪽 달의 제단':portal&&sunset?'수정체 수집 · 위쪽 석등 사이':portal&&gold?'수정체 수집 · 위쪽 태양의 문':portal&&dew?'수정체 수집 · 위쪽 돌다리 앞':portal&&growth?'수정체 수집 · 오른쪽 집 앞':portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
+ return {update,dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>thunder?(fight?'듀라이오 격파  ·  번개 순서를 확인하세요':'Lv.10 달성  ·  듀라이오와 대결'):altar?(fight?'듀그리폰 격파  ·  심판은 푸른 문양 안에서 피하세요':'Lv.10 달성  ·  듀그리폰과 대결'):wolf?(fight?'듀펜리르 격파  ·  돌진을 바위로 유도하세요':'Lv.10 달성  ·  듀펜리르와 대결'):titan?(fight?'듀타이탄 격파  ·  ↓↓ 땅울림으로 방어 파괴':'Lv.10 달성  ·  듀타이탄과 대결'):dark?(fight?'듀카오스 격파  ·  폭발 때 금빛 띠로 이동':'Lv.10 달성  ·  듀카오스와 대결'):zero?(fight?'듀비온 격파  ·  점프로 중력장 탈출':'Lv.10 달성  ·  듀비온과 대결'):mirror?(fight?'듀미러 격파  ·  붕괴 때는 푸른 거울로 이동':'Lv.10 달성  ·  듀미러와 대결'):desert?(fight?'듀크로노 격파  ·  시계 광선은 점프로 회피':'Lv.10 달성  ·  듀크로노와 대결'):mushroom?(fight?'듀미코 격파  ·  붉은 실선 밖으로 이동하세요':'Lv.10 달성  ·  듀미코와 대결'):phoenix?(fight?'듀피닉스 격파  ·  재생 중 피해 25로 차단':'Lv.10 달성  ·  듀피닉스와 대결'):stars?(fight?'더듀미 격파  ·  폭발할 때 푸른 별로 이동':'Lv.10 달성  ·  더듀미와 대결'):sky?(fight?'듀엘 격파  ·  푸른 폭풍의 눈을 따라가세요':'Lv.10 달성  ·  듀엘과 대결'):canyon?(fight?'듀레인 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  화산의 문 열기'):sea?(fight?'듀라켄 격파  ·  해일은 점프로 회피':'Lv.10 달성  ·  해저 유적 깨우기'):fieldRaid?(fight?'듀미엘 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  빙하의 문 열기'):portal&&moon?'수정체 수집 · 위쪽 달의 제단':portal&&sunset?'수정체 수집 · 위쪽 석등 사이':portal&&gold?'수정체 수집 · 위쪽 태양의 문':portal&&dew?'수정체 수집 · 위쪽 돌다리 앞':portal&&growth?'수정체 수집 · 오른쪽 집 앞':portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
 }
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
