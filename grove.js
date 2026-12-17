@@ -551,12 +551,20 @@ function openGrove(wreck=false){
   const a=d||mobileStickX||Number(held.has('right'))-Number(held.has('left')),b=d?0:mobileStickY||Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
   dashX=forward?0:raidControlDirection(a,raid)||(!b?attackDirection:0);dashY=forward||b;dashEnd=elapsed+.25;me.el.classList.add('charging-dash');rushReadyAt=elapsed+RUSH_COOLDOWN;path=[];impact(me,'#bbffce');return true
  }
- let flightStart=-1,bank=0,lastWake=0;
+ let flightStart=-1,bank=0,lastWake=0,rideSpecies,rideFrames,rideStage,rideFrame=-1,rideFlip=false;
  function fly(dx,dy,dt,jumpHeight){
   const moving=Math.hypot(dx,dy)>.01;
-  if(flightStart<0){flightStart=elapsed;me.el.classList.add('soaring')}
+  if(flightStart<0||rideSpecies!==whaleRideSpecies){
+   flightStart=elapsed;rideSpecies=whaleRideSpecies;bank=0;rideFrames=null;rideFlip=false;
+   me.el.classList.add('soaring');
+   me.img.style.scale='1 1';
+   me.img.style.filter=records.duvkPaint?.[whaleRideSpecies]?duvkPaintFilter(whaleRideSpecies):'none'
+  }
   const t=elapsed-flightStart,whale=whaleRideSpecies==='whale';
-  const frames=duvkArt(whaleRideSpecies,state.level,state.color);
+  if(!rideFrames||rideStage!==stage(state.level)){
+   rideStage=stage(state.level);rideFrame=-1;
+   rideFrames=duvkArt(whaleRideSpecies,state.level,state.color)
+  }
   const side=Math.abs(dx)>Math.abs(dy)*2.3,vertical=Math.abs(dx)<Math.abs(dy)*.45;
   let frame=attackDirection<0?2:5,flip=false;
   if(whaleRideSpecies==='theDragon'){
@@ -565,7 +573,8 @@ function openGrove(wreck=false){
    frame=vertical?(dy<0?4:0):(dy<0?3:1);
    flip=!vertical&&dx>0
   }else if(!moving&&t<.42)frame=0;
-  setImage(me.img,frames[frame]||frames[0]);me.img.style.filter=duvkPaintFilter(whaleRideSpecies);me.img.style.scale=flip?'-1 1':'1 1';
+  if(frame!==rideFrame){rideFrame=frame;setImage(me.img,rideFrames[frame]||rideFrames[0])}
+  if(flip!==rideFlip){rideFlip=flip;me.img.style.scale=flip?'-1 1':'1 1'}
   const phase=t*(whale?3.7:5.1),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-.95)*5);
   const lift=calm?18:27+12*Math.sin(phase)+pulse*10;
   bank+=((moving?Math.sign(dx)*7:0)-bank)*Math.min(1,dt*7);
