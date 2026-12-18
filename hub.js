@@ -125,6 +125,7 @@ const DumiHub=(()=>{
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/dumi/leaf0.webp';
   $('enhanceOpen').querySelector('img').src='assets/crystal.webp';
+  add(right,'hubDraw','듀브크 뽑기','<img alt="" src="'+whaleItemArt.ticket+'">',()=>hasMemberAccess()?openWhale('summon'):window.DumiSave?.openGuestGate());
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>openMissions());
   right.append($('lobbyGift'));
   add(right,'hubAll','전체 메뉴','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></svg>',()=>menu(world));

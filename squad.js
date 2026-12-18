@@ -11,24 +11,9 @@ const DumiSquad=(()=>{
  const element=id=>elements[id];
  const pair=ids=>pairs.find(([a,b])=>ids.some(i=>element(i)===a)&&ids.some(i=>element(i)===b));
  const slots=r=>{const g=DumiGuardians.info(r,r.summonBoss);return [g?.hatched?g.id:String(r.forestStarter)]};
- function options(r){
-  const bag=o=>r.fieldBag?.[o.id]>0;
-
-  const bosses=DumiGuardians.available(r);
-  const gear=slot=>DumiMarket.gear.filter(g=>g.slot===slot&&r.gearOwned?.[g.id]===true);
-  return {main:[DumiCollection.starter],first:bosses,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
- }
- function validate(obj,opt){
-  const plan={};
-  for(const key of Object.keys(opt)){
-   const match=opt[key].find(o=>o.id===obj?.[key]);
-   plan[key]=match?.id||(['main','first'].includes(key)?opt[key][0]?.id:'')||''
-  }
-  return plan
- }
- function current(r,opt=options(r)){
-  const [first,second]=slots(r);
-  return validate({main:r.selected,first,second,spirit:r.squadSpirit,gem:r.squadGem,attack:r.gearSlots?.attack,defense:r.gearSlots?.defense},opt)
+ function current(r){
+  const has=id=>r.fieldBag?.[id]>0?id:'';
+  return {first:slots(r)[0],gem:has(r.squadGem),spirit:has(r.squadSpirit)}
  }
  function support(plan){
   const gem=DumiRecords.gems.find(g=>g.id===plan.gem);
@@ -38,12 +23,6 @@ const DumiSquad=(()=>{
   const speed=spirit?.id==='cosmos'||spirit?.id==='shadow'||spirit?.id==='aurora';
   const regen=['sun','pearl','ocean'].includes(spirit?.id);
   return {power:power+(spirit&&!regen&&!speed?2:0),heal:heal+(regen?2:0),period:speed?4.5:5}
- }
- function recommend(opt,p){
-  for(const k of ['attack','defense'])p[k]=opt[k].slice().sort((a,b)=>DumiMarket.stat(b)-DumiMarket.stat(a))[0]?.id||'';
-  p.gem=opt.gem.slice().sort((a,b)=>+b.id.slice(-1)-a.id.slice(-1))[0]?.id||'';
-  p.spirit=p.spirit||opt.spirit[0]?.id||'';
-  return p
  }
  function save(changes){
   if(runOpen||window.DumiSave?.isBusy())return false;
@@ -55,44 +34,34 @@ const DumiSquad=(()=>{
   if(document.querySelector('#squadEditor[open]')||runOpen||!['ready','records','cleared'].includes(mode))return;
   const dialog=document.createElement('dialog');dialog.id='squadEditor';dialog.setAttribute('aria-label','전투 편성');
   document.body.append(dialog);
-  let draft=current(records),slot=0;
-  const titles={main:'메인 듀미',first:'소환 보스',spirit:'정령',gem:'원석',attack:'목걸이',defense:'투구'};
-  const preset=()=>records.squadPresets?.[slot];
-  function draw(message=''){
-   const opt=options(records);draft=validate(draft,opt);
-   const p=pair([draft.first,draft.second]),fx=support(draft);
-   const c=DumiCollection.byId(draft.main);
-   const row=k=>'<label>'+titles[k]+'<select data-key="'+k+'" '+(!opt[k].length?'disabled':'')+'>'+(!opt[k].length?'<option>미보유</option>':!['main','first'].includes(k)?'<option value="">미편성</option>':'')+opt[k].map(o=>'<option value="'+o.id+'" '+(draft[k]===o.id?'selected':'')+'>'+o.name+(k==='first'?' · '+element(o.id):o.slot?' +'+DumiMarket.stat(o):'')+'</option>').join('')+'</select></label>';
-   dialog.innerHTML='<header><b>전투 편성</b><button data-act="recommend">추천 편성</button><button data-act="close" aria-label="닫기">×</button></header>'+
-   '<aside>선택한 보스가 함께 다녀요. 전투 중 소환 버튼이나 V키로 공격을 요청하세요.</aside>'+
-   '<section class="squad-fields">'+['first','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
-   '<p>수호자 기술 간격 '+fx.period+'초 · 피해 +'+fx.power+' · 회복 +'+fx.heal+'<br>원석과 정령은 보유 중에만 수호자를 지원해요. 듀브크는 직접 소환해요.</p>'+
-   '<nav>'+[0,1,2].map(i=>'<button data-slot="'+i+'" aria-pressed="'+(slot===i)+'">편성 '+(i+1)+(records.squadPresets?.[i]?' ✓':'')+'</button>').join('')+'</nav>'+
-   '<footer><button data-act="save">'+(preset()?'덮어쓰기':'저장')+'</button><button data-act="load" '+(preset()?'':'disabled')+'>불러오기</button><button data-act="apply">적용하기</button></footer><output role="status">'+message+'</output>';
+  const bosses=DumiGuardians.available(records);
+  const active=slots(records)[0];
+  let chosen=bosses.find(g=>g.id===active)||bosses[0];
+  dialog.innerHTML=`<header><b>전투 편성</b><button data-close aria-label="닫기">×</button></header>
+   <p>${chosen?'전투에 데려갈 보스 한 마리를 선택하세요.':'보스를 수집하면 함께 전투에 나갈 수 있어요.'}</p>
+   <section aria-label="보유 보스">${bosses.map(g=>`<button data-boss="${g.id}" aria-pressed="${g===chosen}">
+    <img src="${g.art}" alt=""><b>${g.name}</b><small>${g.id===active?'동행 중 · ':''}Lv.${g.level}</small></button>`).join('')}</section>
+   <output role="status"></output><footer><button data-act="apply"></button></footer>`;
+  const apply=dialog.querySelector('[data-act]'),note=dialog.querySelector('output');
+  function update(){
+   for(const btn of dialog.querySelectorAll('[data-boss]'))btn.setAttribute('aria-pressed',String(btn.dataset.boss===chosen.id));
+   note.textContent=chosen?'전투 중 소환 버튼 또는 V키로 공격을 요청하세요.':'';
+   apply.textContent=!chosen||chosen.id===active?'확인':chosen.name+' 데려가기'
   }
-  dialog.onchange=e=>{
-   const key=e.target.dataset.key;if(!key)return;
-   draft[key]=e.target.value;draw()
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.querySelector('section').onclick=e=>{
+   const btn=e.target.closest('[data-boss]');if(!btn)return;
+   chosen=bosses.find(g=>g.id===btn.dataset.boss);update()
   };
-  dialog.onclick=e=>{
-   const {act,slot:index}=e.target.dataset;
-   if(index!=null){slot=+index;draw('편성 '+(slot+1)+' 선택');return}
-   if(act==='close')return dialog.close();
-   const opt=options(records);
-   if(act==='recommend'){draft=recommend(opt,draft);draw('장비 능력치 우선 · 적용 전');return}
-   if(act==='load'&&preset()){draft=validate(preset(),opt);draw('보유 중인 항목을 불러왔어요. 적용하기를 눌러 주세요.');return}
-   if(act==='save'){
-    const list=[0,1,2].map(i=>records.squadPresets?.[i]||null);list[slot]=validate(draft,opt);
-    draw(save({squadPresets:list})?'편성 '+(slot+1)+' 저장 완료':'저장할 수 없어요. 잠시 후 다시 시도하세요.');return
-   }
-   if(act==='apply'){
-    const v=validate(draft,opt);
-    if(!save({selected:v.main,guardianId:null,guardianSecond:null,squadGem:v.gem,squadSpirit:v.spirit,summonBoss:v.first,gearSlots:{...records.gearSlots,attack:v.attack,defense:v.defense}}))return draw('저장할 수 없어요. 잠시 후 다시 시도하세요.');
-    window.DumiAudio?.play('gift-pick');dialog.close();
-    if(mode==='records')renderBossBook();else if(mode==='ready')show('ready');else show('cleared')
-   }
+  apply.onclick=()=>{
+   if(!chosen||chosen.id===active)return dialog.close();
+   if(!DumiGuardians.info(records,chosen.id)?.hatched){note.textContent='현재 데려갈 수 없는 보스예요.';return}
+   if(!save({summonBoss:chosen.id})){note.textContent='저장할 수 없어요. 잠시 후 다시 시도하세요.';return}
+   window.DumiAudio?.play('gift-pick');dialog.close();
+   if(mode==='records')renderBossBook();else show(mode)
   };
-  dialog.onkeydown=e=>e.stopPropagation();dialog.onclose=()=>dialog.remove();draw();dialog.showModal()
+  dialog.onkeydown=e=>e.stopPropagation();dialog.onclose=()=>dialog.remove();update();dialog.showModal();
+  dialog.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
  }
  return {open,pair,element,slots,current,support}
 })();

@@ -3,27 +3,20 @@
 #squadEditor header,#squadEditor footer,#squadEditor nav{display:flex;align-items:center;gap:8px;position:static;width:auto;background:none;margin:0;padding:10px 0;height:auto;border:none;box-shadow:none}
 #squadEditor header b{flex:1;text-align:left;font-size:20px}
 #squadEditor button,#squadEditor select{font:inherit;font-size:14px;min-width:0;width:auto;height:auto;min-height:42px;cursor:pointer;padding:6px 12px;border:1px solid #779882;border-radius:8px;background:#12382f;color:#fff6dc;box-shadow:none;touch-action:manipulation}
-#squadEditor button:disabled,#squadEditor select:disabled{opacity:.6}
-#squadEditor button[data-act=apply],#squadEditor [aria-pressed=true]{background:linear-gradient(#1e925e,#116040);border-color:#f2d289}
-#squadEditor nav button,#squadEditor footer button{flex:1}
-#squadEditor .lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:radial-gradient(ellipse at bottom,#367c5e,#082923 80%);border-radius:12px;padding:16px 3px;gap:4px}
-#squadEditor .lineup>div{display:grid;justify-items:center;align-content:center;gap:3px}
-#squadEditor .lineup img{width:100%;height:clamp(54px,10dvh,88px);object-fit:contain;filter:drop-shadow(0 5px 4px #06201c)}
-#squadEditor .lineup strong{font-size:30px;color:#a4d3ba}
-#squadEditor .lineup small,#squadEditor p{color:#c1ddce;font-size:13px}
-#squadEditor aside{position:static;width:auto;height:auto;padding:10px;text-align:center;font-size:14px;background:#0d2e26;color:#ffe4a0;margin:8px 0}
-#squadEditor .squad-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
-#squadEditor label{display:grid;text-align:left;grid-template-columns:66px minmax(0,1fr);align-items:center;font-size:14px;color:#d0e9d4;min-width:0}
-#squadEditor select{width:100%;padding:6px;background:#092a24}
-#squadEditor summary{cursor:pointer;font-size:14px}
-#squadEditor footer{position:sticky;bottom:-14px;padding:10px 0 14px;background:#0d3129;z-index:1}
-#squadEditor output{display:block;color:#ffdd95;font-size:14px;text-align:center}
-#squadEditor button:hover{border-color:#fff1ad}
-.guardian-orb.small-shot{scale:.65}
-.guardian-orb.awake-shot{box-shadow:0 0 6px 3px #fff0b5,0 0 25px 8px var(--aura)}
-#dialog .guardian-banner button[data-squad]{width:auto;min-width:110px;min-height:40px;font-size:14px;margin:0}
-@media(max-width:580px){#squadEditor label{grid-template-columns:minmax(0,1fr);gap:4px;font-size:13px}#squadEditor .squad-fields{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}#squadEditor select,#squadEditor button{font-size:13px;padding:6px 3px}#squadEditor .lineup{font-size:13px}#squadEditor .lineup small{font-size:11px}#squadEditor header button{min-width:40px}}
-@media(orientation:portrait){
- html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations.lobby-right{top:auto!important;bottom:86px!important;transform:none!important;gap:clamp(3px,1vh,9px)!important}
- html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations.lobby-right button.lobby-destination{min-height:0!important;height:clamp(35px,calc((100dvh - 300px)/7),64px)!important;max-height:64px!important;padding:2px!important}
+
+#squadEditor[open]{display:flex;flex-direction:column;gap:8px}
+#squadEditor p{margin:0 0 6px;color:#ffe398}
+#squadEditor section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto;min-height:min(125px,40dvh);overscroll-behavior:contain}
+#squadEditor [data-boss]{display:grid;justify-items:center;align-content:start;gap:3px;background:radial-gradient(ellipse at 50% 35%,#356653,#092b25);padding:7px 2px}
+#squadEditor [data-boss] img{width:100%;height:clamp(60px,13dvh,106px);object-fit:contain}
+#squadEditor [data-boss] small{color:#b8efdb}
+#squadEditor [aria-pressed=true]{border-color:#ffdd87;box-shadow:inset 0 0 0 2px #ffdd87;background:radial-gradient(ellipse at center,#5d774a,#184632)}
+#squadEditor output{color:#d4e9de;font-size:13px}
+#squadEditor footer{padding:0}
+#squadEditor [data-act]{width:100%;background:linear-gradient(#098754,#075736);border:2px solid #efce80;font-weight:800;font-size:16px}
+@media(max-height:500px){
+ #squadEditor[open]{gap:4px;padding-bottom:6px}
+ #squadEditor header{padding:2px 0}
+ #squadEditor p{font-size:13px;margin:0}
+ #squadEditor section{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));min-height:90px}
 }

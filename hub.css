@@ -317,3 +317,11 @@ html body #game #overlay #dialog.records-panel .boss-book-group .boss-sheet{
  & .folio-origin{background:#062521;color:#ffe7a6;text-align:center;font-size:13px;padding:7px;border-radius:0 0 10px 10px}
  & .boss-preview img{filter:drop-shadow(0 6px 6px #061c2caa)}
 }
+@media (orientation:landscape) and (max-height:380px){
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations.lobby-right{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:148px!important;gap:5px!important;top:49%!important
+ }
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations.lobby-right button.lobby-destination{
+  width:100%!important;min-width:0!important;flex-direction:column!important;justify-content:center;gap:2px;padding:2px!important;height:50px!important
+ }
+}
