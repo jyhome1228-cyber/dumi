@@ -835,12 +835,22 @@ const victoryThemes=[
  ['#b9dfee','#316c91','#e9f7ff'],['#a1edd9','#167b77','#e6faf5'],['#ffba80','#a34627','#fff0e0'],['#c5d8f4','#4d70aa','#edf4ff'],['#d5b7f3','#75509e','#f5eafe'],['#dec3ed','#795397','#f7edf9'],['#f3d7a0','#97632a','#fff5df'],['#c7dded','#536c9a','#eff5fc'],['#b6d9ec','#346d91','#e8f5fa'],['#c7a5ec','#67438f','#f4ebff'],
  ['#f5b589','#a94f2a','#fff0df'],['#b8d6a2','#4b7745','#edf5e0'],['#b6c8de','#425d83','#edf3fa'],['#f5daa1','#99701d','#fff6dc'],['#c9c2f2','#57448c','#f1edfc']
 ];
+function levelNotice(j){
+ if(!j||!(j.level>j.previous))return ''
+ const extra=j.evolved?' · '+j.name+' 전직 완료':''
+ return '<section class="level-notice" role="status"><b>레벨 업!　Lv.'+j.previous+' → Lv.'+j.level+'</b><small>스탯 포인트 +'+(j.level-j.previous)+extra+'</small></section>'
+}
 function celebrateAdventure(){
  const panel=$('dialog'),s=document.createElement('dialog');
  s.id='adventureWin';
  s.setAttribute('aria-label','모험 성공!');
  s.innerHTML='<div><svg viewBox="0 0 300 80" aria-hidden="true"><path fill="none" stroke="#fbd580" d="M0 44H105 M195 44H300 M117 44l33-33 33 33-33 33Z"/><path fill="#ffdc86" d="M150 0Q156 40 190 44Q156 48 150 80Q144 48 110 44Q144 40 150 0M92 35l6 9-6 9-6-9zm116 0 6 9-6 9-6-9z"/></svg><strong>모험 성공!</strong><span></span></div>';
  s.querySelector('span').textContent='STAGE '+String(state.mapStage).padStart(2,'0')+'  ·  '+mapConfig(state.mapStage).name;
+ const notice=levelNotice(state.journeyReward)
+ if(notice){
+  s.firstElementChild.insertAdjacentHTML('beforeend',notice)
+  s.setAttribute('aria-label','모험 성공! '+s.querySelector('b').textContent)
+ }
  s.oncancel=e=>e.preventDefault();
  document.body.append(s);s.showModal();
  panel.classList.add('winWaiting');
@@ -860,7 +870,7 @@ function renderVictory(sec){
  const art=newMaps[n]?newMaps[n].art:n===6?'v2/frost/8.webp':raid?bossArt(n):jobSprites[DumiRecords.journey(records).form];
  const scene='<img class="victory-scene" src="'+scenery(n)+'" alt="">';
  const reward=lastRelicReward?'<div class="victory-reward"><img src="'+relicArt(n)+'" alt=""><div><b>'+lastRelicReward.name+' 획득!</b><span>장비 조합 및 강화 재료</span></div><strong>+'+(lastRelicReward.quantity||1)+'</strong></div>':'';
- return {summary:'<div class="victory-hero winHero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+mapLabel(n)+' · '+difficultyName(state.difficulty)+'</span><h1>'+map.name+'</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'숲의 수호자 격파':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+clock(sec)+'</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+clock(stageRecords(state.difficulty)?.[n]||sec)+'</b></div>',reward:(state.difficulty!=='easy'?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
+ return {summary:levelNotice(state.journeyReward)+'<div class="victory-hero winHero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+mapLabel(n)+' · '+difficultyName(state.difficulty)+'</span><h1>'+map.name+'</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'숲의 수호자 격파':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+clock(sec)+'</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+clock(stageRecords(state.difficulty)?.[n]||sec)+'</b></div>',reward:(state.difficulty!=='easy'?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
 }
 function renderMapLobby(c){c=journeyHero(c);
 
