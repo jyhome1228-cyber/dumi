@@ -131,7 +131,7 @@ grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레�
 grade.dataset.run=difficulty
 levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
-let terrain=new Image;terrain.src='ledge.webp'
+let terrain=new Image;terrain.src=routeId===10?'astral/terrace.webp':'ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
  if(!celestial&&!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};const spirit=zone?.mobs?.[i-2]
@@ -144,7 +144,7 @@ for(let j=0;j<4;j++){
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
  spawn(a+390,b,2);spawn(a+610,b,3);spawn(a+820,b,4)
  spawn(a+780,d,3);spawn(a+1050,d,4)
- spawn(a+360,floors[0],3);spawn(a+590,floors[0],2);spawn(a+815,floors[0],4)
+ spawn(a+(routeId===10&&j===0?495:360),floors[0],3);spawn(a+(routeId===10&&j===0?665:590),floors[0],2);spawn(a+815,floors[0],4)
  if(j!==1)spawn(a+1080,floors[0],bloom?4:3)
 }
 const arena=[5000,L,584];spawn(2630,[2220,2900,584],5);const mid=foes.at(-1)
@@ -537,7 +537,7 @@ function frontierFight(e,dist){
  if(Math.abs(dist)>550||t<e.next)return
  const chief=e===finalBoss,sky=routeId===9,star=routeId===10
  e.skill=(e.turn||0)%(chief?3:2);e.turn=(e.turn||0)+1
- e.title=chief?ancient.skills[e.skill]:['충격파','연속 낙하'][e.skill]
+ e.title=chief?ancient.skills[e.skill]:star?['별빛 파동','유성의 비'][e.skill]:['충격파','연속 낙하'][e.skill]
  const at=e.slam=t+(e.skill===2?1.65:1.08)
  e.next=at+(e.enraged?1.65:2.35)
  const mark=(kind,x,r,h,delay=0,v=0,duration=.28)=>hazards.push({e,kind,x,r,h,at:at+delay,end:at+delay+duration,v})
@@ -1544,6 +1544,17 @@ function tile(id,img,sx,sy,sw,sh,x,y,w,h){
  c.drawImage(img,sx,sy,sw,sh,x,y,w,h)
 }
 function floor([a,b,y]){
+ if(routeId===10){
+  if(y===584){
+   c.fillStyle='#191737';c.fillRect(cam,y,W,145)
+   for(let x=Math.floor(cam/750)*750;x<cam+W;x+=750)
+    tile('star-base',terrain,155,204,1862,380,x,y-12,751,148)
+  }else if(b>=cam&&a<=cam+W){
+   const h=Math.min(104,(b-a)*.2)
+   tile('star-bridge',terrain,0,200,2172,432,a,y-h*.083,b-a,h)
+  }
+  return
+ }
  if(celestial){
   const left=Math.max(a,Math.floor(cam)-2),right=Math.min(b,Math.ceil(cam+W)+2),h=y===584?160:31
   const g=c.createLinearGradient(0,y,0,y+h)
@@ -1982,13 +1993,22 @@ function fieldSpells(art){
    art.shot(c,id,x,py,a,o.e.i>=5?63:51);continue
   }
   if(k==='sanctuary'){if(o.at-t>1.8)continue;
+   if(routeId===10&&hazards.some(v=>v.e===o.e&&v.kind===k&&v.at<o.at&&v.end>t))continue;
    c.save();c.fillStyle=age<0?'#6b123c55':'#ff792777'
    c.fillRect(cam,0,Math.max(0,x-r-cam),584);c.fillRect(x+r,0,Math.max(0,cam+W-x-r),584)
    const g=c.createLinearGradient(0,260,0,584);g.addColorStop(0,'#54ffc300');g.addColorStop(1,'#44ffc3ac');c.fillStyle=g;c.fillRect(x-r,260,r*2,324)
-   sigil(x,584,r,q,id,true);label('안전 지대',x,475);c.restore();continue
+   sigil(x,584,r,q,id,true);label(routeId===10?'안전 지대 · '+(hazards.some(v=>v.e===o.e&&v.kind===k&&v.at>o.at)?'1/2':'2/2'):'안전 지대',x,475);c.restore();continue
   }
   if(k==='illusion'){c.save();c.globalAlpha=.38;sprite(8,x,y-35,127);c.restore();continue}
   if(age<0){
+   if(routeId===10&&k==='beam'&&age>=-1.08){
+    c.save()
+    const light=c.createLinearGradient(x-r,0,x+r,0)
+    light.addColorStop(0,'#ff78c455');light.addColorStop(.5,'#e3adff11');light.addColorStop(1,'#ff78c455')
+    c.fillStyle=light;c.fillRect(x-r,0,2*r,y)
+    art.shot(c,id,x,y-110-245*(1-q),Math.PI/2,48+18*q,.96)
+    c.restore()
+   }
    if(q<=0&&!lava&&age< -1.2)continue
    sigil(x,y,r,q,id)
    if(['star','leaf','feather','pollen','honey','fall','spore'].includes(k)){
@@ -2075,7 +2095,19 @@ function draw(){bars.length=0;plates.length=0
  let ratio=(celestial||zone||lava||sea||frost)?art[0].naturalWidth/art[0].naturalHeight:3,w=Math.max(W,H*ratio),h=w/ratio
  tile("bg",zoneBG||art[0],0,0,art[0].naturalWidth,art[0].naturalHeight,-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
  }
- if(eternal)c.fillStyle='#132f511a';else if(dusk)c.fillStyle='#9c162112';else if(eclipse)c.fillStyle='#09091a13';else if(lava){
+ if(routeId===10){
+  c.fillStyle='#10083556';c.fillRect(0,0,W,H)
+  if(!reduced){
+   c.save();c.fillStyle='#fff5cb'
+   for(let j=0;j<42;j++){
+    const x=(W*5+j*239-cam*.24)%W,y=(j*117+600-t*5%600)%600
+    c.globalAlpha=.5+.45*Math.sin(t*2+j)
+    c.fillRect(x-2,y,5,1);c.fillRect(x,y-3,1,7)
+   }
+   c.restore()
+  }
+  c.fillStyle='transparent'
+ }else if(eternal)c.fillStyle='#132f511a';else if(dusk)c.fillStyle='#9c162112';else if(eclipse)c.fillStyle='#09091a13';else if(lava){
   const sky=c.createLinearGradient(0,0,0,H)
   sky.addColorStop(0,'#ff24002b');sky.addColorStop(.28,'#ffbf2855');sky.addColorStop(.66,'#c11c0045');sky.addColorStop(1,'#50061566')
   c.fillStyle=sky
