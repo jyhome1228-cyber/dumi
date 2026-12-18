@@ -439,12 +439,13 @@ function openGrove(wreck=false){
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   if(e.forestForm){const base=state.mapStage>=3&&state.mapStage<=5?heroHP((elite?300:156)*1.1**state.mapStage):e.maxHp;e.hp=e.maxHp=Math.ceil(base*(evolved?.84:.52))}
   if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
-  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=stars?(skyGuard?'듀아스트라':['','듀엘피','듀오르빗','듀루체'][tier]):sky?(skyGuard?'듀그리엘':['','듀클라우','듀에어린','듀레오'][tier]):tier+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm);if(skyGuard){e.hp=e.maxHp=heroHP(24)}}
+  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=stars?(skyGuard?'듀아스트라':['','듀엘피','듀오르빗','듀루체'][tier]):sky?(skyGuard?'듀그리엘':['','듀클라우','듀에어린','듀레오'][tier]):Math.max(1,Math.round(tier*.6))+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm);if(skyGuard){e.hp=e.maxHp=heroHP(24)}}
+  if(!big)e.hp=e.maxHp=Math.max(1,Math.round(e.maxHp*.6))
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;
   e.home=at(e.u,e.v);
-  e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';if(tier){e.el.dataset.hp=String(tier);e.bar.style.cssText='top:-21%;z-index:2;left:17%;width:66%'}
+  e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';if(tier){e.el.dataset.hp=String(e.hp);e.bar.style.cssText='top:-21%;z-index:2;left:17%;width:66%'}
   enemies.push(e);if(big){bossMob=e;battleCues.sync(e,bossName)}
  }
  function move(q,du,dv){
