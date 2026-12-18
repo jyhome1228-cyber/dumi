@@ -21,8 +21,32 @@ const DumiStats=(()=>{
   out.free=Math.max(0,Math.min(Math.floor(legacy/2),raw?Math.floor(+raw.free||0):legacy));
   return out
  }
+ const choices=[['hp','체력',10],['mp','MP',10],['atk','공격력',1],['def','방어력',0.5]];
+ function points(r){
+  const j=DumiRecords.journey(r),used={};
+  let left=j.level-1;
+  for(const [key] of choices){
+   const n=r.levelStats?.[key];
+   used[key]=Number.isInteger(n)&&n>0?Math.min(n,left):0;
+   left-=used[key]
+  }
+  return {j,left,used}
+ }
+ function allocate(r,key,storage){
+  const {left,used}=points(r);
+  if(!left||!choices.some(([k])=>k===key))return false;
+  used[key]++;
+  if(!DumiRecords.save(storage,{...r,levelStats:used}))return false;
+  r.levelStats=used;
+  return true
+ }
+ function combined(r){
+  const stats=read(r),{used}=points(r);
+  for(const [key] of choices)stats[key]+=used[key];
+  return stats
+ }
  function initial(r){
-  const stats=read(r),mp=100+10*stats.mp;
+  const stats=combined(r),mp=100+10*stats.mp;
   return {stats,mp,maxMp:mp,hpBonus:stats.hp*10}
  }
  function render(message='',result=''){
@@ -94,5 +118,5 @@ const DumiStats=(()=>{
   const angle=Math.min(360,Math.max(0,Math.ceil(360*(end-elapsed)/duration)));
   if(el.dataset.wait!==String(angle)){el.dataset.wait=angle;el.style.setProperty('--wait',angle+'deg')}
  }
- return {initial,read,render,tick,spend,mark}
+ return {points,allocate,choices,combined,initial,read,render,tick,spend,mark}
 })();

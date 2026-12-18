@@ -135,7 +135,7 @@ function xpText(n,d){
 function journeyReport(j){
  if(!j)return ''
  const gain=j.gain?' · EXP +'+(100*j.gain/DumiRecords.stepXP).toFixed(2)+'%':''
- return '<div style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px">'+(j.evolved?'진화 완료! ':j.previous<j.level?'레벨 업! ':'')+j.name+' Lv.'+j.level+gain+'<div style="height:6px;background:#071d19;margin:7px 0"><div style="height:100%;background:#8af6c5;width:'+(j.level===60?'100%':j.pct)+'"></div></div>'+j.pct+'</div>'
+ return '<div style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px">'+(j.evolved?'진화 완료! ':j.previous<j.level?'레벨 업! ':'')+j.name+' Lv.'+j.level+gain+(j.level>j.previous?' · 내 스탯 +'+(j.level-j.previous)+'P':'')+'<div style="height:6px;background:#071d19;margin:7px 0"><div style="height:100%;background:#8af6c5;width:'+(j.level===60?'100%':j.pct)+'"></div></div>'+j.pct+'</div>'
 }
 function jobGuide(j){
  const levels=[1,20,40,60],next=j.form+1;
@@ -498,45 +498,41 @@ function renderBossBook(){
  $('closeRecords').onclick=$('backRecords').onclick=closeRecords;panel.querySelectorAll('[data-boss-filter]').forEach(b=>b.onclick=()=>{bossBookFilter=b.dataset.bossFilter;renderBossBook();panel.scrollTop=0});
 }
 function renderMyStatsHTML(){
- const c=DumiCollection.byId(records.selected),lv=DumiRecords.enhancement(records,c.id),current=runOpen&&recordReturn==='paused',hidden=current&&!!abyssRun,preview=initial(),stageLevel=current?state.level:preview.level,enh=current?state.enhance:lv,color=current?state.color:c.color,character=current?DumiCollection.byId(state.character):c,trait=hidden||character.id==='starter'?null:traitDefs[color],cap=stateHpCap(current?state:preview),book=DumiGuardians.bonuses(records),set=seriesAttack(),st=current?state:preview,gem=st.attackBonus-st.stats.atk,def=st.defenseBonus,attack=(hidden?12:10)+(gem||0)+st.stats.atk+set+book.attack,fmt=n=>Number(n.toFixed(1)).toLocaleString('ko-KR');
- const jHero=journeyHero(c),portraitStage=jHero.stage,portraitLevel=jHero.level,portraitName=jHero.name;
- const asset=url=>'<img src="'+url+'" alt="" decoding="async">';
- const gear=slot=>{
-  const item=DumiMarket.equipped(records,slot),atk=slot==='attack';
-  return '<div class="sheet-gear"><span>'+(atk?'목걸이':'투구')+'</span>'+(item?DumiMarket.art(item)+'<b>'+item.name+'</b><em>'+(hidden?'적용 제외':item.stat+' +'+fmt(DumiMarket.stat(item)))+'</em>':'<b>미장착</b>')+'</div>'
- };
- const xp=Math.round((!hidden&&(current?state.mapStage:preview.mapStage)===0?200:100)*(trait&&color==='yellow'?1.1:1));
- const row=(name,total,base,extras)=>'<div class="sheet-row"><b>'+name+'</b><strong>'+fmt(total)+'</strong><div><span>'+base+'</span>'+extras.filter(([,n])=>n>0).map(([label,n])=>'<span>'+label+' <em>+'+fmt(n)+'</em></span>').join('')+'</div></div>';
- const baseHP=maxHP(stageLevel,0);
- const context=hidden?'보스전':mapLabel(current?state.mapStage:preview.mapStage);
-
-
-
-
- return `<div class="stat-sheet">
-  <div class="sheet-top">
-   <div class="sheet-person">
-    ${asset(src(portraitStage,1,false,color))}
-    <div><b>${character.name}</b>
-     <div>${current?'현재':'보유'} Lv.${portraitLevel} · ${portraitName||names[portraitStage]}</div>
-     ${trait?'<small>'+trait[0]+' · '+trait[1]+'</small>':''}</div>
-   </div>
-   <div class="sheet-values">
-    <div class="sheet-title"><strong>${current?'현재 능력치':'시작 능력치'}</strong><span>${context} · Lv.${stageLevel}</span></div>
-    ${!current&&portraitLevel!==stageLevel?'<div class="sheet-note">이 던전의 전투 단계는 '+stageLevel+'부터 시작해요. 듀미 레벨은 유지돼요.</div>':''}
-    ${row('최대 체력',cap,'기본 '+(hidden?100:baseHP),[['체력 성장',st.hpBonus],['부활 보정',cap-(hidden?100:baseHP)-st.hpBonus]])}
-    ${row('최대 MP',st.maxMp,'기본 100',[['마술력',st.stats.mp*10]])}
-    ${row('공격력',attack,hidden?'챌린지 기본 12':'기본 10',[['목걸이',gem],['공격 성장',st.stats.atk],['모험 성장',set],['보스 수집',book.attack]])}
-    ${row('방어력',def||0,'기본 0',[['투구',def-book.defense-st.stats.def/2],['방어 성장',st.stats.def/2],['보스 수집',book.defense]])}
-    <div class="sheet-extra"><span>생명구슬 <b>${records.lifeOrbs}개</b></span><span>이동 속도 <b>${(trait&&color==='cyan'?105:100)+st.stats.speed}%</b></span><span>경험치 <b>${xp}%</b></span></div>
-    <details><summary>능력치 적용 방법</summary>공격력은 보스에게 기본 공격을 했을 때의 기준값이에요. 고정 피해 스킬은 따로 계산해요. 생명구슬은 부활할 때 사용해요.</details>
-   </div>
-  </div>
-  <div class="sheet-title"><strong>장착 장비</strong></div>
-  <div class="sheet-equipment">${gear('attack')}${gear('defense')}</div>
-  <div class="sheet-title"><strong>모험 성장 · 공격력 +${set}</strong><span>${nextCollectionGoal()}</span></div>
-  ${mintStages()}
- </div>`
+ const current=runOpen&&recordReturn==='paused',st=current?state:initial();
+ const {j,left,used}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
+ const fmt=n=>n.toLocaleString('ko-KR'),values={hp:stateHpCap(st),mp:st.maxMp,atk:(current&&abyssRun?12:10)+st.attackBonus+collectionAttackBonus(),def:st.defenseBonus};
+ return `<section class="forest-points">
+ <div class="fp-hero"><img src="${src(j.form,1,false,st.color)}" alt=""><div>
+ <div class="fp-line"><strong>Lv.${j.level}　${j.name}</strong><b>${j.pct}</b></div>
+ <progress aria-label="레벨 경험치" value="${exp}" max="${step}"></progress>
+ <div class="fp-line"><span>경험치 ${fmt(exp)} / ${fmt(step)}</span><span>${max?'최고 레벨':'Lv.'+(j.level+1)+'까지 '+fmt(step-exp)}</span></div>
+ </div></div>
+ <div class="fp-line fp-head"><strong>남은 포인트 ${left}</strong><span role="status">${left?'한 번 누르면 1포인트를 사용해요':max?'모든 포인트를 사용했어요':'레벨이 오르면 1포인트를 받아요'}</span></div>
+ ${DumiStats.choices.map(([k,label,unit])=>`<div class="fp-row"><b>${label}</b><strong>${fmt(values[k])}</strong><button type="button" data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+ ${unit}</button></div>`).join('')}
+ <details><summary>포인트 사용 내역 · 장착 장비</summary>
+ <p>${DumiStats.choices.map(([k,label])=>label+' '+used[k]+'P').join('　')}</p>
+ <p>목걸이　${DumiMarket.equipped(records,'attack')?.name||'미장착'}　 ·　투구　${DumiMarket.equipped(records,'defense')?.name||'미장착'}</p></details></section>`
+}
+function bindLevelPoints(panel){
+ for(const button of panel.querySelectorAll('[data-point]'))button.onclick=()=>{
+  if(!button.isConnected||mode!=='records'||recordTab!=='stats')return;
+  const key=button.dataset.point,status=panel.querySelector('.fp-head span');
+  if(window.DumiSave?.isBusy()){status.textContent='저장 중이에요. 잠시 후 다시 눌러 주세요.';return}
+  if(!DumiStats.allocate(records,key,gameStorage)){status.textContent='저장하지 못했어요. 다시 시도해 주세요.';return}
+  const [,label,unit]=DumiStats.choices.find(([k])=>k===key);
+  if(runOpen&&recordReturn==='paused'){
+   state.stats[key]++;
+   if(key==='hp'){state.hpBonus+=unit;state.hp=Math.min(stateHpCap(state),state.hp+unit)}
+   if(key==='mp'){state.maxMp+=unit;state.mp=Math.min(state.maxMp,state.mp+unit)}
+   if(key==='atk')state.attackBonus+=unit;
+   if(key==='def')state.defenseBonus+=unit
+  }
+  const y=panel.scrollTop;
+  panel.querySelector('.forest-points').outerHTML=renderMyStatsHTML();
+  bindLevelPoints(panel);
+  panel.querySelector('.fp-head span').textContent=label+' +'+unit+' 적용 완료';
+  panel.scrollTop=y
+ }
 }
 function renderRecords(){if(recordTab==='bosses'){renderBossBook();return}const panel=$('dialog');const previousScroll=panel.scrollTop||0;const history=recordTab==='history',ranking=recordTab==='ranking',stats=recordTab==='stats',labels={cleared:'귀환 성공',dead:'모험 실패',abandoned:'중도 종료'};const rows=records.runs.map(r=>'<div class="record-row"><div><b class="record-result '+(r.result==='cleared'?'success':'')+'">'+(labels[r.result]||'모험 종료')+'</b><small>'+mapLabel(r.mapStage??1)+' · '+new Date(r.date).toLocaleDateString('ko-KR')+'</small></div><b>Lv.'+Number(r.level)+'</b><span>'+timeFormat(Number(r.time))+'</span><span>'+Number(r.kills)+' 처치</span><span>'+Number(r.count)+' 수집</span></div>').join('');
 const collection='<section class="mint-growth">'+jobGuide(DumiRecords.journey(records))+'<p>던전을 클리어하면 전직 경험치가 쌓여요. 전투 중 Lv.3·6·10에 일어나는 진화는 모험마다 초기화돼요.</p><p>'+nextCollectionGoal()+'</p></section>';
@@ -544,8 +540,8 @@ const collection='<section class="mint-growth">'+jobGuide(DumiRecords.journey(re
 
 
 
-panel.innerHTML='<div class="record-head"><div><h1>'+(ranking?'숲의 명예의 전당':history?'모험 기록실':stats?'내 스탯':'듀미 성장')+'</h1><span>'+(ranking?'모험가들의 경쟁 기록':history?'듀미의 여정':stats?'캐릭터 · 장비 · 도감 보너스':'전직 단계와 성장 기록')+'</span></div><button class="record-close" id="closeRecords" aria-label="기록실 닫기">×</button></div><div class="record-tabs"><button id="historyTab" class="'+(history?'selected':'')+'">플레이 기록</button><button id="rankingTab" class="'+(ranking?'selected':'')+'">유저 랭킹</button><button id="statsTab" class="'+(stats?'selected':'')+'">내 스탯</button><button id="collectionTab" class="'+(!history&&!ranking&&!stats?'selected':'')+'">듀미 성장</button></div>'+(ranking?'<div class="ranking-filters">'+[['kills','최고 처치'],['time','최장 생존'],['clears','귀환 성공'],['level','최고 레벨']].map(([k,l])=>'<button data-rank="'+k+'" class="'+(rankingMetric===k?'active':'')+'">'+l+'</button>').join('')+'</div><div id="rankResults" class="rank-results" aria-live="polite">랭킹 불러오는 중…</div><p class="collection-note">베타 랭킹 · 모험가별 최고 기록 TOP 50</p>':history?'<div class="life-inventory"><img src="assets/vector/life.svg" alt=""><div><b>듀미의 생명구슬</b><small>사망 시 사용하여 부활</small></div><strong>'+records.lifeOrbs+'개</strong></div><div class="record-stats"><div><small>듀미 레벨</small><b>Lv.'+DumiRecords.journey(records).level+'</b></div><div><small>최장 생존</small><b>'+timeFormat(records.bestTime)+'</b></div><div><small>최고 처치</small><b>'+records.bestKills+'</b></div><div><small>최고 수집</small><b>'+records.bestDrops+'</b></div><div><small>귀환 성공</small><b>'+records.clears+'회</b></div><div><small>최단 귀환</small><b>'+timeFormat(records.bestClear)+'</b></div></div><div class="record-list-title"><b>최근 모험</b><span>총 '+records.totalRuns+'회</span></div><div class="record-list">'+(rows||'<div class="record-empty">아직 기록된 모험이 없어요.</div>')+'</div>':stats?renderMyStatsHTML():collection)+'<div class="record-footer">로그인 시 계정에 자동 저장됩니다.</div><button class="secondary record-back" id="backRecords">돌아가기</button>';
-$('closeRecords').onclick=closeRecords;$('backRecords').onclick=closeRecords;$('historyTab').onclick=()=>{recordTab='history';renderRecords()};$('collectionTab').onclick=()=>{recordTab='collection';renderRecords()};$('statsTab').onclick=()=>{recordTab='stats';renderRecords();panel.scrollTop=0};$('rankingTab').onclick=()=>{recordTab='ranking';renderRecords()};if(ranking){panel.querySelectorAll('[data-rank]').forEach(el=>el.onclick=()=>{rankingMetric=el.dataset.rank;renderRecords()});loadRanking()};if(!history&&!ranking&&!stats)panel.scrollTop=previousScroll}
+panel.innerHTML='<div class="record-head"><div><h1>'+(ranking?'숲의 명예의 전당':history?'모험 기록실':stats?'내 스탯':'듀미 성장')+'</h1><span>'+(ranking?'모험가들의 경쟁 기록':history?'듀미의 여정':stats?'레벨과 능력치':'전직 단계와 성장 기록')+'</span></div><button class="record-close" id="closeRecords" aria-label="기록실 닫기">×</button></div><div class="record-tabs"><button id="historyTab" class="'+(history?'selected':'')+'">플레이 기록</button><button id="rankingTab" class="'+(ranking?'selected':'')+'">유저 랭킹</button><button id="statsTab" class="'+(stats?'selected':'')+'">내 스탯</button><button id="collectionTab" class="'+(!history&&!ranking&&!stats?'selected':'')+'">듀미 성장</button></div>'+(ranking?'<div class="ranking-filters">'+[['kills','최고 처치'],['time','최장 생존'],['clears','귀환 성공'],['level','최고 레벨']].map(([k,l])=>'<button data-rank="'+k+'" class="'+(rankingMetric===k?'active':'')+'">'+l+'</button>').join('')+'</div><div id="rankResults" class="rank-results" aria-live="polite">랭킹 불러오는 중…</div><p class="collection-note">베타 랭킹 · 모험가별 최고 기록 TOP 50</p>':history?'<div class="life-inventory"><img src="assets/vector/life.svg" alt=""><div><b>듀미의 생명구슬</b><small>사망 시 사용하여 부활</small></div><strong>'+records.lifeOrbs+'개</strong></div><div class="record-stats"><div><small>듀미 레벨</small><b>Lv.'+DumiRecords.journey(records).level+'</b></div><div><small>최장 생존</small><b>'+timeFormat(records.bestTime)+'</b></div><div><small>최고 처치</small><b>'+records.bestKills+'</b></div><div><small>최고 수집</small><b>'+records.bestDrops+'</b></div><div><small>귀환 성공</small><b>'+records.clears+'회</b></div><div><small>최단 귀환</small><b>'+timeFormat(records.bestClear)+'</b></div></div><div class="record-list-title"><b>최근 모험</b><span>총 '+records.totalRuns+'회</span></div><div class="record-list">'+(rows||'<div class="record-empty">아직 기록된 모험이 없어요.</div>')+'</div>':stats?renderMyStatsHTML():collection)+'<div class="record-footer">로그인 시 계정에 자동 저장됩니다.</div><button class="secondary record-back" id="backRecords">돌아가기</button>';
+if(stats)bindLevelPoints(panel);$('closeRecords').onclick=closeRecords;$('backRecords').onclick=closeRecords;$('historyTab').onclick=()=>{recordTab='history';renderRecords()};$('collectionTab').onclick=()=>{recordTab='collection';renderRecords()};$('statsTab').onclick=()=>{recordTab='stats';renderRecords();panel.scrollTop=0};$('rankingTab').onclick=()=>{recordTab='ranking';renderRecords()};if(ranking){panel.querySelectorAll('[data-rank]').forEach(el=>el.onclick=()=>{rankingMetric=el.dataset.rank;renderRecords()});loadRanking()};if(!history&&!ranking&&!stats)panel.scrollTop=previousScroll}
 
 
 
@@ -1368,7 +1364,7 @@ setInterval(()=>{
 // The abyss uses the ordinary game surface, player physics, sprite animation and inputs.
 function startNativeAbyss(difficulty='normal'){
  show('ready');const preload=new Image();preload.src='assets/wreck.webp';const c=DumiCollection.byId(records.selected);
- state={...initial(),difficulty,abyssMode:true,mapStage:7,level:c.level||1,enhance:0,attackBonus:DumiStats.read(records).atk,defenseBonus:DumiGuardians.bonuses(records).defense+DumiStats.read(records).def/2};state.hp=stateHpCap(state);
+ state={...initial(),difficulty,abyssMode:true,mapStage:7,level:c.level||1,enhance:0,attackBonus:DumiStats.combined(records).atk,defenseBonus:DumiGuardians.bonuses(records).defense+DumiStats.combined(records).def/2};state.hp=stateHpCap(state);
  abyssRun={difficulty:state.difficulty,phase:1,score:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:2,skill:0,crabAt:5,stompAt:0,transitionAt:0};
  runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  resetRareField(true);game.classList.add('abyss-native');document.body.classList.add('abyss-native-run');grove=openGrove(true);resume(true);
