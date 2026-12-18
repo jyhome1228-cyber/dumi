@@ -92,7 +92,7 @@ let earned=0,haste=0,assist=0,nextAssist=0,dry=0
 function scatter(e){
  const boss=e.i>=5,bp=(boss?200:50)+Math.floor(Math.random()*(boss?301:51))
  earned+=bp
- const size=clamp(widths[e.i]*.55,46,88)
+ const size=52 // Same loot footprint for every enemy tier.
  const add=(i,dx)=>loot.push({i,bp,x:e.x,y:e.y,at:t,dx,size,lift:e.lift||0})
  const roll=boss||dry>=3?Math.random()*.4:Math.random()
  const i=roll<.12?5:roll<.24?6:roll<.34?13:roll<.40?15+Math.floor(Math.random()*5):-1
