@@ -2,6 +2,26 @@
 // once at display density, with a mild luminance sharpen inside opaque regions.
 const battleDepth=(()=>{
  const cache=new Map(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Preserve each traced silhouette and its palette, including the tiny eye cutouts.
+ function enamel(source){
+  if(!source?.startsWith('data:image/svg+xml;charset=utf-8,'))return source;
+  const svg=decodeURIComponent(source.slice(source.indexOf(',')+1));
+  if(!svg.includes('clipPath id="s"'))return source;
+  let defs='',i=0;
+  const painted=svg.replace(/fill="(#\w{6})" stroke="\1"/g,(raw,hex)=>{
+   const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
+   const tint=(target,t)=>'rgb('+rgb.map((v,j)=>Math.round(v+(target[j]-v)*t)).join(',')+')';
+   const id='coat'+i++,dark=Math.max(...rgb)<60;
+   defs+='<radialGradient id="'+id+'" cx="35%" cy="23%" r="78%" fx="34%" fy="22%">'+
+    '<stop stop-color="'+tint([255,253,228],dark?.05:.32)+'"/><stop offset=".42" stop-color="'+hex+'"/>'+
+    '<stop offset=".96" stop-color="'+tint([14,32,68],.24)+'"/><stop offset="1" stop-color="'+tint([55,94,152],.24)+'"/></radialGradient>';
+   return 'fill="url(#'+id+')" stroke="'+hex+'"'
+  });
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(painted.replace('</defs>',defs+'</defs>'))
+ }
+ for(let n=6;n<=10;n++){
+  const a=window.DumiExpansionArt?.[n];if(a?.boss)a.boss=a.boss.map(enamel)
+ }
  // Derive relief from silhouette and painted facets once per facing, never in tick().
  function relief(canvas,p,w,h){
   const pad=8,N=112+2*pad;
@@ -16,26 +36,28 @@ const battleDepth=(()=>{
    if(!p[j+3])continue;
    const u=x/w,v=y/h,i=(pad+Math.round(v*112))*N+pad+Math.round(u*112);
    const edge=(heights[i+1]-heights[i-1]+1.6*(heights[i+N]-heights[i-N]))/205;
-   const light=Math.min(.4,Math.max(-.38,edge+.19-.32*v-.18*u));
+   const top=Math.max(0,1-3.6*(u-.33)**2-3*(v-.27)**2);
+   const light=Math.min(.34,Math.max(-.38,edge*.84+.22*top-.29*v-.08*u));
    const rim=Math.max(0,1-d[i*4+3]/255);
-   const shine=105*rim+Math.max(0,light)*70;
+   const shine=72*rim+Math.max(0,light)*77+Math.max(0,edge-.065)*75;
    p[j]=p[j]*(1+light)+shine;p[j+1]=p[j+1]*(1+light*.91)+shine;
    p[j+2]=p[j+2]*(1+light*.72)+shine*.86+v*9
   }
  }
- function texture(img,source,size){
-  const guardian=img.parentElement?.classList.contains('ancient-guardian');
-  if(!source||source.startsWith('data:image/svg')||/\.svg($|\?)/.test(source))return;
+ function texture(img,source,size,portrait=false){
+  const guardian=img.parentElement?.classList.contains('depth-boss')&&!img.parentElement.classList.contains('glade-king');
+  if((!guardian&&!portrait)||!source||source.startsWith('data:image/svg')||/\.svg($|\?)/.test(source))return;
   const density=Math.min(2,Math.max(1.5,devicePixelRatio||1)),target=Math.min(896,Math.ceil(size*density*1.25));
-  const key=(guardian?'lit':'base')+target+'|'+source;
+  const key='lit'+target+'|'+source;
   let pending=cache.get(key);
   if(!pending){
    const im=new Image();im.src=source;
    pending=im.decode().then(()=>new Promise(resolve=>{
     const render=()=>{
      try{
-      const factor=Math.max(guardian?1:0,Math.min(2.5,target/Math.max(im.naturalWidth,im.naturalHeight)));
-      if(!guardian&&factor<=1.04)return resolve(source);
+      const longest=Math.max(im.naturalWidth,im.naturalHeight);
+      const factor=Math.min(896/longest,Math.max(portrait?0:1,Math.min(2.5,target/longest)));
+      
       const canvas=document.createElement('canvas'),w=canvas.width=Math.round(im.naturalWidth*factor),h=canvas.height=Math.round(im.naturalHeight*factor);
       const g=canvas.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
       const pixels=g.getImageData(0,0,w,h),p=pixels.data,old=p.slice(),row=w*4;
@@ -43,7 +65,7 @@ const battleDepth=(()=>{
        if(old[i+3]<245||old[i+7]<240||old[i-1]<240||old[i+row+3]<240||old[i-row+3]<240)continue;
        for(let j=i;j<i+3;j++)p[j]+=Math.max(-16,Math.min(16,(4*old[j]-old[j+4]-old[j-4]-old[j-row]-old[j+row])*.28))
       }
-      if(guardian)relief(canvas,p,w,h);
+      relief(canvas,p,w,h);
       g.putImageData(pixels,0,0);
       canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):source),'image/png')
      }catch{resolve(source)}
@@ -60,7 +82,61 @@ const battleDepth=(()=>{
    if(img.isConnected&&img.getAttribute('src')===source)img.src=url
   })
  }
+ // Material, silhouette of the orbiting fragments, and cast recoil by species.
+ const motifs={
+  frost:['#99eaff','ice',10],sea:['#51f6e0','bubble',7],lava:['#ff682c','ember',15],
+  sky:['#ffdf91','plume',12],star:['#f7b5ff','star',8],myco:['#ffabb8','spore',13],
+  chrono:['#ffca5c','gear',5],mirror:['#b8cfff','ice',6],rift:['#40ffc8','prism',8],
+  chaos:['#f62873','thorn',14],phoenix:['#ff8a27','plume',18],earth:['#96d656','stone',16],
+  storm:['#90abff','thorn',12],altar:['#ffe993','plume',19],thunder:['#ffde51','bolt',11],
+  'wreck-king':['#57cfff','bubble',11],'factory-chief':['#65ffc2','gear',7],
+  'gorge-titan':['#aedb73','stone',16],'ooze-queen':['#ff64e2','spore',10]
+ };
+ function dress(q){
+  const kind=Object.keys(motifs).find(k=>q.el.classList.contains(k.includes('-')?k:k+'-lord'));
+  if(!kind)return;
+  const [tint,form,weight]=motifs[kind];
+  q.el.style.setProperty('--essence',tint);q.weight=weight;
+  q.motes=Array.from({length:4},()=>{
+   const dot=document.createElement('i');dot.className='boss-mote mote-'+form;
+   dot.setAttribute('aria-hidden','true');q.el.append(dot);return dot
+  });
+ }
+ function orbit(q,charge,stunned){
+  if(!q?.motes)return;
+  if(reduced.matches||stunned){
+   if(!q.still){q.still=true;for(const dot of q.motes)dot.hidden=true}
+   return
+  }
+  if(q.still){q.still=false;for(const dot of q.motes)dot.hidden=false}
+  const c=Math.min(1,Math.max(0,charge||0)),age=elapsed-(q.burstAt??-10);
+  const pop=age>=0&&age<.38?Math.sin(Math.PI*age/.38):0;
+  const radius=q.size*(.51-.23*c+.14*pop);
+  const dt=Math.min(.06,Math.max(0,elapsed-(q.orbitTime??elapsed)));
+  q.orbitTime=elapsed;
+  const t=q.angleFX=(q.angleFX||0)+dt*(.55+q.weight*.024+3*c*c);
+  for(let i=0;i<4;i++){
+   const dot=q.motes[i],a=t+i*Math.PI/2,z=Math.sin(a),u=radius*Math.cos(a);
+   const v=z*radius*.31+q.size*(.075*Math.sin(2*a+t)-.09*c);
+   dot.style.transform='translate3d('+u.toFixed(1)+'px,'+v.toFixed(1)+'px,0) rotate('+(a*41).toFixed(1)+'deg) scale('+(.76+.28*z+.55*c+.24*pop).toFixed(2)+')';
+   dot.style.opacity=(.62+.2*z+.18*c).toFixed(2);
+   dot.style.zIndex=z<0?'-1':'1'
+  }
+ }
+ function raidPose(q){
+  if(!q?.motes)return;
+  const remaining=(q.castUntil||q.cast||0)-elapsed;
+  const winding=q.el.classList.contains('casting')||remaining>0;
+  const stunned=elapsed<(q.stunnedUntil||0);
+  if(winding&&!q.gathering)q.collectAt=elapsed;
+  if(!winding&&q.gathering&&!stunned)kick(q,1);
+  q.gathering=winding;
+  const t=elapsed-q.collectAt;
+  const left=remaining>0?remaining:Math.max(.01,.55-t);
+  orbit(q,winding?t/(t+left):0,stunned)
+ }
  function attach(q){
+  dress(q);
   q.el.classList.add('depth-boss');
   q.img.decoding='async';
   if(q.el.matches('.phoenix-lord,.earth-lord,.storm-lord,.altar-lord,.thunder-lord'))q.el.classList.add('ancient-guardian');
@@ -88,6 +164,7 @@ const battleDepth=(()=>{
    }
   }
   if(b.aiming&&!active&&!stunned)kick(b,1);
+  orbit(b,charge,stunned);
   b.aiming=active;
   b.el.classList.toggle('depth-wind',!!active&&!stunned);
   b.el.classList.toggle('depth-stun',stunned);
@@ -98,6 +175,7 @@ const battleDepth=(()=>{
   if(!cast&&q.lastDepthHit>elapsed-.13)return;
   if(!cast)q.lastDepthHit=elapsed;
   q.depthMotion?.cancel();
+  if(cast)q.burstAt=elapsed;
   if(cast&&q.el.classList.contains('ancient-guardian')){
    const heavy=q.engine.stage===17,wing=q.engine.stage===16||q.engine.stage===19;
    const side=q.facingRight?1:-1;
@@ -110,7 +188,13 @@ const battleDepth=(()=>{
    ],{duration:heavy?460:340,easing:'ease-out'});
    return
   }
-  q.depthMotion=q.img.animate([{translate:'0 0'},{translate:cast?'0 10px':'0 -8px',offset:.24},{translate:'0 0'}],{duration:cast?310:190,easing:'ease-out'})
+  const reach=cast?q.weight||9:-7,side=q.facingRight?1:-1;
+  q.depthMotion=q.img.animate([
+   {translate:'0 0',rotate:'0deg'},
+   {translate:side*reach*.48+'px '+reach+'px',rotate:side*reach*.24+'deg',offset:.2},
+   {translate:-side*reach*.17+'px '+(-reach*.38)+'px',rotate:-side+'deg',offset:.63},
+   {translate:'0 0',rotate:'0deg'}
+  ],{duration:cast?340:205,easing:'ease-out'})
  }
  function spark(q,color,node){
   if(reduced.matches||!q?.img||q.sparkAt>elapsed-.09)return;
@@ -180,7 +264,13 @@ const battleDepth=(()=>{
   }
   setTimeout(()=>fan.remove(),300)
  }
- return {attach,face,kick,spark,contact,foot}
+ function portraits(panel){
+  for(const img of panel.querySelectorAll('.boss-book-art .growth-art img')){
+   const source=img.getAttribute('src');
+   if(source&&!source.startsWith('blob:'))texture(img,source,154,true)
+  }
+ }
+ return {portraits,attach,raidPose,face,kick,spark,contact,foot}
 })();
 function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slow,bolts}){
  const depth=1.32;

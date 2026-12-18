@@ -26,6 +26,7 @@ const DumiHub=(()=>{
   if(b){b.scrollIntoView({block:'center'});if(!b.disabled)b.click()}
  }
  function bindBook(panel){
+  battleDepth.portraits(panel);
   if(runOpen||recordReturn!=='ready')return;
   const pinned=target();
   panel.querySelectorAll('[data-hunt]').forEach(box=>{

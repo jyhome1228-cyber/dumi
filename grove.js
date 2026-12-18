@@ -262,9 +262,9 @@ function openGrove(wreck=false){
   if(!p)return;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?182:79,src(big?3:1,0,false,big?color:mobTint));
-  if(!big&&!golden&&(phoenix||titan||wolf||altar||thunder)){
+  if(CSS.supports("mask-image","url(a)")){
    e.light=node('mob-light',e.el);
-   e.light.style.cssText='position:absolute;inset:0;transform-origin:center bottom;pointer-events:none;background:radial-gradient(ellipse at 31% 21%,#fff8da85,transparent 36%,#18143333 62%,#120d36a1 83%);'
+   e.light.style.cssText='position:absolute;inset:0;transform-origin:center bottom;pointer-events:none;background:radial-gradient(ellipse at 31% 21%,#fff9dd94,transparent 39%,#22184622 60%,#15104a80 84%,#b5e6ff55 96%);'
   }
   if(golden){
    e.golden=true;e.until=elapsed+45;e.el.style.width=e.el.style.height='98px';
@@ -1028,7 +1028,7 @@ function openGrove(wreck=false){
     combatAssist();if(mode!=="running")return;
     updateBolts(dt);
     if(mode!=='running')return;
-    battle(dt);bossMob=boss;
+    battle(dt);bossMob=boss;battleDepth.raidPose(boss);
     if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
    },dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
   }
@@ -1058,7 +1058,7 @@ function openGrove(wreck=false){
    combatAssist();if(mode!=='running')return;
    updateBolts(dt);
    if(mode!=='running')return;
-   if(!raid.transitionAt)battle(dt);
+   if(!raid.transitionAt){battle(dt);battleDepth.raidPose(boss)}
    if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
   },dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
  }
