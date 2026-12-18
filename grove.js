@@ -809,22 +809,16 @@ function openGrove(wreck=false){
    rideStage=stage(state.level);rideFrame=-1;
    rideFrames=duvkArt(whaleRideSpecies,state.level,state.color)
   }
-  const side=Math.abs(dx)>Math.abs(dy)*2.3,vertical=Math.abs(dx)<Math.abs(dy)*.45;
-  let frame=attackDirection<0?2:5,flip=false;
-  if(whaleRideSpecies==='theDragon'){
-   frame=moving?(dx>0?4:2):0
-  }else if(moving&&!side){
-   frame=vertical?(dy<0?4:0):(dy<0?3:1);
-   flip=!vertical&&dx>0
-  }else if(!moving&&t<.42)frame=0;
+  const frame=0,flip=Math.abs(dx)>.01?dx>0:attackDirection>0;
   if(frame!==rideFrame){rideFrame=frame;setImage(me.img,rideFrames[frame]||rideFrames[0])}
   if(flip!==rideFlip){rideFlip=flip;me.img.style.scale=flip?'-1 1':'1 1'}
-  const phase=t*(whale?3.7:5.1),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-.95)*5);
+  const phase=t*(whale?3.49:whaleRideSpecies==='theDragon'?4.49:5.82),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-.95)*5);
   const lift=calm?18:27+12*Math.sin(phase)+pulse*10;
   bank+=((moving?Math.sign(dx)*7:0)-bank)*Math.min(1,dt*7);
-  const roll=calm?0:bank+Math.cos(phase)*3.8;
+  const recoil=!calm&&whaleRideSpecies==='theDragon'?Math.sin(Math.PI*Math.min(1,Math.max(0,(theDragonBreathUntil-elapsed)/.32))):0;
+  const roll=calm?0:bank+Math.cos(phase)*3.8+recoil*5;
   const grow=calm?1:Math.min(1,.32+t*2.25,.32+(whaleUntil-elapsed)*3.5);
-  me.img.style.transform='translateY('+(-lift-jumpHeight*.45)+'px) rotate('+roll+'deg) scale('+(3.75*grow)+')';
+  me.img.style.transform='translateX('+(recoil*13)+'px) translateY('+(-lift-jumpHeight*.45)+'px) rotate('+roll+'deg) scale('+(3.75*grow)+')';
   if(!calm&&moving&&elapsed>=lastWake){
    lastWake=elapsed+.095;
    const mote=node('ride-wake'+(whale?'':' leaf-wake'));
@@ -992,7 +986,7 @@ function openGrove(wreck=false){
  function growthEvents(){
   if(vents&&!sweep)vents.tick();
   if(!bossMob&&!sweep&&shipAt!==null&&elapsed>=shipAt){
-   shipAt=null;ship=entity('growth-ship',800,287,225,'assets/vector/ship.svg');
+   shipAt=null;ship=entity('growth-ship',800,287,225,mountSprite('ship'));
    nextReinforcement=elapsed+3;reinforcements=20;say('비행선 접근  ·  3초 후 증원!')
   }
   if(!bossMob&&ship&&elapsed>=nextReinforcement&&enemies.length<(hero?32:28)){
@@ -1056,7 +1050,7 @@ function openGrove(wreck=false){
    let near=0;
    for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake(true);break}
   }
-  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;
+  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;if(whaleRideSpecies==='theDragon')theDragonBreathUntil=elapsed+.32;
    const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
    for(const e of [...targets()]){
