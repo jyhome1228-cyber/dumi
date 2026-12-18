@@ -265,7 +265,7 @@ function drawPlatforms(){ $('platforms').innerHTML=platforms.map((p,i)=>'<div id
 const src=(i,d,h=false,c='green')=>DumiCollection.image(i,d,c,h);
 const jobSprites=[0,1,2,3].map(i=>DumiCollection.image(i,1));
 function battleJob(form,color){
- return color==='green'?jobSprites[form]:null
+ return color==='green'?jobSprites[form]:color&&!color.startsWith('hidden-')?src(form,1,false,color):null
 }
 function showBattleHero(form,color,angle,hurt){
  const art=battleJob(form,color);
@@ -999,7 +999,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=scroll915&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):(forestId>=6&&forestId<=20)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=leaf107&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):(forestId>=6&&forestId<=20)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -1283,7 +1283,7 @@ function renderHelp(){
  d.querySelectorAll('[data-help-tab]').forEach(b=>b.onclick=()=>paint(b.dataset.helpTab));paint('controls');$('practiceReplay').onclick=()=>openTutorial();$('closeHelp').onclick=$('backHelp').onclick=()=>show(helpReturn);
 }
 
-function renderIntro(){const panel=$('dialog');panel.classList.remove('crystal-panel');panel.innerHTML='<div class="intro-heading"><img src="assets/dumi/forest0.webp" alt=""><div><h1>숲으로 떠나볼까요?</h1><p>모험을 시작하기 전에 이것만 기억해요.</p></div></div><div class="intro-steps"><div><div class="intro-visual"><kbd>←</kbd><kbd>→</kbd></div><div><b>이동하고 점프하세요</b><span>방향키 또는 스틱으로 이동 · 같은 방향 두 번 돌격 · Space 점프 · ↓↓ 땅울림</span></div></div><div><div class="intro-visual stomp-demo"><img src="assets/dumi/forest0.webp" alt=""><span>↓</span><img src="assets/vector/enemy-0-2.svg" alt=""></div><div><b>점프해서 적 듀미를 밟으세요</b><span>공중에서 적의 머리 위로 착지하면 공격! 적 듀듀듀미는 두 번 밟아 처치해요.</span></div></div><div><div class="intro-visual"><img src="assets/vector/xp.svg" alt=""><img src="assets/vector/light.svg" alt=""></div><div><b>경험치와 빛을 모으세요</b><span>레벨업하고 회복하세요. 보라색 독은 피해요.</span></div></div><div><div class="intro-visual"><img src="assets/vector/green-poison.svg" alt=""><kbd>D</kbd></div><div><b>성장하면 듐 발사 수가 늘어나요</b><span>Lv.1 듐 (처치 시 HP +2) · Lv.6 2단 점프·F 듐 이펙트 · I 아이템 · Lv.12 모든 적 처치 후 수정체 · 6~20 보스 처치</span></div></div></div><button class="primary" id="beginIntro">모험 시작 <span class="start-key">SPACE</span></button><button class="secondary" id="cancelIntro">돌아가기</button>';$('beginIntro').onclick=reset;$('cancelIntro').onclick=()=>show('ready')}
+function renderIntro(){const panel=$('dialog');panel.classList.remove('crystal-panel');panel.innerHTML='<div class="intro-heading"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><h1>숲으로 떠나볼까요?</h1><p>모험을 시작하기 전에 이것만 기억해요.</p></div></div><div class="intro-steps"><div><div class="intro-visual"><kbd>←</kbd><kbd>→</kbd></div><div><b>이동하고 점프하세요</b><span>방향키 또는 스틱으로 이동 · 같은 방향 두 번 돌격 · Space 점프 · ↓↓ 땅울림</span></div></div><div><div class="intro-visual stomp-demo"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><span>↓</span><img src="assets/vector/enemy-0-2.svg" alt=""></div><div><b>점프해서 적 듀미를 밟으세요</b><span>공중에서 적의 머리 위로 착지하면 공격! 적 듀듀듀미는 두 번 밟아 처치해요.</span></div></div><div><div class="intro-visual"><img src="assets/vector/xp.svg" alt=""><img src="assets/vector/light.svg" alt=""></div><div><b>경험치와 빛을 모으세요</b><span>레벨업하고 회복하세요. 보라색 독은 피해요.</span></div></div><div><div class="intro-visual"><img src="assets/vector/green-poison.svg" alt=""><kbd>D</kbd></div><div><b>성장하면 듐 발사 수가 늘어나요</b><span>Lv.1 듐 (처치 시 HP +2) · Lv.6 2단 점프·F 듐 이펙트 · I 아이템 · Lv.12 모든 적 처치 후 수정체 · 6~20 보스 처치</span></div></div></div><button class="primary" id="beginIntro">모험 시작 <span class="start-key">SPACE</span></button><button class="secondary" id="cancelIntro">돌아가기</button>';$('beginIntro').onclick=reset;$('cancelIntro').onclick=()=>show('ready')}
 function playCrystalOpening(){
  mode='crystalOpening';
  prism.opening($('dialog'),crystalOutcome,()=>{if(mode==='crystalOpening')show('crystalResult')})
