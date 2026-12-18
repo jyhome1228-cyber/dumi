@@ -1,22 +1,23 @@
-#game #dialog .isles{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:50% 50%;aspect-ratio:2;background:#104657 url(world-isles.webp?v=109) center/100% 100%;overflow:hidden;border:2px solid #cdaa62;border-radius:13px;box-shadow:0 3px 10px #00191599}
+#game #dialog .isles{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:50% 50%;aspect-ratio:2;background:#ceb690 url(world-isles.webp?v=110) center/100% 100%;overflow:hidden;border:2px solid #cdaa62;border-radius:13px;box-shadow:0 3px 10px #00191599}
 html body #game #overlay #dialog.stage-panel .isles button[data-zone]{display:flex!important;flex-direction:column;align-items:center;justify-content:end;gap:0!important;height:100%!important;width:100%!important;min-width:0!important;border:none!important;box-shadow:none!important;background:none!important;opacity:1!important;padding:0 0 4%!important;border-radius:0!important}
 html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n+5){padding-bottom:17%!important}
-#game #dialog .isles .island{position:relative;display:grid;justify-items:center;gap:2px;min-width:60%;padding:6px 9px;border-radius:9px;background:linear-gradient(#124e41f7,#06251ff7);border:1px solid #ffdf92;box-shadow:0 2px 0 2px #092822da,0 4px 14px #001628af;color:#fff5cf;font-size:clamp(14px,1.45vw,21px);line-height:1.15;font-weight:850;letter-spacing:-.04em;transition:transform .16s}
-#game #dialog .island small{color:#c0e9d8;font-size:clamp(11px,1vw,14px);font-weight:650}
-#game #dialog .island:before{content:"";position:absolute;top:-6px;width:9px;height:9px;background:#59f7d3;border:1px solid #ffe18b;transform:rotate(45deg);box-shadow:0 0 6px #62ffd8}
-#game #dialog .isles button:enabled:is(:hover,:focus-visible) .island{transform:translateY(-5px);background:#087756;outline:2px solid #ffebad}
-#game #dialog .isles button:disabled{cursor:default;backdrop-filter:saturate(.45) brightness(.78)}
-#game #dialog .isles button:disabled .island{background:#192d38ef;border-color:#bdc8ce}
-#game #dialog .isles button:disabled .island:before{display:none}
-#game #dialog .island i{font:700 11px/1.5 sans-serif;color:#ffe6a6}
 #game #dialog .region-line{display:flex;align-items:center;gap:16px;margin-bottom:12px;color:#ffedba;font-size:17px}
 html body #game #overlay #dialog.stage-panel #toWorld{width:auto!important;min-height:36px!important;padding:6px 14px!important;font-size:14px!important}
 @media(max-width:690px) and (orientation:portrait){
-#game #dialog .isles{aspect-ratio: .68;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);background-image:none}
-html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n){background:#104657 url(world-isles.webp?v=109) var(--ix) var(--iy)/400% 200% no-repeat!important;padding:0 0 6px!important}
+#game #dialog .isles{aspect-ratio: .49;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);background-image:none}
+html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n){background:#ceb690 url(world-isles.webp?v=110) var(--ix) var(--iy)/400% 200% no-repeat!important;padding:0 0 6px!important}
 #game #dialog .isles button:disabled{filter:saturate(.55)}
 #game #dialog .isles .island{padding:4px 8px}
 }
 @media(orientation:landscape) and (max-height:540px){#game #dialog .isles{max-width:calc((100dvh - 92px)*2);margin:auto}#game #dialog .isles .island{padding:3px 6px;font-size:13px}}
 html body #game #overlay #dialog.stage-panel #toWorld{color:#ffedba!important;background:#165641!important;border:1px solid #cdaa62!important;border-radius:8px;cursor:pointer}
 @media(max-width:690px) and (orientation:portrait){html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n+5){background-position-y:100%!important}}
+#game #dialog .isles{container-type:inline-size;border-radius:5px}
+html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n){position:relative;padding:0!important;box-shadow:none!important;backdrop-filter:none}
+#game #dialog .isles .island{position:absolute;top:var(--y,73%);left:var(--x,50%);transform:translateX(-50%);display:grid;justify-items:center;white-space:nowrap;color:#fff8de;font-size:clamp(13px,2cqw,24px);font-weight:850;line-height:1.12;text-shadow:0 2px 3px #241507,1px 1px 2px #261403,-1px -1px 2px #261403,0 0 6px #1c0e02;transition:transform .16s}
+#game #dialog .isles small{order:1;font-size:.76em;color:#321e11;background:linear-gradient(90deg,transparent,#ffe7bde6 20% 80%,transparent);padding:2px 1.4em;text-shadow:0 1px 1px #fff0cb}
+#game #dialog .isles i{order:2;color:#fff1ce;background:#753021;border:1px solid #e4ba78;font:700 clamp(10px,1.1cqw,14px)/1.4 sans-serif;padding:0 6px;border-radius:3px}
+.isles [data-zone="0"]{--x:57%}.isles [data-zone="1"]{--y:55%}.isles [data-zone="2"]{--x:37%}.isles [data-zone="3"]{--y:57%;--x:42%}.isles [data-zone="4"]{--y:50%;--x:57%}.isles [data-zone="5"]{--y:38%}.isles [data-zone="6"]{--y:51%}.isles [data-zone="7"]{--y:37%;--x:44%}
+#game #dialog .isles button:enabled:is(:hover,:focus-visible) .island{color:#ffda71;transform:translateX(-50%) scale(1.1)}
+#game #dialog .isles button:disabled{cursor:default}
+@media(max-width:690px) and (orientation:portrait){#game #dialog .isles .island{font-size:4cqw}#game #dialog .isles button{filter:none}}
