@@ -554,7 +554,7 @@ const forestAlbum=(()=>{
    if(exchange)a.pieces-=20
    else if(choice<0){if(!(a.tries>0))return;a.tries--}
    else{
-    if(!balance(choice))return
+    if(!(a.tries>0)||!balance(choice))return
     if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
     else copy.whaleTickets=balance(0)-1
    }
@@ -577,10 +577,11 @@ const forestAlbum=(()=>{
    const gallery=!draw&&!prize
    d.style.width=!prize?'min(1180px,96vw)':'min(680px,96vw)'
    if(gallery&&!selected)selected=pool.find(m=>read(m).owned)||pool[0]
-   if(draw&&!selected&&choice<0)selected=pool.find(m=>read(m).tries>0)||null
+   const list=draw&&!bossTab?pool.filter(m=>read(m).tries>0):pool
+   // Preserve the summoned portrait until the result is dismissed.
+   if(draw&&!bossTab&&!busy&&!prize&&!list.includes(selected))selected=list[0]||null
    const got=pool.filter(m=>read(m).owned).length,a=selected&&read(selected)
    const title=draw?'소환대':'몬스터 도감'
-   const list=draw&&choice<0?pool.filter(m=>read(m).tries>0):pool
    const count=choice<0?a?.tries:balance(choice)
    const exchange=!draw&&a?.pieces>=20
    d.setAttribute('aria-label',title)
@@ -688,12 +689,12 @@ button:disabled{opacity:.6}option{background:#143934}
     const rows=bossTab?bosses:list
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
-    const ready=g?g.pieces>=g.need:count>0
+    const ready=g?g.pieces>=g.need:!!m&&a.tries>0&&count>0
     main.className='album'
     main.innerHTML=`<header><strong>소환대</strong><button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${['전용 소환서','일반 소환','보스 전리품'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?2:common?1:0))+'">'+t+'</button>').join('')}</div>
     <div class="tray">${common&&!g?'<div class="tabs types">'+tickets.map((t,i)=>'<button aria-pressed="'+(choice===i)+'">'+t+' '+balance(i)+'장</button>').join('')+'</div>':''}
-    <nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g||common?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:common?read(o).owned?'수집 완료':'미수집':read(o).tries+'장')+'</small></button>').join('')||'<p>보유한 전용 소환서가 없어요.</p>'}</nav></div></div>
+    <nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g||common?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:(common?'전용 소환서 ':'')+read(o).tries+'장')+'</small></button>').join('')||'<p>보유한 전용 소환서가 없어요.</p>'}</nav></div></div>
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${busy?'casting':''}">${m?pic(m):'✦'}</div>
     <h2>${m?.name||'전용 소환서'}</h2>
@@ -710,7 +711,7 @@ button:disabled{opacity:.6}option{background:#143934}
     main.querySelector('#book').onclick=()=>{draw=bossTab=false;filter=0;msg='';render();root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
     main.querySelectorAll('.shelf>.tabs button').forEach((b,i)=>b.onclick=()=>{
      bossTab=i===2;choice=i===1?Math.max(0,tickets.findIndex((_,j)=>balance(j)>0)):-1
-     selected=choice>=0?pool[0]:null;scroll=0;msg='';render()
+     selected=null;scroll=0;msg='';render()
     })
     main.querySelectorAll('.types button').forEach((b,i)=>b.onclick=()=>{choice=i;msg='';render()})
     main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
@@ -769,7 +770,7 @@ button:disabled{opacity:.6}option{background:#143934}
     return
    }
   }
-  if(draw&&!bossTab&&!pool.some(m=>read(m).tries>0)){choice=tickets.findIndex((_,i)=>balance(i)>0);if(choice>=0)selected=pool[0]}
+  if(draw&&!bossTab&&!pool.some(m=>read(m).tries>0)){choice=tickets.findIndex((_,i)=>balance(i)>0);selected=null}
   render();d.showModal()
  }
  function rollPrize(copy,random){
