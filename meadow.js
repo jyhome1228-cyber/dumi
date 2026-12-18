@@ -10,7 +10,10 @@ function createKillChain(host){
   if(total<2)return;
   if(!banner){banner=document.createElement('div');banner.className='killChain';host.append(banner)}
   banner.classList.toggle('many',total>=5);
-  banner.innerHTML='<b>'+total+'</b> 연속 처치'+Array.from({length:Math.min(14,total+5)},(_,i)=>'<i style="--ray:'+i*137+'deg"></i>').join('');
+  const tier=DumiTalents.active?(total>=10?3:total>=5?2:total>=3?1:0):0;
+  if(tier&&banner.dataset.tier!=tier)window.DumiAudio?.play('gift-chain');
+  banner.dataset.tier=tier;
+  banner.innerHTML='<b>'+total+'</b> '+['연속 처치','연속 격파','대격파','폭풍 격파'][tier]+Array.from({length:Math.min(14,total+5)},(_,i)=>'<i style="--ray:'+i*137+'deg"></i>').join('');
   clearTimeout(timer);timer=setTimeout(()=>{banner.remove();banner=null},1200)
  }
 }

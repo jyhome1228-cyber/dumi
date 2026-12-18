@@ -23,7 +23,11 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
  function damage(power,kind){
   if(engine.defeated||elapsed<b.rebirthUntil)return;
   if(titan)power=pattern.defend(power,kind);
+  // Shorten long regular fights without changing hero or legend boss HP.
+  if(!engine.hero)power*=(c.id>=19?1:1.35)+Math.min(.8,Math.max(0,elapsed-start-12)*.05);
+  if(elapsed<b.weakUntil)power*=1.3;
   b.hp=engine.hp=Math.max(0,Math.round((b.hp-power)*10)/10);
+  DumiTalents.stagger(b,say);
   impact(b,canyon?'#ffda7b':'#ceffff');
   const phase=DumiExpansion.phaseFor(b.hp,hp);
   if(phoenix&&!b.hp&&!b.reborn){
@@ -142,5 +146,5 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
    el.remove();zones.splice(i,1)
   }
  }
- return {boss:b,tick,damage,shock,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(titan&&b.guardUntil>elapsed?' · 절대 방어':'')+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
+ return {boss:b,tick,damage,shock,slowed:()=>elapsed<slowEnd,label:()=> c.boss+(elapsed<b.weakUntil?' · 약점 '+Math.ceil(b.weakUntil-elapsed)+'초':'')+(titan&&b.guardUntil>elapsed?' · 절대 방어':'')+(phoenix?(b.reborn?' · 부활 완료':' · 부활 1회'):'')+'  ·  '+engine.phase+'/3 단계  ·  '+Math.ceil(b.hp)+' / '+hp}
 }

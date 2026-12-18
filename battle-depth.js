@@ -147,10 +147,11 @@ const battleDepth=(()=>{
   if(reduced.matches||now-(q.contactTime??-500)<95)return;
   q.contactTime=now;
   const dx=Math.cos(angle),dy=Math.sin(angle);
-  if(heavy&&now-(field.lastShake??-500)>240){
+  const strength=DumiTalents.shake;
+  if(heavy&&strength&&now-(field.lastShake??-500)>240){
    field.lastShake=now;
-   field.animate([{translate:'0 0'},{translate:3*dx+'px '+(dy*2-3)+'px',offset:.12},
-    {translate:-dx+'px 1px',offset:.48},{translate:'0 0'}],{duration:148,easing:'ease-out'})
+   field.animate([{translate:'0 0'},{translate:3*dx*strength+'px '+(dy*2-3)*strength+'px',offset:.12},
+    {translate:-dx*strength+'px '+strength+'px',offset:.48},{translate:'0 0'}],{duration:148,easing:'ease-out'})
   }
   if(q.img){
    const force=q.big?.045:heavy?.16:.11;

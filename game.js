@@ -762,10 +762,11 @@ function renderResultLayout(result,nav){
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){
  if(mode!=='running'||elapsed<40||state.hp<=0)return 0;
- return Math.max(0,Math.ceil(10-elapsed%40))
+ return Math.max(0,Math.ceil(10+5*DumiTalents.count("fever")-elapsed%40))
 }
 let feverBadge=null,feverLast=0;
 function syncFever(){
+ if(mode==='talent')return;
  const left=feverSeconds();
  if(left===feverLast)return;
  feverLast=left;
@@ -773,7 +774,7 @@ function syncFever(){
  if(!feverBadge){
   feverBadge=document.createElement('div');feverBadge.className='fever-badge';
   feverBadge.innerHTML='<b>피버 타임!</b> 듐 2배 <strong></strong>';
-  game.append(feverBadge);window.DumiAudio?.play('level')
+  game.append(feverBadge);window.DumiAudio?.play(DumiTalents.active?'gift-fever':'level');if(DumiTalents.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches)feverBadge.animate([{scale:1.35,opacity:.35},{scale:1,opacity:1}],{duration:320})
  }
  feverBadge.lastChild.textContent=left+'초'
 }
@@ -792,7 +793,7 @@ function finishAdventure(){
  mode='encounter-clear';clearInput();
  game.classList.remove('scene-paused','boss-active','encounter-final');
  window.DumiAudio?.setMode('cleared');battleCues.victory(mapConfig(state.mapStage).name);
- setTimeout(()=>{if(mode==='encounter-clear')show('cleared')},1450)
+ setTimeout(()=>{if(mode==='encounter-clear')show('cleared')},DumiTalents.active?900:1450)
 }
 function show(name){
  if(mode==='defeat')return;
@@ -920,7 +921,7 @@ function bossContactHit(b,id,damage){
  if(abyssRun)nativeAbyssHurt(damage);else{immuneUntil=elapsed+HIT_COOLDOWN;hit(id,false,damage)}
  if(mode==='running'&&boss===b&&state.hp>0&&state.hp<before)tryBossContactStun(b);
 }
-function hit(id,quiet=false,damage=10){if(whaleActive()&&['enemy','shot','bossAttack'].includes(id))return;if(abyssRun){nativeAbyssHurt(damage);return}let before=stage(state.level);let res=effect(state,id,Math.random,whaleActive()||spiritActive()||traitProtect(id),damage,activeTrait(),!!grove);if(id==='stomp'||id==='blast'||id==='poisonKill'||id==='skillKill')state.kills++;else if(id!=='enemy'&&id!=='shot'&&id!=='bossAttack'){state.count++;if(state.count>best){best=state.count;$('best').textContent=best;try{gameStorage.setItem('dumi-drops-best',best)}catch{}}}let after=stage(state.level);if(res.lvl>0)window.DumiAudio?.play('level');else if(res.hp<0)window.DumiAudio?.play('hurt');else if(!['stomp','blast','poisonKill','skillKill','enemy','shot','bossAttack'].includes(id))window.DumiAudio?.play('pickup');if(state.hp<=0&&!revived){revived=true;reviveHP(state);immuneUntil=elapsed+3;specialFx('rebirth');popup('소생!','#d2ff9b');ui();return}if(after===3&&res.hp<0&&state.hp<=10&&!novaUsed&&(rewardScale()===1||state.hp>0)){novaUsed=true;pendingNova=true;state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2)}if(after!==before)gradeChange(before,after);state.maxLevel=Math.max(state.maxLevel,state.level);if(DumiRecords.discover(records,state.level,after))DumiRecords.save(gameStorage,records);if(res.lvl>0)playFx('up',before,after);else if(res.lvl<0)playFx('down',before,after);else if(res.hp<0)playFx('damage',before,after);else if(res.hp>0)playFx('heal',before,after);if(!quiet)popup(after!==before?names[after]+(after>before?' 진화!':' 퇴화'):id==='stomp'&&res.lvl===0?'처치! +'+res.xp+' XP':res.label,(res.hp<0||res.lvl<0)?'#ffc1be':id==='xp'||id==='stomp'?'#ffe794':'#dcffcc');if(res.hp||after!==before){$('flash').className='flash '+(res.hp<0?'bad':'good');clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('flash').className='flash',130)}ui();if(state.hp<=0)show(records.lifeOrbs>0?'reviveOffer':'dead');}
+function hit(id,quiet=false,damage=10){if(whaleActive()&&['enemy','shot','bossAttack'].includes(id))return;if(abyssRun){nativeAbyssHurt(damage);return}let before=stage(state.level);let res=effect(state,id,Math.random,whaleActive()||spiritActive()||traitProtect(id),damage,activeTrait(),!!grove);DumiTalents.rescue();if(id==='stomp'||id==='blast'||id==='poisonKill'||id==='skillKill')state.kills++;else if(id!=='enemy'&&id!=='shot'&&id!=='bossAttack'){state.count++;if(state.count>best){best=state.count;$('best').textContent=best;try{gameStorage.setItem('dumi-drops-best',best)}catch{}}}let after=stage(state.level);if(res.lvl>0)window.DumiAudio?.play('level');else if(res.hp<0)window.DumiAudio?.play('hurt');else if(!['stomp','blast','poisonKill','skillKill','enemy','shot','bossAttack'].includes(id))window.DumiAudio?.play('pickup');if(state.hp<=0&&!revived){revived=true;reviveHP(state);immuneUntil=elapsed+3;specialFx('rebirth');popup('소생!','#d2ff9b');ui();return}if(after===3&&res.hp<0&&state.hp<=10&&!novaUsed&&(rewardScale()===1||state.hp>0)){novaUsed=true;pendingNova=true;state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2)}if(after!==before)gradeChange(before,after);state.maxLevel=Math.max(state.maxLevel,state.level);if(DumiRecords.discover(records,state.level,after))DumiRecords.save(gameStorage,records);if(res.lvl>0)playFx('up',before,after);else if(res.lvl<0)playFx('down',before,after);else if(res.hp<0)playFx('damage',before,after);else if(res.hp>0)playFx('heal',before,after);if(!quiet)popup(after!==before?names[after]+(after>before?' 진화!':' 퇴화'):id==='stomp'&&res.lvl===0?'처치! +'+res.xp+' XP':res.label,(res.hp<0||res.lvl<0)?'#ffc1be':id==='xp'||id==='stomp'?'#ffe794':'#dcffcc');if(res.hp||after!==before){$('flash').className='flash '+(res.hp<0?'bad':'good');clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('flash').className='flash',130)}ui();if(state.hp<=0)show(records.lifeOrbs>0?'reviveOffer':'dead');}
 function loop(now){syncFever();const dt=DumiMotion.frameDelta(now,last),stalled=now-last>250;last=now;if(stalled&&mode==='running'&&(document.hidden||!document.hasFocus()))clearInput();if(mode==='running'&&sceneReadyAt){if(now<sceneReadyAt){requestAnimationFrame(loop);return}sceneReadyAt=0;endMapLoad();game.classList.remove('scene-entering');clearInput();requestAnimationFrame(loop);return}if(mode!=='defeat'&&(mode==='running'||DumiMotion.protectedMode(mode)))DumiEncounter.tick(dt);if(mode==='running'&&grove){grove.update(dt);requestAnimationFrame(loop);return}if(mode==='running'&&game.clientWidth>0&&game.clientHeight>0){elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();tickTrait();updatePlatforms(elapsed,game.clientWidth);if(mobileAttackPointer!==null)attack();else tickAutoAttack();let d=playerStunned()?0:raidControlDirection(mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0))),prev=x,moveSpeed=(journey?.29:.472)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1),dragSpeed=(journey?.29:.68)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1);if(playerStunned()){finishRush(false);target=null}else if(bossStompPush()){target=null}else if(rushStep(dt)){target=null}else if(d){target=null;x+=d*dt*moveSpeed}else if(target!==null&&!playerStunned()){let dx=target-x,step=dt*dragSpeed;if(Math.abs(dx)<step){x=target;target=null}else x+=Math.sign(dx)*step}
  if(!playerStunned()&&!whaleActive()&&boss?.stageConfig&&elapsed<boss.knockUntil)x+=boss.knockDir*dt*.72;
  const w=game.clientWidth,h=game.clientHeight,pw=player.offsetWidth,ph=player.offsetHeight,min=pw/(2*w)+.01;
