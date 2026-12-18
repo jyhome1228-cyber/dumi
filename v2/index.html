@@ -69,6 +69,23 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 #vitals{bottom:4%;padding:11px 18px}#vitals .meter{height:24px;line-height:22px}
 #guide{display:block;left:50%;transform:translateX(-50%);bottom:calc(4% + 61px);width:max-content;max-width:74%;padding:6px 13px;border-radius:16px;background:#062826cf;color:#f6ebca;font-size:clamp(10px,.84vw,13px);text-shadow:none}}
 @media(max-height:510px){#vitals{width:30%;padding:5px 9px;gap:4px;flex-direction:column}#vitals .meter{width:100%;flex:none;height:14px;line-height:12px;font-size:10px}}
+
+nav article.waypoint{position:relative;overflow:hidden;isolation:isolate;pointer-events:none;background:#082923;padding:9px 13px 10px 81px;gap:3px;min-width:0;line-height:1.23;box-shadow:inset 0 0 0 2px #102c27,0 3px 10px #00191055}
+.waypoint>img{position:absolute;inset:0 auto 0 0;width:100px;height:100%;object-fit:cover;object-position:56% center;mask-image:linear-gradient(90deg,black 42%,transparent);z-index:-1}
+nav .waypoint small{font-size:10px;letter-spacing:.09em;gap:15px;color:#ffdf94}
+nav .waypoint b{font-size:17px;letter-spacing:-.03em}
+.waypoint .district{font-size:11px;color:#b7dfd2;font-weight:600;white-space:nowrap}
+@media(max-width:1050px),(max-height:510px){
+nav article.waypoint{padding:5px 7px 6px 44px;gap:2px}
+.waypoint>img{width:55px}
+nav .waypoint b{font-size:13px}
+nav .waypoint small,.waypoint .district{font-size:10px;gap:5px}
+}
+@media(max-width:650px){
+nav article.waypoint{padding-left:7px}
+.waypoint>img{width:100%;opacity:.3;mask-image:linear-gradient(90deg,transparent,black)}
+nav .waypoint b{font-size:12px}
+}
 </style><style>
 nav article{background:linear-gradient(125deg,#092c27f5,#0e3b31eb);border:1px solid #e4ce8b99;box-shadow:0 3px 12px #071b2238;display:flex;flex-direction:column;gap:6px;border-radius:10px;padding:11px 14px;min-width:205px;font-size:15px}
 nav article small{margin:0;display:flex;justify-content:space-between;color:#ffdf95;font-size:12px;gap:10px}
@@ -155,6 +172,19 @@ grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레�
 grade.dataset.run=difficulty
 levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
+const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
+if(!endless){
+ const district=document.createElement('div'),view=document.createElement('img')
+ district.className='district'
+ district.textContent=stageRealm||''
+ view.alt=''
+ view.src=art[0].src
+ view.onerror=()=>view.remove()
+ locationBar.classList.add('waypoint')
+ locationBar.prepend(view)
+ locationBar.append(district)
+}
+
 let terrain=new Image;terrain.src=routeId===10?'astral/terrace.webp':'ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
@@ -2311,7 +2341,7 @@ async function startField(){
   const ctx=zoneBG.getContext('2d');ctx.filter='hue-rotate('+zone.hue+'deg)';ctx.drawImage(art[0],0,0)
  }
  await wait(3000-(performance.now()-started))
- const region=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
+ const region=stageRealm
  const paintIntro=()=>{try{draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
