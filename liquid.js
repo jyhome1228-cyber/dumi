@@ -83,6 +83,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   a.hazards.push({el,i,u,v,r,dx,dy,start:elapsed,fire:elapsed+delay,life,damage:p[4]*(i===5?2:1)})
  }
  function cast(b){
+  const firstMark=a.hazards.length;
   const i=elapsed>=a.nextUltimateAt||(!a.vortexUsed&&a.phase===3)?5:a.skill++%5;
   const t=Math.atan2((me.v-b.v)*1.32,me.u-b.u),delay=(hero?.93:1.1)-.075*(a.phase-1);
   const label=['파동 사이로 이동','솟구치는 원을 피하세요','낙하 지점 주의','회전 반경 밖으로','웅덩이를 피하세요','돌격으로 탈출!'][i];
@@ -116,6 +117,8 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
     zone(i,me.u,me.v,275,2.15,.65);b.cast=elapsed+2.8;a.nextUltimateAt=elapsed+9;a.vortexUsed=true;
     break
   }
+  const markStart=a.hazards[firstMark];
+  if(markStart)(b.raidCues??=[]).push({key:raidPatterns.liquid[i][5],start:elapsed,at:markStart.fire});
   a.nextSkill=elapsed+(i===5?2.85:(1.3-a.phase*.125)*(hero?.9:1))
  }
  function hazards(dt){

@@ -82,7 +82,7 @@ window.DumiRig=(()=>{
   }
   return bones
  }
- function skin(r,t,c,burst,stride,speed,slump,id,age,deep){
+ function skin(r,t,c,burst,stride,speed,slump,id,age,deep,wind,hit){
   const out=r.vertices;out.set(r.rest);
   for(const b of r.bones){
    const {s,delay,amp,x,y,weights}=b;
@@ -121,6 +121,29 @@ window.DumiRig=(()=>{
    }else if(b.type==='cannon'){
     tx-=r.w*s*.051*snap;ty+=r.h*.08*slump;a+=s*.17*slump
    }
+   if(id==='machine'&&b.type==='cannon'){
+    const aim=wind==='machine-rockets'?1:.35;
+    ty-=r.h*(aim*.087*c+.028*burst);
+    tx+=r.w*((hit==='machine-beam'?.084:.036)*burst-.026*c);
+    z+=s*.13*c
+   }
+   if(id==='machine'&&b.type==='paw'){
+    ty-=r.h*.08*c*Number(wind==='machine-punch');
+    tx-=r.w*.088*burst*Number(hit==='machine-punch')
+   }
+   if(id==='giant'&&b.type==='leg'){
+    const lead=s===1?1:.32;
+    ty+=r.h*lead*((wind==='giant-fist'||wind==='giant-stomp'?-.042:.045)*c-.02*burst);
+    a+=s*.062*sin(t*2)*speed
+   }
+   if(id==='giant'&&b.type==='horn')ty-=r.h*(wind==='giant-burst'?.083:.035)*c;
+   if(id==='liquid'&&b.type==='curl'){
+    const vortex=wind==='liquid-vortex'||wind==='liquid-ring';
+    tx+=r.w*s*(.032*sin(t*4+delay)-.075*c+.068*burst);
+    ty-=r.h*(.054*c+.044*sin(t*4+s*1.4));
+    a+=s*(vortex?.34:.15)*c;z+=s*.25*burst
+   }
+   if(id==='liquid'&&b.type==='cap')ty+=r.h*(.068*c-.09*burst);
    if(id===11&&b.type==='cap'){ty+=r.h*(.032*c-.046*burst);tx+=s*r.w*.043*burst}
    if(id===12&&b.type==='horn')a+=s*(.22*c-.3*burst);
    if(id===13&&b.type==='wing'){tx+=s*r.w*(.08*burst-.04*c);z*=.6;a*=.55}
@@ -267,7 +290,7 @@ window.DumiRig=(()=>{
    const burst=age<0||age>.42?0:sin(PI*age/.42)*Math.exp(-age*2);
    if(changed||!lean||elapsed-state.drawAt>=.045||state.drawAt==null||state.frozen!==frozen||state.burst!==q.burstAt){
    state.drawAt=elapsed;state.frozen=frozen;state.burst=q.burstAt;
-   skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age,q.deep);
+   skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age,q.deep,q.chargeKey,q.impactKey);
    r.draw(changed);
    }
    canvas.style.transform=im.style.transform;canvas.style.scale=im.style.scale;

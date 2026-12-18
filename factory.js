@@ -48,6 +48,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
   a.hazards.push({el,u,v,r,du,dv,start:elapsed,fire:elapsed+delay,damage:p[4],life:du||dv?1.6:.48})
  }
  function cast(b,rage){
+  const firstMark=a.hazards.length;
   const set=raidPatterns[b.id],p=set[a.skill++%set.length],key=p[5],delay=hero?.86:1.06;
   announce(b.c.name+' · '+p[0],delay+.4);
   b.castUntil=elapsed+delay;
@@ -65,6 +66,8 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
    const n=key==='machine-rockets'?5:key==='cannon-pillar'?3:1;
    for(let i=0;i<n;i++)zone(p,me.u+(i%2?1:-1)*Math.ceil(i/2)*145,me.v+Math.sin(i*2)*65,n===1?157:104,delay+i*.12)
   }
+  const markStart=a.hazards[firstMark];
+  if(b.id==="machine"&&markStart)(b.raidCues??=[]).push({key:key,start:elapsed,at:markStart.fire});
   a.nextSkill=elapsed+(rage?.96:1.24)*(hero?.87:1)
  }
  function track(e,dt,speed,stop){

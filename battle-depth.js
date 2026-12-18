@@ -147,7 +147,13 @@ const battleDepth=(()=>{
   const recoil=Math.sin(hit*Math.PI)*.018;
   const x=side*(-pull*gather+reach*drive-recoil);
   const y=-lift*gather+drop*drive+limp*.064-recoil*.45;
-  const roll=side*(tilt*(drive-gather)+limp*(7+Math.sin(t*19)*1.3));
+  let roll=side*(tilt*(drive-gather)+limp*(7+Math.sin(t*19)*1.3));
+  if(q.raidCues){
+   const move=q.chargeKey||q.impactKey;
+   const tiltBySkill={'machine-punch':-6,'machine-rockets':5,'giant-fist':-7,'giant-burst':6,'liquid-ring':12,'liquid-vortex':-9};
+   roll+=side*((tiltBySkill[q.chargeKey]||0)*gather-(tiltBySkill[q.impactKey]||0)*drive);
+   if(move==='liquid-ring'&&(q.chargeKey||cast))roll+=Math.sin(t*12)*5*(1-limp)
+  }
   style.translate=(q.size*x).toFixed(2)+'px '+(q.size*y).toFixed(2)+'px';
   style.rotate=roll.toFixed(2)+'deg';
  }
@@ -231,6 +237,20 @@ const battleDepth=(()=>{
  }
  function raidPose(q){
   if(!q?.motes)return;
+  if(q.raidCues){
+   const frozen=elapsed<(q.stunnedUntil||0);
+   while(q.raidCues.length&&q.raidCues[0].at<=elapsed){
+    const cue=q.raidCues.shift();
+    q.impactKey=cue.key;
+    if(!frozen&&!q.falling&&elapsed-cue.at<.25)release(q,['machine-core','giant-burst','liquid-vortex'].includes(cue.key))
+   }
+   const cue=q.raidCues[0];
+   q.chargeKey=cue?.key;q.gathering=!!cue;
+   orbit(q,(!frozen&&cue)?unit((elapsed-cue.start)/Math.max(.01,cue.at-cue.start)):0,frozen);
+   pose(q,frozen);
+   if(!q.directSprite)window.DumiRig?.update(q);
+   return
+  }
   const remaining=(q.castUntil||q.cast||0)-elapsed;
   const winding=q.el.classList.contains('casting')||remaining>0;
   const stunned=elapsed<(q.stunnedUntil||0);

@@ -31,6 +31,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
   a.hazards.push(q)
  }
  function cast(index){
+  const firstMark=a.hazards.length;
   const stage=a.phase,delay=(hero?.97:1.13)-.07*(stage-1);
   const angle=Math.atan2((me.v-b.v)*1.32,me.u-b.u);
   b.cast=elapsed+delay;
@@ -74,6 +75,8 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
     break
    }
   }
+  const markStart=a.hazards[firstMark];
+  if(markStart)(b.raidCues??=[]).push({key:raidPatterns.giant[index][5],start:elapsed,at:markStart.fire});
  }
  function hazards(){
   for(let i=a.hazards.length-1;i>=0;i--){
@@ -82,6 +85,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
    const d=dist(me,q);
    if(q.type==='spot')DumiKinetic.paint(q.el,q.el.dataset.cast,t,q.life,q.index===2?'leaf':'stone');
    if(q.type==='haven'){
+    fx.ring(q.u,q.v,q.r,'#78ffbd',true);
     q.el.classList.toggle('inside',d<=q.r);
     q.el.firstChild.textContent=t<0?(d<=q.r?'안전 ':'이곳으로 ')+Math.ceil(-t):'안전지대'
    }
@@ -90,7 +94,7 @@ function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,n
     q.live=true;q.el.classList.add('live');
     if(q.type!=='spot'||q.index===0)window.DumiAudio?.play('slam')
    }
-   if(q.type==='wave'){resize(q,109+500*t);fx.ring(q.u,q.v,q.r)}
+   if(q.type==='wave'){resize(q,109+500*t);fx.ring(q.u,q.v,q.r,'#ffcc78');fx.ring(q.u,q.v,q.r-24,'#c58948')}
    const danger=q.type==='wave'?Math.abs(d-q.r)<34:q.type==='haven'?d>q.r:d<q.r;
    if(!danger||q.hit||(me.perched&&q.type==='wave'))continue;
    const old=state.hp;
