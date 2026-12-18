@@ -108,11 +108,11 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #loading{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:black;color:#fff3cd;font-family:Pretendard,system-ui,sans-serif;isolation:isolate}
 #loading .crest{width:clamp(48px,10vmin,76px);margin:auto;display:block;filter:drop-shadow(0 0 12px #ffcf6b66);animation:breathe 1.5s ease-in-out infinite alternate}
 #loading .track{width:min(58vw,270px);height:3px;margin:24px auto 12px;background:#312f28;border-radius:4px;overflow:hidden}
-#loading .track i{display:block;height:100%;background:linear-gradient(90deg,#98713e,#ffe6a3,#fff);transform-origin:left;animation:charge 1.5s linear forwards}
+#loading .track i{display:block;height:100%;background:linear-gradient(90deg,#98713e,#ffe6a3,#fff);transform-origin:left;animation:charge .5s linear forwards}
 #loading small{font-size:14px;color:#dbc99f;font-weight:600}
 #loading.reveal{background:transparent;overflow:hidden}
 #loading:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 46%,var(--mapTint,#274639),#060b14 105%)}
-#loading:not(.reveal):before{animation:mapBloom 1.5s ease-in-out both}
+#loading:not(.reveal):before{animation:mapBloom .5s ease-in-out both}
 @keyframes mapBloom{0%,18%{opacity:0}100%{opacity:1}}
 #loading.reveal:before{mask-image:linear-gradient(102deg,transparent 36%,black 64%);mask-size:360% 100%;animation:unveil .71s cubic-bezier(.45,0,.15,1) both}
 #loading .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle .95s both}
@@ -179,7 +179,7 @@ const grade=document.createElement('strong')
 grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[difficulty]||'노멀'
 grade.dataset.run=difficulty
 levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
-const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
+const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
 if(!endless){
  const district=document.createElement('div'),view=document.createElement('img')
@@ -196,8 +196,8 @@ if(!endless){
 const stoneDeck=celestial&&routeId!==11&&routeId!==17
 let terrain=new Image;terrain.src=stoneDeck?'astral/terrace.webp':'ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
- const im=new Image(),fallback=art[i]||art[5]
- if(!celestial&&!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
+ const im=new Image(),fallback=art[i]||'../assets/guardians/forest0.webp'
+ if(!celestial&&!lava&&!frost&&!sea)im.fallback=fallback;const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
  im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===9?'aerie/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
@@ -320,7 +320,7 @@ function finish(msg){
  paused=true;keys.clear()
  msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
  if(!linked)end.querySelector('h2').textContent=msg
- if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
+ if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
  if(askingExit||linked&&paused)return
@@ -2297,7 +2297,7 @@ const moveLabel=$('#chief strong'),trail=$('#chief .trail'),charge=$('#chief .ch
 const routeHint=$('#routeHint')
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
- routeHint.hidden=!locked
+ if(routeHint.hidden===locked)routeHint.hidden=!locked
  if(locked&&!routeHint.textContent)routeHint.textContent='중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.'
 
  const warning=p.hp>0&&p.hp<=maxHP*.3&&finalBoss.hp>0?(p.hp<=maxHP*.15?'urgent':'low'):''
@@ -2326,7 +2326,8 @@ let frameErrors=0,blocked=false
 function frame(now){
  if(paused||blocked)return
  try{
-  if(askingExit||document.hidden||now-last<15)return
+  if(askingExit||document.hidden){last=now;return}
+  if(now-last<15)return
   let dt=Math.min(.06,(now-last)/1000);last=now
   while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}
   if(paused)return
@@ -2356,7 +2357,7 @@ function frame(now){
 async function prepare(img){
  const url=new URL(img.src)
  for(let attempt=0;attempt<3;attempt++){
-  if(attempt){url.searchParams.set('retry',Date.now());img.src=url.href}
+  if(attempt){url.searchParams.set('retry',Date.now());img.src=attempt===2&&img.fallback?img.fallback:url.href}
   let timer
   try{
    await Promise.race([img.decode(),new Promise((_,reject)=>{timer=setTimeout(reject,10000)})])
@@ -2372,7 +2373,7 @@ async function startField(){
  box.style.setProperty('--mapTint','#'+(endless?'385e39':mapTints[routeId]||'254838'))
  box.innerHTML='<div><svg class="crest" viewBox="0 0 80 80" fill="none" stroke="#ebc677" stroke-width="2"><circle cx="40" cy="40" r="29"/><path d="M40 2L49 31 78 40 49 49 40 78 31 49 2 40 31 31Z" fill="#ffdf8c"/><path d="M40 24L51 40 40 56 29 40Z" fill="#124639"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 38v4m6-4v4"/></svg><div class="track"><i></i></div><small>모험을 준비하고 있어요</small></div>'
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)))
- try{await Promise.all([...window.MonsterArt.sheets,...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[]),art[0],terrain,art[1],...((routeId===22||brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
+ try{await Promise.all([...window.MonsterArt.sheets,...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[]),art[0],terrain,art[1],...[2,3,4,5,8].map(i=>art[i])].map(prepare))}
  catch{
   box.innerHTML='<p>전투 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
   box.querySelector('button').onclick=startField
@@ -2415,7 +2416,7 @@ async function startField(){
   zoneBG=document.createElement('canvas');zoneBG.width=art[0].naturalWidth;zoneBG.height=art[0].naturalHeight
   const ctx=zoneBG.getContext('2d');ctx.filter='hue-rotate('+zone.hue+'deg)';ctx.drawImage(art[0],0,0)
  }
- await wait(1500-(performance.now()-started))
+ await wait(500-(performance.now()-started))
  const region=stageRealm
  const paintIntro=()=>{try{draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
