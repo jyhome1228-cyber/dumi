@@ -106,3 +106,26 @@ body:not(.touch-device) #battleReadout .vital-pair .line{height:16px}
  #battleReadout .status-title{max-width:58px}
  #battleReadout .status-title b{display:none}
 }
+#dialog .stat-garden .gem-count{display:flex;align-items:center;gap:4px;font-size:14px;color:#104839}
+.stat-garden .gem-count img{width:26px;height:30px;object-fit:contain}
+#dialog .stat-garden .guardian-stats{padding:7px 10px;background:#e5efdc;border-radius:7px;color:#153f34}
+.guardian-stats>div{display:flex;justify-content:space-between;border-top:1px solid #153f3420;padding-block:3px}
+.stat-garden [role=status]{padding:5px 2px;border-radius:6px}
+#dialog .stat-garden[data-result=success] [role=status]{background:#116043;color:#fff4a8}
+#dialog .stat-garden[data-result=miss] [role=status]{background:#ffe3d6;color:#873f20}
+@media(prefers-reduced-motion:no-preference){
+ .stat-garden[data-result=success] .stat-hero img{animation:gemWin .48s ease-out}
+ .stat-garden[data-result=miss] .stat-hero img{animation:gemMiss .32s ease-out}
+ @keyframes gemWin{50%{transform:translateY(-5px) scale(1.12);filter:brightness(1.3)}}
+ @keyframes gemMiss{30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+}
+@media(max-height:530px) and (min-width:670px){
+ #dialog .stat-garden details,#dialog .stat-garden details[open]{grid-area:auto;grid-column:1/-1}
+}
+@media(orientation:portrait){
+ #game #overlay #dialog.enhance-panel:has(.stat-garden){max-height:calc(100dvh - 105px)!important}
+ #dialog .stat-garden header{position:sticky;top:0;z-index:2;background:#fff8e9}
+}
+@media(max-height:530px) and (min-width:670px){
+ #dialog .stat-garden details.guardian-stats:not([open]){grid-area:5/2}
+}

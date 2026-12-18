@@ -16,7 +16,7 @@ const prism=(()=>{
   panel.querySelector('button')?.focus({preventScroll:true})
  }
  function intro(panel,n){
-  mount(panel,'pr-start',theatre()+'<div class="pr-copy"><small>숲의 보물</small><h1>듀미의 수정체 <em>'+num(n)+'개</em></h1><p>수정체 한 개를 열면 강화에 쓸 수 있는 50 BP를 받아요.</p><div class="pr-chance">총 +'+num(n*50)+' BP</div></div><div class="pr-actions"><button class="pr-main" id="meltCrystal">모두 개봉하기</button><button class="pr-later" id="skipCrystal">나중에 개봉</button></div>');
+  mount(panel,'pr-start',theatre()+'<div class="pr-copy"><small>숲의 보물</small><h1>듀미의 수정체 <em>'+num(n)+'개</em></h1><p>모두 교환하면 강화용 수정체가 남지 않아요.</p><div class="pr-chance">총 +'+num(n*50)+' BP</div></div><div class="pr-actions"><button class="pr-main" id="meltCrystal">모두 BP로 교환</button><button class="pr-later" id="skipCrystal">돌아가기</button></div>');
   panel.querySelector('#meltCrystal').onclick=meltCrystal;
   panel.querySelector('#skipCrystal').onclick=leaveCrystal
  }

@@ -15,6 +15,14 @@ const DumiGuardians=(()=>{
  // One permanent player bonus per distinct guardian, including legacy eggs.
  const defensive=new Set(['6','9','11','14','17','19','abyss','giant','liquid']);
  function perk(id){return defensive.has(String(id))?'방어력 +0.5':'공격력 +1'}
+ function collectedPerks(r){
+  const rows=[];
+  for(const id of catalog.keys()){
+   const g=info(r,id);
+   if(g.owned)rows.push([g.name,perk(id)])
+  }
+  return rows
+ }
  function bonuses(r){
   let attack=0,defense=0;
   for(const id of catalog.keys()){
@@ -317,5 +325,5 @@ const DumiGuardians=(()=>{
   return update
   }
  }
- return {perk,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

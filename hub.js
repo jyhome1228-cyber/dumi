@@ -5,7 +5,7 @@ const DumiHub=(()=>{
   ['동료와 성장',['hubBoss','squadOpen','dialogCollection','enhanceOpen','dialogWhale','lobbyManage']],
   ['장비와 재화',['openGear','openItems','openMarket','lobbyGift','townOpen','hubLife','hubWallet']]
  ];
- const labels={openStoredCrystals:'수정체 개봉',chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
+ const labels={openStoredCrystals:'수정체 강화',chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
  // Keep the selected hunt local to the current play session, outside the save economy.
  let hunt=null;
  document.addEventListener('dumi-auth-state',()=>{if(hunt&&hunt.owner!==records)hunt=null});
@@ -54,7 +54,7 @@ const DumiHub=(()=>{
    const levels=['easy','normal','hero','legend'],lower=levels[levels.indexOf(state.difficulty)-1];
    title='다시 도전하기 전에';
    detail=n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.';
-   label=lower?difficultyName(lower)+'로 준비':'듀미 성장';
+   label=lower?difficultyName(lower)+'로 준비':'듀미 강화';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('enhanceOpen')?.click()}};
   }else if(panel.querySelector(".guardian-reward")&&!g?.hatched){
    return;
@@ -64,7 +64,7 @@ const DumiHub=(()=>{
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
    title='다음 모험 · '+mapConfig(n+1).name;
-   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 수정체로 성장 BP를 모으세요.';
+   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 강화용 수정체를 모으세요.';
    label='다음 던전';action=()=>route(n+1);
   }else{
    title='수호자 수집';detail='도감에서 다음에 도전할 보스를 선택하세요.';label='보스 도감';action=()=>{returnMain();openRecords('bosses')};
@@ -84,7 +84,7 @@ const DumiHub=(()=>{
   if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),ready.material+' '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
-  if(n)entries.push(['수정체 '+n+'개 개봉','성장 BP 받기',()=>openCrystal('ready')]);
+  if(n)entries.push(['수정체 '+n+'개','듀미 강화',()=>show('enhance')]);
   if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
   if(!records.tutorialSeen&&!records.totalRuns)entries.push(['첫걸음의 숲','수정체 1개 획득',()=>openTutorial(true)]);
   if(records.lifeDust>=5)entries.push(['가루로 250 BP 교환','마을 재화함',openTownWallet]);
@@ -124,7 +124,7 @@ const DumiHub=(()=>{
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/crystal.webp">',bosses);
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/dumi/mint0.webp';
-  $('enhanceOpen').querySelector('img').src='assets/vector/xp.svg';
+  $('enhanceOpen').querySelector('img').src='assets/crystal.webp';
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>DumiLife.open(false));
   right.append($('lobbyGift'));
   add(right,'hubAll','전체 메뉴','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></svg>',()=>menu(world));
