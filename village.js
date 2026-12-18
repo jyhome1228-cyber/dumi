@@ -768,7 +768,7 @@ button:disabled{opacity:.6}option{background:#143934}
    const hit=DumiGuardians.drawBoss(copy,random)
    if(hit==='full')return null
    const [type,id]=hit.split(':'),g=DumiGuardians.info(copy,id)
-   return ['보스',g.name,g.art,type==='duplicate'?'중복 · 영혼 조각 +1':'보스 도감에 등록했어요',true]
+   return ['보스',g.name,g.art,type==='duplicate'?'중복 · 영혼 조각 +1':'보스 도감 등록 · '+DumiGuardians.perk(id),true]
   }
   if(roll<2400){
    const m=pool[Math.floor(random()*pool.length)],a={tries:0,pieces:0,...copy.mobAlbum?.[m.id]}
@@ -804,26 +804,93 @@ button:disabled{opacity:.6}option{background:#143934}
   figure{margin:0;height:clamp(82px,20dvh,155px);display:grid;place-items:center}figure>*{height:inherit;width:85%;object-fit:contain;filter:drop-shadow(0 6px 6px #041c25aa)}
   b,strong,small{display:block}b{font-size:16px;color:#ffe59d}strong{font-size:22px}small{font-size:13px;color:#cae5d7}aside{font-size:12px;padding:4px 3px 10px}aside span{flex:1}aside b{font-size:15px}
   footer button{width:100%;font-size:18px;color:#372714;background:linear-gradient(#fff5b4,#ffcf55 60%,#eba332);border:2px solid #ffeaa1;min-height:52px;box-shadow:inset 0 -3px #b3693080,0 3px 0 #573917}button:disabled{opacity:.6;cursor:default}details{font-size:13px;margin-top:12px;color:#d8ecdd}summary{cursor:pointer}p{margin:8px 0 0}p:empty{display:none}
-  .win{background:radial-gradient(#fff098,#975522 54%,#49211a);border-color:#ffdf73;text-shadow:0 2px 4px #552300}.win b{color:#fff5a2;font-size:21px}.win small{color:white}.win:before{background:repeating-conic-gradient(#fff6a84d 0deg 7deg,transparent 8deg 20deg);animation-duration:9s}.win figure{animation:pop .55s ease-out}
-  i{position:absolute;left:50%;top:46%;color:#fff9b1;animation:burst 1.3s ease-out forwards;pointer-events:none}
-  @keyframes burst{to{transform:rotate(var(--a)) translateY(-190px);opacity:0}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.3)}65%{transform:scale(1.1)}}
-  @media(prefers-reduced-motion:reduce){main:before,.win figure,i{animation:none}i{display:none}}
+  :host{--glow:#67ffd2}
+  main{background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--glow) 42%,#08262c),transparent 56%),linear-gradient(#071e29e6,#08282ac9),url(v2/forest.webp) center/cover;border:1px solid #beac70;box-shadow:inset 0 0 22px #041623ab}
+  main:before{inset:-180px;opacity:.65;mask-image:radial-gradient(closest-side,#000,transparent)}
+  main b{display:flex;justify-content:center;align-items:center;gap:10px;font-size:15px;min-height:27px}
+  main b:before,main b:after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,#e6bb63)}
+  main b:after{transform:rotate(180deg)}
+  figure{position:relative;height:clamp(100px,23dvh,178px);margin:3px 0}
+  figure img{max-width:76%;object-fit:contain;filter:drop-shadow(0 6px 5px #00151caa) drop-shadow(0 0 10px color-mix(in srgb,var(--glow) 38%,transparent))}
+  figure img.seal{position:absolute;right:14%;bottom:3%;width:27%;height:49%}
+  main strong{line-height:1.3;text-wrap:balance;padding:0 9px;font-size:21px}
+  main small{margin-top:3px}
+  main[data-tier=empty]{--glow:#899eba}
+  main[data-tier=empty] b{color:#d1dfea}
+  main[data-tier=coin]{--glow:#ffe19a}
+  main[data-tier=scroll]{--glow:#73ddff}
+  main[data-tier=mob]{--glow:#d799ff}
+  main[data-tier=jackpot],main[data-tier=boss]{--glow:#ffdb62;background:radial-gradient(ellipse,#ffd87b 0%,#a65a19 42%,#44202e 86%);border-color:#ffe595;text-shadow:0 2px 3px #532100}
+  main:is([data-tier=jackpot],[data-tier=boss]) :is(b,small){color:#fff3be}
+  main:is([data-tier=jackpot],[data-tier=boss]) b{font-size:19px}
+  main[data-tier=jackpot] strong,main[data-tier=coin] strong{font-size:26px;color:#fff2bc}
+  aside span{border-radius:6px;padding:3px 0;border:1px solid transparent}
+  aside .hit{background:#ffe49115;border-color:#efd69788}
+  footer button:active:not(:disabled){transform:translateY(2px)}
+  .opening{--glow:#fff7b6}
+  .opening:before{opacity:1;animation-duration:3s}
+  .revealed:not([data-tier=empty]):after,.opening:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#fffce1,transparent 70%);animation:glint .48s ease-out both;pointer-events:none}
+  .opening:after{animation:glint .39s .75s reverse both}
+  main i{position:absolute;top:47%;left:50%;pointer-events:none;color:var(--glow);text-shadow:0 0 6px currentColor;animation:scatter .95s ease-out both;animation-delay:var(--delay)}
+  .opening i{animation:gather .82s ease-in both;animation-delay:var(--delay)}
+  @keyframes scatter{from{transform:rotate(var(--a)) translateY(-30px) scale(.1)}to{transform:rotate(var(--a)) translateY(var(--r));opacity:0}}
+  @keyframes gather{from{transform:rotate(var(--a)) translateY(var(--r));opacity:0}50%{opacity:1}to{transform:rotate(calc(var(--a) + 100deg)) translateY(-28px) scale(.2)}}
+  @keyframes glint{from{opacity:.93}to{opacity:0}}
+  @media(prefers-reduced-motion:no-preference){
+   main:not([class]) figure{animation:floatBox 3s ease-in-out infinite}
+   .opening figure{animation:unlock 1.15s both}
+   .revealed figure{animation:pop .53s ease-out}
+   .revealed[data-tier=empty] figure{animation:settle .55s ease-out}
+   .revealed strong{animation:rise .38s both}
+   main:before{animation:spin 36s linear infinite}
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes floatBox{50%{transform:translateY(-5px)}}
+  @keyframes unlock{0%{transform:scale(.93)}32%{transform:translateY(-8px) rotate(-5deg)}45%,65%,82%{transform:rotate(5deg)}55%,74%,88%{transform:rotate(-5deg)}94%{transform:scale(.9)}100%{transform:scale(1.15)}}
+  @keyframes pop{0%{transform:scale(.46);opacity:.3}62%{transform:scale(1.09)}}
+  @keyframes settle{0%{transform:translateY(-13px)}60%{transform:translateY(5px)}}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}}
+  @media(prefers-reduced-motion:reduce){main i,main:after{display:none}}
+  @media(max-height:500px){section{padding:9px 14px}main{margin:5px 0;padding:5px}figure{height:82px}aside{padding:1px}footer button{min-height:42px}details{margin-top:5px}}
+  main[data-tier=mob]{background:radial-gradient(ellipse,#b381fa,#472579 52%,#120f35);border-color:#d3adff}
+  main[data-tier=boss]{background:radial-gradient(ellipse,#fff4aa,#c87623 37%,#652542 68%,#210e21)}
+  main:is([data-tier=mob],[data-tier=boss]) figure:before{content:"";position:absolute;z-index:-1;height:99%;aspect-ratio:1;border:2px solid var(--glow);border-radius:50%;box-shadow:0 0 32px var(--glow),inset 0 0 22px var(--glow);outline:2px dashed var(--glow);outline-offset:9px}
+  main:is([data-tier=mob],[data-tier=boss]) b{color:#fff6db;font-size:19px}
+  main:is([data-tier=mob],[data-tier=boss]) small{color:white}
+  main[data-tier=boss] figure:after{content:"";position:absolute;inset:-14% -5%;z-index:-2;background:repeating-conic-gradient(#ffe97b80 0deg,transparent 4deg 15deg);mask-image:radial-gradient(ellipse,black,transparent 69%)}
+  @media(prefers-reduced-motion:no-preference){
+   main.revealed:is([data-tier=mob],[data-tier=boss]) figure{animation:arrival .84s ease-out both}
+   .revealed figure:before{animation:spin 18s linear infinite}
+   .revealed figure:after{animation:spin 40s linear infinite reverse}
+   main[data-tier=boss] i{animation-duration:1.65s}
+   @keyframes arrival{0%{transform:scale(.36);filter:brightness(0)}30%{transform:scale(.94);filter:brightness(.12)}53%{transform:scale(1.12);filter:brightness(1.65)}100%{transform:scale(1);filter:brightness(1)}}
+  }
   </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
   <footer><button>뽑기 · 1,000 BP</button></footer><p role="status"></p>
   <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 몬스터는 영혼 조각 1개로 지급합니다.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
-  const gem='<svg viewBox="0 0 120 120"><path fill="#ffc444" stroke="#fff0ab" stroke-width="4" d="M60 6 106 46 60 114 14 46Z"/><path fill="#d88521" d="M14 46H106L60 114Z"/><path fill="#2fb994" stroke="#164537" stroke-width="4" d="M60 18 94 48 60 97 26 48Z"/><path fill="#baffd8" d="M60 18V48H26Z"/><path fill="#057163" d="M60 48V97L94 48Z"/><path fill="#fffce2" d="M60 29 65 48 80 53 65 58 60 77 55 58 40 53 55 48Z"/></svg>'
-  q('figure').innerHTML=gem
-  let busy=false
+  const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
+  figure.replaceChildren(images[0])
+  let busy=false,timer,finish
+  function sparks(count){
+   box.querySelectorAll('i').forEach(el=>el.remove())
+   if(reduce)return
+   for(let i=0;i<count;i++){
+    const s=document.createElement('i');s.textContent=i%3?'✦':'✧';s.setAttribute('aria-hidden','true')
+    s.style.cssText='--a:'+i*137.5+'deg;--r:-'+(90+i*37%120)+'px;--delay:'+i%7*42+'ms;font-size:'+(8+i*7%15)+'px'
+    box.append(s)
+   }
+  }
   function sync(){
    q('header span').textContent=(records.bp||0).toLocaleString('ko-KR')+' BP'
    btn.disabled=busy||!(records.bp>=1000)
    if(!busy&&btn.disabled)msg.textContent='BP가 부족해요'
   }
   btn.onclick=()=>{
-   if(!d.open||busy)return
+   if(!d.open)return;if(busy){finish?.();return}
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
    if(!Number.isSafeInteger(records.bp)||records.bp<1000)return sync()
    busy=true;sync();msg.textContent=''
@@ -832,23 +899,42 @@ button:disabled{opacity:.6}option{background:#143934}
    if(!prize||!DumiRecords.save(gameStorage,copy)){
     busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'영혼 조각 보관함이 가득 찼어요';return
    }
-   Object.assign(records,copy);sync()
+   Object.assign(records,copy)
    const counter=document.getElementById('bpCount');if(counter)counter.textContent=records.bp.toLocaleString('ko-KR')
    const [kind,name,art,note,win]=prize
-   box.querySelectorAll('i').forEach(el=>el.remove())
-   box.className='';q('figure').innerHTML=gem
-   if(art){const img=new Image();img.alt=name;img.onerror=()=>{if(img.isConnected)q('figure').innerHTML=gem};img.src=art;q('figure').replaceChildren(img)}
-   q('b').textContent=win?'와! 대박! · '+kind:kind;q('strong').textContent=name;q('small').textContent=note
-   if(win){
-    void box.offsetWidth;box.className='win'
-    for(let i=0;i<24;i++){const spark=document.createElement('i');spark.textContent='✦';spark.setAttribute('aria-hidden','true');spark.style.setProperty('--a',i*15+'deg');box.append(spark)}
+   const tier=({'보스':'boss','일반 몬스터':'mob','소환서':'scroll','꽝':'empty'})[kind]||(win?'jackpot':'coin')
+   const rare=tier==='boss'||tier==='mob'
+   const portrait=new Image();portrait.alt=''
+   if(art)portrait.src=art
+   const play=k=>window.DumiAudio?.play(k)
+   box.className='opening';delete box.dataset.tier
+   figure.replaceChildren(images[0]);q('aside .hit')?.classList.remove('hit')
+   q('b').textContent='숲의 선물';q('strong').textContent='보물상자를 여는 중';q('small').textContent='1,000 BP 사용'
+   btn.textContent='결과 바로 보기';sparks(19)
+   finish=()=>{
+    if(!finish)return
+    finish=null;clearTimeout(timer)
+    box.className='revealed';box.dataset.tier=tier
+    const fallback=images[tier==='empty'?2:tier==='scroll'?3:1]
+    if(art&&(!portrait.complete||portrait.naturalWidth)){
+     portrait.onerror=()=>{if(portrait.isConnected)figure.replaceChildren(fallback)}
+     figure.replaceChildren(portrait)
+     if(tier==='scroll'){const seal=images[3].cloneNode();seal.className='seal';figure.append(seal)}
+    }else figure.replaceChildren(fallback)
+    q('b').textContent=({boss:'보스 등장',mob:'몬스터 등장',coin:'BP 획득',jackpot:'황금 보물상자',scroll:'소환서 획득',empty:'빈 보물상자'})[tier]
+    q('strong').textContent=tier==='empty'?'이번에는 꽝이에요':name
+    q('small').textContent=note
+    q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
+    sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
+    play(({boss:'prism-rare',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
+    sync();btn.textContent='한 번 더 · 1,000 BP';btn.disabled=true
+    timer=setTimeout(()=>{busy=false;if(d.open)sync()},rare&&!reduce?1000:500)
    }
-   btn.textContent='한 번 더 · 1,000 BP'
-   setTimeout(()=>{busy=false;if(d.open)sync()},900)
-   if(win)window.DumiAudio?.play('gift-pick')
+   if(reduce){finish();return}
+   btn.disabled=false;play('prism-open');timer=setTimeout(finish,1150)
   }
   q('header button').onclick=()=>d.close()
-  d.onkeydown=e=>e.stopPropagation();d.onclose=()=>d.remove()
+  d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;d.remove()}
   sync();document.body.append(d);d.showModal()
  }
  return {open,source,collect,inventory,luckyDraw}

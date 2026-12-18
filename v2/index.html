@@ -118,7 +118,7 @@ if(ancient){document.title='듀미 · '+ancient.name;$('article').firstChild.tex
 if(zone){document.title='듀미 · '+zone.name;$('article').firstChild.textContent=zone.name}
 const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
 const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
-const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
+const maxHP=stat('hp',100000)||100,bookAtk=stat('bookAtk',100),atk=stat('atk',999),def=stat('def',999)
 let ready=false
 function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
@@ -284,7 +284,7 @@ function castDown(){
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
-function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)base+=atk;
+function hitFoe(e,base){if(e.hp<=0)return;base+=bookAtk;if(lava||sea||frost||!bloom||e.i>=5)base+=atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }

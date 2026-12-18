@@ -21,7 +21,7 @@ const DumiGuardians=(()=>{
   materials[n]=['산호 진주','해무 방울','항구의 닻','빙해 결정','심연 비늘','시간 잎','시곗바늘','기억 결정','영원의 씨앗','시간의 핵'][n-21]
  }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
- function perk(id){return defensive.has(String(id))?'방어력 +0.5':'공격력 +1'}
+ function perk(id){return defensive.has(String(id))?'공격력 +1 · 방어력 +0.5':'공격력 +1'}
  function collectedPerks(r){
   const rows=[];
   for(const id of catalog.keys()){
@@ -35,7 +35,7 @@ const DumiGuardians=(()=>{
   for(const id of catalog.keys()){
    const wins=Number((+id<6||+id>20)?r.forestWins?.[id]:+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
    if(!DumiGrowth.read(r,id,wins).owned)continue;
-   if(defensive.has(id))defense+=.5;else attack++;
+   attack++;if(defensive.has(id))defense+=.5;
   }
   return {attack,defense}
  }

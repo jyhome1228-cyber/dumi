@@ -325,3 +325,33 @@ html body #game #overlay #dialog.records-panel .boss-book-group .boss-sheet{
   width:100%!important;min-width:0!important;flex-direction:column!important;justify-content:center;gap:2px;padding:2px!important;height:50px!important
  }
 }
+
+@layer jade{
+ html body #game #overlay #dialog.records-panel:has(.boss-book-grid){
+  & .boss-book-group .boss-book-card{display:block!important;min-width:0!important;overflow:hidden;border-radius:13px!important}
+  & .boss-book-group .boss-book-card.known{border-color:#efca7b!important}
+  & .boss-book-group .boss-book-card button.boss-tile{
+   display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+   width:100%!important;max-width:none!important;height:100%!important;box-sizing:border-box!important;
+   text-align:center!important;background:linear-gradient(160deg,#204e44,#092824)!important;
+   border:0!important;margin:0!important;box-shadow:none!important;padding:10px!important;gap:5px!important
+  }
+  & .boss-tile:is(:hover,:focus-visible){outline:2px solid #ffde95!important;outline-offset:-3px}
+  & .boss-tile :is(.boss-book-art,.boss-book-top,.bond-track){width:100%!important;max-width:none!important;box-sizing:border-box!important}
+  & .boss-tile .boss-book-art{display:block!important;height:clamp(104px,17vh,165px)!important;background:radial-gradient(ellipse,color-mix(in srgb,var(--boss-color) 44%,#175547),#061e20 86%)!important}
+  & .boss-tile .boss-book-art img{height:87%!important;width:94%!important;max-width:none!important;object-fit:contain!important}
+  & .boss-tile .boss-book-top{display:flex!important;justify-content:space-between!important;align-items:center}
+  & .boss-tile .boss-book-top b{font-size:12px;color:#ffdf90!important}
+  & .boss-tile .tile-perk{font-size:13px;line-height:1.4;color:#d1dfd8!important}
+  & .known .tile-perk{color:#ffde86!important}
+  & .boss-tile small{font-size:12px!important;color:#b0d5cd!important;margin-top:auto}
+  & .boss-tile strong{color:#fff0c1!important}
+  & .collection-summary span{color:#ffdb80!important;font-size:15px!important}
+  @media(max-width:660px){
+   & .boss-book-group .boss-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+   & .boss-book-group .boss-book-card button.boss-tile{padding:6px!important}
+   & .boss-tile .tile-perk{font-size:11px}
+   & .boss-tile .boss-book-art{height:105px!important}
+  }
+ }
+}
