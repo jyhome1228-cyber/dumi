@@ -123,3 +123,17 @@ html body #dialog.result-layout .victory-nav button.secondary.dialog-records {
   .result-layout .victory-stats span {font-size:11px}
   .result-layout .result-crystal-action {font-size:12px}
 }
+
+/* The adventure iframe is gone by settlement. Cover the dormant village and HUD. */
+@layer jade {
+ html body #game #overlay:not(.splash):has(> #dialog.result-layout.victory-panel){
+  isolation:isolate!important;
+  background:#081e22!important;
+  backdrop-filter:none!important;
+ }
+ html body #game #overlay:not(.splash):has(> #dialog.result-layout.victory-panel)::before{
+  content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;
+  pointer-events:none!important;opacity:1!important;
+  background:radial-gradient(ellipse at 50% 38%,#07172444,#04151ac9),var(--result-landscape,none) center center/cover no-repeat #081e22!important;
+ }
+}
