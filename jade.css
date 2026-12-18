@@ -1,0 +1,60 @@
+/* Shared inventory palette. Layered important declarations supersede older page skins. */
+@layer jade {
+:root{--jade-shell:linear-gradient(145deg,#174f42,#082922);--jade-tile:linear-gradient(#28564d,#143934);--jade-gold:#ffdf91;--jade-ink:#fff6d5;--jade-muted:#beded5}
+:is(#overlay:not(.splash) #dialog:not(.hc-play),#accountDialog,#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){
+ background:var(--jade-shell)!important;color:var(--jade-ink)!important;border:2px solid #b69b5b!important;border-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #ffdc9044,0 12px 35px #02191366!important;scrollbar-color:#bfa467 #10362e;letter-spacing:-.03em;
+}
+#overlay:not(.splash) #dialog:not(.hc-play){padding:clamp(12px,1.6vw,25px)!important}
+:is(#accountDialog,#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){padding:clamp(12px,2vw,20px)!important}
+:is(#accountDialog,#gameSettings,#forestAlbum)::backdrop{background:#011d194d!important}
+:is(#gameSettings,#accountDialog,#overlay:not(.splash) #dialog) {
+ & :is(.record-head,.settings-head,.account-fixed-head,.pause-heading,.victory-heading,.hc-head){background:transparent!important;border-image:none!important;box-shadow:none!important;border-color:#ffdf9133!important;color:var(--jade-ink)!important}
+ & :is(h1,#settingsTitle,#accountTitle,.record-head h1){background:none!important;border:none!important;box-shadow:none!important;color:#ffe6a1!important;text-shadow:none!important;font-weight:850!important;letter-spacing:-.04em!important;padding:0!important}
+ & :is(.record-head h1,#settingsTitle,#accountTitle,.pause-heading h1,.victory-heading h1):before{content:'◆'!important;color:#69eac4!important;font-size:.75em;margin-right:.6em;position:static!important;background:none!important}
+ & :is(.record-head span,.record-empty,.record-footer,.collection-summary span,.collection-summary small,.bond-guide,.account-hint,.account-save-note,.gift-message){color:var(--jade-muted)!important}
+ & :is(.record-close,#accountClose,#settingsClose,#closeStages){background:#ffffff18!important;color:#ffe6a1!important;border:1px solid #ffffff0c!important;box-shadow:none!important;border-image:none!important;border-radius:10px!important;clip-path:none!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;font:800 21px/1 system-ui!important}
+ & :is(.hero-switch,.record-tabs,.help122-tabs,.progress-tabs,.ranking-filters,.boss-book-filters,.forge-tabs){background:none!important;box-shadow:none!important;border:none!important;gap:6px!important}
+ & :is(.hero-switch,.record-tabs,.help122-tabs,.progress-tabs,.ranking-filters,.boss-book-filters,.forge-tabs) button{
+ background:transparent!important;color:#d6ebe4!important;border:none!important;box-shadow:none!important;border-radius:10px!important;clip-path:none!important;text-shadow:none!important;min-height:35px!important;
+ &:hover{background:#ffffff14!important}
+ &:is(.active,.selected,.on,[aria-selected=true],[aria-pressed=true]){background:var(--jade-gold)!important;color:#173c34!important}
+ }
+ & :is(.help122-card,.progress-card,.stat-line,.collection-summary,.record-list,.gift-columns>section,.online-gift-card,.stat-hero,.boss-sheet,.sheet-person,.record-stats>div,.settings-body,.account-identity,.rank-results,.boss-book-group,.stat-sheet,.pr-modal){border:1px solid #ad985c99!important;border-radius:12px!important;background:#0a2827!important;color:var(--jade-ink)!important;box-shadow:none!important}
+ & :is(.boss-book-card,.guardian-card,.evo,.collection-card,.pr-card,.record-row,.settings-row,.hero-cell){background:var(--jade-tile)!important;border:1px solid #517164!important;border-radius:10px!important;box-shadow:none!important;color:var(--jade-ink)!important}
+ & :is(.evo.current,.collection-card.selected,.guardian-card.selected,.boss-book-card.selected){border-color:#ffdc83!important;box-shadow:inset 0 0 12px #fadc6c44!important}
+ & :is(.collection-summary,.boss-book-group,.boss-sheet,.progress-card,.gift-columns,.record-stats,.help122-card) :is(h2,h3,strong,b){color:#ffe6a1!important}
+ & :is(.collection-summary,.boss-book-group,.progress-card,.gift-columns,.record-stats) :is(p,small){color:#c3e7d8!important}
+ & :is(.record-back,.secondary,.primary,#toWorld,#settingsDone,#accountSignin,.pause-actions button,.grow-action,.stat-line button):not(:disabled){background:var(--jade-tile)!important;color:var(--jade-ink)!important;border:1px solid #65877b!important;border-radius:9px!important;clip-path:none!important;box-shadow:none!important;text-shadow:none!important}
+ & :is(.primary,#settingsDone,.grow-action,.stat-line button):enabled{background:var(--jade-gold)!important;color:#173c34!important;border-color:#fce3a3!important}
+ & button:enabled:hover{filter:brightness(1.12)}
+ & button:focus-visible{outline:2px solid #6aebc5!important;outline-offset:-3px}
+}
+:is(#gameSettings,#accountDialog){
+ & :is(label,span,p,small,strong,div,output,footer){color:#deefe6!important;text-shadow:none!important;border-color:#517164!important}
+ & :is(.settings-footer,form,.account-fixed-head,.settings-head,.account-profile-actions){background:#103c33!important}
+ & :is(input:not([type=range],[type=checkbox]),select,button:not(#settingsClose,#accountClose,#settingsDone)){background:#0a2827!important;color:#fff3cb!important;border:1px solid #648579!important;border-radius:9px!important;box-shadow:none!important;clip-path:none!important}
+ & input{accent-color:#66dfb7}
+ & input::placeholder{color:#aacac1}
+ & .settings-row{padding:8px!important;margin:5px 0}
+ & .settings-body{padding:6px 12px!important}
+}
+}
+@layer jade{
+#overlay:not(.splash) #dialog:has(> :is(.record-head,.enhance-top),.brief-head){padding-top:0!important}
+#overlay #dialog :is(.record-head,.brief-head,.enhance-top)::before,#accountDialog .account-fixed-head::before{background:#14473c!important}
+#overlay #dialog :is(.brief-head,.enhance-top),#gameSettings output,#gameSettings #settingsTrackList,#gameSettings #settingsTrackToggle,#accountDialog .account-trial-notice,#accountDialog .account-save-note{background:#10362e!important;color:#ffe6a1!important}
+#overlay #dialog :is(.brief-head,.enhance-top) :is(span,b,small){color:#d6ece2!important}
+#overlay #dialog .hero-switch #closeRecords{background:#ffffff16!important;color:#ffe6a1!important}
+#overlay #dialog .atlas-head svg{color:#69eac4!important}
+#overlay #dialog .atlas-meta>div{background:#0a2827!important;border:1px solid #ad985c99!important;border-radius:12px!important}
+:is(#dumiExit,#squadEditor,#dumiDecision) :is(h1,h2){color:#ffe6a1!important}
+:is(#dumiExit,#squadEditor,#dumiDecision) button{border-radius:10px!important}
+#gameSettings #settingsMute[aria-pressed=true],#squadEditor nav button[aria-pressed=true]{background:var(--jade-gold)!important;color:#173c34!important}
+#gameSettings #settingsTrackToggle span{color:#fff3cb!important}
+@media(max-width:540px){#overlay:not(.splash) #dialog:not(.hc-play){padding-inline:9px!important}#gameSettings .settings-body{padding:4px!important}}
+}
+@layer jade{
+#accountDialog .account-fixed-head:before,#overlay #dialog.progress-panel .record-head:before{inset:-2px -8px 0!important}
+#accountDialog .account-fixed-head,#overlay #dialog.progress-panel .record-head{background:#14473c!important}
+#overlay #dialog :is(.record-head h1,.pause-heading h1):before{font-size:14px!important;width:auto!important;height:auto!important}
+}

@@ -327,6 +327,12 @@ function mountStreet(world,images,active,party){
  @media(max-height:470px) and (min-width:621px){footer button:nth-child(n){min-height:40px;padding:2px;gap:2px;font-size:11px}footer button svg{width:17px;height:17px}}
  @media(max-width:620px){footer{grid-template-columns:repeat(4,1fr);width:calc(100% - 106px)}footer button:first-child{grid-row:span 2}footer button:nth-child(n){font-size:clamp(9px,2.75vw,12px);letter-spacing:-.055em}}
  @media(min-width:621px) and (max-width:740px){footer button:nth-child(n){font-size:11px;letter-spacing:-.06em}}
+
+ footer{border:2px solid #b69b5b;background:var(--jade-shell);box-shadow:inset 0 0 0 2px #ffdc9044,0 5px 15px #01251e55;border-radius:16px}
+ footer button,header button,.door{background:var(--jade-tile);border:1px solid #517164;border-radius:10px;color:#fff6d5;box-shadow:none}
+ footer button:is(:hover,:focus-visible),.door.near{background:#ffdf91;color:#173c34;text-shadow:none}
+ footer button:is(:hover,:focus-visible) svg{stroke:currentColor;color:inherit}
+ .door.near:before{color:#11614a}
  </style>
  <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
@@ -610,7 +616,15 @@ nav [aria-pressed=true]{border-image-source:var(--dumi-primary);outline:2px soli
 .prize button{min-width:144px}
 @media(max-width:480px){main{padding:0;font-size:13px}header{gap:3px}header strong{font-size:16px;height:46px}header small{padding:2px;font-size:11px}nav{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:540px){.prize .altar{height:105px}.prize{padding:4px}.prize h2,.prize p{margin:0}.prize strong{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}.altar em{display:none}}</style><main><header><strong>${title}</strong><small>수집 ${got} / ${pool.length}</small><button aria-label="닫기">×</button></header>
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}.altar em{display:none}}
+main{color:var(--jade-muted)}header strong{background:none;color:#ffe6a1;text-align:left;display:block;height:auto;padding:0;width:auto}header strong:before{content:'◆';color:#69eac4;margin-right:9px}
+button,select,header small,nav button,button:disabled{background:var(--jade-tile);border:1px solid #517164;border-radius:10px;padding:7px;color:var(--jade-ink);box-shadow:none}
+header button{background:#ffffff18;color:#ffe6a1;width:36px;height:36px;padding:0;font-size:20px}
+section{border:1px solid #ad985c;background:#0a2827;border-radius:12px}
+nav [aria-pressed=true]{outline:0;border-color:#ffdc83;box-shadow:inset 0 0 10px #ffdc8355}
+#act:enabled,.prize button,#book{border:1px solid #ffdf91;background:#ffdf91;color:#173c34;padding:9px 16px}
+button:disabled{opacity:.6}option{background:#143934}
+</style><main><header><strong>${title}</strong><small>수집 ${got} / ${pool.length}</small><button aria-label="닫기">×</button></header>
    <p>${draw?'소환 성공 확률 30% · 1회당 소환서 1장':'몬스터를 처치하고 전용 소환서를 주워 마을에서 소환하세요.'}</p>
    ${draw&&(legacy||choice>=0)?'<select aria-label="소환서 종류"><option value="-1">몬스터 전용 소환서</option>'+legacy+'</select>':''}
    <section><div class="altar ${busy?'casting':''}" style="--glow:${selected?.color||'#69d9bd'}">${selected?pic(selected)+(draw&&count?'<i data-hue="'+selected.hue+'"></i>':''):'✦'}</div>
