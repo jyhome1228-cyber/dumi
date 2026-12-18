@@ -96,6 +96,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const routeId=Number(params.get('stage')),eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const ancient={
+ 14:{name:'무중력의 균열',bg:'zero-rift',hp:5849,units:['듀메테오','듀젤리','듀그래비','듀코스모','듀비온'],colors:['#fff2cc','#3edacc','#273566']},
  13:{name:'거울의 미궁',bg:'mirror-hall',hp:5179,units:['듀루미','듀미호','듀실드','듀스핑크스','듀미러'],colors:['#faf2ff','#948cde','#453970']},
  12:{name:'시간의 사막',bg:'time-sands',hp:4584,units:['듀스카라','듀네프','듀스콜피','듀페넥','듀크로노'],colors:['#fff4cb','#d29954','#685041']},
  11:{name:'환각의 버섯숲',bg:'mushroom',hp:4052,units:['듀뱃','듀프로그','듀비틀','듀스네일','듀미코'],colors:['#ffe8bb','#cc446b','#582356']},
@@ -458,6 +459,20 @@ function lightningFX(o){
  }
  c.restore()
 }
+function riftFight(e,dist){
+ if(e.slam){
+  if(t>=e.slam){e.slam=0;e.impact=t+.35}
+  return
+ }
+ if(Math.abs(dist)>535||t<e.next)return
+ const wave=e===mid,hole=!wave&&e.turn%2===1
+ e.turn=(e.turn||0)+1
+ e.title=wave?'중력 파동':hole?'블랙홀':'중력 반전'
+ e.slam=t+(wave?.95:1.35);e.next=e.slam+(e.enraged?2:2.6)
+ if(wave){
+  for(const v of [-280,280]) hazards.push({e,kind:'wave',x:e.x,r:49,h:75,v,at:e.slam,end:e.slam+1.85})
+ }else hazards.push({e,kind:hole?'hole':'reverse',x:p.x,r:hole?78:138,h:hole?115:320,at:e.slam,end:e.slam+(hole?1.6:.24)})
+}
 function mirrorFight(e,dist){
  if(e.slam){
   if(t>=e.slam){e.impact=t+.3;e.slam=0}
@@ -645,11 +660,13 @@ function moonTick(dt){
   if(!o.e.hp||t>o.end){hazards.splice(j,1);continue}
   if(o.kind==='illusion')continue
   if(t<o.at)continue
+  if(o.kind==='hole'&&Math.abs(o.x-p.x)<270&&!(p.dash>t))p.x+=clamp(o.x-p.x,-160*dt,160*dt)
   if(o.v)o.x+=o.v*dt
   if(o.kind==='sound'){for(const v of [-400,400])hazards.push({...o,v,kind:'ring',end:t+1.45});hazards.splice(j,1);continue}
   if(!o.live)o.live=true
   if(p.hit>t||p.dash>t||(o.kind==='sanctuary'?Math.abs(p.x-o.x)<=o.r:Math.abs(p.x-o.x)>o.r||Math.abs(p.y-(o.y||584))>o.h))continue
   receiveHit(Math.max(1,Math.round((o.kind==='bolt'?4:9)*power-def)));p.hit=t+.94
+  if(o.kind==='reverse'){p.floor=null;p.v=-560;p.reverse=t+.23}
   if(o.stop){p.still=t+.55;fx.push([p.x,p.y-90,t,'시간 정지'])}
   if(o.slow)p.slow=t+1.5
   if(o.poison){p.venom=3;p.tickAt=t+.6}
@@ -1266,7 +1283,7 @@ function step(dt){
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
  if(p.diving&&t>=p.plunge)p.v=1370
  const wasAir=!p.floor
- let old=p.y;p.v+=1840*dt;p.y+=p.v*dt;p.floor=null
+ let old=p.y;p.v+=(p.reverse>t&&p.y>180?-1100:1840)*dt;p.y+=p.v*dt;if(p.reverse&&p.y<100){p.y=100;p.v=0;p.reverse=0}p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
  if(wasAir&&p.floor){
   p.land=t
@@ -1295,7 +1312,7 @@ function step(dt){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
- e.lift=(eternal||eclipse)?(e.i===4?26+9*Math.sin(t*4+e.start):0):routeId===12?0:ancient?((e.i===2||routeId===16&&(e.i===3||e.i===8))?22+9*Math.sin(t*4+e.start):0):thunderTemple?(e.i===2?25+9*Math.sin(t*4+e.start):0):celestial?(e.i===2||e.i===4?23+9*Math.sin(t*4+e.start):0):whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ e.lift=(eternal||eclipse)?(e.i===4?26+9*Math.sin(t*4+e.start):0):routeId===14?21+10*Math.sin(t*3+e.start):routeId===12?0:ancient?((e.i===2||routeId===16&&(e.i===3||e.i===8))?22+9*Math.sin(t*4+e.start):0):thunderTemple?(e.i===2?25+9*Math.sin(t*4+e.start):0):celestial?(e.i===2||e.i===4?23+9*Math.sin(t*4+e.start):0):whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
  if(thunderTemple&&close&&t>=e.next&&e.i===4){
   e.next=t+2.9;e.wind=t+.65
   hazards.push({e,kind:'lightning',x:e.x+e.dir*45,y:e.y,r:85,h:74,at:e.wind,end:e.wind+.22})
@@ -1362,7 +1379,10 @@ function step(dt){
  if(routeId===12&&e.i===3&&close&&t>=e.next){
   e.next=t+2.6;hazards.push({e,kind:'bolt',slow:true,x:e.x,y:e.y,v:210*e.dir,r:26,h:42,at:t,end:t+1.8})
  }
- if(boss&&routeId===13)mirrorFight(e,dist);else if(boss&&routeId===12)desertFight(e,dist);else if(boss&&routeId===11)mushroomFight(e,dist);else if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
+ if(routeId===14&&e.i===3&&close&&t>=e.next){
+  e.next=t+2.9;hazards.push({e,kind:'gravity',slow:true,x:p.x,y:e.y,r:88,h:92,at:t+.85,end:t+1.6})
+ }
+ if(boss&&routeId===14)riftFight(e,dist);else if(boss&&routeId===13)mirrorFight(e,dist);else if(boss&&routeId===12)desertFight(e,dist);else if(boss&&routeId===11)mushroomFight(e,dist);else if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
  else if(boss&&lava)canyonFight(e,dist)
  else if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
@@ -1829,6 +1849,17 @@ function fieldSpells(art){
   if(o.e.hp<=0||left<=0||k!=='sanctuary'&&(x<cam-300||x>cam+W+300))continue
   const id=art.theme(routeId,o.e.i,k),r=o.r??(gold||sunset||frost?66:68)
   const q=clamp(1+age/(lava?Math.max(.01,o.at-o.start):['root','pollen','honey'].includes(k)?.83:.92),0,1)
+  if(routeId===14){
+   if(age<0&&o.e.title)label(o.e.title,x,y-86)
+   if(k==='hole'){
+    if(age<0){sigil(x,y,r,q,id);sigil(x,y,270,q,id)}
+    c.save();c.translate(x,y-57);c.rotate(reduced?0:t*3)
+    art.shot(c,id,0,0,0,age<0?75:172)
+    oval(0,0,age<0?14:40,age<0?14:40,'#0c0727')
+    c.restore();continue
+   }
+   if(k==='reverse'&&age>=0)spellColumn(o,x,y,r,320,id,age)
+  }
   if(o.shot||k==='bolt'){
    if(age<0||o.y==null)continue
    const vx=o.vx??o.v??(o.to-o.start),vy=o.vy??(o.shot?-(k==='nut'?88:8)*Math.PI*Math.cos(Math.PI*age/(o.end-o.at)):0)
