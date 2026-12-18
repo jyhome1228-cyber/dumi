@@ -245,6 +245,7 @@ function mountStreet(world,images,active,party){
  const root=host.attachShadow({mode:'open'});
  const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
+ const xp=hero.level===60?100:parseFloat(hero.pct),nextJob=[20,40,60][hero.form];
  const emblems=[
  'M2 5L9 2 15 5 22 2V19L15 22 9 19 2 22Z M9 2V19 M15 5V22',
  'M6 9V6Q12 0 18 6V9 M4 9L20 9 22 19 19 22H5L2 19Z M12 12L15 15 12 18 9 15Z',
@@ -333,12 +334,16 @@ function mountStreet(world,images,active,party){
  footer button:is(:hover,:focus-visible),.door.near{background:#ffdf91;color:#173c34;text-shadow:none}
  footer button:is(:hover,:focus-visible) svg{stroke:currentColor;color:inherit}
  .door.near:before{color:#11614a}
+ .hero{grid-template-columns:42px minmax(130px,1fr);row-gap:3px;padding:9px 13px;background:linear-gradient(120deg,#092d29f5,#154b37ef);border:1px solid #dfc67f;box-shadow:0 3px 9px #05271d55,inset 0 0 0 3px #092d2980}
+ .hero img{grid-row:1/5;width:42px;height:46px}.hero b,.hero small{display:flex;justify-content:space-between;align-items:center;line-height:1.25}.hero b span{color:#ffe39b;font-size:12px}.hero small{color:#b6ffdb;font-size:11px}.hero i{height:6px;background:#061f1b;border-radius:8px;overflow:hidden}.hero u{display:block;height:100%;background:linear-gradient(90deg,#42dc9e,#dbff85);border-radius:inherit}.hero em{font-weight:600;line-height:1.4;font-style:normal;font-size:11px;color:#f8eac0}
+ @media(max-width:790px),(max-height:450px){.hero{grid-template-columns:30px 110px;gap:2px 6px;padding:6px 8px}.hero img{width:30px;height:36px}}
+ @media(max-width:375px){.hero{grid-template-columns:110px}}
  </style>
  <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
- <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} · Lv.${hero.level}</b><small>전직 안내${hero.form<3?' · Lv.'+[20,40,60][hero.form]:' · 완료'}</small></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
+ <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'">'+emblem(i)+label+'</button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프, 아래로 내려가기" role="group"><span>⌃<br>‹　　 ›<br>⌄</span><i></i></div></div>
  </div>`;

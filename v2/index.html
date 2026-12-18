@@ -81,6 +81,11 @@ nav #xpTrack{margin:0;height:6px}
 @media(min-width:1061px) and (min-height:511px) and (pointer:fine){#guide{background:#092822ed;border:1px solid #dbca8b66;border-radius:9px;padding:6px 8px;font-size:clamp(11px,.85vw,13px);max-width:85%}}
 @media(max-width:850px),(max-height:510px){nav article{min-width:0;font-size:12px;gap:3px;padding:6px 8px}nav article small,nav article>span,nav #rank span{font-size:10px}nav #rank{padding-top:3px}nav #xpTrack{height:4px}}
 @media(max-height:510px){nav article>span{display:none}}
+nav article{min-width:146px;gap:4px;padding:9px 13px;border-color:#d9bc75;border-radius:11px}nav article small{align-items:center;letter-spacing:.06em;font-size:11px}nav article b{font-size:15px;color:#fff7df}nav article strong{font-size:11px;letter-spacing:0;color:#123d32;background:#a7ecc1;border-radius:5px;padding:2px 7px}nav strong[data-run=hero]{background:#ddc3ff;color:#452d6a}nav strong[data-run=legend]{background:#ffda87;color:#67360b}nav strong[data-run=easy]{background:#abe5ff}
+#skills button{--size:clamp(44px,4vw,54px);width:var(--size);height:var(--size);border-width:1px;box-shadow:0 0 0 2px #0d352e,0 3px 5px #03221b66}#skills b{font-size:11px;min-width:17px;padding:1px 3px}#skills em{font-size:15px}
+footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-size:13px;border-radius:14px;background:linear-gradient(#235948ee,#0c372eee);border-color:#d5bd82}
+@media(max-width:850px),(max-height:510px){nav article{padding:6px 8px;min-width:112px;gap:2px}nav article b{font-size:12px}nav article small,nav article strong{font-size:10px}footer button{padding:0 5px;font-size:11px}#skills button{--size:44px}}
+@media(max-width:500px){nav article{min-width:0;padding:5px}nav article small{gap:4px;font-size:9px}nav article strong{padding:1px 3px}nav article b{font-size:11px}}
 </style>
 <canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<small></small></article></nav>
 <div id="chief" hidden><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
@@ -89,7 +94,7 @@ nav #xpTrack{margin:0;height:6px}
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../adventure-exit.js?v=soft106"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=eternal101"></script><script>
+<script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=eternal101"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
@@ -117,9 +122,13 @@ let ready=false
 function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
 const heroLv=Math.floor(stat('lv',60))||1,form=heroLv>=60?3:heroLv>=40?2:heroLv>=20?1:0
-const heroName=['듀미','듀듀미','튜미','듀미크'][form]
-const expPct=heroLv===60?100:Math.min(100,Math.max(0,parseFloat(params.get('exp'))||0))
-$('article').insertAdjacentHTML('beforeend','<div id="rank"><b>Lv. '+heroLv+'</b>'+heroName+'<span>'+(heroLv===60?'MAX':'EXP '+expPct.toFixed(2)+'%')+'</span></div><div id="xpTrack"><div style="width:'+expPct+'%"></div></div>')
+const locationBar=$('nav article'),mapLabel=params.get('mapName')||locationBar.firstChild.textContent
+const levelTag=document.createElement('small'),mapTag=document.createElement('b')
+levelTag.textContent='STAGE '+String(routeId).padStart(2,'0')
+const grade=document.createElement('strong')
+grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[difficulty]||'노멀'
+grade.dataset.run=difficulty
+levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
@@ -224,8 +233,6 @@ function leave(){
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 
 const sparks=[]
-const quakeHint=document.createElement('span')
-$('article').append(quakeHint)
 const quakeBtn=$('[data-k="KeyS"]')
 const maxMP=stat('mp',100000)||100
 let mp=maxMP
@@ -263,15 +270,25 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
 }
 function renderPulse(o){
  const z=clamp((t-o.at)/.45,0,1),art=window.MonsterArt,id=art.theme(routeId,0,o.kind)
+ if(o.kind==='leaf'){
+  c.save();c.globalAlpha=.83*(1-z*z)
+  const u=1-(1-z)**3
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3+u*.75,r=o.r*(.35+.65*u)
+   c.save();c.translate(o.x+Math.cos(a)*r,o.y-12+Math.sin(a)*r*.24-u*26)
+   c.rotate(a+.7);c.fillStyle=o.color;c.beginPath();c.moveTo(-7,0);c.quadraticCurveTo(1,-7,8,0);c.quadraticCurveTo(-1,6,-7,0);c.fill();c.restore()
+  }
+  c.restore();return
+ }
  if(o.kind==='slam'){
   const u=Math.min(1,z*1.45)
-  for(const side of [-1,1])art.rise(c,0,o.x+side*(14+39*(1-(1-u)**3)),o.y,66,48,u*.3,(1-u)*.14,reduced)
+  for(const side of [-1,1])art.rise(c,0,o.x+side*(10+27*(1-(1-u)**3)),o.y,46,33,u*.3,(1-u)*.14,reduced)
   return
  }
  if(o.kind!=='hit')art.rise(c,id,o.x,o.y,2*o.r,o.r*.8,z*.45,(1-z)*.45,reduced)
  else if(!reduced)for(let i=0;i<4;i++){
   const a=i*1.57+.38,d=o.r*(1-(1-z)**3)*.7
-  art.shot(c,id,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,a,Math.min(30,o.r*.65),1-z)
+  art.shot(c,id,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,a,Math.min(19,o.r*.5),1-z)
  }
 }
 const skillNames=[['리프 샷','그린 웨이브','새싹의 숨결'],['트윈 리프','바인 버스트','블루밍'],['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],['디바인 리프','월드 트리','이터널 블룸']][form]
@@ -313,7 +330,7 @@ function castArea(){
  emblem={at:t,x:p.x,y:p.y,slot:1};fAt=t+5-form*.5
  const hits=[1,2,4,6][form],x=p.x,y=p.y
  const targets=foes.filter(e=>eligible(e)&&Math.hypot(e.x-x,e.y-y)<=area).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,[3,5,8,12][form])
- pulse(x,y,area,['#aaffaa','#b5ee66','#88fffe','#ffdf66'][form])
+ pulse(x,y,Math.min(88,area*.5),['#aaffaa','#b5ee66','#88fffe','#ffdf66'][form],'leaf')
  fx.push([x,y-119,t,skillNames[1]])
  for(const e of targets){
   if(form===1&&e.i<5)e.bound=t+1
@@ -328,7 +345,7 @@ function mend(){
  if(form===1)regenEnd=t+3
  if(form===2){shield=Math.ceil(maxHP*.15);shieldEnd=t+5}
  if(form===3)p.hit=Math.max(p.hit,t+2)
- pulse(p.x,p.y,96,'#72ffc2');fx.push([p.x,p.y-102,t,'HP +'+gain])
+ pulse(p.x,p.y,48,'#72ffc2','leaf');fx.push([p.x,p.y-102,t,'HP +'+gain])
 }
 function skillTick(dt){
  if(shieldEnd<=t)shield=0
@@ -342,17 +359,17 @@ function skillTick(dt){
 }
 function paintSkills(){
  skillHud()
- if(shield>0)window.MonsterArt.gather(c,0,p.x,p.y-44,98,.15,reduced?0:t,true)
+ if(shield>0)window.MonsterArt.gather(c,0,p.x,p.y-32,68,.15,reduced?0:t,true)
  if(!skillSheet.naturalWidth)return
  if(emblem&&emblem.slot!==0&&t-emblem.at<.55){
-  const a=(t-emblem.at)/.55,heal=emblem.slot===2,w=(heal?49:68+form*9)*(reduced?1:.65+.4*Math.sin(Math.PI*a))
+  const a=(t-emblem.at)/.55,heal=emblem.slot===2,w=(heal?31:35+form*3)*(reduced?1:.65+.4*Math.sin(Math.PI*a))
   c.save();c.globalAlpha=.86*(1-a**3)
-  c.drawImage(skillSheet,emblem.slot*96,form*96,96,96,(heal?p.x:emblem.x)-w/2,(heal?p.y-83:emblem.y)-w-12*a,w,w);c.restore()
+  c.drawImage(skillSheet,emblem.slot*96,form*96,96,96,(heal?p.x:emblem.x)-w/2,(heal?p.y-61:emblem.y-49)-w-12*a,w,w);c.restore()
  }
  for(const q of casts){
   if(q.slot||q.at>t)continue
   const a=clamp((t-q.at)/(q.end-q.at),0,1),x=q.x+((q.e?.x??q.to)-q.x)*a,y=q.y+((q.e?q.e.y-40-(q.e.lift||0):q.y)-q.y)*a
-  c.save();c.translate(x,y);c.scale(q.dir,1);c.rotate(.65+Math.atan2((q.e?q.e.y-40-(q.e.lift||0):q.y)-q.y,Math.abs((q.e?.x??q.to)-q.x)));c.drawImage(skillSheet,0,form*96,96,96,-20,-20,40,40);c.restore()
+  c.save();c.translate(x,y);c.scale(q.dir,1);c.rotate(.65+Math.atan2((q.e?q.e.y-40-(q.e.lift||0):q.y)-q.y,Math.abs((q.e?.x??q.to)-q.x)));c.drawImage(skillSheet,0,form*96,96,96,-13,-13,26,26);c.restore()
  }
 }
 
@@ -1778,9 +1795,9 @@ function hero(){
  c.save();c.translate(p.x,p.y)
  
  if(!reduced){
-  const stretch=(p.diving?.075:0)+1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.065*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
-  c.translate(dir*pulse*(p.combo===2?12:7),-(walk?Math.abs(beat)*6:0)-pulse*6)
-  c.rotate(dir*(pulse*.13+(!p.floor?clamp(p.v*.00022,-.22,.24):0)+(dash?.28:0)+(walk?.05*beat:0)))
+  const stretch=(p.diving?.04:0)+1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.065*land-(dash?.15:0)+clamp(-p.v/13000,-.05,.055)
+  c.translate(dir*pulse*(p.combo===2?7:4),-(walk?Math.abs(beat)*6:0)-pulse*3)
+  c.rotate(dir*(pulse*.08+(!p.floor?clamp(p.v*.00012,-.12,.13):0)+(dash?.28:0)+(walk?.05*beat:0)))
   c.scale(1/stretch,stretch)
  }
  const hurt=(t-(p.hurtAt??-1))/.23
@@ -2057,14 +2074,11 @@ function draw(){bars.length=0;plates.length=0
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
- const hint=cooldown>0?'내려찍기 · '+cooldown+'초':mp<5?'내려찍기 · MP 부족':'내려찍기 준비'
- if(quakeHint.textContent!==hint)quakeHint.textContent=hint
  for(const o of fx)effect(o)
  c.restore()
- updateHud();const line=earned+' BP'+(haste>t?' · 깃털 '+Math.ceil(haste-t)+'초':'')+'<span>진행 '+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%</span>'
- if(info.dataset.line!==line){info.dataset.line=line;info.innerHTML=line}
+ updateHud()
 }
-const info=$('small'),chief=$('#chief'),title=$('#chief b')
+const chief=$('#chief'),title=$('#chief b')
 function meter(id,prefix){
  const bar=$(id+' i'),value=$(id+' span')
  return (now,max)=>{
