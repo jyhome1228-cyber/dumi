@@ -82,7 +82,7 @@ function openGrove(wreck=false){
  const skills=node('grove-skills',root);
  skills.innerHTML='<span></span><span></span>';
  const bossMeter=node('grove-meter',root);bossMeter.hidden=true;
- bossMeter.innerHTML='<b></b><i></i>';
+ bossMeter.innerHTML='<b></b><span></span>';
  let sweep=false,routeBudget=0,quakeAt=0,verticalAt=-Infinity,verticalDir=0,spawnCount=0;
  function verticalTap(sign,windowMs=350){
   const now=performance.now();
@@ -124,7 +124,7 @@ function openGrove(wreck=false){
    const ratio=bossMob.hp/bossMob.maxHp;
    if(fight)setText(bossMeter.firstChild,fight.label());
    else setText(bossMeter.firstChild,(wreck?raid.phase+(factory||giant||liquid?'/3 · ':'/2 · ')+bossMob.c.name+'  ':bossName+(elapsed<bossMob.weakUntil?' · 약점 '+Math.ceil(bossMob.weakUntil-elapsed)+'초':'')+'  ')+(giant||liquid?raid.phase===3?'· 분노  ':'':ratio<=.5?'· 분노  ':'')+Math.ceil(bossMob.hp)+' / '+bossMob.maxHp);
-   bossMeter.lastChild.style.width=100*ratio+'%'
+   paintBossRows(bossMeter.lastChild,ratio)
   }
  }
  const keys=new Set(),items=[],bolts=[],rand=(a,b)=>a+(b-a)*Math.random(),dist=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*1.32);
@@ -339,6 +339,7 @@ function openGrove(wreck=false){
   }
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   if(e.forestForm)e.hp=e.maxHp=Math.ceil(e.maxHp*(evolved?.84:.52));
+  if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;

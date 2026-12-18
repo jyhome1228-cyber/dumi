@@ -47,7 +47,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   finishNativeAbyss(true,'변종 액체 듀미를 격파했습니다!')
  };
  function enter(){
-  const hp=heroHP(390);
+  const hp=raidMaxHP(390);
   boss=entity('ooze-unit ooze-queen',me.u<800?1040:560,533,548,art);
   Object.assign(boss,{big:true,id:'liquid',c:{name:'변종 액체 듀미'},hp,maxHp:hp,du:0,dv:0,cast:elapsed+1.2,introUntil:elapsed+1.2});
   a.nextSkill=elapsed+1.75;a.nextUltimateAt=elapsed+6.5;immuneUntil=elapsed+1.8;

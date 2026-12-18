@@ -13,7 +13,7 @@ function giantHit(a,b,power){
  finishNativeAbyss(true,'듀골리앗을 격파했습니다!')
 }
 function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){
- const hp=heroHP(1300),b=entity('gorge-titan',980,531,579,raidArt('giant'));
+ const hp=raidMaxHP(1300),b=entity('gorge-titan',980,531,579,raidArt('giant'));
  boss=Object.assign(b,{big:true,id:'giant',c:{name:'듀골리앗'},hp,maxHp:hp,introUntil:1.3,du:0,dv:0,cast:0});
  game.classList.add('boss-active');window.DumiAudio?.setChallenge('giant-boss');
  immuneUntil=1.8;a.nextSkill=2.5;a.nextUltimateAt=9;a.rootUntil=0;

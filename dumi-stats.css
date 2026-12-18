@@ -68,3 +68,41 @@ body.touch-running #controlDock#controlDock button[data-mana] .ipad-action-icon{
 #controlDock button[data-mana]::before{background:conic-gradient(#06131855 var(--wait,0deg),transparent 0);border-radius:50%;width:32px;height:32px;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
 #controlDock button[data-mana].no-mana{filter:saturate(.45)!important}
 #controlDock button[data-mana].no-mana:after{color:#ffd4a6!important}
+/* The first row drains first. Phase changes do not refill the gauge. */
+#game .grove-meter{padding:5px 7px!important;line-height:1.2}
+#game .boss-track:has(.boss-layers){height:auto}
+#game .grove-meter .boss-layers,#game #bossBar.boss-layers{
+ display:grid;gap:2px;margin-top:4px;width:100%;height:auto;background:none;transition:none
+}
+#game .boss-layers>span{display:block;background:#050e19c9;border-radius:3px;overflow:hidden;height:6px}
+#game .boss-layers>span::before{content:"";display:block;height:100%;transform-origin:left;transform:scaleX(var(--left));background:linear-gradient(#87ffae,#22ce72)}
+#game .boss-layers>span:nth-child(2)::before{background:linear-gradient(#fff78a,#ffc21b)}
+#game .boss-layers>span:nth-child(3)::before{background:linear-gradient(#ff9380,#f63749)}
+body #battleReadout:has(.status){background:linear-gradient(#153c36,#092423);border-top:1px solid #d9bd75;box-shadow:0 -3px 12px #04181333;color:#fff7da}
+#battleReadout .vital-pair .line{height:13px;background:#081620;border:1px solid #0008;border-radius:5px;overflow:hidden}
+#battleReadout .vital-pair #hpbar{display:block;height:100%;background:linear-gradient(#ffa08b,#f95457 54%,#d9374c);border-radius:4px}
+#battleReadout .vital-pair span:first-child{color:#ffaca1}
+#battleReadout .vital-pair :is(#hp,#manaValue){text-align:center;color:white;font-weight:800}
+body:not(.touch-device) #battleReadout:has(.status){position:sticky;bottom:48px;z-index:1000;margin-bottom:0}
+body:not(.touch-device) #battleReadout:has(.status) + #controlDock{position:sticky;bottom:0;z-index:1000;background:#092423;margin-top:0;padding-bottom:4px;box-sizing:border-box;height:48px}
+body:not(.touch-device) #battleReadout .meter.vital-pair{font-size:13px!important;grid-template-columns:23px 1fr auto 27px 1fr auto!important;gap:7px}
+body:not(.touch-device) #battleReadout .vital-pair .line{height:16px}
+#battleReadout .meter .line.xp{height:5px}
+@media(max-height:530px),(max-width:680px){
+ #game .boss-layers>span{height:4px}
+ #game .grove-meter{padding:3px 4px!important}
+ #game .grove-meter .boss-layers{margin-top:2px;gap:1px}
+}
+#battleReadout .meter .line{min-width:0!important;width:100%!important;box-sizing:border-box}
+#battleReadout .vital-pair #hpbar{background:linear-gradient(#ffa08b,#f95457 54%,#d9374c)!important}
+#battleReadout .vital-pair #hpbar.low-health{background:#ff303e!important}
+@media(max-width:560px){
+ body #battleReadout .meter.vital-pair{grid-area:1/2/3/3;grid-template-columns:19px minmax(0,1fr) auto!important;gap:3px;align-self:start}
+ body #battleReadout .meter.vital-pair span{text-align:left}
+ body #battleReadout .meter.vital-pair :is(#hp,#manaValue){text-align:right}
+ body #battleReadout .meter:has(#xpbar){grid-area:2/2/3/3;align-self:end;display:block!important}
+ #battleReadout .meter:has(#xpbar) span{display:none}
+ #battleReadout .meter .line.xp{height:3px}
+ #battleReadout .status-title{max-width:58px}
+ #battleReadout .status-title b{display:none}
+}

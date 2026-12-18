@@ -4,7 +4,7 @@ function wreckBounds(u,v){
 }
 function createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
  const art=window.DumiAbyssArt,start=elapsed;
- const deep=raid.phase===2,hp=heroHP(deep?1875:375);
+ const deep=raid.phase===2,hp=raidMaxHP(deep?1875:375);
  root.classList.toggle('shallows',!deep);
  const king=entity('wreck-king',800,deep?490:429,deep?430:305,'assets/guardians/ancient-abyss.webp');
  game.classList.add('boss-active');

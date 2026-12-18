@@ -34,7 +34,7 @@ function createFactory({raid:a,me,item,items,entity,paint,move,shoot,dist,hurt,n
  for(let i=0;i<4;i++)cannon();
  a.crabAt=3;
  function enter(i){
-  const id=ids[i],hp=heroHP(i===2?800:200);
+  const id=ids[i],hp=raidMaxHP(i===2?800:200);
   boss=entity('factory-unit factory-chief',me.u<800?1080:520,490,[297,331.5,528][i],raidArt(id));
   Object.assign(boss,{id,c:{name:names[i]},hp,maxHp:hp,big:true,introUntil:elapsed+1.25});
   game.classList.add('boss-active');a.phase=i+1;a.skill=0;a.nextSkill=elapsed+2;
