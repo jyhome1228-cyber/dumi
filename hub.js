@@ -41,7 +41,7 @@ const DumiHub=(()=>{
     hunt=active?null:{owner:records,id,goal};
     bindBook(panel);
     box.querySelector('[data-pin]').focus({preventScroll:true});
-    panel.querySelector('[data-hunt-note]').textContent=active?'목표를 해제했어요.':g.name+' · '+goal+'회 격파를 마을 목표로 설정했어요.'
+    (box.parentElement.querySelector('.pin-note')||panel.querySelector('[data-hunt-note]')).textContent=active?'목표를 해제했어요.':g.name+' · '+goal+'회 격파를 마을 목표로 설정했어요.'
    }
   })
  }

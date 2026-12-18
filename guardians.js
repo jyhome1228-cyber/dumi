@@ -49,7 +49,7 @@ const DumiGuardians=(()=>{
  }
  function header(r){
   const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
-  return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'함께할 수호자를 선택하세요')+(combo?' · '+combo[2]:'')+'</b><span>던전 1~20 · 최대 2마리 동행 · 동행으로 레벨 성장 · 3·7회 격파 보너스</span><button class="primary" data-squad>전투 편성</button></div>'
+  return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'최대 2마리 동행 가능')+(combo?' · '+combo[2]:'')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';

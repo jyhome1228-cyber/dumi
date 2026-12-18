@@ -370,10 +370,47 @@ function renderBossBook(){
  const counts=filters.map(([id,label,test])=>all.filter(test).length);
  const tabs=filters.map(([id,label],i)=>'<button class="secondary '+(selected[0]===id?'selected':'')+'" data-boss-filter="'+id+'" aria-pressed="'+(selected[0]===id)+'">'+label+' '+counts[i]+'</button>').join('');
  const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 처음 쓰러뜨리면 수호자 알을 받아요.'};
- const group=(name,items)=>{const shown=items.filter(selected[2]);return shown.length?'<section class="boss-book-group"><h2>'+name+'</h2><div class="boss-book-grid">'+shown.map(c=>'<article class="boss-book-card '+(c.wins?'known':'unknown')+'" style="--boss-color:'+c.tint+'"><div class="boss-book-top"><span>'+(typeof c.id==='string'?'HIDDEN':'STAGE '+c.id)+'</span><b>'+(c.wins?'격파 완료':'미확인')+'</b></div><div class="boss-book-art">'+(c.wins?DumiGrowth.portrait(DumiGuardians.info(records,c.id)):'<span aria-label="미확인 보스">?</span>')+'</div><h3>'+(c.wins?c.name:'미확인')+'</h3><p>'+c.region+'</p><div class="boss-book-count"><span>격파 횟수</span><strong>'+c.wins+'회</strong></div>'+DumiGuardians.card(records,c.id)+'<div class="hunt-actions" data-hunt="'+c.id+'"></div>'+(c.wins?'<details class="boss-book-details"><summary>보스 정보</summary><p>최대 HP '+c.hp.toLocaleString('ko-KR')+'</p><ul>'+c.skills.map(k=>'<li>'+k+'</li>').join('')+'</ul></details>':'')+'</article>').join('')+'</div></section>':''};
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>첫 격파로 알 획득 · 무료 부화</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>누적 격파 '+total.toLocaleString('ko-KR')+'회</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="boss-book-filters">'+tabs+'</div>'+group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ const team=DumiSquad.slots(records);
+ function entry(c){
+  const g=DumiGuardians.info(records,c.id),num=String(all.indexOf(c)+1).padStart(2,'0');
+  const status=!c.wins?'미수집':!g.hatched?'알':team.includes(g.id)?'동행 중':'레벨 '+g.level;
+  const name=c.wins?c.name:c.region;
+  return `<article class="boss-book-card ${c.wins?'known':'unknown'}" style="--boss-color:${c.tint}">
+   <button type="button" class="boss-tile" aria-haspopup="dialog">
+    <span class="boss-book-top"><span>No. ${num}</span><b>${status}</b></span>
+    <span class="boss-book-art">${c.wins?DumiGrowth.portrait(g):'<span aria-hidden="true">?</span>'}</span>
+    <strong>${name}</strong><small>${c.wins?DumiSquad.element(g.id)+' · '+g.form:typeof c.id==='string'?'히든 챌린지':'STAGE '+c.id}</small>
+   </button>
+   <dialog class="boss-sheet" aria-label="${name} 상세 정보">
+    <div class="boss-sheet-head"><b>No. ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
+    <div class="boss-preview"></div>
+    <div class="boss-caption">${c.wins?c.region+' · '+c.wins+'회 격파':'처음 쓰러뜨리면 수호자 알을 받아요.'}</div>
+    ${DumiGuardians.card(records,c.id)}
+    <div class="hunt-actions" data-hunt="${c.id}"></div>
+    <div role="status" class="pin-note"></div>
+    ${c.wins?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>최대 HP ${c.hp.toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
+   </dialog></article>`
+ }
+ const group=(name,items)=>{
+  const shown=items.filter(selected[2]);
+  return shown.length?`<section class="boss-book-group"><h2>${name} <small>${items.filter(c=>c.wins).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
+ };
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>첫 격파로 알 획득 · 무료 부화</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>누적 격파 '+total.toLocaleString('ko-KR')+'회</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.querySelectorAll('.boss-tile').forEach(tile=>{
+  const sheet=tile.nextElementSibling;
+  tile.onclick=()=>{
+   sheet.querySelector('.boss-preview').replaceChildren(tile.querySelector('.boss-book-art').cloneNode(true));
+   sheet.showModal();sheet.scrollTop=0;
+   const note=sheet.querySelector('.pin-note');
+   if(note)note.textContent='';
+  };
+  sheet.addEventListener('click',e=>{
+   if(e.target.closest('[data-dismiss],[data-raise],[data-go],[data-guardian]'))sheet.close();
+  },true);
+  sheet.onclose=()=>sheet.querySelector('.boss-preview').replaceChildren();
+ });
  DumiHub.bindBook(panel);
- DumiGuardians.bind(panel,()=>{const top=panel.scrollTop;renderBossBook();panel.scrollTop=top});
+ DumiGuardians.bind(panel,()=>{const top=panel.scrollTop,id=document.activeElement.closest(".boss-book-card")?.querySelector("[data-hunt]")?.dataset.hunt;renderBossBook();panel.scrollTop=top;if(id)panel.querySelector(`[data-hunt="${id}"]`)?.closest(".boss-book-card").querySelector(".boss-tile").focus({preventScroll:true})});
  $('closeRecords').onclick=$('backRecords').onclick=closeRecords;panel.querySelectorAll('[data-boss-filter]').forEach(b=>b.onclick=()=>{bossBookFilter=b.dataset.bossFilter;renderBossBook();panel.scrollTop=0});
 }
 function renderMyStatsHTML(){

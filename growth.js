@@ -136,6 +136,7 @@ const DumiGrowth=(()=>{
      const card=Array.from(panel.querySelectorAll('[data-hunt]')).find(e=>e.dataset.hunt===String(id))?.closest('.boss-book-card');
      if(card){
       card.scrollIntoView({block:'center'});
+      card.querySelector('.boss-tile')?.click();
       card.querySelector('[data-guardian]')?.focus({preventScroll:true});
       return
      }
