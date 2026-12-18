@@ -1,0 +1,73 @@
+html body #game #overlay #dialog.stage-panel:has(.region-sheet){
+ --ink:#3d210f;--rule:#ab7237;
+ width:min(1250px,96vw)!important;padding:12px 16px 16px!important;
+ & .atlas-head{margin-bottom:10px!important}
+ & .atlas-split{display:grid!important;grid-template-columns:40% 60%!important;gap:0!important;align-items:stretch;background:#edc584 url(atlas-paper.webp) left center/44% 100% no-repeat;border:2px solid #ba8945;border-radius:10px;box-shadow:inset 0 0 13px #68320d94;overflow:hidden}
+ & .region-sheet{display:flex;flex-direction:column;padding:16px 0 18px 10px;min-width:0}
+ & .region-line{margin:0 0 5px 6px;gap:12px;color:var(--ink);text-shadow:0 1px 4px #ffecbc;font-size:clamp(14px,1.45vw,20px)}
+ & .trail{position:relative;display:grid;grid-template:repeat(3,1fr)/1fr 1fr;flex:1;min-height:420px}
+ & .trail svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+ & .trail button[data-map]{position:relative;grid-column:var(--col);grid-row:var(--row);display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0!important;min-width:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:none!important;background:none!important;box-shadow:none!important;overflow:visible!important;container-type:size}
+ & .landmark{height:82%;aspect-ratio:1.18;max-width:97%;position:relative;transition:transform .2s}
+ & .landmark:before{content:"";position:absolute;inset:0;background:var(--land) var(--x) var(--y)/400% 400%;mask-image:radial-gradient(ellipse,#000 54%,transparent 73%)}
+ & .trail button:hover .landmark{transform:translateY(-3px)}
+ & .trail b{position:relative;white-space:nowrap;font-size:clamp(12px,1.25vw,18px);font-weight:850;letter-spacing:-.045em;color:var(--ink)!important;text-shadow:0 0 4px #fff4ca;background:linear-gradient(90deg,transparent,#ffe4ac 14% 86%,transparent);padding:0 12px;line-height:1.25}
+ & .trail em{color:#006349;font-style:normal}
+ & .trail i{font-size:.69em;color:#fff1cf;font-style:normal;background:#684126;padding:2px 4px;border-radius:3px;text-shadow:none}
+ & [data-map][aria-pressed=true] .landmark{background:radial-gradient(ellipse,#ffda40bb 40%,transparent 70%)}
+ & [data-map][aria-pressed=true] .landmark:after{content:"";position:absolute;inset:3% 8%;border:2px solid #fffbc6;border-radius:50%;box-shadow:0 0 9px 4px #ffb20a,inset 0 0 9px #ffbf16}
+ & [data-map][aria-pressed=true] b:before{content:"⚑";color:#b12112;position:absolute;bottom:420%;right:7%;font-size:1.8em;text-shadow:0 1px 2px #fff4c9}
+ & .atlas-detail{background:linear-gradient(#ffebc6b8,#fff1d4ab),url(atlas-paper.webp) center/160% 150%;border:3px double var(--rule);outline:1px solid #824914;outline-offset:4px;border-radius:8px;margin:16px;padding:12px;box-shadow:0 4px 12px #612700aa;min-width:0}
+ & .atlas-scene{border:0!important;border-radius:4px!important;box-shadow:none!important;height:clamp(242px,32vh,345px)!important;margin:-10px -10px 0;mask-image:linear-gradient(#000 91%,transparent)}
+ & .atlas-scene:before{background:linear-gradient(90deg,#ffe6b8 0%,#ffe6b8ed 23%,#ffe3b1cf 39%,transparent 60%)!important}
+ & .atlas-scene:after{border:0!important}
+ & .atlas-scene>div{left:3%;max-width:49%;bottom:10%;text-shadow:0 1px 3px #ffebbf!important}
+ & .atlas-scene>div :is(small,strong,span),& .atlas-meta :is(b,small,span),& .atlas-best{color:var(--ink)!important;text-shadow:0 1px 3px #ffedca!important}
+ & .atlas-scene span{font-size:clamp(12px,1vw,14px)!important;line-height:1.4}
+ & .atlas-meta{border-block:1px solid var(--rule);padding:7px 0;gap:0;margin-top:3px}
+ & .atlas-meta>div{background:transparent!important;border:none!important;box-shadow:none!important;padding:3px 9px!important;border-radius:0!important}
+ & .atlas-meta>div+div{border-left:1px solid #a7663099!important}
+ & .atlas-best{margin:7px 0}
+ & .atlas-level,& .atlas-tools{margin-top:9px}
+ & #atlasInfo{background:#ffebbc!important;color:var(--ink)!important;border:1px solid var(--rule)!important;text-shadow:none!important}
+ @media(max-width:720px) and (orientation:portrait){
+  padding:8px!important;
+  & .atlas-split{display:block!important;background-size:100% 52%}
+  & .region-sheet{padding:10px 4px}
+  & .trail{min-height:340px}
+  & .atlas-detail{margin:10px;padding:7px}
+  & .atlas-scene{margin:-5px;height:236px!important}
+  & .atlas-scene>div{max-width:53%}
+  & .atlas-scene strong{font-size:20px!important}
+  & .atlas-scene span{font-size:11px!important}
+  & .atlas-scene:before{background:linear-gradient(90deg,#ffe6b8 0%,#ffe6b8df 43%,transparent 75%)!important}
+  & .atlas-level:has([data-difficulty]){grid-template-columns:1fr 1fr!important}
+ }
+}
+html body #game #overlay #dialog.stage-panel .region-sheet .trail{
+ &, & svg{background:transparent!important;box-shadow:none!important;border:0!important}
+ & button[data-map] b{display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;overflow:visible!important}
+ & button[data-map] b :is(i,em){display:inline!important;position:static!important;width:auto!important;height:auto!important;min-height:0!important;line-height:1.25!important;margin:0!important}
+ & button[data-map][aria-pressed=true] b:before{display:none}
+ & button[data-map][aria-pressed=true]:after{content:'⚑'!important;display:block!important;position:absolute!important;inset:3% 0 auto 62%!important;width:32px!important;height:34px!important;font-size:30px;color:#b11a0d;background:none!important;text-shadow:0 1px 2px #fff6c0;transform:none!important}
+}
+@layer difficulty{
+ html body #game #overlay #dialog.stage-panel .atlas-split .atlas-level button.difficulty-choice[aria-pressed=false]{
+  background:#ffeab998!important;border:1px solid #b67732!important;box-shadow:inset 0 0 0 2px #fff2d099!important;
+  & b{color:var(--base)!important;text-shadow:none!important}
+  & span{color:#4d2b10!important;text-shadow:none!important}
+  &:is(:hover,:focus-visible){background:#fff2d3!important;border-color:#603409!important}
+ }
+}
+@media(max-width:720px) and (orientation:portrait){
+ html body #game #overlay #dialog.stage-panel .atlas .atlas-split:has(.region-sheet){background-position:top;background-size:100% 430px}
+}
+html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div{max-width:48%!important}
+@media(max-width:900px){
+ html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div{max-width:51%!important}
+ html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div span{background:linear-gradient(90deg,#ffe4b800,#ffe4b8b5);border-radius:4px}
+}
+@layer jade {
+ html body #game #overlay #dialog.stage-panel .atlas-split .atlas-meta>div{background:transparent!important;border:0!important;border-radius:0!important}
+ html body #game #overlay #dialog.stage-panel .atlas-split .atlas-meta>div+div{border-left:1px solid #a7663099!important}
+}

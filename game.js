@@ -770,10 +770,14 @@ function renderStages(world=atlasStage==null){
  if(world)return;
  body.classList.add('atlas-split');
  const lo=starts[atlasRegion],hi=starts[atlasRegion+1];
- body.innerHTML='<div class="atlas-list" role="group" aria-label="스테이지">'+Array.from({length:hi-lo},(_,i)=>{
-  const n=lo+i;
-  return '<button data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'">'+(newMaps[n]?'<img style="object-fit:contain;background:center/cover url('+newMaps[n].bg+')" src="'+newMaps[n].art+'" alt="">':n===10?starPortrait(true):n===9?skyPortrait(true):n===8?'<img src="v2/lava/8.webp" alt="">':n===7?'<img src="v2/sea/8.webp" alt="">':n<6?forestPair(n,true):'<img src="'+((n>=6&&n<=20)?'assets/guardians/thumb'+n+'.webp':art(n))+'" alt="">')+'<span><small>'+mapLabel(n)+'</small><b>'+mapConfig(n).name+'</b></span><i aria-label="'+(cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김')+'">'+(cleared(n)?'✓':allowed(n)?'›':'잠김')+'</i></button>'
- }).join('')+'</div><div class="atlas-detail"></div>';
+
+ const six=hi-lo===6
+ const trail=six?'M25 14 C54 4 46 25 75 14 S52 31 75 47 C57 56 43 36 25 47 S53 64 25 80 C47 72 53 91 75 80':'M25 14 C52 4 47 25 75 14 S52 31 75 47 C54 56 46 38 25 47 S32 67 50 80'
+ body.innerHTML='<div class="region-sheet"><div class="trail"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="none" stroke="#805026" stroke-width=".65" stroke-linecap="round" stroke-dasharray=".12 1.45" d="'+trail+'"/></svg>'+Array.from({length:hi-lo},(_,i)=>{
+  const n=lo+i,status=cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김'
+  return '<button type="button" data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'" aria-label="'+n+' '+mapConfig(n).name+' '+status+'" style="--col:'+(i===4&&!six?'1/3':[1,2,2,1,1,2][i])+';--row:'+(1+(i>>1))+';--land:url(atlas-'+(n<16?'west':'east')+'.webp);--x:'+n%4*100/3+'%;--y:'+((n%16)>>2)*100/3+'%"><span class="landmark"></span><b>'+n+' '+mapConfig(n).name+(cleared(n)?' <em>✓</em>':allowed(n)?'':' <i>잠김</i>')+'</b></button>'
+ }).join('')+'</div></div><div class="atlas-detail"></div>'
+ body.firstChild.prepend(p.querySelector('.region-line'))
  const detail=body.querySelector('.atlas-detail');
  function preview(){
   const n=atlasStage,raid=n>=6,boss=newMaps[n]||(raid?DumiExpansion.byStage(n):null),loot=raid?relicDefs[n]:null,mult=DumiRecords.rewardMultiplier({difficulty:atlasLevel}),hero=mult===2,can=allowed(n),best=(stageRecords(atlasLevel))?.[n];
@@ -786,9 +790,9 @@ function renderStages(world=atlasStage==null){
   $('atlasGo').onclick=()=>{if(!can||mode!=='stages'||window.DumiSave?.isBusy())return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n)};
  }
  body.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&!e.target.dataset.fallback){const img=e.target,n=+(img.closest('[data-map]')?.dataset.map??atlasStage);img.dataset.fallback='1';img.src=n>=6?regionScene(n):'assets/forest.png'}},true);
- body.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{atlasStage=+b.dataset.map;body.querySelectorAll('[data-map]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));preview()});
+ body.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{atlasStage=+b.dataset.map;body.querySelectorAll('[data-map]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));preview();if(matchMedia("(max-width:720px) and (orientation:portrait)").matches)detail.scrollIntoView({block:"nearest"})});
  preview();
- const current=body.querySelector('[data-map][aria-pressed=true]');if(current)current.parentNode.scrollLeft=current.offsetLeft-current.parentNode.offsetLeft-4;
+
 }
 function returnMain(next=false){if(abyssRun){finishNativeAbyss(false,'중도 종료');return}const completedGuest=window.DumiSave?.guestTrialUsed()&&(runOpen||mode==='dead'||mode==='cleared');if(runOpen)recordRun('abandoned');if(next&&state.mapStage<30&&DumiRecords.stageCleared(records,state.mapStage)&&DumiRecords.stageAvailable(records,state.mapStage+1)){records.selectedStage=state.mapStage+1;DumiRecords.save(gameStorage,records)}show('ready');if(completedGuest)window.DumiSave.openGuestGate()}
 let enhanceToken=0, forgeEffect=null, forgeBusy=false;
