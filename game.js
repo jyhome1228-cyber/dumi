@@ -137,6 +137,11 @@ function journeyReport(j){
  const gain=j.gain?' · EXP +'+(100*j.gain/DumiRecords.stepXP).toFixed(2)+'%':''
  return '<div style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px">'+(j.evolved?'진화 완료! ':j.previous<j.level?'레벨 업! ':'')+j.name+' Lv.'+j.level+gain+'<div style="height:6px;background:#071d19;margin:7px 0"><div style="height:100%;background:#8af6c5;width:'+(j.level===60?'100%':j.pct)+'"></div></div>'+j.pct+'</div>'
 }
+function jobGuide(j){
+ const levels=[1,20,40,60],next=j.form+1;
+ const note=next<4?'Lv.'+levels[next]+'에 '+DumiRecords.forms[next]+'로 자동 전직해요.':'최종 전직을 완료했어요.';
+ return '<figure style="max-width:560px;margin:12px auto"><img src="assets/dumi-jobs.webp" alt="듀미부터 듀미크까지 네 단계 전직 모습" style="display:block;width:100%;height:auto;border-radius:12px"><figcaption style="display:grid;grid-template-columns:19% 21% 25% 35%;margin-top:6px;font-size:clamp(12px,2vw,15px)">'+DumiRecords.forms.map((name,i)=>'<div '+(i===j.form?'aria-current="step" style="background:#ffe5a3;color:#12372e;border-radius:8px"':'')+'><strong>'+name+'</strong><br>Lv.'+levels[i]+(i===j.form?'<br>현재':'')+'</div>').join('')+'</figcaption></figure><p>'+note+'</p>'
+}
 function mintStages(){
  return '<div class="mint-stages">'+DumiRecords.forms.map((name,i)=>'<div><img src="'+src(i,1)+'" alt=""><b>'+name+'</b><small>Lv.'+[1,20,40,60][i]+'</small></div>').join('')+'</div>'
 }
@@ -515,7 +520,7 @@ function renderMyStatsHTML(){
  </div>`
 }
 function renderRecords(){if(recordTab==='bosses'){renderBossBook();return}const panel=$('dialog');const previousScroll=panel.scrollTop||0;const history=recordTab==='history',ranking=recordTab==='ranking',stats=recordTab==='stats',labels={cleared:'귀환 성공',dead:'모험 실패',abandoned:'중도 종료'};const rows=records.runs.map(r=>'<div class="record-row"><div><b class="record-result '+(r.result==='cleared'?'success':'')+'">'+(labels[r.result]||'모험 종료')+'</b><small>'+mapLabel(r.mapStage??1)+' · '+new Date(r.date).toLocaleDateString('ko-KR')+'</small></div><b>Lv.'+Number(r.level)+'</b><span>'+timeFormat(Number(r.time))+'</span><span>'+Number(r.kills)+' 처치</span><span>'+Number(r.count)+' 수집</span></div>').join('');
-const collection='<section class="mint-growth"><h2>듀미 성장 기록</h2>'+journeyReport(DumiRecords.journey(records))+mintStages()+'<p>던전을 클리어하면 경험치를 얻어요. 20, 40, 60레벨에 진화하며 던전 전투 단계는 매번 새로 시작해요.</p><p>'+nextCollectionGoal()+'</p></section>';
+const collection='<section class="mint-growth"><h2>듀미 전직 안내</h2>'+journeyReport(DumiRecords.journey(records))+jobGuide(DumiRecords.journey(records))+'<p>던전을 클리어하면 전직 경험치가 쌓여요. 전투 중 Lv.3·6·10에 일어나는 진화는 모험마다 초기화돼요.</p><p>'+nextCollectionGoal()+'</p></section>';
 
 
 
@@ -782,10 +787,10 @@ function renderMapLobby(c){c=journeyHero(c);
  const member=hasMemberAccess();
  const destination=(id,label,icon,art='',locked=false)=>'<button type="button" id="'+id+'" class="lobby-destination'+(locked&&!member?' member-locked':'')+'" '+(locked&&!member?'title="로그인 후 이용"':'')+'><span class="lobby-destination-art" aria-hidden="true">'+(art?'<img src="'+art+'" alt="">':icon)+'</span><b>'+label+'</b>'+(locked&&!member?'<span class="lobby-lock" aria-hidden="true">🔒</span>':'')+'</button>';
  return '<section class="lobby-world map-lobby" id="lobbyWorld" tabindex="0" aria-label="듀미 마을 · 방향키, WASD 또는 잔디밭 터치로 이동 · 스페이스바로 점프">'+
- '<div class="lobby-top"><button type="button" id="chooseCharacter" class="lobby-profile" aria-label="성장 기록"><span class="lobby-profile-portrait"><img src="'+src(c.stage,1,false,c.color)+'" alt=""></span><span class="lobby-profile-info"><b>'+c.name+'</b><small>Lv.'+c.level+' · '+c.pct+'</small><span>성장 기록</span></span></button><div class="lobby-location"><img class="logo" src="assets/vector/logo.svg" alt="듀미의 삶"><div class="lobby-location-name">듀미 마을</div></div><div class="lobby-crystal-slot">'+(pending?crystalButtonHTML():'')+'</div></div>'+
+ '<div class="lobby-top"><button type="button" id="chooseCharacter" class="lobby-profile" aria-label="전직 안내 및 성장 기록"><span class="lobby-profile-portrait"><img src="'+src(c.stage,1,false,c.color)+'" alt=""></span><span class="lobby-profile-info"><b>'+c.name+'</b><small>Lv.'+c.level+' · '+c.pct+'</small><span>'+(c.stage<3?'Lv.'+[20,40,60][c.stage]+' 전직':'전직 완료')+'</span></span></button><div class="lobby-location"><img class="logo" src="assets/vector/logo.svg" alt="듀미의 삶"><div class="lobby-location-name">듀미 마을</div></div><div class="lobby-crystal-slot">'+(pending?crystalButtonHTML():'')+'</div></div>'+
  '<img class="lobby-house" src="assets/house.png" alt="" aria-hidden="true">'+
  '<div class="lobby-patrol" id="lobbyPatrol"><span class="lobby-patrol-name">'+c.name+'</span><img id="lobbySprite" draggable="false" role="button" tabindex="0" aria-label="내 듀미 톡톡 · 1 BP 획득, 1% 확률로 10 BP" title="톡톡! +1 BP · 1% 확률로 +10 BP" src="'+src(c.stage,5,false,c.color)+'" alt="'+c.name+'"><i></i></div>'+
- '<nav class="lobby-destinations lobby-left" aria-label="성장 및 수집">'+destination('freeField','자유 필드','','assets/vector/light.svg',true)+destination('enhanceOpen','듀미 강화','', 'assets/crystal.webp')+destination('openGear','장비',DumiMarket.art(DumiMarket.gear[4]))+destination('openItems','아이템','','assets/drops/drop11.png')+destination('dialogCollection','듀미 성장','',src(c.stage,1,false,c.color))+destination('dialogRecords','모험 기록실','▤')+'</nav>'+
+ '<nav class="lobby-destinations lobby-left" aria-label="성장 및 수집">'+destination('freeField','자유 필드','','assets/vector/light.svg',true)+destination('enhanceOpen','듀미 강화','', 'assets/crystal.webp')+destination('openGear','장비',DumiMarket.art(DumiMarket.gear[4]))+destination('openItems','아이템','','assets/drops/drop11.png')+destination('dialogCollection','전직 안내','',src(c.stage,1,false,c.color))+destination('dialogRecords','모험 기록실','▤')+'</nav>'+
  '<nav class="lobby-destinations lobby-right" aria-label="동반자 및 도움말">'+destination('squadOpen','전투 편성','','assets/crystal.webp')+destination('openMarket','거래소','','assets/drops/drop21.png')+destination('lobbyGift','선물함','🎁','',true)+destination('dialogHelp','게임 방법','?')+destination('lobbyTutorial','튜토리얼','','assets/vector/xp.svg')+'</nav>'+
  '<div class="lobby-footer"><div class="lobby-adventure"><div class="map-switch"><span class="map-hint" aria-hidden="true">여기서 맵을 골라요!</span><button type="button" class="map-arrow" data-step="-1" aria-label="이전 맵"></button><button class="stage-picker secondary" id="chooseStage" title="던전 선택" aria-live="polite">'+villageMapCard(records.selectedStage)+'</button><button type="button" class="map-arrow" data-step="1" aria-label="다음 맵"></button></div><button class="primary" id="start">모험 시작</button></div></div></section>';
 }
