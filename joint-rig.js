@@ -174,9 +174,16 @@ window.DumiRig=(()=>{
   const size=gl.getUniformLocation(prog,'size'),bake=document.createElement('canvas');
   const ctx=bake.getContext('2d');
   return {canvas,vertices,rest,
-   load(q,id,face){
+   clear(){
+    this.src=null;this.bones=null;
+    canvas.width=canvas.height=bake.width=bake.height=1;
+    if(!gl.isContextLost())gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+   },
+   load(q,id,face,compact){
     const im=q.img,longest=Math.max(im.naturalWidth,im.naturalHeight);
-    const res=Math.min(lite?512:768,Math.ceil(q.size*Math.min(2,devicePixelRatio||1.6)*1.48));
+    // Bound GPU work by the short screen edge when the arena is saturated.
+    const limit=compact?Math.max(320,Math.round(Math.min(innerWidth,innerHeight)*devicePixelRatio*.48)):768;
+    const res=Math.min(limit,lite?512:768,Math.ceil(q.size*Math.min(2,devicePixelRatio||1.6)*1.48));
     const dim=Math.ceil(res*PAD);
     if(canvas.width!==dim){canvas.width=canvas.height=dim;gl.viewport(0,0,dim,dim)}
     this.w=im.naturalWidth/longest;this.h=im.naturalHeight/longest;
@@ -202,7 +209,7 @@ window.DumiRig=(()=>{
   if(!owner)return;
   owner.img.style.visibility='';
   renderer.canvas.getAnimations().forEach(a=>a.cancel());
-  renderer.canvas.remove();owner=null;renderer.src=null
+  renderer.canvas.remove();owner=null;renderer.clear()
  }
  function fallback(){release();disabled=true}
  slow.addEventListener?.('change',()=>{if(slow.matches)release()});
@@ -219,8 +226,10 @@ window.DumiRig=(()=>{
     q.skinState={poses:new Map(),u:q.u,v:q.v,t:elapsed,stride:0,speed:0,time:0};
    }
    const state=q.skinState;
-   const changed=r.src!==im.currentSrc;
-   if(changed)r.load(q,id,q.drawFace||0);
+   const lean=q.el.closest('.lean-fx');
+   const changed=r.src!==im.currentSrc||state.compact!==!!lean;
+   state.compact=!!lean;
+   if(changed)r.load(q,id,q.drawFace||0,state.compact);
    const dt=Math.max(0,Math.min(.075,elapsed-state.t));
    const distance=Math.min(.055,Math.hypot(q.u-state.u,q.v-state.v)/q.size);
    const frozen=q.el.classList.contains('depth-stun')||elapsed<(q.stunnedUntil||0);
@@ -231,7 +240,6 @@ window.DumiRig=(()=>{
    state.t=elapsed;state.u=q.u;state.v=q.v;
    const age=elapsed-(q.burstAt??-1);
    const burst=age<0||age>.42?0:sin(PI*age/.42)*Math.exp(-age*2);
-   const lean=q.el.closest('.lean-fx');
    if(changed||!lean||elapsed-state.drawAt>=.045||state.drawAt==null||state.frozen!==frozen||state.burst!==q.burstAt){
    state.drawAt=elapsed;state.frozen=frozen;state.burst=q.burstAt;
    skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age);

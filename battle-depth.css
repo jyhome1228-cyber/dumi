@@ -73,3 +73,6 @@
 #game .lean-fx .glade-mob:not(.glade-king) .mob-light,#game .lean-fx .boss-mote{display:none}
 #game .lean-fx .glade-mob:not(.aim,.spitting,.enemy-hurt,.glade-king) img{filter:none}
 #game .lean-fx .glade-item:not(.market-drop) img{filter:none}
+#game .lean-fx .glade-mob:not(.glade-king)::before{background:#14231266;inset:auto 12% -4%;height:19%}
+#game .lean-fx .glade-mob .glade-bar{box-shadow:none}
+#game .lean-fx .glade-bolt:not(.hostile){box-shadow:0 0 6px #d4ff81}

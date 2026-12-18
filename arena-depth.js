@@ -2,7 +2,7 @@
 function createArenaDepth(field,stage,raid,calm){
  const plane=document.createElement('canvas'),ctx=plane.getContext('2d');
  const noop=()=>{};
- if(!ctx)return {begin:noop,guardian:noop,cast:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
+ if(!ctx)return {dispose:noop,begin:noop,guardian:noop,cast:noop,bolt:noop,mob:noop,zone:noop,ring:noop,wall:noop,shatter:noop};
  plane.className='arena-depth';plane.setAttribute('aria-hidden','true');
  Object.assign(plane.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'899'});
  field.append(plane);
@@ -360,5 +360,9 @@ function createArenaDepth(field,stage,raid,calm){
    if(t>=0){glow(x,y,r,r*.76,tint);ring(x,y,r*clamp(t*4.2))}
   }
  }
- return {begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
+ function dispose(){
+  sparks.length=0;flash=null;
+  plane.width=plane.height=0;plane.remove()
+ }
+ return {dispose,begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
 }

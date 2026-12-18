@@ -112,7 +112,7 @@ function openGrove(wreck=false){
  }
  function paint(q){
   q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+scaleAt(q.v)+')';
-  q.el.style.zIndex=Math.round(q.v)
+  const depth=Math.round(q.v);if(q.depthIndex!==depth)q.el.style.zIndex=q.depthIndex=depth
  }
  const blocks=[];
  if(!free&&growth&&!dew&&!gold&&!sunset&&!moon&&!fieldRaid){
@@ -545,10 +545,13 @@ function openGrove(wreck=false){
   }
  }
  // Avoid scanning the entire population for every separation check in long fights.
- const cells=new Map();
+ // Reuse cell arrays and the scratch list within this arena only.
+ const cells=new Map(),near=[];
+ let indexed=false;
  function indexMobs(){
-  cells.clear();
-  if(enemies.length<20)return;
+  indexed=enemies.length>=20;
+  for(const group of cells.values())group.length=0;
+  if(!indexed)return;
   for(const e of enemies){
    const key=Math.floor(e.u/190)+16*Math.floor(e.v/190);
    if(!cells.has(key))cells.set(key,[]);
@@ -556,16 +559,18 @@ function openGrove(wreck=false){
   }
  }
  function nearbyMobs(e){
-  if(!cells.size)return enemies;
-  const key=Math.floor(e.u/190)+16*Math.floor(e.v/190),near=[];
+  if(!indexed)return enemies;
+  near.length=0;
+  const key=Math.floor(e.u/190)+16*Math.floor(e.v/190);
   for(let j=-16;j<=16;j+=16)for(let i=-1;i<=1;i++){
    const group=cells.get(key+j+i);if(group)near.push(...group)
   }
   return near
  }
  function updateMob(e,dt){
-  const d=dist(me,e),before=at(e.u,e.v),big=e.big;
+  const d=dist(me,e),oldU=e.u,oldV=e.v,big=e.big;
   if(elapsed<(e.stunnedUntil||0)){
+   if(e.culled){e.el.style.visibility='';e.culled=false;paint(e)}
    e.line?.remove();e.line=null;e.wind=e.charge=e.cast=0;
    e.el.classList.remove('aim','spitting','lunging');e.el.classList.add('frozen');return
   }
@@ -640,19 +645,32 @@ function openGrove(wreck=false){
    if(d<(big?98:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
    for(const other of nearbyMobs(e)){
     if(other===e)continue;
-    const gap=dist(e,other),radius=big||other.big?148:111;
-    if(gap>=radius)continue;
+    const radius=big||other.big?148:111;
+    const x=e.u-other.u,y=(e.v-other.v)*1.32;
+    if(x*x+y*y>=radius*radius)continue;
+    const gap=Math.hypot(x,y);
     const bearing=gap<.1?e.phase:Math.atan2(e.v-other.v,e.u-other.u),force=(radius-gap)*Math.min(.4,dt*6);
     move(e,Math.cos(bearing)*force,Math.sin(bearing)*force)
    }
   }
   e.x=e.u/W;e.z=ground-e.v/H;
-  const dx=e.u-before.u,dy=e.v-before.v;
+  const dx=e.u-oldU,dy=e.v-oldV;
   const moving=Math.hypot(dx,dy),lunging=elapsed<e.charge,bracing=e.wind||e.cast||e.charging;
+  // Keep simulation and attack cues live, even outside the camera.
+  if(!big&&!e.wasAttack&&!bracing&&!lunging&&elapsed>=(e.kick||0)&&d>260&&lastWidth&&lastHeight){
+   const px=left+e.u*scale,py=top+e.v*scale,pad=scale*180;
+   if(px<-pad||px>lastWidth+pad||py<-pad||py>lastHeight+pad){
+    if(!e.culled){e.el.style.visibility='hidden';e.culled=true}
+    return
+   }
+  }
+  if(e.culled){e.el.style.visibility='';e.culled=false;e.nextPose=0}
   const faceX=e.wind?e.ax:e.cast?e.aimAt.u-e.u:dx,faceY=e.wind?e.ay:e.cast?e.aimAt.v-e.v:dy;
   const animate=big||!reducedFX||bracing||lunging||elapsed>=(e.nextPose||0);
   if(animate&&(bracing||moving>dt*18))look(e,faceX,faceY,e.golden||big?3:1,e.golden?'hidden-gold':big?e.color:mobTint);
   e.stride+=moving/(big?90:59)*Math.PI;
+  if(!animate&&d>260&&e.barHp===e.hp&&!e.wasAttack&&elapsed>=(e.kick||0)&&elapsed<(e.nextPose||0)-.008)return;
+  e.wasAttack=!!(lunging||bracing);
   if(animate){
   e.nextPose=elapsed+.045;
   const step=moving>dt*18?Math.abs(Math.sin(e.stride)):0;
@@ -816,7 +834,7 @@ function openGrove(wreck=false){
    setTimeout(()=>after.remove(),280)
   }
   me.el.style.setProperty('--lift',Math.min(1,height/140).toFixed(2));
-  paint(me);if(ledge)me.el.style.zIndex=Math.round(me.v+64);camera();fieldSkills.follow(height,riding);pressure(bossMob)
+  paint(me);if(ledge)me.el.style.zIndex=me.depthIndex=Math.round(me.v+64);camera();fieldSkills.follow(height,riding);pressure(bossMob)
  }
  // Growth Forest events share the battle clock so pausing freezes every warning.
  const roots=[];
@@ -1168,7 +1186,7 @@ function openGrove(wreck=false){
  }
  camera();skillUI();say(free?'자동 사냥으로 이동과 공격을 맡길 수 있어요':thunder?'뇌명의 성전  ·  번개 순서를 확인하세요':altar?'천공의 제단  ·  기둥 뒤에서 독 구슬을 피하세요':wolf?'폭풍의 황야  ·  번개 바위 뒤로 몸을 숨기세요':titan?'대지의 신전  ·  비석 뒤에서 독 구슬을 피하세요':dark?'태초의 어둠  ·  제단 뒤에서 탄환을 피하세요':zero?'무중력의 균열  ·  점프하면 더 오래 떠 있어요':mirror?'거울의 미궁  ·  한 번 튕긴 탄환은 분홍색으로 변해요':desert?'시간의 사막  ·  석탑 뒤에서 화살을 피하세요':mushroom?'환각의 버섯숲  ·  큰 버섯 뒤로 포자를 피하세요':phoenix?'영원의 불꽃  ·  화로 뒤로 화염구를 피하세요':stars?'별빛의 성역  ·  수정 뒤에서 탄환을 피하세요':sky?'구름의 왕국  ·  기둥 뒤에서 돌풍을 피하세요':canyon?'불꽃의 협곡  ·  불길이 솟기 전에 이동하세요':sea?'물빛 심해  ·  초록 물방울은 HP +10':fieldRaid?'서리의 설산  ·  Lv.10에 듀미엘 등장':moon?'달빛의 숲  ·  은빛 파동을 점프로 넘으세요':sunset?'노을의 숲  ·  민트빛 길로 불바람을 피하세요':gold?'황금빛 숲  ·  불꽃이 번지면 초록 잎 쪽으로!':dew?'이슬의 숲  ·  물기둥이 솟기 전에 이동하세요':growth?'성장의 숲  ·  ↓↓ 땅울림으로 포위 탈출':'빛을 모으세요  ·  R로 듐 발사');
  function resetControls(){verticalAt=-Infinity;path=[];keys.clear()}
- function destroyControls(){observer?.disconnect();controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
+ function destroyControls(){fx.dispose();observer?.disconnect();controller.abort();root.remove();game.classList.remove('in-wreck');label.textContent=oldLabel;front.setAttribute('aria-label',oldAria);stick.setAttribute('aria-label',oldStick)}
  function popupPosition(){if(!lastWidth||!lastHeight)return [50,45];return [(me.u*scale+left)/lastWidth*100,((me.v-115)*scale+top)/lastHeight*100]}
  function objective(){
   if(free)return '자유 필드 · 사냥과 재료 수집';

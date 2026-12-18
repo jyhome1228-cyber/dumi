@@ -210,7 +210,7 @@ const battleDepth=(()=>{
  function orbit(q,charge,stunned){
   q.jointCharge=Math.min(1,Math.max(0,charge||0));
   if(!q?.motes)return;
-  if(reduced.matches||stunned){
+  if(reduced.matches||stunned||q.el.closest(".lean-fx")){
    if(!q.still){q.still=true;for(const dot of q.motes)dot.hidden=true}
    return
   }
