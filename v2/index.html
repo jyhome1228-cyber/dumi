@@ -77,7 +77,7 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 내려찍기　 I 보관함</div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../monster-art.js?v=facet32"></script><script src="../regions.js?v=dusk96"></script><script>
+<script src="../monster-art.js?v=facet32"></script><script src="../regions.js?v=mist22b"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
@@ -1295,6 +1295,7 @@ else if(celestial)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
 if(eclipse)Object.assign(widths,{2:76,3:110,4:115,5:205,8:340})
 else if(dusk)Object.assign(widths,{2:75,3:103,4:111,5:212,8:385})
 else if(brook)Object.assign(widths,{2:76,3:98,4:111,5:204,8:295})
+else if(routeId===22)Object.assign(widths,{2:87,3:78,4:119,5:223,8:299})
 else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
@@ -1727,7 +1728,7 @@ async function prepare(img){
 async function startField(){
  const box=$('#loading')
  box.textContent=ancient?ancient.name+' 불러오는 중…':thunderTemple?'뇌명의 성전을 불러오고 있어요…':celestial?'천공의 제단을 불러오고 있어요…':lava?'불꽃의 협곡을 불러오고 있어요…':sea?'심해로 내려가고 있어요…':frost?'설산을 불러오고 있어요…':'숲을 불러오고 있어요…'
- try{await Promise.all([art[0],terrain,art[1],...((brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
+ try{await Promise.all([art[0],terrain,art[1],...((routeId===22||brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
  catch{
   box.innerHTML='<p>숲 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
   box.querySelector('button').onclick=startField

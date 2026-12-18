@@ -1,7 +1,7 @@
 // Shared by the atlas and the side-scrolling battle frame.
 const newMaps=Object.fromEntries([
  ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/sea/5',-23,'산호 사이로 흘러온 난파선의 흔적을 따라가세요.'],
- ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/dew/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
+ ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/mist22/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','assets/guardians/ancient-7',-32,'가라앉은 부두를 지키는 수호자를 돌파하세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/frost/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
  ['심연의 난파선',7,'assets/wreck','심연의 듀라켄','assets/guardians/ancient-abyss',25,'부서진 선체 깊은 곳에서 심연의 듀라켄이 깨어납니다.'],
@@ -39,5 +39,10 @@ newMaps[28].mobs=['듀알','듀카본','듀배트','듀블랙혼'].map((name,i)=
 
 newMaps[29].mobs=['듀단풍','듀소라게','듀제비','듀레이아'].map((name,i)=>{
  const src='v2/dusk/r2/'+(i+2)
+ return {name,src,fly:src}
+})
+
+newMaps[22].mobs=['듀몽','듀포','듀밍','듀벨'].map((name,i)=>{
+ const src='v2/mist22/'+(i+2)
  return {name,src,fly:src}
 })
