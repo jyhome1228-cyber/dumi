@@ -24,7 +24,7 @@ function openFreeField(){
 function freeFieldState(){
  const c=DumiCollection.byId(records.selected),s=initial();
  Object.assign(s,{mapStage:1,difficulty:'normal',level:c.level,maxLevel:c.level,hp:maxHP(c.level)+s.hpBonus,
-  fieldSession:{bp:0,crystals:0,auto:false,revive:0,heal:0,respawns:[],zone:'햇살 초원'}});
+  fieldSession:{bp:0,auto:false,revive:0,heal:0,respawns:[],zone:'햇살 초원'}});
  return s
 }
 function freeReward(e){
@@ -32,14 +32,14 @@ function freeReward(e){
  const loot=e.golden?DumiMarket.items[6*Math.floor(Math.random()*5)+3]:Math.random()<.25?DumiMarket.roll():null;
  const next={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},bp:records.bp+reward};
  if(loot)DumiRecords.addItem(next,loot.id);
- if(e.golden)DumiCollection.queueCrystals(next);
+ 
  if(!DumiRecords.save(gameStorage,next)){
   e.hp=1;popup('저장 실패 · 다시 공격해 주세요','#ffc693');return false
  }
  Object.assign(records,next);f.bp+=reward;state.kills++;
- if(e.golden)f.crystals++;
+ 
  if(loot){state.bagLoot[loot.id]=(state.bagLoot[loot.id]||0)+1;state.count++}
- if(loot||e.golden)popup((e.golden?'수정체 +1 · ':'')+(loot?loot.name+' +1':''),'#ffedac');
+ if(loot)popup(loot.name+' +1','#ffedac');
  f.respawns.push({at:elapsed+32+Math.random()*16,gold:!e.golden&&!enemies.some(m=>m.golden)&&!f.respawns.some(m=>m.gold)&&Math.random()<.005});
  f.pending=(f.pending||0)+reward;
  return true
@@ -48,7 +48,7 @@ function freePause(){
  const f=state.fieldSession;
  const items=DumiMarket.items.filter(o=>state.bagLoot[o.id]).map(o=>'<span>'+DumiMarket.art(o)+o.name+' ×'+state.bagLoot[o.id]+'</span>').join('');
  return '<header class="pause-heading"><img src="'+src(stage(state.level),1,false,state.color)+'" alt=""><div><h1>자유 필드 · '+f.zone+'</h1><span>처치 '+state.kills+'마리 · '+Math.floor(elapsed/60)+'분 '+Math.floor(elapsed%60)+'초</span></div></header>'+
- '<div class="field-summary"><b>+'+f.bp.toLocaleString()+' BP</b><span>수정체 '+f.crystals+'개</span><span>아이템 '+bagSummary()+'개</span>'+items+'</div>'+
+ '<div class="field-summary"><b>+'+f.bp.toLocaleString()+' BP</b><span>아이템 '+bagSummary()+'개</span>'+items+'</div>'+
  '<p class="pause-reward-note">획득한 보상은 이미 저장됐어요.</p><button class="primary" id="resume">계속하기</button><button class="secondary" id="dialogSettings">게임 설정</button><button class="secondary" id="mainMenu">마을로 돌아가기</button>'
 }
 function freeRadar(root,width,height){

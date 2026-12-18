@@ -332,7 +332,7 @@ function openGrove(wreck=false){
   const p=spot(120);if(!p)return false;
   const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);fitDrop(q);
   q.kind=kind;q.item=item;q.until=elapsed+32;
-  node('glade-tag',q.el).textContent=kind==='crystal'?'보너스 수정체':item.grade;
+  node('glade-tag',q.el).textContent=item.grade;
   fieldRare.push(q);popup(item.name+' 발견!','#ffed94');return true
  }
  function checkRare(q){
@@ -366,7 +366,7 @@ function openGrove(wreck=false){
  function item(id,p=spot(105)){if(wildMap&&id!=='exit')return;
   if(!free&&state.difficulty==='easy'&&id!=='exit'&&id!=='xp')return;
   if(!p)return;
-  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='mana'||id==='exit'?'assets/crystal.webp':id==='light'?'assets/guardians/sun.webp':'assets/vector/'+id+'.svg');
+  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/house.png':id==='mana'?'assets/crystal.webp':id==='light'?'assets/guardians/sun.webp':'assets/vector/'+id+'.svg');
   o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
  }
  // Use combat time so pausing never creates a backlog. Sample walkable, distant
@@ -1330,10 +1330,10 @@ function openGrove(wreck=false){
    for(const q of [...bolts,...roots])q.el.remove();
    bolts.length=roots.length=0;gust?.el.remove();gust=null;
    for(let i=items.length-1;i>=0;i--)if(items[i].id==='xp'){items[i].el.remove();items.splice(i,1)}
-   portal=item('exit',moon?at(800,318):sunset?at(800,315):gold?at(800,327):dew?at(800,326):growth?at(1260,455):at(797,540));say(moon?'달의 제단에 수정체가 나타났어요!':sunset?'석등 사이에 수정체가 나타났어요!':gold?'태양의 문 앞에 수정체가 나타났어요!':dew?'돌다리 앞에 수정체가 나타났어요!':growth?'오른쪽 집 앞에 수정체가 나타났어요!':'숲 중앙에 수정체가 나타났어요!')}
+   portal=item('exit',moon?at(800,318):sunset?at(800,315):gold?at(800,327):dew?at(800,326):growth?at(1260,455):at(797,540));say(moon?'달의 제단에 귀환 지점이 나타났어요!':sunset?'석등 사이에 귀환 지점이 나타났어요!':gold?'태양의 문 앞에 귀환 지점이 나타났어요!':dew?'돌다리 앞에 귀환 지점이 나타났어요!':growth?'오른쪽 집 앞에 귀환 지점이 나타났어요!':'숲 중앙에 귀환 지점이 나타났어요!')}
   const hidden=fieldRaid||!sweep||!!portal;if(remaining.hidden!==hidden)remaining.hidden=hidden;
   if(!remaining.hidden)setText(remaining,'남은 적 '+(enemies.length+(forestRun&&!evolved?1:0)+(bossMob||bossDone?0:1)+(ship?reinforcements:0))+'마리');
-  if(elapsed>=announceEnd)setText(notice,free?free.zone+' · '+free.bp.toLocaleString()+' BP · 수정체 '+free.crystals+'개':fieldRaid?mapConfig(state.mapStage).name+'  ·  Lv.'+state.level+' / 10':portal&&moon?'위쪽 달의 제단에서 수정체를 모으세요':portal&&sunset?'위쪽 석등 사이 수정체에 닿으세요':portal&&gold?'위쪽 태양의 문 앞 수정체에 닿으세요':portal&&dew?'위쪽 돌다리 앞 수정체에 닿으세요':portal&&growth?'오른쪽 집 앞 수정체에 닿으세요':portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':sweep?'남은 적을 모두 처치하세요':(moon?'달빛의 숲':sunset?'노을의 숲':gold?'황금빛 숲':dew?'이슬의 숲':growth?'성장의 숲':'초보자의 숲')+'   ·   Lv.'+state.level+' / 12');
+  if(elapsed>=announceEnd)setText(notice,free?free.zone+' · '+free.bp.toLocaleString()+' BP':fieldRaid?mapConfig(state.mapStage).name+'  ·  Lv.'+state.level+' / 10':portal&&moon?'위쪽 달의 제단에서 귀환하세요':portal&&sunset?'위쪽 석등 사이 귀환 지점에 닿으세요':portal&&gold?'위쪽 태양의 문 앞 귀환 지점에 닿으세요':portal&&dew?'위쪽 돌다리 앞 귀환 지점에 닿으세요':portal&&growth?'오른쪽 집 앞 귀환 지점에 닿으세요':portal?(me.u>1040?'← 귀환 지점이 왼쪽에 있어요':me.u<560?'귀환 지점이 오른쪽에 있어요 →':'중앙의 귀환 지점에 닿으세요'):bossMob?'':sweep?'남은 적을 모두 처치하세요':(moon?'달빛의 숲':sunset?'노을의 숲':gold?'황금빛 숲':dew?'이슬의 숲':growth?'성장의 숲':'초보자의 숲')+'   ·   Lv.'+state.level+' / 12');
   const hideTip=!!bossMob&&elapsed>=announceEnd&&!portal;if(notice.hidden!==hideTip)notice.hidden=hideTip;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
  }
  const input=e=>{
@@ -1452,12 +1452,12 @@ function openGrove(wreck=false){
  function objective(){
   if(free)return '자유 필드 · 사냥과 재료 수집';
   if(fieldRaid)return fight?bossName+' 격파':'Lv.10 달성 → '+bossName+' 격파';
-  if(portal)return '수정체를 획득하세요';
+  if(portal)return '귀환 지점으로 이동하세요';
   if(forestRun&&!bossDone)return evolved?theme+' 튜미 격파':theme+' 듀미 격파 후 튜미 도전';
-  if(sweep)return '남은 적 처치 → 수정체 획득';
+  if(sweep)return '남은 적 처치 → 귀환';
   return 'Lv.'+CLEAR_LEVEL+' 달성 → 적 모두 처치'
  }
- return {update,objective,fieldDrops,dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>free?'자유 필드 · '+free.zone:thunder?(fight?'듀라이오 격파  ·  번개 순서를 확인하세요':'Lv.10 달성  ·  듀라이오와 대결'):altar?(fight?'듀그리폰 격파  ·  심판은 푸른 문양 안에서 피하세요':'Lv.10 달성  ·  듀그리폰과 대결'):wolf?(fight?'듀펜리르 격파  ·  돌진을 바위로 유도하세요':'Lv.10 달성  ·  듀펜리르와 대결'):titan?(fight?'듀타이탄 격파  ·  ↓↓ 땅울림으로 방어 파괴':'Lv.10 달성  ·  듀타이탄과 대결'):dark?(fight?'듀카오스 격파  ·  폭발 때 금빛 띠로 이동':'Lv.10 달성  ·  듀카오스와 대결'):zero?(fight?'듀비온 격파  ·  점프로 중력장 탈출':'Lv.10 달성  ·  듀비온과 대결'):mirror?(fight?'듀미러 격파  ·  붕괴 때는 푸른 거울로 이동':'Lv.10 달성  ·  듀미러와 대결'):desert?(fight?'듀크로노 격파  ·  시계 광선은 점프로 회피':'Lv.10 달성  ·  듀크로노와 대결'):mushroom?(fight?'듀미코 격파  ·  붉은 실선 밖으로 이동하세요':'Lv.10 달성  ·  듀미코와 대결'):phoenix?(fight?'듀피닉스 격파  ·  재생 중 피해 25로 차단':'Lv.10 달성  ·  듀피닉스와 대결'):stars?(fight?'더듀미 격파  ·  폭발할 때 푸른 별로 이동':'Lv.10 달성  ·  더듀미와 대결'):sky?(fight?'듀엘 격파  ·  푸른 폭풍의 눈을 따라가세요':'Lv.10 달성  ·  듀엘과 대결'):canyon?(fight?'듀레인 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  화산의 문 열기'):sea?(fight?'듀라켄 격파  ·  해일은 점프로 회피':'Lv.10 달성  ·  해저 유적 깨우기'):fieldRaid?(fight?'듀미엘 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  빙하의 문 열기'):portal&&moon?'수정체 수집 · 위쪽 달의 제단':portal&&sunset?'수정체 수집 · 위쪽 석등 사이':portal&&gold?'수정체 수집 · 위쪽 태양의 문':portal&&dew?'수정체 수집 · 위쪽 돌다리 앞':portal&&growth?'수정체 수집 · 오른쪽 집 앞':portal?'수정체 수집 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
+ return {update,objective,fieldDrops,dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>free?'자유 필드 · '+free.zone:thunder?(fight?'듀라이오 격파  ·  번개 순서를 확인하세요':'Lv.10 달성  ·  듀라이오와 대결'):altar?(fight?'듀그리폰 격파  ·  심판은 푸른 문양 안에서 피하세요':'Lv.10 달성  ·  듀그리폰과 대결'):wolf?(fight?'듀펜리르 격파  ·  돌진을 바위로 유도하세요':'Lv.10 달성  ·  듀펜리르와 대결'):titan?(fight?'듀타이탄 격파  ·  ↓↓ 땅울림으로 방어 파괴':'Lv.10 달성  ·  듀타이탄과 대결'):dark?(fight?'듀카오스 격파  ·  폭발 때 금빛 띠로 이동':'Lv.10 달성  ·  듀카오스와 대결'):zero?(fight?'듀비온 격파  ·  점프로 중력장 탈출':'Lv.10 달성  ·  듀비온과 대결'):mirror?(fight?'듀미러 격파  ·  붕괴 때는 푸른 거울로 이동':'Lv.10 달성  ·  듀미러와 대결'):desert?(fight?'듀크로노 격파  ·  시계 광선은 점프로 회피':'Lv.10 달성  ·  듀크로노와 대결'):mushroom?(fight?'듀미코 격파  ·  붉은 실선 밖으로 이동하세요':'Lv.10 달성  ·  듀미코와 대결'):phoenix?(fight?'듀피닉스 격파  ·  재생 중 피해 25로 차단':'Lv.10 달성  ·  듀피닉스와 대결'):stars?(fight?'더듀미 격파  ·  폭발할 때 푸른 별로 이동':'Lv.10 달성  ·  더듀미와 대결'):sky?(fight?'듀엘 격파  ·  푸른 폭풍의 눈을 따라가세요':'Lv.10 달성  ·  듀엘과 대결'):canyon?(fight?'듀레인 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  화산의 문 열기'):sea?(fight?'듀라켄 격파  ·  해일은 점프로 회피':'Lv.10 달성  ·  해저 유적 깨우기'):fieldRaid?(fight?'듀미엘 격파  ·  충격파는 점프로 회피':'Lv.10 달성  ·  빙하의 문 열기'):portal&&moon?'귀환 · 위쪽 달의 제단':portal&&sunset?'귀환 · 위쪽 석등 사이':portal&&gold?'귀환 · 위쪽 태양의 문':portal&&dew?'귀환 · 위쪽 돌다리 앞':portal&&growth?'귀환 · 오른쪽 집 앞':portal?'귀환 · 숲 중앙':'방향키 이동  ·  Space 점프  ·  Shift 회피',popup:popupPosition}
 }
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;

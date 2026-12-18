@@ -243,7 +243,7 @@ function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
  const root=host.attachShadow({mode:'open'});
- const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
+ const doors=[[.106,'거래소','openMarket'],[.284,'스탯','stats'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
  const xp=hero.level===60?100:parseFloat(hero.pct),nextJob=[20,40,60][hero.form];
  const emblems=[

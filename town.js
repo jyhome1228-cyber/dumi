@@ -10,7 +10,7 @@ const DumiTown=(()=>{
   [20,'정령의 샘','아이템 보기','openItems'],
   [25,'시간의 문','던전 탐험','chooseStage'],
   [30,'수호자의 신전','수호자 육성','boss'],
-  [40,'세계수','듀미 강화','enhanceOpen'],
+  [40,'세계수','스탯','heroStatsOpen'],
   [46,'전설의 숲','모험 기록실','dialogRecords']
  ];
  function progress(r){
@@ -98,9 +98,9 @@ function openTownWallet(){
  document.body.append(d);
  function draw(msg=''){
   const eggs=Object.values(records.guardianRosterV2||{}).filter(g=>g?.egg).length;
-  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수정체',DumiCollection.pendingCrystals(records),'듀미 강화'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['생명의 가루',records.lifeDust,'5개로 250 BP']];
+  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['생명의 가루',records.lifeDust,'5개로 250 BP']];
   d.innerHTML='<header>마을 재화함<button data-back aria-label="닫기">×</button></header>'+rows.map(([name,n,desc])=>'<article><b>'+name+'</b><small>'+desc+'</small><strong>'+(Number(n)||0).toLocaleString('ko-KR')+'</strong></article>').join('')+
-  '<p>수정체 1개로 듀미 강화를 시도해요. 성공 확률은 50%예요.</p><div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 250 BP 받기</button>'
+  '<div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 250 BP 받기</button>'
  }
  d.onclick=e=>{
   if(e.target.hasAttribute('data-back'))return d.close();

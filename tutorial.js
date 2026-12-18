@@ -15,7 +15,7 @@ function openTutorial(fromSignup=false,continueRun){
  ['듐으로 적 3마리 처치','D 또는 듐을 길게 누르면 가까운 적을 계속 공격해요.'],
  ['빛 아래로 이동하세요','금빛 원을 누르면 빛 아래로 이동해요.'],
  ['연습 보스 듀미코를 쓰러뜨리세요','붉은 원은 피하고 필살기와 듐으로 공격하세요.'],
- ['귀환 수정체로 이동','수정체를 눌러 이동하면 연습이 끝나요.']
+ ['귀환 지점으로 이동','귀환 지점을 눌러 이동하면 연습이 끝나요.']
  ];
  let camera=0,x=170,y=440,z=0,vz=0,jumps=0,hp=80,phase=0,time=0,fire=0,inv=0,goal=null,frame,last=performance.now(),notice=0,done=false,ultimate=false,area=null,next=0,dx=0,dy=0,stickId=null,proceed=false;
  let readyJump=false,facing=1;
@@ -55,7 +55,7 @@ function openTutorial(fromSignup=false,continueRun){
    o.el.insertAdjacentHTML('beforeend','<i></i>')
   }
   if(n===4)spawn('boss',1240,350,bossArt(11)||src(3,1,false,'red'),12);
-  if(n===5)spawn('exit',1450,355,'assets/crystal.webp');
+  if(n===5)spawn('exit',1450,355,'assets/house.png');
   paint()
  }
  function impact(o,damage){
@@ -85,19 +85,19 @@ function openTutorial(fromSignup=false,continueRun){
   }
  }
  function award(){
-  if(records.tutorialCleared)return '다시 도전 완료 · 첫 보상은 이미 받았어요.';
+  if(records.tutorialCleared)return '연습을 마쳤어요.';
   if(window.DumiSave?.isBusy())return '';
   const copy={...records,tutorialSeen:true,tutorialCleared:true};
-  DumiCollection.queueCrystals(copy);
+  
   if(!DumiRecords.save(gameStorage,copy))return '';
-  Object.assign(records,copy);return '첫 클리어 보상 · 수정체 1개 획득!'
+  Object.assign(records,copy);return '이제 던전으로 떠날 수 있어요.'
  }
  function finish(){
   done=true;const message=award();
-  field.innerHTML='<div class="td-finish"><img src="assets/crystal.webp" alt=""><b>첫걸음의 숲 클리어!</b><p></p><small>마을에서 수정체 1개로 듀미 강화에 도전하세요.<br>보스를 쓰러뜨리고 수호자를 수집해 함께 모험하세요.</small><button></button></div>';
+  field.innerHTML='<div class="td-finish"><img src="assets/house.png" alt=""><b>첫걸음의 숲 클리어!</b><p></p><small>보스를 쓰러뜨리고 수호자를 수집해 함께 모험하세요.</small><button></button></div>';
   q('footer').hidden=true;d.dataset.done='true';
   function result(msg){
-   q('.td-finish p').textContent=msg||'보상을 저장하지 못했어요.';
+   q('.td-finish p').textContent=msg||'기록을 저장하지 못했어요.';
    const b=q('.td-finish button');b.textContent=!msg?'저장 재시도':continueRun?'던전 입장':'연습 마치기';
    b.onclick=()=>{if(!msg)return result(award());proceed=true;d.close()};b.focus()
   }

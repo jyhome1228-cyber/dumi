@@ -62,11 +62,11 @@
 
 
 
- function pendingCrystals(r){return Math.max(0,Math.min(999999,Math.floor(Number(r.pendingCrystals)||0)))}
- function queueCrystals(r,count=1){r.pendingCrystals=Math.min(999999,pendingCrystals(r)+Math.max(0,Math.floor(Number(count)||0)));return r.pendingCrystals}
+
+
  function exchangeDust(r){if(!(r.lifeDust>=5))return false;r.lifeDust-=5;r.bp=(Number(r.bp)||0)+250;return true}
- function openStoredCrystals(r){const opened=pendingCrystals(r),bp=opened*50;r.pendingCrystals=0;r.crystalsOpened=(Number(r.crystalsOpened)||0)+opened;r.bp=(Number(r.bp)||0)+bp;return {opened,bp,items:[]}}
 
 
- const api={growth,exchangeDust,pendingCrystals,queueCrystals,openStoredCrystals,hidden,bossPlan,shipPlan,captureHidden,lifePlan,crystalPlan,all:hidden,starter,byId,normalize,select,image,levels,hp,skills};if(typeof module!=='undefined')module.exports=api;else root.DumiCollection=api
+
+ const api={growth,exchangeDust,hidden,bossPlan,shipPlan,captureHidden,lifePlan,crystalPlan,all:hidden,starter,byId,normalize,select,image,levels,hp,skills};if(typeof module!=='undefined')module.exports=api;else root.DumiCollection=api
 })(typeof window!=='undefined'?window:this)
