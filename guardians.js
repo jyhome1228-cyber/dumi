@@ -11,6 +11,18 @@ const DumiGuardians=(()=>{
   ['giant',['암석 봉인','ice','듀골리앗','#b6e999']],
   ['liquid',['침식 전류','chain','변종 액체 듀미','#ff9aea']]
  ]);
+ // One permanent player bonus per distinct guardian, including legacy eggs.
+ const defensive=new Set(['6','9','11','14','17','19','abyss','giant','liquid']);
+ function perk(id){return defensive.has(String(id))?'방어력 +0.5':'공격력 +1'}
+ function bonuses(r){
+  let attack=0,defense=0;
+  for(const id of catalog.keys()){
+   const wins=Number(+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
+   if(wins<1||r.guardianGrowth?.[id]?.wild)continue;
+   if(defensive.has(id))defense+=.5;else attack++;
+  }
+  return {attack,defense}
+ }
  function info(r,key){
   const id=String(key),row=catalog.get(id);if(!row)return null;
   const [skill,type,hiddenName,color]=row,c=hiddenName?null:DumiExpansion.byStage(+id);
@@ -52,31 +64,38 @@ const DumiGuardians=(()=>{
   const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
   return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'최대 2마리 동행 가능')+(combo?' · '+combo[2]:'')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
+ const messages={friend:'수호자 수집 성공!',complete:'송곳니 교환 완료!',piece:'송곳니 +1',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
  function bondPanel(g,hidden=false,book=false){
-  const messages={friend:'수호자 수집 성공!',complete:'조각 20개 완성! 함께 모험해요.',piece:'조각 1개를 얻었어요!',miss:'이번에는 수집에 실패했어요.'};
-  const message=messages[g.outcome];
-  const hint=g.owned?'이제 레벨 1부터 함께 성장해요.':g.attempts?'바로 합류 5% · 조각 1개 45% · 획득 없음 50%':'다시 쓰러뜨리면 한 번 더 시도할 수 있어요.';
-  const button=g.attempts?'<button class="primary" data-bond="'+g.id+'">수호자 수집하기'+(g.attempts>1?' ('+g.attempts+'회 남음)':'')+'</button>':g.owned&&!hidden&&!book?action(records,g):'';
+  const exchange=g.pieces>=20,prize=g.owned?'영혼 조각 1개':g.name;
+  const hint=exchange?'송곳니 20개로 '+prize+' 교환 가능':g.attempts?(g.owned?'중복 수집 시 영혼 조각 1개':'수집')+' 5% · 송곳니 45% · 실패 50%':'다시 격파하면 한 번 더 시도할 수 있어요.';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?'송곳니 20개 교환하기':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
-   <small>${message||'수호자 수집하기'}</small><b>${g.name}${g.owned?' 합류':''}</b>
-   ${g.owned?'':`<span>보스 조각 ${g.pieces} / 20 · 20개를 모으면 합류</span><progress max="20" value="${g.pieces}" aria-label="보스 조각"></progress>`}
-   <span>${hint}</span></div>${button}</div>`
+   <small>${messages[g.outcome]||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id)+' 적용 중':''}</b>
+   <span>전용 송곳니 ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="전용 송곳니"></progress>
+   <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
  function reward(r,id,hidden=false){
-  const g=info(r,id);if(!g?.rank)return '';
-  if(!g.owned||['friend','complete'].includes(g.outcome))return bondPanel(g,hidden);
-  const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 보유'):'영혼 조각 +1';
-  const hint=hidden?'보스 도감에서 키울 수 있어요.':g.egg?'부화하면 함께 싸울 수 있어요.':g.level<10?'레벨 10에 배우는 기술 · '+g.skill:g.skill+' · '+g.desc;
-  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.legend?' · 별빛 왕관 보유':'')+'</small><b>'+g.name+(g.hatched?' · 레벨 '+g.level:'')+'</b><span>'+hint+'</span></div>'+(hidden?'':action(r,g))+'</div>'
+  const g=info(r,id);return g?.rank?bondPanel(g,hidden):''
+ }
+ function reveal(g){
+  const d=document.createElement('dialog');
+  d.className='guardian-draw';d.setAttribute('aria-label','수집 결과');
+  const won=['friend','complete','duplicate'].includes(g.outcome);
+  const note=g.outcome==='duplicate'?'영혼 조각은 수호자를 각성할 때 사용해요.':won?perk(g.id)+' · 동행 없이도 적용돼요.':g.pieces>=20?'송곳니 20개를 모았어요. 이제 교환할 수 있어요!':'전용 송곳니 '+g.pieces+' / 20';
+  d.innerHTML=`<small>${g.name}</small><div class="draw-light"><img alt="" src="${g.art||'assets/crystal.webp'}"></div><div class="draw-text"><strong>${messages[g.outcome]}</strong><p>${note}</p></div><button autofocus>확인</button>`;
+  d.dataset.result=g.outcome;
+  d.onclick=e=>{if(e.target.closest('button'))d.close()};
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal()
  }
  function bindBonds(panel){
   panel.querySelectorAll('[data-bond]').forEach(btn=>{
    const id=btn.dataset.bond,box=btn.closest('.bond-box'),owner=records,entry=records.guardianGrowth?.[id];
    btn.onclick=()=>{
-    if(!btn.isConnected||btn.disabled||owner!==records||records.guardianGrowth?.[id]!==entry||runOpen||window.DumiSave?.isBusy())return;
+    if(document.querySelector('.guardian-draw[open]')||!btn.isConnected||btn.disabled||owner!==records||records.guardianGrowth?.[id]!==entry||runOpen||window.DumiSave?.isBusy())return;
     btn.disabled=true;
-    const copy=DumiGrowth.befriend(records,id,Math.random());
+    const copy=btn.dataset.exchange==='true'?DumiGrowth.exchangeFangs(records,id):DumiGrowth.befriend(records,id,Math.random());
     if(!copy||!DumiRecords.save(gameStorage,copy)){
      btn.disabled=false;box.querySelector('small').textContent='저장하지 못했어요. 다시 시도해 주세요.';return
     }
@@ -86,13 +105,17 @@ const DumiGuardians=(()=>{
     box.outerHTML=bondPanel(g,hidden,book);
     if(book){
      sheet.dataset.changed='yes';
-     if(g.owned)sheet.querySelector('.guardian-card').outerHTML=card(records,id);
+     if(g.owned){
+      sheet.querySelector('.guardian-card').outerHTML=card(records,id);
+      sheet.querySelector('.folio-perk span').textContent='수집 완료 · 적용 중';
+     }
      bindBonds(sheet);
      if(g.owned)bind(sheet,()=>{sheet.close()});
     }else if(hidden)bindBonds(panel);else bind(panel);
     const next=(sheet||panel).querySelector(`[data-bond="${id}"]`);
     if(next){next.disabled=true;setTimeout(()=>{if(next.isConnected)next.disabled=false},550)}
-    window.DumiAudio?.play(g.owned?'forge-win':g.outcome==='piece'?'gift-pick':'pickup')
+    reveal(g);
+    window.DumiAudio?.play(['friend','duplicate','complete'].includes(g.outcome)?'forge-win':g.outcome==='piece'?'gift-pick':'pickup')
    }
   })
  }
@@ -245,5 +268,5 @@ const DumiGuardians=(()=>{
   update.block=()=>{if(!shield)return false;shield=false;immuneUntil=elapsed+.7;popup('수호의 축복 · 방어','#fff5a5');window.DumiAudio?.play('gift-block');return true};
   return update
  }
- return {info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {perk,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

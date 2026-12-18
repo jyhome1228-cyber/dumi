@@ -82,8 +82,8 @@ const DumiHub=(()=>{
   const pets=[...Array.from({length:15},(_,i)=>6+i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
-  const ready=pets.find(g=>g.attempts);
-  if(ready)entries.push([ready.name+' · 수호자 수집하기','조각 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  const ready=pets.find(g=>g.attempts||g.pieces>=20);
+  if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),'송곳니 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
   if(n)entries.push(['수정체 '+n+'개 개봉','듀미 구출',()=>openCrystal('ready')]);
@@ -123,7 +123,7 @@ const DumiHub=(()=>{
    b.innerHTML='<span class="lobby-destination-art" aria-hidden="true">'+icon+'</span><b>'+title+'</b>';
    parent.append(b);b.onclick=action;return b
   };
-  function bosses(){bossBookFilter=Object.values(records.guardianGrowth||{}).some(g=>g?.attempts)?'bond':Object.values(records.guardianGrowth||{}).some(g=>g?.egg)?'eggs':'all';openRecords('bosses')}
+  function bosses(){bossBookFilter='all';openRecords('bosses')}
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/crystal.webp">',bosses);
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/vector/dumi-0-1.svg';
@@ -145,7 +145,7 @@ const DumiHub=(()=>{
    const status=DumiLife.status(records,Date.now());
    life.classList.toggle('hub-ready',!!status.ready);
    life.querySelector('b').textContent=status.ready?'보상 받기':'생활 · 탐험';
-   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g?.egg||g?.attempts));
+   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
   };
   refresh();
   const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!DumiLife.status(records,Date.now()).ready!==life.classList.contains('hub-ready'))refresh()},5000);

@@ -5,7 +5,7 @@ const DumiGrowth=(()=>{
   const raw=r.guardianGrowth?.[id];
   // Old wins without a growth entry remain owned. Only new encounters carry wild.
   const owned=!!wins&&!raw?.wild,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
-  const pieces=clamp(raw?.pieces,19),attempts=owned?0:clamp(raw?.attempts,wins);
+  const pieces=clamp(raw?.pieces),attempts=clamp(raw?.attempts,wins);
   const xp=hatched?clamp(raw?raw.xp:900,2800):0;
   const bond=hatched?clamp(raw?.bond,100):0;
   const awake=hatched&&xp===2800&&raw?.awake===true;
@@ -22,19 +22,26 @@ const DumiGrowth=(()=>{
    entry={wild:true,pieces:g.pieces,attempts:g.attempts+1};
   }else{
    r.soulPieces=clamp(clamp(r.soulPieces)+1);
-   entry={...raw,xp:g.xp,bond:g.bond,awake:g.awake,outcome:'soul'};
+   entry={...raw,xp:g.xp,bond:g.bond,awake:g.awake,attempts:g.attempts+1,outcome:'soul'};
   }
   r.guardianGrowth={...r.guardianGrowth,[id]:{...entry,lastWin:g.wins}}
  }
- function befriend(r,id,roll){
+ function resolveCollect(r,id,roll,exchange){
   const g=DumiGuardians.info(r,id);
-  if(!g?.attempts||g.owned||!(roll>=0&&roll<1))return null;
-  const direct=roll<.05,fragment=!direct&&roll<.5,pieces=g.pieces+Number(fragment);
-  const entry=direct||pieces===20
-   ?{xp:0,bond:0,awake:false,outcome:direct?'friend':'complete'}
-   :{wild:true,pieces,attempts:g.attempts-1,outcome:fragment?'piece':'miss'};
-  return {...r,guardianGrowth:{...r.guardianGrowth,[id]:{...entry,lastWin:g.wins}}}
+  if(!g||(exchange?g.pieces<20:(!g.attempts||g.pieces>=20||!(roll>=0&&roll<1))))return null;
+  const win=exchange||roll<.05,fragment=!win&&roll<.5;
+  const entry={...r.guardianGrowth[id],lastWin:g.wins,
+   pieces:g.pieces+(exchange?-20:Number(fragment)),attempts:g.attempts-Number(!exchange),
+   outcome:win?(g.owned?'duplicate':exchange?'complete':'friend'):fragment?'piece':'miss'};
+  const copy={...r,guardianGrowth:{...r.guardianGrowth,[id]:entry}};
+  if(win){
+   if(g.owned)copy.soulPieces=clamp(clamp(r.soulPieces)+1);
+   else Object.assign(entry,{wild:false,xp:0,bond:0,awake:false})
+  }
+  return copy
  }
+ function befriend(r,id,roll){return resolveCollect(r,id,roll,false)}
+ function exchangeFangs(r,id){return resolveCollect(r,id,null,true)}
  function settle(r,s,result){
   if(s.mapStage<1||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
   const won=result==='cleared',fruit=won?1:0;
@@ -44,7 +51,7 @@ const DumiGrowth=(()=>{
   for(const id of s.guardianParty||[]){
    const g=DumiGuardians.info(r,id);if(!g?.hatched)continue;
    const after=Math.min(2800,g.xp+xp),bond=Math.min(100,g.bond+(won?5:xp?1:0));
-   r.guardianGrowth={...r.guardianGrowth,[id]:{xp:after,bond,awake:g.awake}};
+   r.guardianGrowth={...r.guardianGrowth,[id]:{...r.guardianGrowth?.[id],xp:after,bond,awake:g.awake}};
    const next=DumiGuardians.info(r,id);
    rows.push({id,name:g.name,evolved:g.form!==next.form,level:next.level,up:next.level>g.level,form:next.form,xp:after-g.xp,bond:bond-g.bond})
   }
@@ -89,7 +96,7 @@ const DumiGrowth=(()=>{
  }
  function upgrade(r,id,kind){
   const g=DumiGuardians.info(r,id);if(!g?.owned)return null;
-  const entry={xp:g.xp,bond:g.bond,awake:g.awake};
+  const entry={...r.guardianGrowth?.[id],egg:false,xp:g.xp,bond:g.bond,awake:g.awake};
   const copy={...r,guardianGrowth:{...r.guardianGrowth,[id]:entry}};
   if(kind==='hatch'&&!g.hatched)return copy;
   if(!g.hatched)return null;
@@ -165,5 +172,5 @@ const DumiGrowth=(()=>{
   };
   draw();d.showModal()
  }
- return {read,drop,befriend,settle,report,button,portrait,open,upgrade,decorate}
+ return {read,drop,befriend,exchangeFangs,settle,report,button,portrait,open,upgrade,decorate}
 })();

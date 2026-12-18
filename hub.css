@@ -126,7 +126,7 @@ html body #game #overlay #dialog.records-panel .boss-book-group{
  container-type:inline-size;
  &>h2{display:flex;align-items:center;justify-content:space-between}
  &>h2 small{color:#42654c;font-size:13px}
- & .boss-book-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px;margin:0}
+ & .boss-book-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px;margin:0}
  & .boss-book-card{padding:0;min-width:0;position:relative;border-radius:10px;background:#10372e}
  & .boss-tile{
   display:grid!important;grid-template-rows:auto auto 1fr auto;align-items:center;gap:4px;
@@ -160,9 +160,6 @@ html body #game #overlay #dialog.records-panel .boss-book-group{
   & .pin-note{color:#ffe59a}
   & .boss-book-details{font-size:14px}
  }
- @container(max-width:755px){& .boss-book-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
- @container(max-width:590px){& .boss-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
- @container(max-width:440px){& .boss-book-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}& .boss-tile{padding:6px!important}}
 }
 html body #game #overlay #dialog.records-panel .guardian-banner{padding:7px 10px;margin:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 html body #game #overlay #dialog.records-panel .guardian-banner b{font-size:14px;word-break:keep-all}
@@ -205,3 +202,65 @@ html body #game #overlay #dialog.records-panel .boss-book-group{
  .guardian-reward.bond-box{grid-template-columns:54px minmax(0,1fr)!important;padding:10px;gap:8px}
  .guardian-reward.bond-box button{grid-column:1/-1;width:100%}
 }
+html body #game #overlay #dialog.records-panel .boss-book-group{
+ & .boss-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ & .boss-book-card{min-width:0;padding:0!important}
+ & .boss-tile{padding:10px!important;gap:6px}
+ & .boss-tile .boss-book-top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px}
+ & .boss-tile .boss-book-top span{color:#ffe5a6;letter-spacing:.06em}
+ & .boss-tile .boss-book-art{height:clamp(86px,23cqw,170px);border-radius:7px}
+ & .boss-tile .boss-book-art::before{height:78%;width:auto}
+ & .boss-tile strong{font-size:17px}
+ & .boss-tile small{font-size:14px}
+ & .boss-sheet{width:min(460px,95vw);max-width:95vw}
+ & .boss-preview{border-radius:9px;background-position:center;background-size:cover;overflow:hidden}
+ & .boss-preview .boss-book-art{background:radial-gradient(ellipse,color-mix(in srgb,var(--boss-color) 26%,transparent),#081b1d66)!important}
+ & .boss-preview .boss-book-art:before{display:none}
+ & .folio-perk{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 12px;background:#225644;color:#dcf9e3;margin:8px 0;border-radius:7px;font-weight:700}
+ & .folio-perk b{color:#ffdf91;font-size:17px}
+ & .folio-story{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:14px 0}
+ & .folio-story b{color:#ffe3a2;font-size:15px}
+ & .folio-story small{margin-left:auto;font-size:13px;color:#bce9d1}
+ & .folio-story p{width:100%;line-height:1.6;font-size:14px;margin:0;color:#f4f4dc}
+ @container(max-width:550px){
+  & .boss-book-grid{gap:6px}
+  & .boss-tile{padding:6px!important;gap:4px}
+  & .boss-tile strong{font-size:14px;overflow-wrap:anywhere}
+  & .boss-tile small{font-size:12px;line-height:1.4}
+  & .boss-tile .boss-book-top{font-size:11px!important}
+  & .boss-tile .boss-book-top b{font-size:11px}
+ }
+ @container(max-width:320px){
+  & .boss-tile .boss-book-top span{display:none}
+  & .boss-tile .boss-book-top{justify-content:center}
+  & .boss-tile{padding:4px!important}
+ }
+}
+html body .guardian-reward.bond-box:not([data-book=true]){
+ display:grid!important;grid-template-columns:clamp(112px,15vw,190px) minmax(0,1fr) minmax(124px,auto)!important;
+ &>img{width:100%!important;height:clamp(108px,14vw,160px)!important;max-height:170px!important;object-fit:contain}
+}
+html body .guardian-reward.bond-box .draw-actions{display:grid;gap:7px;align-items:center}
+html body #game #overlay #dialog .guardian-reward.bond-box .draw-actions button,.guardian-reward.bond-box .draw-actions button{margin:0!important;min-width:0!important;max-width:none!important;width:100%!important;white-space:normal;line-height:1.4}
+@media(max-width:680px){
+ html body .guardian-reward.bond-box:not([data-book=true]){grid-template-columns:30% minmax(0,1fr)!important}
+ .guardian-reward.bond-box .draw-actions{grid-column:1/-1}
+}
+.guardian-draw{box-sizing:border-box;margin:auto;padding:22px;color:#fff8de;background:radial-gradient(ellipse at 50% 36%,#357656,#0e382e 56%,#08231e);border:4px double #e3c77c;border-radius:16px;width:min(92vw,410px);max-height:94dvh;text-align:center;word-break:keep-all;font-family:inherit}
+.guardian-draw::backdrop{background:#021814d9}
+.guardian-draw small{font-size:17px;font-weight:800}
+.guardian-draw .draw-light{display:grid;place-items:center;position:relative;height:min(34dvh,240px);isolation:isolate}
+.guardian-draw img{position:absolute;width:94%;height:92%;object-fit:contain;filter:drop-shadow(0 8px 12px #02181199)}
+.guardian-draw[data-result=miss] img{filter:grayscale(.8) brightness(.65)}
+.draw-light:before{content:"";position:absolute;height:78%;aspect-ratio:1;border-radius:50%;border:1px solid #ffe4a482;box-shadow:0 0 0 8px #ffe4a41a,0 0 36px #ffda7070,inset 0 0 45px #ffdf8266}
+.guardian-draw strong{color:#ffe499;font-size:22px}
+.guardian-draw p{margin:8px 0 16px;font-size:15px}
+.guardian-draw button{background:linear-gradient(#178952,#106039);border:1px solid #efce78;border-radius:8px;font:inherit;font-weight:800;color:#fff8de;min-height:46px;width:100%;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ .guardian-draw img{animation:drawBoss .78s ease-out both}
+ .guardian-draw .draw-text{animation:bondReveal .28s .56s both}
+ .guardian-draw .draw-light:before{animation:drawHalo .85s both}
+ @keyframes drawBoss{0%{opacity:0;transform:scale(.25)}55%{filter:brightness(0);transform:scale(.8)}78%{filter:brightness(1.8);transform:scale(1.06)}}
+ @keyframes drawHalo{0%{transform:scale(.1)}60%{background:#ffeda6;transform:scale(.7)}100%{transform:scale(1)}}
+}
+.guardian-reward.bond-box span{word-break:keep-all;text-wrap:balance}
