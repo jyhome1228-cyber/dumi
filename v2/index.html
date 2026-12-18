@@ -128,15 +128,20 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 @keyframes unveil{from{mask-position:100% 0}to{mask-position:0 0}}
 @keyframes mapTitle{0%{opacity:0;transform:translateY(10px)}24%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#loading .crest,#loading .title{animation:none}#loading.reveal:before{display:none}}
-</style><canvas></canvas><div id="loading" role="status"></div><nav><article>초보자의 숲<small></small></article></nav>
+#danger{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse closest-side,transparent 67%,#ff142510 87%,#e5001538 115%,#ac001955),linear-gradient(90deg,#eb001a70,transparent 9% 91%,#eb001a70),linear-gradient(#eb001a66,transparent 12% 88%,#eb001a66);opacity:0;transition:opacity .25s}
+#danger.low{opacity:.74}#danger.urgent{opacity:1}
+#skills #mendAuto{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;height:32px;padding:0 10px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:bold 12px system-ui;border:1px solid #ddc486}
+#skills #mendAuto:before,#skills #mendAuto:after{display:none}
+#skills #mendAuto[aria-pressed=true]{background:#076344;border-color:#91ffd3;color:#caffdf}
+</style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="loading" role="status"></div><nav><article>초보자의 숲<small></small></article></nav>
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
 </style>
 <div id="chief" hidden><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button id="exit">나가기</button></aside>
-<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
-<div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
+<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
+<div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
@@ -402,7 +407,7 @@ const reach=reachSteps[idxLv]+((reachSteps[idxLv+1]||420)-reachSteps[idxLv])*(st
 const interval=.38-.01*stepLv-.01*Math.max(0,stepLv-11)
 const area=[250,350,480,650][form],costF=20+form*5,costE=heroLv>=30?25:30
 let emblem=null,fAt=0,eAt=0,regenEnd=0,shield=0,shieldEnd=0,casts=[]
-const slots=Array.from(document.querySelectorAll('#skills button'))
+const slots=Array.from(document.querySelectorAll('#skills button[data-k]'))
 slots.forEach((b,j)=>{
  const art=document.createElement('i');b.prepend(art)
  art.style.backgroundImage='url('+skillSheet.src+')'
@@ -438,6 +443,19 @@ function castArea(){
   if(form===1&&e.i<5)e.bound=t+1
   for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,at:t+j*.13,end:t+j*.13+.01,slot:1,power:[22,15,11,10][form]})
  }
+}
+const autoBtn=$('#mendAuto'),danger=$('#danger')
+let autoMend=false,lastRight=-Infinity,rushHits=new Set()
+try{autoMend=localStorage.getItem('dumi.autoMend')==='1'}catch{}
+function syncMend(){
+ autoBtn.setAttribute('aria-pressed',String(autoMend))
+ autoBtn.textContent='회복 AUTO '+(autoMend?'ON':'OFF')
+}
+syncMend()
+autoBtn.onclick=()=>{
+ autoMend=!autoMend;syncMend()
+ try{localStorage.setItem('dumi.autoMend',autoMend?'1':'0')}catch{}
+ autoBtn.blur()
 }
 function mend(){
  if(t<eAt||p.hp>=maxHP||!spend(costE))return
@@ -482,6 +500,17 @@ function press(k){
  if(k==='Escape')return linked&&parent.DumiBag?.active?parent.DumiBag.close():leave()
  if(p.still>t||!ready||paused||keys.has(k))return;keys.add(k)
  if(p.diving)return
+ if(k==='ArrowRight'){
+  const now=performance.now()
+  if(now-lastRight<=300){
+   lastRight=-Infinity
+   if(t>=p.ready&&spend(10)){
+    p.dir=p.facing=1;p.rush=p.dash=t+.16;p.ready=t+1.3;p.swing=t
+    rushHits.clear()
+    if(linked)parent.DumiAudio?.play('attack')
+   }
+  }else lastRight=now
+ }else if(k==='ArrowLeft')lastRight=-Infinity
  if(k==='KeyD'){p.buffer=t+.16;return}
  if(k==='KeyF')return castArea()
  if(k==='KeyE')return mend()
@@ -501,7 +530,7 @@ function press(k){
 window.openFieldBag=()=>{if(!linked||!ready||paused)return;parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked
 $('#fieldBagBtn').onclick=window.openFieldBag
-onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
+onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();lastRight=-Infinity}
 for(let b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.k)};b.onlostpointercapture=()=>keys.delete(b.dataset.k)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -1461,8 +1490,15 @@ function step(dt){
  if(endless&&!fieldStep(dt))return
  if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
- const dx=p.still>t?0:+has('Right')-has('Left');if(dx)p.dir=dx
+ if(autoMend&&p.hp>0&&p.hp<=maxHP*.5&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
+ const dx=p.rush>t?1:p.still>t?0:+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
+ if(p.rush>t){
+  for(const e of foes){
+   if(!eligible(e)||rushHits.has(e)||Math.abs(e.x-p.x)>(e.i>=5?68:43)||Math.abs(e.y-(e.lift||0)-p.y)>75)continue
+   rushHits.add(e);hitFoe(e,18)
+  }
+ }
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
  if(p.diving&&t>=p.plunge)p.v=1370
  const wasAir=!p.floor
@@ -1939,6 +1975,17 @@ function hero(){
  const a=t-p.swing,attack=a>=0&&a<.31,dir=attack?p.facing:p.dir
  const walk=p.floor&&(has('Left')||has('Right')),beat=Math.sin(t*17)
  const pulse=attack?Math.sin(Math.PI*a/.31):0,land=t-p.land<.16?Math.sin(Math.PI*(t-p.land)/.16):0
+ if(p.rush>t){
+  c.save();c.translate(p.x,p.y-32)
+  c.globalCompositeOperation='lighter'
+  const trail=c.createLinearGradient(-105,0,32,0)
+  trail.addColorStop(0,'#25c88b00');trail.addColorStop(.78,'#6cfad698');trail.addColorStop(1,'#fffbc6')
+  c.fillStyle=trail
+  for(const offset of [-16,0,16]){
+   c.beginPath();c.moveTo(offset?-75:-105,offset);c.lineTo(26,offset-4);c.lineTo(32,offset+4);c.fill()
+  }
+  c.strokeStyle=trail;c.lineWidth=4;c.beginPath();c.arc(-5,0,44,-1.1,1.1);c.stroke();c.restore()
+ }
  const dash=t<p.dash
  if(p.floor)shade(p.x,p.y,heroWidth,0)
  c.save();c.translate(p.x,p.y)
@@ -2263,6 +2310,8 @@ function updateHud(){
  routeHint.hidden=!locked
  if(locked&&!routeHint.textContent)routeHint.textContent='중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.'
 
+ const warning=p.hp>0&&p.hp<=maxHP*.3&&finalBoss.hp>0?(p.hp<=maxHP*.15?'urgent':'low'):''
+ if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss
  const active=e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
