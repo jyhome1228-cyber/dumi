@@ -648,7 +648,7 @@ function openGrove(wreck=false){
     power=(elite?10:5)*multiplier+playerAttackBonus();
   }
   // Unarmed forest attacks take two hits. Keep special attacks and boss scaling.
-  if(free){
+  if(free&&kind!=='mount'){
    if(kind==='blast')power=10+playerAttackBonus();
    else if(kind==='skillKill'&&whaleRideSpecies!=='dragon')power=100;
    else if(power<e.hp)power*=5;
@@ -658,7 +658,7 @@ function openGrove(wreck=false){
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
   if(e.mobHits)e.flinch=elapsed+.19;
-  const killed=damageEnemy(i,kind==='chain'?'skillKill':kind,power*mult,true,compact);
+  const killed=damageEnemy(i,kind==='chain'||kind==='mount'?'skillKill':kind,power*mult,true,compact);
   if(!compact)hitNumber(e,Math.min(before,before-e.hp),crit);
   if(!killed&&e===bossMob)DumiTalents.stagger(e,say);
   if(killed&&gift('drain')&&state.hp>0)healHP(state,gift('drain'))
@@ -937,13 +937,13 @@ function openGrove(wreck=false){
   const frame=0,flip=Math.abs(dx)>.01?dx>0:attackDirection>0;
   if(frame!==rideFrame){rideFrame=frame;setImage(me.img,rideFrames[frame]||rideFrames[0])}
   if(flip!==rideFlip){rideFlip=flip;me.img.style.scale=flip?'-1 1':'1 1'}
-  const phase=t*(whale?3.49:whaleRideSpecies==='theDragon'?4.49:5.82),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-.95)*5);
-  const lift=calm?18:27+12*Math.sin(phase)+pulse*10;
+  const phase=t*(whale?3.49:whaleRideSpecies==='theDragon'?4.49:5.82),pulse=Math.max(0,1-Math.abs(whaleNext-elapsed-mountInterval+.05)*5);
+  const lift=calm?60:69+12*Math.sin(phase)+pulse*10;
   bank+=((moving?Math.sign(dx)*7:0)-bank)*Math.min(1,dt*7);
   const recoil=!calm&&whaleRideSpecies==='theDragon'?Math.sin(Math.PI*Math.min(1,Math.max(0,(theDragonBreathUntil-elapsed)/.32))):0;
   const roll=calm?0:bank+Math.cos(phase)*3.8+recoil*5;
   const grow=calm?1:Math.min(1,.32+t*2.25,.32+(whaleUntil-elapsed)*3.5);
-  me.img.style.transform='translateX('+(recoil*13)+'px) translateY('+(-lift-jumpHeight*.45)+'px) rotate('+roll+'deg) scale('+(3.75*grow)+')';
+  me.img.style.transform='translateX('+(recoil*13)+'px) translateY('+(-lift-jumpHeight*.45)+'px) rotate('+roll+'deg) scale('+(4.7*grow)+')';
   if(!calm&&moving&&elapsed>=lastWake){
    lastWake=elapsed+.095;
    const mote=node('ride-wake'+(whale?'':' leaf-wake'));
@@ -1202,13 +1202,17 @@ function openGrove(wreck=false){
    let near=0;
    for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake(true);break}
   }
-  if(whaleActive()&&elapsed>=whaleNext){whaleNext=elapsed+1;if(whaleRideSpecies==='theDragon')theDragonBreathUntil=elapsed+.32;
+  if(whaleActive()&&elapsed>=whaleNext){whaleNext+=mountInterval;if(whaleRideSpecies==='theDragon')theDragonBreathUntil=elapsed+.32;
    const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
-   for(const e of [...targets()]){
-    const dragon=whaleRideSpecies==='dragon';
-    if(dist(e,me)>=(dragon?155:225))continue;
-    strike(e,dragon?(e.big?8:e.golden?e.maxHp/2:e.hp):10,'skillKill')
+   const spec=rideBalance[whaleRideSpecies];
+   const reach=spec.radius*2;
+   ripple.style.width=reach+'px';ripple.style.height=reach/1.32+'px';
+   const nearby=targets().filter(e=>e&&e.hp>0&&dist(e,me)<spec.radius);
+   nearby.sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(a,me)-dist(b,me));
+   for(const e of nearby.slice(0,spec.limit)){
+    if(mode!=='running')break;
+    strike(e,mountPower(e),'mount')
    }}
  }
  // Only decorative work is throttled. Simulation, controls and telegraphs run every frame.

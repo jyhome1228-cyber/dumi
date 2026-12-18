@@ -8,7 +8,7 @@ const DumiTown=(()=>{
   [10,'대장간','장비 관리','openGear'],
   [15,'탐험대','전투 편성','squadOpen'],
   [20,'정령의 샘','아이템 보기','openItems'],
-  [25,'듀브크 둥지','듀브크 소환','dialogWhale'],
+  [25,'듀브크 둥지','듀브크 관리','lobbyManage'],
   [30,'수호자의 신전','수호자 육성','boss'],
   [40,'세계수','듀미 강화','enhanceOpen'],
   [46,'전설의 숲','모험 기록실','dialogRecords']
