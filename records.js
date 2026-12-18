@@ -9,7 +9,7 @@
  function save(storage,records){try{syncRelics(records);storage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
  function discover(records,level,index){let changed=level>records.highest||!records.discovered.includes(index);records.highest=Math.max(level,records.highest);for(let i=0;i<=index;i++)if(!records.discovered.includes(i))records.discovered.push(i);return changed}
  const rewardMultiplier=s=>["hero","legend"].includes(s?.difficulty)?2:1;
- const bossBP=stage=>stage>=16&&stage<=20?800:stage>=11&&stage<=15?500:300;
+ const bossBP=stage=>stage>=16&&stage<=30?800:stage>=11&&stage<=15?500:300;
  const forestBP=stage=>[60,80,110,140,170,200][stage]??0;
  const mobBP=3;
  const mobPayout=k=>k==='easy'?2:mobBP*rewardMultiplier({difficulty:k});

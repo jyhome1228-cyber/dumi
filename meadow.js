@@ -28,7 +28,7 @@ function freeFieldState(){
  return s
 }
 function freeReward(e){
- const f=state.fieldSession,reward=e.dropBP=50+Math.floor(Math.random()*51);
+ const f=state.fieldSession,reward=e.dropBP=Math.max(0,Math.min(100000000-records.bp,50+Math.floor(Math.random()*51)));
  const loot=e.golden?DumiMarket.items[6*Math.floor(Math.random()*5)+3]:Math.random()<.25?DumiMarket.roll():null;
  const next={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},bp:records.bp+reward};
  if(loot)DumiRecords.addItem(next,loot.id);

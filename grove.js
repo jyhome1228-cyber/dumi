@@ -611,7 +611,7 @@ function openGrove(wreck=false){
    if(kind==='blast')power=10+playerAttackBonus();
    else if(kind==='skillKill'&&whaleRideSpecies!=='dragon')power=100;
    else if(power<e.hp)power*=5;
-  }else if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0)+DumiGuardians.bonuses(records).attack;
+  }else if(!e.big&&kind==='blast')power=e.maxHp/2+playerAttackBonus();
   if(compact)fx.shatter(e.u,e.v,'#ffe78a');
   else impact(e,'#ffea85');
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);

@@ -27,7 +27,7 @@ function raidFitArt(key,r,h,w,H){
 }
 function startNativeRaid(kind,difficulty='normal'){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
- state={...initial(),difficulty,abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,enhance:0,attackBonus:DumiStats.read(records).atk,defenseBonus:DumiGuardians.bonuses(records).defense+DumiStats.read(records).def/2};state.hp=stateHpCap(state);
+ state={...initial(),difficulty,abyssMode:true,mapStage:7,level:kind==='machine'?1:c.level||1,enhance:0};state.hp=stateHpCap(state);
  abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
