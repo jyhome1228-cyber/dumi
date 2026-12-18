@@ -49,5 +49,5 @@ window.MonsterArt=(()=>{
    shot(ctx,id,x+Math.cos(a)*r,y+Math.sin(a)*r*.48,a+2.2,Math.min(64,size*.39)*(.68+.32*charge),.48+.48*charge)
   }
  }
- return {theme,shot,rise,gather,ready:()=>sheets.every(s=>s.naturalWidth>0)}
+ return {theme,shot,rise,gather,sheets,ready:()=>sheets.every(s=>s.naturalWidth>0)}
 })()

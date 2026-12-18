@@ -89,7 +89,7 @@ nav #xpTrack{margin:0;height:6px}
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../monster-art.js?v=spellField103"></script><script src="../regions.js?v=eternal101"></script><script>
+<script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=eternal101"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
@@ -254,18 +254,12 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
 
 }
 function renderPulse(o){
- const z=clamp((t-o.at)/.45,0,1),r=o.r*(1-(1-z)**3)
- c.save();c.translate(o.x,o.y);c.globalAlpha=1-z
- if(o.kind!=='hit'){
-  c.beginPath();c.ellipse(0,0,r,Math.max(2,r*.12),0,0,Math.PI*2)
-  c.strokeStyle=o.color;c.lineWidth=5*(1-z)+1;c.stroke()
+ const z=clamp((t-o.at)/.45,0,1),art=window.MonsterArt,id=art.theme(routeId,0,o.kind)
+ if(o.kind!=='hit')art.rise(c,id,o.x,o.y,2*o.r,o.r*.8,z*.45,(1-z)*.45,reduced)
+ else if(!reduced)for(let i=0;i<4;i++){
+  const a=i*1.57+.38,d=o.r*(1-(1-z)**3)*.7
+  art.shot(c,id,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,a,Math.min(30,o.r*.65),1-z)
  }
- if(!reduced)for(let n=0;n<12;n++){
-  const a=n*Math.PI/6,d=r*(.55+(n%4)*.14)
-  c.save();c.translate(Math.cos(a)*d,o.kind==='hit'?Math.sin(a)*d:-Math.sin(z*Math.PI)*(16+o.r*.19)*(1+n%3*.2))
-  c.rotate(a+z*4);oval(0,0,3,7,n%3?o.color:'#fffbd6');c.restore()
- }
- c.restore()
 }
 const skillNames=[['리프 샷','그린 웨이브','새싹의 숨결'],['트윈 리프','바인 버스트','블루밍'],['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],['디바인 리프','월드 트리','이터널 블룸']][form]
 const skillSheet=new Image()
@@ -335,7 +329,7 @@ function skillTick(dt){
 }
 function paintSkills(){
  skillHud()
- if(shield>0){c.save();c.strokeStyle='#96fff1';c.lineWidth=3;c.beginPath();c.arc(p.x,p.y-44,59,0,7);c.stroke();c.restore()}
+ if(shield>0)window.MonsterArt.gather(c,0,p.x,p.y-44,98,.15,reduced?0:t,true)
  if(!skillSheet.naturalWidth)return
  if(emblem&&t-emblem.at<.55){
   const a=(t-emblem.at)/.55,heal=emblem.slot===2,w=(heal?72:144+form*32)*(reduced?1:.65+.4*Math.sin(Math.PI*a))
@@ -1118,12 +1112,12 @@ function gardenWater(o){
 const tideSheet=new Image()
 tideSheet.src='../assets/tide-pearl.webp'
 function waterFX(){
- const loaded=tideSheet.naturalWidth>0
+
  for(const o of hazards){
   if(o.x<cam-190||o.x>cam+W+190||!o.e.hp||t>=o.end)continue
   const age=t-o.at,k=o.kind
   if(age<-.9)continue
-  if(!loaded){gardenWater(o);continue}
+
   const q=clamp(1+age/.9,0,1),r=k==='eddy'?100:62
   c.save();c.translate(o.x,o.y)
   function stamp(i,x,y,w,alpha=1,rotation=0){
@@ -1666,7 +1660,7 @@ function creature(e){
   oval(x,v,3,3,'#ffbb49')
  }
  c.restore()
- if(e.guard>t){oval(e.x,e.y-h*.39,w*.56,h*.46,'#fff5bf55');label(routeId===13?'반사 방패':lava?'!':'껍질 방어',e.x,e.y-h*.75)}
+ if(e.guard>t)label(routeId===13?'반사 방패':lava?'화염 방어':'껍질 방어',e.x,e.y-h*.75)
  if(e.wind>t)label("!",e.x,y-h-27)
  if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
@@ -1976,11 +1970,10 @@ function draw(){bars.length=0;plates.length=0
  const activeBoss=mid.hp>0?mid:finalBoss
  if(activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
  if((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold))waterFX()
- else if(window.MonsterArt?.ready?.())fieldSpells(window.MonsterArt)
- else if(moon||celestial)moonFX();else if(lava)fireFX();else if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(sea||dew)waterFX();else if(bloom)gardenFX()
+ else fieldSpells(window.MonsterArt)
  for(const o of sparks)renderPulse(o)
  paintedAttacks()
- for(const o of spores){if(window.MonsterArt?.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),58))continue;oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
+ for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),58)
  
 
  drawMonsterNames();hero();paintSkills();paintDrops()
@@ -2072,9 +2065,9 @@ async function prepare(img){
 async function startField(){
  const box=$('#loading')
  box.textContent=ancient?ancient.name+' 불러오는 중…':thunderTemple?'뇌명의 성전을 불러오고 있어요…':celestial?'천공의 제단을 불러오고 있어요…':lava?'불꽃의 협곡을 불러오고 있어요…':sea?'심해로 내려가고 있어요…':frost?'설산을 불러오고 있어요…':'숲을 불러오고 있어요…'
- try{await Promise.all([art[0],terrain,art[1],...((routeId===22||brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
+ try{await Promise.all([...window.MonsterArt.sheets,...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[]),art[0],terrain,art[1],...((routeId===22||brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
  catch{
-  box.innerHTML='<p>숲 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
+  box.innerHTML='<p>전투 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
   box.querySelector('button').onclick=startField
   return
  }

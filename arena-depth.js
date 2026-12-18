@@ -279,7 +279,6 @@ function createArenaDepth(field,stage,raid,calm){
   const mirror=el.classList.contains('mirror-blade'),rebound=el.classList.contains('reflected');
   const col=rebound?'#ff69b3':ancient?tint:b.color||tint;
   const r=(b.large?15:11)*scale,top=y-z*scale;
-  if(!paint?.ready?.()&&spell&&b.large&&!rebound)stamp(x,top,3.5*r,.85,Math.atan2(dy,dx)-Math.PI/2);
   const theta=Math.atan2(dy,dx),age=Math.max(0,time-b.born);
   const tail=calm?16:Math.min(1,age*8)*(b.large?87:58)*scale;
   if(!el.hidden){el.hidden=true;el.style.display='none'}
@@ -291,31 +290,7 @@ function createArenaDepth(field,stage,raid,calm){
    line(0,0,-tail*k,skew,Math.max(1,r*(1.3-k)),col+'48')
   }
   glow(0,0,r*2.1,r*2.1,col);
-  if(!rebound&&paint?.shot(ctx,element,0,0,0,r*4.55)){ctx.restore();return}
-  if(ancient&&!rebound&&!mirror){
-   const len=tail+r*1.6;
-   if(stage===17&&b.large)stone(0,r,r*2,r);
-   else{
-    const count=b.large?1:0;
-    for(let j=-count;j<=count;j++)plume(r,0,j*.18,len*(j?.78:1),r*(j?.74:1.4),j*(stage===18?34:14)+(calm?0:sin(clock*17)*4),col);
-    if(stage===20){line(0,0,-len*.4,r,3,'#fff');line(-len*.4,r,-len*.7,-r,2,col)}
-    dot(0,0,r*.51,'#fffadd')
-   }
-  }else if(mirror||(!raid&&[6,9,13,19].includes(stage)&&b.large&&!rebound)){
-   const h=r*(.7+.23*cos(clock*13));
-   for(const [sign,c] of [[-1,'#fffef5'],[1,col]]){
-    ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(r*1.62,0);ctx.lineTo(-r*.74,h*sign);ctx.lineTo(-r*1.4,0);ctx.fill()
-   }
-   line(-r,0,r,0,2,'#fff')
-  }else{
-   ctx.rotate(-theta);
-   const g=ctx.createRadialGradient(-r*.32,-r*.42,0,0,0,r);
-   g.addColorStop(0,'white');g.addColorStop(.32,col);g.addColorStop(.85,'#371e56');g.addColorStop(1,col);
-   dot(0,0,r,g);
-   if(b.large){
-    ctx.rotate(clock*3);ctx.strokeStyle='#fffad9';ctx.lineWidth=1.7;ctx.beginPath();ctx.ellipse(0,0,r*1.37,r*.58,0,0,3.2);ctx.stroke()
-   }
-  }
+  if(!paint?.shot(ctx,rebound?5:element,0,0,0,r*4.55))plume(0,0,0,r*3,r,.1,col)
   ctx.restore()
  }
  function mob(e){
