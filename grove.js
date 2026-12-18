@@ -921,11 +921,8 @@ function openGrove(wreck=false){
  state.bossScrolls=[];
  let featherUntil=0;
  // Match the drawn monster, including depth, without altering pickup collision.
- function fitDrop(q,e){
-  const side=parseFloat(e?.el?.style?.width)||e?.size||113*actorScale;
-  const ref=e?side*visualScale(e):side;
-  const pixels=Math.max(52,Math.min(96,ref*.55));
-  const size=Math.max(q.size,Math.round(pixels/scaleAt(q.v)));
+ function fitDrop(q){
+  const size=52/scaleAt(q.v);
   q.el.style.width=q.el.style.height=size+'px';
  }
  function fieldDrops(e){
@@ -1569,7 +1566,7 @@ function showBPDrop(bp,target){
  const icon=document.createElement('span');
  icon.style.cssText='position:fixed;pointer-events:none;z-index:99999;width:46px;height:46px;left:50%;top:36%;filter:drop-shadow(0 2px 3px #4226)';
  const r=target?.el?.getBoundingClientRect();
- icon.style.width=icon.style.height=Math.max(56,Math.min(104,(r?.width||0)*.55))+'px';
+ icon.style.width=icon.style.height='52px';
  if(r?.width){icon.style.left=r.left+r.width/2+'px';icon.style.top=r.top+'px'}
  lootIcon(icon,coinArt(bp));document.body.append(icon);
  icon.animate?.([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-135%)',offset:.35},{transform:'translate(-50%,-80%)',offset:.75},{transform:'translate(-50%,-120%)',opacity:0}],{duration:1050});
