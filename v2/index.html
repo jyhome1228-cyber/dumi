@@ -69,12 +69,24 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 #vitals{bottom:4%;padding:11px 18px}#vitals .meter{height:24px;line-height:22px}
 #guide{display:block;left:50%;transform:translateX(-50%);bottom:calc(4% + 61px);width:max-content;max-width:74%;padding:6px 13px;border-radius:16px;background:#062826cf;color:#f6ebca;font-size:clamp(10px,.84vw,13px);text-shadow:none}}
 @media(max-height:510px){#vitals{width:30%;padding:5px 9px;gap:4px;flex-direction:column}#vitals .meter{width:100%;flex:none;height:14px;line-height:12px;font-size:10px}}
+</style><style>
+nav article{background:linear-gradient(125deg,#092c27f5,#0e3b31eb);border:1px solid #e4ce8b99;box-shadow:0 3px 12px #071b2238;display:flex;flex-direction:column;gap:6px;border-radius:10px;padding:11px 14px;min-width:205px;font-size:15px}
+nav article small{margin:0;display:flex;justify-content:space-between;color:#ffdf95;font-size:12px;gap:10px}
+nav article small span{color:#fff6db}
+nav article>span{font-size:11px;color:#b6e4ce}
+nav #rank{margin:2px 0 0;border-top:1px solid #ffffff26;padding-top:7px}
+nav #xpTrack{margin:0;height:6px}
+#guide kbd{font:inherit;color:#ffe6a0;padding:2px 5px;border-radius:4px;background:#ffffff15;border:1px solid #fff3}
+#guide span{white-space:nowrap;display:inline-block;margin:3px 5px}
+@media(min-width:1061px) and (min-height:511px) and (pointer:fine){#guide{background:#092822ed;border:1px solid #dbca8b66;border-radius:9px;padding:6px 8px;font-size:clamp(11px,.85vw,13px);max-width:85%}}
+@media(max-width:850px),(max-height:510px){nav article{min-width:0;font-size:12px;gap:3px;padding:6px 8px}nav article small,nav article>span,nav #rank span{font-size:10px}nav #rank{padding-top:3px}nav #xpTrack{height:4px}}
+@media(max-height:510px){nav article>span{display:none}}
 </style>
 <canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<small></small></article></nav>
 <div id="chief" hidden><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button id="exit">나가기</button></aside>
-<div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 내려찍기　 I 보관함</div>
+<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script src="../monster-art.js?v=facet32"></script><script src="../regions.js?v=eternal101"></script><script>
@@ -101,7 +113,7 @@ function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight
 onresize=resize;resize()
 const heroLv=Math.floor(stat('lv',60))||1,form=Math.floor(heroLv/20)
 const heroName=['듀미','듀듀미','튜미','듀미크'][form]
-const expPct=heroLv===60?100:stat('exp',100)
+const expPct=heroLv===60?100:Math.min(100,Math.max(0,parseFloat(params.get('exp'))||0))
 $('article').insertAdjacentHTML('beforeend','<div id="rank"><b>Lv. '+heroLv+'</b>'+heroName+'<span>'+(heroLv===60?'MAX':'EXP '+expPct.toFixed(2)+'%')+'</span></div><div id="xpTrack"><div style="width:'+expPct+'%"></div></div>')
 const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 let terrain=new Image;terrain.src='ledge.webp'
@@ -189,8 +201,17 @@ function paintDrops(){
  }
 }
 window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,won:finalBoss.hp<=0&&paused})
-function finish(msg){paused=true;if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
-function leave(){if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
+function finish(msg){
+ if(paused)return
+ paused=true;keys.clear()
+ msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
+ end.hidden=false;end.querySelector('h2').textContent=msg
+ if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
+function leave(){
+ if(linked&&paused)return
+ keys.clear()
+ if(!paused&&!window.confirm('모험을 나가시겠습니까?')){last=performance.now();return}
+ if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 
 const sparks=[]
@@ -340,7 +361,7 @@ function press(k){
 window.openFieldBag=()=>{if(!linked||!ready||paused)return;parent.DumiBag?.open(earned)}
 $('#fieldBagBtn').hidden=!linked
 $('#fieldBagBtn').onclick=window.openFieldBag
-onkeydown=e=>{if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
+onkeydown=e=>{if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
 for(let b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.k)};b.onlostpointercapture=()=>keys.delete(b.dataset.k)}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -1772,12 +1793,12 @@ function draw(){bars.length=0
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
- const hint=cooldown>0?'내려찍기 '+cooldown+'초':'내려찍기 준비'
+ const hint=cooldown>0?'내려찍기 · '+cooldown+'초':mp<5?'내려찍기 · MP 부족':'내려찍기 준비'
  if(quakeHint.textContent!==hint)quakeHint.textContent=hint
  for(const o of fx)effect(o)
  c.restore()
- updateHud();const line=earned+' BP'+(haste>t?' · 깃털 '+Math.ceil(haste-t)+'초':'')+'　진행 '+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
- if(info.textContent!==line)info.textContent=line
+ updateHud();const line=earned+' BP'+(haste>t?' · 깃털 '+Math.ceil(haste-t)+'초':'')+'<span>진행 '+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%</span>'
+ if(info.dataset.line!==line){info.dataset.line=line;info.innerHTML=line}
 }
 const info=$('small'),chief=$('#chief'),title=$('#chief b')
 function meter(id,prefix){
@@ -1811,7 +1832,37 @@ function updateHud(){
 }
 let last=performance.now()
 document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
-function frame(now){if(document.hidden||now-last<15){requestAnimationFrame(frame);return}let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
+let frameErrors=0,blocked=false
+function frame(now){
+ if(paused||blocked)return
+ try{
+  if(document.hidden||now-last<15)return
+  let dt=Math.min(.06,(now-last)/1000);last=now
+  while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}
+  if(paused)return
+  draw();frameErrors=0
+ }catch(error){
+  console.error('forest frame',routeId,t,error)
+  keys.clear()
+  // A failed draw can leave the canvas transform or clipping stack dirty.
+  canvas.width=canvas.width
+  resize()
+  if(++frameErrors>=3){
+   blocked=true
+   end.hidden=false
+   end.querySelector('h2').textContent='전투를 잠시 멈췄어요'
+   end.querySelector('p').textContent='화면을 다시 그려볼까요?'
+   const retry=$('#again')
+   retry.textContent='이어서 하기'
+   retry.onclick=()=>{
+    if(!blocked)return
+    end.hidden=true;blocked=false;frameErrors=0;keys.clear()
+    retry.textContent='다시 도전';retry.onclick=()=>location.reload()
+    last=performance.now();requestAnimationFrame(frame)
+   }
+  }
+ }finally{if(!paused&&!blocked)requestAnimationFrame(frame)}
+}
 async function prepare(img){
  const url=new URL(img.src)
  for(let attempt=0;attempt<3;attempt++){
