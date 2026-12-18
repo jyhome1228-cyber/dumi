@@ -23,7 +23,7 @@ const DumiHub=(()=>{
  }
  function bindBook(panel){
   battleDepth.portraits(panel);
-  if(runOpen||recordReturn!=='ready')return;
+  if(runOpen)return;
   const pinned=target();
   panel.querySelectorAll('[data-hunt]').forEach(box=>{
    const id=box.dataset.hunt,g=DumiGuardians.info(records,id);
@@ -49,7 +49,7 @@ const DumiHub=(()=>{
   if(!won){
    const levels=['easy','normal','hero','legend'],lower=levels[levels.indexOf(state.difficulty)-1];
    title='다시 도전하기 전에';
-   detail=newMaps[n]?.tip||(n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.');
+   detail=newMaps[n]?.tip||(n>=16?stageStories[n]?.[2]||'공격 예고를 보고 피하세요.':n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.');
    label=lower?difficultyName(lower)+'로 준비':'스탯';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('heroStatsOpen')?.click()}};
   }else if(panel.querySelector(".guardian-reward")&&!g?.hatched){
@@ -70,7 +70,8 @@ const DumiHub=(()=>{
   card.innerHTML='<div><b></b><span></span></div><button class="secondary"></button>';
   card.querySelector('b').textContent=title;card.querySelector('span').textContent=detail;
   const b=card.querySelector('button');b.textContent=label;b.onclick=action;
-  panel.querySelector('.result-rewards').before(card)
+  const rewards=panel.querySelector('.result-rewards');
+  if(rewards)rewards.before(card);else panel.querySelector('.result-scroll')?.append(card)
  }
  function goals(){
 

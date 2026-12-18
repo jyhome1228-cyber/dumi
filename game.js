@@ -428,7 +428,7 @@ function renderBossBook(){
   return {id:g.id,region,name:g.name,art:g.art,tint:g.color,wins:g.wins,forest:true}
  }));
  for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,tint:g.color,art:g.art,wins:g.wins,forest:true})}
- for(const c of all)c.guardian=DumiGuardians.info(records,c.id);
+ for(const c of all){c.guardian=DumiGuardians.info(records,c.id);c.art=c.guardian.art;c.name=c.guardian.name}
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
   ['all','전체',()=>true],
@@ -444,24 +444,24 @@ function renderBossBook(){
  const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스 전리품을 모으면 확정 소환할 수 있어요.'};
 
  function entry(c){
-  const g=DumiGuardians.info(records,c.id),num=String(all.indexOf(c)+1).padStart(2,'0');
-  const status=g.pieces>=g.need?'교환 가능':g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':'레벨 '+g.level;
-  const name=c.name;
+  const g=DumiGuardians.info(records,c.id),num=String(c.id).padStart(2,'0');
+  const status=g.pieces>=g.need?'확정 소환':g.attempts?'수집 '+g.attempts+'회':!g.owned?'미수집':g.egg?'부화 가능':'Lv.'+g.level;
+  const name=g.name;
   const portrait=`<img loading="lazy" src="${g.art||'assets/vector/light.svg'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">
    <button type="button" class="boss-tile" aria-haspopup="dialog">
-    <span class="boss-book-top"><span>${num}</span><b>${status}</b></span>
+    <span class="boss-book-top"><span>ST. ${num}</span><b>${status}</b></span>
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
-    <small>${g.owned?DumiSquad.element(g.id)+' · '+g.form:g.material+' '+g.pieces+' / '+g.need}</small>
+    <small>${g.owned?g.form+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
-    <div class="boss-sheet-head"><b>No. ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
+    <div class="boss-sheet-head"><b>STAGE ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
     <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]||newMaps[c.id]?.tip||''}</p></div>
-    ${g.wins?DumiGuardians.bondPanel(g,false,true):''}
+    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?c.region+'의 마지막 보스예요.':guardianTales[c.id]||'')}</p></div>
+    ${g.wins||g.pieces||g.attempts?DumiGuardians.bondPanel(g,false,true):''}
     ${DumiGuardians.card(records,c.id)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
     <div role="status" class="pin-note"></div>
@@ -474,10 +474,11 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 편성에서 자동 소환할 보스를 선택하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><p class="bond-guide">노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 30% · 미획득 67%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</p><button class="primary" id="bossForge">전리품으로 확정 소환</button><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스를 선택하면 전리품과 수집 효과를 볼 수 있어요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 30% · 미획득 67%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.querySelector('#bossForge').disabled=runOpen;
  panel.querySelector('#bossForge').onclick=()=>{
   window.forestAlbum.open('boss')
-  document.getElementById('forestAlbum')?.addEventListener('close',()=>{if(mode==='records')renderBossBook()},{once:true})
+  document.getElementById('forestAlbum')?.addEventListener('close',()=>{if(mode==='records'&&recordTab==='bosses')renderBossBook()},{once:true})
  }
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
@@ -487,7 +488,7 @@ function renderBossBook(){
    const scene=scenery(id);
    const preview=sheet.querySelector('.boss-preview');
    if(scene)preview.style.backgroundImage='linear-gradient(90deg,#04192099,#102b291a,#04192099),url("'+scene+'")';
-   sheet.showModal();sheet.scrollTop=0;
+   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
    const note=sheet.querySelector('.pin-note');
    if(note)note.textContent='';
   };
@@ -910,7 +911,7 @@ function renderResultLayout(result,nav){
 
 
  const rewards=(result.reward||'')+journeyReport(state.journeyReward)+DumiGrowth.report(state)+renderRareLoot();
- return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상'+(state.difficulty!=='normal'?' <span class="hero-reward-tag">'+difficultyName(state.difficulty)+(state.difficulty==='easy'?' · BP 감소 · 아이템 없음':' ×2')+'</span>':'')+'</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions"><button class="primary" id="mainMenu">메인으로</button><button class="secondary" id="restart">다시 도전</button></div><div class="victory-nav">'+nav+'</div></div>';
+ return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상'+(state.difficulty!=='normal'?' <span class="hero-reward-tag">'+difficultyName(state.difficulty)+(state.difficulty==='easy'?' · BP 감소 · 아이템 없음':' ×2')+'</span>':'')+'</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions"><button class="primary" id="mainMenu">메인으로</button><button class="secondary" id="restart">다시 도전</button></div><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></div>';
 }
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){
@@ -969,7 +970,10 @@ if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)ret
  else if(name==='paused')html='<header class="pause-heading"><img src="'+jobSprites[DumiRecords.journey(records).form]+'" alt=""><div><h1>모험 일시정지</h1><span>Lv.'+state.level+'　·　'+Math.floor(elapsed/60)+'분 '+Math.floor(elapsed%60)+'초　·　처치 '+state.kills+'마리</span></div></header><button class="primary" id="resume">계속하기</button><button class="secondary" id="restart">처음부터</button><button class="secondary" id="dialogSettings">게임 설정</button><button class="secondary" id="mainMenu">중도 종료</button>';
  else if(name==='cleared'){let sec=Math.max(1,Math.floor(elapsed));if(!bestClear||sec<bestClear){bestClear=sec;try{gameStorage.setItem('dumi-clear-best',bestClear)}catch{}}result=renderVictory(sec)}
  else{const panel=$('dialog');panel.classList.add('victory-panel');panel.style.setProperty('--victory-light','#b5c6a3');panel.style.setProperty('--victory-ink','#24503a');panel.style.setProperty('--victory-paper','#fff6e8');result={summary:'<div class="victory-hero defeat-hero"><img class="victory-character" src="'+jobSprites[DumiRecords.journey(records).form]+'" alt=""><div class="victory-heading"><span>'+mapConfig(state.mapStage).name+' · '+(difficultyName(state.difficulty))+'</span><h1 role="alert">모험 실패</h1><b>Lv.'+DumiRecords.journey(records).level+' · '+DumiRecords.journey(records).name+'</b></div></div><div class="victory-stats defeat-stats"><div><span>생존 시간</span><b>'+Math.floor(state.time)+'초</b></div><div><span>수집</span><b>'+state.count+'개</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div>'};}
- const nav='<button class="secondary dialog-records" id="dialogRecords">모험 기록실</button><button class="secondary dialog-records" id="dialogCollection">듀미 성장</button><button class="secondary dialog-records" id="dialogHelp">게임 방법</button>';if(result)html=renderResultLayout(result,nav);else if(name!=='ready')html+=nav;$('dialog').innerHTML=html;if(result)DumiHub.result($('dialog'),name==='cleared');if(name==='cleared')DumiGuardians.bind($('dialog'));if(name==='ready')mountLobby(DumiCollection.byId(records.selected));$('dialog').querySelector('[data-guest-signup]')?.addEventListener('click',()=>window.DumiSave.openGuestGate(true));$('dialog').querySelector('[data-guest-login]')?.addEventListener('click',()=>window.DumiSave.openGuestGate());syncLobbyStart();if(window.DumiSave?.guestTrialUsed()&&$('restart'))$('restart').textContent=runOpen?'체험 종료 후 로그인':'로그인하고 다시 도전';$('dialogRecords').onclick=()=>openRecords();$('dialogCollection').onclick=()=>openRecords('collection');$('dialogHelp').onclick=openHelp;if($('openMarket')){$('openMarket').onclick=()=>DumiMarket.open(true);$('openGear').onclick=()=>DumiMarket.open('gear');$('openItems').onclick=()=>DumiMarket.open(false)}if($('freeField'))$('freeField').onclick=()=>hasMemberAccess()?openFreeField():window.DumiSave?.openGuestGate();if($('lobbyTutorial'))$('lobbyTutorial').onclick=()=>openTutorial(true);if($('lobbyGift'))$('lobbyGift').onclick=()=>hasMemberAccess()?openGift():window.DumiSave?.openGuestGate();updateMemberLocks();if($('chooseCharacter'))$('chooseCharacter').onclick=()=>openRecords('collection');if($('heroStatsOpen'))$('heroStatsOpen').onclick=()=>openRecords('stats');if($('chooseStage'))$('chooseStage').onclick=()=>show('stages');if($('mainMenu'))$('mainMenu').onclick=()=>runOpen?askAdventureExit():returnMain(name==='cleared');if($('start'))$('start').onclick=()=>{if(window.DumiSave?.isRestoring?.()||window.DumiSave?.isBusy())return;if(!window.DumiSave?.isSignedIn()&&window.DumiSave?.guestTrialUsed())window.DumiSave.openGuestGate();else openStageBrief(records.selectedStage,'ready')};if($('restart'))$('restart').onclick=reset;if($('resume'))$('resume').onclick=resume;if($('dialogSettings'))$('dialogSettings').onclick=()=>window.DumiAudio?.openSettings();
+ const nav='<button class="secondary dialog-records" id="dialogRecords">모험 기록실</button><button class="secondary dialog-records" id="dialogCollection">스탯</button><button class="secondary dialog-records" id="dialogHelp">게임 방법</button>';if(result)html=renderResultLayout(result,nav);else if(name!=='ready')html+=nav;$('dialog').innerHTML=html;if(name==='ready')mountLobby(DumiCollection.byId(records.selected));$('dialog').querySelector('[data-guest-signup]')?.addEventListener('click',()=>window.DumiSave.openGuestGate(true));$('dialog').querySelector('[data-guest-login]')?.addEventListener('click',()=>window.DumiSave.openGuestGate());syncLobbyStart();if(window.DumiSave?.guestTrialUsed()&&$('restart'))$('restart').textContent=runOpen?'체험 종료 후 로그인':'로그인하고 다시 도전';$('dialogRecords').onclick=()=>openRecords();$('dialogCollection').onclick=()=>openRecords(result?'stats':'collection');$('dialogHelp').onclick=openHelp;if($('openMarket')){$('openMarket').onclick=()=>DumiMarket.open(true);$('openGear').onclick=()=>DumiMarket.open('gear');$('openItems').onclick=()=>DumiMarket.open(false)}if($('freeField'))$('freeField').onclick=()=>hasMemberAccess()?openFreeField():window.DumiSave?.openGuestGate();if($('lobbyTutorial'))$('lobbyTutorial').onclick=()=>openTutorial(true);if($('lobbyGift'))$('lobbyGift').onclick=()=>hasMemberAccess()?openGift():window.DumiSave?.openGuestGate();updateMemberLocks();if($('chooseCharacter'))$('chooseCharacter').onclick=()=>openRecords('collection');if($('heroStatsOpen'))$('heroStatsOpen').onclick=()=>openRecords('stats');if($('chooseStage'))$('chooseStage').onclick=()=>show('stages');if($('mainMenu'))$('mainMenu').onclick=()=>runOpen?askAdventureExit():returnMain(name==='cleared');if($('start'))$('start').onclick=()=>{if(window.DumiSave?.isRestoring?.()||window.DumiSave?.isBusy())return;if(!window.DumiSave?.isSignedIn()&&window.DumiSave?.guestTrialUsed())window.DumiSave.openGuestGate();else openStageBrief(records.selectedStage,'ready')};if($('restart'))$('restart').onclick=reset;if($('resume'))$('resume').onclick=resume;if($('dialogSettings'))$('dialogSettings').onclick=()=>window.DumiAudio?.openSettings();
+ if($('resultBossBook'))$('resultBossBook').onclick=()=>{bossBookFilter='all';openRecords('bosses')};
+ if(name==='cleared')DumiGuardians.bind($('dialog'));
+ if(result)DumiHub.result($('dialog'),name==='cleared');
 }
 function syncLobbyStart(){const el=$('start');if(!el||mode!=='ready')return;const signed=window.DumiSave?.isSignedIn(),restoring=window.DumiSave?.isRestoring?.();el.disabled=!!restoring;el.textContent=restoring?'계정 확인 중…':!signed&&window.DumiSave?.guestTrialUsed()?'로그인하고 모험하기':'모험하기';}
 document.addEventListener('dumi-auth-state',syncLobbyStart);
