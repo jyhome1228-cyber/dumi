@@ -1479,16 +1479,16 @@ function dumiHit(e,amount,crit,field){
  let lift=0;
  for(let i=rows.length-1;i>=0;i--){
   rows[i].style.marginTop=-lift+'px';
-  lift+=rows[i].classList.contains('is-critical')?33:26;
+  lift+=rows[i].classList.contains('is-critical')?36:29;
  }
  setTimeout(()=>n.remove(),720)
 }
 (()=>{
  const css=document.createElement('style');
  css.textContent=`
- .dyumi-hit{pointer-events:none;z-index:9999;white-space:nowrap;font:1000 29px/1 "Arial Black",Arial,sans-serif;letter-spacing:-.045em;color:#fff; -webkit-text-stroke:6px #291525;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #2b1124);transition:margin-top .09s ease-out;animation:dyumi-rise .7s ease-out forwards}
+ .dyumi-hit{pointer-events:none;z-index:9999;white-space:nowrap;font:1000 29px/1 "Arial Black",Arial,sans-serif;letter-spacing:.045em;color:#fff; -webkit-text-stroke:6px #291525;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #2b1124);transition:margin-top .09s ease-out;animation:dyumi-rise .7s ease-out forwards}
  .dyumi-hit.is-critical{font-size:37px}
- .dyumi-hit:after{content:attr(data-value);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.6px transparent;background:linear-gradient(#ff5100 12%,#ff9200 48%,#ffeb50 90%);background-clip:text;-webkit-background-clip:text}
+ .dyumi-hit:after{content:attr(data-value);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1px transparent;background:linear-gradient(#ff5100 12%,#ff9200 48%,#ffeb50 90%);background-clip:text;-webkit-background-clip:text}
  .dyumi-hit.is-critical:after{background-image:linear-gradient(#da0018 8%,#ff193d 38%,#ff46a3 72%,#ffa5e5 98%)}
  .dyumi-hit.is-critical:before{content:'';position:absolute;right:100%;top:7%;width:.8em;height:.85em;background:radial-gradient(white 38%,#ffe568 52%,#ff8700 70%);clip-path:polygon(0 4%,39% 25%,53% 0,67% 27%,99% 14%,82% 48%,100% 80%,66% 71%,46% 100%,32% 69%,0 81%,20% 48%)}
  @keyframes dyumi-rise{0%{transform:translate(-50%,-80%) scale(.72)}14%{transform:translate(-50%,-110%) scale(1.1)}28%{transform:translate(-50%,-116%)}70%{opacity:1}100%{transform:translate(-50%,calc(-116% - 28px));opacity:0}}`;
