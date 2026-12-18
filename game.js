@@ -426,10 +426,6 @@ function renderBossBook(){
  }));
  for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,hp:newMaps[n].hp,skills:fieldSkills[n]||fieldSkills[newMaps[n].base],tint:g.color,art:g.art,wins:g.wins,forest:true})}
  for(const c of all){c.guardian=DumiGuardians.info(records,c.id);c.art=c.guardian.art;c.name=c.guardian.name}
- for(const [id,region] of Object.entries({abyss:'심연',machine:'기계',giant:'협곡',liquid:'액체'})){
-  const g=DumiGuardians.info(records,id)
-  if(!all.some(c=>String(c.id)===id))all.push({id,region,name:g.name,guardian:g,art:g.art,tint:g.color,wins:g.wins,forest:true})
- }
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
   ['all','전체',()=>true],
@@ -477,7 +473,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스 한 종류를 처음 수집하면 공격력이 1 올라요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 2% · 미획득 95%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))+group('히든 챌린지',all.slice(31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스 한 종류를 처음 수집하면 공격력이 1 올라요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 2% · 미획득 95%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelector('#bossForge').disabled=runOpen;
  panel.querySelector('#bossForge').onclick=()=>{
   window.forestAlbum.open('boss')
