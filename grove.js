@@ -931,7 +931,7 @@ function openGrove(wreck=false){
  function fieldDrops(e){
   if(!Number.isFinite(e.u)||!Number.isFinite(e.v))return;
   if(e!==bossMob&&!wreck){
-   const bp=free?(e.golden?45:2):DumiRecords.mobPayout(state.difficulty);
+   const bp=e.dropBP??50;
    const coin=entity('glade-item bp-flight',e.u,e.v,38,battleDropArt);
    fitDrop(coin,e);coin.img.remove();lootIcon(coin.el,coinArt(bp));
    coin.el.style.pointerEvents='none';
