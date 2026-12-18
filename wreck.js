@@ -6,7 +6,7 @@ function createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,ite
  const art=window.DumiAbyssArt,start=elapsed;
  const deep=raid.phase===2,hp=heroHP(deep?1875:375);
  root.classList.toggle('shallows',!deep);
- const king=entity('wreck-king',800,deep?490:429,deep?430:234,deep?art.abyssFront:art.normalLeft);
+ const king=entity('wreck-king',800,deep?490:429,deep?430:305,'assets/guardians/ancient-abyss.webp');
  game.classList.add('boss-active');
  boss=Object.assign(king,{big:true,deep,c:{name:deep?'심연의 듀라켄':'듀라켄',hex:'#6ff3ff'},hp,maxHp:hp,x:.5,z:0,introUntil:start+1.25});
  bossHP();immuneUntil=Math.max(immuneUntil,start+2);
@@ -23,6 +23,9 @@ function createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,ite
  function zone(type,u,v,r,delay,life,damage){
   const el=circle('wreck-zone '+type,u,v,r);
   el.dataset.cast=type;
+  const art=node('abyss-impact',el);art.style.animationPlayState='paused';
+  art.style.setProperty('--mirror',u>800?-1:1);
+  art.style.setProperty('--life',life+'s');
   zones.push({el,u,v,r,type,fire:elapsed+delay,end:elapsed+delay+life,damage,delay})
  }
  function fan(q,n,spread,power){
@@ -117,15 +120,15 @@ function createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,ite
    const q=zones[i];
    if(elapsed>=q.end){q.el.remove();zones.splice(i,1);continue}
    const d=dist(q,me);
-   DumiKinetic.paint(q.el,q.type,elapsed-q.fire,q.end-q.fire,q.type==='cloud'?'ink':'sea');
+
    if(elapsed<q.fire){
     q.el.style.setProperty('--charge',1-(q.fire-elapsed)/q.delay);
     if(q.type==='vortex'&&d<270)move(me,(q.u-me.u)*dt*.56,(q.v-me.v)*dt*.56)
    }else{
-    q.el.classList.add('active');
+    if(!q.el.classList.contains('active')){q.el.classList.add('active');q.el.firstElementChild.style.animationPlayState='running'}
     if(d<q.r){hurt(q.damage);if(mode!=='running')return}
    }
   }
-  if(elapsed>=drop){if(items.length<3)item(nativeAbyssDropKind());drop=elapsed+(hero?8:6)}
+  if(raid.difficulty!=="easy"&&elapsed>=drop){if(items.length<3)item(nativeAbyssDropKind());drop=elapsed+(hero?8:6)}
  }
 }

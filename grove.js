@@ -142,6 +142,12 @@ function openGrove(wreck=false){
   const el=node('glade-object '+cls);el.style.width=size+'px';el.style.height=size+'px';
   const img=document.createElement('img');img.alt='';img.draggable=false;img.src=url;el.append(img);
   const q={el,img,u,v,size};
+  if(cls==='wreck-king'){
+   q.directSprite=true;
+   img.alt=raid.phase===2?'심연의 듀라켄':'듀라켄';
+   img.onerror=()=>{img.onerror=null;img.src=window.krakenBackup||window.DumiAbyssArt.abyssFront};
+   if(img.complete&&!img.naturalWidth)img.onerror()
+  }
   if(directRaid&&cls.endsWith('-lord')){
    q.directSprite=true;
    el.classList.add('direct-guardian');
@@ -242,6 +248,7 @@ function openGrove(wreck=false){
   return null
  }
  function rare(kind,item){
+  if(state.difficulty==='easy'&&!free)return false;
   const p=spot(120);if(!p)return false;
   const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);
   q.kind=kind;q.item=item;q.until=elapsed+32;
@@ -277,6 +284,7 @@ function openGrove(wreck=false){
   }
  }
  function item(id,p=spot(105)){
+  if(!free&&state.difficulty==='easy'&&id!=='exit'&&id!=='xp')return;
   if(!p)return;
   const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='mana'||id==='exit'?'assets/crystal.webp':id==='light'?'assets/guardians/sun.webp':'assets/vector/'+id+'.svg');
   o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
@@ -827,6 +835,7 @@ function openGrove(wreck=false){
  const pressure=createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
  const floorLoot=[];
  function dropLoot(e){
+  if(state.difficulty==='easy'&&!free)return;
   if(floorLoot.length>=18)return;
   const loot=DumiMarket.roll();
   if(!loot)return;
@@ -1089,7 +1098,7 @@ function openGrove(wreck=false){
    fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
    bossMob=fight.boss;camera();skillUI()
   }
-  if(sea&&elapsed>=bubbleAt){
+  if(state.difficulty!=='easy'&&sea&&elapsed>=bubbleAt){
    const bubble=item('berry',spot(190));
    if(bubble){bubble.el.classList.add('sea-heal');bubbleAt=elapsed+DumiExpansion.byStage(7).field.bubbleEvery}
   }
@@ -1097,7 +1106,7 @@ function openGrove(wreck=false){
   if(!free&&!fieldRaid&&!sweep&&state.level>=CLEAR_LEVEL){
    sweep=true;shipAt=null;say(!bossDone?bossName+' 격파 후 남은 적을 정리하세요':'마지막 전투  ·  남은 적을 모두 처치하세요')
   }
-  if(!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
+  if(state.difficulty!=="easy"&&!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
    const orb=item('life',spot(230)||spot());
    if(orb){lifeAt=null;node('glade-tag',orb.el).textContent='생명구슬';say('생명구슬이 나타났어요!')}
   }
@@ -1231,7 +1240,7 @@ function openGrove(wreck=false){
     raid.transitionAt=0;regionShown=-1;updateRegion();
     // Never carry a defeated body into the deep phase, even on a skipped transition.
     field.querySelectorAll('.wreck-king.encounter-break').forEach(el=>el.remove());
-    battle=beginPhase();bossMob=boss;skillUI()
+    battle=beginPhase();bossMob=boss;camera();skillUI()
    }
    tickRareField();
    if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();

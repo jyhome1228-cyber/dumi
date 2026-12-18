@@ -37,6 +37,7 @@ const DumiMarket=(()=>{
  const count=(r,o)=>Math.max(0,Math.min(999999,Math.floor(Number(r.fieldBag?.[o.id])||0)));
  const seen=o=>records.fieldSeen?.[o.id]||count(records,o);
  function roll(random=Math.random){
+  if(typeof state!=='undefined'&&state?.difficulty==='easy'&&!state.fieldSession)return null;
   if(random()>=.12)return null;
   let v=random()*100;
   const pool=pools[weights.findIndex(w=>(v-=w)<0)];

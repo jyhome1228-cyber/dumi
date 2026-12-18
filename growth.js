@@ -43,7 +43,7 @@ const DumiGrowth=(()=>{
  function exchangeMaterials(r,id){return resolveCollect(r,id,null,true)}
  function settle(r,s,result){
   if(s.mapStage<1||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
-  const won=result==='cleared',fruit=won?1:0;
+  const won=result==='cleared',fruit=won&&s.difficulty!=='easy'?1:0;
   const xp=won?100:Math.min(50,clamp(s.kills)*2);
   const rows=[];
   r.growthFruit=clamp(clamp(r.growthFruit)+fruit);
