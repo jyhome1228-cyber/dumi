@@ -4,15 +4,20 @@
 article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}footer div{display:flex;gap:4px}
 @media(max-width:600px){footer div:last-child{display:grid;grid-template-columns:repeat(2,1fr)}footer button{padding:4px;min-width:40px;font-size:12px}footer{bottom:1%;align-items:flex-end}aside,nav{gap:3px}aside button{padding:4px;font-size:11px}article{min-width:0}}
 </style>
-<canvas></canvas><nav><article>초보자의 숲 · 체험<progress max="100" value="100"></progress><small></small></article></nav>
+<canvas></canvas><nav><article>초보자의 숲<progress max="100" value="100"></progress><small></small></article></nav>
 <aside><button id="auto" class="on">자동 공격 ON</button><button id="exit">나가기</button></aside>
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 R 공격　 Shift 돌진　 D 또는 ↓↓ 내려찍기</div>
 <footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyD">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),end=$('section'),keys=new Set(),L=6000,H=720
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
-function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(4,innerHeight*(devicePixelRatio||1)/H,4096/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
+const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
+const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
+const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
+const tiles=new Map()
+function resize(){tiles.clear();W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
 const art=['local','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?'forest.webp':'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 const terrain=new Image;terrain.src='ledge.webp'
@@ -20,8 +25,8 @@ for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
  im.onerror=()=>{art[i]=fallback};im.src='wood/'+key+'.webp';art[i]=im
 }
-const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:100,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
-function spawn(x,f,i){const hp=i===8?170:i===5?80:(i-1)*10;foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
+function spawn(x,f,i){const hp=Math.ceil((i===8?170:i===5?80:(i-1)*10)*(power>=2?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=[a+270,a+925,411],d=[a+660,a+1260,242];floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
@@ -29,7 +34,8 @@ for(let j=0;j<4;j++){
 }
 const arena=[5000,L,584];spawn(2630,[2220,2900,584],5);const mid=foes.at(-1)
 spawn(5560,arena,8);const finalBoss=foes.at(-1);let spores=[]
-function finish(msg){paused=true;end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수정체 '+coins+'개<br>체험 기록과 보상은 저장되지 않아요.'}
+window.forestResult=()=>({time:t,kills:count,count:coins,hp:p.hp,won:finalBoss.hp<=0&&paused})
+function finish(msg){paused=true;if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 function leave(){if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 $('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#auto').textContent='자동 공격 '+(auto?'ON':'OFF')}
@@ -46,7 +52,7 @@ function castDown(){
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
-function hitFoe(e,base){
+function hitFoe(e,base){base+=atk;
  const damage=e.guard>t?Math.ceil(base*.3):base
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30])
@@ -152,12 +158,12 @@ function step(dt){
  }else for(let x of e.targets)pulse(x,578,93,'#ffb565')
  }
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y+e.lift)<55)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
- p.hp=Math.max(0,p.hp-(boss?9:4));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
+ p.hp=Math.max(0,p.hp-Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
  if(Math.hypot(o.x-p.x,o.y-p.y+40)<47&&t>p.hit&&t>p.dash){
- p.hp=Math.max(0,p.hp-6);p.hit=t+.95;return false
+ p.hp=Math.max(0,p.hp-Math.max(1,Math.round(6*power-def)));p.hit=t+.95;return false
  }
  return t<o.until
  })
@@ -173,6 +179,20 @@ function sprite(i,x,y,w,dir=-1){
 }
 function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
+// Resample static layers once per viewport instead of filtering every frame.
+function tile(id,img,sx,sy,sw,sh,x,y,w,h){
+ let layer=tiles.get(id)
+ if(!layer){
+  layer=document.createElement('canvas')
+  const scale=Math.min(canvas.height/H,sw/w,sh/h)
+  layer.width=Math.ceil(w*scale);layer.height=Math.ceil(h*scale)
+  const ctx=layer.getContext('2d')
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(img,sx,sy,sw,sh,0,0,layer.width,layer.height)
+  tiles.set(id,layer)
+ }
+ c.drawImage(layer,x,y,w,h)
+}
 function floor([a,b,y]){
  const ground=y===584,wood=y<300,sy=wood?410:0,sh=wood?370:385
  let top=y-(ground?38:wood?30:29)
@@ -182,11 +202,11 @@ function floor([a,b,y]){
  c.fillStyle=g;c.fillRect(a,y,b-a,160)
  for(let x=Math.floor(cam/720)*720;x<cam+W;x+=720){
  c.save();c.translate(x,top);if(x%1440){c.translate(720,0);c.scale(-1,1)}
- c.drawImage(terrain,155,0,1226,385,0,0,721,187);c.restore()
+ tile("grass",terrain,155,0,1226,385,0,0,721,187);c.restore()
  }
  }else{
  let w=b-a,h=Math.min(145,w*.295)
- c.drawImage(terrain,0,sy,1536,sh,a,top,w,h)
+ tile(sy+"-"+w,terrain,0,sy,1536,sh,a,top,w,h)
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -301,7 +321,7 @@ function effect([x,y,start,v,n,offset]){
   const r=(n===2?165:140)*(reduced?1:.7+.34*Math.min(1,z*4))
   c.rotate(reduced?0:(z-.2)*.9)
   const g=c.createLinearGradient(30,0,r,0);g.addColorStop(0,'#50ed9600');g.addColorStop(.72,'#4ad8a4ac');g.addColorStop(1,'#ffffda')
-  c.fillStyle=g;c.shadowBlur=10;c.shadowColor='#a4ffce'
+  c.fillStyle=g;c.shadowBlur=0;c.shadowColor='#a4ffce'
   c.beginPath();c.moveTo(14,-66);c.bezierCurveTo(r,-90,r+60,45,32,70);c.bezierCurveTo(r+10,24,r-35,-52,14,-66);c.fill()
   if(!reduced)for(let k=0;k<6;k++){
    c.save();c.translate(50+z*96+k*9,Math.sin(k*12.9+z*2)*67);c.rotate(z*5+k)
@@ -311,11 +331,11 @@ function effect([x,y,start,v,n,offset]){
  c.restore()
 }
 function draw(){
- c.imageSmoothingQuality='high'
+ c.imageSmoothingQuality='low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
  let w=Math.max(W,H*3),h=w/3
- c.drawImage(art[0],-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
+ tile("bg",art[0],0,0,art[0].naturalWidth,art[0].naturalHeight,-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
  }
  c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
@@ -346,14 +366,17 @@ function draw(){
  hero()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
- quakeBtn.disabled=cooldown>0
+ if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
  const hint=cooldown>0?'내려찍기 '+cooldown+'초':'내려찍기 준비'
  if(quakeHint.textContent!==hint)quakeHint.textContent=hint
  for(const o of fx)effect(o)
  c.restore()
- $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
+ if(hpBar.value!==p.hp)hpBar.value=p.hp;const line='HP '+p.hp+'　수집 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
+ if(info.textContent!==line)info.textContent=line
 }
+const hpBar=$('progress'),info=$('small');hpBar.max=maxHP
 let last=performance.now()
-function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
+function frame(now){if(document.hidden||now-last<15){requestAnimationFrame(frame);return}let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 </script></html>
