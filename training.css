@@ -75,3 +75,7 @@
 #trainingDungeon .td-boss.charging img{transform:scale(1.09,.87)}
 #trainingDungeon .td-boss meter{accent-color:#ff794e}
 #trainingDungeon .td-finish small{line-height:1.6}
+
+#trainingDungeon section{background:url(v2/forest.webp) 0 center/160% 100% no-repeat #1b634c}
+#trainingDungeon section:before{content:'';position:absolute;inset:79% 0 0;background:url(v2/ledge.webp) center top/auto 100% repeat-x;pointer-events:none}
+#trainingDungeon section .td-wave{top:70%!important;height:10%;border-radius:45%;background:linear-gradient(90deg,#389bcf,#b8ffff,#247cd6)}

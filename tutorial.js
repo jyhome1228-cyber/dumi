@@ -5,27 +5,28 @@ function openTutorial(fromSignup=false,continueRun){
  d.setAttribute('aria-label','첫걸음 던전');
  d.innerHTML=`<header><b>첫걸음의 숲</b><span></span><progress max="6" value="1"></progress><button data-skip>건너뛰기</button></header>
  <section><div class="td-guide" aria-live="polite"></div><div class="td-hero"><i></i><img alt="듀미"></div><div class="td-call" role="status"></div></section>
- <footer><button data-stick aria-label="이동 스틱"><i></i></button><div class="td-stats"><b></b><meter min="0" max="80" value="80"></meter><small></small></div><button data-key="Space">점프 <small>Space</small></button><button data-key="KeyR">듐 <small>R</small></button><button data-key="KeyF">필살 <small>F</small></button></footer>`;
+ <footer><button data-stick aria-label="이동 스틱"><i></i></button><div class="td-stats"><b></b><meter min="0" max="80" value="80"></meter><small></small></div><button data-key="Space">점프 <small>Space</small></button><button data-key="KeyR">듐 <small>D</small></button><button data-key="KeyF">필살 <small>F</small></button></footer>`;
  document.body.append(d);
  const q=s=>d.querySelector(s),field=q('section'),hero=q('.td-hero'),stick=q('[data-stick]'),keys=new Set(),events=new AbortController();
  const listen=(el,event,fn)=>el.addEventListener(event,fn,{signal:events.signal});
  const lessons=[
- ['노란 구슬을 모으세요','구슬을 누르거나 방향키·스틱으로 이동하세요.'],
+ ['노란 구슬을 모으세요','좌우로 이동하거나 구슬을 눌러 따라가세요.'],
  ['충격파 뛰어넘기','푸른 파도가 가까워지면 점프하세요.'],
- ['듐으로 적 3마리 처치','듐을 길게 누르면 가까운 적을 계속 공격해요.'],
+ ['듐으로 적 3마리 처치','D 또는 듐을 길게 누르면 가까운 적을 계속 공격해요.'],
  ['빛 아래로 이동하세요','금빛 원을 누르면 빛 아래로 이동해요.'],
  ['연습 보스 듀미코를 쓰러뜨리세요','붉은 원은 피하고 필살기와 듐으로 공격하세요.'],
  ['귀환 수정체로 이동','수정체를 눌러 이동하면 연습이 끝나요.']
  ];
- let x=170,y=375,z=0,vz=0,jumps=0,hp=80,phase=0,time=0,fire=0,inv=0,goal=null,frame,last=performance.now(),notice=0,done=false,ultimate=false,area=null,next=0,dx=0,dy=0,stickId=null,proceed=false;
+ let camera=0,x=170,y=440,z=0,vz=0,jumps=0,hp=80,phase=0,time=0,fire=0,inv=0,goal=null,frame,last=performance.now(),notice=0,done=false,ultimate=false,area=null,next=0,dx=0,dy=0,stickId=null,proceed=false;
  let readyJump=false,facing=1;
  const guide=q('.td-guide');
  function guideStep(name,hint){
   guide.innerHTML='<b>'+name+'</b><small>'+hint+'</small>'
  }
  const nodes=[],clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),dist=o=>Math.hypot(o.x-x,(o.y-y)*1.45);
- const pos=(el,a,b)=>{el.style.left=a/10+'%';el.style.top=b/5.5+'%';el.style.zIndex=Math.round(b)};
+ const pos=(el,a,b)=>{el.style.left=(a-camera)/10+'%';el.style.top=b/5.5+'%';el.style.zIndex=Math.round(b)};
  function spawn(kind,a,b,img,health=1){
+  if(kind!=='shot')b=kind==='xp'?405:440;
   const el=document.createElement('div');el.className='td-'+kind;
   if(img)el.innerHTML='<img alt="" src="'+img+'">';
   if(kind==='boss')el.innerHTML+='<meter min="0" max="12" value="12"></meter>';
@@ -46,15 +47,15 @@ function openTutorial(fromSignup=false,continueRun){
  function enter(n){
   for(const o of [...nodes])remove(o);
   phase=n;goal=null;area=null;next=time+.65;z=vz=jumps=0;fire=time;ultimate=false;
-  if(n===0)[[355,375],[555,290],[755,375]].forEach(([a,b])=>spawn('xp',a,b,'assets/vector/xp.svg'));
-  if(n===1)spawn('wave',x>500?-30:1030,370).speed=x>500?280:-280;
-  if(n===2)[[270,275],[535,435],[790,320]].forEach(([a,b])=>spawn('enemy',a,b,src(0,1,false,'purple')));
+  if(n===0)[[380,405],[780,405],[1190,405]].forEach(([a,b])=>spawn('xp',a,b,'assets/vector/xp.svg'));
+  if(n===1)spawn('wave',x>800?x-720:x+720,370).speed=x>800?280:-280;
+  if(n===2)[[270,275],[535,435],[790,320]].forEach(([a,b])=>spawn('enemy',a+490,b,src(0,1,false,'purple')));
   if(n===3){
-   const o=spawn('high',500,405,'assets/vector/light.svg');
+   const o=spawn('high',850,405,'assets/vector/light.svg');
    o.el.insertAdjacentHTML('beforeend','<i></i>')
   }
-  if(n===4)spawn('boss',x>500?230:770,350,bossArt(11)||src(3,1,false,'red'),12);
-  if(n===5)spawn('exit',x>500?240:760,355,'assets/crystal.webp');
+  if(n===4)spawn('boss',1240,350,bossArt(11)||src(3,1,false,'red'),12);
+  if(n===5)spawn('exit',1450,355,'assets/crystal.webp');
   paint()
  }
  function impact(o,damage){
@@ -104,11 +105,14 @@ function openTutorial(fromSignup=false,continueRun){
  }
  function update(dt){
   time+=dt;
-  let a=dx+Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
-  let b=dy+Number(keys.has('ArrowDown')||keys.has('KeyS'))-Number(keys.has('ArrowUp')||keys.has('KeyW'));
+  let a=dx+Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
+  let b=0;
   if(a||b)goal=null;
-  if(goal){a=goal.x-x;b=(goal.y-y)*1.45;if(Math.hypot(a,b)<10){goal=null;a=b=0}}
-  const len=Math.max(1,Math.hypot(a,b));x=clamp(x+a/len*dt*330,48,952);y=clamp(y+b/len*dt*228,255,505);
+  if(goal){a=goal.x-x;if(Math.hypot(a,b)<10){goal=null;a=b=0}}
+  const len=Math.max(1,Math.hypot(a,b));x=clamp(x+a/len*dt*330,48,1552);
+  camera=clamp(x-480,0,600)
+  field.style.backgroundPosition=(camera/6)+'% center'
+  for(const o of nodes)pos(o.el,o.x,o.y)
   vz-=1050*dt;z+=vz*dt;if(z<=0){z=vz=jumps=0}
   if(keys.has('KeyR'))shoot();
   if(a)facing=a<0?-1:1;pos(hero,x,y);hero.querySelector('img').style.transform='translateY('+(-z*field.clientHeight/550)+'px) scaleX('+facing+')';
@@ -118,11 +122,11 @@ function openTutorial(fromSignup=false,continueRun){
    if(o.kind==='impact'&&time>=o.expire){remove(o);continue}
    if(o.kind==='xp'&&dist(o)<65){remove(o);tell('구슬 '+(3-nodes.length)+' / 3');window.DumiAudio?.play('gift-pick')}
    if(o.kind==='wave'){
-    const prev=o.x;o.x+=dt*o.speed;pos(o.el,o.x,370);
+    const prev=o.x;o.x+=dt*o.speed;pos(o.el,o.x,440);
     if(Math.abs(o.x-x)<140&&z===0)tell('지금 점프!');
     if((prev-x)*(o.x-x)<=0||Math.abs(o.x-x)<14){
      if(z>24){enter(2);tell('회피 성공!');return}
-     o.x=x>500?-30:1030;o.speed=x>500?280:-280;tell('조금 더 일찍 점프해 보세요')
+     o.x=x>800?x-720:x+720;o.speed=x>800?280:-280;tell('조금 더 일찍 점프해 보세요')
     }
    }
    if(o.kind==='shot'){
@@ -165,10 +169,10 @@ function openTutorial(fromSignup=false,continueRun){
  }
  function tick(now){if(!d.open||done)return;update(clamp((now-last)/1000,0,.04));last=now;if(!done)frame=requestAnimationFrame(tick)}
  listen(d,'keydown',e=>{if(done||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(/^(Arrow(Left|Right|Up|Down)|Space|Key[WASDRF])$/.test(e.code)){e.preventDefault();keys.add(e.code);if(!e.repeat)press(e.code)}});
- listen(window,'keyup',e=>keys.delete(e.code));
+  if(/^(Arrow(Left|Right|Up|Down)|Space|Key[WASDRF])$/.test(e.code)){e.preventDefault();const k=e.code==='KeyD'?'KeyR':e.code==='ArrowUp'?'Space':e.code;keys.add(k);if(!e.repeat)press(k)}});
+ listen(window,'keyup',e=>keys.delete(e.code==='KeyD'?'KeyR':e.code==='ArrowUp'?'Space':e.code));
  listen(field,'pointerdown',e=>{if(done)return;
-  const r=field.getBoundingClientRect();goal={x:(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*550/r.height};
+  const r=field.getBoundingClientRect();goal={x:camera+(e.clientX-r.left)*1000/r.width,y:(e.clientY-r.top)*550/r.height};
   for(const o of nodes){
    if(!['high','xp','exit'].includes(o.kind))continue;
    const img=o.el.querySelector('img').getBoundingClientRect();
