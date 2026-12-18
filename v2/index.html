@@ -94,7 +94,7 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=wreck251"></script><script>
+<script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=trench24"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
@@ -801,7 +801,7 @@ function goldFight(e,dist){
  const owl=e===mid
  if(!e.slam&&Math.abs(dist)<525&&t>=e.next){
   e.skill=(e.turn||0)%(owl?2:3);e.turn=(e.turn||0)+1
-  e.title=frost?(owl?['서릿발','빙하 도약']:['빙주 폭발','눈보라','빙하 돌진'])[e.skill]:(owl?['은행잎 폭풍','수직 내려찍기']:['황금 불꽃','낙엽 소용돌이','삼중 돌진'])[e.skill]
+  e.title=routeId===24?(owl?['수정 집게','빙갑 도약']:['빙주 폭발','빙하 해류','해구 돌진'])[e.skill]:frost?(owl?['서릿발','빙하 도약']:['빙주 폭발','눈보라','빙하 돌진'])[e.skill]:(owl?['은행잎 폭풍','수직 내려찍기']:['황금 불꽃','낙엽 소용돌이','삼중 돌진'])[e.skill]
   e.slam=t+.92;e.next=t+(e.enraged?1.9:2.35)
   const mark=(x,kind,delay,life)=>hazards.push({e,x,kind,at:e.slam+delay,end:e.slam+delay+life})
   if(!e.skill)for(let k=-1;k<=1;k++)mark(clamp(p.x+155*k,50,L-50),owl?'leaf':'fire',.16*(k+1),.42)
@@ -1590,7 +1590,8 @@ else if(eclipse)Object.assign(widths,{2:76,3:110,4:115,5:205,8:340})
 else if(dusk)Object.assign(widths,{2:75,3:103,4:111,5:212,8:385})
 else if(brook)Object.assign(widths,{2:76,3:98,4:111,5:204,8:295})
 else if(routeId===25)Object.assign(widths,{2:89,3:112,4:93,5:227,8:304})
- else if(routeId===22)Object.assign(widths,{2:87,3:78,4:119,5:223,8:299})
+ else if(routeId===24)Object.assign(widths,{2:73,3:105,4:123,5:206,8:330})
+else if(routeId===22)Object.assign(widths,{2:87,3:78,4:119,5:223,8:299})
 else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
@@ -1734,6 +1735,11 @@ function creature(e){
    else if(brook&&e.i===8){tilt=-.045*wind;stretch=1+.018*glide-.055*wind}
    else if(e.i===8){lift+=20+8*glide;tilt=.024*glide-.056*wind;stretch=1+.02*wave-.05*wind}
   }else if(e.i>=4&&!(brook&&e.i===8))lift+=14
+ }else if(routeId===24){
+  const glide=reduced?0:Math.sin(t*2.6+e.start)
+  lift=(e.lift||0)+(e.i===8?12+6*glide:e.i===4?9+4*glide:0)
+  tilt=(e.i===2||e.i===4?.055:.023)*glide-.08*wind+.045*strike
+  stretch=1+(e.i===2?.05:.012)*glide-.04*wind
  }else if(zone===newMaps[23]&&flying&&e.i>=4){
   lift=e.lift||0;tilt=-.08*wind+.04*strike;stretch=1-.05*wind
  }else if(flying){
@@ -2088,7 +2094,7 @@ function draw(){bars.length=0;plates.length=0
  }else for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!celestial&&!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(eternal?'듀엘크를 격파하세요':dusk?'듀레이아를 격파하세요':ancient?names[5]+' 격파 후 이동하세요':thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':eclipse?'듀블랙혼을 격파하세요':lava?'듀플레아를 격파하세요':zone===newMaps[23]?'듀앵커를 격파하세요':routeId===25?'듀앵커를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
+ if(mid.hp>0&&p.x>2390)label(eternal?'듀엘크를 격파하세요':dusk?'듀레이아를 격파하세요':ancient?names[5]+' 격파 후 이동하세요':thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':eclipse?'듀블랙혼을 격파하세요':lava?'듀플레아를 격파하세요':zone===newMaps[23]?'듀앵커를 격파하세요':routeId===25?'듀앵커를 격파하세요':sea?'펄레이를 격파하세요':routeId===24?'빙갑의 크라벨을 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
