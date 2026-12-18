@@ -1,0 +1,63 @@
+html body #dialog #townOpen{display:block!important;width:auto!important;height:auto!important;min-height:33px;padding:6px 10px!important;color:#ffe9aa;background:#123f32f5;border:1px solid #efd080;border-radius:17px;font-weight:800;line-height:1.25;font-size:clamp(11px,1.2vw,16px);white-space:nowrap;pointer-events:auto}
+#townMap{box-sizing:border-box;width:min(96vw,950px);max-width:none;max-height:96dvh;margin:auto;padding:clamp(8px,2vw,20px);border:4px double #dbbe77;border-radius:19px;background:linear-gradient(135deg,#184a3d,#092c26);color:#fff2cc;box-shadow:0 15px 65px #001b14a6;font-size:clamp(13px,1.6vw,18px);letter-spacing:-.03em}
+#townMap::backdrop{background:#051e19b8;backdrop-filter:blur(4px)}
+#townMap :is(header,footer){display:flex;align-items:center;gap:10px}
+#townMap header{padding-bottom:9px}
+#townMap strong{font-size:1.2em;margin-right:auto}
+#townMap em{font-style:normal;color:#ffda83}
+#townMap button{cursor:pointer;background:#155c44;color:#fff5ce;font:inherit;font-weight:800;border:1px solid #e2c377;border-radius:9px;padding:0;min-height:40px;min-width:40px;touch-action:manipulation}
+#townMap section{position:relative;isolation:isolate;overflow:hidden;background:#407954 url('assets/forest.png') center/cover;border-radius:12px}
+#townMap section:before{content:'';position:absolute;inset:0;background:linear-gradient(var(--time,#032d250f),var(--tint,#4f790829));z-index:-1}
+#townMap [data-light="밤"]{--time:#0c1558cb}
+#townMap [data-light="노을"]{--time:#d258218c}
+#townMap [data-season="가을"]{--tint:#d55f1e66}
+#townMap [data-season="겨울"]{--tint:#bedfff93}
+#townMap [data-season="봄"]{--tint:#ff9eb54d}
+#townMap aside{position:absolute;left:12px;top:9px;background:#0c312dd6;border-radius:14px;padding:4px 11px;font-size:.82em}
+#townMap .town-sites{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:40px 2% 14px;row-gap:clamp(36px,8vh,76px)}
+#townMap [data-site]{display:flex;align-items:center;flex-direction:column;justify-content:end;background:none;border:none;box-shadow:none;min-width:0}
+#townMap [data-site] :is(img,svg){width:90%;height:clamp(48px,min(10vw,16vh),119px);object-fit:contain;filter:drop-shadow(0 4px 3px #092c2680);transform-origin:bottom}
+#townMap .planned :is(img,svg){filter:brightness(.42) saturate(.35);opacity:.82}
+#townMap .built :is(img,svg){animation:townBuild .55s var(--delay) backwards}
+#townMap [data-site] b{font-size:clamp(11px,1.5vw,16px);background:#0e372fee;padding:4px 6px;border-radius:5px;white-space:nowrap}
+#townMap [aria-pressed=true] b{color:#153d32;background:#ffe595}
+#townMap [data-site] small{background:#12261bcc;font-size:.75em;padding:2px 7px;border-radius:0 0 6px 6px}
+#townMap .built small{color:#b3ffca}
+#townMap .town-walk{position:absolute;z-index:-1;width:clamp(26px,5vw,53px);height:clamp(26px,5vw,53px);object-fit:contain;top:50%;left:calc(6% + var(--i)*18%);filter:drop-shadow(0 5px 3px #13361a8c);animation:townWalk 6s calc(-2s * var(--i)) infinite alternate ease-in-out,townHop .54s infinite alternate}
+#townMap .town-track{height:6px;background:#081f1b;border-radius:8px;margin:12px 0;overflow:hidden}
+#townMap .town-track i{display:block;height:100%;background:linear-gradient(90deg,#67d698,#ffda82)}
+#townMap footer small{display:block;color:#c0e5d5;margin-top:4px;word-break:keep-all}
+#townMap #townGo{margin-left:auto;white-space:nowrap;padding:9px 14px;background:linear-gradient(#15995d,#006342);min-height:44px}
+@keyframes townBuild{0%{opacity:0;scale:.66 .2}68%{scale:.98 1.08}85%{scale:1.04 .95}}
+@keyframes townWalk{to{translate:9vw 0}}
+@keyframes townHop{to{transform:translateY(-4px) rotate(4deg)}}
+@media(max-width:620px){
+ #townMap .town-sites{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px;padding:35px 0 7px}
+ #townMap [data-site] :is(img,svg){height:clamp(44px,8dvh,80px)}
+ #townMap .town-walk{top:84%;left:calc(68% + var(--i)*5%);width:24px}
+ #townMap #townGo{padding:7px}
+}
+@media(max-height:500px) and (min-width:621px){
+ #townMap{padding:6px 12px}
+ #townMap .town-sites{padding:8px 1%;row-gap:22px}
+ #townMap aside{top:auto;bottom:10%;left:auto;right:3%}
+ #townMap [data-site] :is(img,svg){height:13dvh}
+ #townMap .town-walk{height:27px;top:44%}
+ #townMap .town-track{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){#townMap *{animation:none!important}}
+html body #dialog .map-lobby[data-light]{box-shadow:inset 0 0 0 100vmax var(--townSky,#ffffff00),inset 0 -12vh 20vh var(--townGround,#71ae5117)}
+#dialog [data-light="밤"]{--townSky:#0d1c514f}
+#dialog [data-light="노을"]{--townSky:#f46d232f}
+#dialog [data-season="겨울"]{--townGround:#d6f3ff59}
+#dialog [data-season="봄"]{--townGround:#ffc1d52b}
+#dialog [data-season="가을"]{--townGround:#ef792541}
+@media(max-height:420px) and (min-width:621px){
+ #townMap .town-sites{row-gap:15px;padding:3px 1%}
+ #townMap [data-site] :is(img,svg){height:11dvh}
+}
+@media(max-height:615px) and (max-width:620px){
+ #townMap .town-sites{padding-top:28px;row-gap:3px}
+ #townMap [data-site] :is(img,svg){height:38px}
+ #townMap .town-track{margin:6px 0}
+}

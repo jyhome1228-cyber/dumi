@@ -80,6 +80,9 @@ function villageTerrain(w,h,size,blocks,bounds=null,combat=false){
  return {free,clear,route,spawn(x,y){const i=nearest(x,y);return i<0?null:point(i)}};
 }
 function mountVillage(world,images,active,party){
+ const enabled=active;
+ DumiTown.mount(world,images,party);
+ active=()=>enabled()&&!document.querySelector("#townMap[open]");
  const residents=villageResidents(world,party);
  const patrol=world.querySelector('#lobbyPatrol'),sprite=world.querySelector('#lobbySprite');
  const taps=new Set(),keys=new Map(),controller=new AbortController(),opts={signal:controller.signal};
