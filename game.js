@@ -446,7 +446,7 @@ function renderBossBook(){
 
  function entry(c){
   const g=DumiGuardians.info(records,c.id),num=String(c.id).padStart(2,'0');
-  const status=g.pieces>=g.need?'확정 소환':g.attempts?'수집 '+g.attempts+'회':!g.owned?'미수집':g.egg?'부화 가능':'Lv.'+g.level;
+  const status=(g.owned?'수집 완료':'미수집')+(g.pieces>=g.need?' · 확정 소환':g.attempts?' · 시도 가능 '+g.attempts+'회':g.egg?' · 부화 가능':g.owned?' · Lv.'+g.level:'');
   const name=g.name;
   const portrait=`<img loading="lazy" src="${g.art||'assets/vector/light.svg'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">

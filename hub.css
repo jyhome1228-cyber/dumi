@@ -355,3 +355,10 @@ html body #game #overlay #dialog.records-panel .boss-book-group .boss-sheet{
   }
  }
 }
+
+/* Only the collection grid masks unowned portraits. */
+@layer jade {
+  #game #overlay #dialog.records-panel .boss-book-card.unknown > button.boss-tile > .boss-book-art {
+    filter: grayscale(1) !important;
+  }
+}
