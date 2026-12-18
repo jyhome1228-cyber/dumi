@@ -130,7 +130,7 @@ html body #game #overlay:not(.splash) #dialog.dialog.stage-panel:has(.atlas){
  box-shadow:0 0 0 4px #09271e,0 18px 50px #001713a8,inset 0 0 0 3px #08261d!important;
  padding:0 clamp(12px,2vw,25px) 20px!important;scrollbar-width:thin;scrollbar-color:#b5a56e #102d24;isolation:isolate
 }
-#game #dialog .atlas-head{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;padding:15px 0 12px;background:#12362c;color:var(--brass);box-shadow:0 1px #947f4e;margin-bottom:15px}
+#game #dialog .atlas-head{position:relative;top:0;z-index:6;display:flex;align-items:center;gap:11px;padding:15px 0 12px;background:transparent;color:var(--brass);box-shadow:0 1px #947f4e;margin-bottom:15px}
 #game #dialog .atlas-head svg{width:36px;height:36px;flex:none}
 html body #game #overlay #dialog.stage-panel .atlas-head h1{color:#fff1c8!important;margin:0!important;border:none!important;background:none!important;box-shadow:none!important;width:auto!important;min-width:0!important;height:auto!important;padding:0!important;font-size:24px!important;line-height:1.3!important;text-shadow:0 2px #031d16!important}
 #game #dialog .atlas-progress{display:flex;align-items:center;gap:12px;margin-left:auto;color:var(--brass);font-size:13px}
@@ -172,3 +172,9 @@ html body #game #overlay #dialog.stage-panel .atlas nav button{width:100%!import
 #game #dialog.stage-panel .hc-cardbody .hc-loot{color:#ffe3a2!important;background:#09231f!important;border-color:#756943}
 #game #dialog.stage-panel .atlas nav em{font-style:normal}
 @media(max-width:700px){#game #dialog.stage-panel .atlas nav em{display:block}}
+/* Leave the frame visible at rest. Cover the moving map only while scrolling. */
+@supports (animation-timeline:scroll()) {
+ #game #dialog .atlas-head{position:sticky}
+ #game #dialog .atlas-head::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--jade-shell);opacity:0;animation:atlasScrollCover 1s linear both;animation-timeline:scroll(nearest block);animation-range:0px 10px}
+}
+@keyframes atlasScrollCover{from{opacity:0}to{opacity:1}}
