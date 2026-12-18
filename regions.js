@@ -1,0 +1,13 @@
+// Shared by the atlas and the side-scrolling battle frame.
+const newMaps=Object.fromEntries([
+ ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/sea/5',-23,'산호 사이로 흘러온 난파선의 흔적을 따라가세요.'],
+ ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/dew/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
+ ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','assets/guardians/ancient-7',-32,'가라앉은 부두를 지키는 수호자를 돌파하세요.'],
+ ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/frost/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
+ ['심연의 난파선',7,'assets/wreck','심연의 듀라켄','assets/guardians/ancient-abyss',25,'부서진 선체 깊은 곳에서 심연의 듀라켄이 깨어납니다.'],
+ ['새벽의 나이테',1,'v2/bloom/forest','새벽의 실바론','v2/bloom/8',26,'오래된 나이테를 따라 숲의 첫 아침으로 들어가세요.'],
+ ['거꾸로 흐르는 개울',2,'v2/dew/forest','회귀의 미르엘','v2/dew/8',43,'거슬러 오르는 물결을 넘어 시간의 샘을 찾으세요.'],
+ ['멈춰 선 정오',3,'v2/gold/forest','정오의 듀아우렐','v2/ginkgo/8',12,'해가 멈춘 숲에서 황금 수호자의 돌진을 피하세요.'],
+ ['어제의 노을',4,'v2/sunset/forest','황혼의 듀아리아','v2/ember/8',-19,'되풀이되는 저녁을 끝내고 밤으로 향하세요.'],
+ ['영원의 고목',1,'assets/mushroom','시간의 파수꾼','assets/guardians/ancient-12',-28,'고목에 봉인된 시간을 깨워 숲의 흐름을 되찾으세요.']
+].map(([name,base,bg,boss,art,hue,tip],i)=>[21+i,{name,base,bg:bg+'.webp',boss,art:art+'.webp',hue,tip,hp:4200+i*320}]))

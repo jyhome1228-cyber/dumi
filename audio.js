@@ -32,7 +32,7 @@ function bindTrackPicker(sel){
  const list=doc.getElementById('settingsTrackList'),toggle=doc.getElementById('settingsTrackToggle');
  if(!list||!toggle)return;trackChoices=[];
  for(const [i,[v,n]] of options.entries()){
-  if(i===0||i===2||i===23){const heading=doc.createElement('div');heading.className='settings-track-group';heading.setAttribute('role','presentation');heading.textContent=i===0?'기본':i===2?'일반 스테이지':'히든 챌린지 · 보스';list.append(heading)}
+  if(i===0||i===2||i===23){const heading=doc.createElement('div');heading.className='settings-track-group';heading.setAttribute('role','presentation');heading.textContent=i===0?'기본':i===2?'일반 스테이지':'특별 전투 · 보스';list.append(heading)}
   const option=doc.createElement('button');option.type='button';option.className='settings-track-option';option.dataset.track=v;option.setAttribute('role','option');
   const label=doc.createElement('span');label.textContent=n;option.append(label);
   const mark=doc.createElement('span');mark.className='settings-track-check';mark.textContent='✓';mark.setAttribute('aria-hidden','true');option.append(mark);

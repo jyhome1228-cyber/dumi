@@ -20,10 +20,6 @@ const DumiHub=(()=>{
   if(mode!=='ready')returnMain(false);
   if(mode!=='ready'||window.DumiSave?.guestTrialUsed())return;
   if(Number.isInteger(+id))return openStageBrief(+id,'ready',records.selectedDifficulty);
-  show('stages');
-  $('dialog').querySelector('[data-zone="4"]').click();
-  const b=$('dialog').querySelector('[data-hc-start="'+id+'"]');
-  if(b){b.scrollIntoView({block:'center'});if(!b.disabled)b.click()}
  }
  function bindBook(panel){
   battleDepth.portraits(panel);
@@ -47,13 +43,13 @@ const DumiHub=(()=>{
  }
  function result(panel,won){
   if(runOpen||state.fieldSession||window.DumiSave?.guestTrialUsed())return;
-  const n=state.mapStage,g=n>=6?DumiGuardians.info(records,n):null;
+  const n=state.mapStage,g=n>=6&&n<=20?DumiGuardians.info(records,n):null;
   const pinned=target();
   let title,detail,label,action;
   if(!won){
    const levels=['easy','normal','hero','legend'],lower=levels[levels.indexOf(state.difficulty)-1];
    title='다시 도전하기 전에';
-   detail=n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.';
+   detail=newMaps[n]?.tip||(n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.');
    label=lower?difficultyName(lower)+'로 준비':'듀미 강화';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('enhanceOpen')?.click()}};
   }else if(panel.querySelector(".guardian-reward")&&!g?.hatched){
@@ -62,6 +58,7 @@ const DumiHub=(()=>{
    title=g.name+'의 알';detail='무료로 부화한 뒤 전투 중 소환할 수 있어요.';label='부화하기';action=()=>DumiGrowth.open(g.id);
   }else if(pinned){
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
+  }else if(newMaps[n+1]){title=mapConfig(n+1).name;detail=newMaps[n+1].tip;label="다음 던전";action=()=>route(n+1)
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
    title='다음 모험 · '+mapConfig(n+1).name;
    detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 강화용 수정체를 모으세요.';
@@ -92,7 +89,6 @@ const DumiHub=(()=>{
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
   if(!found&&forest!=null)entries.push([mapConfig(forest).name+' 클리어',forest===5?'첫 수호자 도전':mapConfig(forest+1).name+' 도전',()=>openStageBrief(forest,'ready',records.selectedDifficulty)]);
   if(stage)entries.push([stage.name+' 격파','수호자 수집하기',()=>openStageBrief(+stage.id,'ready',records.selectedDifficulty)]);
-  if(found<25)entries.push(['히든 보스 도전','보스 도감 완성',()=>{$('chooseStage').click();$('dialog').querySelector('[data-zone="4"]').click()}]);
   entries.push(['수호자 육성','각성 도전',()=>openRecords('bosses')]);
   return {entries,found}
  }

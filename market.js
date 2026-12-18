@@ -329,7 +329,7 @@ const DumiMarket=(()=>{
   }
   function bossDetail(o){
    detail.insertAdjacentHTML('beforeend','<p>'+o.source+'</p><small>드롭 20% · 노멀 ×1 / 히어로 ×2</small>');
-   button('보스 도전',()=>{box.close();if(o.raid)DumiChallenge.open(o.raid);else openStageBrief(o.boss,'ready')})
+   if(!o.raid)button('보스 도전',()=>{box.close();openStageBrief(o.boss,'ready')})
   }
   function draw(){
    const book=tab===1,equip=tab===2||tab===5,history=tab===4;
