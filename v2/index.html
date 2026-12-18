@@ -70,7 +70,7 @@ const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:gold?'gold/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:gold?'ginkgo/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 function spawn(x,f,i){const hp=(lava||sea||frost)&&i===8?(stat('bossHP',99999)||(lava?2702:sea?2378:2126)):(lava||sea||frost)&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
@@ -161,7 +161,7 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
  if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':gold?'루아에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -511,7 +511,7 @@ function gardenFX(){
 
 function step(dt){
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':gold?'금여우 루아 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
+ if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
@@ -667,10 +667,19 @@ function floor([a,b,y]){
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:gold?{2:"금빛이",3:"도토링",4:"단풍콩",5:"은행부엉",8:"금여우 루아"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
+const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 const unitScale=.7,heroWidth=93*unitScale
-const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:82,3:95,4:105,5:186,8:248}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 // Normalized outlines of independently moving parts, with pivots inside the joint.
+const ginkgoParts={
+ 2:[[.53,.44,.37,0,1,0,1,1,.76,1,.67,.82,.56,.68,.47,.49,.49,.31]],
+ 3:[[.76,.58,.38,0,1,0,1,1,.67,1,.73,.82,.73,.58,.62,.37,.48,.24]],
+ 5:[[.27,.48,0,.32,.25,.38,.31,.56,.27,.71,.32,.88,0,.93],
+    [.69,.49,.67,.35,1,.32,1,.94,.61,.87,.64,.69,.61,.56]],
+ 8:[[.56,.46,.45,0,.88,0,.86,.19,.75,.22,.65,.34,.57,.53,.53,.45,.48,.36],
+    [.60,.61,.57,.53,.65,.34,.75,.22,.86,.19,1,.2,1,.48,.85,.47,.72,.53,.59,.72],
+    [.6,.8,.59,.72,.72,.53,.85,.47,1,.48,1,1,.55,1,.59,.88]]
+}
 const emberParts={
  2:[[.37,.59,0,0,.35,0,.28,.28,.34,.52,.36,.7,.31,.87,.32,1,0,1],
     [.61,.57,.69,0,1,0,1,1,.62,1,.59,.79,.58,.67,.65,.5,.62,.35]],
@@ -699,7 +708,7 @@ function drawEmber(e,im,w,h){
   const base=document.createElement('canvas')
   base.width=im.naturalWidth;base.height=im.naturalHeight
   const ctx=base.getContext('2d');ctx.drawImage(im,0,0)
-  const parts=(lava?lavaParts:sea?reefParts:emberParts)[e.i].map(([x,y,...pts])=>{
+  const parts=(lava?lavaParts:sea?reefParts:gold?ginkgoParts:emberParts)[e.i].map(([x,y,...pts])=>{
    const layer=base.cloneNode(),pen=layer.getContext('2d'),path=new Path2D()
    for(let j=0;j<pts.length;j+=2)path.lineTo(pts[j]*base.width,pts[j+1]*base.height)
    pen.clip(path);pen.drawImage(im,0,0)
@@ -716,7 +725,7 @@ function drawEmber(e,im,w,h){
  }
  for(const {layer,x,y} of rig.parts){
   const side=x<.5?-1:1,flap=Math.sin(t*(e.i===2?15:e.slam?11:4)+e.start)
-  const angle=lava?(e.i===5?side*.2*Math.sin(t*(e.slam?13:7)):Math.sin(t*6+e.start)*(e.cast>t?.26:.08)):sea?Math.sin(t*(e.i===4?9:4.6)+e.start+x*7)*(e.i===8?(e.slam?.091:.035):e.i===5?.14:.105):e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
+  const angle=gold?(e.i===8?Math.sin(t*3.6+y*9)*(e.lunge?.08:.044):e.i===5?side*(.1*flap-.27*Math.sin((e.slam?clamp(1-(e.slam-t)/.92,0,1):0)*Math.PI)):e.i===2?.25*flap:.08*Math.sin(t*6+e.start)):lava?(e.i===5?side*.2*Math.sin(t*(e.slam?13:7)):Math.sin(t*6+e.start)*(e.cast>t?.26:.08)):sea?Math.sin(t*(e.i===4?9:4.6)+e.start+x*7)*(e.i===8?(e.slam?.091:.035):e.i===5?.14:.105):e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
   c.save();c.translate((x-.5)*w,(y-1)*h);c.rotate(angle)
   c.scale(lava&&e.i===5?.91+.09*Math.cos(t*7):!lava&&!sea&&e.i===2?.82+.19*flap:1,1)
   c.drawImage(layer,-x*w-side*w*(lava?.008:sea?.009:e.i===2?.035:.014),-y*h,w,h);c.restore()
@@ -780,10 +789,12 @@ function creature(e){
   tilt=e===mid?.06*wave:e===finalBoss?.008*wave:e.rush>t?.09:.038*walk
   stretch=1+.021*wave+.02*walk-(e.cast>t?.12:0)-.055*Math.sin(wind*Math.PI)
  }
+ if(gold&&e===mid){tilt=.022*wave;stretch=1+.022*wave-.06*strike}
+ if(gold&&e===finalBoss){lift=e.slam&&e.skill===2?8*Math.abs(Math.sin(t*16)):0;tilt=e.slam&&e.skill===2?-.09:.014*wave}
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=lava?.005:sea?.006:frost?.009:sunset?.004:gold?.018:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(sunset?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ const pad=lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ c.save();c.translate(e.x,y+(sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
   stretch-=.10*kick+.10*strike
@@ -810,7 +821,7 @@ function creature(e){
    c.drawImage(im,d<0?0:im.naturalWidth*.69,0,im.naturalWidth*.31,im.naturalHeight,d<0?-w*.31:0,-h*.49,w*.31,h);c.restore()
   }
   c.drawImage(im,im.naturalWidth*.30,0,im.naturalWidth*.40,im.naturalHeight,-w*.20,-h,w*.40,h)
- }else if(sunset&&!reduced&&im.naturalWidth&&emberParts[e.i])drawEmber(e,im,w,h)
+ }else if((sunset||gold)&&!reduced&&im.naturalWidth&&(gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
  if(e.enraged)c.scale(unitScale,unitScale)
  if(e.enraged&&!lava&&!sea&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
@@ -932,7 +943,7 @@ function draw(){bars.length=0
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':gold?'은행부엉을 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
+ if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
