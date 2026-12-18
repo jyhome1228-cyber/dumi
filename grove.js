@@ -338,7 +338,7 @@ function openGrove(wreck=false){
  function rare(kind,item){if(wildMap)return false;
   if(state.difficulty==='easy'&&!free)return false;
   const p=spot(120);if(!p)return false;
-  const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);
+  const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);fitDrop(q);
   q.kind=kind;q.item=item;q.until=elapsed+32;
   node('glade-tag',q.el).textContent=kind==='crystal'?'보너스 수정체':item.grade;
   fieldRare.push(q);popup(item.name+' 발견!','#ffed94');return true
@@ -920,12 +920,20 @@ function openGrove(wreck=false){
  const floorLoot=[];
  state.bossScrolls=[];
  let featherUntil=0;
+ // Match the drawn monster, including depth, without altering pickup collision.
+ function fitDrop(q,e){
+  const side=parseFloat(e?.el?.style?.width)||e?.size||113*actorScale;
+  const ref=e?side*visualScale(e):side;
+  const pixels=Math.max(52,Math.min(96,ref*.55));
+  const size=Math.max(q.size,Math.round(pixels/scaleAt(q.v)));
+  q.el.style.width=q.el.style.height=size+'px';
+ }
  function fieldDrops(e){
   if(!Number.isFinite(e.u)||!Number.isFinite(e.v))return;
   if(e!==bossMob&&!wreck){
    const bp=free?(e.golden?45:2):DumiRecords.mobPayout(state.difficulty);
    const coin=entity('glade-item bp-flight',e.u,e.v,38,battleDropArt);
-   coin.img.remove();lootIcon(coin.el,coinArt(bp));
+   fitDrop(coin,e);coin.img.remove();lootIcon(coin.el,coinArt(bp));
    coin.el.style.pointerEvents='none';
    coin.el.animate?.([{translate:'0 0'},{translate:'0 -58px',offset:.34},{translate:'0 -12px',offset:.68},{translate:'0 -38px',opacity:0}],{duration:900});
    setTimeout(()=>coin.el.remove(),900);
@@ -933,7 +941,7 @@ function openGrove(wreck=false){
   const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24&&guardianTick?15+Math.floor(Math.random()*5):-1;
   if(i<0||floorLoot.length>=16)return;
   const q=entity('glade-item instant-pickup',e.u,e.v,48,battleDropArt);
-  q.img.remove();lootIcon(q.el,i);q.instant=i;q.expires=elapsed+24;q.readyAt=elapsed+.22;
+  fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;q.expires=elapsed+24;q.readyAt=elapsed+.22;
   q.el.title=i===5?'HP 회복':i===6?'MP 회복':i===13?'깃털 · 이동속도 1.3배 · 10초':'보스 소환서';
   q.el.animate?.([{translate:'0 0'},{translate:'0 -35px'},{translate:'0 0'}],{duration:290});
   floorLoot.push(q)
@@ -965,7 +973,7 @@ function openGrove(wreck=false){
    if(!pendingReward||!e.mobHits)return;
    const n=pendingReward,pos=land.spawn(e.u,e.v)||[e.u,e.v];
    const q=entity('glade-item lucky-drop',pos[0],pos[1],80,rewardIcon(n));
-   pendingReward=0;q.rewardId=n;q.expires=Infinity;q.readyAt=elapsed+.65;
+   fitDrop(q,e);pendingReward=0;q.rewardId=n;q.expires=Infinity;q.readyAt=elapsed+.65;
    q.label=(relicDefs[n]?.name||['심연의 문장','영혼 조각','성장 열매','듀브크 소환권','듀브크 조각','BP'][n-24])+(n===29?' +100':' +1');
    floorLoot.push(q);node('glade-tag',q.el).textContent=q.label;
    node('lucky-stars',q.el).textContent='✦　✧　✦';
@@ -978,7 +986,7 @@ function openGrove(wreck=false){
   const pos=land.spawn(e.u,e.v);
   if(!pos)return;
   const q=entity('glade-item market-drop',pos[0],pos[1],51,loot.art);
-  q.el.style.setProperty('--aura',loot.color);
+  fitDrop(q,e);q.el.style.setProperty('--aura',loot.color);
   q.el.dataset.tier=loot.tier;
   if(loot.tier>=2)node('glade-tag',q.el).textContent=loot.grade+' · '+loot.name;
   q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
@@ -1545,6 +1553,7 @@ function showBPDrop(bp,target){
  const icon=document.createElement('span');
  icon.style.cssText='position:fixed;pointer-events:none;z-index:99999;width:46px;height:46px;left:50%;top:36%;filter:drop-shadow(0 2px 3px #4226)';
  const r=target?.el?.getBoundingClientRect();
+ icon.style.width=icon.style.height=Math.max(56,Math.min(104,(r?.width||0)*.55))+'px';
  if(r?.width){icon.style.left=r.left+r.width/2+'px';icon.style.top=r.top+'px'}
  lootIcon(icon,coinArt(bp));document.body.append(icon);
  icon.animate?.([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-135%)',offset:.35},{transform:'translate(-50%,-80%)',offset:.75},{transform:'translate(-50%,-120%)',opacity:0}],{duration:1050});
