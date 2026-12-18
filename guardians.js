@@ -74,6 +74,7 @@ const DumiGuardians=(()=>{
   const exchange=g.pieces>=g.need,prize=g.owned?'영혼 조각 1개':g.name;
   const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
   const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 확정 소환':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small>'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">

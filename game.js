@@ -456,16 +456,16 @@ function renderBossBook(){
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
-    <div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
-    <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
+    <div class="folio-layout"><div class="folio-art"><div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
+    <div class="boss-preview"></div><div class="folio-origin"><strong>${name}</strong>${c.region} · ${DumiSquad.element(g.id)}</div></div><div class="folio-info">
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?fieldSkills[c.id].join(' · '):guardianTales[c.id]||'')}</p></div>
-    ${g.wins||g.pieces||g.attempts?DumiGuardians.bondPanel(g,false,true):''}
-    ${DumiGuardians.card(records,c.id)}
+    <div class="folio-story"><b>공격 패턴</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?fieldSkills[c.id].join(' · '):guardianTales[c.id]||'')}</p></div>
+    
+    ${DumiGuardians.card(records,c.id)}${DumiGuardians.bondPanel(g,false,true)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
     <div role="status" class="pin-note"></div>
     ${c.hp&&c.skills?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>노멀 최대 HP ${dungeonBossHP(c.hp,'normal',Number(c.id)).toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
-   </dialog></article>`
+   </div></div></dialog></article>`
  }
  const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
  const scenery=id=>newMaps[id]?newMaps[id].bg:+id<6?["v2/forest.webp","v2/bloom/forest.webp","v2/dew/forest.webp","v2/gold/forest.webp","v2/sunset/forest.webp","v2/moon/forest.webp"][+id]:'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
