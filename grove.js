@@ -215,7 +215,7 @@ function openGrove(wreck=false){
   const diving=elapsed<hopEnd;
   if(!sceneInputReady()||((giant||liquid)&&playerStunned())||state.hp<=0||(!diving&&elapsed<quakeAt))return false;
   if(!DumiStats.spend(diving?5:15,auto===true))return false;
-  lower();if(diving)hopStart=0;else quakeAt=elapsed+4*cooldown();grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
+  if(diving)hopStart=0;else quakeAt=elapsed+4*cooldown();grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;
   window.DumiAudio?.play('slam');me.landed=elapsed;battleDepth.foot(me,node,me.v,true);
   const radius=(!wreck&&activeTrait()==='orange'?246*1.15:246)*(1+.3*gift('quake')), killsBefore=state.kills;
   fieldSkills.pulse('#ffcb75',radius);const wave=node('grove-wave');Object.assign(wave.style,{left:me.u+'px',top:me.v+'px'});
@@ -318,42 +318,11 @@ function openGrove(wreck=false){
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
  rim.setAttribute('aria-hidden','true');
- const pads=[];
- for(const side of [-1,1]){
-  const places=free?(side<0?[[555,660],[450,610]]:[[1810,505],[1880,615]]):side<0?[[545,690],[438,709],[605,560],[345,648]]:[[1040,463],[944,491],[1100,718],[1240,685]];
-  const pt=places.find(([x,y])=>[-85,0,85].every(dx=>[-38,0,38].every(dy=>land.free(x+dx,y+dy))))||places.find(([x,y])=>land.free(x,y));
-  if(!pt)continue;
-  const [u,v]=pt,el=node('air-stone');
-  el.innerHTML='<div class="air-rock"><i></i><b></b></div><span>점프</span>';
-  Object.assign(el.style,{left:u+'px',top:v+'px',zIndex:Math.round(v-68),transform:'scale('+scaleAt(v)+')'});
-  pads.push({el,u,v,ready:0})
- }
- let ledge=null,restUntil=0,lift=0;
- function over(p){return ((me.u-p.u)/98)**2+((me.v-p.v)/51)**2<=1}
- function lower(){
-  if(ledge){ledge.ready=elapsed+4;ledge.el.classList.remove('occupied');ledge=null}
-  me.perched=false
- }
- function elevation(dt,rising,riding){
-  if(ledge&&(riding||elapsed>=restUntil||!over(ledge)||elapsed<dashEnd))lower();
-  if(!rising&&hopEnd&&!riding&&!ledge&&elapsed>=dashEnd){
-   ledge=pads.find(p=>elapsed>=p.ready&&over(p));
-   if(ledge){
-    lift=66;restUntil=elapsed+2.6;me.perched=true;ledge.el.classList.add('occupied');
-    impact({u:me.u,v:me.v-62},'#b2fff5')
-   }
-  }
-  for(const p of pads){
-   p.el.classList.toggle('cool',elapsed<p.ready);
-   p.el.classList.toggle('near',!riding&&!rising&&!ledge&&dist(me,p)<205&&elapsed>=p.ready);
-   if(p===ledge)p.el.style.setProperty('--time',Math.max(0,(restUntil-elapsed)/2.6))
-  }
-  const dest=ledge?66:0;
-  lift+=Math.sign(dest-lift)*Math.min(Math.abs(dest-lift),dt*510);
+ function updateHealthRim(){
   const ratio=state.hp/stateHpCap(state);
   rim.classList.toggle('danger',ratio<=.3&&ratio>0);
   rim.classList.toggle('critical',ratio<=.15&&ratio>0);
-  me.el.classList.toggle('perched',!!ledge)
+
  }
  const fieldSkills=createFieldSkills({node,me,targets,dist,strike,wreck,raid});
  const ring=node('glade-marker');ring.hidden=true;
@@ -378,7 +347,7 @@ function openGrove(wreck=false){
   if(elapsed>=q.until){q.el.remove();fieldRare.splice(fieldRare.indexOf(q),1)}
   else if(touchesPickup(q))collectRareField(q)
  }
- // Include the visible body and its ground position, including jumps and pads.
+ // Include the visible body and its ground position, including jumps.
  function touchesPickup(o){
   const dx=o.u-me.u,dy=o.v-o.size*scaleAt(o.v)*.5-me.v;
   // The flying rider occupies a larger, elevated silhouette.
@@ -735,7 +704,7 @@ function openGrove(wreck=false){
    const a=b.u+b.dx*step,c=b.v+b.dy*step;
    let gone=elapsed>b.end||!land.clear(b.u,b.v,a,c);
    b.u=a;b.v=c;
-   if(!gone&&b.hostile&&!me.perched&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
+   if(!gone&&b.hostile&&dist(b,me)<(16+32*actorScale)){if(hurt(b.power)&&b.shock)fight?.shock(b.shock);gone=true}
    else if(!gone&&!b.hostile){const e=targets().find(e=>!b.hitSet?.has(e)&&(!b.focus||b.focus===e)&&dist(e,b)<15+(e.big?72*bossScale:37*actorScale));if(e)gone=boltHit(b,e)}
    if(gone){if(b.hostile&&elapsed<b.end)fx.shatter(a,c,b.color);b.el.remove();bolts.splice(i,1);if(mode!=='running')return}else{
     const depth=scaleAt(c);
@@ -805,7 +774,7 @@ function openGrove(wreck=false){
    const du=e.ax*dt*(big?(angry?970:835):510),dv=e.ay*dt*(big?(angry?970:835):510);
    if(land.clear(e.u,e.v,e.u+du,e.v+dv)){e.u+=du;e.v+=dv}
    else{e.charge=0;impact(e,'#ffe999');e.stunnedUntil=elapsed+1.25}
-   if(dist(me,e)<(big?104:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
+   if(dist(me,e)<(big?104:66)*actorScale&&elapsed>=hopEnd ){hurt(big?44:21);e.charge=0;e.retreat=elapsed+.83}
    }else if(e.cast){ /* Hold the telegraphed aim. */ }else if(elapsed<e.retreat){
    const away=Math.atan2(e.v-me.v,e.u-me.u);
    move(e,Math.cos(away)*dt*136,Math.sin(away)*dt*110)
@@ -845,7 +814,7 @@ function openGrove(wreck=false){
     const angle=Math.atan2(me.v-e.v,me.u-e.u)+(e.phase<3?1:-1)*(d<165?2.45:1.58);
     move(e,Math.cos(angle)*dt*98*slow,Math.sin(angle)*dt*74*slow)
    }else if(d>(big?108:60))toward(e,e.route,dt*(chase?big?(angry?212:158):e.color==='red'?154:125:68)*slow);
-   if(d<(big?98:66)*actorScale&&elapsed>=hopEnd&&!me.perched){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
+   if(d<(big?98:66)*actorScale&&elapsed>=hopEnd ){hurt(big?22:12);e.retreat=elapsed+.84;e.think=e.retreat;e.route=[]}
    for(const other of nearbyMobs(e)){
     if(other===e)continue;
     const radius=big||other.big?148:111;
@@ -908,9 +877,9 @@ function openGrove(wreck=false){
    const cooldown=zero?1.02:hero&&!wreck&&bossMob?.hp>0?(sky?.84:sea?.8:.7):.65;
    if(hopStart>0&&elapsed<hopStart+cooldown)return;
    airJumpUsed=false;
-   hopBase=lift;
+   hopBase=0;
   }
-  lower();lift=0;grounded=false;hopStart=elapsed;hopEnd=elapsed+hopDuration;
+  grounded=false;hopStart=elapsed;hopEnd=elapsed+hopDuration;
   window.DumiAudio?.play('jump')
  }
  function dash(d,forward=0){
@@ -1028,19 +997,18 @@ function openGrove(wreck=false){
    look(me,...delta,stage(state.level),state.color)
   }
   const rising=elapsed<hopEnd;
-  elevation(dt,rising,riding);
+  updateHealthRim();
   if(elapsed<dashEnd)for(const e of [...targets()])if(e.lastDash!==dashEnd&&dist(me,e)<93){e.lastDash=dashEnd;strike(e,wreck?24:e.big?6:5,'stomp')}
   if(!rising&&hopEnd&&!riding){
    me.landed=elapsed;
-   battleDepth.foot(me,node,me.v-lift*scaleAt(me.v),false);
+   battleDepth.foot(me,node,me.v,false);
    window.DumiAudio?.play('touchdown')
   }
-  if(!rising&&hopEnd){grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;if(!ledge){impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}}
+  if(!rising&&hopEnd){grounded=true;hopEnd=0;airJumpUsed=false;mobileDoubleAt=null;{impact(me,'#d0ffc5');for(const e of [...targets()])if(dist(me,e)<126)strike(e,wreck?7:2,'stomp')}}
   // Keep the launch height through takeoff, then ease it out by touchdown.
   const t=rising?(elapsed-hopStart)/hopDuration:1;
   const hop=rising?hopBase*(1-t*t)+hopPeak*Math.sin(t*Math.PI):Math.hypot(...delta)>.01?Math.abs(Math.sin(elapsed*11))*8:0;
-  const approach=rising&&!riding&&pads.some(p=>elapsed>=p.ready&&over(p))&&elapsed-hopStart>.22;
-  const height=Math.max(hop+lift,approach?66:0);
+  const height=Math.max(0,hop);
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
   me.airHeight=height;
   let pack;
@@ -1080,7 +1048,7 @@ function openGrove(wreck=false){
    setTimeout(()=>after.remove(),280)
   }
   me.el.style.setProperty('--lift',Math.min(1,height/140).toFixed(2));
-  paint(me);if(ledge)me.el.style.zIndex=me.depthIndex=Math.round(me.v+64);camera();fieldSkills.follow(height,riding);pressure(bossMob)
+  paint(me);camera();fieldSkills.follow(height,riding);pressure(bossMob)
  }
  // Growth Forest events share the battle clock so pausing freezes every warning.
  const roots=[];
@@ -1165,7 +1133,7 @@ function openGrove(wreck=false){
     q.el.style.opacity=t< -1.2?0:t<0?.65:1;
     q.el.style.transform='translate(-50%,-50%) scale('+r/400+')';
     if(t>=0)fx.ring(800,545,r);
-    if(t>=0&&!q.hit&&!me.perched&&Math.abs(dist(me,{u:800,v:545})-r)<26){q.hit=true;hurt(30);if(mode!=='running')return}
+    if(t>=0&&!q.hit&&Math.abs(dist(me,{u:800,v:545})-r)<26){q.hit=true;hurt(30);if(mode!=='running')return}
    }
    return
   }
@@ -1198,7 +1166,7 @@ function openGrove(wreck=false){
  }
  function combatAssist(){
   if(raid?.machineTransitionUntil||raid?.clearPending||raid?.transitionAt||state.hp<=0||!sceneInputReady())return;
-  if((free?free.auto:autoAttackEnabled)&&!whaleActive()&&grounded&&!ledge&&elapsed>=hopEnd&&elapsed>=dashEnd&&elapsed>=quakeAt&&!playerStunned()){
+  if((free?free.auto:autoAttackEnabled)&&!whaleActive()&&grounded&&elapsed>=hopEnd&&elapsed>=dashEnd&&elapsed>=quakeAt&&!playerStunned()){
    let near=0;
    for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake(true);break}
   }
@@ -1468,7 +1436,7 @@ function openGrove(wreck=false){
 function startMapLoad(){
  const el=document.createElement('div'),n=state.mapStage;
  el.className='map-arrival';
- el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(difficultyName(state.difficulty))+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순으로 낙뢰가 떨어져요. 심판의 전기 고리는 점프하거나 공중 발판으로 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
+ el.innerHTML='<div><small>'+mapLabel(n)+'　·　'+(difficultyName(state.difficulty))+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'↑↑ 돌격　 ↓↓ 땅울림　 Lv.12부터 남은 적을 모두 처치하세요':n===20?'숫자 순으로 낙뢰가 떨어져요. 심판의 전기 고리는 점프로 피하세요':n===19?'급강하 표식에서 벗어나고, 신성한 심판이 시작되면 푸른 문양 안으로 이동하세요':n===18?'연속 돌진은 바위로 유도하고, 바람칼의 표식이 멈추면 이동하세요':n===17?'지진은 점프로 넘고, 절대 방어는 가까이서 ↓↓ 땅울림으로 깨세요':n===16?'재생 중 피해 25로 회복을 막고, 불멸의 폭발은 푸른 문양에서 피하세요':n===15?'파동은 점프로 넘고, 혼돈 폭발 때는 금빛 띠 위에 서세요':n===14?'중력장은 점프로 빠져나오고, 공간 돌진 경로에서 비켜나세요':n===13?'한 번 튕기는 탄환을 피하고, 거울 붕괴 때는 푸른 거울 안으로 들어가세요':n===12?'석탑 뒤에서 화살을 피하고, 시계 광선은 점프로 넘으세요':n===11?'큰 버섯 뒤에서 포자를 피하고, 환각 폭발 때는 붉은 실선 밖으로 이동하세요':n===10?'광선은 점프로 넘고 창세의 폭발 때는 푸른 별로 이동하세요':n===9?'기둥 뒤에서 돌풍을 피하고 천공의 폭풍이 불면 푸른 원을 따라가세요':n===8?'화염구는 흑요석 뒤에서 피하고 대폭발 때 푸른 빛으로 이동하세요':n===7?'해일은 점프로 넘고 소용돌이는 돌격으로 빠져나오세요':n===6?'얼음 화살은 바위 뒤에서 피하고 충격파는 점프로 넘으세요':n===5?'은빛 파동을 점프로 넘고 전멸 후 달의 제단으로 이동하세요':n===4?'민트빛 길로 불바람을 피하고 전멸 후 석등 사이로 이동하세요':n===3?'초록 잎 쪽으로 불꽃을 피하고 전멸 후 태양의 문으로 이동하세요':n===2?'푸른 물결을 피하고 Lv.12부터 전멸 후 돌다리 앞으로 이동하세요':n===1?'가시뿌리를 피하고 Lv.12부터 남은 적을 모두 처치하세요':stageStories[n][0])+'</span><i></i><b>모험 준비 중</b></div>';
  if(state.fieldSession)el.innerHTML='<div><small>자유 필드</small><strong>햇살 초원</strong><span>자유롭게 사냥하세요. BP와 아이템은 즉시 저장됩니다.</span></div>';
  const art=state.fieldSession?'assets/growth.webp':n===20?'assets/thunder-hall.webp':n===19?'assets/high-altar.webp':n===18?'assets/storm-wilds.webp':n===17?'assets/earth-temple.webp':n===15?'assets/first-dark.webp':n===14?'assets/zero-rift.webp':n===13?'assets/mirror-hall.webp':n===12?'assets/time-sands.webp':n===11?'assets/mushroom.webp':window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
  if(art){

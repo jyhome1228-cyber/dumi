@@ -1,4 +1,11 @@
 const DumiStats=(()=>{
+ const glyphs={
+  atk:'M5 19 18 6M9 18l-3-3 10-12 5-1-1 5-12 10M4 12l8 8M3 21l3-3',
+  def:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM12 6v11',
+  hp:'M12 21 4 13C-2 6 7 0 12 7 17 0 26 6 20 13ZM5 12h4l2-3 2 6 2-3h4',
+  mp:'M12 2Q4 12 5 16a7.3 7.3 0 0 0 14 0Q20 12 12 2ZM9 15q0 3 3 3',
+  speed:'M2 19Q5 8 21 4q-1 12-14 14M3 21l12-10M11 14l1-6M10 15h6'
+ };
  const list=[
   ['atk','공격력',1,30,'기본 공격 피해','✦'],
   ['def','방어력',.5,30,'받는 피해 감소','⬡'],
@@ -25,16 +32,17 @@ const DumiStats=(()=>{
   const top=message?panel.scrollTop:0;
   panel.innerHTML=`<section class="stat-garden" data-result="${result}">
     <header><h1>듀미 강화</h1><b class="gem-count"><img src="assets/crystal.webp" alt="">수정체 ${gems.toLocaleString()}개</b><button id="closeEnhance" aria-label="닫기">×</button></header>
-    <div class="stat-hero"><img src="${src(DumiCollection.starter.stage,1)}" alt=""><div>
-    <strong>${s.free?'이전 강화 보상 · 무료 '+s.free+'회 남음':'수정체 1개 · 성공 확률 50%'}</strong>
-    <p>${s.free?'무료 성장은 확정 성공해요. 이후 수정체로 강화할 수 있어요.':'실패하면 수정체만 사라지고 능력치는 그대로예요.'}</p></div></div>
+    <div class="stat-hero"><div class="stat-portrait"><img src="${src(DumiCollection.starter.stage,1)}" alt=""></div><div class="stat-terms">
+    <span>누적 강화 <b>+${list.reduce((sum,[k])=>sum+s[k],0)}</b></span>
+    <strong>${s.free?'이전 강화 보상 · 무료 '+s.free+'회 남음':'성공 확률 50% · 수정체 1개'}</strong>
+    <p>${s.free?'무료 성장은 확정 성공해요. 이후 수정체로 강화할 수 있어요.':'실패해도 강화 단계는 유지돼요.'}</p></div></div>
     <div role="status">${message||(gems||s.free?'올리고 싶은 능력치를 선택하세요.':'숲에서 듀미 수정체를 모아 오세요.')}</div>
     ${list.map(([k,name,unit,max,desc,icon])=>{
      const n=s[k],full=n>=max,suffix=k==='speed'?'%':'',extra=k==='atk'?bonus.attack:k==='def'?bonus.defense:0;
-     const label=full?'최대':s.free?'무료 성장':gems?'강화하기':'수정체 부족';
-     return `<div class="stat-line" data-stat="${k}"><i aria-hidden="true">${icon}</i><div><b>${name}</b> <small>${n} / ${max}</small>
+     const label=full?'최대':s.free?'무료 성장':gems?'강화하기':'강화';
+     return `<div class="stat-line" data-stat="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[k]}"/></svg></i><div><div class="stat-title"><b>${name}</b><small><b>${n}</b> / ${max}</small></div>
      <div class="stat-track"><i style="width:${100*n/max}%"></i></div>
-     <small>${desc} +${unit*n+extra}${suffix}${full?'':' → +'+(unit*(n+1)+extra)+suffix}</small></div>
+     <small>${desc} +${unit*n+extra}${suffix}${full?'':' <em>→ +'+(unit*(n+1)+extra)+suffix+'</em>'}</small></div>
      <button data-buy="${k}" aria-label="${name} ${label}" ${full||(!s.free&&!gems)?'disabled':''}>${label}</button></div>`
     }).join('')}
     <details class="guardian-stats"><summary>보스 수집 ${owned.length}종 · 공격력 +${bonus.attack} · 방어력 +${bonus.defense}</summary>
