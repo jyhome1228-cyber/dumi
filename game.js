@@ -907,6 +907,7 @@ function finishAdventure(){
  setTimeout(()=>{if(mode==='encounter-clear')show('cleared')},DumiTalents.active?900:1450)
 }
 function show(name){
+ if(mode==='running'&&name!=='running')window.DumiBag?.close()
  if(name==='ready'&&!runOpen&&!records.forestStarterSaved&&!window.DumiSave?.isBusy()&&!window.DumiSave?.isRestoring?.()){
   records.forestStarterSaved=true;
   if(!DumiRecords.save(gameStorage,records))delete records.forestStarterSaved;
@@ -941,7 +942,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=forestId===20?'뇌명의 성전':forestId===19?'천공의 제단':newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=lotus65&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8,19,20].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=bagFrame73&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8,19,20].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -950,7 +951,7 @@ function launchForest(){
   const r=frame.contentWindow?.forestResult?.()
   if(end&&(!r||(!r.won&&r.hp>0)))return
   done=true;window.removeEventListener('message',receive)
-  dlg.close();dlg.remove();clearInput()
+  window.DumiBag?.close();dlg.close();dlg.remove();clearInput()
   if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*500)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(!end){recordRun('abandoned');show('stages');return}
   if(!r.won){show('dead');return}
@@ -1073,7 +1074,7 @@ function bossContactHit(b,id,damage){
  if(mode==='running'&&boss===b&&state.hp>0&&state.hp<before)tryBossContactStun(b);
 }
 function hit(id,quiet=false,damage=10){if(whaleActive()&&['enemy','shot','bossAttack'].includes(id))return;if(abyssRun){nativeAbyssHurt(damage);return}let before=stage(state.level);let res=effect(state,id,Math.random,whaleActive()||spiritActive()||traitProtect(id),damage,activeTrait(),!!grove);DumiTalents.rescue();if(id==='stomp'||id==='blast'||id==='poisonKill'||id==='skillKill')state.kills++;else if(id!=='enemy'&&id!=='shot'&&id!=='bossAttack'){state.count++;if(state.count>best){best=state.count;$('best').textContent=best;try{gameStorage.setItem('dumi-drops-best',best)}catch{}}}let after=stage(state.level);if(res.lvl>0)window.DumiAudio?.play('level');else if(res.hp<0)window.DumiAudio?.play('hurt');else if(!['stomp','blast','poisonKill','skillKill','enemy','shot','bossAttack'].includes(id))window.DumiAudio?.play('pickup');if(state.hp<=0&&!revived){revived=true;reviveHP(state);immuneUntil=elapsed+3;specialFx('rebirth');popup('소생!','#d2ff9b');ui();return}if(after===3&&res.hp<0&&state.hp<=10&&!novaUsed&&(rewardScale()===1||state.hp>0)){novaUsed=true;pendingNova=true;state.hp=stateHpCap(state);immuneUntil=Math.max(immuneUntil,elapsed+2)}if(after!==before)gradeChange(before,after);state.maxLevel=Math.max(state.maxLevel,state.level);if(DumiRecords.discover(records,state.level,after))DumiRecords.save(gameStorage,records);if(res.lvl>0)playFx('up',before,after);else if(res.lvl<0)playFx('down',before,after);else if(res.hp<0)playFx('damage',before,after);else if(res.hp>0)playFx('heal',before,after);if(!quiet)popup(after!==before?names[after]+(after>before?' 진화!':' 퇴화'):id==='stomp'&&res.lvl===0?'처치! +'+res.xp+' XP':res.label,(res.hp<0||res.lvl<0)?'#ffc1be':id==='xp'||id==='stomp'?'#ffe794':'#dcffcc');if(res.hp||after!==before){$('flash').className='flash '+(res.hp<0?'bad':'good');clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('flash').className='flash',130)}if(!quiet||!grove||after!==before||state.hp<=0)ui();if(state.hp<=0)show(records.lifeOrbs>0?'reviveOffer':'dead');}
-function loop(now){if(window.DumiBag?.active){last=now;requestAnimationFrame(loop);return}if(mode==='forest-run'){last=now;requestAnimationFrame(loop);return}syncFever();const dt=DumiMotion.frameDelta(now,last),stalled=now-last>250;last=now;if(stalled&&mode==='running'&&(document.hidden||!document.hasFocus()))clearInput();if(mode==='running'&&sceneReadyAt){if(now<sceneReadyAt){requestAnimationFrame(loop);return}sceneReadyAt=0;endMapLoad();game.classList.remove('scene-entering');clearInput();requestAnimationFrame(loop);return}if(mode!=='defeat'&&(mode==='running'||DumiMotion.protectedMode(mode)))DumiEncounter.tick(dt);if(mode==='running'&&grove){grove.update(dt);requestAnimationFrame(loop);return}if(mode==='running'&&game.clientWidth>0&&game.clientHeight>0){elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();tickTrait();updatePlatforms(elapsed,game.clientWidth);if(mobileAttackPointer!==null)attack();else tickAutoAttack();let d=playerStunned()?0:raidControlDirection(mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0))),prev=x,moveSpeed=(journey?.29:.472)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1),dragSpeed=(journey?.29:.68)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1);if(playerStunned()){finishRush(false);target=null}else if(bossStompPush()){target=null}else if(rushStep(dt)){target=null}else if(d){target=null;x+=d*dt*moveSpeed}else if(target!==null&&!playerStunned()){let dx=target-x,step=dt*dragSpeed;if(Math.abs(dx)<step){x=target;target=null}else x+=Math.sign(dx)*step}
+function loop(now){if(mode==='forest-run'){last=now;requestAnimationFrame(loop);return}syncFever();const dt=DumiMotion.frameDelta(now,last),stalled=now-last>250;last=now;if(stalled&&mode==='running'&&(document.hidden||!document.hasFocus()))clearInput();if(mode==='running'&&sceneReadyAt){if(now<sceneReadyAt){requestAnimationFrame(loop);return}sceneReadyAt=0;endMapLoad();game.classList.remove('scene-entering');clearInput();requestAnimationFrame(loop);return}if(mode!=='defeat'&&(mode==='running'||DumiMotion.protectedMode(mode)))DumiEncounter.tick(dt);if(mode==='running'&&grove){grove.update(dt);requestAnimationFrame(loop);return}if(mode==='running'&&game.clientWidth>0&&game.clientHeight>0){elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();tickTrait();updatePlatforms(elapsed,game.clientWidth);if(mobileAttackPointer!==null)attack();else tickAutoAttack();let d=playerStunned()?0:raidControlDirection(mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0))),prev=x,moveSpeed=(journey?.29:.472)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1),dragSpeed=(journey?.29:.68)*(activeTrait()==='cyan'?1.05:1)*(whaleActive()&&['dragon','theDragon'].includes(whaleRideSpecies)?1.28:1)*(boss?.shockUntil>elapsed?.55:1);if(playerStunned()){finishRush(false);target=null}else if(bossStompPush()){target=null}else if(rushStep(dt)){target=null}else if(d){target=null;x+=d*dt*moveSpeed}else if(target!==null&&!playerStunned()){let dx=target-x,step=dt*dragSpeed;if(Math.abs(dx)<step){x=target;target=null}else x+=Math.sign(dx)*step}
  if(!playerStunned()&&!whaleActive()&&boss?.stageConfig&&elapsed<boss.knockUntil)x+=boss.knockDir*dt*.72;
  const w=game.clientWidth,h=game.clientHeight,pw=player.offsetWidth,ph=player.offsetHeight,min=pw/(2*w)+.01;
  x=Math.max(boss?.stageConfig?4.36:min,Math.min(boss?.stageConfig?5.24:journey?HOUSE+.16:1-min,x));cam=journey?DumiMotion.followCamera(cam,x,dt,WORLD,!!boss?.stageConfig):0;if(Math.abs(x-prev)>.0001){attackDirection=x<prev?-1:1;if(!backJump)dir=x<prev?2:6;player.classList.add('moving')}else player.classList.remove('moving');
@@ -1178,7 +1179,7 @@ function damageEnemy(index,kind,points=1,quiet=false,compact=false,mounted=false
  if(compact)e.el.remove();
  else{e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}
  enemies.splice(index,1);if(state.fieldSession){grove?.fieldDrops?.(e);return true}if(!e.big){e.dropBP=50+Math.floor(Math.random()*51);(state.mobRolls??=[]).push(e.dropBP)}
- if(grove)grove.dropLoot(e);else if(e.dropBP)showBPDrop(e.dropBP,e);if(!grove){const o=DumiMarket.roll();if(o)fieldRareSpawn('item',o,e.x,e.z)}hit(kind,quiet);return true}
+ if(grove)grove.dropLoot(e);else if(e.dropBP)showBPDrop(e.dropBP,e);hit(kind,quiet);return true}
 function updateShots(dt,w,h){for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.d*dt*(s.kind==='leaf'?1.26:.62);s.y+=s.vertical*dt;s.life-=dt;s.el.style.left=(s.x-cam)*100+'%';s.el.style.top=s.y*100+'%';let remove=s.life<=0||s.x<cam-.22||s.x>cam+1.22||s.y<-.1||s.y>1.1;if(!remove&&s.kind!=='leaf'&&elapsed>=immuneUntil&&Math.abs(s.x-x)*w<player.offsetWidth*.38+(s.kind==='bossPoison'?s.el.offsetWidth*.38:12)&&s.y*h>=(ground-z)*h-player.offsetHeight-(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)&&s.y*h<=(ground-z)*h+(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)){immuneUntil=elapsed+HIT_COOLDOWN;remove=true;if(s.damage)hit('bossAttack',false,s.damage);else hit('shot')}if(!remove&&s.kind==='leaf'){let j=enemies.findIndex(e=>Math.abs(e.x-s.x)*w<e.el.offsetWidth*.42+15&&s.y*h>=(ground-e.z)*h-e.el.offsetHeight-10&&s.y<=ground-e.z+.02);if(j>=0){remove=true;sideHit(j,'blast',doomTraitMultiplier())}else if(boss&&Math.abs(boss.x-s.x)*w<boss.el.offsetWidth*.42+15&&s.y*h>=(ground-(boss.z||0))*h-boss.el.offsetHeight-10&&s.y<=ground-(boss.z||0)+.02){remove=true;damageBoss(10*doomTraitMultiplier(),'blast')}}if(remove){s.el.remove();shots.splice(i,1)}if(mode!=='running')break}}
 $('bagInspect').addEventListener('click',()=>inspectBag());$('gearInspect').addEventListener('click',()=>inspectGear());$('ultimateSkill').addEventListener('click',()=>castUltimate());$('spirit').addEventListener('click',()=>spirit());$('healSkill').addEventListener('click',()=>castHeal());$('autoHealToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoHealToggle').addEventListener('click',e=>{e.stopPropagation();autoHealEnabled=!autoHealEnabled;try{localStorage.setItem('dumi-auto-heal',autoHealEnabled?'1':'0')}catch{}updateHealUI();tickAutoHeal()});$('autoAttackToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoAttackToggle').addEventListener('click',e=>{e.stopPropagation();if(state.fieldSession){state.fieldSession.auto=!state.fieldSession.auto;grove?.reset();updateAutoAttackUI();return}autoAttackEnabled=!autoAttackEnabled;try{localStorage.setItem('dumi-auto-attack',autoAttackEnabled?'1':'0')}catch{}updateAutoAttackUI();tickAutoAttack()});$('attack').addEventListener('pointerdown',e=>{if(!touchDevice){e.preventDefault();attack()}});$('attack').addEventListener('click',e=>{if(e.detail===0)attack()});
 function moveKey(k){return ['ArrowLeft','a','A'].includes(k)?'left':['ArrowRight'].includes(k)?'right':null}
@@ -1191,7 +1192,7 @@ function aim(e){if(mode!=='running'||!drag||activePointer!==e.pointerId||perform
 game.addEventListener('pointerdown',e=>{if(grove||touchDevice||mode!=='running'||performance.now()<inputReadyAt||e.target.closest('button')||e.button!==0)return;drag=true;activePointer=e.pointerId;game.setPointerCapture(e.pointerId);aim(e)});game.addEventListener('pointermove',e=>{if(drag&&e.pointerId===activePointer)aim(e)});for(let event of ['pointerup','pointercancel','lostpointercapture'])game.addEventListener(event,e=>{if(e.pointerId===activePointer){drag=false;activePointer=null;target=null}});$('pause').onclick=()=>{if(mode==='running')show('paused');else if(mode==='paused')resume()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='running')show('paused')});window.addEventListener('blur',()=>{clearInput();physicalGameKeys.clear();blockedGameKeys.clear();if(mode==='running')show('paused')});setupTouchControls();drawPlatforms();ui();show('ready');requestAnimationFrame(loop)
 
 function specialFx(kind){if(grove)return grove.flash(kind);const n=$('nova');n.className='special-effect '+kind;n.hidden=false;n.style.setProperty('--origin',(x-cam)*100+'%');n.innerHTML='<div class="nova-rays"></div><div class="nova-ring"></div><div class="nova-caption">'+(kind==='rebirth'?'소생':'숲의 심판')+'</div>';clearTimeout(n._timer);n._timer=setTimeout(()=>n.hidden=true,1400)}
-function resolveNova(){if(!pendingNova)return;pendingNova=false;let n=enemies.length;for(const e of enemies){e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}enemies=[];for(const s of shots.filter(s=>s.kind!=='leaf'))s.el.remove();shots=shots.filter(s=>s.kind==='leaf');state.kills+=n;for(let i=0;i<n;i++){const o=DumiMarket.roll();if(o)fieldRareSpawn('item',o)}DumiRules.addXp(state,n*10);state.hp=stateHpCap(state);if(boss)damageBoss(10,"nova");state.maxLevel=Math.max(state.level,state.maxLevel);if(DumiRecords.discover(records,state.level,stage(state.level)))DumiRecords.save(gameStorage,records);immuneUntil=Math.max(immuneUntil,elapsed+2);specialFx('judgment');popup('숲의 심판! '+n+'마리 처치','#f8ffb5');ui()}
+function resolveNova(){if(!pendingNova)return;pendingNova=false;let n=enemies.length;for(const e of enemies){e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}enemies=[];for(const s of shots.filter(s=>s.kind!=='leaf'))s.el.remove();shots=shots.filter(s=>s.kind==='leaf');state.kills+=n;DumiRules.addXp(state,n*10);state.hp=stateHpCap(state);if(boss)damageBoss(10,"nova");state.maxLevel=Math.max(state.level,state.maxLevel);if(DumiRecords.discover(records,state.level,stage(state.level)))DumiRecords.save(gameStorage,records);immuneUntil=Math.max(immuneUntil,elapsed+2);specialFx('judgment');popup('숲의 심판! '+n+'마리 처치','#f8ffb5');ui()}
 function rareEventsAllowed(n){return Number.isInteger(n)&&n>=0&&n<=20}
 function updateShip(){const el=$('shipEvent');if(!rareEventsAllowed(state.mapStage)||boss?.stageConfig||stageBossWon){shipAt=shipStart=null;el.hidden=true;DumiEncounter.ship(false);$('shipNotice').hidden=true;shipNoticeUntil=0;return}if(shipAt!==null&&(elapsed>=shipAt||journey&&state.mapStage>=6&&x>=BOSS_GATE-.8)){shipAt=null;shipStart=elapsed;shipX=cam+.52;shipDropped=0;el.hidden=false;DumiEncounter.ship(true);shipNoticeUntil=elapsed+7.5;$('shipNotice').hidden=false;popup('위험! 3초 후 듀미 투하!','#ffb5a0')}if(shipStart===null)return;let t=elapsed-shipStart;shipX=cam+.52;el.style.left=(shipX-cam)*100+'%';if(t>=2.7&&t<6.6&&!el.classList.contains('beaming'))window.DumiAudio?.play('ship-beam');el.classList.toggle('beaming',t>=2.7&&t<6.6);if(t>=6.6)el.classList.add('encounter-ship-exit');if(t>=3){let count=Math.min(20,Math.floor((t-3)*6)+1);while(shipDropped<count){let xx=Math.max(.05,Math.min((journey?WORLD:1)-.05,shipX+(Math.random()-.5)*.78));spawnEnemy(xx);shipDropped++}}if(t>7.3){el.hidden=true;shipStart=null;DumiEncounter.ship(false)}}
 function openHelp(){if(DumiMotion.protectedMode(mode))return;if(['crystal','crystalResult','crystalOpening','reviveOffer','help','records'].includes(mode))return;helpReturn=mode==='running'?'paused':mode;show('help')}
@@ -1520,9 +1521,8 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
 
 ;
 const DumiBag=(()=>{
- const titles={5:'체력 물약',6:'마나 물약',13:'바람 깃털',15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
- const instant={5:'HP 전부 회복',6:'MP 전부 회복',13:'10초간 이동속도 1.3배'}
- let panel=null,lastFocus
+ const titles={7:'숲 산딸기',8:'자수정',9:'새싹 정령',10:'별빛 결정',11:'숲의 기운',12:'야수의 송곳니',14:'붉은 뿔',15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
+ let panel=null,lastFocus,timer
  function collect(i){
   if(!titles[i])return ''
   const bag=records.forestItems??={}
@@ -1534,28 +1534,25 @@ const DumiBag=(()=>{
  }
  function close(){
   if(!panel)return
-  panel.close();panel.remove();panel=null;lastFocus?.focus?.()
+  clearInterval(timer);panel.close?.();panel.remove();panel=null;lastFocus?.focus?.()
  }
  function open(extra=0){
   if(panel){close();return}
   lastFocus=document.activeElement
-  if(mode==='running')clearInput()
+
   const field=mode==='forest-run',live=mode==='running'||mode==='paused'
-  const pending=field?extra:live&&!state.fieldSession?(state.mobRolls||[]).reduce((a,b)=>a+b,0):0
-  const gained=field?extra:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
-  const items=[]
-  for(const [key,name] of Object.entries(titles)){
-   const i=+key,n=records.forestItems?.[i]||0
-   if(n)items.push({name,n,i,group:instant[i]?'사용 기록':'소환서',desc:instant[i]?'획득 즉시 사용 · '+instant[i]:'마을 소환에서 1장씩 사용',got:live||field?state.pickedItems?.[i]:0})
-  }
-  for(const o of DumiMarket.items){
-   const n=records.fieldBag?.[o.id]||0
-   if(n)items.push({name:o.name,n,art:o.art,group:'전리품',desc:(o.grade||'일반')+' · 보관 중'})
-  }
-  const d=panel=document.createElement('dialog')
+  const frame=field?document.querySelector('dialog[open] iframe'):null
+  const combat=!!frame||mode==='running'
+  const d=panel=document.createElement(combat?'div':'dialog')
   d.id='dyumiBag';d.setAttribute('aria-label','아이템 보관함')
   d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(390px,94vw);max-height:94dvh;border:2px solid #c7ab64;border-radius:19px;background:#113532;color:#fff5da;box-shadow:0 15px 56px #001e2977;overflow:auto;touch-action:pan-y'
-  document.body.append(d)
+  if(combat){
+   d.setAttribute('role','region')
+   d.style.cssText+=';z-index:2147483646;inset:clamp(54px,20vh,150px) auto auto 12px;margin:0;width:min(310px,56vw);max-height:55dvh;pointer-events:auto'
+   d.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();e.stopPropagation()}
+   d.onclick=()=>frame?.focus()
+  }
+  ;(frame?.parentElement||document.body).append(d)
 
   const wrap=document.createElement('div');d.append(wrap)
   const sh=wrap.attachShadow({mode:'open'})
@@ -1574,12 +1571,34 @@ const DumiBag=(()=>{
   .note{margin-top:10px;font-size:12px;line-height:1.6;min-height:40px}strong{display:block;font-size:14px}
   footer{padding:12px 16px;color:#c3e7d8}footer b{color:#ffdd84;font-size:17px}
   @media(max-height:490px){.grid{max-height:29dvh;grid-template-columns:repeat(6,1fr)}header,footer{padding:5px 12px}article{padding:7px 10px}.note{margin-top:4px}nav{padding-bottom:4px}}
+  main{background:linear-gradient(145deg,#174f42,#082922);box-shadow:inset 0 0 0 2px #ffdc9044;border-radius:16px;padding:5px}
+  header{color:#ffe6a1}header:before{content:'◆';color:#69eac4;margin-right:6px}header button{margin-left:auto}
+  article{background:#0a2827;color:#fff6d5;border:1px solid #ad985c;border-radius:12px}
+  .grid>*{background:linear-gradient(#28564d,#143934);border-color:#517164}
+  .grid .on{background:#285e4e;border-color:#ffdc83;box-shadow:inset 0 0 8px #fadc6c55}
+  .grid{max-height:25dvh}.note{color:#b6dfd3}strong{color:#ffdf91}
+  footer{padding:8px;font-size:11px;flex-wrap:wrap}footer b{font-size:15px}
+  @media(max-height:520px){header,nav,article,footer{padding:3px 6px}section{display:none}.grid{max-height:14vh}.note{min-height:0;margin:2px;font-size:10px}strong{font-size:11px}button{padding:4px}}
   </style><main><header>아이템 보관함<button aria-label="닫기">×</button></header><nav></nav><article><section></section><div class="grid"></div><div class="note"></div></article><footer>보유 BP <b></b><span></span></footer></main>`
   const find=s=>sh.querySelector(s),fmt=n=>n.toLocaleString('ko-KR')
   find('header button').onclick=close
-  find('footer b').textContent=fmt((records.bp||0)+pending)
-  find('footer span').textContent=live||field?'이번 전투 +'+fmt(gained)+' BP':'I 키로 닫기'
+  let items=[],current='전체',stamp='',selected
+  function sync(){
+   const pending=field?(frame?.contentWindow?.forestResult?.().bp??extra):live&&!state.fieldSession?(state.mobRolls||[]).reduce((a,b)=>a+b,0):0
+   const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
+   find('footer b').textContent=fmt((records.bp||0)+pending)
+   find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
+   const key=JSON.stringify(records.forestItems||{})
+   if(stamp===key)return
+   stamp=key;items=[]
+   for(const [id,name] of Object.entries(titles)){
+    const i=+id,n=records.forestItems?.[i]||0
+    if(n>0)items.push({name,n,i,group:i>=15?'소환서':'전리품',desc:i>=15?'마을 소환에서 1장씩 사용':'몬스터 전리품',got:live||field?state.pickedItems?.[i]:0})
+   }
+   tab(current)
+  }
   function tab(group){
+   current=group
    for(const b of find('nav').children)b.classList.toggle('on',b.textContent===group)
    const list=items.filter(o=>group==='전체'||o.group===group)
    const grid=find('.grid'),note=find('.note')
@@ -1591,30 +1610,30 @@ const DumiBag=(()=>{
     if(o.art)icon.src=o.art
     else{lootIcon(icon,o.i);icon.style.backgroundImage='url('+battleDropArt+')'}
     n.textContent=fmt(o.n);b.setAttribute('aria-label',o.name+' '+o.n+'개')
-    b.append(icon,n);grid.append(b)
+    b.dataset.item=o.i;b.append(icon,n);grid.append(b)
     b.onclick=()=>{
-     grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
+     selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
     }
    }
-   grid.firstChild?.click()
-   while(grid.children.length<15)grid.append(document.createElement('div'))
+   ;(grid.querySelector('[data-item="'+selected+'"]')||grid.firstChild)?.click()
+   while(grid.children.length<(combat?10:15))grid.append(document.createElement('div'))
   }
-  for(const name of ['전체','소환서','전리품','사용 기록']){
+  for(const name of ['전체','전리품','소환서']){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(name);find('nav').append(b)
   }
-  tab('전체');d.oncancel=e=>{e.preventDefault();close()};d.showModal()
+  sync();if(combat){timer=setInterval(sync,200);frame?.focus()}else{d.oncancel=e=>{e.preventDefault();close()};d.showModal()}
  }
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return
   if(e.code==='KeyI'||panel&&e.code==='Escape'){
    e.preventDefault();e.stopImmediatePropagation()
    if(!e.repeat){if(panel)close();else if(mode==='forest-run')document.querySelector('dialog[open] iframe')?.contentWindow?.openFieldBag?.();else open()}
-  }else if(panel)e.stopImmediatePropagation()
+  }else if(panel&&mode!=='running'&&mode!=='forest-run')e.stopImmediatePropagation()
  },true)
  const bp=document.querySelector('.bp-hud')
  if(bp){bp.style.cursor='pointer';bp.title='아이템 보관함 (I)';bp.onclick=()=>open()}
- return {open,collect,get active(){return !!panel}}
+ return {open,close,collect,get active(){return !!panel}}
 })()
 window.DumiBag=DumiBag
