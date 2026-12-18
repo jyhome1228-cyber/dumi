@@ -56,7 +56,7 @@ const DumiStats=(()=>{
   const top=message?panel.scrollTop:0;
   panel.innerHTML=`<section class="stat-garden" data-result="${result}">
     <header><h1>듀미 강화</h1><b class="gem-count"><img src="assets/crystal.webp" alt="">수정체 ${gems.toLocaleString()}개</b><button id="closeEnhance" aria-label="닫기">×</button></header>
-    <div class="stat-hero"><div class="stat-portrait"><img src="${src(DumiCollection.starter.stage,1)}" alt=""></div><div class="stat-terms">
+    <div class="stat-hero"><div class="stat-portrait"><img src="${src(DumiRecords.journey(records).form,1)}" alt=""></div><div class="stat-terms">
     <span>누적 강화 <b>+${list.reduce((sum,[k])=>sum+s[k],0)}</b></span>
     <strong>${s.free?'이전 강화 보상 · 무료 '+s.free+'회 남음':'성공 확률 50% · 수정체 1개'}</strong>
     <p>${s.free?'무료 성장은 확정 성공해요. 이후 수정체로 강화할 수 있어요.':'실패해도 강화 단계는 유지돼요.'}</p></div></div>

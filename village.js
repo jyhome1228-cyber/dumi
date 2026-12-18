@@ -352,7 +352,7 @@ function mountStreet(world,images,active,party){
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
  let jobArt=false;
- sprite.src=images[1];
+ sprite.src=q('.hero img').src=DumiCollection.image(hero.form,1);
  streetPortrait(hero.form).then(url=>{
   jobArt=true;
   sprite.src=q('.hero img').src=url;

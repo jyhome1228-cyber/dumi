@@ -161,7 +161,7 @@ body #battleReadout .meter.vital-pair:has(.low-health) span:first-child{color:#f
 #game #dialog .stat-garden header{height:auto!important;padding:0 0 3px!important;gap:9px}
 #dialog .stat-garden .gem-count{display:flex;align-items:center;gap:5px;font-size:14px;padding:5px 10px;border-radius:20px;background:#e7eed8;border:1px solid #cddbbd}
 #dialog .stat-garden .gem-count img{width:20px;height:24px;object-fit:contain}
-#dialog .stat-garden .stat-hero{display:grid;grid-template-columns:40% 1fr;gap:8px;padding:0 12px 0 0;overflow:hidden;background:linear-gradient(90deg,#042d2212,#03282055 24%,#07372fed 47%,#092e28 100%),url("assets/forest-banners/stage-0.webp") left center/cover;box-shadow:inset 0 0 0 3px #fff1a622}
+#dialog .stat-garden .stat-hero{display:grid;grid-template-columns:40% 1fr;gap:8px;padding:0 12px 0 0;overflow:hidden;background:linear-gradient(90deg,#042d2212,#03282055 24%,#07372fed 47%,#092e28 100%),url("v2/forest.webp") left center/cover;box-shadow:inset 0 0 0 3px #fff1a622}
 #dialog .stat-portrait{display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#fffbc180,transparent);padding:4px}
 #game #dialog .stat-portrait img{width:112px!important;height:108px!important;max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #03282188)}
 #dialog .stat-terms span{display:block;font-size:13px;color:#b2f6cd;margin-bottom:5px}

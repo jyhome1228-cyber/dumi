@@ -1,21 +1,5 @@
 // Decode each forest form once and retain only its square sprite.
-const forestSprite=(()=>{
- const cells=new Map();
- return (stage,adult)=>{
-  const key=stage+(adult?6:0);
-  if(!cells.has(key)){
-   const img=new Image();
-   img.src='assets/forest-banners/'+(adult?'tumi-v1':'spirits-v1')+'.webp';
-   cells.set(key,img.decode().then(()=>{
-    const c=document.createElement('canvas');c.width=c.height=512;
-    const w=img.naturalWidth/3,h=img.naturalHeight/2;
-    c.getContext('2d').drawImage(img,stage%3*w,Math.floor(stage/3)*h,w,h,0,0,512,512);
-    return new Promise(resolve=>c.toBlob(b=>resolve(b?URL.createObjectURL(b):null)))
-   }).catch(()=>{cells.delete(key);return null}))
-  }
-  return cells.get(key)
- }
-})();
+const forestSprite=(stage,adult)=>Promise.resolve(DumiCollection.image(adult?3:0,1,['green','green','cyan','yellow','red','purple'][stage]))
 // EASY uses a perspective ground plane. Foot coordinates are independent of jump height.
 let grove=null;
 function closeGrove(){
@@ -321,7 +305,7 @@ function openGrove(wreck=false){
   el.style.width=s+'px';el.style.height=s*.81+'px';paint({el,u,v});
   blocks.push([u-s*.40,v-s*.29,u+s*.40,v+10])
  }
- const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',free?W/2:792,655,96,src(0,0,false,state.color));
+ const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',free?W/2:792,655,96,src(DumiRecords.journey(records).form,0,false,state.color));
  const guardianTick=(DumiTalents.active||forestRun)?DumiGuardians.summon({root,opts,me,node,paint,targets,dist,land,strike,calm}):null;
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
