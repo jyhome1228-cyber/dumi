@@ -14,7 +14,7 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 #chief i{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#5d251f88 calc(10% - 1px) 10%),linear-gradient(#ffd884,#f48037 55%,#c13d25)}
 #guide{bottom:1%;font-size:13px}
 @media(pointer:coarse),(max-width:850px){#vitals{bottom:1%;width:min(90%,520px);padding:4px 7px}footer{bottom:40px}#chief{width:44%;padding:5px}#chief b{font-size:13px;margin-bottom:3px}.meter{height:17px;line-height:15px;font-size:11px}}
-@media(max-width:700px){#chief{top:88px;width:85%}}
+@media(max-width:700px){#chief{top:110px;width:85%}}
 @media(max-height:510px){#vitals{width:32%;bottom:2%}footer{bottom:2%}footer button{min-width:34px;padding:4px;height:38px}article{min-width:0}#chief{top:2%;width:40%}#guide{display:none}}
 </style>
 <canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<small></small></article></nav>
@@ -36,7 +36,10 @@ const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
 let ready=false
 function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
-const art=['local','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const heroLv=Math.floor(stat('lv',60))||1,form=Math.floor(heroLv/20)
+const heroName=['듀미','듀듀미','튜미','듀미크'][form]
+$('article').insertAdjacentHTML('beforeend','<div style="color:#ffe6a8;margin-top:4px">'+heroName+' Lv.'+heroLv+' · '+(heroLv===60?'MAX':(parseFloat(params.get('exp'))||0)+'%')+'</div>')
+const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 const terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]

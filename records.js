@@ -18,7 +18,7 @@
   const kills=num(s.kills),bosses=Math.min(kills,num(s.bossKills));
   return (kills-bosses)*mobPayout(s.difficulty)+bossPayout(s.bossBaseBP??bosses*bossBP(s.mapStage),s.difficulty)
  }
- function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,20),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;if(s.difficulty!=="easy"&&(result==="cleared"||result==="dead"))records.whaleTickets=num(num(records.whaleTickets)+rewardMultiplier(s));records.bp=num(num(records.bp)+Math.max(0,num(run.kills)-num(s.bossKills))*mobPayout(s.difficulty));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='cleared'){records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
+ function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,20),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;if(s.difficulty!=="easy"&&(result==="cleared"||result==="dead"))records.whaleTickets=num(num(records.whaleTickets)+rewardMultiplier(s));records.bp=num(num(records.bp)+Math.max(0,num(run.kills)-num(s.bossKills))*mobPayout(s.difficulty));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
  function fairRandom(){const c=globalThis.crypto;if(c?.getRandomValues){const a=new Uint32Array(1);c.getRandomValues(a);return a[0]/4294967296}return Math.random()}
  const upgradeTable=[50,80,120,160,220,300,400,500,650,850].map((cost,i)=>({
   cost,rate:[90,80,75,70,65,55,45,30,30,30][i],stones:[1,1,1,2,2,2,3,3,4,5][i]
@@ -128,5 +128,24 @@
  function exchangeWhale(r){if(num(r.whaleShards)<3)return false;r.whaleShards-=3;r.whaleTickets=num(num(r.whaleTickets)+1);return true}
  function sellWhale(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Owned"])<1||num(r.bp)>99997000)return false;r[id+"Owned"]--;r.bp=num(num(r.bp)+3000);normalizeDuvk(r);return true}
  function consumeWhaleTrial(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Trials"])<1)return false;r[id+"Trials"]--;return true}
- const api={forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,equipDuvk,evolveDuvk,paintDuvk,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,rollWhale,exchangeWhale,sellWhale,consumeWhaleTrial,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ // Fixed integer units keep level boundaries exact across saves.
+ const stepXP=330000,forms=['듀미','듀듀미','튜미','듀미크']
+ function journey(r){
+  const total=num(r.journeyXP,59*stepXP),level=1+Math.floor(total/stepXP),form=Math.floor(level/20)
+  return {total,level,form,name:forms[form],pct:level===60?'MAX':(Math.floor(total%stepXP*10000/stepXP)/100).toFixed(2)+'%'}
+ }
+ function clearXP(r,n,d){
+  const {level}=journey(r)
+  if(level===60)return 0
+  const t=(level-1)/58,delta=num(n,20)-20*t
+  const pace=Math.max(.35,Math.min(1.12,1+delta*(delta>0?.012:.04)))
+  const runs=({easy:[5,80],normal:[4,55],hero:[10/3,30],legend:[10/3,24]})[d]||[4,55]
+  return Math.min(99000,Math.round(stepXP*pace/(runs[0]+(runs[1]-runs[0])*t**2.1)))
+ }
+ function advance(r,n,d){
+  const before=journey(r),gain=Math.min(clearXP(r,n,d),59*stepXP-before.total)
+  r.journeyXP=before.total+gain
+  return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
+ }
+ const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,equipDuvk,evolveDuvk,paintDuvk,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,rollWhale,exchangeWhale,sellWhale,consumeWhaleTrial,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)

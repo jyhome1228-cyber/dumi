@@ -995,7 +995,7 @@ function openGrove(wreck=false){
   const riding=whaleActive();
   if(!riding){
    if(flightStart>=0){flightStart=-1;me.img.style.filter='';me.el.classList.remove('soaring');me.img.style.scale=me.flip?'-1 1':'1 1'}
-   look(me,...delta,stage(state.level),state.color)
+   look(me,...delta,DumiRecords.journey(records).form,state.color)
   }
   const rising=elapsed<hopEnd;
   updateHealthRim();
@@ -1041,7 +1041,7 @@ function openGrove(wreck=false){
    }
    me.img.style.transform='translateY('+(-height)+'px) rotate('+lean+'deg) scale('+(size*(1+squash))+','+(size/(1+squash))+')'
   }
-  Wardrobe.dress(me.img,me.angle||0,stage(state.level),state.color,riding||!!wreck);
+  Wardrobe.dress(me.img,me.angle||0,DumiRecords.journey(records).form,state.color,riding||!!wreck);
   me.el.classList.toggle('shield',elapsed<immuneUntil||rising||riding);me.el.classList.toggle('hurt',elapsed<me.hitTime+.145);
   if(elapsed<dashEnd&&!calm&&elapsed>=(me.wakeAt||0)){
    me.wakeAt=elapsed+.045;
