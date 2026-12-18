@@ -26,11 +26,14 @@ for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  im.onerror=()=>{art[i]=fallback};im.src='wood/'+key+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
-function spawn(x,f,i){const hp=Math.ceil((i===8?170:i===5?80:(i-1)*10)*(power>=2?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=Math.ceil((i===8?170:i===5?80:[0,0,24,30,38][i])*(power>=2?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=[a+270,a+925,411],d=[a+660,a+1260,242];floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
- spawn(a+680,b,3);spawn(a+1050,d,4);spawn(a+590,floors[0],2);if(j!==1)spawn(a+1080,floors[0],3)
+ spawn(a+390,b,2);spawn(a+610,b,3);spawn(a+820,b,4)
+ spawn(a+780,d,3);spawn(a+1050,d,4)
+ spawn(a+360,floors[0],3);spawn(a+590,floors[0],2);spawn(a+815,floors[0],4)
+ if(j!==1)spawn(a+1080,floors[0],3)
 }
 const arena=[5000,L,584];spawn(2630,[2220,2900,584],5);const mid=foes.at(-1)
 spawn(5560,arena,8);const finalBoss=foes.at(-1);let spores=[]
@@ -53,10 +56,10 @@ function castDown(){
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
 function hitFoe(e,base){base+=atk;
- const damage=e.guard>t?Math.ceil(base*.3):base
+ const damage=Math.min(e.hp,Math.floor(e.max*(e.i>=5?.32:.65)),e.guard>t?Math.ceil(base*.3):base)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30])
- if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-220,t,'숲의 깨어남'])}
+ if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,'숲의 깨어남'])}
  if(e.hp<=0){e.fell=t;count++;loot.push({x:e.x,y:e.y-24,at:t});if(e===mid){spores=[];fx.push([e.x,410,t,'포레온에게 가는 길이 열렸어요'])};if(e.i===8){coins++;return}}
 
 }
@@ -110,10 +113,10 @@ function step(dt){
  camY=Math.min(camY,p.y-114)
  cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i>=5?204:165)&&Math.abs(p.y-e.y)<110
- const near=foes.find(inRange)
+ const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
  if(!p.diving&&t>=p.next&&(p.buffer>t||keys.has('KeyR')||auto&&near)){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
- p.facing=p.dir;fx.push([p.x,p.y-42,t,p.dir,p.combo])
+ p.facing=p.dir;fx.push([p.x,p.y-30,t,p.dir,p.combo])
  for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
  hitFoe(e,10)
  }}
@@ -126,10 +129,10 @@ function step(dt){
  const rushing=e.rush>t
  if(!rushing){
  if(close)e.dir=Math.sign(dist)||e.dir
- else if(Math.abs(e.x-e.start)>100||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
+ else if(Math.abs(e.x-e.start)>65||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
  }
  let speed=e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
- if(t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>42))
+ if(t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
  e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
  if(boss&&!e.slam&&Math.abs(dist)<510&&t>e.next){
  e.skill=(e.turn||0)%3;e.turn=(e.turn||0)+1
@@ -157,12 +160,12 @@ function step(dt){
   for(let k=-1;k<=1;k++)spores.push({x:e.x,y:518,dx:e.face*265,dy:k*57,until:t+2.4})
  }else for(let x of e.targets)pulse(x,578,93,'#ffb565')
  }
- if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y+e.lift)<55)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
+ if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(dist)<(boss?67:31)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  p.hp=Math.max(0,p.hp-Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
- if(Math.hypot(o.x-p.x,o.y-p.y+40)<47&&t>p.hit&&t>p.dash){
+ if(Math.hypot(o.x-p.x,o.y-p.y+28)<36&&t>p.hit&&t>p.dash){
  p.hp=Math.max(0,p.hp-Math.max(1,Math.round(6*power-def)));p.hit=t+.95;return false
  }
  return t<o.until
@@ -211,7 +214,8 @@ function floor([a,b,y]){
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const names={2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
-const widths={2:76,3:106,4:110,5:172,8:257}
+const unitScale=.7,heroWidth=93*unitScale
+const widths={2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 function creature(e){
  const w=widths[e.i],im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
  const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.slam?clamp(1-(e.slam-t)/.92,0,1):0
@@ -240,6 +244,7 @@ function creature(e){
  }
  c.globalAlpha=kick?.75:1
  sprite(e.i,0,0,w)
+ if(e.enraged)c.scale(unitScale,unitScale)
  if(e.enraged)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
   oval(x,v,3,3,'#ffbb49')
@@ -270,7 +275,7 @@ function shade(x,y,w,lift){
  c.globalAlpha=1-clamp(lift/130,0,.8);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
 }
 function gauge(e,y){
- const boss=e.i>=5,w=boss?widths[e.i]*.94:64,h=boss?12:8
+ const boss=e.i>=5,w=boss?widths[e.i]*.94:48,h=boss?10:7
  c.save();c.translate(Math.round(e.x-w/2),Math.round(y))
  function bar(x,y,b,d,color){
   if(b<=0)return
@@ -291,16 +296,16 @@ function hero(){
  const walk=p.floor&&(has('Left')||has('Right')),beat=Math.sin(t*17)
  const pulse=attack?Math.sin(Math.PI*a/.31):0,land=t-p.land<.16?Math.sin(Math.PI*(t-p.land)/.16):0
  const dash=t<p.dash
- if(p.floor)shade(p.x,p.y,93,0)
+ if(p.floor)shade(p.x,p.y,heroWidth,0)
  c.save();c.translate(p.x,p.y)
- if(p.diving&&p.v>0)for(let k=-2;k<=2;k++)oval(k*15,-75,3,70-9*Math.abs(k),'#aaffda88')
+ if(p.diving&&p.v>0)for(let k=-2;k<=2;k++)oval(k*11,-55,3,50-6*Math.abs(k),'#aaffda88')
  if(!reduced){
   const stretch=(p.diving?.16:0)+1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.12*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
   c.translate(dir*pulse*(p.combo===2?21:13),-(walk?Math.abs(beat)*6:0)-pulse*6)
   c.rotate(dir*(pulse*.27+(!p.floor?clamp(p.v*.00022,-.22,.24):0)+(dash?.28:0)+(walk?.05*beat:0)))
   c.scale(1/stretch,stretch)
  }
- c.globalAlpha=t<p.hit?.7:1;sprite(1,0,1,93,dir);c.restore()
+ c.globalAlpha=t<p.hit?.7:1;sprite(1,0,1,heroWidth,dir);c.restore()
 }
 function effect([x,y,start,v,n,offset]){
  const z=clamp((t-start)/.43,0,1)
@@ -362,7 +367,7 @@ function draw(){
  for(const o of sparks)renderPulse(o)
  for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  for(let o of loot)sprite(6,o.x,o.y+5*Math.sin(t*5),34)
- oval(p.x,p.y,34,7,'#0b241b66')
+
  hero()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
