@@ -1,0 +1,99 @@
+// Existing recruits keep their signature skill. New drops have an explicit egg record.
+const DumiGrowth=(()=>{
+ const clamp=(x,max=999999)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
+ function read(r,id,wins){
+  const raw=r.guardianGrowth?.[id];
+  const hatched=!!wins&&raw?.egg!==true;
+  const xp=hatched?clamp(raw?raw.xp:900,2800):0;
+  const bond=hatched?clamp(raw?.bond,100):0;
+  const awake=hatched&&xp===2800&&raw?.awake===true;
+  const level=awake?30:hatched?1+Math.floor(xp/100):0;
+  const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
+  return {hatched,xp,bond,awake,level,form}
+ }
+ function drop(r,id){
+  const g=DumiGuardians.info(r,id);if(!g?.rank)return;
+  if(g.wins===1)r.guardianGrowth={...r.guardianGrowth,[id]:{egg:true,xp:0,bond:0}};
+  else r.soulPieces=clamp(clamp(r.soulPieces)+1)
+ }
+ function settle(r,s,result){
+  if(s.mapStage<1||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
+  const won=result==='cleared',fruit=won?1:0;
+  const xp=won?100:Math.min(50,clamp(s.kills)*2);
+  const rows=[];
+  r.growthFruit=clamp(clamp(r.growthFruit)+fruit);
+  for(const id of s.guardianParty||[]){
+   const g=DumiGuardians.info(r,id);if(!g?.hatched)continue;
+   const after=Math.min(2800,g.xp+xp),bond=Math.min(100,g.bond+(won?5:xp?1:0));
+   r.guardianGrowth={...r.guardianGrowth,[id]:{xp:after,bond,awake:g.awake}};
+   const next=DumiGuardians.info(r,id);
+   rows.push({id,name:g.name,level:next.level,up:next.level>g.level,form:next.form,xp:after-g.xp,bond:bond-g.bond})
+  }
+  s.growthReport={fruit,rows}
+ }
+ function report(s){
+  const data=s.growthReport;if(!data||(!data.fruit&&!data.rows.length))return '';
+  return '<div class="growth-summary">'+(data.fruit?'<b>성장 열매 +1</b>':'')+data.rows.map(o=>'<span>'+o.name+' · '+o.form+' Lv.'+o.level+(o.up?' ↑':'')+'　'+(o.xp?'경험치 +'+o.xp:'')+(o.bond?' 친밀도 +'+o.bond:'')+'</span>').join('')+'</div>'
+ }
+ function next(g){
+  if(!g.hatched)return '무료 부화';
+  if(g.awake)return '각성 완료';
+  if(g.level===29)return '각성 준비';
+  return 'Lv.'+g.level+' · '+g.form+' · 육성'
+ }
+ function button(g){return '<button class="secondary raise-pet" data-raise="'+g.id+'">'+next(g)+'</button>'}
+ function portrait(g){
+  return '<span class="growth-art" data-form="'+g.form+'">'+(g.hatched?'<img src="'+(g.art||'assets/crystal.webp')+'" alt="'+g.name+'">':'<i class="guardian-egg"></i>')+'</span>'
+ }
+ function upgrade(r,id,kind){
+  const g=DumiGuardians.info(r,id);if(!g?.rank)return null;
+  const entry={xp:g.xp,bond:g.bond,awake:g.awake};
+  const copy={...r,guardianGrowth:{...r.guardianGrowth,[id]:entry}};
+  if(kind==='hatch'&&!g.hatched)return copy;
+  if(!g.hatched)return null;
+  if(kind==='feed'&&g.level<29&&clamp(r.growthFruit)){
+   copy.growthFruit=clamp(r.growthFruit)-1;entry.xp=Math.min(2800,g.xp+100);return copy
+  }
+  if(kind==='awaken'&&g.level===29&&g.wins>=2&&clamp(r.soulPieces)>=3){
+   copy.soulPieces=clamp(r.soulPieces)-3;entry.awake=true;return copy
+  }
+  return null
+ }
+ function open(id){
+  if(runOpen||document.querySelector('#guardianNursery[open]'))return;
+  const d=document.createElement('dialog');d.id='guardianNursery';d.setAttribute('aria-label','수호자 육성');document.body.append(d);
+  let changed=false;
+  function draw(message=''){
+   const g=DumiGuardians.info(records,id),fruit=clamp(records.growthFruit),pieces=clamp(records.soulPieces);
+   const action=!g.hatched?'hatch':g.level<29?'feed':'awaken';
+   const title={hatch:'무료 부화하기',feed:'성장 열매 1개 사용 · 경험치 +100',awaken:'영혼 조각 3개로 각성'}[action];
+   d.innerHTML='<header><strong>수호자 육성</strong><button aria-label="닫기" data-close>×</button></header>'+
+    '<section>'+portrait(g)+'<div><small>'+DumiSquad.element(id)+' · '+g.form+'</small><h2>'+g.name+'</h2><b>Lv.'+g.level+' / 30</b><p>친밀도 '+g.bond+' / 100 · 피해 +'+Math.floor(g.bond/20)+'</p></div></section>'+
+    (g.hatched&&g.level<29?'<label>다음 레벨　'+g.xp%100+' / 100 XP<progress max="100" value="'+g.xp%100+'"></progress></label>':'')+
+    '<ol>'+[[1,'유년기','기본 공격'],[10,'성장기',g.skill+' · '+g.desc],[20,'성체','기본 공격 간격 2.6초 → 2초'],[30,'각성체','궁극기 · 주변 최대 6마리에게 고유 피해 2배']].map(([lv,name,skill])=>'<li class="'+(lv<=g.level?'achieved':'')+'"><b>Lv.'+lv+' '+name+'</b><span>'+skill+'</span></li>').join('')+'</ol>'+
+    '<p>던전 클리어 시 동행 경험치 +100 · 친밀도 +5 · 성장 열매 1개</p><p>성장 열매 '+fruit+'개　영혼 조각 '+pieces+'개　격파 '+g.wins+'회</p>'+
+    (g.awake?'<p>전투 중 각성 버튼 또는 G키로 발동 · 재사용 25초</p>':'<p>각성 조건은 Lv.29, 같은 보스 2회 이상 격파, 영혼 조각 3개예요. 이미 보유한 보스를 격파하면 조각 1개를 얻어요.</p>')+
+    '<output role="status">'+message+'</output>'+
+    (g.awake?'':'<button class="grow-action" data-do="'+action+'" '+(upgrade(records,id,action)?'':'disabled')+'>'+title+'</button>')
+  }
+  d.onkeydown=e=>e.stopPropagation();
+  d.onclick=e=>{
+   if(e.target.hasAttribute('data-close'))return d.close();
+   const kind=e.target.dataset.do;if(!kind||runOpen)return;
+   const copy=upgrade(records,id,kind);
+   if(!copy||window.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,copy))return draw('저장하지 못했어요. 잠시 후 다시 시도하세요.');
+   Object.assign(records,copy);changed=true;
+   window.DumiAudio?.play(kind==='feed'?'gift-pick':'forge-win');
+   draw(kind==='hatch'?'부화 성공! 동행할 수 있어요.':kind==='feed'?'성장 열매를 먹었어요.':'각성 성공! 궁극기가 열렸어요.');
+   if(kind!=='feed')d.scrollTop=0
+  };
+  d.onclose=()=>{
+   d.remove();if(!changed)return;
+   const panel=$('dialog'),scroll=panel.scrollTop;
+   if(mode==='records')renderBossBook();else if(mode==='cleared')show('cleared');
+   panel.scrollTop=scroll
+  };
+  draw();d.showModal()
+ }
+ return {read,drop,settle,report,button,portrait,open,upgrade}
+})();

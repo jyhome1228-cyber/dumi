@@ -10,11 +10,11 @@ const DumiSquad=(()=>{
  ];
  const element=id=>elements[id];
  const pair=ids=>pairs.find(([a,b])=>ids.some(i=>element(i)===a)&&ids.some(i=>element(i)===b));
- const owned=(r,id)=>!!DumiGuardians.info(r,id)?.rank;
+ const owned=(r,id)=>!!DumiGuardians.info(r,id)?.hatched;
  const slots=r=>[r.guardianId,r.guardianSecond].map(String).filter((id,i,ids)=>owned(r,id)&&ids.indexOf(id)===i);
  function options(r){
   const bag=o=>r.fieldBag?.[o.id]>0;
-  const pets=Object.keys(elements).map(id=>DumiGuardians.info(r,id)).filter(g=>g.rank);
+  const pets=Object.keys(elements).map(id=>DumiGuardians.info(r,id)).filter(g=>g.hatched);
   const mounts=[['whale','듀웨일'],['dragon','듀베일'],['theDragon','더듀베일']].filter(([id])=>r[id+'Owned']>0||r[id+'Trials']>0).map(([id,name])=>({id,name}));
   const gear=slot=>DumiMarket.gear.filter(g=>g.slot===slot&&r.gearOwned?.[g.id]===true);
   return {main:[DumiCollection.byId('starter'),...DumiCollection.all.filter(o=>r.owned[o.id])],first:pets,second:pets,mount:mounts,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
@@ -75,15 +75,15 @@ const DumiSquad=(()=>{
    const portrait=(key)=>{
     const g=opt[key].find(v=>v.id===draft[key]);
     if(!g)return '<div><strong>＋</strong><small>수호자 미편성</small></div>';
-    return '<div><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><b>'+g.name+'</b><small>'+element(g.id)+' · '+g.skill+' '+g.rank+'단계</small></div>'
+    return '<div><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><b>'+g.name+'</b><small>'+element(g.id)+' · Lv.'+g.level+' '+(g.level<10?'기본 공격':g.skill)+'</small></div>'
    };
    const row=k=>'<label>'+titles[k]+'<select data-key="'+k+'" '+(!opt[k].length?'disabled':'')+'>'+(!opt[k].length?'<option>미보유</option>':!['main','mount'].includes(k)?'<option value="">미편성</option>':'')+opt[k].map(o=>'<option value="'+o.id+'" '+(draft[k]===o.id?'selected':'')+'>'+o.name+(o.rank?' · '+element(o.id):o.slot?' +'+DumiMarket.stat(o):'')+'</option>').join('')+'</select></label>';
    dialog.innerHTML='<header><b>전투 편성</b><button data-act="recommend">추천 편성</button><button data-act="close" aria-label="닫기">×</button></header>'+
    '<section class="lineup">'+portrait('first')+'<div><img src="'+src(c.stage,1,false,c.color)+'" alt=""><b>'+c.name+'</b><small>메인 듀미</small></div>'+portrait('second')+'</section>'+
-   '<aside>'+(p?'<b>'+p[2]+'</b>　'+p[3]:opt.first.length<2?'던전 6~20 또는 히든 보스를 격파하면 수호자가 합류해요.':'아래 속성 조합에서 어울리는 두 마리를 찾아보세요.')+'</aside>'+
+   '<aside>'+(p?'<b>'+p[2]+'</b>　'+p[3]:opt.first.length<2?'보스 도감에서 수호자 알을 부화시켜 주세요.':'아래 속성 조합에서 어울리는 두 마리를 찾아보세요.')+'</aside>'+
    '<section class="squad-fields">'+['first','second','main','mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
    '<p>수호자 기술 간격 '+fx.period+'초 · 피해 +'+fx.power+' · 회복 +'+fx.heal+'<br>원석과 정령은 보유 중에만 수호자를 지원해요. 듀브크는 직접 소환해요.</p>'+
-   '<details><summary>속성 조합 5종 · 각성 조건</summary>'+pairs.map(([a,b,name,desc])=>'<p><b>'+a+' + '+b+' · '+name+'</b><br>'+desc+'</p>').join('')+'<p>7회 격파한 수호자는 세 번째 고유 기술마다 각성해 피해가 두 배가 돼요.</p></details>'+
+   '<details><summary>속성 조합 5종 · 각성 조건</summary>'+pairs.map(([a,b,name,desc])=>'<p><b>'+a+' + '+b+' · '+name+'</b><br>'+desc+'</p>').join('')+'<p>Lv.10 이상이며 7회 격파한 수호자는 세 번째 고유 기술마다 각성해 피해가 두 배가 돼요.</p></details>'+
    '<nav>'+[0,1,2].map(i=>'<button data-slot="'+i+'" aria-pressed="'+(slot===i)+'">편성 '+(i+1)+(records.squadPresets?.[i]?' ✓':'')+'</button>').join('')+'</nav>'+
    '<footer><button data-act="save">'+(preset()?'덮어쓰기':'저장')+'</button><button data-act="load" '+(preset()?'':'disabled')+'>불러오기</button><button data-act="apply">적용하기</button></footer><output role="status">'+message+'</output>';
   }

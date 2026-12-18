@@ -20,7 +20,7 @@ function abyssReward(damage,clear,quit=false){return raidReward(integer(damage,1
 function finishRecord(r,k,score,clear,loot,now=Date.now(),difficulty='normal'){const o=normalize(r,now)[k];score=integer(score,k==='abyss'?1000:1e8);o.best=Math.max(o.best,score);o.runs++;if(clear){
  const n=21+['machine','giant','liquid','abyss'].indexOf(k);
  if(n>=21)loot.relicQty=root.DumiRecords.rollRelic(r,n,root.DumiRecords.rewardMultiplier({difficulty})===2);
- o.clears++;if(difficulty==='hero')o.heroClears++}o.history.unshift({at:now,score,clear,difficulty,relicQty:loot.relicQty||0,bp:integer(loot.bp),shards:integer(loot.shards),tickets:integer(loot.tickets),...(k==='catch'?{reward:loot.reward||'',seconds:integer(loot.seconds)}:{})});o.history=o.history.slice(0,12);}
+ o.clears++;if(n>=21)root.DumiGrowth?.drop(r,k);if(difficulty==='hero')o.heroClears++}o.history.unshift({at:now,score,clear,difficulty,relicQty:loot.relicQty||0,bp:integer(loot.bp),shards:integer(loot.shards),tickets:integer(loot.tickets),...(k==='catch'?{reward:loot.reward||'',seconds:integer(loot.seconds)}:{})});o.history=o.history.slice(0,12);}
 const clock=ms=>{let sec=Math.ceil(ms/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
 let challengeDifficulty='normal',reserving=false,bridge,dialog,view,canvas,ctx,state,frame=0,last=0,menuTimer=0,request=0,held=new Set(),images={},rankKind='abyss';
 const img=(name,url)=>{let i=new Image();i.src=url;images[name]=i};for(const [k,v] of Object.entries(A))if(v)img(k,v);

@@ -1,0 +1,32 @@
+#guardianNursery{width:min(460px,95vw);max-width:none;max-height:92dvh;overflow:auto;box-sizing:border-box;background:linear-gradient(155deg,#1d4f41,#092822);border:4px double #ebce88;color:#fff8e5;border-radius:17px;padding:16px 20px;font:600 14px/1.45 Pretendard,system-ui,sans-serif;word-break:keep-all;scrollbar-color:#638b75 #0c3026}
+#guardianNursery::backdrop{background:#041e19c9;backdrop-filter:blur(4px)}
+#guardianNursery header{position:static;display:flex;justify-content:space-between;align-items:center;width:auto;height:auto;background:none;border:0;box-shadow:none;padding:0 0 10px;font-size:19px}
+#guardianNursery button{color:#fff8de;font:inherit;background:linear-gradient(#147952,#0e5338);cursor:pointer;border:1px solid #e3c37c;border-radius:8px;min-width:42px;min-height:42px}
+#guardianNursery section{display:grid;grid-template-columns:38% 1fr;align-items:center;padding:12px 4px;gap:12px;background:radial-gradient(ellipse at 23% 60%,#397b59,#0b3029 75%);border-radius:10px}
+#guardianNursery h2{font-size:19px;margin:4px 0}
+#guardianNursery p,#guardianNursery small{color:#d2e4d8;font-size:13px;margin:8px 0}
+#guardianNursery b,#guardianNursery output,.growth-summary b{color:#ffe292}
+#guardianNursery label{display:block;margin:10px 0}
+#guardianNursery progress{display:block;width:100%;height:10px;accent-color:#71e3ac}
+#guardianNursery ol{padding:0;margin:10px 0}
+#guardianNursery li{display:grid;grid-template-columns:98px 1fr;text-align:left;border-bottom:1px solid #ffffff21;padding:8px 0;font-size:13px;color:#bbd4ce}
+#guardianNursery li:not(.achieved) b{color:#b2c2b8}
+#guardianNursery .achieved{color:#fff}
+#guardianNursery .grow-action{display:block;width:100%;margin-top:10px;position:sticky;bottom:0}
+#guardianNursery button:disabled{background:#29493d;color:#c1cebf;border-color:#768f7d;cursor:default}
+#dialog button.raise-pet{margin:6px 0 0;min-height:40px;height:auto;max-width:100%;padding:6px;font-size:13px;white-space:normal}
+.growth-summary{display:grid;gap:6px;color:#e1f7e6;background:#103d32;padding:12px;border-radius:8px;font-size:14px;text-align:left}
+.growth-art{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:70px}
+#guardianNursery .growth-art{height:105px}
+#guardianNursery .growth-art img,#dialog .boss-book-art .growth-art img{position:absolute;width:90%;height:88%;object-fit:contain}
+.guardian-egg{display:block;width:52px;height:66px;border-radius:50% 50% 48% 48% / 64% 64% 36% 36%;background:radial-gradient(circle at 30% 22%,#ffffef 3%,transparent 16%),radial-gradient(circle at 60% 65%,#60cfae 8%,transparent 9%),radial-gradient(circle at 26% 53%,#62c6af 6%,transparent 7%),radial-gradient(ellipse at 42% 30%,#fffae3,#b8f4ca 52%,#2a967e);box-shadow:inset -5px -6px 9px #093c3744,0 0 24px #adffdc66}
+.growth-art[data-form="유년기"] img{scale:.72}
+.guardian-pet[data-form="유년기"]{width:44px;height:44px}
+.guardian-pet[data-form="성체"],.guardian-pet[data-form="각성체"]{width:64px;height:64px}
+:is(.growth-art,.guardian-pet):is([data-form="성체"],[data-form="각성체"])::before{content:'';position:absolute;inset:4% 5%;border-radius:50%;background:radial-gradient(ellipse,#a7fff533 30%,#9bfbe877 60%,transparent 71%);box-shadow:0 0 14px #87e3d14d}
+:is(.growth-art,.guardian-pet)[data-form="각성체"]::before{background:repeating-conic-gradient(#ffe790a6 0deg,transparent 9deg,transparent 22.5deg);box-shadow:0 0 18px #ffca6680;animation:awakenSpin 12s linear infinite}
+@keyframes awakenSpin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){[data-form="각성체"]::before{animation:none!important}}
+#game .growth-ultimate{position:absolute;bottom:12%;right:3%;z-index:120;pointer-events:auto;touch-action:manipulation;min-height:44px;min-width:86px;color:#fff1c4;background:#49365b;border:2px solid #f2d27c;border-radius:10px;font-weight:800}
+#game .growth-ultimate:disabled{background:#2c3437;color:#ccc;border-color:#99a8a1}
+#game.forest-finished .growth-ultimate{display:none}

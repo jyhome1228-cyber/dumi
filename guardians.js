@@ -16,9 +16,10 @@ const DumiGuardians=(()=>{
   const [skill,type,hiddenName,color]=row,c=hiddenName?null:DumiExpansion.byStage(+id);
   const wins=Math.max(0,Math.floor(Number(c?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0));
   const rank=wins>=7?3:wins>=3?2:wins?1:0;
-  const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3;
+  const growth=DumiGrowth.read(r,id,wins);
+  const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3+Math.floor(growth.bond/20);
   const desc={strike:'단일 대상 피해 '+power,heal:'피해 '+power+' · 체력 4 회복',ice:'피해 '+power+' · 일반 적 1초 빙결',burst:'주변 최대 4마리에게 피해 '+power,chain:'최대 3마리에게 연쇄 피해 '+power}[type];
-  return {id,name:c?.boss||hiddenName,color:c?.tint||color,skill,type,rank,wins,power,desc,
+  return {...growth,id,name:c?.boss||hiddenName,color:c?.tint||color,skill,type,rank,wins,power,desc,
    art:c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
  }
  function current(r){
@@ -26,7 +27,7 @@ const DumiGuardians=(()=>{
  }
  function toggle(id){
   const g=info(records,id);
-  if(!g?.rank||window.DumiSave?.isBusy()||runOpen)return false;
+  if(!g?.hatched||window.DumiSave?.isBusy()||runOpen)return false;
   const ids=DumiSquad.slots(records),i=ids.indexOf(g.id);
   if(i>=0)ids.splice(i,1);else if(ids.length<2)ids.push(g.id);else{DumiSquad.open();return true}
   const copy={...records,guardianId:ids[0]||null,guardianSecond:ids[1]||null};
@@ -35,26 +36,28 @@ const DumiGuardians=(()=>{
   window.DumiAudio?.play('gift-pick');return true
  }
  function progress(g){
-  return g.rank===3?'최고 단계':g.rank?'다음 단계까지 '+((g.rank===1?3:7)-g.wins)+'회':'첫 격파 시 합류'
+  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'첫 격파 시 알 획득'
  }
  function action(r,g){
+  if(!g.hatched)return DumiGrowth.button(g);
   const ids=DumiSquad.slots(r),selected=ids.includes(g.id);
   return '<button class="guardian-select '+(selected?'secondary':'primary')+'" data-guardian="'+g.id+'" aria-pressed="'+selected+'">'+(selected?'동행 해제':ids.length===2?'편성 변경':'동행하기')+'</button>'
  }
  function card(r,id){
   const g=info(r,id);
-  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · '+g.rank+'단계':'')+'</strong><span>'+g.desc+'</span><small>'+progress(g)+'</small>'+(g.rank?action(r,g):'')+'</div>'
+  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
   const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
-  return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'함께할 수호자를 선택하세요')+(combo?' · '+combo[2]:'')+'</b><span>던전 1~20 · 최대 2마리 동행 · 1·3·7회 격파 시 성장</span><button class="primary" data-squad>전투 편성</button></div>'
+  return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'함께할 수호자를 선택하세요')+(combo?' · '+combo[2]:'')+'</b><span>던전 1~20 · 최대 2마리 동행 · 동행으로 레벨 성장 · 3·7회 격파 보너스</span><button class="primary" data-squad>전투 편성</button></div>'
  }
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
-  const title=g.wins===1?'새 수호자 합류':[3,7].includes(g.wins)?'수호자 성장':'수호자 기록';
-  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+' · '+g.rank+'단계</small><b>'+g.name+' · '+g.skill+'</b><span>'+g.desc+'</span><span>'+(hidden?'보스 도감에서 동행 선택':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
+  const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 획득'):'영혼 조각 +1';
+  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+' · '+g.form+' Lv.'+g.level+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
  function bind(panel,refresh){
+  panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));
   if(panel.querySelector('[data-squad]'))panel.querySelector('[data-squad]').onclick=DumiSquad.open;
   panel.querySelectorAll('[data-guardian]').forEach(btn=>btn.onclick=()=>{
    if(!toggle(btn.dataset.guardian)){btn.textContent='잠시 후 다시 시도';return}
@@ -63,15 +66,16 @@ const DumiGuardians=(()=>{
    if(!refresh)bind(panel)
   })
  }
- function summon({me,node,paint,targets,dist,land,strike,calm}){
-  const ids=DumiSquad.slots(records);if(!ids.length)return null;
+ function summon({root,opts,me,node,paint,targets,dist,land,strike,calm}){
+  const ids=DumiSquad.slots(records);state.guardianParty=ids;if(!ids.length)return null;
   const combo=DumiSquad.pair(ids)?.[2],fx=DumiSquad.support(DumiSquad.current(records));
   const pets=ids.map((id,i)=>{
    const g=info(records,id),el=node('guardian-pet'),side=i?1:-1;
+   el.dataset.form=g.form;
    el.style.setProperty('--aura',g.color);el.setAttribute('aria-label',g.name+' 동행');
    const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
    img.src=g.art||'assets/crystal.webp';el.append(img);
-   const pet={g,el,img,side,u:me.u+65*side,v:me.v-30,next:2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:1+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
+   const pet={g,el,img,side,u:me.u+65*side,v:me.v-30,next:g.level<10?Infinity:2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:1+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
    paint(pet);return pet
   });
   const flights=[],ticks=[];
@@ -105,9 +109,28 @@ const DumiGuardians=(()=>{
     for(const victim of list)ticks.push({victim,next:elapsed+1,left:3,power:area?3:4});
     popup(combo,area?'#ffd292':'#deb3ff')
    }
-   strike(to,skill?(g.power+fx.power)*(awake?2:1):(pet.close?5:3)+g.rank,'skillKill')
+   strike(to,skill?(g.power+fx.power)*(awake?2:1):(pet.close?5:3)+g.rank+Math.floor(g.bond/20)+Math.floor(g.level/10),'skillKill')
+  }
+  const masters=pets.filter(p=>p.g.awake);
+  let ultimateAt=0,button;
+  if(masters.length&&root){
+   button=document.createElement('button');button.className='growth-ultimate';button.textContent='각성 G';root.append(button);
+   const cast=()=>{
+    if(!sceneInputReady()||elapsed<ultimateAt||state.hp<=0||playerStunned())return;
+    const foes=targets().filter(q=>valid(q)&&dist(me,q)<=650&&land.clear(me.u,me.v,q.u,q.v)).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b)).slice(0,6);
+    if(!foes.length){popup('범위 안에 적이 없어요','#ffe491');return}
+    ultimateAt=elapsed+25;
+    masters.forEach(p=>foes.forEach((q,i)=>fire(p,q,p,i*.06,true,true)));
+    popup('수호자 각성!','#ffe491');window.DumiAudio?.play('gift-fever')
+   };
+   button.onpointerdown=e=>e.stopPropagation();button.onclick=cast;
+   document.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&mode==='running'&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts)
   }
   function update(dt){
+   if(button){
+    const wait=Math.ceil(ultimateAt-elapsed),label=wait>0?'각성 '+wait+'초':'각성 G';
+    if(button.textContent!==label){button.textContent=label;button.disabled=wait>0}
+   }
    if(combo==='수호의 축복'&&elapsed>=recharge){
     shield=true;recharge=elapsed+12;popup(combo,'#ffeca2')
    }
@@ -126,7 +149,7 @@ const DumiGuardians=(()=>{
     if(!first){p.next=Math.max(elapsed+.2,p.next);p.basic=Math.max(elapsed+.2,p.basic);continue}
     if(!calm)img.animate([{scale:1},{scale:skill?1.24:1.1},{scale:1}],{duration:300});
     if(!skill){
-     p.basic=elapsed+2.6;
+     p.basic=elapsed+(g.level>=20?2:2.6);
      if(p.close){p.until=elapsed+.32;p.target=first}
      fire(p,first,p,0,false,false);
      continue

@@ -142,7 +142,7 @@ function openGrove(wreck=false){
   blocks.push([u-s*.40,v-s*.29,u+s*.40,v+10])
  }
  const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',free?W/2:792,655,96,src(0,0,false,state.color));
- const guardianTick=DumiTalents.active?DumiGuardians.summon({me,node,paint,targets,dist,land,strike,calm}):null;
+ const guardianTick=DumiTalents.active?DumiGuardians.summon({root,opts,me,node,paint,targets,dist,land,strike,calm}):null;
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
  rim.setAttribute('aria-hidden','true');
