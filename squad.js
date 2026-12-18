@@ -10,14 +10,13 @@ const DumiSquad=(()=>{
  ];
  const element=id=>elements[id];
  const pair=ids=>pairs.find(([a,b])=>ids.some(i=>element(i)===a)&&ids.some(i=>element(i)===b));
- const owned=(r,id)=>!!DumiGuardians.info(r,id)?.hatched;
- const slots=r=>[r.guardianId,r.guardianSecond].map(String).filter((id,i,ids)=>owned(r,id)&&ids.indexOf(id)===i);
+ const slots=()=>[];
  function options(r){
   const bag=o=>r.fieldBag?.[o.id]>0;
-  const pets=Object.keys(elements).map(id=>DumiGuardians.info(r,id)).filter(g=>g.hatched);
+
   const mounts=[['whale','듀웨일'],['dragon','듀베일'],['theDragon','더듀베일']].filter(([id])=>r[id+'Owned']>0||r[id+'Trials']>0).map(([id,name])=>({id,name}));
   const gear=slot=>DumiMarket.gear.filter(g=>g.slot===slot&&r.gearOwned?.[g.id]===true);
-  return {main:[DumiCollection.byId('starter'),...DumiCollection.all.filter(o=>r.owned[o.id])],first:pets,second:pets,mount:mounts,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
+  return {main:[DumiCollection.byId('starter'),...DumiCollection.all.filter(o=>r.owned[o.id])],mount:mounts,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
  }
  function validate(obj,opt){
   const plan={};
@@ -25,8 +24,6 @@ const DumiSquad=(()=>{
    const match=opt[key].find(o=>o.id===obj?.[key]);
    plan[key]=match?.id||(['main','mount'].includes(key)?opt[key][0]?.id:'')||''
   }
-  if(plan.first===plan.second)plan.second='';
-  if(!plan.first){plan.first=plan.second;plan.second=''}
   return plan
  }
  function current(r,opt=options(r)){
@@ -43,13 +40,6 @@ const DumiSquad=(()=>{
   return {power:power+(spirit&&!regen&&!speed?2:0),heal:heal+(regen?2:0),period:speed?4.5:5}
  }
  function recommend(opt,p){
-  const sorted=opt.first.slice().sort((a,b)=>b.rank-a.rank||b.power-a.power);
-  let score=-1;
-  for(const a of sorted)for(const b of sorted.length>1?sorted:[null]){
-   if(a===b)continue;
-   const value=a.rank+(b?.rank||0)+(pair([a.id,b?.id])?8:0);
-   if(value>score){score=value;p.first=a.id;p.second=b?.id||''}
-  }
   for(const k of ['attack','defense'])p[k]=opt[k].slice().sort((a,b)=>DumiMarket.stat(b)-DumiMarket.stat(a))[0]?.id||'';
   p.gem=opt.gem.slice().sort((a,b)=>+b.id.slice(-1)-a.id.slice(-1))[0]?.id||'';
   p.spirit=p.spirit||opt.spirit[0]?.id||'';
@@ -66,33 +56,22 @@ const DumiSquad=(()=>{
   const dialog=document.createElement('dialog');dialog.id='squadEditor';dialog.setAttribute('aria-label','전투 편성');
   document.body.append(dialog);
   let draft=current(records),slot=0;
-  const titles={main:'메인 듀미',first:'수호자 1',second:'수호자 2',mount:'듀브크',spirit:'정령',gem:'원석',attack:'목걸이',defense:'투구'};
+  const titles={main:'메인 듀미',mount:'듀브크',spirit:'정령',gem:'원석',attack:'목걸이',defense:'투구'};
   const preset=()=>records.squadPresets?.[slot];
   function draw(message=''){
    const opt=options(records);draft=validate(draft,opt);
    const p=pair([draft.first,draft.second]),fx=support(draft);
    const c=DumiCollection.byId(draft.main);
-   const portrait=(key)=>{
-    const g=opt[key].find(v=>v.id===draft[key]);
-    if(!g)return '<div><strong>＋</strong><small>수호자 미편성</small></div>';
-    return '<div><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><b>'+g.name+'</b><small>'+element(g.id)+' · Lv.'+g.level+' '+(g.level<10?'기본 공격':g.skill)+'</small></div>'
-   };
    const row=k=>'<label>'+titles[k]+'<select data-key="'+k+'" '+(!opt[k].length?'disabled':'')+'>'+(!opt[k].length?'<option>미보유</option>':!['main','mount'].includes(k)?'<option value="">미편성</option>':'')+opt[k].map(o=>'<option value="'+o.id+'" '+(draft[k]===o.id?'selected':'')+'>'+o.name+(o.rank?' · '+element(o.id):o.slot?' +'+DumiMarket.stat(o):'')+'</option>').join('')+'</select></label>';
    dialog.innerHTML='<header><b>전투 편성</b><button data-act="recommend">추천 편성</button><button data-act="close" aria-label="닫기">×</button></header>'+
-   '<section class="lineup">'+portrait('first')+'<div><img src="'+src(c.stage,1,false,c.color)+'" alt=""><b>'+c.name+'</b><small>메인 듀미</small></div>'+portrait('second')+'</section>'+
-   '<aside>'+(p?'<b>'+p[2]+'</b>　'+p[3]:opt.first.length<2?'보스를 쓰러뜨리고 수호자를 수집해 보세요.':'아래 속성 조합에서 어울리는 두 마리를 찾아보세요.')+'</aside>'+
-   '<section class="squad-fields">'+['first','second','main','mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
+   '<aside>수집한 수호자는 전투 중 소환 버튼으로 불러올 수 있어요.</aside>'+
+   '<section class="squad-fields">'+['main','mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
    '<p>수호자 기술 간격 '+fx.period+'초 · 피해 +'+fx.power+' · 회복 +'+fx.heal+'<br>원석과 정령은 보유 중에만 수호자를 지원해요. 듀브크는 직접 소환해요.</p>'+
-   '<details><summary>속성 조합 5종 · 각성 조건</summary>'+pairs.map(([a,b,name,desc])=>'<p><b>'+a+' + '+b+' · '+name+'</b><br>'+desc+'</p>').join('')+'<p>Lv.10 이상이며 7회 격파한 수호자는 세 번째 고유 기술마다 각성해 피해가 두 배가 돼요.</p></details>'+
    '<nav>'+[0,1,2].map(i=>'<button data-slot="'+i+'" aria-pressed="'+(slot===i)+'">편성 '+(i+1)+(records.squadPresets?.[i]?' ✓':'')+'</button>').join('')+'</nav>'+
    '<footer><button data-act="save">'+(preset()?'덮어쓰기':'저장')+'</button><button data-act="load" '+(preset()?'':'disabled')+'>불러오기</button><button data-act="apply">적용하기</button></footer><output role="status">'+message+'</output>';
   }
   dialog.onchange=e=>{
    const key=e.target.dataset.key;if(!key)return;
-   if(['first','second'].includes(key)){
-    const other=key==='first'?'second':'first';
-    if(e.target.value&&draft[other]===e.target.value)draft[other]=draft[key]
-   }
    draft[key]=e.target.value;draw()
   };
   dialog.onclick=e=>{
@@ -100,7 +79,7 @@ const DumiSquad=(()=>{
    if(index!=null){slot=+index;draw('편성 '+(slot+1)+' 선택');return}
    if(act==='close')return dialog.close();
    const opt=options(records);
-   if(act==='recommend'){draft=recommend(opt,draft);draw('속성 조합과 장비 능력치 우선 · 적용 전');return}
+   if(act==='recommend'){draft=recommend(opt,draft);draw('장비 능력치 우선 · 적용 전');return}
    if(act==='load'&&preset()){draft=validate(preset(),opt);draw('보유 중인 항목을 불러왔어요. 적용하기를 눌러 주세요.');return}
    if(act==='save'){
     const list=[0,1,2].map(i=>records.squadPresets?.[i]||null);list[slot]=validate(draft,opt);
@@ -108,7 +87,7 @@ const DumiSquad=(()=>{
    }
    if(act==='apply'){
     const v=validate(draft,opt);
-    if(!save({selected:v.main,guardianId:v.first||null,guardianSecond:v.second||null,squadGem:v.gem,squadSpirit:v.spirit,equippedDuvk:v.mount,gearSlots:{...records.gearSlots,attack:v.attack,defense:v.defense}}))return draw('저장할 수 없어요. 잠시 후 다시 시도하세요.');
+    if(!save({selected:v.main,guardianId:null,guardianSecond:null,squadGem:v.gem,squadSpirit:v.spirit,equippedDuvk:v.mount,gearSlots:{...records.gearSlots,attack:v.attack,defense:v.defense}}))return draw('저장할 수 없어요. 잠시 후 다시 시도하세요.');
     window.DumiAudio?.play('gift-pick');dialog.close();
     if(mode==='records')renderBossBook();else if(mode==='ready')show('ready');else show('cleared')
    }

@@ -226,7 +226,7 @@ window.DumiRig=(()=>{
  function fallback(){release();disabled=true}
  slow.addEventListener?.('change',()=>{if(slow.matches)release()});
  function update(q){
-  if(q?.falling||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
+  if(q?.el?.classList.contains("altar-lord")||q?.falling||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
   const id=q.stageConfig?.id??(q.el.classList.contains('wreck-king')?'abyss':q.el.classList.contains('factory-chief')?'machine':q.el.classList.contains('gorge-titan')?'giant':'liquid');
   const im=q.img;
   if(!im.complete||!im.naturalWidth||!im.currentSrc){if(q===owner&&im.complete)release();return}

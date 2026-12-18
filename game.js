@@ -395,10 +395,10 @@ function renderBossBook(){
  const counts=filters.map(([id,label,test])=>all.filter(test).length);
  const tabs=filters.map(([id,label],i)=>'<button class="secondary '+(selected[0]===id?'selected':'')+'" data-boss-filter="'+id+'" aria-pressed="'+(selected[0]===id)+'">'+label+' '+counts[i]+'</button>').join('');
  const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스를 쓰러뜨리면 수호자 수집 기회가 생겨요.'};
- const team=DumiSquad.slots(records);
+
  function entry(c){
   const g=DumiGuardians.info(records,c.id),num=String(all.indexOf(c)+1).padStart(2,'0');
-  const status=g.pieces>=20?'교환 가능':g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':team.includes(g.id)?'동행 중':'레벨 '+g.level;
+  const status=g.pieces>=20?'교환 가능':g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':'레벨 '+g.level;
   const name=c.name;
   const portrait=g.owned?DumiGrowth.portrait(g):`<img loading="lazy" src="${g.art||'assets/crystal.webp'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">
@@ -425,7 +425,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2>${name} <small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집한 보스의 능력치는 동행하지 않아도 적용돼요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 동행 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 전용 송곳니 1개 45%, 획득 없음 50%예요. 같은 보스의 송곳니 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 중 수호자를 골라 소환하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 전용 송곳니 1개 45%, 획득 없음 50%예요. 같은 보스의 송곳니 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{

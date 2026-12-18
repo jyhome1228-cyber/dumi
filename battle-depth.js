@@ -241,19 +241,25 @@ const battleDepth=(()=>{
   const left=remaining>0?remaining:Math.max(.01,.55-t);
   orbit(q,winding?t/(t+left):0,stunned);
   pose(q,stunned);
-  window.DumiRig?.update(q)
+  if(!q.el.classList.contains('altar-lord'))window.DumiRig?.update(q)
  }
  function attach(q){
   dress(q);
   q.el.classList.add('depth-boss');
   q.img.decoding='async';
   if(q.el.matches('.phoenix-lord,.earth-lord,.storm-lord,.altar-lord,.thunder-lord'))q.el.classList.add('ancient-guardian');
+  if(q.el.classList.contains('altar-lord')){
+   // Keep the original sprite throughout the dive, even on devices with a blank GPU surface.
+   q.img.onerror=()=>{q.img.onerror=null;q.img.src=window.altarBackup||'assets/crystal.webp'};
+   if(q.img.complete&&!q.img.naturalWidth)q.img.onerror();
+   return
+  }
   texture(q.img,q.img.getAttribute('src'),q.size)
  }
  function face(b,me,engine,charge,stunned){
   const frames=window.DumiExpansionArt?.[engine.stage]?.boss;
   const active=engine.active;
-  if(!stunned&&(!active||active!==b.aiming)&&elapsed>=(b.turnAt||0)&&frames?.length>=3){
+  if(engine.stage!==19&&!b.el.classList.contains("altar-lord")&&!stunned&&(!active||active!==b.aiming)&&elapsed>=(b.turnAt||0)&&frames?.length>=3){
    const dx=me.u-b.u,dy=(me.v-b.v)*1.32;
    const angle=Math.atan2(Math.abs(dx),dy),back=frames.length>=5;
    let f=angle<.48?0:angle<1.24?1:angle<1.98||!back?2:angle<2.73?3:4;

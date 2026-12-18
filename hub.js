@@ -53,15 +53,13 @@ const DumiHub=(()=>{
   if(!won){
    const levels=['easy','normal','hero','legend'],lower=levels[levels.indexOf(state.difficulty)-1];
    title='다시 도전하기 전에';
-   detail=n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 도감에서 동행 수호자를 바꿀 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.';
+   detail=n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.';
    label=lower?difficultyName(lower)+'로 준비':'듀미 강화소';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('enhanceOpen')?.click()}};
-  }else if(panel.querySelector(".guardian-reward")&&(!g?.hatched||!DumiSquad.slots(records).length)){
+  }else if(panel.querySelector(".guardian-reward")&&!g?.hatched){
    return;
   }else if(g?.egg){
-   title=g.name+'의 알';detail='무료로 부화한 뒤 전투에 편성할 수 있어요.';label='부화하기';action=()=>DumiGrowth.open(g.id);
-  }else if(g?.hatched&&!DumiSquad.slots(records).length){
-   title='함께 출발 · '+g.name;detail='수호자를 편성하면 전투 경험치를 함께 얻어요.';label='전투 편성';action=()=>DumiSquad.open();
+   title=g.name+'의 알';detail='무료로 부화한 뒤 전투 중 소환할 수 있어요.';label='부화하기';action=()=>DumiGrowth.open(g.id);
   }else if(pinned){
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
@@ -78,7 +76,7 @@ const DumiHub=(()=>{
   panel.querySelector('.result-rewards').before(card)
  }
  function goals(){
-  const n=DumiCollection.pendingCrystals(records),team=DumiSquad.slots(records);
+  const n=DumiCollection.pendingCrystals(records);
   const pets=[...Array.from({length:15},(_,i)=>6+i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
@@ -88,7 +86,6 @@ const DumiHub=(()=>{
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
   if(n)entries.push(['수정체 '+n+'개 개봉','듀미 구출',()=>openCrystal('ready')]);
   if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
-  if(!team.length&&pets.some(g=>g.hatched))entries.push(['첫 수호자 편성','함께 던전 도전',()=>DumiSquad.open()]);
   if(!records.tutorialSeen&&!records.totalRuns)entries.push(['첫걸음의 숲','수정체 1개 획득',()=>openTutorial(true)]);
   if(records.lifeDust>=5)entries.push(['가루로 확정 구출','마을 재화함',openTownWallet]);
   const stage=pets.find(g=>!g.owned&&Number(g.id));
