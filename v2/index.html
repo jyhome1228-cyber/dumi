@@ -10,17 +10,21 @@
 <script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),end=$('section'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
-function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(2,innerHeight*(devicePixelRatio||1)/H,4096/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(4,innerHeight*(devicePixelRatio||1)/H,4096/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
-const art=['growth','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src='../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const art=['local','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?'forest.webp':'../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const terrain=new Image;terrain.src='ledge.webp'
+art[8]=new Image;art[8].src='../assets/guardians/forest1.webp'
+art[8].onerror=()=>art[8]=art[5]
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:100,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
-function spawn(x,f,i){const hp=i===5?170:i*5;foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=i===8?170:i===5?80:i*5;foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=[a+270,a+925,411],d=[a+660,a+1260,242];floors.push(b,d)
- if(j<3){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
- spawn(a+680,b,3);spawn(a+1050,d,4);spawn(a+590,floors[0],2);spawn(a+1080,floors[0],3)
+ if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
+ spawn(a+680,b,3);spawn(a+1050,d,4);spawn(a+590,floors[0],2);if(j!==1)spawn(a+1080,floors[0],3)
 }
-const arena=[5000,L,584];spawn(5630,arena,5)
+const arena=[5000,L,584];spawn(2630,[2220,2900,584],5);const mid=foes.at(-1)
+spawn(5560,arena,8)
 function finish(msg){paused=true;end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수정체 '+coins+'개<br>체험 기록과 보상은 저장되지 않아요.'}
 function leave(){if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
@@ -37,31 +41,42 @@ for(let b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPoi
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 function step(dt){
  t+=dt;const dx=+has('Right')-has('Left');if(dx)p.dir=dx
- p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*348)*dt,32,L-32)
+ p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*348)*dt,32,mid.hp>0?2890:L-32)
  let old=p.y;p.v+=1840*dt;p.y+=p.v*dt;p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
  camY+=(Math.min(0,p.y-222)-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-114)
  cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
- const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i===5?204:165)&&Math.abs(p.y-e.y)<110
+ const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i>=5?204:165)&&Math.abs(p.y-e.y)<110
  const near=foes.find(inRange)
  if(t>=p.next&&(keys.has('KeyR')||auto&&near)){
  p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  fx.push([p.x+p.dir*34,p.y-42,t,p.dir])
  for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
- e.hp-=10;e.hit=t+.14;fx.push([e.x,e.y-(e.i===5?180:85),t,'10'])
- if(e.hp<=0){count++;loot.push({x:e.x,y:e.y-24,at:t});if(e.i===5){coins++;finish('새싹 듀미 격파');return}}
+ e.hp-=10;e.hit=t+.14;fx.push([e.x,e.y-(e.i>=5?180:85),t,'10'])
+ if(e.hp<=0){count++;loot.push({x:e.x,y:e.y-24,at:t});if(e===mid)fx.push([e.x,410,t,'길이 열렸어요']);if(e.i===8){coins++;finish('고목 듀미 격파');return}}
  }}
  for(let e of foes){
  if(e.hp<=0)continue
- const boss=e.i===5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
+ const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
+ const phase=(t+e.start*.013)%1.2
+ e.lift=e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ if(e.i===4&&close&&t>=e.next){e.wind=t+.45;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
+ const rushing=e.rush>t
+ if(!rushing){
  if(close)e.dir=Math.sign(dist)||e.dir
- else if(Math.abs(e.x-e.start)>110)e.dir=Math.sign(e.start-e.x)
- if(t>e.hit&&(!close||Math.abs(dist)>42))e.x=clamp(e.x+e.dir*(close?92:37)*dt,e.f[0]+26,e.f[1]-26)
- if(boss&&close&&t>e.next){e.next=t+2.6;e.mark=p.x;e.slam=t+.95}
+ else if(Math.abs(e.x-e.start)>100||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
+ }
+ let speed=e.i===2?(e.lift?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
+ if(t>e.hit&&!e.slam&&(rushing||!close||Math.abs(dist)>42))
+ e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
+ if(boss&&!e.slam&&Math.abs(dist)<510&&t>e.next){
+ e.next=t+(e===mid?3:2.25);e.mark=p.x;e.slam=t+.92
+ e.targets=e===mid?[p.x]:[p.x-230,p.x,p.x+230]
+ }
  let slam=boss&&e.slam&&t>=e.slam
- if(slam){e.slam=0;fx.push([e.mark,548,t,'✦'])}
- if(t>p.hit&&t>p.dash&&((close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y)<55)||(slam&&Math.abs(e.mark-p.x)<110&&p.y>510))){
+ if(slam){e.slam=0;for(let x of e.targets)fx.push([x,548,t,'✦'])}
+ if(t>p.hit&&t>p.dash&&((close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y+e.lift)<55)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  p.hp=Math.max(0,p.hp-(boss?9:4));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  loot=loot.filter(o=>{if(t-o.at>.32&&Math.hypot(o.x-p.x,o.y-p.y)<250){coins++;return false}return true})
@@ -76,37 +91,52 @@ function sprite(i,x,y,w,dir=-1){
 function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
 function floor([a,b,y]){
- let h=y===584?150:52
- c.save();c.beginPath();c.roundRect(a,y,b-a,h,[12,12,32,32]);c.clip()
- let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#412e21');g.addColorStop(.5,'#976334');g.addColorStop(1,'#382819');c.fillStyle=g;c.fillRect(a,y,b-a,h)
- for(let x=a;x<b;x+=29){let z=Math.sin(x*19);oval(x,y+28+z*10,11,5,'#4b2e1a66');oval(x+9,y+40-z*6,6,3,'#dfab6055');if(h>100)oval(x,y+86+z*24,20,15,'#43281555')}
- c.restore()
- for(let x=a+10;x<b;x+=16){let z=Math.sin(x*73);oval(x,y+9,16,11+z*4,'#375628');oval(x,y+3,16,10+z*3,'#67a131');oval(x,y-3,12,5+z*2,'#b5da52');if(z>.6){oval(x,y-10,3,8,'#86bd3d');oval(x,y-18,4,4,z>.9?'#fffbdc':'#ffd057')}}
+ const ground=y===584,wood=y<300,sy=wood?410:0,sh=wood?370:385
+ let top=y-(ground?38:wood?10:18)
+ if(!terrain.naturalWidth){c.fillStyle='#406632';c.fillRect(a,y,b-a,ground?150:42);return}
+ if(ground){
+ let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,'#5b5427');g.addColorStop(1,'#101f19')
+ c.fillStyle=g;c.fillRect(a,y,b-a,160)
+ for(let x=Math.floor(cam/720)*720;x<cam+W;x+=720){
+ c.save();c.translate(x,top);if(x%1440){c.translate(720,0);c.scale(-1,1)}
+ c.drawImage(terrain,155,0,1226,385,0,0,721,187);c.restore()
+ }
+ }else{
+ let w=b-a,h=Math.min(145,w*.295)
+ c.drawImage(terrain,0,sy,1536,sh,a,top,w,h)
+ }
 }
 function draw(){
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
- if(art[0].naturalWidth)c.drawImage(art[0],-cam*.09,0,W+550,H)
+ if(art[0].naturalWidth){
+ let w=Math.max(W,H*3),h=w/3
+ c.drawImage(art[0],-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
+ }
  c.fillStyle='#092e2530';c.fillRect(0,0,W,H)
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  sprite(7,132,587,226)
+ if(mid.hp>0&&p.x>2390)label("새싹 듀미를 격파하세요",2690,349)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  for(let e of foes){
  if(e.hp<=0||e.x<cam-200||e.x>cam+W+200)continue
- let boss=e.i===5,w=boss?211:60+e.i*7
- if(e.slam){oval(e.mark,580,110,14,'#fa622790');label('!',e.mark,540)}
+ let boss=e.i>=5,w=e.i===8?232:boss?164:76+e.i*8
+ if(e.slam)for(let x of e.targets){oval(x,580,94,14,'#fa622790');label('!',x,540)}
+ if(e.wind>t)label('!',e.x,e.y-125)
  oval(e.x,e.y,w*.39,7,'#11241066')
- c.globalAlpha=e.hit>t?.6:1;sprite(e.i,e.x,e.y+2*Math.sin(t*6+e.start),w,e.dir);c.globalAlpha=1
- let y=e.y-w-6;c.fillStyle='#243829';c.fillRect(e.x-w*.42,y,w*.84,8);c.fillStyle='#ff9960';c.fillRect(e.x-w*.42+1,y+1,(w*.84-2)*e.hp/e.max,6)
- if(boss)label('새싹 듀미',e.x,y-12)
+ c.globalAlpha=e.hit>t?.6:1;let wave=Math.sin(t*(e.i===3?10:5)+e.start)
+ c.save();c.translate(e.x,e.y-(e.lift||0));let squash=e.wind>t||e.slam?.13:wave*(e.i===3?.08:.025)
+ c.scale(1+squash,1-squash);sprite(e.i,0,0,w,e.dir);c.restore();c.globalAlpha=1
+ if(!boss&&e.hp===e.max)continue;let y=e.y-w-6-(e.lift||0);c.fillStyle='#243829';c.fillRect(e.x-w*.42,y,w*.84,8);c.fillStyle='#ff9960';c.fillRect(e.x-w*.42+1,y+1,(w*.84-2)*e.hp/e.max,6)
+ if(boss)label(e===mid?'새싹 듀미':'고목 듀미',e.x,y-12)
  }
  for(let o of loot)sprite(6,o.x,o.y+5*Math.sin(t*5),34)
  oval(p.x,p.y,34,7,'#0b241b66')
  c.globalAlpha=t<p.hit?.68:1;sprite(1,p.x,p.y-2*Math.sin(t*7),93,p.dir);c.globalAlpha=1
  for(let [x,y,start,v] of fx){let z=(t-start)/.43;c.globalAlpha=1-z;if(typeof v==='string')label(v,x,y-60*z);else{c.save();c.translate(x,y);c.scale(v,1);c.beginPath();c.arc(0,0,67+52*z,-1.15,1.15);c.strokeStyle='#fff5a8';c.lineWidth=11*(1-z);c.shadowBlur=16;c.shadowColor='#8affdc';c.stroke();c.restore()}c.globalAlpha=1}
  c.restore()
- $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+Math.round(p.x/60)+'%'
+ $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+(foes.at(-1).hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
 }
 let last=performance.now()
 function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
