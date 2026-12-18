@@ -235,6 +235,35 @@ function mountVillage(world,images,active,party,fallback=false){
 }
 
 // Side-view main village. All destinations delegate to the existing account-aware buttons.
+
+// Draw the selected permanent job from the existing 1120x560 lineup.
+const streetForms=new Map();
+function streetPortrait(form){
+ if(streetForms.has(form))return streetForms.get(form);
+ const task=new Promise((resolve,reject)=>{
+  const sheet=new Image();
+  sheet.onerror=reject;
+  sheet.onload=()=>{
+   try{
+    const [x,y,w,h]=[[26,286,168,160],[210,216,222,230],[452,152,268,294],[726,60,378,386]][form];
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(sheet,x,y,w,h,0,0,w,h);
+    const frame=ctx.getImageData(0,0,w,h),p=frame.data;
+    for(let i=0;i<p.length;i+=4){
+     const blue=p[i+2],green=p[i+1];
+     if(blue>green+8&&blue>p[i]+24)p[i+3]=Math.max(0,Math.min(255,(108-blue)*8));
+    }
+    ctx.putImageData(frame,0,0);
+    resolve(canvas.toDataURL())
+   }catch(err){reject(err)}
+  };
+  sheet.src='assets/dumi-jobs.webp'
+ });
+ streetForms.set(form,task);
+ return task
+}
 let streetPosition=.5;
 function mountStreet(world,images,active,party){
  const host=document.createElement('div');
@@ -279,8 +308,8 @@ function mountStreet(world,images,active,party){
  .move button,.jump{width:54px;height:54px;border-radius:50%;padding:0}
  .jump{position:absolute;right:166px;bottom:14px}
  .enter{height:56px}
- .stick{display:none}
- @media(pointer:coarse),(max-width:790px){
+ .stick{cursor:grab}.stick:active{cursor:grabbing}
+ @media all{
  .move button{display:none}
  .stick{display:grid;place-items:center;width:clamp(88px,21vh,126px);aspect-ratio:1;border-radius:50%;background:#092b2c99;border:2px solid #ffe4a8bf;touch-action:none;position:relative;color:#fff2cb;font-size:20px}
  .stick span{text-align:center;white-space:nowrap;position:absolute;inset:0;display:grid;place-items:center}
@@ -301,14 +330,30 @@ function mountStreet(world,images,active,party){
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프" role="group"><span>⌃<br>‹　　 ›<br>　</span><i></i></div></div><button class="jump">점프</button>
  <button class="enter">던전 탐험</button></div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door'),enter=q('.enter');
+ let jobArt=false;
  sprite.src=images[1];
+ streetPortrait(hero.form).then(url=>{
+  jobArt=true;
+  sprite.src=q('.hero img').src=url;
+  sprite.alt=hero.name;
+  actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
+ }).catch(()=>streetForms.delete(hero.form));
  const bg=q('.sky');
  bg.onload=()=>{
   if(!world.isConnected)return;
   for(const el of world.children)el.style.setProperty('display','none','important');
   world.setAttribute('aria-label','듀미 마을 · 좌우 이동 · 스페이스 점프 · 위 방향키로 입장');
   world.append(host);
+  function fitStreet(){
+   const bounds=world.getBoundingClientRect();
+   const left=Math.max(0,-bounds.left),right=Math.max(0,bounds.right-document.documentElement.clientWidth);
+   host.style.setProperty('left',left+'px','important');
+   host.style.setProperty('width','calc(100% - '+(left+right)+'px)','important')
+  }
+  fitStreet();
   const ctrl=new AbortController(),opt={signal:ctrl.signal},held=new Set();
+  window.addEventListener('resize',fitStreet,opt);
+  requestAnimationFrame(fitStreet);
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
   const can=()=>active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
@@ -325,7 +370,7 @@ function mountStreet(world,images,active,party){
    if(dy<-.55&&!up){jump();up=true}
    if(dy>-.25)up=false
   }
-  stick.onpointerdown=e=>{if(!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
+  stick.onpointerdown=e=>{if(e.button!==0||!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
   stick.onpointermove=steer;
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)release()};
   function open(id){if(can()){stop();document.getElementById(id)?.click()}}
@@ -358,14 +403,15 @@ function mountStreet(world,images,active,party){
    x=streetPosition=clamp(x,.04,.96);
    vy-=dt*3.3;y=Math.max(0,y+vy*dt);if(!y){vy=0;jumps=0}
    const move=x!==prev,a=move?(x<prev?2:5):face;
-   if(a!==face){sprite.src=images[a];face=a}
+   if(a!==face){if(!jobArt)sprite.src=images[a];face=a}
+   if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
    signs.forEach(b=>b.style.top=Math.max(99-top,H*.45)+'px');
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-cam)+'px,'+top+'px,0)';
-   const size=clamp(h*.18,56,160);
+   const size=clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
    actor.style.top=(80-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
-   party.wear?.(sprite,a);
+   party.wear?.(sprite,jobArt?1:a);
    nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
    signs.forEach((b,i)=>b.classList.toggle('near',i===nearest));
    const label=nearest<0?'전체 메뉴':doors[nearest][1]+' ↑';
