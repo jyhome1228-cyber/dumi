@@ -1289,7 +1289,7 @@ function step(dt){
   p.land=t
   if(p.diving){
    p.diving=false;p.next=t+.26;p.hit=Math.max(p.hit,t+.18)
-   pulse(p.x,p.y,238,'#7affdc');pulse(p.x,p.y,170,'#fff098')
+   pulse(p.x,p.y,96,'#7affdc')
    for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }else pulse(p.x,p.y,43,'#d7ebaf')
  }
@@ -1735,7 +1735,7 @@ function hero(){
  const dash=t<p.dash
  if(p.floor)shade(p.x,p.y,heroWidth,0)
  c.save();c.translate(p.x,p.y)
- if(p.diving&&p.v>0)for(let k=-2;k<=2;k++)oval(k*11,-55,3,50-6*Math.abs(k),'#aaffda88')
+ if(p.diving&&p.v>0&&!reduced)window.MonsterArt.shot(c,0,0,-76,Math.PI/2,49,.65)
  if(!reduced){
   const stretch=(p.diving?.16:0)+1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.12*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
   c.translate(dir*pulse*(p.combo===2?21:13),-(walk?Math.abs(beat)*6:0)-pulse*6)
