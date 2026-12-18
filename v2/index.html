@@ -4,13 +4,13 @@
 article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}footer div{display:flex;gap:4px}
 @media(max-width:600px){footer div:last-child{display:grid;grid-template-columns:repeat(2,1fr)}footer button{padding:4px;min-width:40px;font-size:12px}footer{bottom:1%;align-items:flex-end}aside,nav{gap:3px}aside button{padding:4px;font-size:11px}article{min-width:0}}
 </style>
-<canvas></canvas><nav><article>초보자의 숲<progress max="100" value="100"></progress><small></small></article></nav>
+<canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<progress max="100" value="100"></progress><small></small></article></nav>
 <aside><button id="auto" class="on">자동 공격 ON</button><button id="exit">나가기</button></aside>
-<div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 R 공격　 Shift 돌진　 D 또는 ↓↓ 내려찍기</div>
-<footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyD">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
+<div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D / R 공격　 Shift 돌진　 S 또는 ↓↓ 내려찍기</div>
+<footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
-const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section'),keys=new Set(),L=6000,H=720
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
 const bloom=params.get('stage')==='1'
@@ -18,8 +18,8 @@ if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textC
 const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
 const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
 const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
-const tiles=new Map()
-function resize(){tiles.clear();W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
+let ready=false
+function resize(){W=H*innerWidth/innerHeight;let scale=Math.min(1.65,innerHeight*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W);canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)}
 onresize=resize;resize()
 const art=['local','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 const terrain=new Image;terrain.src='ledge.webp'
@@ -47,7 +47,7 @@ $('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#au
 const sparks=[]
 const quakeHint=document.createElement('span')
 $('article').append(quakeHint)
-const quakeBtn=$('[data-k="KeyD"]')
+const quakeBtn=$('[data-k="KeyS"]')
 let downAt=-1,quakeAt=0
 function pulse(x,y,r,color,kind='ring'){
  sparks.push({x,y,r,color,kind,at:t})
@@ -81,10 +81,10 @@ function renderPulse(o){
 }
 function press(k){
  if(k==='Escape')return leave()
- if(paused||keys.has(k))return;keys.add(k)
+ if(!ready||paused||keys.has(k))return;keys.add(k)
  if(p.diving)return
- if(k==='KeyR'){p.buffer=t+.18;return}
- if(k==='KeyD'||k==='ArrowDown'&&(!p.floor||t-downAt<.32)){downAt=-1;castDown();return}
+ if(k==='KeyD'||k==='KeyR'){p.buffer=t+.18;return}
+ if(k==='KeyS'||k==='ArrowDown'&&(!p.floor||t-downAt<.32)){downAt=-1;castDown();return}
  if(k==='ArrowDown'){downAt=t;return}
  if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.y<580){downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2;return}
  if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){pulse(p.x,p.y, p.jumps?74:43,p.jumps?"#ffe4a0":"#acffe3");p.v=-865;p.jumps++;p.floor=null}
@@ -180,7 +180,7 @@ function step(dt){
  cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i>=5?204:165)&&Math.abs(p.y-e.y)<110
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
- if(!p.diving&&t>=p.next&&(p.buffer>t||keys.has('KeyR')||auto&&near)){
+ if(!p.diving&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||keys.has('KeyR')||auto&&near)){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  p.facing=p.dir;fx.push([p.x,p.y-30,t,p.dir,p.combo])
  for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
@@ -253,19 +253,9 @@ function sprite(i,x,y,w,dir=-1){
 }
 function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
-// Resample static layers once per viewport instead of filtering every frame.
+// Draw decoded originals directly. Partial image loads must never become persistent blank tiles.
 function tile(id,img,sx,sy,sw,sh,x,y,w,h){
- let layer=tiles.get(id)
- if(!layer){
-  layer=document.createElement('canvas')
-  const scale=Math.min(canvas.height/H,sw/w,sh/h)
-  layer.width=Math.ceil(w*scale);layer.height=Math.ceil(h*scale)
-  const ctx=layer.getContext('2d')
-  ctx.imageSmoothingQuality='high'
-  ctx.drawImage(img,sx,sy,sw,sh,0,0,layer.width,layer.height)
-  tiles.set(id,layer)
- }
- c.drawImage(layer,x,y,w,h)
+ c.drawImage(img,sx,sy,sw,sh,x,y,w,h)
 }
 function floor([a,b,y]){
  const ground=y===584,wood=y<300,sy=wood?410:0,sh=wood?370:385
@@ -462,5 +452,28 @@ const hpBar=$('progress'),info=$('small');hpBar.max=maxHP
 let last=performance.now()
 document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
 function frame(now){if(document.hidden||now-last<15){requestAnimationFrame(frame);return}let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
-requestAnimationFrame(frame)
+async function prepare(img){
+ const url=new URL(img.src)
+ for(let attempt=0;attempt<3;attempt++){
+  if(attempt){url.searchParams.set('retry',Date.now());img.src=url.href}
+  let timer
+  try{
+   await Promise.race([img.decode(),new Promise((_,reject)=>{timer=setTimeout(reject,10000)})])
+   if(img.complete&&img.naturalWidth&&img.naturalHeight)return
+  }catch{}finally{clearTimeout(timer)}
+ }
+ throw Error('forest assets')
+}
+async function startField(){
+ const box=$('#loading')
+ box.textContent='숲을 불러오고 있어요…'
+ try{await Promise.all([art[0],terrain,art[1]].map(prepare))}
+ catch{
+  box.innerHTML='<p>숲 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
+  box.querySelector('button').onclick=startField
+  return
+ }
+ ready=true;box.remove();last=performance.now();requestAnimationFrame(frame)
+}
+startField()
 </script></html>

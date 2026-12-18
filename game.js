@@ -905,7 +905,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=9&'+new URLSearchParams({stage:forestId,run:state.difficulty,hp:state.hp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=10&'+new URLSearchParams({stage:forestId,run:state.difficulty,hp:state.hp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
