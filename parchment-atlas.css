@@ -109,3 +109,8 @@ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene:has(img[
  & .map-mobs{width:100%;display:flex;gap:3%}
  & .map-mobs b{flex:1;min-width:0;background-size:contain}
 }
+@media (min-width:900px){
+ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene:has(.grove-pair):before{background:linear-gradient(90deg,#ffe6b8 0%,#ffe6b8f5 29%,#ffe3b1d9 40%,transparent 51%)!important}
+ #game .atlas-scene figure.forest-wide.grove-pair:before{right:32%;width:18%;bottom:8%}
+ #game .atlas-scene figure.forest-wide.grove-pair:after{right:1%;width:35%}
+}

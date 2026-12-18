@@ -1673,8 +1673,9 @@ if(zone?.mid)names[5]=zone.mid.name
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
-else if(celestial)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
+else if(celestial&&routeId!==17)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
 if(eternal)Object.assign(widths,{2:74,3:109,4:119,5:206,8:370})
 else if(eclipse)Object.assign(widths,{2:76,3:110,4:115,5:205,8:340})
 else if(dusk)Object.assign(widths,{2:75,3:103,4:111,5:212,8:385})
@@ -1841,7 +1842,7 @@ function creature(e){
  }
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ const pad=routeId===0?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
  c.save();c.translate(e.x,y+(sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
