@@ -96,6 +96,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const routeId=Number(params.get('stage')),eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const ancient={
+ 13:{name:'거울의 미궁',bg:'mirror-hall',hp:5179,units:['듀루미','듀미호','듀실드','듀스핑크스','듀미러'],colors:['#faf2ff','#948cde','#453970']},
  12:{name:'시간의 사막',bg:'time-sands',hp:4584,units:['듀스카라','듀네프','듀스콜피','듀페넥','듀크로노'],colors:['#fff4cb','#d29954','#685041']},
  11:{name:'환각의 버섯숲',bg:'mushroom',hp:4052,units:['듀뱃','듀프로그','듀비틀','듀스네일','듀미코'],colors:['#ffe8bb','#cc446b','#582356']},
  16:{name:'영원의 불꽃',bg:'eternal-fire',hp:7720,units:['듀파이어','듀플레임','듀타이거','듀해태','듀피닉스'],colors:['#ffec98','#d85221','#431323'],skills:['화염 기둥','화염 폭발','불꽃의 재생']},
@@ -235,6 +236,9 @@ function castDown(){
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
 function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)base+=atk;
+ if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
+  e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
+ }
  base=Math.round(base);const critical=Math.random()<.2,damage=Math.min(e.hp,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
@@ -460,6 +464,26 @@ function lightningFX(o){
  }
  c.restore()
 }
+function mirrorFight(e,dist){
+ if(e.slam){
+  if(t>=e.slam){e.impact=t+.3;e.slam=0}
+  return
+ }
+ if(Math.abs(dist)>530||t<e.next)return
+ const clone=e===mid,collapse=!clone&&(e.turn||0)%2===1
+ e.turn=(e.turn||0)+1
+ e.title=clone?'거울 분신':collapse?'거울 붕괴':'반사 광선'
+ e.slam=t+(collapse?1.8:1.1)
+ e.next=e.slam+(e.enraged?1.55:2.2)
+ if(collapse){
+  hazards.push({e,kind:'sanctuary',x:clamp(p.x+Math.sign(dist||1)*145,e.start-380,e.start+220),r:85,h:600,at:e.slam,end:e.slam+.28})
+ }else{
+  for(const k of [-1,0,1]){
+   const at=e.slam+(clone?0:(k+1)*.27)
+   hazards.push({e,kind:'beam',copy:clone,x:p.x+k*170,r:46,h:600,at,end:at+.24})
+  }
+ }
+}
 function desertFight(e,dist){
  const fox=e===mid
  if(!e.slam&&Math.abs(dist)<535&&t>=e.next){
@@ -598,8 +622,8 @@ function sanctuaryFX(o){
  const x=o.x
  c.fillStyle=o.live?'#ffbd55aa':'#ce583d42'
  c.fillRect(cam,0,x-o.r-cam,584);c.fillRect(x+o.r,0,cam+W-x-o.r,584)
- c.fillStyle='#1ae5d77a';c.fillRect(x-o.r,205,2*o.r,379)
- oval(x,578,o.r,14,'#16caba');label('★ 안전 지대',x,488)
+ c.fillStyle=routeId===13?'#38aaffbc':'#1ae5d77a';c.fillRect(x-o.r,205,2*o.r,379)
+ oval(x,578,o.r,14,'#16caba');label(routeId===13?'푸른 거울':'★ 안전 지대',x,488)
 }
 function moonFight(e,dist){
  const bat=e===mid
@@ -641,6 +665,7 @@ function moonTick(dt){
 function moonFX(){
  for(let i=0;i<22;i++)oval(cam+((i*177+t*8)%W),220+i*16+16*Math.sin(t+i),2,2,'#e8dbffac')
  for(const o of hazards){
+  if(o.copy&&!o.live){c.save();c.globalAlpha=.48;sprite(5,o.x,557,125);c.restore()}
   if(o.kind==='sand'||o.kind==='clock'){desertFX(o);continue}
   if(o.kind==='illusion'||o.kind==='slime'||o.kind==='spore'){mushroomFX(o);continue}
   if(o.kind==='lightning'){lightningFX(o);continue}
@@ -1285,8 +1310,9 @@ function step(dt){
   e.next=t+2.6
   for(let k=0;k<2;k++)hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:e.dir*270,r:23,h:40,at:t+k*.24,end:t+1.25+k*.24})
  }
+ if(routeId===13&&e.i===4&&close&&t>=e.next){e.guard=t+1.1;e.next=t+3}
  if(routeId===12&&e.i===4&&close&&t>=e.next){e.next=t+2.5;hazards.push({e,kind:"bolt",poison:true,x:e.x,y:e.y,v:255*e.dir,r:28,h:45,at:t,end:t+1.5})}
- if(!thunderTemple&&!lava&&(routeId===12?e.i===2:e.i===4)&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
+ if(!thunderTemple&&!lava&&(routeId===13?e.i===3:routeId===12?e.i===2:e.i===4)&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close)e.dir=Math.sign(dist)||e.dir
@@ -1342,7 +1368,7 @@ function step(dt){
  if(routeId===12&&e.i===3&&close&&t>=e.next){
   e.next=t+2.6;hazards.push({e,kind:'bolt',slow:true,x:e.x,y:e.y,v:210*e.dir,r:26,h:42,at:t,end:t+1.8})
  }
- if(boss&&routeId===12)desertFight(e,dist);else if(boss&&routeId===11)mushroomFight(e,dist);else if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
+ if(boss&&routeId===13)mirrorFight(e,dist);else if(boss&&routeId===12)desertFight(e,dist);else if(boss&&routeId===11)mushroomFight(e,dist);else if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
  else if(boss&&lava)canyonFight(e,dist)
  else if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
@@ -1608,6 +1634,7 @@ function creature(e){
   c.scale(1/Math.sqrt(stretch),stretch)
  }
  c.globalAlpha=kick?.75:1
+ if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
  if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)
  else if(flying)sprite(e.i,0,0,w)
  else if(zone&&e.i===8)sprite(e.i,0,w*pad,w)
@@ -1639,7 +1666,7 @@ function creature(e){
   oval(x,v,3,3,'#ffbb49')
  }
  c.restore()
- if(e.guard>t){oval(e.x,e.y-h*.39,w*.56,h*.46,'#fff5bf55');label(lava?'!':'껍질 방어',e.x,e.y-h*.75)}
+ if(e.guard>t){oval(e.x,e.y-h*.39,w*.56,h*.46,'#fff5bf55');label(routeId===13?'반사 방패':lava?'!':'껍질 방어',e.x,e.y-h*.75)}
  if(e.wind>t)label("!",e.x,y-h-27)
  if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
