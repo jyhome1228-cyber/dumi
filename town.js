@@ -40,6 +40,10 @@ const DumiTown=(()=>{
   return '<svg viewBox="0 0 100 90" aria-hidden="true" style="color:'+(['',' #89ce53','','','#dd6440','','','','','#36bf86','#e4b647'][i]||'#80d090')+'"><ellipse cx="50" cy="75" rx="45" ry="11" fill="#365e38"/><ellipse cx="50" cy="71" rx="44" ry="10" fill="#b9de72"/>'+art[i]+'</svg>'
  }
  function mount(world,images,party){
+  function startProduction(){
+   if(world.isConnected&&mode==='ready'&&!DumiLife.init()&&window.DumiSave?.isBusy())setTimeout(startProduction,1000)
+  }
+  startProduction();
   const [season,light]=sky();
   world.dataset.season=season;world.dataset.light=light;
   const image=party.image;
@@ -60,12 +64,13 @@ const DumiTown=(()=>{
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();
   const walkers=[images[1],...friends.slice(0,2).map(g=>g.art),...owned.slice(0,2).map(c=>src(c.stage,1,false,c.color))];
-  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
+  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="lifeOpen">생활 · 탐험</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
    '<section data-season="'+scene[0]+'" data-light="'+scene[1]+'"><aside>'+scene.join(' · ')+'</aside>'+
    walkers.map((s,i)=>'<img class="town-walk" src="'+s+'" alt="" style="--i:'+i+'">').join('')+
    '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'종')+'</small></button>').join('')+'</div></section>'+
    '<div class="town-track"><i style="width:'+(100*count/46)+'%"></i></div><footer><div aria-live="polite"></div><button id="townGo"></button></footer>';
   document.body.append(d);
+  DumiLife.bind(d);
   const go=d.querySelector('#townGo');
   function select(i){
    d.querySelectorAll('[data-site]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -74,8 +79,9 @@ const DumiTown=(()=>{
    const detail=locked?'새 듀미 '+(n-count)+'종을 더 모으면 열려요':dest==='egg'?'부화 대기 중인 알 '+(pets.length-friends.length)+'개':dest==='feed'?'성장 열매 '+(records.growthFruit||0)+'개 보유':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'종':'모든 시설을 완성했어요!';
    d.querySelector('footer div').innerHTML='<b>'+name+'</b><small>'+detail+'</small>';
    const book=['boss','egg','feed'].includes(dest)&&!pet;
-   go.textContent=locked?'듀미 도감':book?'보스 도감':action;
+   go.textContent=!locked&&dest==="squadOpen"?"파견하기":locked?'듀미 도감':book?'보스 도감':action;
    go.onclick=()=>{
+    if(!locked&&dest==="squadOpen")return DumiLife.open(true);
     d.close();
     if(locked)return openRecords('collection');
     if(book)return openRecords('bosses');

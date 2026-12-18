@@ -1,0 +1,29 @@
+#townMap #lifeOpen{padding:0 10px;font-size:.88em;color:#ffe698;background:#215e46}
+#lifePanel{box-sizing:border-box;width:min(94vw,640px);max-width:none;max-height:94dvh;margin:auto;padding:clamp(12px,3vw,22px);border:4px double #e2c582;border-radius:18px;color:#fff1cc;background:linear-gradient(140deg,#19493a,#092b24);font:600 clamp(13px,2vw,16px)/1.45 Pretendard,sans-serif;letter-spacing:-.03em;word-break:keep-all}
+#lifePanel::backdrop{background:#031914b8;backdrop-filter:blur(5px)}
+#lifePanel :is(header,article,nav){display:flex;align-items:center;justify-content:space-between;gap:7px}
+#lifePanel header{font-size:1.25em;margin-bottom:10px}
+#lifePanel :is(button,select){box-sizing:border-box;color:#fff4d7;background:#10362c;border:1px solid #58806c;border-radius:8px;padding:6px;min-width:0;min-height:42px;font:inherit;cursor:pointer;touch-action:manipulation}
+#lifePanel [data-close]{width:42px}
+#lifePanel nav button{flex:1}
+#lifePanel :is([aria-pressed=true],[data-send],[data-claim]){background:linear-gradient(#138553,#075a3c);border-color:#f7d77d}
+#lifePanel :is([data-send],[data-claim]){width:100%;font-weight:800}
+#lifePanel button:disabled{background:#244237;color:#b5cabe;border-color:#456255;cursor:default}
+#lifePanel article{padding:10px;background:#092f27;border-radius:8px;margin-bottom:5px}
+#lifePanel small{display:block;color:#c2dfce;font-size:.83em}
+#lifePanel p{color:#c9e5d4;margin:12px 0;font-size:.9em}
+#lifePanel span{font-variant-numeric:tabular-nums;color:#ffdd8e;font-size:.94em;white-space:nowrap}
+#lifePanel [role=status]{color:#ffe094;padding:10px 0}
+#lifePanel .life-routes,#lifePanel .life-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+#lifePanel .life-team{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lifePanel label{display:grid;align-items:center;text-align:center;gap:5px;background:#0b3028;border-radius:9px;padding:7px;min-width:0}
+#lifePanel img{width:65px;height:65px;object-fit:contain;justify-self:center}
+#lifePanel select{width:100%;font-size:.88em}
+@media(max-width:540px){
+ #townMap header{gap:4px}
+ #townMap header strong{font-size:1em}
+ #townMap #lifeOpen{padding:3px 5px}
+ #lifePanel .life-team{grid-template-columns:1fr}
+ #lifePanel label{grid-template-columns:36px minmax(0,1fr) auto}
+ #lifePanel img{width:36px;height:36px}
+}
