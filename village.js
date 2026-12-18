@@ -326,14 +326,19 @@ function mountStreet(world,images,active,party){
  @media(max-width:800px){footer{left:auto;right:9px;transform:none}footer button:nth-child(n){padding:4px 7px}}
  @media(max-width:620px){ .stick{width:82px}.move{left:6px}footer{grid-template-columns:repeat(3,1fr);width:calc(100% - 102px)}footer button:nth-child(n){font-size:12px;padding:2px;min-height:39px}}
  @media(max-width:370px){footer{width:calc(100% - 102px)}footer button:nth-child(n){font-size:11px}}
+ .ledge{position:absolute;aspect-ratio:2.55;transform:translate(-50%,-40%);background:url(assets/village/ledge.webp) center/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 4px 3px #10291965)}
+ .actor{z-index:2}.door{z-index:1}.shadow{z-index:1}.light{top:60%}
+ .fieldJump{position:absolute;right:16px;bottom:16px;border-radius:50%;width:64px;height:64px;padding:0}
+ @media(max-width:900px){.fieldJump{bottom:74px;right:10px;width:50px;height:50px}}
+ @media(max-width:620px){.fieldJump{bottom:108px}}
  </style>
- <div class="view"><div class="scene"><img class="sky" alt=""><div class="light"></div>
+ <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} · Lv.${hero.level}</b><small>전직 안내${hero.form<3?' · Lv.'+[20,40,60][hero.form]:' · 완료'}</small></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label])=>'<button data-open="'+id+'">'+label+'</button>').join('')}</footer>
- <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프" role="group"><span>⌃<br>‹　　 ›<br>　</span><i></i></div></div>
+ <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프, 아래로 내려가기" role="group"><span>⌃<br>‹　　 ›<br>⌄</span><i></i></div></div>
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
  let jobArt=false;
@@ -348,7 +353,7 @@ function mountStreet(world,images,active,party){
  bg.onload=()=>{
   if(!world.isConnected)return;
   for(const el of world.children)el.style.setProperty('display','none','important');
-  world.setAttribute('aria-label','듀미 마을 · 좌우 이동 · 스페이스 점프 · 위 방향키로 입장');
+  world.setAttribute('aria-label','듀미 마을 · 좌우 이동 · 스페이스 점프 · 아래 방향키로 하강 · 위 방향키로 입장');
   world.append(host);
   function fitStreet(){
    const bounds=world.getBoundingClientRect();
@@ -360,12 +365,52 @@ function mountStreet(world,images,active,party){
   const ctrl=new AbortController(),opt={signal:ctrl.signal},held=new Set();
   window.addEventListener('resize',fitStreet,opt);
   requestAnimationFrame(fitStreet);
+  const tiers=[[.5,.46,.106]];
+  for(const side of [-1,1]){
+   for(const [offset,z,width] of [[.078,.115,.078],[.151,.23,.067],[.222,.345,.083],[.136,.46,.09],[.326,.345,.086],[.4,.23,.075],[.457,.115,.06]]){
+    tiers.push([.5+side*offset,z,width])
+   }
+  }
+  const shelves=tiers.map(([cx,z,width],i)=>{
+   const el=document.createElement('div');
+   el.className='ledge';
+   el.style.cssText='width:'+width*100+'%;top:'+(78-z*100)+'%;left:'+cx*100+'%';
+   scene.insertBefore(el,shade);
+   return {cx,z,width,el,drift:i===0?.047:0,pos:cx}
+  });
+  let floor=null,clock=0,down=false;
+  function descend(){
+   if(!floor||!can())return;
+   y=floor.z-.009;vy=-.28;floor=null;jumps=1
+  }
+  function stepField(dt){
+   clock+=dt;
+   for(const p of shelves){
+    if(!p.drift)continue;
+    const next=p.cx+p.drift*Math.sin(clock*1.45);
+    if(floor===p)x+=next-p.pos;
+    p.pos=next;p.el.style.left=next*100+'%'
+   }
+   const old=y;
+   y+=vy*dt-1.65*dt*dt;vy-=3.3*dt;
+   floor=null;
+   if(vy<=0){
+    for(const p of shelves){
+     if(old>=p.z&&y<=p.z&&Math.abs(x-p.pos)<=p.width/2+.005){
+      floor=p;y=p.z
+     }
+    }
+    if(floor||y<=0){y=floor?floor.z:0;vy=0;jumps=0}
+    else if(!jumps)jumps=1
+   }
+   if(y>.61){y=.61;vy=Math.min(0,vy)}
+  }
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
   const can=()=>active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
-  function release(){pointer=null;up=false;dir=0;thumb.style.translate=''}
+  function release(){pointer=null;up=false;down=false;dir=0;thumb.style.translate=''}
   const stop=()=>{held.clear();release();goal=null};
   function steer(e){
    if(pointer!==e.pointerId)return;
@@ -374,7 +419,7 @@ function mountStreet(world,images,active,party){
    thumb.style.translate=dx*scale+'px '+dy*scale+'px';
    dir=Math.abs(dx)<.22?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.22)/.78);
    if(dy<-.55&&!up){jump();up=true}
-   if(dy>-.25)up=false
+   if(dy>-.25)up=false; if(dy>.6&&!down){descend();down=true}if(dy<.3)down=false
   }
   stick.onpointerdown=e=>{if(e.button!==0||!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
   stick.onpointermove=steer;
@@ -389,8 +434,8 @@ function mountStreet(world,images,active,party){
    document.getElementById(id)?.click()
   }
   function interact(){if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')}
-  function jump(){if(can()&&jumps<2){vy=.99;jumps++;window.DumiAudio?.play('jump')}}
-  world.addEventListener('villagejump',jump,opt);
+  function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
+  world.addEventListener('villagejump',jump,opt);q('.fieldJump').onclick=jump;
 
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
   root.querySelectorAll('[data-dir]').forEach(b=>{
@@ -402,6 +447,7 @@ function mountStreet(world,images,active,party){
   window.addEventListener('keydown',e=>{
    if(!can()||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
    if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){held.add(e.code);goal=null;e.preventDefault()}
+   if(['ArrowDown','KeyS'].includes(e.code)&&!e.repeat){e.preventDefault();descend()}
    if(['ArrowUp','KeyW','KeyE'].includes(e.code)&&!e.repeat){e.preventDefault();interact()}
   },opt);
   window.addEventListener('keyup',e=>held.delete(e.code),opt);window.addEventListener('blur',stop,opt);
@@ -409,22 +455,22 @@ function mountStreet(world,images,active,party){
   function frame(now){
    if(!host.isConnected){ctrl.abort();return}
    const dt=Math.min(.05,(now-last)/1000);last=now;
-   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.55),W=H*3,top=(h-H)*.79;
+   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
    if(!can())stop();
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*.176;
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
    x=streetPosition=clamp(x,.04,.96);
-   vy-=dt*3.3;y=Math.max(0,y+vy*dt);if(!y){vy=0;jumps=0}
+   if(can())stepField(dt);
    const move=x!==prev,a=move?(x<prev?2:5):face;
    if(a!==face){if(!jobArt)sprite.src=images[a];face=a}
    if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
-   signs.forEach(b=>b.style.top=Math.max(99-top,H*.45)+'px');
+   signs.forEach(b=>b.style.top=Math.max(80-top,H*.545)+'px');
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-cam)+'px,'+top+'px,0)';
    const size=clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
-   actor.style.top=(80-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
+   shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
    party.wear?.(sprite,jobArt?1:a);
    nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
    signs.forEach((b,i)=>b.classList.toggle('near',i===nearest));
@@ -434,7 +480,7 @@ function mountStreet(world,images,active,party){
   frame(last)
  };
  bg.onerror=()=>mountVillage(world,images,active,party,true);
- bg.src='assets/village/street.webp';
+ bg.src='assets/village/canopy.webp';
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
