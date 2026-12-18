@@ -407,7 +407,7 @@ function openGrove(wreck=false){
   if(!p)return;
   const tier=wildMap&&!big?1+spawnCount%3:0;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
-  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,tier?'assets/mobs/'+state.mapStage+'-'+((phoenix||titan||wolf)&&tier===3&&spawnCount%6===0?4:tier)+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,tier?'assets/mobs/'+state.mapStage+'-'+((phoenix||titan||wolf||altar)&&tier===3&&spawnCount%6===0?4:tier)+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
   if(big&&forestRun){
    e.forestForm=evolved?2:1;
    const fallback=e.img.src;
