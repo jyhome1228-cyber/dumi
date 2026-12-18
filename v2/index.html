@@ -108,11 +108,11 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #loading{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:black;color:#fff3cd;font-family:Pretendard,system-ui,sans-serif;isolation:isolate}
 #loading .crest{width:clamp(48px,10vmin,76px);margin:auto;display:block;filter:drop-shadow(0 0 12px #ffcf6b66);animation:breathe 1.5s ease-in-out infinite alternate}
 #loading .track{width:min(58vw,270px);height:3px;margin:24px auto 12px;background:#312f28;border-radius:4px;overflow:hidden}
-#loading .track i{display:block;height:100%;background:linear-gradient(90deg,#98713e,#ffe6a3,#fff);transform-origin:left;animation:charge 3s linear forwards}
+#loading .track i{display:block;height:100%;background:linear-gradient(90deg,#98713e,#ffe6a3,#fff);transform-origin:left;animation:charge 1.5s linear forwards}
 #loading small{font-size:14px;color:#dbc99f;font-weight:600}
 #loading.reveal{background:transparent;overflow:hidden}
-#loading.reveal:before{content:"";position:absolute;inset:0 -15%;background:linear-gradient(102deg,#0000 5%,#000 29%);animation:unveil 1.42s cubic-bezier(.45,0,.15,1) both;z-index:-1}
-#loading .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle 1.9s both}
+#loading.reveal:before{content:"";position:absolute;inset:0 -15%;background:linear-gradient(102deg,#0000 5%,#000 29%);animation:unveil .71s cubic-bezier(.45,0,.15,1) both;z-index:-1}
+#loading .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle .95s both}
 #loading .title:before{content:"";position:absolute;inset:-25% -45%;z-index:-1;background:radial-gradient(ellipse,#021411db,transparent 70%)}
 #loading .title b{display:flex;justify-content:center;align-items:center;gap:14px;color:#ffde8c;letter-spacing:.18em;font-size:clamp(13px,2.4vmin,19px)}
 #loading .title b:before,#loading .title b:after{content:"";height:1px;width:clamp(42px,10vw,106px);background:linear-gradient(90deg,transparent,#ecc974)}
@@ -2341,7 +2341,7 @@ async function startField(){
   zoneBG=document.createElement('canvas');zoneBG.width=art[0].naturalWidth;zoneBG.height=art[0].naturalHeight
   const ctx=zoneBG.getContext('2d');ctx.filter='hue-rotate('+zone.hue+'deg)';ctx.drawImage(art[0],0,0)
  }
- await wait(3000-(performance.now()-started))
+ await wait(1500-(performance.now()-started))
  const region=stageRealm
  const paintIntro=()=>{try{draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
@@ -2351,7 +2351,7 @@ async function startField(){
  box.querySelector('span').textContent=region||''
  box.className='reveal'
  window.addEventListener('resize',paintIntro)
- await wait(1900)
+ await wait(950)
  window.removeEventListener('resize',paintIntro)
  keys.clear()
  ready=true;box.remove();last=performance.now();requestAnimationFrame(frame)
