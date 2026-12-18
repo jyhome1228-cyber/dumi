@@ -1097,7 +1097,7 @@ function sideHit(i,kind,power=1){
  }
  return skipped
 }
-function damageEnemy(index,kind,points=1,quiet=false,compact=false){const e=enemies[index];if(!e)return false;if(!quiet)window.DumiAudio?.play('hit');e.hp=e.mobHits?e.hp-1:Math.round(((e.hp??(e.elite?2:1))-points-((kind==="blast"||kind==="stomp")&&points<=1.5?playerAttackBonus()/10:0))*100)/100;if(e.hp>0){e.el.dataset.hp=String(e.hp);if(!e.bar)mobMeter(e.el,e.hp,e.maxHp);e.el.classList.remove('enemy-hurt');e.el.classList.add('enemy-hurt');setTimeout(()=>e.el.classList.remove('enemy-hurt'),180);return false}if(state.fieldSession&&!freeReward(e))return false;if(grove)e.line?.remove();
+function damageEnemy(index,kind,points=1,quiet=false,compact=false,mounted=false){const e=enemies[index];if(!e)return false;if(!quiet)window.DumiAudio?.play('hit');e.hp=e.mobHits?Math.round((e.hp-(mounted?points:1))*100)/100:Math.round(((e.hp??(e.elite?2:1))-points-((kind==="blast"||kind==="stomp")&&points<=1.5?playerAttackBonus()/10:0))*100)/100;if(e.hp>0){e.el.dataset.hp=String(e.hp);if(!e.bar)mobMeter(e.el,e.hp,e.maxHp);e.el.classList.remove('enemy-hurt');e.el.classList.add('enemy-hurt');setTimeout(()=>e.el.classList.remove('enemy-hurt'),180);return false}if(state.fieldSession&&!freeReward(e))return false;if(grove)e.line?.remove();
  if(compact)e.el.remove();
  else{e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}
  enemies.splice(index,1);if(state.fieldSession)return true;if(grove)grove.dropLoot(e);else{const o=DumiMarket.roll();if(o)fieldRareSpawn('item',o,e.x,e.z)}hit(kind,quiet);return true}
@@ -1176,14 +1176,17 @@ function machineMount(){
 const mountInterval=1.25;
 const rideBalance={
  whale:{duration:6,cooldown:60,radius:195,limit:3,damage:8},
- dragon:{duration:6,cooldown:60,radius:155,limit:3,damage:7},
- theDragon:{duration:9,cooldown:45,radius:205,limit:4,damage:10}
+ dragon:{duration:6,cooldown:60,radius:155,limit:3,damage:4.2},
+ theDragon:{duration:9,cooldown:45,radius:205,limit:4,damage:6}
 };
 function mountPower(e){
  if(e.big||e===boss)return rideBalance[whaleRideSpecies].damage;
- if(e.golden)return e.maxHp/3;
- if(whaleRideSpecies==='dragon')return e.hp??1;
- return state.fieldSession?e.maxHp/2:10
+ const dragon=whaleRideSpecies==='dragon',scale=(dragon||whaleRideSpecies==='theDragon') ? 0.6 : 1;
+ if(e.mobHits)return scale;
+ const hp=e.maxHp??e.hp??1;
+ if(e.golden)return hp*scale/3;
+ if(dragon)return hp*scale;
+ return (state.fieldSession?hp/2:10)*scale
 }
 function whaleActive(){return mode==='running'&&elapsed<whaleUntil}
 function resetWhale(){theDragonBreathUntil=0;whaleUntil=whaleAt=whaleNext=0;whaleTrialRun=false;whaleRideSpecies='whale';player.classList.remove('whale-riding');$('whaleSprite').hidden=true}
@@ -1233,7 +1236,7 @@ function tickWhale(w,h){
   if(!left||mode!=='running')break;
   if(!whaleContact(e,w,h))continue;
   const i=enemies.indexOf(e);
-  if(i>=0){damageEnemy(i,'skillKill',mountPower(e),true);left--}
+  if(i>=0){damageEnemy(i,'skillKill',mountPower(e),true,false,true);left--}
  }
 }
 function showDuvkUnavailable(){if($('duvkUnavailable'))return;if(mode==='running')show('paused');const modal=document.createElement('dialog');modal.id='duvkUnavailable';modal.setAttribute('aria-labelledby','duvkUnavailableTitle');modal.setAttribute('aria-describedby','duvkUnavailableText');modal.innerHTML='<div class="duvk-unavailable-inner"><img class="duvk-unavailable-art" src="'+duvkArt('whale',1,0)[0]+'" alt=""><h2 id="duvkUnavailableTitle">아직 듀브크가 없어요</h2><p id="duvkUnavailableText">듀브크를 소환한 후 관리할 수 있어요.</p><div class="duvk-unavailable-actions"><button type="button" id="duvkUnavailableClose" class="secondary">확인</button><button type="button" id="duvkUnavailableSummon" class="primary">소환하러 가기</button></div></div>';document.body.append(modal);const dismiss=()=>{if(modal.open)modal.close();modal.remove()};modal.addEventListener('close',()=>modal.remove(),{once:true});$('duvkUnavailableClose').onclick=dismiss;$('duvkUnavailableSummon').onclick=()=>{dismiss();if(mode==='whale'){duvkTab='summon';duvkManagementNotice='';renderWhale()}else openWhale('summon')};modal.showModal();$('duvkUnavailableClose').focus()}
@@ -1347,8 +1350,8 @@ function renderWhale(){
  const art=(id,paint=true)=>'<img class="duvk-creature" src="'+duvkArt(id,10,DumiCollection.byId(records.selected).color)[0]+'" alt="'+duvkNames[id]+'" style="filter:'+(paint?duvkPaintFilter(id):'none')+'">';
  const wallet=(img,label,count)=>'<div class="whale-wallet"><img src="'+img+'" alt=""><small>'+label+'</small><b>'+count+'</b></div>';
  const duvkBannerURLs={whale:'assets/deepsea.webp',dragon:'assets/earth-temple.webp',theDragon:'assets/canyon.webp'};
- const banner=id=>'<article class="duvk-banner '+id+'"><div class="duvk-banner-image" style="background:url(&quot;'+mountSprite(id,false)+'&quot;) 94% center/auto 94% no-repeat,linear-gradient(90deg,#031d19ef,#05161333),url(&quot;'+duvkBannerURLs[id]+'&quot;) center/cover"><div class="duvk-banner-title"><small>'+(id==='whale'?'숲의 수호 고래':id==='theDragon'?'용암의 날개 · 상위 듀브크':'숲의 비행 드래곤')+'</small><strong>'+duvkNames[id]+'</strong><span>'+(id==='whale'?'안정형':id==='theDragon'?'진화형':'공격형')+'</span></div></div><div class="duvk-banner-stats">'+(id==='whale'?'6초 무적 · 최대 3마리 · 보스 피해 8':id==='theDragon'?'튜미 전용 · 9초 무적 · 재사용 45초 · 전방 화염':'6초 무적 · 최대 3마리 · 보스 피해 7')+'</div></article>';
- const card=(id,manage)=>'<button class="duvk-card '+id+(manage&&duvkInspect===id?' selected':'')+'" data-duvk="'+id+'" '+dis(!manage||locked||(!owned(id)&&!trial(id)))+'>'+art(id,manage)+'<div><small>'+(id==='whale'?'숲의 수호 고래 · 안정형':id==='theDragon'?'상위 듀브크 · 튜미 전용':'숲의 비행 드래곤 · 공격형')+'</small><strong>'+duvkNames[id]+'</strong><span>'+(manage?'영구 '+owned(id)+'마리 · 체험 '+trial(id)+'장':id==='whale'?'6초 무적 · 최대 3마리 · 보스 피해 8':id==='theDragon'?'튜미 전용 · 9초 무적 · 재사용 45초 · 전방 화염':'6초 무적 · 최대 3마리 · 보스 피해 7')+'</span>'+(manage&&equipped===id?'<em>장착 중</em>':'')+'</div></button>';
+ const banner=id=>'<article class="duvk-banner '+id+'"><div class="duvk-banner-image" style="background:url(&quot;'+mountSprite(id,false)+'&quot;) 94% center/auto 94% no-repeat,linear-gradient(90deg,#031d19ef,#05161333),url(&quot;'+duvkBannerURLs[id]+'&quot;) center/cover"><div class="duvk-banner-title"><small>'+(id==='whale'?'숲의 수호 고래':id==='theDragon'?'용암의 날개 · 상위 듀브크':'숲의 비행 드래곤')+'</small><strong>'+duvkNames[id]+'</strong><span>'+(id==='whale'?'안정형':id==='theDragon'?'진화형':'공격형')+'</span></div></div><div class="duvk-banner-stats">'+(id==='whale'?'6초 무적 · 최대 3마리 · 보스 피해 8':id==='theDragon'?'튜미 전용 · 9초 무적 · 재사용 45초 · 보스 피해 6 · 전방 화염':'6초 무적 · 최대 3마리 · 보스 피해 4.2')+'</div></article>';
+ const card=(id,manage)=>'<button class="duvk-card '+id+(manage&&duvkInspect===id?' selected':'')+'" data-duvk="'+id+'" '+dis(!manage||locked||(!owned(id)&&!trial(id)))+'>'+art(id,manage)+'<div><small>'+(id==='whale'?'숲의 수호 고래 · 안정형':id==='theDragon'?'상위 듀브크 · 튜미 전용':'숲의 비행 드래곤 · 공격형')+'</small><strong>'+duvkNames[id]+'</strong><span>'+(manage?'영구 '+owned(id)+'마리 · 체험 '+trial(id)+'장':id==='whale'?'6초 무적 · 최대 3마리 · 보스 피해 8':id==='theDragon'?'튜미 전용 · 9초 무적 · 재사용 45초 · 보스 피해 6 · 전방 화염':'6초 무적 · 최대 3마리 · 보스 피해 4.2')+'</span>'+(manage&&equipped===id?'<em>장착 중</em>':'')+'</div></button>';
  const evolutionHTML=()=>'<section class="duvk-evolution" id="duvkEvolution"><h2>상위 듀브크 교환</h2>'+banner('theDragon')+'<div class="evolution-exchange"><div><strong>영구 듀베일 3마리 → 더듀베일 1마리</strong><small>보유 '+owned('dragon')+'마리 · '+Math.min(owned('dragon'),3)+'/3 · 체험권 제외</small><div class="evolution-progress"><i style="width:'+Math.min(100,owned('dragon')/3*100)+'%"></i></div></div><button class="primary" id="evolveTheDragon" '+dis(locked||inRun||owned('dragon')<3)+'>교환하기</button></div><p class="duvk-msg" role="status">'+(duvkPaintNotice||'')+'</p><div class="evolution-locked"><span aria-hidden="true">◇</span><div><b>더듀웨일</b><small>미공개 · 추후 공개 예정</small></div><strong>미공개</strong></div></section>';
  const head='<div class="record-head"><div><h1>'+(duvkTab==='manage'?'듀브크 관리':duvkTab==='browse'?'듀브크 구경하기':'듀브크 뽑기')+'</h1><span>'+(duvkTab==='manage'?'보유한 동반자 관리':duvkTab==='browse'?'숲의 동반자를 만나보세요':'숲의 동반자와 함께하는 모험')+'</span></div><button class="record-close" id="closeWhale" '+dis(whaleBusy)+' aria-label="닫기">×</button></div>';
  if(duvkTab==='browse'){
@@ -1359,14 +1362,14 @@ function renderWhale(){
  }
  if(duvkTab==='manage'){
   const c=duvkColors[records.duvkPaint?.[duvkInspect]||0]||duvkColors[0];
-  panel.innerHTML=head+'<div class="duvk-cards">'+['whale','dragon','theDragon'].filter(id=>owned(id)||trial(id)).map(id=>card(id,true)).join('')+'</div>'+(duvkInspect==='theDragon'?'<div class="evolution-desc"><strong>더듀베일</strong> · 튜미 전용 · 전방 화염 공격 · 탑승 9초 · 재사용 45초</div>':owned(duvkInspect)?'<div class="duvk-paint"><div class="duvk-paint-portrait">'+art(duvkInspect)+'<b>'+name+'</b><span>현재 컬러 · '+c[0]+'</span></div><div class="duvk-paint-content"><h2>듀브크 페인팅</h2><p>20가지 색상이 각각 5% 확률로 나와요. 현재 색상도 다시 나올 수 있어요.</p><div class="duvk-palette">'+duvkColors.map((v,i)=>'<i title="'+v[0]+'" style="background:'+v[4]+'" class="'+(v===c?'current':'')+'"></i>').join('')+'</div><div class="duvk-paint-balance">보유 BP <b>'+Number(records.bp||0).toLocaleString('ko-KR')+'</b></div><button id="duvkPaint" class="primary" '+dis(locked||inRun||!owned(duvkInspect)||records.bp<500)+'>랜덤 페인팅 · 500 BP</button><p role="status" class="duvk-msg">'+(duvkPaintNotice||(!owned(duvkInspect)?'영구 보유 듀브크만 페인팅 가능':inRun?'모험 종료 후 변경할 수 있어요.':''))+'</p></div></div>':'<div class="duvk-trial-lock"><b>체험권 전용</b><p>영구 보유 듀브크만 페인팅 및 판매가 가능합니다.</p></div>')+'<div class="duvk-tabs"><button class="primary" id="duvkEquip" '+dis(locked||inRun||(!owned(duvkInspect)&&!trial(duvkInspect))||equipped===duvkInspect)+'>'+(equipped===duvkInspect?'장착 중':name+' 장착')+'</button>'+(owned(duvkInspect)&&duvkInspect!=='theDragon'?'<button class="secondary" id="duvkSell" '+dis(locked||inRun)+'>1마리 판매 · 3,000 BP</button>':'')+'</div><p class="whale-reward-note">'+(duvkInspect==='theDragon'?'튜미부터 사용 가능 · 9초 탑승 · 재사용 45초':'6초 탑승 · 재사용 60초 · 체험권은 영구 보유가 없을 때 최초 탑승에서 소모')+'</p>'+evolutionHTML()+'<button id="whaleBack" class="secondary">돌아가기</button>';
+  panel.innerHTML=head+'<div class="duvk-cards">'+['whale','dragon','theDragon'].filter(id=>owned(id)||trial(id)).map(id=>card(id,true)).join('')+'</div>'+(duvkInspect==='theDragon'?'<div class="evolution-desc"><strong>더듀베일</strong> · 튜미 전용 · 보스 피해 6 · 전방 화염 공격 · 탑승 9초 · 재사용 45초</div>':owned(duvkInspect)?'<div class="duvk-paint"><div class="duvk-paint-portrait">'+art(duvkInspect)+'<b>'+name+'</b><span>현재 컬러 · '+c[0]+'</span></div><div class="duvk-paint-content"><h2>듀브크 페인팅</h2><p>20가지 색상이 각각 5% 확률로 나와요. 현재 색상도 다시 나올 수 있어요.</p><div class="duvk-palette">'+duvkColors.map((v,i)=>'<i title="'+v[0]+'" style="background:'+v[4]+'" class="'+(v===c?'current':'')+'"></i>').join('')+'</div><div class="duvk-paint-balance">보유 BP <b>'+Number(records.bp||0).toLocaleString('ko-KR')+'</b></div><button id="duvkPaint" class="primary" '+dis(locked||inRun||!owned(duvkInspect)||records.bp<500)+'>랜덤 페인팅 · 500 BP</button><p role="status" class="duvk-msg">'+(duvkPaintNotice||(!owned(duvkInspect)?'영구 보유 듀브크만 페인팅 가능':inRun?'모험 종료 후 변경할 수 있어요.':''))+'</p></div></div>':'<div class="duvk-trial-lock"><b>체험권 전용</b><p>영구 보유 듀브크만 페인팅 및 판매가 가능합니다.</p></div>')+'<div class="duvk-tabs"><button class="primary" id="duvkEquip" '+dis(locked||inRun||(!owned(duvkInspect)&&!trial(duvkInspect))||equipped===duvkInspect)+'>'+(equipped===duvkInspect?'장착 중':name+' 장착')+'</button>'+(owned(duvkInspect)&&duvkInspect!=='theDragon'?'<button class="secondary" id="duvkSell" '+dis(locked||inRun)+'>1마리 판매 · 3,000 BP</button>':'')+'</div><p class="whale-reward-note">'+(duvkInspect==='theDragon'?'튜미부터 사용 가능 · 9초 탑승 · 재사용 45초':'6초 탑승 · 재사용 60초 · 체험권은 영구 보유가 없을 때 최초 탑승에서 소모')+'</p>'+evolutionHTML()+'<button id="whaleBack" class="secondary">돌아가기</button>';
   const workshop=document.createElement('div'),paint=document.createElement('section');
   workshop.className='duvk-workshop';paint.className='duvk-customize';
   $('whaleBack').before(workshop);
   paint.append(panel.querySelector('.duvk-paint,.duvk-trial-lock,.evolution-desc'),panel.querySelector('.duvk-tabs'),panel.querySelector('.whale-reward-note'));
   const preview=paint.querySelector('.duvk-trial-lock,.evolution-desc');
   if(preview){
-   preview.innerHTML=art(duvkInspect)+'<strong>'+name+'</strong><span>'+(duvkInspect==='theDragon'?'튜미 전용 · 전방 화염 공격':duvkInspect==='whale'?'최대 3마리 · 보스 피해 8':'최대 3마리 · 보스 피해 7')+'</span>'+(duvkInspect==='theDragon'?'':'<p>체험권 전용 · 영구 보유 시 페인팅과 판매가 가능해요.</p>');
+   preview.innerHTML=art(duvkInspect)+'<strong>'+name+'</strong><span>'+(duvkInspect==='theDragon'?'튜미 전용 · 보스 피해 6 · 전방 화염 공격':duvkInspect==='whale'?'최대 3마리 · 보스 피해 8':'최대 3마리 · 보스 피해 4.2')+'</span>'+(duvkInspect==='theDragon'?'':'<p>체험권 전용 · 영구 보유 시 페인팅과 판매가 가능해요.</p>');
   }
   workshop.append(paint,$('duvkEvolution'));
   for(const button of panel.querySelectorAll('[data-duvk]'))button.setAttribute('aria-pressed',String(button.dataset.duvk===duvkInspect));

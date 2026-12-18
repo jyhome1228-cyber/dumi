@@ -658,7 +658,7 @@ function openGrove(wreck=false){
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
   if(e.mobHits)e.flinch=elapsed+.19;
-  const killed=damageEnemy(i,kind==='chain'||kind==='mount'?'skillKill':kind,power*mult,true,compact);
+  const killed=damageEnemy(i,kind==='chain'||kind==='mount'?'skillKill':kind,power*mult,true,compact,kind==='mount');
   if(!compact)hitNumber(e,Math.min(before,before-e.hp),crit);
   if(!killed&&e===bossMob)DumiTalents.stagger(e,say);
   if(killed&&gift('drain')&&state.hp>0)healHP(state,gift('drain'))

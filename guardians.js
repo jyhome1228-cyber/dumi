@@ -189,8 +189,9 @@ const DumiGuardians=(()=>{
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);
   function tick(dt){
    if(active&&elapsed>=end){active.dispose();active=null}
-   el.hidden=!!active;
-   el.style.visibility=active?'hidden':'visible';
+   const hideBuddy=!!active||whaleActive();
+   el.hidden=hideBuddy;
+   el.style.visibility=hideBuddy?'hidden':'visible';
    if(!active){
     const a=1-Math.exp(-7*dt);
     buddy.u+=((me.u<85?me.u+62:me.u-62)-buddy.u)*a;
