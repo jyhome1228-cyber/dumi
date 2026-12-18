@@ -918,7 +918,7 @@ function openGrove(wreck=false){
  const wind=sky?createSkyWind({node,field,me,move,root}):null;
  const pressure=createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
  const floorLoot=[],flyingCoins=[];
- state.bossScrolls=[];
+ 
  let featherUntil=0;
  // Match the drawn monster, including depth, without altering pickup collision.
  function fitDrop(q){
@@ -935,7 +935,7 @@ function openGrove(wreck=false){
    coin.el.animate?.([{translate:'0 0'},{translate:'0 -58px',offset:.4},{translate:'0 0'}],{duration:550});
    coin.readyAt=elapsed+.58;flyingCoins.push(coin);
   }
-  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24&&guardianTick?15+Math.floor(Math.random()*5):-1;
+  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24?15+Math.floor(Math.random()*5):-1;
   if(i<0||floorLoot.length>=16)return;
   const q=entity('glade-item instant-pickup',e.u,e.v,48,battleDropArt);
   fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;q.expires=elapsed+24;q.readyAt=elapsed+.22;
@@ -952,10 +952,11 @@ function openGrove(wreck=false){
   q.u=me.u;q.v=me.v;return true
  }
  function takeInstant(i){
+  const saved=window.DumiBag.collect(i);
   if(i===5){state.hp=stateHpCap(state);ui();say('HP 전부 회복!')}
   else if(i===6){state.mp=state.maxMp;state.nextManaUI=0;DumiStats.tick(0);say('MP 전부 회복!')}
   else if(i===13){featherUntil=elapsed+10;say('깃털 · 이동속도 1.3배 · 10초')}
-  else{(state.bossScrolls??=[]).push(i);say('보스 소환서 +1 · 이번 전투 '+state.bossScrolls.length+'장')}
+  else say(saved)
   window.DumiAudio?.play('pickup')
  }
 
