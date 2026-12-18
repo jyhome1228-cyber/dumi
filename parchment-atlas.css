@@ -71,3 +71,32 @@ html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div
  html body #game #overlay #dialog.stage-panel .atlas-split .atlas-meta>div{background:transparent!important;border:0!important;border-radius:0!important}
  html body #game #overlay #dialog.stage-panel .atlas-split .atlas-meta>div+div{border-left:1px solid #a7663099!important}
 }
+
+/* Keep the landscape full bleed and the complete guardian inside the right half. */
+html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene img.atlas-guardian{
+ inset:6% 2% auto auto!important;width:45%!important;height:85%!important;
+ object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 5px 4px #30150050);z-index:-1
+}
+html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene:before{
+ background:linear-gradient(90deg,#ffe6b8 0%,#ffe6b8f5 28%,#ffe6b8db 44%,transparent 69%)!important
+}
+html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene>div{max-width:46%!important}
+html body #game #overlay #dialog.stage-panel .region-sheet .region-line{
+ background:linear-gradient(90deg,transparent,#ffdf9dce 30%,#ffe6b7db 77%,transparent);padding:4px 0;line-height:1.2;word-break:keep-all
+}
+html body #game #overlay #dialog.stage-panel .region-sheet .region-line .stage-range{
+ color:#603311!important;font-size:12px!important;letter-spacing:.045em;text-shadow:none!important
+}
+html body #game #overlay #dialog.stage-panel .atlas .atlas-split:has(.region-sheet){
+ background-image:url(atlas-paper.webp),linear-gradient(#edbd79,#edbd79);background-size:100% 100%;background-position:center
+}
+html body #game #overlay #dialog.stage-panel .trail .landmark:before{
+ mask-image:radial-gradient(ellipse,#000 49%,#000a 58%,transparent 69%)
+}
+@media(max-width:720px){
+ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene>div{max-width:51%!important;bottom:9%}
+ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene img.atlas-guardian{width:42%!important}
+ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene .map-mobs{max-width:100%}
+}
+html body #game #overlay #dialog .brief-hero.brief-boss img.brief-landscape{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important}
+html body #game #overlay #dialog .brief-hero.brief-boss img.brief-monster{object-fit:contain!important;width:37%!important;height:84%!important;right:4%!important;bottom:8%!important}

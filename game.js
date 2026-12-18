@@ -184,7 +184,17 @@ const relicDefs=Object.fromEntries(['빙결 결정', '심해 산호', '화산의
 Object.assign(regionColors,{"16": ["red", "orange", "yellow"], "17": ["green", "orange", "yellow"], "18": ["white", "black", "cyan"], "19": ["white", "blue", "cyan"], "20": ["yellow", "blue", "white"]});
 function relicArt(n){return rewardIcon(n)}
 function bossVisualSize(b,w,h,base){const im=b.el.firstElementChild,ratio=im.naturalWidth&&im.naturalHeight?im.naturalHeight/im.naturalWidth:1;const width=.96*Math.min(base*1.8,w*.56,h*.54/ratio);b.el.style.width=width+'px';b.el.style.setProperty('--boss-lift',((b.z||0)*h)+'px');b.el.style.setProperty('--boss-foot-pad',Math.max(0,Math.round(width*ratio*(b.stageConfig?.id>=11&&b.stageConfig?.id<=15?.012:0)))+'px');return width}
-function bossArt(n,d=0){if(+n===15)return 'v2/eclipse/8.webp';if(+n===10)return 'v2/astral/8.webp';if(+n===9)return 'v2/aerie/8.webp';if(n===8)return 'v2/lava/8.webp';if(n===7)return 'v2/sea/8.webp';return window.DumiExpansionArt?.[n]?.boss?.[d===0?0:2]||(n>=16?src(3,d===0?0:2,false,regionColors[n][0]):'')}
+// Use the battle layers separately so a cover crop never cuts through a boss.
+function mapBackdrop(n){
+ if(newMaps[n])return newMaps[n].bg
+ const key=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'][n-6]
+ return key?'assets/'+key+'.webp':null
+}
+function bossArt(n,d=0){
+ if(newMaps[n])return newMaps[n].art
+ if(+n===6)return 'v2/frost/8.webp'
+ if(n>=11&&n<=20&&+n!==15)return 'assets/guardians/ancient-'+n+'.webp?v=atlasLayers2'
+ if(+n===15)return 'v2/eclipse/8.webp';if(+n===10)return 'v2/astral/8.webp';if(+n===9)return 'v2/aerie/8.webp';if(n===8)return 'v2/lava/8.webp';if(n===7)return 'v2/sea/8.webp';return window.DumiExpansionArt?.[n]?.boss?.[d===0?0:2]||(n>=16?src(3,d===0?0:2,false,regionColors[n][0]):'')}
 function updateGearUI(){$('gearInspect').disabled=mode!=='running'||!!abyssRun}
 function inspectGear(){if(mode==='running'&&!abyssRun)popup('총 보너스 · 공격 +'+playerAttackBonus()+' · 방어 +'+(state.defenseBonus||0),'#ffe6a0')}
 function regionScene(n){if(newMaps[n])return newMaps[n].bg;const art=window.DumiExpansionArt?.[n===17?20:n===20?17:n]?.background;if(art)return art;let bg,shapes='',floor='#496879';
@@ -693,7 +703,7 @@ function renderStageBrief(){
  const n=briefStage??records.selectedStage,rift=n>=11,raid=n>=6,locked=!DumiRecords.stageAvailable(records,n),m=rift?chapter3Plans[n-11]:null,c=raid?DumiExpansion.byStage(n):null,r=raid?relicDefs[n]:null,story=stageStories[n],name=m?m[0]:mapConfig(n).name;
  const frame=['#9ebd70','#80ac87','#79b8cb','#c5a457','#c88788','#a191c5','#86b9d6','#43a9b6','#db8b69','#92b5cf','#a497c7'][n]||m[3];
  const ink=['#486b29','#35683d','#326f8d','#816222','#995352','#67588e','#326b8e','#1c6871','#9d4930','#47749a','#675098'][n]||'#654b88';
- const color=['green','green','cyan','yellow','red','purple'][n];const scene=n===20?'assets/thunder-hall.webp':n===19?'assets/high-altar.webp':n===18?'assets/storm-wilds.webp':n===17?'assets/earth-temple.webp':n===15?'assets/first-dark.webp':n===14?'assets/zero-rift.webp':n===13?'assets/mirror-hall.webp':n===12?'assets/time-sands.webp':n===11?'assets/mushroom.webp':n===5?'assets/moon.webp':n===4?'assets/sunset.webp':n===3?'assets/golden.webp':n===2?'assets/dew.webp':n>=6?regionScene(n):'assets/vector/field.svg';
+ const color=['green','green','cyan','yellow','red','purple'][n];const scene=mapBackdrop(n)||(n===5?'assets/moon.webp':n===4?'assets/sunset.webp':n===3?'assets/golden.webp':n===2?'assets/dew.webp':n>=6?regionScene(n):'assets/vector/field.svg');
  const avatar=n>=6?bossArt(n):src(0,1,false,color);const loot=raid?relicArt(n):'assets/crystal.webp';
  const reward=raid?r.name:'듀미의 수정체';
  const mult=DumiRecords.rewardMultiplier({difficulty:briefDifficulty}),hero=mult===2;
@@ -733,7 +743,7 @@ function renderStageBrief(){
   </div>
  </article>`;
  if(n<6)panel.querySelector('.brief-hero').insertAdjacentHTML('afterbegin',forestPair(n));
- else applyAdventureBanner(panel.querySelector('.brief-hero'),n);
+
  for(const d of panel.querySelectorAll('details'))d.open=opened.includes(d.dataset.guide);
  panel.querySelector('.brief-scroll').scrollTop=scroll;
  panel.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{
@@ -749,7 +759,7 @@ function renderStages(world=atlasStage==null){
  const p=$('dialog'),regions=['태초의 숲, 더듀므','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른'],starts=[0,6,11,16,21,26,31];
  p.classList.remove('crystal-panel');
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
- const art=n=>window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
+ const art=n=>'<img class="atlas-landscape" src="'+mapBackdrop(n)+'" alt=""><img class="atlas-guardian" src="'+bossArt(n)+'" alt="'+(newMaps[n]?.boss||DumiExpansion.byStage(n).boss)+'">' ;
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
  const wins=DumiRecords.clearedCount(records);
  const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div><button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
@@ -783,7 +793,7 @@ function renderStages(world=atlasStage==null){
  const detail=body.querySelector('.atlas-detail');
  function preview(){
   const n=atlasStage,raid=n>=6,boss=newMaps[n]||(raid?DumiExpansion.byStage(n):null),loot=raid?relicDefs[n]:null,mult=DumiRecords.rewardMultiplier({difficulty:atlasLevel}),hero=mult===2,can=allowed(n),best=(stageRecords(atlasLevel))?.[n];
-  detail.innerHTML='<div class="atlas-scene">'+(newMaps[n]?'<img style="filter:hue-rotate('+boss.hue+'deg)" src="'+boss.bg+'" alt=""><img style="position:absolute;inset:8% 2% auto auto;width:41%;height:84%;object-fit:contain" src="'+boss.art+'" alt="">':n===10?starPortrait(false):n===9?skyPortrait(false):n===8?'<img style="filter:saturate(1.3)" src="assets/canyon.webp" alt=""><img style="position:absolute;inset:8% 2% auto auto;width:41%;height:84%;object-fit:contain" src="v2/lava/8.webp" alt="듀레인">':n===7?'<img src="assets/deepsea.webp" alt=""><img style="position:absolute;inset:8% 2% auto auto;width:41%;height:84%;object-fit:contain" src="v2/sea/8.webp" alt="듀라켄">':n<6?forestPair(n):'<img src="'+art(n)+'" alt="">')+'<div><small>'+mapLabel(n)+' <i class="stage-seal'+(cleared(n)?' done':'')+'">'+(cleared(n)?'✓ 클리어':'클리어 전')+'</i>'+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/'+(k+1):n===8?'v2/lava/'+(k+1):n===7?'v2/sea/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp)">'+'</b>').join('')+'</section></div></div>'+
+  detail.innerHTML='<div class="atlas-scene">'+(n<6?forestPair(n):n===9?skyPortrait(false):n===10?starPortrait(false):art(n))+'<div><small>'+mapLabel(n)+' <i class="stage-seal'+(cleared(n)?' done':'')+'">'+(cleared(n)?'✓ 클리어':'클리어 전')+'</i>'+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/'+(k+1):n===8?'v2/lava/'+(k+1):n===7?'v2/sea/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp)">'+'</b>').join('')+'</section></div></div>'+
   (newMaps[n]?'<div class="atlas-meta"><div><small>클리어 목표</small><b>'+boss.boss+' 격파</b><span>보스 HP '+dungeonBossHP(boss.hp,atlasLevel,n)+'</span></div><div><small>클리어 보상</small><b>모험 경험치 · BP</b><span>최고 기록 '+(best?best+'초':'없음')+'</span></div></div>':
   '<div class="atlas-meta"><div><small>클리어 목표</small><b>'+(scrollGoals[n]?scrollGoals[n]:raid?boss.boss+(atlasLevel==='easy'||DumiGuardians.info(records,n).owned?' 격파':' 격파 · 수호자 수집하기'):n===4?'듀단비 격파 → 듀아리아 격파':n===5?'듀녹티스 격파 → 듀루나리스 격파':n===3?'듀오르비스 격파 → 듀아우렐 격파':n===2?'듀플로아 격파 → 듀미르엘 격파':n===1?'듀블리에 격파 → 듀실바론 격파':n===0?'듀모르 격파 → 듀포레온 격파':n<6?'중간 듀미 격파 → 성장형 튜미 격파':'Lv.12 달성 후 수정체 수집')+'</b><span>'+(raid?(scrollGoals[n]?'보스 HP ':'Lv.10부터 · 보스 HP ')+dungeonBossHP(boss.hp,atlasLevel,n):n===4?'붉은 착지 표시 밖으로 피하세요':n===5?'월식은 붉은 범위 밖으로 피하세요':n===3?'붉은 표시를 피해 삼중 돌진을 뛰어넘으세요':n===2?'파도를 뛰어넘고 물기둥 표시를 피하세요':n===1?'꽃가루와 뿌리를 점프로 피하세요':n===0?'붉은 착지 표시 밖으로 피하세요':'Lv.12 달성 · 남은 적 처치 후 수정체 수집')+'</span></div>'+(atlasLevel==='easy'?'<div><small>주요 보상</small><b>BP만 지급</b><span>아이템 드롭 없음</span></div>':'<div><img src="'+(raid?relicArt(n):'assets/crystal.webp')+'" alt=""><small>주요 보상</small><b>'+(raid?loot.name:'듀미의 수정체')+' ×'+mult+(raid?' · 20%':'')+'</b><span>'+(raid?'+'+DumiRecords.bossPayout(DumiRecords.bossBP(n),atlasLevel)+' BP'+(atlasLevel==='legend'?' · 별빛 왕관':' · 장비 재료') :'강화용 수정체 · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),atlasLevel)+' BP')+'</span></div>')+'</div>')+
   '<div class="atlas-best">'+xpText(n,atlasLevel)+'</div><div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="secondary" id="atlasInfo" '+(newMaps[n]?'hidden style="display:none"':'')+'>상세 정보</button><button class="primary" id="atlasGo" '+(newMaps[n]?'style="grid-column:1/-1"':'')+' '+(can?'':'disabled')+'>'+(can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':(difficultyName(atlasLevel))+' 도전하기':'STAGE '+(n-1)+' 클리어 필요')+'</button></div>'+(best?'<div class="atlas-best">최단 기록 '+Math.floor(best/60)+'분 '+best%60+'초</div>':'');
@@ -842,7 +852,7 @@ function renderMapLobby(c){c=journeyHero(c);
  '<div class="lobby-footer"><div class="lobby-adventure"><div class="map-switch"><span class="map-hint" aria-hidden="true">여기서 맵을 골라요!</span><button type="button" class="map-arrow" data-step="-1" aria-label="이전 맵"></button><button class="stage-picker secondary" id="chooseStage" title="던전 선택" aria-live="polite">'+villageMapCard(records.selectedStage)+'</button><button type="button" class="map-arrow" data-step="1" aria-label="다음 맵"></button></div><button class="primary" id="start">모험 시작</button></div></div></section>';
 }
 function villageMapCard(n){
- const banner=n===10?'v2/astral/8.webp':n===9?'v2/aerie/8.webp':newMaps[n]?.bg||window.DumiExpansionArt?.[n]?.banner||adventureBannerURLs[n];
+ const banner=n>=6?bossArt(n):adventureBannerURLs[n];
  return '<img class="dock-art" alt="" src="'+banner+'"><b>'+mapConfig(n).name+' <small>'+mapLabel(n)+' · '+(difficultyName(records.selectedDifficulty))+'</small></b>';
 }
 function cycleVillageMap(step){
