@@ -415,9 +415,9 @@ function renderBossBook(){
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
     <div class="boss-sheet-head"><b>No. ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
-    <div class="boss-preview"></div>
+    <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${+c.id?'STAGE '+c.id:'히든 챌린지'} · ${c.region}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]}</p></div>
+    <div class="folio-story"><b>${+c.id?'STAGE '+c.id:'히든 챌린지'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]}</p></div>
     ${g.wins?DumiGuardians.bondPanel(g,false,true):''}
     ${DumiGuardians.card(records,c.id)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
@@ -425,19 +425,21 @@ function renderBossBook(){
     ${c.wins?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>최대 HP ${c.hp.toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
    </dialog></article>`
  }
+ const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
+ const scenery=id=>'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
  const group=(name,items)=>{
   const shown=items.filter(selected[2]);
-  return shown.length?`<section class="boss-book-group"><h2>${name} <small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
+  return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 중 수호자를 골라 소환하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 보스 전용 재료 1개 45%, 획득 없음 50%예요. 같은 보스의 전용 재료 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 중 수호자를 골라 소환하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 보스 전용 재료 1개 45%, 획득 없음 50%예요. 같은 보스의 전용 재료 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{
    sheet.querySelector('.boss-preview').replaceChildren(tile.querySelector('.boss-book-art').cloneNode(true));
    const id=sheet.querySelector('[data-hunt]').dataset.hunt;
-   const scene=window.DumiExpansionArt?.[id]?.banner||adventureBannerURLs[id]||window.DumiChallengeArt?.[id+'Banner'];
+   const scene=scenery(id);
    const preview=sheet.querySelector('.boss-preview');
-   if(scene)preview.style.backgroundImage='linear-gradient(90deg,#071e21bb,#102b29a3,#071e21eb),url("'+scene+'")';
+   if(scene)preview.style.backgroundImage='linear-gradient(90deg,#04192099,#102b291a,#04192099),url("'+scene+'")';
    sheet.showModal();sheet.scrollTop=0;
    const note=sheet.querySelector('.pin-note');
    if(note)note.textContent='';

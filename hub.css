@@ -299,3 +299,21 @@ html body #game #overlay #dialog .guardian-reward.bond-box .draw-actions button,
  @keyframes fangGrow{from{transform:scaleX(var(--start))}}
 }
 .guardian-reward.bond-box span{word-break:keep-all;text-wrap:balance}
+
+/* Illustrated chapter headers and location plates */
+html body #game #overlay #dialog.records-panel .boss-book-group>h2.realm-title{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;
+ min-height:clamp(78px,11vw,128px);margin:20px 0 10px;padding:0 4%;border:1px solid #c6a458;border-radius:10px;
+ background:#0f3935;color:#fff5cf!important;font-size:clamp(17px,2.4vw,25px);text-shadow:0 2px 6px #00110e;
+ &::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#031f20f5,#06262788 41%,transparent 69%,#051e24ce);z-index:-1}
+ &::after{content:'';position:absolute;inset:5px;border:1px solid #ffdf924f;border-radius:6px;pointer-events:none}
+ & .realm-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:-2}
+ & .realm-hero{position:absolute;right:17%;bottom:-14%;width:29%;height:110%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 8px #07171dbb);z-index:-1}
+ & em{display:block;color:#ffdc88;font:700 11px/2 system-ui;letter-spacing:.13em}
+ & small{font-size:14px;color:#fff3c7!important;background:#071f24cd;border:1px solid #f1d18688;padding:5px 10px;border-radius:20px}
+}
+html body #game #overlay #dialog.records-panel .boss-book-group .boss-sheet{
+ & .boss-preview{background-position:50% 43%;border:1px solid #e1c98299;border-radius:10px 10px 0 0}
+ & .folio-origin{background:#062521;color:#ffe7a6;text-align:center;font-size:13px;padding:7px;border-radius:0 0 10px 10px}
+ & .boss-preview img{filter:drop-shadow(0 6px 6px #061c2caa)}
+}

@@ -248,6 +248,20 @@ const battleDepth=(()=>{
   q.el.classList.add('depth-boss');
   q.img.decoding='async';
   if(q.el.matches('.phoenix-lord,.earth-lord,.storm-lord,.altar-lord,.thunder-lord'))q.el.classList.add('ancient-guardian');
+  const original=q.img.getAttribute('src');
+  q.img.addEventListener('error',()=>{
+   if(!q.el.isConnected)return;
+   if(window.DumiRig?.surface(q)!==q.img)window.DumiRig?.release();
+   q.img.style.visibility='';
+   if(q.img.getAttribute('src')!==original&&original&&!q.retriedArt){
+    q.retriedArt=true;q.img.src=original
+   }else if(!q.usedBackup&&original){
+    const id=original.match(/ancient-(\d+)\.webp/ )?.[1];
+    const backup=window.bossBackups?.[id];
+    if(backup){q.usedBackup=true;q.img.src=backup}
+   }
+  });
+  if(q.el.classList.contains('sky-lord'))return;
   if(q.el.classList.contains('altar-lord')){
    // Keep the original sprite throughout the dive, even on devices with a blank GPU surface.
    q.img.onerror=()=>{q.img.onerror=null;q.img.src=window.altarBackup||'assets/crystal.webp'};
@@ -259,7 +273,7 @@ const battleDepth=(()=>{
  function face(b,me,engine,charge,stunned){
   const frames=window.DumiExpansionArt?.[engine.stage]?.boss;
   const active=engine.active;
-  if(engine.stage!==19&&!b.el.classList.contains("altar-lord")&&!stunned&&(!active||active!==b.aiming)&&elapsed>=(b.turnAt||0)&&frames?.length>=3){
+  if(engine.stage!==9&&engine.stage!==19&&!b.el.classList.contains("altar-lord")&&!stunned&&(!active||active!==b.aiming)&&elapsed>=(b.turnAt||0)&&frames?.length>=3){
    const dx=me.u-b.u,dy=(me.v-b.v)*1.32;
    const angle=Math.atan2(Math.abs(dx),dy),back=frames.length>=5;
    let f=angle<.48?0:angle<1.24?1:angle<1.98||!back?2:angle<2.73?3:4;

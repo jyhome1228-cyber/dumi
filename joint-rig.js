@@ -149,7 +149,7 @@ window.DumiRig=(()=>{
  function create(){
   const canvas=document.createElement('canvas');
   canvas.className='joint-body';canvas.setAttribute('aria-hidden','true');
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true});
+  const gl=canvas.getContext('webgl',{alpha:true,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true});
   if(!gl)throw Error('WebGL unavailable');
   canvas.addEventListener('webglcontextlost',fallback);
   const prog=gl.createProgram();
@@ -217,10 +217,16 @@ window.DumiRig=(()=>{
     for(let i=0;i<uv.length/2;i++){rest[i*3]=uv[i*2]*this.w;rest[i*3+1]=uv[i*2+1]*this.h}
     this.src=im.currentSrc
    },
-   draw(){
+   draw(check){
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);
-    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)
+    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    // Probe the body on upload only, never on the animation loop.
+    if(check){
+     const pixels=new Uint8Array(16*16*4);
+     gl.readPixels(Math.floor(canvas.width/2)-8,Math.floor(canvas.height*(.5-(1-this.h)/(2*PAD)))-8,16,16,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+     if(gl.getError()!==gl.NO_ERROR||!pixels.some((a,i)=>i%4===3&&a>16))throw Error('empty boss surface')
+    }
    }}
  }
  function release(){
@@ -232,10 +238,11 @@ window.DumiRig=(()=>{
  function fallback(){release();disabled=true}
  slow.addEventListener?.('change',()=>{if(slow.matches)release()});
  function update(q){
-  if(q?.el?.classList.contains("altar-lord")||q?.falling||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
+  if(owner&&(q!==owner||!renderer.canvas.isConnected||q?.falling))release();
+  if(q?.el?.classList.contains('sky-lord')||q?.el?.classList.contains("altar-lord")||q?.falling||q?.rigFailed||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
   const id=q.stageConfig?.id??(q.el.classList.contains('wreck-king')?'abyss':q.el.classList.contains('factory-chief')?'machine':q.el.classList.contains('gorge-titan')?'giant':'liquid');
   const im=q.img;
-  if(!im.complete||!im.naturalWidth||!im.currentSrc){if(q===owner&&im.complete)release();return}
+  if(!im.complete||!im.naturalWidth||!im.currentSrc){if(q===owner)release();return}
   try{
    const r=renderer||(renderer=create()),canvas=r.canvas;
    if(q!==owner){
@@ -261,14 +268,14 @@ window.DumiRig=(()=>{
    if(changed||!lean||elapsed-state.drawAt>=.045||state.drawAt==null||state.frozen!==frozen||state.burst!==q.burstAt){
    state.drawAt=elapsed;state.frozen=frozen;state.burst=q.burstAt;
    skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age,q.deep);
-   r.draw();
+   r.draw(changed);
    }
    canvas.style.transform=im.style.transform;canvas.style.scale=im.style.scale;
    canvas.style.translate=im.style.translate;canvas.style.rotate=im.style.rotate;
    const fx=q.el.className+q.el.dataset.phase+!!lean;
    if(fx!==state.fx){state.fx=fx;canvas.style.filter=lean?'none':getComputedStyle(im).filter}
    im.style.visibility='hidden'
-  }catch(err){fallback();console.warn('Dumi sprite fallback',err)}
+  }catch(err){if(renderer){release();q.rigFailed=true}else disabled=true;console.warn('Dumi sprite fallback',err)}
  }
  function surface(q){return q===owner?renderer.canvas:q.img}
  return {update,surface,release}
