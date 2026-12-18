@@ -1,0 +1,70 @@
+#game #overlay #dialog.enhance-panel:has(.stat-garden){width:min(94vw,610px)!important;max-height:94dvh!important;height:auto!important;padding:clamp(12px,2vw,22px)!important;overflow:auto!important;display:block!important;background:#fff8e9!important;color:#164637!important;border:4px double #b18d44!important;border-radius:18px!important;box-shadow:0 0 0 5px #104633,0 20px 60px #021b18a8!important}
+#dialog .stat-garden{display:grid;gap:8px;text-align:left;font-size:15px;word-break:keep-all;letter-spacing:-.03em;color:#164637}
+#dialog .stat-garden header,.stat-hero,.stat-line{display:flex;align-items:center;gap:12px}
+#game #dialog .stat-garden h1{margin:0 auto 0 0!important;color:#164637!important;font-size:23px!important;letter-spacing:-.05em;text-shadow:none}
+#game #dialog .stat-garden button{position:static!important;transform:none!important;inset:auto!important;margin:0!important;font:inherit;font-weight:800!important;font-size:14px!important;width:104px!important;min-width:0!important;padding:6px!important;height:44px!important;min-height:44px!important;line-height:1.1!important;background:linear-gradient(#199459,#096348)!important;border:1px solid #b38e49!important;border-radius:10px!important;color:#fff8e6!important;box-shadow:inset 0 0 0 2px #fff5a738!important;cursor:pointer}
+#game #dialog .stat-garden button:disabled{opacity:.62;cursor:default;background:#34554d!important}
+#game #dialog .stat-garden #closeEnhance{width:44px!important;font-size:23px!important}
+#game #dialog .stat-garden #enhanceBack{width:100%!important}
+#dialog .stat-hero{background:radial-gradient(circle at 15% 75%,#36765a,#103b32 45%);border:1px solid #d6b361;border-radius:12px;color:#fff1b9;padding:6px 14px}
+#dialog .stat-hero img{width:76px;height:76px;object-fit:contain}
+#game #dialog .stat-hero p{font-size:13px;line-height:1.4;color:#e3f3de;margin:4px 0 0}
+.stat-garden [role=status]{font-size:13px;text-align:center;font-weight:700;color:#216845}
+.stat-line{padding:5px 2px 10px;border-bottom:1px solid #d8d7b9}
+.stat-line>i{display:grid;place-items:center;width:36px;height:36px;background:#194f40;color:#ffde88;border-radius:50%;font:700 23px system-ui}
+.stat-line[data-stat=mp]>i{background:#275f92;color:#b8edff}
+.stat-line[data-stat=hp]>i{background:#ac4b47;color:#ffebda}
+.stat-line>div{flex:1;min-width:0}
+#dialog .stat-line small{font-size:12px;color:#446055}
+.stat-track{height:5px;background:#e1e5d3;margin:5px 0 2px;border-radius:3px;overflow:hidden}
+.stat-track i{display:block;background:#289c69;height:100%}
+.stat-garden details{font-size:13px;line-height:1.65}
+.stat-garden summary{font-weight:800;cursor:pointer}
+@media(max-width:440px){.stat-line>i{display:none}#dialog .stat-garden{gap:5px}.stat-line{gap:5px}.stat-hero img{max-width:54px}.stat-garden header{gap:6px}}
+@media(max-height:530px) and (min-width:670px){
+ #game #overlay #dialog.enhance-panel:has(.stat-garden){width:min(94vw,860px)!important;padding:10px 14px!important}
+ #dialog .stat-garden{grid-template-columns:1fr 1fr;gap:5px 18px}
+ .stat-garden header,.stat-garden [role=status],.stat-garden details{grid-column:1/-1}
+ .stat-line{padding:2px;gap:6px}.stat-line>i{display:none}
+ #dialog .stat-hero img{width:46px;height:46px}
+ #game #dialog .stat-garden #enhanceBack{display:none!important}
+}
+body:not(.touch-device) #battleReadout:has(.status){display:flex;align-items:center;padding:7px 12px;background:#0c3028;border-block:1px solid #bda863}
+body:not(.touch-device) #battleReadout :is(.status,.status-body){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:repeat(2,16px);width:100%!important;max-width:none!important;padding:0!important;margin:0!important;gap:3px 14px;align-items:center;background:none!important;border:0!important;box-shadow:none!important}
+body:not(.touch-device) #battleReadout .status-body{grid-area:1/1/3/5}
+body:not(.touch-device) #battleReadout .avatar{display:block!important;width:36px;height:36px}
+body:not(.touch-device) #battleReadout .status-title{padding-left:44px}
+#battleReadout .status{position:relative}
+body:not(.touch-device) #battleReadout .avatar{position:absolute;left:0}
+body #battleReadout .meter.vital-pair{display:grid!important;grid-template-columns:18px minmax(12px,1fr) auto 20px minmax(12px,1fr) auto!important;align-items:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#battleReadout .vital-pair span:nth-child(4){color:#9be1ff;text-align:right}
+#battleReadout #manaFill{display:block;height:100%;background:linear-gradient(#89e5ff,#3886e8);border-radius:6px}
+#battleReadout #hpbar{background:linear-gradient(#75eca1,#25af77)}
+#controlDock button[data-mana]{position:relative}
+#controlDock button[data-mana]::after{content:attr(data-mana)!important;display:block!important;position:static!important;inset:auto!important;transform:none!important;opacity:1!important;font:700 10px/1.1 system-ui!important;color:#bcefff!important;background:none!important;width:auto!important;height:auto!important;white-space:nowrap;pointer-events:none}
+#controlDock button[data-mana]::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:conic-gradient(#07141988 var(--wait,0deg),transparent 0);pointer-events:none}
+#controlDock button.no-mana,.guardian-call .no-mana{filter:saturate(.25) brightness(.78)!important}
+#controlDock button.no-mana::after{color:#ffdac9!important}
+body.touch-running #controlDock button[data-mana]{flex-wrap:wrap;align-content:center;column-gap:5px!important;row-gap:0!important}
+body.touch-running #controlDock button[data-mana]::after{flex-basis:100%;text-align:center}
+.glade-item.mana img{filter:hue-rotate(57deg) saturate(1.8) drop-shadow(0 0 8px #80dfff)}
+#game #dialog .stat-garden header{justify-content:space-between;width:100%;padding:0;margin:0;min-height:0}
+#game #dialog .stat-garden header h1{flex:1;text-align:left;width:auto!important}
+@media(max-height:530px) and (min-width:670px){
+ #game #overlay #dialog.enhance-panel:has(.stat-garden){max-height:calc(100dvh - 62px)!important}
+ #dialog .stat-garden{gap:4px 14px}
+ #dialog .stat-garden [role=status]{grid-column:2;align-self:center}
+ #dialog .stat-garden .stat-hero{padding:3px 8px;gap:7px}
+ #dialog .stat-garden .stat-line{line-height:1.1;padding:1px 0}
+ #dialog .stat-garden .stat-track{margin:3px 0}
+ #dialog .stat-garden details{grid-area:5/2;align-self:center}
+ #dialog .stat-garden details[open]{grid-area:6/1/7/3}
+}
+#battleReadout .vital-pair .line i{transition:none!important}
+body.touch-running #controlDock#controlDock .control[data-mana]{flex-direction:column!important;flex-wrap:nowrap!important;line-height:1!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+body.touch-running #controlDock#controlDock button[data-mana]::after{flex:none!important;position:relative!important;inset:auto!important;line-height:11px!important}
+body.touch-running #controlDock#controlDock button[data-mana]>span{position:relative;z-index:1}
+body.touch-running #controlDock#controlDock button[data-mana] .ipad-action-icon{display:none!important}
+#controlDock button[data-mana]::before{background:conic-gradient(#06131855 var(--wait,0deg),transparent 0);border-radius:50%;width:32px;height:32px;inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#controlDock button[data-mana].no-mana{filter:saturate(.45)!important}
+#controlDock button[data-mana].no-mana:after{color:#ffd4a6!important}

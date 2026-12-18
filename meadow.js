@@ -23,7 +23,7 @@ function openFreeField(){
 }
 function freeFieldState(){
  const c=DumiCollection.byId(records.selected),s=initial();
- Object.assign(s,{mapStage:1,difficulty:'normal',level:c.level,maxLevel:c.level,hp:maxHP(c.level,s.enhance),
+ Object.assign(s,{mapStage:1,difficulty:'normal',level:c.level,maxLevel:c.level,hp:maxHP(c.level)+s.hpBonus,
   fieldSession:{bp:0,crystals:0,auto:false,revive:0,heal:0,respawns:[],zone:'햇살 초원'}});
  return s
 }

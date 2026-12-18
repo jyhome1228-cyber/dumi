@@ -154,20 +154,21 @@ const DumiGuardians=(()=>{
   bar.className='guardian-call';
   pick.setAttribute('aria-label','소환할 수호자');
   for(const g of available)pick.add(new Option(g.name,g.id));
-  call.type='button';call.textContent='소환하기 V';call.title='15초간 소환 · 사용 후 30초 뒤 재사용';
+  call.type='button';call.textContent='소환 V · MP 50';call.title='15초간 소환 · 사용 후 30초 뒤 재사용';
   bar.append(pick,call);root.append(bar);
   bar.onpointerdown=e=>e.stopPropagation();
   let active=null,end=0,ready=0;
   function cast(){
    if(active||elapsed<ready||!sceneInputReady()||state.hp<=0||playerStunned()||!info(records,pick.value)?.hatched)return;
+   if(!DumiStats.spend(50))return;
    active=begin([pick.value]);end=elapsed+15;ready=elapsed+30;
    if(!state.guardianParty.includes(pick.value))state.guardianParty.push(pick.value);
    popup(info(records,pick.value).name+' 소환!','#ffe491');labels()
   }
   function labels(){
-   const label=active?'소환 중 '+Math.ceil(end-elapsed)+'초':elapsed<ready?'대기 '+Math.ceil(ready-elapsed)+'초':'소환하기 V';
+   const label=active?'소환 중 '+Math.ceil(end-elapsed)+'초':elapsed<ready?'대기 '+Math.ceil(ready-elapsed)+'초':'소환 V · MP 50';
    if(call.textContent!==label)call.textContent=label;
-   call.disabled=elapsed<ready;pick.disabled=!!active
+   call.classList.toggle("no-mana",state.mp<50);call.disabled=elapsed<ready;pick.disabled=!!active
   }
   call.onclick=cast;
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);

@@ -41,6 +41,7 @@ function createFieldSkills({node,me,targets,dist,strike,wreck,raid}){
   const range=wreck?560:500,list=targets(),b=list.find(e=>e.big&&(wreck||dist(me,e)<=range));
   const group=ordered(list.filter(e=>!e.big),range).slice(0,ULTIMATE_TARGET_LIMIT);
   if(!group.length&&(!b||elapsed<(b.introUntil||0))){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
+  if(!DumiStats.spend(40))return false;
   ultimateAt=elapsed+ULTIMATE_COOLDOWN;
   const color=wreck?'#7adeff':({red:'#ff9863',cyan:'#83edff',purple:'#d5acff',yellow:'#ffdc69'})[state.color]||'#94ff9c';
   pulse(color,range);window.DumiAudio?.play('slam');

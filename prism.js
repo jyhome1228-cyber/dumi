@@ -38,7 +38,7 @@ const prism=(()=>{
   return [...batch.items].sort((a,b)=>Number(b.rare)-Number(a.rare)||Number(a.duplicate)-Number(b.duplicate)||b.stage-a.stage)
  }
  function result(panel,batch,back){
-  mount(panel,'pr-result',theatre()+'<div class="pr-copy"><small>수정체 '+num(batch.opened)+'개 개봉</small><h1>+'+num(batch.bp)+' BP</h1><p>듀미 강화소에서 최대 체력을 높여 보세요.</p></div><div class="pr-actions"><button class="pr-main" id="doneCrystal">돌아가기</button></div>');
+  mount(panel,'pr-result',theatre()+'<div class="pr-copy"><small>수정체 '+num(batch.opened)+'개 개봉</small><h1>+'+num(batch.bp)+' BP</h1><p>듀미 성장에서 원하는 능력치를 올려 보세요.</p></div><div class="pr-actions"><button class="pr-main" id="doneCrystal">돌아가기</button></div>');
 
 
 
