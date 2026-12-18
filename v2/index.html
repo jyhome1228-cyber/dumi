@@ -44,21 +44,23 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 function step(dt){
  t+=dt
  if(finalBoss.hp<=0){fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.4)finish('숲의 수호자 포레온 격파');return}
+ const wasGrounded=!!p.floor
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*348)*dt,32,mid.hp>0?2890:L-32)
  let old=p.y;p.v+=1840*dt;p.y+=p.v*dt;p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
+ if(!wasGrounded&&p.floor)p.land=t
  camY+=(Math.min(0,p.y-222)-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-114)
  cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i>=5?204:165)&&Math.abs(p.y-e.y)<110
  const near=foes.find(inRange)
  if(t>=p.next&&(keys.has('KeyR')||auto&&near)){
- p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
- fx.push([p.x+p.dir*34,p.y-42,t,p.dir])
+ p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
+ p.facing=p.dir;fx.push([p.x,p.y-42,t,p.dir,p.combo])
  for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
  const damage=e.guard>t?3:10
- e.hp-=damage;e.hit=t+.14;fx.push([e.x,e.y-(e.i>=5?150:85),t,String(damage)])
+ e.before=e.hp;e.hp-=damage;e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30])
  if(e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-220,t,'숲의 깨어남'])}
  if(e.hp<=0){e.fell=t;count++;loot.push({x:e.x,y:e.y-24,at:t});if(e===mid){spores=[];fx.push([e.x,410,t,'포레온에게 가는 길이 열렸어요'])};if(e.i===8){coins++;return}}
  }}
@@ -122,7 +124,7 @@ function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0
 function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
 function floor([a,b,y]){
  const ground=y===584,wood=y<300,sy=wood?410:0,sh=wood?370:385
- let top=y-(ground?38:wood?10:18)
+ let top=y-(ground?38:wood?30:29)
  if(!terrain.naturalWidth){c.fillStyle='#406632';c.fillRect(a,y,b-a,ground?150:42);return}
  if(ground){
  let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,'#5b5427');g.addColorStop(1,'#101f19')
@@ -158,10 +160,10 @@ function creature(e){
  }
  if(e.i===8){lift=5*Math.abs(wave);tilt=.035*wave+.19*wind-.08*strike;stretch=1+.02*wave+.06*wind}
  const y=e.y-lift
- oval(e.x,e.y,w*.38,7,'#11241066')
- c.save();c.translate(e.x,y);c.scale(-e.dir,1)
+ shade(e.x,e.y,w,lift)
+ c.save();c.translate(e.x,y+w*.032);c.scale(-e.dir,1)
  if(!reduced){
-  c.translate(6*kick,-4*kick);c.rotate(tilt+.08*kick)
+  c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
   stretch-=.10*kick+.10*strike
   c.scale(1/Math.sqrt(stretch),stretch)
  }
@@ -173,7 +175,7 @@ function creature(e){
  }
  c.restore()
  if(e.guard>t){oval(e.x,e.y-h*.39,w*.56,h*.46,'#fff5bf55');label('껍질 방어',e.x,e.y-h*.75)}
- if(e.wind>t)label('!',e.x,y-h-12)
+ if(e.wind>t)label("!",e.x,y-h-27)
  if(e.slam){
   if(e.skill===0&&e===mid){
    for(let n=0;n<3;n++){const x=e.x+(e.targets[0]-e.x)*(n+1)/4;oval(x,510,9,9,'#fff19caa')}
@@ -186,25 +188,91 @@ function creature(e){
    }else label('!',x,545)
   }
  }
- if(e.i<5&&e.hp===e.max)return
- const top=y-h-12
- c.fillStyle='#243829';c.fillRect(e.x-w*.42,top,w*.84,8)
- c.fillStyle=e.enraged?'#ff7891':'#ffbb60';c.fillRect(e.x-w*.42+1,top+1,(w*.84-2)*e.hp/e.max,6)
+ const top=y-h-14
+ gauge(e,top)
  if(e.i>=5)label(names[e.i]+(e.slam?' · '+(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]:''),e.x,top-10)
+}
+function shade(x,y,w,lift){
+ c.save();c.translate(x,y+2);c.scale(w*.49,Math.min(14,w*.12))
+ const g=c.createRadialGradient(0,0,0,0,0,1)
+ g.addColorStop(0,'#102411aa');g.addColorStop(1,'#11280a00')
+ c.globalAlpha=1-clamp(lift/130,0,.8);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+}
+function gauge(e,y){
+ const boss=e.i>=5,w=boss?widths[e.i]*.94:64,h=boss?12:8
+ c.save();c.translate(Math.round(e.x-w/2),Math.round(y))
+ function bar(x,y,b,d,color){
+  if(b<=0)return
+  c.fillStyle=color;c.beginPath();c.roundRect(x,y,b,d,d/2);c.fill()
+ }
+ bar(-2,-2,w+4,h+4,'#183928');bar(-1,-1,w+2,h+2,boss?'#ffe39a':'#e9edc9');bar(0,0,w,h,'#34241e')
+ const q=e.hp/e.max,trail=(e.before||e.hp)/e.max
+ bar(1,1,(w-2)*(q+(trail-q)*clamp((e.hit+.18-t)/.28,0,1)),h-2,'#ffecaa')
+ const g=c.createLinearGradient(0,1,0,h-1)
+ g.addColorStop(0,e.guard>t?'#b3fbff':q<.3?'#ff9387':'#ffca70')
+ g.addColorStop(1,e.guard>t?'#339aa4':q<.3?'#d73749':'#ed673a')
+ bar(1,1,(w-2)*q,h-2,g)
+ if(boss)for(let i=1;i<4;i++){c.fillStyle='#482e2777';c.fillRect(w*i/4,1,1.5,h-2)}
+ c.restore()
+}
+function hero(){
+ const a=t-p.swing,attack=a>=0&&a<.31,dir=attack?p.facing:p.dir
+ const walk=p.floor&&(has('Left')||has('Right')),beat=Math.sin(t*17)
+ const pulse=attack?Math.sin(Math.PI*a/.31):0,land=t-p.land<.16?Math.sin(Math.PI*(t-p.land)/.16):0
+ const dash=t<p.dash
+ if(p.floor)shade(p.x,p.y,93,0)
+ c.save();c.translate(p.x,p.y)
+ if(!reduced){
+  const stretch=1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.12*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
+  c.translate(dir*pulse*(p.combo===2?21:13),-(walk?Math.abs(beat)*6:0)-pulse*6)
+  c.rotate(dir*(pulse*.27+(dash?.28:0)+(walk?.05*beat:0)))
+  c.scale(1/stretch,stretch)
+ }
+ c.globalAlpha=t<p.hit?.7:1;sprite(1,0,1,93,dir);c.restore()
+}
+function effect([x,y,start,v,n,offset]){
+ const z=clamp((t-start)/.43,0,1)
+ c.save();c.translate(x,y)
+ if(typeof v==='string'){
+  if(n&&!reduced){
+   c.globalCompositeOperation='lighter'
+   for(let j=0;j<8;j++){
+    c.save();c.rotate(j*Math.PI/4+.3);oval(10+z*55,0,14*(1-z),3*(1-z),j%2?'#ffe676':'#88ffc2');c.restore()
+   }
+   c.globalCompositeOperation='source-over'
+  }
+  c.globalAlpha=Math.min(1,(1-z)*3)
+  const size=n&&!reduced?1+.36*Math.sin(Math.min(1,z*3)*Math.PI):1
+  c.translate(n&&offset<30?n*48:0,-(offset||0)-38*z);c.scale(size,size);label(v,0,0)
+ }else{
+  c.scale(v,n===1?-1:1);c.globalAlpha=(1-z)**1.5
+  const r=(n===2?165:140)*(reduced?1:.7+.34*Math.min(1,z*4))
+  c.rotate(reduced?0:(z-.2)*.9)
+  const g=c.createLinearGradient(30,0,r,0);g.addColorStop(0,'#50ed9600');g.addColorStop(.72,'#4ad8a4ac');g.addColorStop(1,'#ffffda')
+  c.fillStyle=g;c.shadowBlur=10;c.shadowColor='#a4ffce'
+  c.beginPath();c.moveTo(14,-66);c.bezierCurveTo(r,-90,r+60,45,32,70);c.bezierCurveTo(r+10,24,r-35,-52,14,-66);c.fill()
+  if(!reduced)for(let k=0;k<6;k++){
+   c.save();c.translate(50+z*96+k*9,Math.sin(k*12.9+z*2)*67);c.rotate(z*5+k)
+   oval(0,0,8,3,k%2?'#ecff93':'#8affd9');c.restore()
+  }
+ }
+ c.restore()
 }
 function draw(){
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
+ c.imageSmoothingQuality='high'
  if(art[0].naturalWidth){
  let w=Math.max(W,H*3),h=w/3
  c.drawImage(art[0],-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
  }
- c.fillStyle='#092e2530';c.fillRect(0,0,W,H)
+ c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  sprite(7,132,587,226)
  if(mid.hp>0&&p.x>2390)label("모루를 격파하세요",2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
+ c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
  for(let e of foes){
  if(e.x<cam-200||e.x>cam+W+200)continue
  if(e.hp<=0){
@@ -221,9 +289,8 @@ function draw(){
  }
  for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  for(let o of loot)sprite(6,o.x,o.y+5*Math.sin(t*5),34)
- oval(p.x,p.y,34,7,'#0b241b66')
- c.globalAlpha=t<p.hit?.68:1;sprite(1,p.x,p.y-2*Math.sin(t*7),93,p.dir);c.globalAlpha=1
- for(let [x,y,start,v] of fx){let z=(t-start)/.43;c.globalAlpha=1-z;if(typeof v==='string')label(v,x,y-60*z);else{c.save();c.translate(x,y);c.scale(v,1);c.beginPath();c.arc(0,0,67+52*z,-1.15,1.15);c.strokeStyle='#fff5a8';c.lineWidth=11*(1-z);c.shadowBlur=16;c.shadowColor='#8affdc';c.stroke();c.restore()}c.globalAlpha=1}
+ hero()
+ for(const o of fx)effect(o)
  c.restore()
  $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
 }
