@@ -16,10 +16,36 @@
  function rescue(records,r=Math.random){const c=roll(r);let duplicate=!!records.owned[c.id];records.owned[c.id]=Math.min(999999,(records.owned[c.id]||0)+1);return {...c,duplicate,count:records.owned[c.id]}}
  function select(records,id){if(id==='starter'||(all.some(c=>c.id===id)&&records.owned[id])){records.selected=id;return true}return false}
  function image(stage,angle,color='green',hurt=false){if(color.startsWith('hidden-')){if(stage===3)return 'assets/boss/'+color.slice(7)+'-'+angle+'.svg';if(stage===0)return 'assets/boss/'+color.slice(7)+'-minion-'+angle+'.svg';color=byId(color).minion||'green'}return 'assets/vector/'+((color==='green'||hurt)?'dumi-':'collection/'+color+'-')+stage+'-'+angle+(hurt?'-hit':'')+'.svg'}
- function lifePlan(r=Math.random){return r()<.30?8+r()*12:null} function crystalPlan(r=Math.random){return r()<.2?12+r()*24:null} function melt(records,r=Math.random){records.crystalsOpened=(Number(records.crystalsOpened)||0)+1;if(r()<.4){const c=rescue(records,r);records.crystalsAlive=(Number(records.crystalsAlive)||0)+1;return c}return null} function pendingCrystals(r){return Math.max(0,Math.min(999999,Math.floor(Number(r.pendingCrystals)||0)))}
+ function lifePlan(r=Math.random){return r()<.30?8+r()*12:null} function crystalPlan(r=Math.random){return r()<.2?12+r()*24:null} function chance(r){return 40+15*Math.min(4,Math.max(0,Math.floor(Number(r.rescueMisses)||0)))}
+ function saveDumi(r,random,forceNew){
+  let c=roll(random);
+  if(r.owned[c.id]&&(forceNew||random()<.5)){
+   const fresh=all.filter(o=>!o.hidden&&!r.owned[o.id]);
+   if(fresh.length)c=fresh[Math.floor(random()*fresh.length)]
+  }
+  const duplicate=!!r.owned[c.id];
+  r.owned[c.id]=Math.min(999999,(r.owned[c.id]||0)+1);
+  return {...c,duplicate,count:r.owned[c.id]}
+ }
+ function exchangeDust(r,random=Math.random){
+  if(!(r.lifeDust>=5))return null;
+  r.lifeDust-=5;return saveDumi(r,random,true)
+ }
+ function melt(records,r=Math.random){
+  records.crystalsOpened=(Number(records.crystalsOpened)||0)+1;
+  const odds=chance(records);
+  if(odds===100||r()<odds/100){
+   records.rescueMisses=0;
+   records.crystalsAlive=(Number(records.crystalsAlive)||0)+1;
+   return saveDumi(records,r,odds===100)
+  }
+  records.rescueMisses=(odds-40)/15+1;
+  records.lifeDust=Math.min(999999,(Number(records.lifeDust)||0)+1);return null
+ }
+ function pendingCrystals(r){return Math.max(0,Math.min(999999,Math.floor(Number(r.pendingCrystals)||0)))}
  function queueCrystals(r,count=1){r.pendingCrystals=Math.min(999999,pendingCrystals(r)+Math.max(0,Math.floor(Number(count)||0)));return r.pendingCrystals}
- function openStoredCrystals(r,random=Math.random){const opened=pendingCrystals(r),counts=new Map();let alive=0;r.pendingCrystals=0;for(let i=0;i<opened;i++){const c=melt(r,random);if(c){alive++;const prior=counts.get(c.id);counts.set(c.id,{...c,duplicate:prior?.duplicate??c.duplicate,quantity:(prior?.quantity||0)+1})}}return {opened,alive,failed:opened-alive,items:[...counts.values()]}}
- function crystalBatchHTML(batch){return '<div class="crystal-batch-result"><div class="crystal-batch-stats"><div><span>개봉</span><b>'+batch.opened.toLocaleString('ko-KR')+'개</b></div><div class="crystal-alive"><span>구출 성공</span><b>'+batch.alive.toLocaleString('ko-KR')+'마리</b></div><div class="crystal-failed"><span>구출 실패</span><b>'+batch.failed.toLocaleString('ko-KR')+'개</b></div></div>'+(batch.items.length?'<h2 class="crystal-batch-label">구출한 듀미</h2><div class="crystal-batch-grid">'+batch.items.map(c=>'<div class="crystal-batch-item"><img src="'+image(c.stage,1,c.color)+'" alt=""><div><b>'+c.name+'</b><small>총 '+c.count.toLocaleString('ko-KR')+'마리 보유</small></div><strong>×'+c.quantity.toLocaleString('ko-KR')+'</strong></div>').join('')+'</div>':'<p class="crystal-batch-empty">이번에는 듀미를 구출하지 못했어요.</p>')+'</div>'}
+ function openStoredCrystals(r,random=Math.random){const opened=pendingCrystals(r),counts=new Map();let alive=0;r.pendingCrystals=0;for(let i=0;i<opened;i++){const c=melt(r,random);if(c){alive++;const prior=counts.get(c.id);counts.set(c.id,{...c,duplicate:prior?.duplicate??c.duplicate,quantity:(prior?.quantity||0)+1})}}return {opened,alive,nextChance:chance(r),dust:r.lifeDust||0,failed:opened-alive,items:[...counts.values()]}}
+ function crystalBatchHTML(batch){return '<div class="crystal-batch-result"><div class="crystal-batch-stats"><div><span>개봉</span><b>'+batch.opened.toLocaleString('ko-KR')+'개</b></div><div class="crystal-alive"><span>구출 성공</span><b>'+batch.alive.toLocaleString('ko-KR')+'마리</b></div><div class="crystal-failed"><span>구출 실패</span><b>'+batch.failed.toLocaleString('ko-KR')+'개</b></div></div>'+(batch.items.length?'<h2 class="crystal-batch-label">구출한 듀미</h2><div class="crystal-batch-grid">'+batch.items.map(c=>'<div class="crystal-batch-item"><img src="'+image(c.stage,1,c.color)+'" alt=""><div><b>'+c.name+'</b><small>총 '+c.count.toLocaleString('ko-KR')+'마리 보유</small></div><strong>×'+c.quantity.toLocaleString('ko-KR')+'</strong></div>').join('')+'</div>':'<p class="crystal-batch-empty">생명의 가루 +'+batch.failed+' · 다음 구출 '+batch.nextChance+'%</p>')+'</div>'}
 
- const api={pendingCrystals,queueCrystals,openStoredCrystals,crystalBatchHTML,hidden,bossPlan,shipPlan,captureHidden,lifePlan,crystalPlan,melt,colors,all,starter,byId,normalize,roll,rescue,select,image,levels,hp,skills};if(typeof module!=='undefined')module.exports=api;else root.DumiCollection=api
+ const api={chance,exchangeDust,pendingCrystals,queueCrystals,openStoredCrystals,crystalBatchHTML,hidden,bossPlan,shipPlan,captureHidden,lifePlan,crystalPlan,melt,colors,all,starter,byId,normalize,roll,rescue,select,image,levels,hp,skills};if(typeof module!=='undefined')module.exports=api;else root.DumiCollection=api
 })(typeof window!=='undefined'?window:this)

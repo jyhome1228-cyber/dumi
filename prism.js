@@ -16,7 +16,7 @@ const prism=(()=>{
   panel.querySelector('button')?.focus({preventScroll:true})
  }
  function intro(panel,n){
-  mount(panel,'pr-start',theatre()+'<div class="pr-copy"><small>숲의 보물</small><h1>듀미의 수정체 <em>'+num(n)+'개</em></h1><p>수정체를 녹여 잠든 듀미를 깨워 보세요.</p><div class="pr-chance">구출 성공 40%　·　구출 실패 60%</div></div><div class="pr-actions"><button class="pr-main" id="meltCrystal">모두 개봉하기</button><button class="pr-later" id="skipCrystal">나중에 개봉</button></div>');
+  mount(panel,'pr-start',theatre()+'<div class="pr-copy"><small>숲의 보물</small><h1>듀미의 수정체 <em>'+num(n)+'개</em></h1><p>수정체를 녹여 잠든 듀미를 깨워 보세요.</p><div class="pr-chance">다음 구출 '+DumiCollection.chance(records)+'% · 실패 시 생명의 가루 +1, 확률 +15%p</div></div><div class="pr-actions"><button class="pr-main" id="meltCrystal">모두 개봉하기</button><button class="pr-later" id="skipCrystal">나중에 개봉</button></div>');
   panel.querySelector('#meltCrystal').onclick=meltCrystal;
   panel.querySelector('#skipCrystal').onclick=leaveCrystal
  }
@@ -42,7 +42,7 @@ const prism=(()=>{
   const actors=list.slice(0,3).map((c,i)=>'<div class="pr-actor a'+i+'"><img alt="" src="'+character(c)+'"></div>').join('');
   const title=alive?'듀미 <em>'+num(alive)+'마리</em>를 구출했어요':'이번에는 구출하지 못했어요';
   const cards=list.map((c,i)=>'<div class="pr-card'+(c.rare?' rare':'')+'" style="--delay:'+Math.min(600,i*95+230)+'ms"><img src="'+character(c)+'" alt=""><div><b>'+c.name+'</b><span>'+(c.rare?'희귀 · ':'')+(!c.duplicate?'첫 구출 · ':'')+'보유 '+num(c.count)+'마리</span></div><strong>×'+num(c.quantity)+'</strong></div>').join('');
-  mount(panel,'pr-result'+(rare?' pr-rare':'')+(alive?'':' pr-empty'),theatre(actors)+'<div class="pr-copy"><small>'+(rare?'희귀 듀미 구출':'수정체 개봉 결과')+'</small><h1>'+title+'</h1><div class="pr-summary">개봉 '+num(batch.opened)+'개　·　구출 성공 '+num(alive)+'마리　·　실패 '+num(batch.failed)+'개</div></div>'+(cards?'<div class="pr-cards" tabindex="0" aria-label="구출한 듀미">'+cards+'</div>':'<div class="pr-again">숲을 클리어하면 수정체를 다시 얻을 수 있어요.</div>')+'<div class="pr-actions"><button class="pr-main" id="doneCrystal">돌아가기</button></div>');
+  mount(panel,'pr-result'+(rare?' pr-rare':'')+(alive?'':' pr-empty'),theatre(actors)+'<div class="pr-copy"><small>'+(rare?'희귀 듀미 구출':'수정체 개봉 결과')+'</small><h1>'+title+'</h1><div class="pr-summary">개봉 '+num(batch.opened)+'개　·　구출 성공 '+num(alive)+'마리　·　실패 '+num(batch.failed)+'개</div><p>생명의 가루 +'+batch.failed+' · 보유 '+num(batch.dust)+'개 · 다음 구출 '+batch.nextChance+'%</p></div>'+(cards?'<div class="pr-cards" tabindex="0" aria-label="구출한 듀미">'+cards+'</div>':'<div class="pr-again">마을 재화함에서 가루 5개로 듀미 한 마리를 구출할 수 있어요.</div>')+'<div class="pr-actions"><button class="pr-main" id="doneCrystal">돌아가기</button></div>');
   panel.querySelector('#doneCrystal').onclick=back;
   window.DumiAudio?.play(rare?'prism-rare':alive?'prism-rescue':'prism-quiet')
  }

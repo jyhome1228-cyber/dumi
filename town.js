@@ -64,13 +64,13 @@ const DumiTown=(()=>{
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();
   const walkers=[images[1],...friends.slice(0,2).map(g=>g.art),...owned.slice(0,2).map(c=>src(c.stage,1,false,c.color))];
-  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="lifeOpen">생활 · 탐험</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
+  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="walletOpen">재화함</button><button id="lifeOpen">생활 · 탐험</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
    '<section data-season="'+scene[0]+'" data-light="'+scene[1]+'"><aside>'+scene.join(' · ')+'</aside>'+
    walkers.map((s,i)=>'<img class="town-walk" src="'+s+'" alt="" style="--i:'+i+'">').join('')+
    '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'종')+'</small></button>').join('')+'</div></section>'+
    '<div class="town-track"><i style="width:'+(100*count/46)+'%"></i></div><footer><div aria-live="polite"></div><button id="townGo"></button></footer>';
   document.body.append(d);
-  DumiLife.bind(d);
+  DumiLife.bind(d);d.querySelector('#walletOpen').onclick=openTownWallet;
   const go=d.querySelector('#townGo');
   function select(i){
    d.querySelectorAll('[data-site]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -98,3 +98,23 @@ const DumiTown=(()=>{
  }
  return {mount,progress,sky}
 })();
+
+function openTownWallet(){
+ const d=document.createElement('dialog');d.id='townWallet';d.setAttribute('aria-label','마을 재화함');
+ document.body.append(d);
+ function draw(msg=''){
+  const eggs=Object.values(records.guardianGrowth||{}).filter(g=>g?.egg).length;
+  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수정체',DumiCollection.pendingCrystals(records),'듀미 구출'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['듀브크 소환권',records.whaleTickets,'동반자 소환'],['생명의 가루',records.lifeDust,'5개로 확정 구출']];
+  d.innerHTML='<header>마을 재화함<button data-back aria-label="닫기">×</button></header>'+rows.map(([name,n,desc])=>'<article><b>'+name+'</b><small>'+desc+'</small><strong>'+(Number(n)||0).toLocaleString('ko-KR')+'</strong></article>').join('')+
+  '<p>다음 수정체 구출 '+DumiCollection.chance(records)+'% · 4회 연속 실패 후 확정 구출</p><p>중복이 나오면 50% 확률로 미보유 일반 듀미로 바뀌어요. 중복 듀미는 탐험대에 함께 보낼 수 있어요.</p><div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 구출 · 미보유 일반 듀미 우선</button>'
+ }
+ d.onclick=e=>{
+  if(e.target.hasAttribute('data-back'))return d.close();
+  if(!e.target.hasAttribute('data-dust')||mode!=='ready'||window.DumiSave?.isBusy())return;
+  const copy={...records,owned:{...records.owned}},c=DumiCollection.exchangeDust(copy);if(!c)return;
+  if(!DumiRecords.save(gameStorage,copy))return draw('저장에 실패했어요. 다시 시도해 주세요.');
+  Object.assign(records,copy);d.close();document.getElementById('townMap')?.close();show('ready');
+  popup(c.name+' 구출!','#ffe49e');window.DumiAudio?.play('prism-rescue')
+ };
+ d.onclose=()=>d.remove();draw();d.showModal()
+}
