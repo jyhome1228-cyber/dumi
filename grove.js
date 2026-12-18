@@ -23,6 +23,111 @@ function closeGrove(){
  window.DumiRig?.release();
  DumiTalents.reset();grove.destroy();grove=null;game.classList.remove('in-grove','forest-finished');
 }
+// Per-stage rigs in hit-count order. Pose, cadence, excursion, joint edge,
+// pivot (% of sprite), sweep in degrees. Parts use the same decoded texture.
+const wildMotion=(()=>{
+ const rigs=[
+ ['spring 5 15 T 51 52 11','crawl 9 3 R 61 56 7','trudge 4 4 T 48 43 4'],
+ ['hop 7 14 T 50 54 13','walk 6 7 T 52 46 8','trudge 3 5 T 48 40 5'],
+ ['spring 6 18 T 52 46 6','hop 4 20 T 50 58 4','crawl 3 2 T 64 39 6'],
+ ['buzz 32 9 W 45 51 16','hop 8 11 R 59 60 11','rush 6 5 T 50 45 6'],
+ ['flutter 14 11 W 38 54 17','rush 8 8 R 55 57 12','trudge 5 6 T 54 42 6'],
+ ['flutter 18 9 W 41 55 19','hop 6 17 T 45 48 12','rush 7 7 R 66 51 9'],
+ ['float 5 10 R 64 58 9','walk 9 6 R 57 60 12','trudge 4 6 T 56 41 5'],
+ ['swim 9 7 R 69 57 16','crawl 7 4 T 59 52 5','swim 5 10 R 71 58 12'],
+ ['rush 10 6 R 64 66 15','rush 7 9 R 67 60 13','trudge 3 6 T 52 34 4'],
+ ['float 4 12 R 66 63 10','soar 8 13 W 48 53 14','walk 5 5 W 60 47 9'],
+ ['flutter 16 12 W 52 55 14','soar 10 8 W 54 55 11','float 3 9 R 69 58 8'],
+ ['bat 17 10 B 50 60 16','hop 5 16 T 48 54 7','crawl 11 4 T 54 53 6'],
+ ['crawl 13 3 T 50 57 4','coil 5 6 T 47 64 12','crawl 8 5 T 57 50 10'],
+ ['flutter 11 9 W 39 54 13','rush 9 7 R 58 60 10','trudge 4 3 R 69 62 6'],
+ ['orbit 4 10 T 54 44 10','pulse 5 13 D 53 52 12','orbit 3 7 R 66 57 8'],
+ ['bat 21 9 B 50 60 18','rush 11 6 R 63 54 12','trudge 5 4 T 41 47 7'],
+ ['flutter 19 10 W 44 54 15','soar 12 10 W 55 57 14','rush 8 6 R 67 57 16'],
+ ['hop 6 12 T 48 43 12','crawl 4 3 T 54 52 4','trudge 3 4 T 55 43 3'],
+ ['bat 13 12 B 50 61 14','rush 9 9 R 63 53 13','trudge 4 5 L 34 64 8'],
+ ['bat 11 8 B 50 53 13','walk 5 6 R 51 59 8','rush 6 10 W 53 52 10'],
+ ['buzz 24 11 T 50 55 11','coil 8 8 T 46 62 14','trudge 6 5 R 67 66 9']
+ ].map(row=>row.map(spec=>{const [kind,...a]=spec.split(' ');return {kind,hz:+a[0],amp:+a[1],edge:a[2],x:+a[3],y:+a[4],angle:+a[5]}}));
+ function bind(e,n,calm){
+  const r=rigs[n][e.mobHits-1];e.rig=r;
+  if(calm)return;
+  const body=document.createElement('div');
+  body.className='species-body';body.style.cssText='position:absolute;inset:0;transform-origin:50% 100%;pointer-events:none';
+  e.img.before(body);body.append(e.img);e.body=body;
+  const {edge,x,y}=r;
+  // Cut on a diagonal for wings. The inner seam stays behind the moving joint.
+  const line=edge==='W'?[x-y*.38,0,x+(100-y)*.38,100]:edge==='R'?[x,0,x,100]:edge==='L'?[0,0,x,100]:null;
+  const parts=[];
+  function joint(ax,ay,poly){
+   const img=e.img.cloneNode(false);img.alt='';img.style.transformOrigin=ax+'% '+ay+'%';
+   img.style.clipPath='polygon('+poly+')';body.append(img);parts.push(img)
+  }
+  const clip=p=>e.img.style.clipPath='polygon('+p+')';
+  if(edge==='B'){
+   joint(36,y,'0 0,35% 0,35% 100%,0 100%');joint(64,y,'65% 0,100% 0,100% 100%,65% 100%');
+   clip('30% 0,70% 0,70% 100%,30% 100%')
+  }else if(edge==='T'||edge==='D'){
+   const top=edge==='T',a=top?0:100,b=100-a,c=y+(top?5:-5);
+   joint(x,y,'0 '+a+'%,100% '+a+'%,100% '+y+'%,0 '+y+'%');
+   clip('0 '+b+'%,100% '+b+'%,100% '+c+'%,0 '+c+'%')
+  }else{
+   const left=edge==='L',a=left?0:100,b=100-a,d=left?-5:5;
+   const u=left?x:line[0],v=line[2];
+   joint(x,y,a+'% 0,'+u+'% 0,'+v+'% 100%,'+a+'% 100%');
+   clip(b+'% 0,'+(u+d)+'% 0,'+(v+d)+'% 100%,'+b+'% 100%')
+  }
+  e.parts=parts
+ }
+ function pose(e,t,walk,brace,attack,low){
+  if(!e.body)return;
+  const {kind,hz,amp,angle,edge}=e.rig;
+  const p=t*hz+e.phase,w=Math.sin(p),v=Math.cos(p),slow=Math.sin(t*3+e.phase);
+  const stride=e.stride*(.7+hz*.06),step=walk?Math.abs(Math.sin(stride)):0;
+  let up=0,tilt=0,side=0,s=slow*.014,j=w,fold=1;
+  switch(kind){
+   case 'buzz':case 'flutter':case 'bat':case 'soar':
+    up=amp*(.7+.24*slow-.23*v);tilt=slow*4+(walk?7:0);fold=1-(kind==='buzz'?.19:.13)*(1-v);break;
+   case 'pulse':case 'float':case 'orbit':
+    up=amp*(.67+.37*w);side=kind==='orbit'?v*5:2*v;tilt=5*v;
+    if(kind==='pulse'){s=.075*v;fold=1+.09*w}break;
+   case 'swim':up=amp*(.6+.38*slow);side=3*w;tilt=6*slow-3*v;j=-v;break;
+   case 'coil':side=4*w;tilt=4*w;s=.045*v;up=step*2;break;
+   case 'crawl':side=walk?2*w:0;tilt=walk?3*v:slow;up=step*amp;s+=.045*w;break;
+   case 'spring':case 'hop':{
+    const f=(walk?stride:p*.45)%(Math.PI)/Math.PI;
+    const flight=Math.max(0,(f-.18)/.82);
+    up=4*flight*(1-flight)*amp*(walk?1:.23);
+    s+=(kind==='spring'?.18:.1)*(f<.18?-Math.sin(f*17.45):Math.sin(flight*Math.PI*2))*(walk?1:.4);
+    tilt=step*5;j=-Math.cos(flight*Math.PI*2);break
+   }
+   default:{
+    const heavy=kind==='trudge',run=kind==='rush';
+    up=amp*step*(run?step:1);tilt=walk?Math.sin(stride*2)*(heavy?5:3)+(run?5:0):slow;
+    s+=walk?(step-.5)*(heavy?.09:.06):0;j=walk?Math.cos(stride):slow*.35;break
+   }
+  }
+  const weight=1.25-e.mobHits*.2;
+  if(brace){s=-.13*weight;side=4;tilt=7;up*=.3;j=-.75}
+  else if(attack){s=.065;tilt=-10*weight;side=-4;up+=3;j=1}
+  const recoil=Math.max(0,((e.flinch||0)-t)/.19);
+  if(recoil){side+=recoil*7*weight;tilt+=recoil*12;s-=recoil*.12}
+  e.body.style.transform='translate('+side+'px,'+(-up)+'px) rotate('+tilt+'deg) scale('+(1-s*.68)+','+(1+s)+')';
+  const degrees=j*angle*(low?.58:1);
+  for(let i=0;i<e.parts.length;i++){
+   const rot=edge==='B'&&!i?-degrees:degrees;
+   // Shear perpendicular to the hinge so pixels along the joint stay fixed.
+   const k=Math.tan(rot*Math.PI/180);
+   if(edge==='T'||edge==='D')e.parts[i].style.transform='matrix('+fold+',0,'+(-k)+',1,0,0)';
+   else{
+    const slope=edge==='W'?.38:0;
+    e.parts[i].style.transform='matrix('+fold+','+k+','+((1-fold)*slope)+','+(1-k*slope)+',0,0)'
+   }
+  }
+ }
+ return {bind,pose}
+})();
+
 function openGrove(wreck=false){
  const free=state.fieldSession;
  const wildMap=!wreck&&!free&&state.mapStage>=0&&state.mapStage<=20;
@@ -331,7 +436,7 @@ function openGrove(wreck=false){
    });
    if(evolved&&!calm)e.el.animate([{opacity:.35,filter:'brightness(2.3)'},{opacity:1,filter:'brightness(1)'}],{duration:550})
   }
-  if(CSS.supports("mask-image","url(a)")){
+  if(!tier&&CSS.supports("mask-image","url(a)")){
    e.light=node('mob-light',e.el);
    e.light.style.cssText='position:absolute;inset:0;transform-origin:center bottom;pointer-events:none;background:radial-gradient(ellipse at 31% 21%,#fff9dd94,transparent 39%,#22184622 60%,#15104a80 84%,#b5e6ff55 96%);'
   }
@@ -342,7 +447,7 @@ function openGrove(wreck=false){
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   if(e.forestForm)e.hp=e.maxHp=Math.ceil(e.maxHp*(evolved?.84:.52));
   if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
-  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=tier+'타 몬스터';e.el.classList.add('wild-species')}
+  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=tier+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm)}
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;
@@ -377,7 +482,7 @@ function openGrove(wreck=false){
   const result=move(q,dx*t,dy*t);if(t===1)route.shift();return result
  }
  function look(q,dx,dy,level,color){
-  if(q.mobHits||q.forestForm||q.golden){if(Math.abs(dx)>.01)q.img.style.scale=dx>0?'-1 1':'1 1';return}
+  if(q.mobHits||q.forestForm||q.golden){if(Math.abs(dx)>.01)(q.body||q.img).style.scale=dx>0?'-1 1':'1 1';return}
   const side=Math.abs(dy)<Math.abs(dx)*.38,vertical=Math.abs(dx)<Math.abs(dy)*.46;
   if(Math.abs(dx)+Math.abs(dy)>.01){
    q.angle=side?(dx<0?2:5):vertical?(dy<0?4:0):dy<0?3:1;q.flip=!side&&!vertical&&dx>0;
@@ -539,6 +644,7 @@ function openGrove(wreck=false){
   else impact(e,'#ffea85');
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
+  if(e.mobHits)e.flinch=elapsed+.19;
   const killed=damageEnemy(i,kind==='chain'?'skillKill':kind,power*mult,true,compact);
   if(!compact)hitNumber(e,Math.min(before,before-e.hp),crit);
   if(!killed&&e===bossMob)DumiTalents.stagger(e,say);
@@ -757,11 +863,14 @@ function openGrove(wreck=false){
   e.wasAttack=!!(lunging||bracing);
   if(animate){
   e.nextPose=elapsed+.045;
+  if(e.rig)wildMotion.pose(e,elapsed,moving>dt*18,bracing,lunging,reducedFX);
+  else{
   const step=moving>dt*18?Math.abs(Math.sin(e.stride)):0;
   const breath=Math.sin(elapsed*3+e.phase),lift=lunging?3:bracing?0:step*(big?6:9);
   const lean=lunging?e.ax*13:bracing?-Math.sign(faceX)*6:Math.sin(e.stride*2)*step*4;
   const bounce=bracing?-.15:elapsed<e.kick?.13:step*.09+breath*.018;
   e.img.style.transform='translateY('+(-lift)+'px) rotate('+lean+'deg) scale('+(1-bounce*.62)+','+(1+bounce)+')';
+  }
   if(e.light&&(big||!reducedFX)){
    const frame=e.img.getAttribute('src');
    if(frame!==e.litFrame){e.litFrame=frame;e.light.style.mask='url("'+frame+'") center bottom / contain no-repeat'}
