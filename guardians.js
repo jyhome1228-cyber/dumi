@@ -72,7 +72,7 @@ const DumiGuardians=(()=>{
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
  function bondPanel(g,hidden=false,book=false){
   const exchange=g.pieces>=g.need,prize=g.owned?'영혼 조각 1개':g.name;
-  const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 30% · 미획득 67%';
+  const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
   const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 확정 소환':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">

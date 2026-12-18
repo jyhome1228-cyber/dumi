@@ -931,7 +931,7 @@ function openGrove(wreck=false){
    coin.readyAt=elapsed+.58;flyingCoins.push(coin);
   }
   const scroll=e.scrollTier?window.forestAlbum?.source(state.mapStage,e.scrollTier+1):null;
-  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24&&scroll?15:r<.34?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1;
+  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.255&&scroll?15:r<.34?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1;
   if(i<0||floorLoot.length>=16)return;
   const q=entity('glade-item instant-pickup',e.u,e.v,48,battleDropArt);
   fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;if(i===15){q.scroll=scroll;q.el.style.filter='hue-rotate('+scroll.hue+'deg) saturate(1.65)'}q.expires=elapsed+24;q.readyAt=elapsed+.22;

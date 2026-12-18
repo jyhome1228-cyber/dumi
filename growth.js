@@ -22,7 +22,7 @@ const DumiGrowth=(()=>{
  function resolveCollect(r,id,roll,exchange,automatic=false){
   const g=DumiGuardians.info(r,id);
   if(!g||(exchange?g.pieces<g.need:((!automatic&&!g.attempts)||!(roll>=0&&roll<1))))return null;
-  const win=exchange||roll<.03,fragment=!win&&roll<.33;
+  const win=exchange||roll<.03,fragment=!win&&roll<.05;
   const entry={...r.guardianRosterV2?.[id],lastWin:g.wins,
    pieces:g.pieces+(exchange?-g.need:Number(fragment)),attempts:g.attempts-Number(!exchange&&!automatic),
    outcome:win?(g.owned?'duplicate':exchange?'complete':'friend'):fragment?'piece':'miss'};

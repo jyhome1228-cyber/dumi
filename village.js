@@ -697,7 +697,7 @@ button:disabled{opacity:.6}option{background:#143934}
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${busy?'casting':''}">${m?pic(m):'✦'}</div>
     <h2>${m?.name||'전용 소환서'}</h2>
-    <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 30% · 미획득 67%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
+    <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 2% · 미획득 95%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':'1회 1장 · 성공 확률 30%'}</div>
     <output>${busy?'소환 중…':msg||(m&&(g||a).owned?'중복 소환 시 영혼 조각 +1':'')}</output>
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?'1장 사용해 소환':'소환서 부족'}</button></section></div>`
