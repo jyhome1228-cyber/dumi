@@ -4,7 +4,7 @@ const newMaps=Object.fromEntries([
  ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/mist22/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','v2/harbor/8',-32,'부두를 지키는 듀앵커를 지나 항구의 듀라켄을 만나세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/frost/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
- ['심연의 난파선',7,'assets/wreck','심연의 듀라켄','assets/guardians/ancient-abyss',25,'부서진 선체 깊은 곳에서 심연의 듀라켄이 깨어납니다.'],
+ ['심연의 난파선',7,'v2/wreck25/bg','심연의 듀라켄','v2/wreck25/8',0,'등불을 따라 부서진 선체로 들어가세요. 닻을 든 듀앵커 너머에 듀라켄이 숨어 있어요.'],
  ['고래의 정원',2,'v2/garden/canopy','듀웨일','v2/garden/8',0,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세린을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
  ['거꾸로 흐르는 개울',2,'v2/brook/forest','회귀의 미르엘','v2/brook/8',0,'듀리온을 지나 시간의 샘으로 향하세요. 미르엘의 파도는 지나간 길을 되짚어 돌아와요.'],
  ['멈춰 선 정오',8,'v2/eclipse/forest','듀베일','v2/eclipse/8',0,'검은 태양 아래 듀베일이 깨어났어요. 발밑의 금빛 고리가 차오르기 전에 불길을 피하세요.'],
@@ -54,5 +54,10 @@ newMaps[30].mobs=['듀은솔','듀비늘갑','듀백익','듀엘크'].map((name,
 
 newMaps[23].mobs=['듀퍼핀','듀루미','듀쉘리','듀앵커'].map((name,i)=>{
  const src='v2/harbor/'+(i+2)
+ return {name,src,fly:src}
+})
+
+newMaps[25].mobs=['듀잠비','듀랜턴','듀체스트','듀앵커'].map((name,i)=>{
+ const src='v2/wreck25/'+(i+2)
  return {name,src,fly:src}
 })

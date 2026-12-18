@@ -100,3 +100,12 @@ html body #game #overlay #dialog.stage-panel .trail .landmark:before{
 }
 html body #game #overlay #dialog .brief-hero.brief-boss img.brief-landscape{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important}
 html body #game #overlay #dialog .brief-hero.brief-boss img.brief-monster{object-fit:contain!important;width:37%!important;height:84%!important;right:4%!important;bottom:8%!important}
+
+html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene:has(img[src*="wreck25/"]){
+ & img.atlas-landscape{object-position:90% 45%!important}
+ & img.atlas-guardian{width:46%!important;height:74%!important;inset:auto 2% 4% auto!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #0a174c88)!important;z-index:2}
+ &:before{background:linear-gradient(90deg,#ffe7bf 0%,#ffe7bff7 32%,#ffe7bfc9 42%,transparent 57%)!important}
+ &>div{z-index:3;max-width:46%!important}
+ & .map-mobs{width:100%;display:flex;gap:3%}
+ & .map-mobs b{flex:1;min-width:0;background-size:contain}
+}
