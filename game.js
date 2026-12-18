@@ -921,7 +921,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=regions31&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=pull35&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false
