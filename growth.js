@@ -58,7 +58,7 @@ const DumiGrowth=(()=>{
  }
  function report(s){
   const data=s.growthReport;if(!data||(!data.fruit&&!data.rows.length))return '';
-  return '<div class="growth-summary">'+(data.fruit?'<b>성장 열매 +1</b>':'')+data.rows.map(o=>'<span>'+o.name+' · '+o.form+(o.evolved?' 진화!':'')+' Lv.'+o.level+(o.up?' ↑':'')+'　'+(o.xp?'경험치 +'+o.xp:'')+(o.bond?' 친밀도 +'+o.bond:'')+'</span>').join('')+'</div>'
+  return '<div class="growth-summary">'+(data.fruit?'<b><img class="fruit-mini" src="assets/rewards/26.webp" alt="">성장 열매 +1</b>':'')+data.rows.map(o=>'<span>'+o.name+' · '+o.form+(o.evolved?' 진화!':'')+' Lv.'+o.level+(o.up?' ↑':'')+'　'+(o.xp?'경험치 +'+o.xp:'')+(o.bond?' 친밀도 +'+o.bond:'')+'</span>').join('')+'</div>'
  }
  function next(g){
   if(!g.hatched)return '무료 부화';

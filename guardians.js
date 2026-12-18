@@ -63,7 +63,7 @@ const DumiGuardians=(()=>{
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
    <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id)+' 적용 중':''}</b>
-   <span>${g.material} ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="${g.material}"></progress>
+   <span><img class="material-mini" src="${rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="${g.material}"></progress>
    <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
  function reward(r,id,hidden=false){
@@ -76,10 +76,8 @@ const DumiGuardians=(()=>{
    !item&&!miss?perk(g.id)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=20?g.material+' 20개를 모았어요. 이제 교환할 수 있어요!':
    miss?'수호자와 전용 재료를 얻지 못했어요.':'20개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
-  const loot=g.id==='abyss'?'':relicArt(({machine:21,giant:22,liquid:23})[g.id]||Number(g.id));
-  const icon=kind==='piece'&&g.id!=='18'?(loot?'<image href="'+loot+'" width="100" height="100"/>':'<defs><radialGradient id="pearl" cx="30%" cy="25%" r="80%"><stop stop-color="white"/><stop offset=".5" stop-color="#88ffef"/><stop offset="1" stop-color="#3453aa"/></radialGradient></defs><circle cx="50" cy="50" r="41" fill="url(#pearl)" stroke="#ffe19b" stroke-width="3"/>'):kind==='piece'?
-   '<path fill="#418baa" d="M26 23L43 8 80 16Q91 63 15 95Q47 59 26 23"/><path fill="#c5faff" d="M31 22L49 11 72 15Q80 56 15 95Q48 53 31 22"/><path fill="white" d="M36 24L52 23Q57 55 15 95Q46 52 36 24"/><path fill="#fddb83" d="M24 20L44 4 81 12 84 29 55 40 28 33Z"/><path fill="#ae712d" d="M28 25L56 31 83 21 84 29 55 40 28 33Z"/><path fill="#19798b" d="M45 26L54 14 65 23 56 36Z"/>':
-   '<path fill="#8556dc" d="M12 42L51 4 90 42 50 97Z"/><path fill="#e6baff" d="M12 42L51 4 34 45 50 97Z"/><path fill="#faf1ff" d="M34 45L51 4 68 45 50 77Z"/><path fill="#bb86ff" d="M50 97L68 45 90 42Z"/>';
+  const loot=rewardIcon(kind==='piece'?g.id:'soul');
+  const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
    <div class="seal"></div><img alt="" src="${g.art||'assets/crystal.webp'}">
