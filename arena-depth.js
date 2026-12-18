@@ -11,6 +11,12 @@ function createArenaDepth(field,stage,raid,calm){
  const tau=2*Math.PI,cos=Math.cos,sin=Math.sin,clamp=n=>Math.max(0,Math.min(n,1)),depth=y=>.69+.39*y/900;
  let time=0,clock=0,dirty=false,density=0;
  const sparks=[];
+ const paint=window.MonsterArt;
+ const element=raid?({machine:12,giant:8,liquid:11}[raid.kind]??7):paint?.theme(stage);
+ function crest(x,y,size,charge,big){
+  if(!paint||!(charge>0))return;
+  dirty=true;paint.gather(ctx,element,x,y,size,clamp(charge),clock,big)
+ }
  let flash=null;
 
  // Load only the active stage's spell. The original floor indicators stay visible.
@@ -79,6 +85,7 @@ function createArenaDepth(field,stage,raid,calm){
    else {
     const {x,y}=flash;
     ctx.save();ctx.globalAlpha=1-p;
+    paint?.shot(ctx,element,x,y,0,74*(1-p));
     glow(x,y,78,60,tint);dot(x,y,14*(1-p),'#fff9da');
     for(let i=0;i<8;i++){
      const angle=i*tau/8+.24,r=12+45*p;
@@ -216,6 +223,7 @@ function createArenaDepth(field,stage,raid,calm){
   for(const q of zones){
    const t=time-q.fire;
    if(t<-.5)continue;
+   if(t>=0&&t<.45)paint?.rise(ctx,element,q.u,q.v,q.r*1.6,120,t,.45-t,calm);
    const spin=q.type==='vortex'||q.type==='cloud';
    if(!spin&&(t<0||t>.48))continue;
    for(let i=0;i<(lean?5:10);i++){
@@ -232,6 +240,7 @@ function createArenaDepth(field,stage,raid,calm){
   ctx.restore()
  }
  function guardian(b,charge,stunned){
+  if(!stunned)crest(b.u,b.v-b.size*.36,b.size,charge,true);
   if(!raid&&!calm&&!stunned&&stage>=11&&stage<=15)riftCast(b,charge);
   if(spell?.naturalWidth&&!stunned){
    const h=b.size*depth(b.v),power=clamp(charge);
@@ -282,6 +291,7 @@ function createArenaDepth(field,stage,raid,calm){
    line(0,0,-tail*k,skew,Math.max(1,r*(1.3-k)),col+'48')
   }
   glow(0,0,r*2.1,r*2.1,col);
+  if(!rebound&&paint?.shot(ctx,element,0,0,0,r*4.55)){ctx.restore();return}
   if(ancient&&!rebound&&!mirror){
    const len=tail+r*1.6;
    if(stage===17&&b.large)stone(0,r,r*2,r);
@@ -312,6 +322,7 @@ function createArenaDepth(field,stage,raid,calm){
   if(!(e.wind||e.charging||e.cast||e.charge>time))return;
   const col=e.cast?'#e7a0ff':e.charging?tint:'#ff9f5c';
   const y=e.v-e.size*.4*depth(e.v),x=e.u;
+  crest(x,y,e.size,e.charge>time?1:.7,e.big);
   if(e.charge>time){
    for(let j=-1;j<=1;j++){
     const u=x-e.ay*j*16,v=y+e.ax*j*16;
@@ -400,6 +411,9 @@ function createArenaDepth(field,stage,raid,calm){
   if(el.hidden||a.echo&&stage===11||t<-.62)return;
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
   if(!safe)elemental(z,k,t);
+  if(!safe&&!el.classList.contains('refuge')&&t>=0&&t<.46&&['columns','rain','zones','burst','slowZone','movingZone','pullZone','teleport','chain'].includes(k)&&!a.inner){
+   dirty=true;paint?.rise(ctx,element,x,y,Math.min(212,r*1.9),Math.min(178,r*1.55),t,.46-t,calm)
+  }
   if(ancient&&!calm&&!safe){
    if(stage===16&&['rain','burst'].includes(k)&&t<0){
     const p=clamp(1+t/.62),u=x+95*(1-p),v=y-305*(1-p*p);

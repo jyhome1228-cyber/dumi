@@ -77,7 +77,7 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 내려찍기　 I 보관함</div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../regions.js?v=dusk96"></script><script>
+<script src="../monster-art.js?v=paint32"></script><script src="../regions.js?v=dusk96"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
@@ -1199,7 +1199,7 @@ function step(dt){
  if(e.skill===2){
   if(e===mid){e.guard=t+1.05;pulse(e.x,540,102,'#fce883')}
   else{
-   fx.push([e.x,373,t,'새싹 부르기'])
+   e.bloomAt=t;fx.push([e.x,373,t,'새싹 부르기'])
    summonGroup(e,6)
   }
  }else{
@@ -1221,7 +1221,7 @@ function step(dt){
  }
  }
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
- receiveHit(Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
+ e.contactFX=t;receiveHit(Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  if(moon||celestial)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
  spores=spores.filter(o=>{
@@ -1580,6 +1580,39 @@ function effect([x,y,start,v,n,offset,critical]){
  c.restore()
 }
 const bars=[]
+function paintedAttacks(){
+ const artFX=window.MonsterArt
+ if(!artFX)return
+ for(const e of foes){
+  if(e.hp<=0||e.x<cam-200||e.x>cam+W+200)continue
+  const w=widths[e.i],id=artFX.theme(routeId,e.i),y=e.y-(e.lift||0)
+  const until=Math.max(e.slam||0,e.wind||0,e.cast||0,e.guard||0)
+  if(until>t)artFX.gather(c,id,e.x,y-w*.39,w,clamp(1-(until-t)/.95,0,1),reduced?0:t,e.i>=5)
+  else if(e.rush>t)artFX.shot(c,id,e.x+e.dir*w*.39,y-w*.32,e.dir<0?Math.PI:0,w*.82)
+  if(t-e.contactFX<.23)artFX.shot(c,id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,54,1-(t-e.contactFX)/.23)
+  if(t-e.bloomAt<.46)artFX.rise(c,0,e.x,y,180,114,t-e.bloomAt,e.bloomAt+.46-t,reduced)
+  if(routeId===0&&e.impact>t&&e.targets&&!(e===mid&&e.skill===0)){
+   for(const [i,x] of e.targets.entries()){
+    c.save();c.translate(x,584);if(i%2)c.scale(-1,1)
+    artFX.rise(c,id,0,0,172,i===1?154:112+i*7,t-e.impact+.35,e.impact-t,reduced);c.restore()
+   }
+  }
+ }
+ for(const o of hazards){
+  if(o.e.hp<=0||o.x<cam-225||o.x>cam+W+225||t<o.at||t>=o.end)continue
+  const id=artFX.theme(routeId,o.e.i,o.kind),age=t-o.at
+  if(o.shot||o.kind==='bolt'){
+   const vx=o.vx??o.v??(o.to-o.start),vy=o.vy??0
+   artFX.shot(c,id,o.x,o.y-(o.shot||o.vx!=null?0:30),Math.atan2(vy,vx),o.e.i>=5?65:52)
+   continue
+  }
+  if(['illusion','sanctuary'].includes(o.kind))continue
+  const w=Math.min(240,(o.r||66)*2.08)
+  const h=['honey','trail','slime','eddy'].includes(o.kind)?44:Math.min(196,o.h||((o.kind==='wave'||o.kind==='ring'||o.kind==='slam')?78:124))
+  artFX.rise(c,id,o.x,o.floorY||o.y||584,w,h,age,o.end-t,reduced)
+ }
+}
+
 function draw(){bars.length=0
  c.imageSmoothingQuality='low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
@@ -1628,7 +1661,8 @@ function draw(){bars.length=0
  if(activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
  if(moon||celestial)moonFX();else if(lava)fireFX();else if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(sea||dew)waterFX();else if(bloom)gardenFX()
  for(const o of sparks)renderPulse(o)
- for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
+ paintedAttacks()
+ for(const o of spores){if(window.MonsterArt?.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),58))continue;oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  
 
  hero();paintSkills();paintDrops()
