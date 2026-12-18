@@ -176,7 +176,7 @@ const DumiGuardians=(()=>{
   function cast(){
    if(active||elapsed<ready||!sceneInputReady()||state.hp<=0||playerStunned()||!info(records,pick.value)?.hatched)return;
    if(!DumiStats.spend(50))return;
-   active=begin([pick.value]);end=elapsed+15;ready=elapsed+30;
+   active=begin([pick.value]);setPetHidden(el,true);end=elapsed+15;ready=elapsed+30;
    if(!state.guardianParty.includes(pick.value))state.guardianParty.push(pick.value);
    popup(info(records,pick.value).name+' 소환!','#ffe491');labels()
   }
@@ -187,11 +187,16 @@ const DumiGuardians=(()=>{
   }
   call.onclick=cast;
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);
+  function setPetHidden(pet,hidden){
+   if(pet.hidden===hidden)return;
+   pet.hidden=hidden;
+   if(hidden)pet.style.setProperty('display','none','important');
+   else pet.style.removeProperty('display')
+  }
   function tick(dt){
    if(active&&elapsed>=end){active.dispose();active=null}
    const hideBuddy=!!active||whaleActive();
-   el.hidden=hideBuddy;
-   el.style.visibility=hideBuddy?'hidden':'visible';
+   setPetHidden(el,hideBuddy);
    if(!active){
     const a=1-Math.exp(-7*dt);
     buddy.u+=((me.u<85?me.u+62:me.u-62)-buddy.u)*a;
@@ -212,6 +217,7 @@ const DumiGuardians=(()=>{
    const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
    img.src=g.art||'assets/crystal.webp';el.append(img);
    const pet={g,el,img:window.ancientMotion?.(img)||img,source:img,side,u:me.u+65*side,v:me.v-30,next:g.level<10?Infinity:elapsed+2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:elapsed+.4+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
+   setPetHidden(el,Number(g.id)<6&&whaleActive());
    paint(pet);return pet
   });
   const flights=[],ticks=[];
@@ -281,6 +287,7 @@ const DumiGuardians=(()=>{
    let list;
    for(const p of pets){
     const {g,img,el,side}=p;
+    setPetHidden(el,Number(g.id)<6&&ride);
     const lunge=p.until>elapsed&&live(p.target);
     let x=me.u+side*(ride?114:65),y=me.v-(ride?48:26);
     if(x<40||x>1560){x=me.u-side*46;y-=72}
