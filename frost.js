@@ -1,12 +1,13 @@
 // Field bosses share the existing phase scheduler. All positions here are ground contacts.
 function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull,node,entity,paint,me,shoot,hurt:takeHit,dist,impact,say,bolts}){
- const c=DumiExpansion.byStage(state.mapStage),hp=heroHP(c.hp),start=elapsed;
+ const c=DumiExpansion.byStage(state.mapStage),hp=dungeonBossHP(c.hp,state.difficulty),start=elapsed;
  const b=Object.assign(entity(thunder?'thunder-lord':altar?'altar-lord':wolf?'storm-lord':titan?'earth-lord':dark?'chaos-lord':zero?'rift-lord':mirror?'mirror-lord':desert?'chrono-lord':mushroom?'myco-lord':phoenix?'phoenix-lord':stars?'star-lord':sky?'sky-lord':canyon?'lava-lord':sea?'sea-lord':'frost-lord',800,thunder?523:altar?527:wolf?505:titan?504:dark?512:zero?504:mirror?502:desert?518:mushroom?504:phoenix?490:stars?508:sky?542:canyon?548:sea?558:488,thunder?302:altar?300:wolf?288:titan?301:dark?280:zero?274:mirror?265:desert?263:mushroom?254:phoenix?296:stars?277:sky?270:canyon?269:sea?275:252,bossArt(c.id)),{
   big:true,hp,maxHp:hp,stageConfig:c,engine:{...DumiExpansion.createBoss(c.id,start),hp,maxHP:hp}
  });
  const engine=b.engine;
  engine.hero=rewardScale()===2;
- engine.tempo=engine.hero?.56:.86;
+ const legend=state.difficulty==='legend';
+ engine.tempo=legend?.61:engine.hero?.74:state.difficulty==='easy'?1.1:.94;
  engine.nextAt=start+(engine.hero?1.55:2);
  engine.nextUltimateAt=start+(engine.hero?5:9)+Math.random()*2;
  let lowWave=false;
@@ -25,8 +26,10 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
  function damage(power,kind){
   if(engine.defeated||elapsed<b.rebirthUntil)return;
   if(titan)power=pattern.defend(power,kind);
-  // Shorten long regular fights without changing hero or legend boss HP.
+  // Keep speedy clears possible. Ease the tail of long fights without skipping phases.
   if(!engine.hero)power*=(c.id>=19?1:1.35)+Math.min(.8,Math.max(0,elapsed-start-12)*.05);
+  const assistAt=legend?120:engine.hero?90:64;
+  if(elapsed>assistAt)power*=1+Math.min(.85,(elapsed-assistAt)/35);
   if(elapsed<b.weakUntil)power*=1.3;
   b.hp=engine.hp=Math.max(0,Math.round((b.hp-power)*10)/10);
   DumiTalents.stagger(b,say);

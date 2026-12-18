@@ -431,6 +431,8 @@ function openGrove(wreck=false){
    }return}
   if(wreck){
    if(mode!=='running')return;
+   // Timed assistance applies only to bosses, never to score or kill quotas.
+   if(e.big&&elapsed>120)power*=1+Math.min(.65,(elapsed-120)/90);
    impact(e,'#aeffff');
    if(liquid)raid.liquidHit(e,power,kind);
    else if(giant)giantHit(raid,e,power);
@@ -451,6 +453,7 @@ function openGrove(wreck=false){
    else if(power<e.hp)power*=5;
   }else if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0);
   impact(e,'#ffea85');
+  if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
   const killed=damageEnemy(i,kind==='chain'?'skillKill':kind,power*mult,true);
   hitNumber(e,Math.min(before,before-e.hp),crit);
@@ -545,7 +548,7 @@ function openGrove(wreck=false){
  const cells=new Map();
  function indexMobs(){
   cells.clear();
-  if(enemies.length<40)return;
+  if(enemies.length<20)return;
   for(const e of enemies){
    const key=Math.floor(e.u/190)+16*Math.floor(e.v/190);
    if(!cells.has(key))cells.set(key,[]);
@@ -566,7 +569,7 @@ function openGrove(wreck=false){
    e.line?.remove();e.line=null;e.wind=e.charge=e.cast=0;
    e.el.classList.remove('aim','spitting','lunging');e.el.classList.add('frozen');return
   }
-  e.el.classList.remove('frozen');
+  if(e.el.classList.contains('frozen'))e.el.classList.remove('frozen');
   const ranger=e.color==='cyan';
   const guard=e.patrol&&(!sweep||enemies.length>5)&&d>235;
   const angry=big&&e.hp<=e.maxHp*.5;
@@ -647,20 +650,24 @@ function openGrove(wreck=false){
   const dx=e.u-before.u,dy=e.v-before.v;
   const moving=Math.hypot(dx,dy),lunging=elapsed<e.charge,bracing=e.wind||e.cast||e.charging;
   const faceX=e.wind?e.ax:e.cast?e.aimAt.u-e.u:dx,faceY=e.wind?e.ay:e.cast?e.aimAt.v-e.v:dy;
-  if(bracing||moving>dt*18)look(e,faceX,faceY,e.golden||big?3:1,e.golden?'hidden-gold':big?e.color:mobTint);
+  const animate=big||!reducedFX||bracing||lunging||elapsed>=(e.nextPose||0);
+  if(animate&&(bracing||moving>dt*18))look(e,faceX,faceY,e.golden||big?3:1,e.golden?'hidden-gold':big?e.color:mobTint);
   e.stride+=moving/(big?90:59)*Math.PI;
+  if(animate){
+  e.nextPose=elapsed+.045;
   const step=moving>dt*18?Math.abs(Math.sin(e.stride)):0;
   const breath=Math.sin(elapsed*3+e.phase),lift=lunging?3:bracing?0:step*(big?6:9);
   const lean=lunging?e.ax*13:bracing?-Math.sign(faceX)*6:Math.sin(e.stride*2)*step*4;
   const bounce=bracing?-.15:elapsed<e.kick?.13:step*.09+breath*.018;
   e.img.style.transform='translateY('+(-lift)+'px) rotate('+lean+'deg) scale('+(1-bounce*.62)+','+(1+bounce)+')';
-  if(e.light){
+  if(e.light&&(big||!reducedFX)){
    const frame=e.img.getAttribute('src');
    if(frame!==e.litFrame){e.litFrame=frame;e.light.style.mask='url("'+frame+'") center bottom / contain no-repeat'}
    e.light.style.scale=e.img.style.scale;e.light.style.transform=e.img.style.transform
   }
+  }
   fx.mob(e);e.el.classList.toggle('lunging',lunging);
-  e.el.classList.toggle('aim',!!e.wind);e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%';paint(e)
+  e.el.classList.toggle('aim',!!e.wind);if(e.barHp!==e.hp){e.barHp=e.hp;e.bar.firstChild.style.width=100*e.hp/e.maxHp+'%'}paint(e)
  }
  const hopDuration=zero ? .74 : sky ? .64 : sea ? .6 : .5;
  const hopPeak=zero?129:95;
@@ -741,7 +748,7 @@ function openGrove(wreck=false){
   q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
  }
  function walk(dt){
-  fx.begin(elapsed,scale);
+  fx.begin(elapsed,scale,reducedFX);
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
@@ -940,7 +947,22 @@ function openGrove(wreck=false){
     strike(e,dragon?(e.big?8:e.golden?e.maxHp/2:e.hp):10,'skillKill')
    }}
  }
+ // Only decorative work is throttled. Simulation, controls and telegraphs run every frame.
+ let reducedFX=false,slowFrames=0,stable=0,prior=0;
+ function renderBudget(){
+  const now=performance.now(),gap=now-prior;
+  prior=now;
+  if(gap>0&&gap<250){
+   slowFrames=Math.max(0,Math.min(8,slowFrames+(gap>25?2:-1)));
+   stable=gap<21?stable+1:0
+  }
+  const crowd=enemies.length+(raid?.crabs?.length||0);
+  const next=reducedFX?crowd>24||stable<150:crowd>=36||slowFrames>=8;
+  if(next===reducedFX)return;
+  reducedFX=next;stable=0;root.classList.toggle('lean-fx',reducedFX)
+ }
  function update(dt){
+  renderBudget();
   DumiTalents.offer();
   DumiTalents.tick(n=>extraFire(n,true));
   elapsed+=dt;state.time=elapsed;
@@ -1030,7 +1052,7 @@ function openGrove(wreck=false){
    bolts.length=roots.length=0;gust?.el.remove();gust=null;
    for(let i=items.length-1;i>=0;i--)if(items[i].id==='xp'){items[i].el.remove();items.splice(i,1)}
    portal=item('exit',moon?at(800,318):sunset?at(800,315):gold?at(800,327):dew?at(800,326):growth?at(1260,455):at(797,540));say(moon?'달의 제단에 수정체가 나타났어요!':sunset?'석등 사이에 수정체가 나타났어요!':gold?'태양의 문 앞에 수정체가 나타났어요!':dew?'돌다리 앞에 수정체가 나타났어요!':growth?'오른쪽 집 앞에 수정체가 나타났어요!':'숲 중앙에 수정체가 나타났어요!')}
-  remaining.hidden=fieldRaid||!sweep||!!portal;
+  const hidden=fieldRaid||!sweep||!!portal;if(remaining.hidden!==hidden)remaining.hidden=hidden;
   if(!remaining.hidden)setText(remaining,'남은 적 '+(enemies.length+(bossMob||bossDone?0:1)+(ship?reinforcements:0))+'마리');
   if(elapsed>=announceEnd)setText(notice,free?free.zone+' · '+free.bp.toLocaleString()+' BP · 수정체 '+free.crystals+'개':fieldRaid?mapConfig(state.mapStage).name+'  ·  Lv.'+state.level+' / 10':portal&&moon?'위쪽 달의 제단에서 수정체를 모으세요':portal&&sunset?'위쪽 석등 사이 수정체에 닿으세요':portal&&gold?'위쪽 태양의 문 앞 수정체에 닿으세요':portal&&dew?'위쪽 돌다리 앞 수정체에 닿으세요':portal&&growth?'오른쪽 집 앞 수정체에 닿으세요':portal?(me.u>1040?'← 수정체가 왼쪽에 있어요':me.u<560?'수정체가 오른쪽에 있어요 →':'중앙의 수정체에 닿으세요'):bossMob?'':sweep?'남은 적을 모두 처치하세요':(moon?'달빛의 숲':sunset?'노을의 숲':gold?'황금빛 숲':dew?'이슬의 숲':growth?'성장의 숲':'초보자의 숲')+'   ·   Lv.'+state.level+' / 12');
   const hideTip=!!bossMob&&elapsed>=announceEnd&&!portal;if(notice.hidden!==hideTip)notice.hidden=hideTip;bossMeter.classList.toggle('with-tip',!notice.hidden);if(elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.065}
@@ -1058,6 +1080,7 @@ function openGrove(wreck=false){
    const battle=(liquid?createLiquid:giant?createGiant:createFactory)({fx,raid,me,bolts,impact,item,items,entity,paint,move,shoot,dist,hurt,node,notice,hero});
    bossMob=boss;camera();skillUI();
    return {update(dt){
+    renderBudget();
     elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);raidPickups();
     if(mode!=='running')return;
     tickRareField();
@@ -1072,6 +1095,7 @@ function openGrove(wreck=false){
   const beginPhase=()=>createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root});
   let battle=beginPhase();bossMob=boss;camera();skillUI();
   return {update(dt){
+    renderBudget();
    elapsed+=dt;state.time=elapsed;tickAutoHeal();tickMobileDoubleJump();walk(dt);
    if(mode!=='running')return;
    raidPickups();

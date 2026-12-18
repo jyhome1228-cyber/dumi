@@ -219,7 +219,8 @@ window.DumiRig=(()=>{
     q.skinState={poses:new Map(),u:q.u,v:q.v,t:elapsed,stride:0,speed:0,time:0};
    }
    const state=q.skinState;
-   if(r.src!==im.currentSrc)r.load(q,id,q.drawFace||0);
+   const changed=r.src!==im.currentSrc;
+   if(changed)r.load(q,id,q.drawFace||0);
    const dt=Math.max(0,Math.min(.075,elapsed-state.t));
    const distance=Math.min(.055,Math.hypot(q.u-state.u,q.v-state.v)/q.size);
    const frozen=q.el.classList.contains('depth-stun')||elapsed<(q.stunnedUntil||0);
@@ -230,12 +231,16 @@ window.DumiRig=(()=>{
    state.t=elapsed;state.u=q.u;state.v=q.v;
    const age=elapsed-(q.burstAt??-1);
    const burst=age<0||age>.42?0:sin(PI*age/.42)*Math.exp(-age*2);
+   const lean=q.el.closest('.lean-fx');
+   if(changed||!lean||elapsed-state.drawAt>=.045||state.drawAt==null||state.frozen!==frozen||state.burst!==q.burstAt){
+   state.drawAt=elapsed;state.frozen=frozen;state.burst=q.burstAt;
    skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age);
    r.draw();
+   }
    canvas.style.transform=im.style.transform;canvas.style.scale=im.style.scale;
    canvas.style.translate=im.style.translate;canvas.style.rotate=im.style.rotate;
-   const fx=q.el.className+q.el.dataset.phase;
-   if(fx!==state.fx){state.fx=fx;canvas.style.filter=getComputedStyle(im).filter}
+   const fx=q.el.className+q.el.dataset.phase+!!lean;
+   if(fx!==state.fx){state.fx=fx;canvas.style.filter=lean?'none':getComputedStyle(im).filter}
    im.style.visibility='hidden'
   }catch(err){fallback();console.warn('Dumi sprite fallback',err)}
  }

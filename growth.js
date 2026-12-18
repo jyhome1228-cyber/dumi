@@ -9,7 +9,7 @@ const DumiGrowth=(()=>{
   const awake=hatched&&xp===2800&&raw?.awake===true;
   const level=awake?30:hatched?1+Math.floor(xp/100):0;
   const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
-  return {hatched,xp,bond,awake,level,form}
+  return {hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
  }
  function drop(r,id){
   const g=DumiGuardians.info(r,id);if(!g?.rank)return;
@@ -55,7 +55,8 @@ const DumiGrowth=(()=>{
   return `<svg class="pet-crest" aria-hidden="true" viewBox="-60 -60 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   ${adult?'<circle r="48" opacity=".6" stroke-dasharray="18 7.13"/><path d="M-47 -27A54 54 0 0 0 -47 27M47 -27A54 54 0 0 1 47 27"/>':''}
   ${g.awake?'<path fill="#ffc969" stroke="#fff3ab" d="M-46 -10L-59 -23L-56 -4L-46 5L-57 2L-51 16L-42 20M46 -10L59 -23L56 -4L46 5L57 2L51 16L42 20M-14 -44L-20 -56L-6 -49H6L20 -56L14 -44Z"/>':''}
-  ${g.level>=10?'<g transform="translate(0 -48)"><circle r="10" fill="#102c28"/><path d="'+marks[DumiSquad.element(g.id)]+'"/></g>':'<path d="M-9 -41Q-9 -51 0 -45Q9 -51 9 -41Q9 -37 0 -32Q-9 -37 -9 -41" fill="currentColor"/>'}
+  ${g.legend?'<g fill="#ffe28b" stroke="#fff4bc" stroke-width="1.5"><path d="M-28 -52L-15 -46L0 -59L15 -46L28 -52L21 -36Q0 -42 -21 -36Z"/><path fill="#803bea" d="M0 -54L6 -48L0 -42L-6 -48Z"/><path d="M-38 -46L-36 -40L-31 -38L-36 -36L-38 -30L-40 -36L-45 -38L-40 -40Z M38 -46L40 -40L45 -38L40 -36L38 -30L36 -36L31 -38L36 -40Z"/></g>':''}
+  ${g.legend?'':g.level>=10?'<g transform="translate(0 -48)"><circle r="10" fill="#102c28"/><path d="'+marks[DumiSquad.element(g.id)]+'"/></g>':'<path d="M-9 -41Q-9 -51 0 -45Q9 -51 9 -41Q9 -37 0 -32Q-9 -37 -9 -41" fill="currentColor"/>'}
   </svg>`
  }
  function decorate(el,g){
@@ -90,7 +91,7 @@ const DumiGrowth=(()=>{
    const action=!g.hatched?'hatch':g.level<29?'feed':'awaken';
    const title={hatch:'무료 부화하기',feed:'성장 열매 1개 사용 · 경험치 +100',awaken:'영혼 조각 3개로 각성'}[action];
    d.innerHTML='<header><strong>수호자 육성</strong><button aria-label="닫기" data-close>×</button></header>'+
-    '<section>'+portrait(g)+'<div><small>'+DumiSquad.element(id)+' · '+g.form+'</small><h2>'+g.name+'</h2><b>Lv.'+g.level+' / 30</b><p>친밀도 '+g.bond+' / 100 · 피해 +'+Math.floor(g.bond/20)+'</p></div></section>'+
+    '<section>'+portrait(g)+'<div><small>'+DumiSquad.element(id)+' · '+g.form+(g.legend?' · 레전드 별빛 왕관':'')+'</small><h2>'+g.name+'</h2><b>Lv.'+g.level+' / 30</b><p>친밀도 '+g.bond+' / 100 · 피해 +'+Math.floor(g.bond/20)+'</p></div></section>'+
     (g.hatched&&g.level<29?'<label>다음 레벨　'+g.xp%100+' / 100 XP<progress max="100" value="'+g.xp%100+'"></progress></label>':'')+
     '<ol>'+[[1,'유년기','기본 공격'],[10,'성장기',g.skill+' · '+g.desc],[20,'성체','기본 공격 간격 2.6초 → 2초'],[30,'각성체','궁극기 · 주변 최대 6마리에게 고유 피해 2배']].map(([lv,name,skill])=>'<li class="'+(lv<=g.level?'achieved':'')+'"><b>Lv.'+lv+' '+name+'</b><span>'+skill+'</span></li>').join('')+'</ol>'+
     '<p>던전 클리어 시 동행 경험치 +100 · 친밀도 +5 · 성장 열매 1개</p><p>성장 열매 '+fruit+'개　영혼 조각 '+pieces+'개　격파 '+g.wins+'회</p>'+

@@ -54,7 +54,7 @@ const DumiGuardians=(()=>{
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
   const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 획득'):'영혼 조각 +1';
-  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.hatched?' · '+g.form+' Lv.'+g.level:'')+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
+  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.hatched?' · '+g.form+' Lv.'+g.level:'')+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+(g.legend?' · 별빛 왕관 보유':'')+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
  function bind(panel,refresh){
   panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));

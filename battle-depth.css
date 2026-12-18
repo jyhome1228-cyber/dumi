@@ -70,3 +70,6 @@
 @media(prefers-reduced-motion:reduce){.boss-mote{display:none}}
 #game .glade .depth-boss>canvas.joint-body{pointer-events:none;display:block;position:absolute;width:136%;height:136%;left:-18%;top:-18%;transform-origin:50% 83.82353%;margin:0}
 #game .wreck-king .joint-body{animation:deepFloat 2.4s ease-in-out infinite alternate}
+#game .lean-fx .glade-mob:not(.glade-king) .mob-light,#game .lean-fx .boss-mote{display:none}
+#game .lean-fx .glade-mob:not(.aim,.spitting,.enemy-hurt,.glade-king) img{filter:none}
+#game .lean-fx .glade-item:not(.market-drop) img{filter:none}

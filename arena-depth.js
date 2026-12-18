@@ -17,9 +17,11 @@ function createArenaDepth(field,stage,raid,calm){
   if(calm||flash?.at===time)return;
   flash={at:time,x:b.u,y:b.v-Math.min(90,(b.size||160)*.35)}
  }
- function begin(now,scale){
+ function begin(now,scale,lean){
   time=now;clock=calm?0:now;
-  const quality=Math.max(.55,Math.min(1.4,Math.ceil(scale*(devicePixelRatio||1)*4)/4));
+  // Camera zoom must not continuously reallocate the backing store.
+  const requested=scale*(devicePixelRatio||1);
+  const quality=lean?.6:density>=.75&&Math.abs(requested-density)<.24?density:Math.max(.75,Math.min(1.25,Math.round(requested*4)/4));
   if(density!==quality){density=quality;plane.width=Math.round(1600*density);plane.height=Math.round(900*density);ctx.setTransform(density,0,0,density,0,0)}
   if(dirty)ctx.clearRect(0,0,1600,900);
   dirty=false;
