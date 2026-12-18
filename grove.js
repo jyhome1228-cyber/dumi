@@ -55,7 +55,12 @@ function openGrove(wreck=false){
  if(raidArt)raidArt.src='assets/guardians/ancient-'+state.mapStage+'.webp';
  let evolved=false;
  const forestTitle=()=>theme+(evolved?' 튜미 · 2/2':' 듀미 · 1/2')+(elite?' · '+elite.name:'');
- const portraits=forestRun?[false,true].map(adult=>forestSprite(state.mapStage,adult)):null;
+ const portraits=forestRun?[false,true].map(adult=>{
+  if(!adult||!elite)return forestSprite(state.mapStage,adult);
+  const rare=new Image();
+  rare.src=src(3,0,false,elite.color);
+  return rare.decode().then(()=>rare.src).catch(()=>forestSprite(state.mapStage,true))
+ }):null;
  let bossName=forestRun?forestTitle():fieldRaid?DumiExpansion.byStage(state.mapStage).boss:growth?(elite?.name||(moon?'달빛의 파수꾼':sunset?'노을의 파수꾼':gold?'태양의 문지기':dew?'새벽 이슬의 수호자':'고목의 수호자')):'황금 듀미';
  let fight=null;
  const raid=wreck?abyssRun:null,factory=raid?.kind==="machine",giant=raid?.kind==="giant",liquid=raid?.kind==="liquid",targets=()=>wreck?(boss?[...raid.crabs,boss]:raid.crabs):fight?[bossMob,...enemies]:enemies;
@@ -303,7 +308,7 @@ function openGrove(wreck=false){
  function mob(big=false,p=spot(430),golden=false){
   if(!p)return;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
-  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):79,src(big?3:1,0,false,big?color:mobTint));
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):79,src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
   if(big&&forestRun){
    e.forestForm=evolved?2:1;
    const fallback=e.img.src;
@@ -358,7 +363,7 @@ function openGrove(wreck=false){
   const result=move(q,dx*t,dy*t);if(t===1)route.shift();return result
  }
  function look(q,dx,dy,level,color){
-  if(q.forestForm){if(Math.abs(dx)>.01)q.img.style.scale=dx>0?'-1 1':'1 1';return}
+  if(q.forestForm||q.golden){if(Math.abs(dx)>.01)q.img.style.scale=dx>0?'-1 1':'1 1';return}
   const side=Math.abs(dy)<Math.abs(dx)*.38,vertical=Math.abs(dx)<Math.abs(dy)*.46;
   if(Math.abs(dx)+Math.abs(dy)>.01){
    q.angle=side?(dx<0?2:5):vertical?(dy<0?4:0):dy<0?3:1;q.flip=!side&&!vertical&&dx>0;
