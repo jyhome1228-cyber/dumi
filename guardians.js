@@ -27,7 +27,7 @@ const DumiGuardians=(()=>{
   let attack=0,defense=0;
   for(const id of catalog.keys()){
    const wins=Number(+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
-   if(wins<1||r.guardianRosterV2?.[id]?.wild!==false)continue;
+   if(!DumiGrowth.read(r,id,wins).owned)continue;
    if(defensive.has(id))defense+=.5;else attack++;
   }
   return {attack,defense}
@@ -325,5 +325,16 @@ const DumiGuardians=(()=>{
   return update
   }
  }
- return {perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ function drawBoss(r,random){
+  const ids=Array.from(catalog.keys()),id=ids[Math.floor(random()*ids.length)];
+  const g=info(r,id);
+  if(g.hatched){
+   if(Number(r.soulPieces)>=999999)return 'full';
+   r.soulPieces=(Number(r.soulPieces)||0)+1;
+   return 'duplicate:'+id
+  }
+  r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
+  return 'boss:'+id
+ }
+ return {drawBoss,perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

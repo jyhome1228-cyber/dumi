@@ -104,3 +104,18 @@ html body #game #overlay #dialog.whale-panel .summon-main .summonReceipt{
   & .forge-dumi{height:61%!important;bottom:30%!important}
  }
 }
+
+html body #game #overlay:not(.splash) #dialog.dialog.whale-panel:has(.summon-grid) .summon-main {
+ & .summon-scene:has(.duvk-creature,.draw-boss){height:auto;min-height:fit-content;padding-block:14px}
+ & .summon-scene :is(.duvk-creature,.draw-boss),
+ & .summonReceipt.reveal li:only-child img{
+  width:min(90%,420px)!important;height:clamp(126px,28dvh,265px)!important;object-fit:contain!important;flex:none
+ }
+ & .summonReceipt.reveal li:only-child{width:100%}
+ & .summonReceipt.reveal li:not(:only-child){width:calc(50% - 8px);min-width:105px}
+ & .summonReceipt.reveal li:not(:only-child) img{width:100%!important;height:clamp(86px,17dvh,176px)!important}
+ & .summonReceipt li.r6{--tone:#ffdf82;background:radial-gradient(ellipse,#71441e99,transparent);border:1px solid #efc975;border-radius:10px;padding:8px}
+ & .summonReceipt.reveal .r6 img{filter:drop-shadow(0 0 15px #ffce6780)}
+ & .summonReceipt.reveal ul{min-height:0;overflow:auto;flex-shrink:1;padding-block:7px}
+ & .summonReceipt.reveal #pullAll{flex:none}
+}

@@ -3,7 +3,7 @@ const DumiGrowth=(()=>{
  const clamp=(x,max=999999)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
  function read(r,id,wins){
   const raw=r.guardianRosterV2?.[id];
-  const owned=wins>0&&raw?.wild===false,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
+  const owned=(wins>0||raw?.summoned===true)&&raw?.wild===false,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
   const pieces=clamp(raw?.pieces),attempts=clamp(raw?.attempts,wins);
   const xp=hatched?clamp(raw.xp,2800):0;
   const bond=hatched?clamp(raw?.bond,100):0;

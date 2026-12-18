@@ -104,6 +104,11 @@
  function evolveDuvk(r,id="theDragon"){if(id!=="theDragon"||num(r.dragonOwned)<3||num(r.theDragonOwned)>=99999999)return false;r.dragonOwned=num(r.dragonOwned)-3;r.theDragonOwned=num(num(r.theDragonOwned)+1);if(r.equippedDuvk==="dragon"&&!r.dragonOwned&&!num(r.dragonTrials))r.equippedDuvk="theDragon";normalizeDuvk(r);return true}
  function paintDuvk(r,id,random=Math.random){if(!["whale","dragon"].includes(id)||!num(r[id+"Owned"])||num(r.bp)<500)return null;r.bp-=500;r.duvkPaint=r.duvkPaint||{};const color=Math.min(19,Math.max(0,Math.floor(random()*20)));r.duvkPaint[id]=color;return color}
  function rollWhale(r,random=Math.random){if(num(r.whaleTickets)<1)return null;const p=random();
+  if(p>=.399&&p<.4){
+   const key=DumiGuardians.drawBoss(r,random);
+   if(key!=='full')r.whaleTickets--;
+   return key
+  }
   if(p>=.4&&p<.5){
    const item=DumiMarket.summonItem(random);
    if(num(r.fieldBag?.[item.id])>=999999)return 'full';
