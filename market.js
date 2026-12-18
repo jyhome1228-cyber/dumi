@@ -47,13 +47,24 @@ const DumiMarket=(()=>{
   const pool=pools[roll<.70?0:roll<.95?1:2];
   return pool[Math.floor(random()*pool.length)]
  }
- function collect(o){
-  const n=count(records,o),add=Math.min(rewardScale(),999999-n);
-  if(!add)return popup('보유 한도에 도달했습니다','#ffd287');
-  DumiRecords.addItem(records,o.id,add);
-  state.bagLoot??={};state.bagLoot[o.id]=(state.bagLoot[o.id]||0)+add;
+ function collect(o){collectPack([o])}
+ // One pickup tick, one inventory write. Preserve every item and reward multiplier.
+ function collectPack(pack){
+  const gains=new Map(),scale=rewardScale();
+  let total=0,top=null,full=false;
+  for(const o of pack){
+   const add=Math.min(scale,999999-count(records,o));
+   if(!add){full=true;continue}
+   DumiRecords.addItem(records,o.id,add);
+   state.bagLoot??={};state.bagLoot[o.id]=(state.bagLoot[o.id]||0)+add;
+   if(!top||o.tier>top.tier)top=o;
+   gains.set(o.id,(gains.get(o.id)||0)+add);total+=add
+  }
+  if(full)popup('보유 한도에 도달했습니다','#ffd287');
+  if(!top)return;
   DumiRecords.save(gameStorage,records);window.DumiAudio?.play('pickup');
-  popup('['+o.grade+'] '+o.name+' +'+add,o.color)
+  const amount=gains.get(top.id),other=total-amount;
+  popup('['+top.grade+'] '+top.name+' +'+amount+(other?' 외 '+other+'개':''),top.color)
  }
  function commit(r,expectedMode="ready"){
   if(runOpen||mode!==expectedMode||window.DumiSave?.isBusy()||!Number.isSafeInteger(r.bp)||r.bp<0||r.bp>100000000||!DumiRecords.save(gameStorage,r))return false;
@@ -407,5 +418,5 @@ const DumiMarket=(()=>{
   filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {summonItem,buyStones,stat,open,roll,collect,items,gear,equipped,art}
+ return {summonItem,buyStones,stat,open,roll,collect,collectPack,items,gear,equipped,art}
 })();

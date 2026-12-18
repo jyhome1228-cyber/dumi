@@ -422,7 +422,10 @@ function openGrove(wreck=false){
   const crit=DumiTalents.active&&kind==='blast'&&Math.random()<.12;
   const mult=(crit?1.75:1)*(e===bossMob&&!fight&&elapsed<e.weakUntil?1.3:1);
   if(crit)window.DumiAudio?.play('gift-crit');
-  if(mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
+  // A volley may defeat a whole pack on one tick. Keep all damage and drops
+  // synchronous, but share the existing particle plane for overlapping hits.
+  const compact=!wreck&&!e.big&&!e.golden&&e!==bossMob&&++hitVisuals>(reducedFX?3:6);
+  if(!compact&&mode==='running'&&elapsed>=(e.introUntil||0)&&elapsed>=(e.rebirthUntil||0)&&e.hp>0)
    battleDepth.contact(e,me,node,field,slam||power>=30||kind==='quake'||kind==='skillKill'||(kind==='stomp'&&elapsed<dashEnd),scaleAt(e.v),angle);
   if(fight&&e===bossMob){if(mode==='running'){
     const before=e.hp;
@@ -452,11 +455,12 @@ function openGrove(wreck=false){
    else if(kind==='skillKill'&&whaleRideSpecies!=='dragon')power=100;
    else if(power<e.hp)power*=5;
   }else if(!e.big&&kind==='blast')power=e.maxHp/2+(state.attackBonus||0);
-  impact(e,'#ffea85');
+  if(compact)fx.shatter(e.u,e.v,'#ffe78a');
+  else impact(e,'#ffea85');
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
-  const killed=damageEnemy(i,kind==='chain'?'skillKill':kind,power*mult,true);
-  hitNumber(e,Math.min(before,before-e.hp),crit);
+  const killed=damageEnemy(i,kind==='chain'?'skillKill':kind,power*mult,true,compact);
+  if(!compact)hitNumber(e,Math.min(before,before-e.hp),crit);
   if(!killed&&e===bossMob)DumiTalents.stagger(e,say);
   if(killed&&gift('drain')&&state.hp>0)healHP(state,gift('drain'))
  }
@@ -803,13 +807,15 @@ function openGrove(wreck=false){
   const height=Math.max(hop+lift,approach?66:0);
   const lean=wreck||riding?0:elapsed<dashEnd?dashX*15:elapsed<me.recoil?-attackDirection*7:Math.sign(delta[0])*Math.min(4,height*.52);
   me.airHeight=height;
+  let pack;
   for(let i=floorLoot.length-1;i>=0;i--){
    const q=floorLoot[i],expired=elapsed>=q.expires;
    const picked=touchesPickup(q);if(!expired&&!picked)continue;
    q.el.remove();floorLoot.splice(i,1);
-   if(picked)DumiMarket.collect(q.loot)
+   if(picked)(pack??=[]).push(q.loot)
   }
 
+  if(pack)DumiMarket.collectPack(pack);
   if(riding)fly(...delta,dt,height);
   else {
    // Only deform the drawing, keeping feet, equipment and airtime synchronized.
@@ -966,8 +972,9 @@ function openGrove(wreck=false){
    }}
  }
  // Only decorative work is throttled. Simulation, controls and telegraphs run every frame.
- let reducedFX=false,slowFrames=0,stable=0,prior=0;
+ let hitVisuals=0,reducedFX=false,slowFrames=0,stable=0,prior=0;
  function renderBudget(){
+  hitVisuals=0;
   const now=performance.now(),gap=now-prior;
   prior=now;
   if(gap>0&&gap<250){
