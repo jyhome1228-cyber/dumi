@@ -941,7 +941,7 @@ function openGrove(wreck=false){
    }}
  }
  function update(dt){
-  if(DumiTalents.offer())return;
+  DumiTalents.offer();
   DumiTalents.tick(n=>extraFire(n,true));
   elapsed+=dt;state.time=elapsed;
   if(free&&freeTick(dt))return;

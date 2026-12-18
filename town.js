@@ -47,8 +47,9 @@ const DumiTown=(()=>{
   const [season,light]=sky();
   world.dataset.season=season;world.dataset.light=light;
   const image=party.image;
-  const companions=DumiSquad.slots(records).map(id=>DumiGuardians.info(records,id));
-  party.friends.push(...companions.map(g=>({id:'guardian-'+g.id,guardianArt:g.art})));
+  const ids=new Set([...DumiSquad.slots(records),...Array.from({length:15},(_,i)=>String(6+i)),'abyss','machine','liquid','giant']);
+  const companions=[...ids].map(id=>DumiGuardians.info(records,id)).filter(g=>g?.hatched);
+  party.friends.push(...companions.map(g=>({id:'guardian-'+g.id,guardianArt:g.art,guardian:g})));
   party.image=(c,i)=>c.guardianArt||image(c,i);
   const old=world.querySelector('.lobby-location-name');if(!old)return;
   const b=document.createElement('button'),p=progress(records);

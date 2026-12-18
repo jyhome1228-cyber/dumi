@@ -18,14 +18,11 @@ const DumiTalents=(()=>{
  ['ally','수호자 강화','수호자가 2초마다 가장 가까운 적에게 듐 1발 발사',1,'M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z'],
  ['cool','재사용 시간 감소','돌격과 지상 땅울림 대기 시간 15% 감소',0,'M3 9A9 9 0 1 1 3 15M3 3V9H9M12 7V12L16 14']
  ];
- let active=false,rank={},next,auto,shield,charge,regen,ally,saves,dialog,previous;
+ let active=false,rank={},next,auto,shield,charge,regen,ally,saves,badge,previous,until;
  const read=(key,fallback)=>{try{return localStorage.getItem('dumi.'+key)??fallback}catch{return fallback}};
  const count=id=>active?(rank[id]||0):0;
  const sound=id=>window.DumiAudio?.play(id);
  function init(){
-  dialog=document.getElementById('talentPick');
-  dialog.oncancel=e=>e.preventDefault();
-  dialog.onkeydown=e=>{e.stopPropagation();if(!e.repeat&&/^[123]$/.test(e.key))dialog.querySelectorAll('button')[+e.key-1]?.click()};
   for(const key of ['autoPick','impactScale']){
    const input=document.getElementById(key),val=read(key,key==='autoPick'?'0':'1');
    if(input.type==='checkbox')input.checked=val==='1';else input.value=val;
@@ -39,8 +36,7 @@ const DumiTalents=(()=>{
  function reset(enabled=false){
   active=enabled;rank={};next=3;shield=saves=0;charge=regen=ally=Infinity;
   auto=document.getElementById('autoPick').checked;
-  if(dialog.open)dialog.close();
-  game.classList.remove('talent-paused')
+  badge?.remove();badge=null;until=0
  }
  function choose(card){
   const [id,name]=card;
@@ -49,27 +45,19 @@ const DumiTalents=(()=>{
   if(id==='save')saves++;
   if(id==='regen')regen=Math.min(regen,elapsed+5);
   if(id==='ally')ally=Math.min(ally,elapsed+.25);
-  if(dialog.open){
-   dialog.close();game.classList.remove('talent-paused');clearInput();mode='running';last=performance.now();
-   immuneUntil=Math.max(immuneUntil,elapsed+.35)
-  }
-  sound('gift-pick');popup(name+' +'+count(id),'#ffe39b')
+  sound('gift-pick');
+  const [,,desc,tier,path]=card;
+  badge??=document.createElement('div');
+  badge.className='talent-notice';badge.setAttribute('role','status');
+  badge.style.setProperty('--ink',['#acf7ce','#93dfff','#ffdb82'][tier]);
+  badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><div><b>Lv.'+(next-3)+' · '+['일반','희귀','전설'][tier]+'　'+name+'</b><small>'+desc+'</small></div>';
+  game.append(badge);until=elapsed+2.65
  }
  function offer(){
-  if(!active||next>9||state.level<next||state.hp<=0)return false;
-  const deck=pool.slice(),cards=[];
-  while(cards.length<3)cards.push(deck.splice(Math.floor(Math.random()*deck.length),1)[0]);
-  const best=cards.reduce((a,b)=>a[3]>=b[3]?a:b);
-  if(auto){choose(best);return true}
-  clearInput();mode='talent';game.classList.add('talent-paused');
-  dialog.innerHTML='<small>Lv.'+next+'　·　'+next/3+' / 3</small><h2>이번 모험의 능력을 골라 주세요</h2><section>'+cards.map(([id,name,desc,r,path])=>
-   '<button data-tier="'+r+'"><small>'+['일반','희귀','전설'][r]+'</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><b>'+name+(count(id)?' +'+(count(id)+1):'')+'</b><span>'+desc+'</span></button>').join('')+'</section><button class="pick-auto">이번 판 자동 선택 · 높은 등급 우선</button>';
-  dialog.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
-   if(!dialog.open||mode!=='talent')return;
-   if(i===3)auto=true;
-   choose(cards[i]||best)
-  });
-  dialog.showModal();return true
+  if(badge&&elapsed>=until){badge.remove();badge=null}
+  if(!active||next>9||state.level<next||state.hp<=0)return;
+  const deck=pool.filter(([id])=>!rank[id]),draw=()=>deck.splice(Math.floor(Math.random()*deck.length),1)[0];
+  choose(auto?[draw(),draw(),draw()].reduce((a,b)=>a[3]>=b[3]?a:b):draw())
  }
  function tick(fire){
   if(!active)return;

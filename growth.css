@@ -30,3 +30,24 @@
 #game .growth-ultimate{position:absolute;bottom:12%;right:3%;z-index:120;pointer-events:auto;touch-action:manipulation;min-height:44px;min-width:86px;color:#fff1c4;background:#49365b;border:2px solid #f2d27c;border-radius:10px;font-weight:800}
 #game .growth-ultimate:disabled{background:#2c3437;color:#ccc;border-color:#99a8a1}
 #game.forest-finished .growth-ultimate{display:none}
+.pet-crest{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--aura);filter:drop-shadow(0 0 3px currentColor)}
+[data-form="각성체"]>.pet-crest{color:#ffdc86}
+:is(.guardian-pet,.growth-art)[data-form]>.pet-crest{inset:-11%;width:122%;height:122%}
+#lobbyWorld .resident [data-form]>.pet-crest{inset:-12%;width:124%!important;height:124%!important}
+#lobbyWorld .resident [data-form] img,.guardian-pet img{position:relative}
+#lobbyWorld .resident [data-form="유년기"] img{transform-origin:50% 100%;zoom:.8}
+:is(.guardian-pet,.growth-art)[data-form="성체"]::before{background:radial-gradient(ellipse,var(--aura),transparent 68%);box-shadow:none;opacity:.65}
+.growth-art[data-form="성장기"] img{scale:.84}
+#guardianNursery .growth-art{height:auto;aspect-ratio:1;width:min(100%,120px);margin:auto}
+#guardianNursery section{padding:18px 8px;gap:16px}
+#guardianNursery section div{min-width:0}
+#guardianNursery output:not(:empty){display:block;padding:8px;background:#103d32}
+#game #overlay #dialog .guardian-reward,.guardian-reward{display:grid!important;grid-template-columns:clamp(52px,7vw,82px) minmax(0,1fr) auto;align-items:center;gap:14px;box-sizing:border-box;min-width:0}
+.guardian-reward>div{min-width:0;overflow-wrap:anywhere}
+#game #overlay #dialog .guardian-reward>button{width:fit-content!important;min-width:106px!important;max-width:155px!important;height:auto!important;min-height:44px;margin:0!important;padding:9px 15px!important;justify-self:end}
+#game #overlay #dialog .guardian-reward>img{width:100%!important;height:auto!important;max-height:80px;object-fit:contain}
+#game #overlay #dialog .rare-loot-results>h3{grid-column:1/-1;margin:5px 0}
+@media(max-width:650px){
+ #game #overlay #dialog .guardian-reward,.guardian-reward{grid-template-columns:52px minmax(0,1fr);padding:10px;gap:10px}
+ #game #overlay #dialog .guardian-reward>button{grid-column:1/-1;width:100%!important;max-width:none!important}
+}

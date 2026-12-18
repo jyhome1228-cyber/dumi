@@ -28,7 +28,7 @@ function villageResidents(world,party){
   p.angle=i;p.img.src=party.image(p.character,i);
  }
  function assign(p,c){
-  p.character=c;p.el.dataset.character=c.id;p.angle=-1;face(p,1);
+  DumiGrowth.decorate(p.img.parentNode,c.guardian);p.character=c;p.el.dataset.character=c.id;p.angle=-1;face(p,1);
  }
  function canStand(x,y){
   return (!party.mounts.length||y>height*(width<560?.31:.35)+unit*.65)&&field.free(x,y)
@@ -49,6 +49,8 @@ function villageResidents(world,party){
   for(let i=queue.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]
   }
+  const firstPet=queue.findIndex(c=>c.guardian);
+  if(firstPet>0)queue.unshift(...queue.splice(firstPet,1));
   const limit=Math.min(queue.length,w<560?4:h<420?5:w<1030?8:12);
   for(let i=0;i<limit;i++){
    const spot=place(x,y);if(!spot)break;

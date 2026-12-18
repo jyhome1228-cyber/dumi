@@ -1,24 +1,15 @@
-#talentPick{box-sizing:border-box;width:min(720px,96vw);max-width:none;max-height:94dvh;padding:clamp(12px,3vh,26px);text-align:center;background:radial-gradient(ellipse at top,#215b45,#092b25 80%);color:#fff5d5;border:3px double #edcf85;border-radius:18px;font:inherit;word-break:keep-all}
-#talentPick::backdrop{background:#031818ad;backdrop-filter:blur(4px)}
-#talentPick h2{font-size:clamp(17px,3vw,23px);margin:6px 0 15px}
-#talentPick section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#talentPick button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-#talentPick section button{--ink:#a5f3bc;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 9px;min-width:0;background:linear-gradient(#ffffff0f,#0002);border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:12px;color:var(--ink)}
-#talentPick section [data-tier="1"]{--ink:#8ee4ff}
-#talentPick section [data-tier="2"]{--ink:#ffda78}
-#talentPick section button:is(:hover,:focus-visible){background:#fff2;outline:2px solid currentColor}
-#talentPick svg{width:clamp(32px,8vh,56px);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 9px currentColor)}
-#talentPick span{font-size:14px;line-height:1.45;color:#ecf6e9}
-#talentPick .pick-auto{padding:10px 12px;margin-top:12px;border:0;border-radius:8px;background:#ffffff12;font-size:14px}
-.talent-paused *,.talent-paused *::before,.talent-paused *::after{animation-play-state:paused!important}
 #autoPick{width:24px;height:24px;accent-color:#166942}
 #impactScale{width:42%;accent-color:#166942}
 .gift-hit{position:absolute;pointer-events:none;z-index:999;color:white;font:bold 21px/1 system-ui;text-shadow:0 2px 5px #051912;animation:giftHit .52s ease-out forwards}
 .gift-hit.critical{font-size:29px;color:#ffe777}
 @keyframes giftHit{from{transform:translate(-50%,0) scale(.8)}30%{transform:translate(-50%,-18px) scale(1.1)}to{transform:translate(-50%,-53px);opacity:0}}
-@media(max-width:560px){#talentPick section{grid-template-columns:1fr}#talentPick section button{display:grid;grid-template-columns:38px auto 1fr;padding:10px;text-align:left}#talentPick svg{grid-row:1/3;width:32px}#talentPick span{grid-column:2/4}}
-@media(max-height:430px){#talentPick section button{padding:8px;gap:4px}#talentPick h2{margin:3px 0 8px}#talentPick .pick-auto{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.gift-hit{animation:none;transform:translateX(-50%)}}
 .glade-bolt.gift-ally{filter:hue-rotate(225deg) brightness(1.4)}
 .glade-bolt.gift-echo{filter:hue-rotate(70deg) brightness(1.2)}
 .killChain[data-tier="3"] b{color:#ffdf70;font-size:1.35em}
+#game .talent-notice{display:flex;align-items:center;gap:10px;position:absolute;left:50%;translate:-50% 0;bottom:15%;z-index:130;pointer-events:none;background:#062922f2;color:#fff9de;border-radius:12px;padding:9px 15px;max-width:85%;width:max-content;text-align:left;font:600 clamp(12px,1.5vw,16px)/1.4 Pretendard,sans-serif;box-shadow:0 4px 14px #00170e44;word-break:keep-all}
+.talent-notice svg{width:27px;flex:none;fill:none;stroke:var(--ink);stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
+.talent-notice b{color:var(--ink)}
+.talent-notice small{display:block;font-size:.9em}
+@media(prefers-reduced-motion:no-preference){.talent-notice{animation:giftRise .23s ease-out}@keyframes giftRise{from{opacity:0;transform:translateY(9px)}}}
+#game.forest-finished .talent-notice,#game:has(#overlay:not(.hidden)) .talent-notice{display:none}

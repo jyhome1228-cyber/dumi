@@ -54,7 +54,7 @@ const DumiGuardians=(()=>{
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
   const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 획득'):'영혼 조각 +1';
-  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+' · '+g.form+' Lv.'+g.level+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
+  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.hatched?' · '+g.form+' Lv.'+g.level:'')+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
  function bind(panel,refresh){
   panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));
@@ -71,7 +71,7 @@ const DumiGuardians=(()=>{
   const combo=DumiSquad.pair(ids)?.[2],fx=DumiSquad.support(DumiSquad.current(records));
   const pets=ids.map((id,i)=>{
    const g=info(records,id),el=node('guardian-pet'),side=i?1:-1;
-   el.dataset.form=g.form;
+   DumiGrowth.decorate(el,g);
    el.style.setProperty('--aura',g.color);el.setAttribute('aria-label',g.name+' 동행');
    const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
    img.src=g.art||'assets/crystal.webp';el.append(img);
@@ -120,8 +120,14 @@ const DumiGuardians=(()=>{
     const foes=targets().filter(q=>valid(q)&&dist(me,q)<=650&&land.clear(me.u,me.v,q.u,q.v)).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b)).slice(0,6);
     if(!foes.length){popup('범위 안에 적이 없어요','#ffe491');return}
     ultimateAt=elapsed+25;
-    masters.forEach(p=>foes.forEach((q,i)=>fire(p,q,p,i*.06,true,true)));
-    popup('수호자 각성!','#ffe491');window.DumiAudio?.play('gift-fever')
+    masters.forEach(p=>{
+     if(!calm){
+      p.el.querySelector('.pet-crest').animate([{scale:1},{scale:1.6,rotate:'24deg',filter:'brightness(2)'},{scale:1}],{duration:580});
+      p.img.animate([{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:460})
+     }
+     foes.forEach((q,i)=>fire(p,q,p,i*.06,true,true))
+    });
+    popup(masters.map(p=>p.g.skill).join(' · ')+' 각성!','#ffe491');window.DumiAudio?.play('gift-fever')
    };
    button.onpointerdown=e=>e.stopPropagation();button.onclick=cast;
    document.addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&mode==='running'&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts)
@@ -156,7 +162,7 @@ const DumiGuardians=(()=>{
     }
     p.next=elapsed+fx.period;el.dataset.casts=String(++p.casts);
     const awake=g.rank===3&&p.casts%3===0;
-    if(awake)popup('각성 · '+g.skill,'#ffe28b');
+    if(awake)popup('격파 강화 · '+g.skill,'#ffe28b');
     fire(p,first,p,0,true,awake);
     const heal=(g.type==='heal'?4:0)+fx.heal;
     if(heal){const gain=healHP(state,heal);if(gain)popup(g.skill+' +'+gain,'#adffce')}
