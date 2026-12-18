@@ -935,11 +935,11 @@ function openGrove(wreck=false){
    coin.el.animate?.([{translate:'0 0'},{translate:'0 -58px',offset:.4},{translate:'0 0'}],{duration:550});
    coin.readyAt=elapsed+.58;flyingCoins.push(coin);
   }
-  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24?15+Math.floor(Math.random()*5):-1;
+  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24?15+Math.floor(Math.random()*5):r<.34?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1;
   if(i<0||floorLoot.length>=16)return;
   const q=entity('glade-item instant-pickup',e.u,e.v,48,battleDropArt);
   fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;q.expires=elapsed+24;q.readyAt=elapsed+.22;
-  q.el.title=i===5?'HP 회복':i===6?'MP 회복':i===13?'깃털 · 이동속도 1.3배 · 10초':'보스 소환서';
+  q.el.title=i===5?'HP 회복':i===6?'MP 회복':i===13?'깃털 · 이동속도 1.3배 · 10초':i>=15?'소환서':'전리품';
   q.el.animate?.([{translate:'0 0'},{translate:'0 -35px'},{translate:'0 0'}],{duration:290});
   floorLoot.push(q)
  }
@@ -960,7 +960,7 @@ function openGrove(wreck=false){
   window.DumiAudio?.play('pickup')
  }
 
- let pendingReward=wildMap&&state.difficulty!=='easy'&&Math.random()<.03?[...Array.from({length:21},(_,i)=>i+6),29][Math.floor(Math.random()*22)]:0;
+ let pendingReward=0;
  function collectReward(q){
   const n=q.rewardId;
   const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},relics:{...records.relics}};
@@ -973,30 +973,7 @@ function openGrove(wreck=false){
   Object.assign(records,copy);state.mapReward={id:n,label:q.label};
   return true
  }
- function dropLoot(e){
-  fieldDrops(e);
-  if(wildMap){
-   if(!pendingReward||!e.mobHits)return;
-   const n=pendingReward,pos=land.spawn(e.u,e.v)||[e.u,e.v];
-   const q=entity('glade-item lucky-drop',pos[0],pos[1],80,rewardIcon(n));
-   fitDrop(q,e);pendingReward=0;q.rewardId=n;q.expires=Infinity;q.readyAt=elapsed+.65;
-   q.label=(relicDefs[n]?.name||['심연의 문장','영혼 조각','성장 열매',null,null,'BP'][n-24])+(n===29?' +100':' +1');
-   floorLoot.push(q);node('glade-tag',q.el).textContent=q.label;
-   node('lucky-stars',q.el).textContent='✦　✧　✦';
-   impact(q,'#ffe895');say('행운의 드롭! '+q.label+' · 가까이 가서 획득하세요');window.DumiAudio?.play('gift-fever');return
-  }
-  if(state.difficulty==='easy'&&!free)return;
-  if(floorLoot.length>=18)return;
-  const loot=DumiMarket.roll();
-  if(!loot)return;
-  const pos=land.spawn(e.u,e.v);
-  if(!pos)return;
-  const q=entity('glade-item market-drop',pos[0],pos[1],51,loot.art);
-  fitDrop(q,e);q.el.style.setProperty('--aura',loot.color);
-  q.el.dataset.tier=loot.tier;
-  if(loot.tier>=2)node('glade-tag',q.el).textContent=loot.grade+' · '+loot.name;
-  q.loot=loot;q.expires=elapsed+24;q.el.title=loot.name;floorLoot.push(q)
- }
+ function dropLoot(e){fieldDrops(e)}
  let manaAt=8;
  function walk(dt){
   if(typeof DumiAutoRide==='function')DumiAutoRide(()=>targets().some(q=>q?.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v)));
