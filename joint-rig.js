@@ -239,7 +239,7 @@ window.DumiRig=(()=>{
  slow.addEventListener?.('change',()=>{if(slow.matches)release()});
  function update(q){
   if(owner&&(q!==owner||!renderer.canvas.isConnected||q?.falling))release();
-  if(q?.el?.classList.contains('sky-lord')||q?.el?.classList.contains("altar-lord")||q?.falling||q?.rigFailed||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
+  if(q?.directSprite||q?.el?.classList.contains('sky-lord')||q?.el?.classList.contains("altar-lord")||q?.falling||q?.rigFailed||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
   const id=q.stageConfig?.id??(q.el.classList.contains('wreck-king')?'abyss':q.el.classList.contains('factory-chief')?'machine':q.el.classList.contains('gorge-titan')?'giant':'liquid');
   const im=q.img;
   if(!im.complete||!im.naturalWidth||!im.currentSrc){if(q===owner)release();return}

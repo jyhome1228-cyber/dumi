@@ -49,7 +49,10 @@ function openGrove(wreck=false){
  const gold=!wreck&&state.mapStage===3,dew=!wreck&&state.mapStage===2,growth=fieldRaid||moon||sunset||gold||dew||(!wreck&&state.mapStage===1);
  const elite=growth&&!fieldRaid&&bossPlan?DumiCollection.byId(bossPlan.id):null;
  const forestRun=!free&&!wreck&&state.mapStage>=0&&state.mapStage<=5;
- const theme=['새싹','고목','이슬','황금빛','노을','달빛'][state.mapStage];
+ const theme=forestNames[state.mapStage];
+ const directRaid=fieldRaid&&state.mapStage>=11;
+ const raidArt=directRaid?new Image():null;
+ if(raidArt)raidArt.src='assets/guardians/ancient-'+state.mapStage+'.webp';
  let evolved=false;
  const forestTitle=()=>theme+(evolved?' 튜미 · 2/2':' 듀미 · 1/2')+(elite?' · '+elite.name:'');
  const portraits=forestRun?[false,true].map(adult=>forestSprite(state.mapStage,adult)):null;
@@ -131,7 +134,20 @@ function openGrove(wreck=false){
   if(!/^(growth-home|growth-ship|glade-item|plane-orb)\b/.test(cls))size*=bossClass.test(cls)?bossScale:actorScale;
   const el=node('glade-object '+cls);el.style.width=size+'px';el.style.height=size+'px';
   const img=document.createElement('img');img.alt='';img.draggable=false;img.src=url;el.append(img);
-  const q={el,img,u,v,size};paint(q);if(bossClass.test(cls))battleDepth.attach(q);return q
+  const q={el,img,u,v,size};
+  if(directRaid&&cls.endsWith('-lord')){
+   q.directSprite=true;
+   el.classList.add('direct-guardian');
+   const backup=window.bossBackups?.[state.mapStage]||src(3,0,false,'green');
+   img.alt=DumiExpansion.byStage(state.mapStage).boss;
+   img.onerror=()=>{img.onerror=null;img.src=backup};
+   if(raidArt.complete&&raidArt.naturalWidth)img.src=raidArt.src;
+   else{
+    img.src=backup;
+    raidArt.addEventListener('load',()=>{if(el.isConnected)img.src=raidArt.src},{once:true})
+   }
+  }
+  paint(q);if(bossClass.test(cls))battleDepth.attach(q);return q
  }
  function paint(q){
   q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+scaleAt(q.v)+')';
@@ -380,7 +396,7 @@ function openGrove(wreck=false){
    const spanX=Math.max(size*1.15,Math.abs(dx)+radius+72);
    const spanY=Math.max(74,dy+22)-Math.min(-125,dy-size*1.12);
    // Zoom within a limited range. Decorative edges are outside playable coordinates.
-   desired=bound(Math.min((w-24)/spanX,(h-(wide?74:120))/spanY)/base,Math.max(.8,Math.min(w/W,h/H)/base),1);
+   desired=bound(Math.min((w-24)/spanX,(h-(wide?74:120))/spanY)/base,Math.max(target.directSprite ? .18 : .8,Math.min(w/W,h/H)/base),1);
    const unit=desired*base;
    const bx=dx*unit,by=dy*unit;
    const reach=Math.max(0,w*.5-radius*unit-12);
@@ -395,6 +411,16 @@ function openGrove(wreck=false){
   const fit=(p,extent)=>extent<0?bound(p,extent,0):extent/2;
   left=fit(w*.5+panX-me.u*scale,w-W*scale);
   top=fit(h*anchor+panY-me.v*scale,h-H*scale);
+  if(target?.directSprite){
+   // Frame both feet and the flying silhouette, including portrait screens.
+   const size=target.size*scaleAt(target.v),pad=size*.56;
+   const lowX=12-Math.min(me.u-42,target.u-pad)*scale;
+   const highX=w-12-Math.max(me.u+42,target.u+pad)*scale;
+   const lowY=32-Math.min(me.v-125,target.v-size*1.12)*scale;
+   const highY=h-24-Math.max(me.v+32,target.v+12)*scale;
+   if(lowX<=highX)left=fit(bound(left,lowX,highX),w-W*scale);
+   if(lowY<=highY)top=fit(bound(top,lowY,highY),h-H*scale)
+  }
   if(zoom<1&&!edges){
    edges=node('arena-edges');
    edges.setAttribute('aria-hidden','true');
@@ -1038,15 +1064,15 @@ function openGrove(wreck=false){
    state.hp=hero?Math.min(capHP,state.hp+Math.ceil(capHP*.25)):capHP;
    immuneUntil=Math.max(immuneUntil,elapsed+2);
    fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
-   bossMob=fight.boss;skillUI()
+   bossMob=fight.boss;camera();skillUI()
   }
   if(sea&&elapsed>=bubbleAt){
    const bubble=item('berry',spot(190));
    if(bubble){bubble.el.classList.add('sea-heal');bubbleAt=elapsed+DumiExpansion.byStage(7).field.bubbleEvery}
   }
-  if(fight){fight.tick(dt);window.DumiRig?.update(fight?.boss);if(mode!=='running')return}
+  if(fight){fight.tick(dt);if(!directRaid)window.DumiRig?.update(fight?.boss);if(mode!=='running')return}
   if(!free&&!fieldRaid&&!sweep&&state.level>=CLEAR_LEVEL){
-   sweep=true;shipAt=null;say('마지막 전투  ·  남은 적을 모두 처치하세요')
+   sweep=true;shipAt=null;say(!bossDone?bossName+' 격파 후 남은 적을 정리하세요':'마지막 전투  ·  남은 적을 모두 처치하세요')
   }
   if(!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
    const orb=item('life',spot(230)||spot());
@@ -1073,7 +1099,7 @@ function openGrove(wreck=false){
    const p=spot(460)||spot(240)||spot()||(sweep?at(689,450):null);
    if(p){warn={...p,el:node('glade-rift'),time:elapsed+2};Object.assign(warn.el.style,{left:p.u+'px',top:p.v+'px'});say('숲이 흔들려요! 붉은 그림자를 피하세요')}
   }
-  if(warn&&elapsed>=warn.time){mob(true,warn);nextWave=elapsed+10;warn.el.remove();warn=null;if(elite&&!evolved){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say(evolved?theme+' 튜미 등장! 돌진을 피하세요':'바위 뒤에서 공격을 피하세요')}
+  if(warn&&elapsed>=warn.time){mob(true,warn);nextWave=elapsed+10;warn.el.remove();warn=null;if(elite&&!evolved){records.lastHiddenBoss=elite.id;DumiRecords.save(gameStorage,records)}say(evolved?theme+' 튜미 등장! 돌진을 피하세요':forestRun?theme+' 듀미 등장! 격파하면 튜미가 깨어나요':'바위 뒤에서 공격을 피하세요')}
   const cap=(thunder?21:altar?20:wolf?19:titan?18:dark?17:zero?16:mirror?15:desert?14:mushroom?13:phoenix?17:stars?12:sky?11:canyon?10:sea?9:fieldRaid?8:moon?7:sunset?6:gold?5:dew?4:growth?2:0)+2*((hero?10:8)+Math.min(4,Math.floor(elapsed/12)));
   if(bossMob&&bossMob.hp>0){
    if(elapsed+1e-8>=nextWave){

@@ -626,8 +626,8 @@ function renderStageBrief(){
  const mult=DumiRecords.rewardMultiplier({difficulty:briefDifficulty}),hero=mult===2;
  const region=n<6?'듀미의 숲':n>=16?'태고의 수호자':rift?'균열 너머의 세계':'보스의 영역';
  const status=locked?mapLabel(n-1)+' 클리어 필요':DumiRecords.stageCleared(records,n)?'클리어 완료 · 다시 도전 가능':raid?'자유 도전':'도전 가능';
- const description=n===0?'햇살이 스며드는 숲길 곳곳에 작은 빛이 흩어져 있어요. 황금 듀미의 독 구슬을 피해 숲 한가운데 잠든 수정체를 깨워 보세요.':n===1?'오래된 나무 아래에서 가시뿌리가 깨어났어요. 그림자가 짙어지기 전에 자리를 옮기며 숲 오른쪽의 작은 집까지 나아가세요.':story[1];
- const goal=raid?'Lv.10 이후 '+c.boss+' 격파':n<6?'Lv.12 달성 후 남은 적 모두 처치':'Lv.12 달성 후 수정체 수집';
+ const description=n<6?forestStory(n):story[1];
+ const goal=raid?'Lv.10 이후 '+c.boss+' 격파':n<6?'듀미와 튜미 격파 · Lv.12 달성 후 남은 적 처치':'Lv.12 달성 후 수정체 수집';
  const hint=raid?(n===6?'빙판에서':n===7?'해저 유적에서':n===8?'협곡에서':n===9?'왕궁 광장에서':n===20?'뇌명의 성전에서':n===19?'천공의 제단에서':n===18?'폭풍의 황야에서':n===17?'신전 광장에서':n===16?'불꽃 신전에서':n===10?'성역에서':n===11?'버섯숲에서':n===12?'모래시계 유적에서':n===13?'거울 회랑에서':n===15?'일식의 제단에서':n===14?'공중 섬에서':'맵 끝에서')+' 3페이즈 전투 · HP '+dungeonBossHP(c.hp,briefDifficulty).toLocaleString('ko-KR'):n===0?'숲 중앙에 나타난 수정체를 모으세요.':n===1?'오른쪽 집 앞에 나타난 수정체를 모으세요.':n===5?'위쪽 달의 제단에서 수정체를 모으세요.':n===4?'위쪽 석등 사이에서 수정체를 모으세요.':n===3?'위쪽 태양의 문 앞에서 수정체를 모으세요.':n===2?'위쪽 돌다리 앞에 나타난 수정체를 모으세요.':'집 앞의 수정체에 닿으면 귀환합니다.';
  const controls=n===20?'방향키 이동 · 낙뢰는 숫자 순서대로 회피 · Space로 전기 고리 넘기':n===19?'방향키 이동 · 급강하는 Shift로 회피 · 신성한 심판은 푸른 문양 안으로':n===18?'방향키 이동 · 돌진은 바위로 유도 · 바람칼 표식이 멈추면 Shift로 회피':n===17?'방향키 이동 · Space로 지진 넘기 · 듀타이탄 가까이에서 ↓↓ 땅울림으로 방어 파괴':n===15?'방향키 이동 · Space로 파동 넘기 · ↑↑ 돌격 · ↓↓ 땅울림':n===14?'방향키 이동 · Space로 중력장 탈출 · ↑↑ 돌격 · ↓↓ 땅울림':n===13?'방향키 이동 · Space 점프 · ↑↑ 돌격 · ↓↓ 땅울림 · 분홍색 탄환은 이미 한 번 반사됐어요.':n===12?'방향키 이동 · Space 점프 · ↑↑ 돌격 · ↓↓ 땅울림 · 시간 정지 지대는 돌격으로 탈출하세요.':n===11?'방향키 이동 · Space 점프 · ↑↑ 돌격 · ↓↓ 땅울림 · 큰 버섯 뒤에서 포자 탄환을 피하세요.':n===6?'얼음 화살은 바위 뒤로 피하고 서리 충격파는 점프로 넘으세요.':n===7?'해일이 다가오면 파도 앞에서 점프하세요.':n===8?'붉은 낙석 표시를 피하고 대폭발 때는 푸른 원으로 들어가세요.':n===9?'회오리가 따라오면 멈추지 말고 이동하세요.':n===10?'별빛 탄환이 날아오면 수정 뒤로 숨으세요.':n===16?'재생 중 피해 25를 주면 회복을 막을 수 있어요. 부활 직후에는 폭발을 피하세요.':'← → 이동 · 같은 방향 두 번 돌격 · Space 점프 · ↓↓ 하강·급강하 · 적 머리를 밟아 공격하세요.';
  const panel=$('dialog'),previous=panel.querySelector('.brief-scroll');
@@ -659,7 +659,8 @@ function renderStageBrief(){
    <div class="brief-actions"><button class="secondary" id="cancelIntro">돌아가기</button><button class="primary" id="beginIntro" ${locked?'disabled':''}>${locked?'이전 스테이지 클리어 필요':'모험 시작하기'}</button></div>
   </div>
  </article>`;
- applyAdventureBanner(panel.querySelector('.brief-hero'),n);
+ if(n<6)panel.querySelector('.brief-hero').insertAdjacentHTML('afterbegin',forestPair(n));
+ else applyAdventureBanner(panel.querySelector('.brief-hero'),n);
  for(const d of panel.querySelectorAll('details'))d.open=opened.includes(d.dataset.guide);
  panel.querySelector('.brief-scroll').scrollTop=scroll;
  panel.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{
@@ -693,13 +694,13 @@ function renderStages(){
  const lo=starts[atlasRegion],hi=starts[atlasRegion+1];
  body.innerHTML='<div class="atlas-list" role="group" aria-label="스테이지">'+Array.from({length:hi-lo},(_,i)=>{
   const n=lo+i;
-  return '<button data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'"><img src="'+((n>=6&&n<=10||n===17)?'assets/guardians/thumb'+n+'.webp':art(n))+'" alt=""><span><small>'+mapLabel(n)+'</small><b>'+mapConfig(n).name+'</b></span><i aria-label="'+(cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김')+'">'+(cleared(n)?'✓':allowed(n)?'›':'잠김')+'</i></button>'
+  return '<button data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'">'+(n<6?forestPair(n,true):'<img src="'+((n>=6&&n<=10||n===17)?'assets/guardians/thumb'+n+'.webp':art(n))+'" alt="">')+'<span><small>'+mapLabel(n)+'</small><b>'+mapConfig(n).name+'</b></span><i aria-label="'+(cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김')+'">'+(cleared(n)?'✓':allowed(n)?'›':'잠김')+'</i></button>'
  }).join('')+'</div><div class="atlas-detail"></div>';
  const detail=body.querySelector('.atlas-detail');
  function preview(){
   const n=atlasStage,raid=n>=6,boss=raid?DumiExpansion.byStage(n):null,loot=raid?relicDefs[n]:null,mult=DumiRecords.rewardMultiplier({difficulty:atlasLevel}),hero=mult===2,can=allowed(n),best=(stageRecords(atlasLevel))?.[n];
-  detail.innerHTML='<div class="atlas-scene"><img src="'+art(n)+'" alt=""><div><small>'+mapLabel(n)+(cleared(n)?'　✓ 클리어':'')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'바위 사이로 작은 빛들이 흩어진 숲이에요. 빛을 모아 잠든 숲을 깨우고 중앙의 수정체를 찾아보세요.':stageStories[n][1])+'</span></div></div>'+
-  '<div class="atlas-meta"><div><small>클리어 목표</small><b>'+(raid?boss.boss+(DumiGuardians.info(records,n).owned?' 격파':' 격파 · 수호자 수집하기'):n<6?'Lv.12 · 모든 적 처치 후 수정체 수집':'Lv.12 달성 후 수정체 수집')+'</b><span>'+(raid?'Lv.10부터 · 보스 HP '+dungeonBossHP(boss.hp,atlasLevel):'일반 몬스터 아이템 드롭 12%')+'</span></div><div><img src="'+(raid?relicArt(n):'assets/crystal.webp')+'" alt=""><small>주요 보상</small><b>'+(raid?loot.name:'듀미의 수정체')+' ×'+mult+(raid?' · 20%':'')+'</b><span>'+(raid?'+'+DumiRecords.bossPayout(DumiRecords.bossBP(n),atlasLevel)+' BP'+(atlasLevel==='legend'?' · 별빛 왕관':' · 장비 재료') :'수정체당 50 BP · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),atlasLevel)+' BP')+'</span></div></div>'+
+  detail.innerHTML='<div class="atlas-scene">'+(n<6?forestPair(n):'<img src="'+art(n)+'" alt="">')+'<div><small>'+mapLabel(n)+(cleared(n)?'　✓ 클리어':'')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n<6?forestStory(n):stageStories[n][1])+'</span></div></div>'+
+  '<div class="atlas-meta"><div><small>클리어 목표</small><b>'+(raid?boss.boss+(DumiGuardians.info(records,n).owned?' 격파':' 격파 · 수호자 수집하기'):n<6?'중간 듀미 격파 → 성장형 튜미 격파':'Lv.12 달성 후 수정체 수집')+'</b><span>'+(raid?'Lv.10부터 · 보스 HP '+dungeonBossHP(boss.hp,atlasLevel):'Lv.12 달성 · 남은 적 처치 후 수정체 수집')+'</span></div><div><img src="'+(raid?relicArt(n):'assets/crystal.webp')+'" alt=""><small>주요 보상</small><b>'+(raid?loot.name:'듀미의 수정체')+' ×'+mult+(raid?' · 20%':'')+'</b><span>'+(raid?'+'+DumiRecords.bossPayout(DumiRecords.bossBP(n),atlasLevel)+' BP'+(atlasLevel==='legend'?' · 별빛 왕관':' · 장비 재료') :'수정체당 50 BP · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),atlasLevel)+' BP')+'</span></div></div>'+
   '<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="secondary" id="atlasInfo">상세 정보</button><button class="primary" id="atlasGo" '+(can?'':'disabled')+'>'+(can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':(difficultyName(atlasLevel))+' 도전하기':'STAGE '+(n-1)+' 클리어 필요')+'</button></div>'+(best?'<div class="atlas-best">최단 기록 '+Math.floor(best/60)+'분 '+best%60+'초</div>':'');
   detail.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{atlasLevel=b.dataset.difficulty;preview();detail.querySelector('[aria-pressed="true"]').focus({preventScroll:true})});
   $('atlasInfo').onclick=()=>openStageBrief(n,'stages');
@@ -789,7 +790,7 @@ function renderVictory(sec){
  const art=raid?bossArt(n):src(stage(state.level),1,false,state.color);
  const scene=raid?'<img class="victory-scene" src="'+regionScene(n)+'" alt="">':'';
  const reward=lastRelicReward?'<div class="victory-reward"><img src="'+relicArt(n)+'" alt=""><div><b>'+lastRelicReward.name+' 획득!</b><span>장비 조합 및 강화 재료</span></div><strong>+'+(lastRelicReward.quantity||1)+'</strong></div>':'';
- return {summary:'<div class="victory-hero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+(n<6?mapLabel(n):map.name)+' · '+(difficultyName(state.difficulty))+'</span><h1>'+(n<6?map.name:mapLabel(n))+' 클리어!</h1><b>'+(raid?bossDef.boss+' 격파':n<6?'모든 적 처치 · 수정체 회수':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+sec+'초</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span>획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+((stageRecords(state.difficulty)?.[n])||sec)+'초</b></div>',reward:(raid?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===20?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
+ return {summary:'<div class="victory-hero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+(n<6?mapLabel(n):map.name)+' · '+(difficultyName(state.difficulty))+'</span><h1>'+(n<6?map.name:mapLabel(n))+' 클리어!</h1><b>'+(raid?bossDef.boss+' 격파':n<6?'듀미와 튜미 격파 · 수정체 회수':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+sec+'초</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span>획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+((stageRecords(state.difficulty)?.[n])||sec)+'초</b></div>',reward:(raid?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===20?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
 }
 function renderMapLobby(c){
  const pending=!runOpen&&DumiCollection.pendingCrystals(records);
