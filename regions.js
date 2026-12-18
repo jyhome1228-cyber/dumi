@@ -1,6 +1,6 @@
 // Shared by the atlas and the side-scrolling battle frame.
 const newMaps=Object.fromEntries([
- ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/sea/5',-23,'산호등 듀거북을 지나 산호지기 펄레이를 만나세요.'],
+ ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/reef/8',-23,'산호등 듀거북을 지나 산호지기 펄레이를 만나세요.'],
  ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/mist22/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','v2/harbor/8',-32,'부두를 지키는 듀앵커를 지나 항구의 듀라켄을 만나세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/trench/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
@@ -101,6 +101,7 @@ function fieldBossArt(stage){
  return path?path+'?v=field126':''
 }
 
+newMaps[21].mobs=['복실핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
 newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
 
 // Final encounters only. The first 6 stages use their existing field scale.
