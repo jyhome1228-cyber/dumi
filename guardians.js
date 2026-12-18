@@ -175,22 +175,30 @@ const DumiGuardians=(()=>{
   let active=null,end=0,ready=0;
   function cast(){
    if(active||elapsed<ready||!sceneInputReady()||state.hp<=0||playerStunned()||!info(records,chosen.id)?.hatched)return;
-   if(!DumiStats.spend(50))return;
+   const scroll=state.bossScrolls?.shift();
+   if(!scroll&&!DumiStats.spend(50))return;
+   if(scroll){
+    const seal=document.createElement('span');
+    seal.style.cssText='position:absolute;left:50%;top:40%;width:72px;height:72px;z-index:9999;pointer-events:none';
+    lootIcon(seal,scroll);root.append(seal);
+    seal.animate?.([{transform:'translate(-50%,0)'},{transform:'translate(-50%,-80px)',opacity:0}],{duration:850});
+    setTimeout(()=>seal.remove(),850)
+   }
    active=begin([chosen.id]);end=elapsed+15;ready=elapsed+30;
    if(!state.guardianParty.includes(chosen.id))state.guardianParty.push(chosen.id);
    popup(chosen.name+' 소환!','#ffe491');labels()
   }
   function labels(){
-   const label=active?'소환 중 '+Math.ceil(end-elapsed)+'초':elapsed<ready?'대기 '+Math.ceil(ready-elapsed)+'초':'소환 V · MP 50';
+   const label=active?'소환 중 '+Math.ceil(end-elapsed)+'초':elapsed<ready?'대기 '+Math.ceil(ready-elapsed)+'초':state.bossScrolls?.length?'소환 V · 소환서 '+state.bossScrolls.length+'장':'소환 V · MP 50';
    if(call.textContent!==label)call.textContent=label;
-   call.classList.toggle("no-mana",state.mp<50);call.disabled=elapsed<ready
+   call.classList.toggle("no-mana",state.mp<50&&!state.bossScrolls?.length);call.disabled=elapsed<ready
   }
   call.onclick=cast;
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);
   let scanAt=0;
   function tick(dt){
    if(active&&elapsed>=end){active.dispose();active=null}
-   if(!active&&pick.value==='auto'&&elapsed>=ready&&elapsed>=scanAt&&state.mp>=50&&sceneInputReady()){
+   if(!active&&pick.value==='auto'&&elapsed>=ready&&elapsed>=scanAt&&(state.bossScrolls?.length||state.mp>=50)&&sceneInputReady()){
     scanAt=elapsed+.15;
     if(targets().some(reachable))cast()
    }
