@@ -314,7 +314,7 @@ function openGrove(wreck=false){
   blocks.push([u-s*.40,v-s*.29,u+s*.40,v+10])
  }
  const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',free?W/2:792,655,96,src(0,0,false,state.color));
- const guardianTick=DumiTalents.active?DumiGuardians.summon({root,opts,me,node,paint,targets,dist,land,strike,calm}):null;
+ const guardianTick=(DumiTalents.active||forestRun)?DumiGuardians.summon({root,opts,me,node,paint,targets,dist,land,strike,calm}):null;
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
  rim.setAttribute('aria-hidden','true');
@@ -1314,7 +1314,13 @@ function openGrove(wreck=false){
     say(theme+' 듀미 격파! '+theme+' 튜미가 깨어나요');
     window.DumiAudio?.play('level')
    }else{
-   bossDone=true;battleCues.reset();say(bossName+' 격파! 빛의 열매가 피어났어요');
+   bossDone=true;battleCues.reset();
+   if(forestRun){
+    const id=String(state.mapStage);
+    records.forestWins={...records.forestWins,[id]:(Number(records.forestWins?.[id])||0)+1};
+    if(state.difficulty!=='easy')DumiGrowth.drop(records,id);
+   }
+   say(bossName+' 격파! 빛의 열매가 피어났어요');
    if(elite){
     for(let k=0;k<rewardScale();k++)DumiCollection.captureHidden(records,elite.id);
     // damageEnemy already counted the defeat.

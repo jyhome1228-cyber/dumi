@@ -25,6 +25,11 @@
    r.enhancements={starter:Math.min(10,Math.max(0,Number(levels.starter)||0,...prior.map(c=>Number(levels[c.id])||0)))};
    r.singleDumi=true
   }
+  if(!/^[0-5]$/.test(String(r.forestStarter??''))){
+   const id=String(Math.floor(Math.random()*6));
+   r.forestStarter=id;r.summonBoss=id;
+   r.guardianRosterV2={...r.guardianRosterV2,[id]:{xp:0,bond:0,...r.guardianRosterV2?.[id],wild:false,egg:false}};
+  }
   r.owned={};r.selected='starter';return r
  }
 

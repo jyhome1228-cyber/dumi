@@ -3,7 +3,7 @@ const DumiGrowth=(()=>{
  const clamp=(x,max=999999)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
  function read(r,id,wins){
   const raw=r.guardianRosterV2?.[id];
-  const owned=(wins>0||raw?.summoned===true)&&raw?.wild===false,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
+  const owned=(wins>0||raw?.summoned===true||String(r.forestStarter)===String(id))&&raw?.wild===false,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
   const pieces=clamp(raw?.pieces),attempts=clamp(raw?.attempts,wins);
   const xp=hatched?clamp(raw.xp,2800):0;
   const bond=hatched?clamp(raw?.bond,100):0;
@@ -42,8 +42,8 @@ const DumiGrowth=(()=>{
  function befriend(r,id,roll){return resolveCollect(r,id,roll,false)}
  function exchangeMaterials(r,id){return resolveCollect(r,id,null,true)}
  function settle(r,s,result){
-  if(s.mapStage<1||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
-  const won=result==='cleared',fruit=won&&s.difficulty!=='easy'?1:0;
+  if(s.mapStage<0||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
+  const won=result==='cleared',fruit=won&&s.mapStage>0&&s.difficulty!=='easy'?1:0;
   const xp=won?100:Math.min(50,clamp(s.kills)*2);
   const rows=[];
   r.growthFruit=clamp(clamp(r.growthFruit)+fruit);

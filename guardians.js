@@ -1,7 +1,10 @@
 // Combat rank follows victories. Recruitment is tracked independently.
 const DumiGuardians=(()=>{
- const materials={6:'서리 결정',7:'산호 가지',8:'용암석',9:'구름 깃털',10:'별빛 파편',11:'환각 포자',12:'모래시계',13:'거울 파편',14:'중력핵',15:'어둠의 파편',16:'불사조 깃털',17:'신전 갑각',18:'서리 송곳니',19:'그리폰 깃털',20:'뇌명의 뿔',abyss:'심연 진주',machine:'동력 기어',giant:'거인의 심장석',liquid:'변종 액체핵'};
+ const materials={0:'새싹 잎',1:'고목의 씨앗',2:'맑은 이슬',3:'황금 잎',4:'노을 꽃잎',5:'달빛 조각',6:'서리 결정',7:'산호 가지',8:'용암석',9:'구름 깃털',10:'별빛 파편',11:'환각 포자',12:'모래시계',13:'거울 파편',14:'중력핵',15:'어둠의 파편',16:'불사조 깃털',17:'신전 갑각',18:'서리 송곳니',19:'그리폰 깃털',20:'뇌명의 뿔',abyss:'심연 진주',machine:'동력 기어',giant:'거인의 심장석',liquid:'변종 액체핵'};
  const catalog=new Map([
+  ['0',['새싹의 온기','heal','새싹 듀미','#96efac']],['1',['뿌리 울림','burst','고목 듀미','#bdd778']],
+  ['2',['이슬 서리','ice','이슬 듀미','#89deff']],['3',['황금 연쇄','chain','황금빛 듀미','#ffd367']],
+  ['4',['노을 불꽃','strike','노을 듀미','#ff9686']],['5',['달빛 축복','heal','달빛 듀미','#d5baff']],
   ['6',['서리 숨결','ice']],['7',['파도 고리','burst']],['8',['용암탄','strike']],
   ['9',['구름의 축복','heal']],['10',['별빛 사슬','chain']],['11',['포자 구름','burst']],
   ['12',['시간 정지','ice']],['13',['거울 섬광','chain']],['14',['중력장','burst']],
@@ -13,7 +16,7 @@ const DumiGuardians=(()=>{
   ['liquid',['침식 전류','chain','변종 액체 듀미','#ff9aea']]
  ]);
  // One permanent player bonus per distinct guardian, including legacy eggs.
- const defensive=new Set(['6','9','11','14','17','19','abyss','giant','liquid']);
+ const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
  function perk(id){return defensive.has(String(id))?'방어력 +0.5':'공격력 +1'}
  function collectedPerks(r){
   const rows=[];
@@ -26,7 +29,7 @@ const DumiGuardians=(()=>{
  function bonuses(r){
   let attack=0,defense=0;
   for(const id of catalog.keys()){
-   const wins=Number(+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
+   const wins=Number(+id<6?r.forestWins?.[id]:+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
    if(!DumiGrowth.read(r,id,wins).owned)continue;
    if(defensive.has(id))defense+=.5;else attack++;
   }
@@ -35,13 +38,13 @@ const DumiGuardians=(()=>{
  function info(r,key){
   const id=String(key),row=catalog.get(id);if(!row)return null;
   const [skill,type,hiddenName,color]=row,c=hiddenName?null:DumiExpansion.byStage(+id);
-  const wins=Math.max(0,Math.floor(Number(c?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0));
+  const wins=Math.max(0,Math.floor(Number(+id<6?r.forestWins?.[id]:c?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0));
   const rank=wins>=7?3:wins>=3?2:wins?1:0;
   const growth=DumiGrowth.read(r,id,wins);
   const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3+Math.floor(growth.bond/20);
   const desc={strike:'단일 대상 피해 '+power,heal:'피해 '+power+' · 체력 4 회복',ice:'피해 '+power+' · 일반 적 1초 빙결',burst:'주변 최대 4마리에게 피해 '+power,chain:'최대 3마리에게 연쇄 피해 '+power}[type];
   return {...growth,id,material:materials[id],name:c?.boss||hiddenName,color:c?.tint||color,skill,type,rank,wins,power,desc,
-   art:c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
+   art:+id<6?'assets/guardians/forest'+id+'.webp':c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
  }
  function current(r){
   return info(r,DumiSquad.slots(r)[0])
@@ -59,7 +62,7 @@ const DumiGuardians=(()=>{
   return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
-  return '<div class="guardian-banner"><b>수집 완료 후 전투 중 소환</b><button class="primary" data-squad>전투 편성</button></div>'
+  return '<div class="guardian-banner"><b>동행 중 · '+(info(r,DumiSquad.slots(r)[0])?.name||'미편성')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
@@ -71,7 +74,7 @@ const DumiGuardians=(()=>{
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
    <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id)+' 적용 중':''}</b>
-   <span><img class="material-mini" src="${rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="${g.material}"></progress>
+   <span><img class="material-mini" src="${+g.id<6?g.art:rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="${g.material}"></progress>
    <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
  function reward(r,id,hidden=false){
@@ -84,7 +87,7 @@ const DumiGuardians=(()=>{
    !item&&!miss?perk(g.id)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=20?g.material+' 20개를 모았어요. 이제 교환할 수 있어요!':
    miss?'수호자와 전용 재료를 얻지 못했어요.':'20개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
-  const loot=rewardIcon(kind==='piece'?g.id:'soul');
+  const loot=kind==='piece'&&+g.id<6?g.art:rewardIcon(kind==='piece'?g.id:'soul');
   const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
@@ -159,7 +162,13 @@ const DumiGuardians=(()=>{
   const bar=document.createElement('div'),pick=document.createElement('select'),call=document.createElement('button');
   bar.className='guardian-call';
   pick.setAttribute('aria-label','소환할 수호자');
-  for(const g of available)pick.add(new Option(g.name,g.id));
+  const chosen=available.find(g=>g.id===DumiSquad.slots(records)[0])||available[0];
+  pick.add(new Option(chosen.name,chosen.id));pick.style.pointerEvents="none";pick.tabIndex=-1;
+  const el=node('guardian-pet'),icon=document.createElement('img');
+  icon.src=chosen.art;icon.alt=chosen.name;el.append(icon);
+  el.style.cssText='--aura:'+chosen.color+';width:64px;height:64px;pointer-events:none';
+  const buddy={el,u:me.u-60,v:me.v-18};
+  paint(buddy);state.guardianParty=[chosen.id];
   call.type='button';call.textContent='소환 V · MP 50';call.title='15초간 소환 · 사용 후 30초 뒤 재사용';
   bar.append(pick,call);root.append(bar);
   bar.onpointerdown=e=>e.stopPropagation();
@@ -180,6 +189,14 @@ const DumiGuardians=(()=>{
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);
   function tick(dt){
    if(active&&elapsed>=end){active.dispose();active=null}
+   el.hidden=!!active;
+   el.style.visibility=active?'hidden':'visible';
+   if(!active){
+    const a=1-Math.exp(-7*dt);
+    buddy.u+=((me.u<85?me.u+62:me.u-62)-buddy.u)*a;
+    buddy.v+=(me.v-14+4*Math.sin(elapsed*3)-buddy.v)*a;
+    paint(buddy)
+   }
    active?.(dt);labels()
   }
   tick.hurt=()=>active?.hurt();tick.block=()=>active?.block();tick.thaw=q=>active?.thaw(q);
@@ -336,5 +353,5 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   return 'boss:'+id
  }
- return {drawBoss,perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

@@ -19,7 +19,7 @@ const DumiHub=(()=>{
   if(runOpen||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.())return;
   if(mode!=='ready')returnMain(false);
   if(mode!=='ready'||window.DumiSave?.guestTrialUsed())return;
-  if(Number(id))return openStageBrief(+id,'ready',records.selectedDifficulty);
+  if(Number.isInteger(+id))return openStageBrief(+id,'ready',records.selectedDifficulty);
   show('stages');
   $('dialog').querySelector('[data-zone="4"]').click();
   const b=$('dialog').querySelector('[data-hc-start="'+id+'"]');
@@ -77,7 +77,7 @@ const DumiHub=(()=>{
  }
  function goals(){
   const n=DumiCollection.pendingCrystals(records);
-  const pets=[...Array.from({length:15},(_,i)=>6+i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
+  const pets=[...Array.from({length:21},(_,i)=>i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
   const ready=pets.find(g=>g.attempts||g.pieces>=20);
@@ -92,7 +92,7 @@ const DumiHub=(()=>{
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
   if(!found&&forest!=null)entries.push([mapConfig(forest).name+' 클리어',forest===5?'첫 수호자 도전':mapConfig(forest+1).name+' 도전',()=>openStageBrief(forest,'ready',records.selectedDifficulty)]);
   if(stage)entries.push([stage.name+' 격파','수호자 수집하기',()=>openStageBrief(+stage.id,'ready',records.selectedDifficulty)]);
-  if(found<19)entries.push(['히든 보스 도전','보스 도감 완성',()=>{$('chooseStage').click();$('dialog').querySelector('[data-zone="4"]').click()}]);
+  if(found<25)entries.push(['히든 보스 도전','보스 도감 완성',()=>{$('chooseStage').click();$('dialog').querySelector('[data-zone="4"]').click()}]);
   entries.push(['수호자 육성','각성 도전',()=>openRecords('bosses')]);
   return {entries,found}
  }
@@ -100,7 +100,7 @@ const DumiHub=(()=>{
   if($('hubMenu'))return;
   const d=document.createElement('dialog');d.id='hubMenu';d.setAttribute('aria-label','전체 메뉴');
   const p=DumiTown.progress(records);
-  d.innerHTML='<header><b>전체 메뉴</b><span>모험 성장 '+p.count+'/46 · 수호자 '+goals().found+'/19</span><button aria-label="닫기">×</button></header>'+
+  d.innerHTML='<header><b>전체 메뉴</b><span>모험 성장 '+p.count+'/46 · 수호자 '+goals().found+'/25</span><button aria-label="닫기">×</button></header>'+
    groups.map(([name,ids])=>'<section><h2>'+name+'</h2><div>'+(name==='모험'&&$('openStoredCrystals')?[...ids,'openStoredCrystals']:ids).map(id=>{
     const el=$(id),icon=el.querySelector('.lobby-destination-art')?.innerHTML||'✦';
     return '<button data-link="'+id+'"><i aria-hidden="true">'+icon+'</i><b>'+(labels[id]||el.querySelector('b').textContent)+'</b>'+(el.classList.contains('member-locked')?'<small>로그인</small>':'')+'</button>'
@@ -137,7 +137,7 @@ const DumiHub=(()=>{
   const goal=document.createElement('button');goal.id='hubGoal';slot.append(goal);
   const refresh=()=>{
    const {entries,found}=goals(),[current]=entries;
-   goal.innerHTML='<small>현재 목표 <em>수호자 '+found+'/19</em></small><b>'+current[0]+'</b><span>다음 · '+(current[1])+'</span>';
+   goal.innerHTML='<small>현재 목표 <em>수호자 '+found+'/25</em></small><b>'+current[0]+'</b><span>다음 · '+(current[1])+'</span>';
    goal.onclick=current[2];
    const status=DumiLife.status(records,Date.now());
    life.classList.toggle('hub-ready',!!status.ready);

@@ -347,6 +347,12 @@ function timeFormat(t){return t?Math.floor(t/60)+'분 '+t%60+'초':'—'}
 let rankingMetric='kills',rankRequest=0;
 let bossBookFilter='all';
 const guardianTales={
+ 0:'처음 숲에 들어온 듀미에게 작은 꽃을 건네요. 꽃이 피면 지친 발걸음도 가벼워져요.',
+ 1:'뿔에 자란 어린 가지를 흔들면 숲속 깊은 뿌리들이 함께 깨어나요.',
+ 2:'새벽마다 꽃잎에 맺힌 이슬을 모아 차가운 서리로 바꿔요.',
+ 3:'황금빛 잎사귀 사이를 뛰어다니며 햇살을 엮어 적을 쫓아내요.',
+ 4:'해 질 무렵 뿔 끝에 모인 붉은빛은 한 송이 불꽃이 돼요.',
+ 5:'달빛이 닿지 않는 숲길에서 작은 별을 밝혀 친구들을 지켜요.',
  6:'눈보라에 길을 잃은 듀미들은 푸른 뿔 두 개를 따라 걸어요. 듀미엘이 빙하의 문을 떠나는 건 그들을 집까지 데려다줄 때뿐이에요.',
  7:'해저 유적에 마지막 종소리가 울린 날, 듀라켄은 산호를 품고 잠들었어요. 낯선 발소리가 들리면 촉수 하나가 먼저 눈을 떠요.',
  8:'화산의 핵이 식을 때마다 듀레인은 협곡을 내달려요. 발자국에 고인 불꽃이 밤새 마을을 따뜻하게 해 줘요.',
@@ -379,6 +385,10 @@ function renderBossBook(){
   if(id==='liquid')skills.unshift('액체 듀미 30마리 처치','푸른 변종 · 10칸 체력 · 연쇄 처치');
   all.push({id,name,region:config.map,art:'assets/raids/'+id+'.webp',tint:config.color,hp,skills,wins:Math.max(0,Number(records.hiddenChallenges?.[id]?.clears)||0)});
  }
+ all.unshift(...['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'].map((region,n)=>{
+  const g=DumiGuardians.info(records,n);
+  return {id:g.id,region,name:g.name,art:g.art,tint:g.color,wins:g.wins,forest:true}
+ }));
  for(const c of all)c.guardian=DumiGuardians.info(records,c.id);
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
@@ -411,21 +421,21 @@ function renderBossBook(){
     <div class="boss-sheet-head"><b>No. ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
     <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${+c.id?'STAGE '+c.id:'히든 챌린지'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]}</p></div>
+    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'히든 챌린지'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]}</p></div>
     ${g.wins?DumiGuardians.bondPanel(g,false,true):''}
     ${DumiGuardians.card(records,c.id)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
     <div role="status" class="pin-note"></div>
-    ${c.wins?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>기본 최대 HP ${doubleBossHP(c.hp).toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
+    ${c.wins&&!c.forest?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>기본 최대 HP ${doubleBossHP(c.hp).toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
    </dialog></article>`
  }
  const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
- const scenery=id=>'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
+ const scenery=id=>+id<6?'assets/forest-banners/stage-'+id+'.webp':'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
  const group=(name,items)=>{
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 중 수호자를 골라 소환하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 보스 전용 재료 1개 45%, 획득 없음 50%예요. 같은 보스의 전용 재료 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 편성에서 함께 다닐 소환 보스를 선택하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 보스 전용 재료 1개 45%, 획득 없음 50%예요. 같은 보스의 전용 재료 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(group('듀미의 숲',all.slice(0,6))+group('보스의 영역',all.slice(6,11))+group('균열 너머의 세계',all.slice(11,16))+group('태고의 수호자',all.slice(16,21))+group('히든 챌린지',all.slice(21))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{
@@ -862,6 +872,10 @@ function finishAdventure(){
  setTimeout(()=>{if(mode==='encounter-clear')show('cleared')},DumiTalents.active?900:1450)
 }
 function show(name){
+ if(name==='ready'&&!runOpen&&!records.forestStarterSaved&&!window.DumiSave?.isBusy()&&!window.DumiSave?.isRestoring?.()){
+  records.forestStarterSaved=true;
+  if(!DumiRecords.save(gameStorage,records))delete records.forestStarterSaved;
+ }
  if(mode==='defeat')return;
  if(name==='dead'&&!abyssRun&&runOpen&&(mode==='running'||mode==='reviveOffer'))return defeatCue(()=>show('dead'));
  if(name!=='running')dungeonChain(null,0,0);
