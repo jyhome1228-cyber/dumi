@@ -54,8 +54,8 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
-const lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=1.1**(lava?8:sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
-if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
+const moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=1.1**(moon?5:lava?8:sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
+if(moon){document.title='듀미 · 달빛의 숲';$('article').firstChild.textContent='달빛의 숲'}else if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
 const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
 const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
 const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
@@ -66,16 +66,16 @@ const heroLv=Math.floor(stat('lv',60))||1,form=Math.floor(heroLv/20)
 const heroName=['듀미','듀듀미','튜미','듀미크'][form]
 const expPct=heroLv===60?100:stat('exp',100)
 $('article').insertAdjacentHTML('beforeend','<div id="rank"><b>Lv. '+heroLv+'</b>'+heroName+'<span>'+(heroLv===60?'MAX':'EXP '+expPct.toFixed(2)+'%')+'</span></div><div id="xpTrack"><div style="width:'+expPct+'%"></div></div>')
-const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:gold?'ginkgo/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 function spawn(x,f,i){const hp=(lava||sea||frost)&&i===8?(stat('bossHP',99999)||(lava?2702:sea?2378:2126)):(lava||sea||frost)&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
- let a=j*1250,b=sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];floors.push(b,d)
+ let a=j*1250,b=moon?[a+265,a+962,407]:sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=moon?[a+728,a+1238,225]:sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
  spawn(a+390,b,2);spawn(a+610,b,3);spawn(a+820,b,4)
  spawn(a+780,d,3);spawn(a+1050,d,4)
@@ -160,8 +160,8 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
  const critical=Math.random()<.2,damage=Math.min(e.hp,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
- if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':moon?'붉은 달':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
+ if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -235,6 +235,60 @@ function sunsetFX(){
   }else if(o.kind==='sweep'){
    c.save();c.beginPath();c.arc(x,y-17,52,Math.PI,Math.PI*2);c.strokeStyle='#ffac76';c.lineWidth=10;c.stroke();c.restore()
   }else for(let j=0;j<17;j++)oval(x+Math.sin(t*12+j*2)*54,574-j*(o.kind==='slam'?2.6:6),11,6,j%2?'#ffdd74':'#e44326')
+ }
+}
+function moonFight(e,dist){
+ const bat=e===mid
+ if(bat)e.lift=29+9*Math.sin(5*t)
+ if(!e.slam&&Math.abs(dist)<530&&t>=e.next){
+  e.skill=(e.turn||0)%(bat?2:3);e.turn=(e.turn||0)+1
+  e.title=(bat?['초음파','공중 급강하']:['달빛 기둥','별똥별','월식 폭발'])[e.skill]
+  e.next=t+(e.enraged?2.05:2.55);e.slam=t+.92
+  const mark=(kind,x,r,h,delay=0)=>hazards.push({e,kind,x,r,h,at:e.slam+delay,end:e.slam+delay+.27})
+  if(bat&&e.skill){e.from=e.x;e.to=clamp(p.x,2260,2860);mark('dive',e.to,85,65)}
+  else if(bat)mark('sound',e.x,48,65)
+  else if(e.skill===2)mark('eclipse',e.x,205,145)
+  else for(let k=-1;k<=1;k++)mark(e.skill?'star':'beam',clamp(p.x+k*165,50,L-50),54,e.skill?72:133,(k+1)*(e.skill?.22:.08))
+ }
+ if(!e.slam)return
+ if(bat&&e.skill){
+  const q=clamp(1-(e.slam-t)/.92,0,1),d=Math.max(0,2*q-1)
+  e.x=e.from+(e.to-e.from)*d*d;e.lift=q<.5?29+180*(1-(1-2*q)**2):209*(1-d*d)
+ }
+ if(t>=e.slam){e.slam=0;e.impact=t+.32}
+}
+function moonTick(dt){
+ for(let j=hazards.length-1;j>=0;j--){
+  const o=hazards[j]
+  if(!o.e.hp||t>o.end){hazards.splice(j,1);continue}
+  if(t<o.at)continue
+  if(o.v)o.x+=o.v*dt
+  if(o.kind==='sound'){for(const v of [-400,400])hazards.push({...o,v,kind:'ring',end:t+1.45});hazards.splice(j,1);continue}
+  if(!o.live){o.live=true;if(!o.v)pulse(o.x,580,o.r,'#cab6ff')}
+  if(p.hit>t||p.dash>t||Math.abs(p.x-o.x)>o.r||Math.abs(p.y-(o.y||584))>o.h)continue
+  p.hp=Math.max(0,p.hp-Math.max(1,Math.round((o.kind==='bolt'?4:9)*power-def)));p.hit=t+.94
+  if(o.kind==='bolt')o.end=t
+ }
+}
+function moonFX(){
+ for(let i=0;i<22;i++)oval(cam+((i*177+t*8)%W),220+i*16+16*Math.sin(t+i),2,2,'#e8dbffac')
+ for(const o of hazards){
+  const x=o.x,q=clamp(1-(o.at-t)/.92,0,1)
+  if(o.v){
+   if(o.kind==='bolt'){oval(x,o.y-30,13,13,'#9163ff');label('✦',x,o.y-24)}
+   else for(let k=1;k<=3;k++){c.save();c.strokeStyle='#e0c9ff';c.lineWidth=3;c.beginPath();c.ellipse(x,549,k*6,k*11,0,0,7);c.stroke();c.restore()}
+   continue
+  }
+  oval(x,577,o.r,12,'#cc3262d9');oval(x,577,o.r*q,7,'#ffdf96')
+  if(!o.live){
+   label(o.kind==='eclipse'?'← 범위 밖으로 →':'!',x,510)
+   if(o.kind==='star'){oval(x+95*(1-q),208+336*q*q,20,20,'#967afb');label('✦',x+95*(1-q),214+336*q*q)}
+   if(o.kind==='eclipse'){oval(x,315,52,52,'#fff3be');oval(x+95*(1-q),315,49,49,'#231337')}
+  }else{
+   oval(x,580,o.r,o.h,'#b790ff8c')
+   if(o.kind==='beam'){c.fillStyle='#ccafffaa';c.fillRect(x-46,0,92,574);c.fillStyle='#fffce8';c.fillRect(x-9,0,18,574)}
+   if(o.kind==='eclipse')for(let k=0;k<15;k++)oval(x+190*Math.cos(k*.22),574-140*Math.sin(k*.22),8,8,'#fff7cc')
+  }
  }
 }
 function goldFight(e,dist){
@@ -511,7 +565,7 @@ function gardenFX(){
 
 function step(dt){
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
+ if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
@@ -542,8 +596,8 @@ function step(dt){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
- e.lift=lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
- if(!lava&&e.i===4&&close&&t>=e.next){e.wind=t+.45;if(sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
+ e.lift=moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ if(!lava&&e.i===4&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close)e.dir=Math.sign(dist)||e.dir
@@ -590,7 +644,11 @@ function step(dt){
   if(e.leap-t<.16&&!e.flared){e.flared=true;hazards.push({e,x:e.land,floorY:e.y,kind:'sweep',at:t+.16,end:t+.37})}
  }else if(sunset&&e.i===3)e.flared=false
  if(sunset){e.stride=(e.stride||0)+Math.abs(e.x-prevX)*.105;e.walk=Math.min(1,(e.walk||0)*Math.exp(-dt*14)+Math.abs(e.x-prevX)*.22)}
- if(boss&&lava)canyonFight(e,dist)
+ if(moon&&e.i===2&&close&&t>=e.next){
+  e.next=t+2.8;hazards.push({e,x:e.x,y:e.y,v:225*e.dir,r:25,h:35,kind:'bolt',at:t,end:t+1.5})
+ }
+ if(boss&&moon)moonFight(e,dist)
+ else if(boss&&lava)canyonFight(e,dist)
  else if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
  else if(boss&&(sea||dew))waterFight(e,dist)
@@ -626,7 +684,7 @@ function step(dt){
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  p.hp=Math.max(0,p.hp-Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
- if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
+ if(moon)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
  if(Math.hypot(o.x-p.x,o.y-p.y+28)<36&&t>p.hit&&t>p.dash){
@@ -667,10 +725,14 @@ function floor([a,b,y]){
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
+const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 const unitScale=.7,heroWidth=93*unitScale
-const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 // Normalized outlines of independently moving parts, with pivots inside the joint.
+const moonParts={
+ 2:[[.32,.55,0,.1,.24,.16,.34,.61,.27,1,0,1],[.63,.54,.63,0,1,0,1,1,.6,.9,.55,.63]],
+ 5:[[.31,.54,0,.28,.28,.38,.34,.6,.41,1,0,1],[.66,.54,.78,.29,1,.29,1,1,.57,1,.63,.63]]
+}
 const ginkgoParts={
  2:[[.53,.44,.37,0,1,0,1,1,.76,1,.67,.82,.56,.68,.47,.49,.49,.31]],
  3:[[.76,.58,.38,0,1,0,1,1,.67,1,.73,.82,.73,.58,.62,.37,.48,.24]],
@@ -708,7 +770,7 @@ function drawEmber(e,im,w,h){
   const base=document.createElement('canvas')
   base.width=im.naturalWidth;base.height=im.naturalHeight
   const ctx=base.getContext('2d');ctx.drawImage(im,0,0)
-  const parts=(lava?lavaParts:sea?reefParts:gold?ginkgoParts:emberParts)[e.i].map(([x,y,...pts])=>{
+  const parts=(lava?lavaParts:sea?reefParts:moon?moonParts:gold?ginkgoParts:emberParts)[e.i].map(([x,y,...pts])=>{
    const layer=base.cloneNode(),pen=layer.getContext('2d'),path=new Path2D()
    for(let j=0;j<pts.length;j+=2)path.lineTo(pts[j]*base.width,pts[j+1]*base.height)
    pen.clip(path);pen.drawImage(im,0,0)
@@ -725,7 +787,7 @@ function drawEmber(e,im,w,h){
  }
  for(const {layer,x,y} of rig.parts){
   const side=x<.5?-1:1,flap=Math.sin(t*(e.i===2?15:e.slam?11:4)+e.start)
-  const angle=gold?(e.i===8?Math.sin(t*3.6+y*9)*(e.lunge?.08:.044):e.i===5?side*(.1*flap-.27*Math.sin((e.slam?clamp(1-(e.slam-t)/.92,0,1):0)*Math.PI)):e.i===2?.25*flap:.08*Math.sin(t*6+e.start)):lava?(e.i===5?side*.2*Math.sin(t*(e.slam?13:7)):Math.sin(t*6+e.start)*(e.cast>t?.26:.08)):sea?Math.sin(t*(e.i===4?9:4.6)+e.start+x*7)*(e.i===8?(e.slam?.091:.035):e.i===5?.14:.105):e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
+  const angle=moon?side*(e.i===5?.175:.2)*flap:gold?(e.i===8?Math.sin(t*3.6+y*9)*(e.lunge?.08:.044):e.i===5?side*(.1*flap-.27*Math.sin((e.slam?clamp(1-(e.slam-t)/.92,0,1):0)*Math.PI)):e.i===2?.25*flap:.08*Math.sin(t*6+e.start)):lava?(e.i===5?side*.2*Math.sin(t*(e.slam?13:7)):Math.sin(t*6+e.start)*(e.cast>t?.26:.08)):sea?Math.sin(t*(e.i===4?9:4.6)+e.start+x*7)*(e.i===8?(e.slam?.091:.035):e.i===5?.14:.105):e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
   c.save();c.translate((x-.5)*w,(y-1)*h);c.rotate(angle)
   c.scale(lava&&e.i===5?.91+.09*Math.cos(t*7):!lava&&!sea&&e.i===2?.82+.19*flap:1,1)
   c.drawImage(layer,-x*w-side*w*(lava?.008:sea?.009:e.i===2?.035:.014),-y*h,w,h);c.restore()
@@ -791,9 +853,11 @@ function creature(e){
  }
  if(gold&&e===mid){tilt=.022*wave;stretch=1+.022*wave-.06*strike}
  if(gold&&e===finalBoss){lift=e.slam&&e.skill===2?8*Math.abs(Math.sin(t*16)):0;tilt=e.slam&&e.skill===2?-.09:.014*wave}
+ if(moon&&e===mid){lift=e.lift;tilt=e.slam&&e.skill===1?.16*Math.sin(wind*Math.PI):.035*wave}
+ if(moon&&e===finalBoss){lift=0;tilt=.018*wave;stretch=1+.018*wave+.035*Math.sin(wind*Math.PI)}
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ const pad=moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
  c.save();c.translate(e.x,y+(sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
@@ -821,7 +885,7 @@ function creature(e){
    c.drawImage(im,d<0?0:im.naturalWidth*.69,0,im.naturalWidth*.31,im.naturalHeight,d<0?-w*.31:0,-h*.49,w*.31,h);c.restore()
   }
   c.drawImage(im,im.naturalWidth*.30,0,im.naturalWidth*.40,im.naturalHeight,-w*.20,-h,w*.40,h)
- }else if((sunset||gold)&&!reduced&&im.naturalWidth&&(gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
+ }else if((moon||sunset||gold)&&!reduced&&im.naturalWidth&&(moon?moonParts:gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
  if(e.enraged)c.scale(unitScale,unitScale)
  if(e.enraged&&!lava&&!sea&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
@@ -943,7 +1007,7 @@ function draw(){bars.length=0
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
+ if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
@@ -963,7 +1027,7 @@ function draw(){bars.length=0
  }
  const activeBoss=mid.hp>0?mid:finalBoss
  if(activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
- if(lava)fireFX();else if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(sea||dew)waterFX();else if(bloom)gardenFX()
+ if(moon)moonFX();else if(lava)fireFX();else if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(sea||dew)waterFX();else if(bloom)gardenFX()
  for(const o of sparks)renderPulse(o)
  for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  
