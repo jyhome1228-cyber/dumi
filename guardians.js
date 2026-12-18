@@ -67,15 +67,44 @@ const DumiGuardians=(()=>{
  function reward(r,id,hidden=false){
   const g=info(r,id);return g?.rank?bondPanel(g,hidden):''
  }
- function reveal(g){
-  const d=document.createElement('dialog');
-  d.className='guardian-draw';d.setAttribute('aria-label','수집 결과');
-  const won=['friend','complete','duplicate'].includes(g.outcome);
-  const note=g.outcome==='duplicate'?'영혼 조각은 수호자를 각성할 때 사용해요.':won?perk(g.id)+' · 소환 없이도 적용돼요.':g.pieces>=20?'송곳니 20개를 모았어요. 이제 교환할 수 있어요!':'전용 송곳니 '+g.pieces+' / 20';
-  d.innerHTML=`<small>${g.name}</small><div class="draw-light"><img alt="" src="${g.art||'assets/crystal.webp'}"></div><div class="draw-text"><strong>${messages[g.outcome]}</strong><p>${note}</p></div><button autofocus>확인</button>`;
-  d.dataset.result=g.outcome;
-  d.onclick=e=>{if(e.target.closest('button'))d.close()};
-  d.onclose=()=>d.remove();document.body.append(d);d.showModal()
+ function reveal(g,refresh){
+  const d=document.createElement('dialog'),kind=g.outcome;
+  const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
+  const note=kind==='duplicate'?'각성에 쓰는 영혼 조각 · 보유 '+records.soulPieces+'개':
+   !item&&!miss?perk(g.id)+' · 소환하지 않아도 적용돼요.':
+   g.pieces>=20?'송곳니 20개를 모았어요. 이제 교환할 수 있어요!':
+   miss?'수호자와 송곳니를 얻지 못했어요.':'20개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
+  const icon=kind==='piece'?
+   '<path fill="#418baa" d="M26 23L43 8 80 16Q91 63 15 95Q47 59 26 23"/><path fill="#c5faff" d="M31 22L49 11 72 15Q80 56 15 95Q48 53 31 22"/><path fill="white" d="M36 24L52 23Q57 55 15 95Q46 52 36 24"/><path fill="#fddb83" d="M24 20L44 4 81 12 84 29 55 40 28 33Z"/><path fill="#ae712d" d="M28 25L56 31 83 21 84 29 55 40 28 33Z"/><path fill="#19798b" d="M45 26L54 14 65 23 56 36Z"/>':
+   '<path fill="#8556dc" d="M12 42L51 4 90 42 50 97Z"/><path fill="#e6baff" d="M12 42L51 4 34 45 50 97Z"/><path fill="#faf1ff" d="M34 45L51 4 68 45 50 77Z"/><path fill="#bb86ff" d="M50 97L68 45 90 42Z"/>';
+  d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
+  d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
+   <div class="seal"></div><img alt="" src="${g.art||'assets/crystal.webp'}">
+   ${item?'<svg viewBox="0 0 100 100">'+icon+'</svg>':''}
+   ${Array.from({length:miss?6:12},(_,i)=>'<i style="--angle:'+i*(miss?60:30)+'deg;--reach:'+(i%2?36:47)+'%"></i>').join('')}
+   </div><div class="draw-text" aria-live="polite"><strong>수집 시도 중…</strong><p></p></div><button autofocus>바로 보기</button>`;
+  const button=d.querySelector('button');
+  let timer;
+  function finish(){
+   if(!d.open||d.dataset.result)return;
+   clearTimeout(timer);
+   d.dataset.result=kind;
+   d.querySelector('strong').textContent=miss?'아쉽게 놓쳤어요':messages[kind];
+   d.querySelector('p').textContent=note;
+   if(miss||kind==='piece'){
+    const bar=document.createElement('div');
+    bar.className='fang-meter';
+    bar.innerHTML='<span><b style="--amount:'+g.pieces/20+';--start:'+(g.pieces-Number(!miss))/20+'"></b></span>송곳니 '+g.pieces+' / 20';
+    d.querySelector('.draw-text').append(bar)
+   }
+   button.textContent='확인';
+   window.DumiAudio?.play(miss?'forge-loss':kind==='piece'?'gift-pick':kind==='duplicate'?'gift-chain':'forge-win')
+  }
+  button.onclick=()=>d.dataset.result?d.close():finish();
+  d.onclose=()=>{clearTimeout(timer);d.remove();refresh()};
+  document.body.append(d);d.showModal();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  else{timer=setTimeout(finish,420);window.DumiAudio?.play('gift-block')}
  }
  function bindBonds(panel){
   panel.querySelectorAll('[data-bond]').forEach(btn=>{
@@ -90,20 +119,21 @@ const DumiGuardians=(()=>{
     Object.assign(records,copy);
     const g=info(records,id),book=box.dataset.book==='true',hidden=box.dataset.hidden==='true';
     const sheet=box.closest('.boss-sheet');
-    box.outerHTML=bondPanel(g,hidden,book);
-    if(book){
-     sheet.dataset.changed='yes';
-     if(g.owned){
-      sheet.querySelector('.guardian-card').outerHTML=card(records,id);
-      sheet.querySelector('.folio-perk span').textContent='수집 완료 · 적용 중';
-     }
-     bindBonds(sheet);
-     if(g.owned)bind(sheet,()=>{sheet.close()});
-    }else if(hidden)bindBonds(panel);else bind(panel);
-    const next=(sheet||panel).querySelector(`[data-bond="${id}"]`);
-    if(next){next.disabled=true;setTimeout(()=>{if(next.isConnected)next.disabled=false},550)}
-    reveal(g);
-    window.DumiAudio?.play(['friend','duplicate','complete'].includes(g.outcome)?'forge-win':g.outcome==='piece'?'gift-pick':'pickup')
+    reveal(g,()=>{
+     if(!box.isConnected||owner!==records)return;
+     box.outerHTML=bondPanel(g,hidden,book);
+     if(book){
+      sheet.dataset.changed='yes';
+      if(g.owned){
+       sheet.querySelector('.guardian-card').outerHTML=card(records,id);
+       sheet.querySelector('.folio-perk span').textContent='수집 완료 · 적용 중';
+      }
+      bindBonds(sheet);
+      if(g.owned)bind(sheet,()=>{sheet.close()});
+     }else if(hidden)bindBonds(panel);else bind(panel);
+     const next=(sheet||panel).querySelector(`[data-bond="${id}"]`);
+     next?.focus({preventScroll:true})
+    });
    }
   })
  }

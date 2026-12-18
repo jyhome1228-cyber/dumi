@@ -246,22 +246,57 @@ html body #game #overlay #dialog .guardian-reward.bond-box .draw-actions button,
  html body .guardian-reward.bond-box:not([data-book=true]){grid-template-columns:30% minmax(0,1fr)!important}
  .guardian-reward.bond-box .draw-actions{grid-column:1/-1}
 }
-.guardian-draw{box-sizing:border-box;margin:auto;padding:22px;color:#fff8de;background:radial-gradient(ellipse at 50% 36%,#357656,#0e382e 56%,#08231e);border:4px double #e3c77c;border-radius:16px;width:min(92vw,410px);max-height:94dvh;text-align:center;word-break:keep-all;font-family:inherit}
+.guardian-draw{--light:#ffe08a;--halo:#ffbd493d;box-sizing:border-box;margin:auto;padding:clamp(12px,3vh,22px);color:#fff8de;background:#092e28;border:4px double #e3c77c;border-radius:16px;width:min(92vw,410px);max-height:94dvh;text-align:center;word-break:keep-all;font-family:inherit}
 .guardian-draw::backdrop{background:#021814d9}
+.guardian-draw[data-result=miss]{--light:#cbdbe8;--halo:#6084ab30}
+.guardian-draw[data-result=piece]{--light:#8ffaff;--halo:#38ecff40}
+.guardian-draw[data-result=duplicate]{--light:#e9bcff;--halo:#be6eff50}
 .guardian-draw small{font-size:17px;font-weight:800}
-.guardian-draw .draw-light{display:grid;place-items:center;position:relative;height:min(34dvh,240px);isolation:isolate}
-.guardian-draw img{position:absolute;width:94%;height:92%;object-fit:contain;filter:drop-shadow(0 8px 12px #02181199)}
-.guardian-draw[data-result=miss] img{filter:grayscale(.8) brightness(.65)}
-.draw-light:before{content:"";position:absolute;height:78%;aspect-ratio:1;border-radius:50%;border:1px solid #ffe4a482;box-shadow:0 0 0 8px #ffe4a41a,0 0 36px #ffda7070,inset 0 0 45px #ffdf8266}
-.guardian-draw strong{color:#ffe499;font-size:22px}
-.guardian-draw p{margin:8px 0 16px;font-size:15px}
+.guardian-draw .draw-light{display:grid;place-items:center;position:relative;height:min(33dvh,228px);contain:paint;background:radial-gradient(ellipse,var(--halo),transparent 70%)}
+.guardian-draw .seal,.guardian-draw .draw-light i{position:absolute;height:84%;aspect-ratio:1;color:var(--light)}
+.guardian-draw .seal{border-radius:50%;border:3px double currentColor;opacity:.62}
+.guardian-draw .seal:before,.guardian-draw .seal:after{content:"";position:absolute;inset:14%;border:1px solid currentColor;transform:rotate(45deg)}
+.guardian-draw .seal:after{transform:rotate(0)}
+.guardian-draw .draw-light i{transform:rotate(var(--angle));opacity:0}
+.guardian-draw .draw-light i:before{content:"";position:absolute;top:calc(50% - var(--reach));left:50%;width:11px;height:17px;background:currentColor;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+.guardian-draw img,.guardian-draw svg{position:absolute;width:91%;height:88%;object-fit:contain}
+.guardian-draw svg{height:57%;opacity:0}
+.guardian-draw[data-result] svg{opacity:1}
+.guardian-draw:is([data-result=piece],[data-result=duplicate]) img{opacity:.13}
+.guardian-draw[data-result=miss] img{opacity:.48;transform:scale(.84)}
+.guardian-draw[data-result=miss] .seal{opacity:0}
+.guardian-draw .draw-text{min-height:96px;display:grid;align-content:center;gap:5px}
+.guardian-draw strong{color:var(--light);font-size:21px}
+.guardian-draw p{margin:0;font-size:14px;line-height:1.4}
+.guardian-draw .fang-meter{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--light)}
+.fang-meter span{width:36%;border-radius:4px;background:#041917;overflow:hidden}
+.fang-meter b{display:block;height:6px;background:currentColor;transform-origin:left;transform:scaleX(var(--amount))}
 .guardian-draw button{background:linear-gradient(#178952,#106039);border:1px solid #efce78;border-radius:8px;font:inherit;font-weight:800;color:#fff8de;min-height:46px;width:100%;cursor:pointer}
+@media(max-height:450px){
+ .guardian-draw{padding:8px 16px}
+ .guardian-draw .draw-light{height:clamp(55px,94dvh - 191px,145px)}
+ .guardian-draw .draw-text{min-height:84px;gap:2px}
+ .guardian-draw strong{font-size:18px}
+}
 @media(prefers-reduced-motion:no-preference){
- .guardian-draw img{animation:drawBoss .78s ease-out both}
- .guardian-draw .draw-text{animation:bondReveal .28s .56s both}
- .guardian-draw .draw-light:before{animation:drawHalo .85s both}
- @keyframes drawBoss{0%{opacity:0;transform:scale(.25)}55%{filter:brightness(0);transform:scale(.8)}78%{filter:brightness(1.8);transform:scale(1.06)}}
- @keyframes drawHalo{0%{transform:scale(.1)}60%{background:#ffeda6;transform:scale(.7)}100%{transform:scale(1)}}
+ .guardian-draw:not([data-result]) .seal{animation:sealGather .42s ease-in both}
+ .guardian-draw:not([data-result]) img{animation:sealHold .42s both}
+ .guardian-draw[data-result] .draw-text{animation:sealRise .2s ease-out}
+ .guardian-draw[data-result] .draw-light i{animation:sealDust .68s ease-out both}
+ .guardian-draw[data-result=miss] .draw-light i{animation:sealFall .58s ease-in both}
+ .guardian-draw[data-result=miss] img{animation:sealEscape .4s both}
+ .guardian-draw[data-result=miss] .seal{animation:sealBreak .32s both}
+ .guardian-draw:is([data-result=friend],[data-result=complete]) img,.guardian-draw[data-result] svg{animation:sealWin .48s both}
+ .guardian-draw[data-result=piece] .fang-meter b{animation:fangGrow .55s ease-out}
+ @keyframes sealHold{to{opacity:.6;transform:scale(.8)}}
+ @keyframes sealGather{from{transform:scale(1.2) rotate(-90deg)}to{transform:scale(.62);opacity:1}}
+ @keyframes sealRise{from{opacity:0;transform:translateY(6px)}}
+ @keyframes sealDust{0%{opacity:0;transform:rotate(var(--angle)) scale(.35)}32%{opacity:1}100%{transform:rotate(var(--angle)) scale(1.34);opacity:0}}
+ @keyframes sealFall{from{opacity:1;transform:rotate(var(--angle)) scale(.74)}to{opacity:0;transform:translateY(32%) rotate(var(--angle))}}
+ @keyframes sealBreak{from{transform:scale(.62);opacity:1}to{transform:scale(1.03);opacity:0}}
+ @keyframes sealEscape{0%{transform:scale(.8)}25%{transform:translateX(-5%) scale(.91)}50%{transform:translateX(4%) scale(.9)}}
+ @keyframes sealWin{0%{transform:scale(.5);opacity:.35}53%{transform:scale(1.1)}}
+ @keyframes fangGrow{from{transform:scaleX(var(--start))}}
 }
 .guardian-reward.bond-box span{word-break:keep-all;text-wrap:balance}
 /* Match the footprint of neighboring guardians even without the collection crest. */
