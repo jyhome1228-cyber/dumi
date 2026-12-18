@@ -196,3 +196,77 @@ function openTutorial(fromSignup=false,continueRun){
  };
  enter(0);d.showModal();stick.focus();frame=requestAnimationFrame(tick)
 }
+
+
+const forestGuide=(()=>{
+ const key='dumi.hideVillageGuide'
+ let dismissed=false,timer
+ function hidden(){try{return localStorage.getItem(key)==='1'}catch{return false}}
+ const pages=[
+ ['첫 모험','초보자의 숲으로 떠나요','하단의 <b>던전</b>을 누르고 태초의 숲에서 <b>초보자의 숲</b>을 골라요.','처음엔 <b>이지</b>로 길을 익혀 보세요. 아이템을 얻으려면 노멀부터 도전해요.','오른쪽으로 이동해 중간보스를 쓰러뜨리면 최종보스에게 가는 길이 열려요.'],
+ ['이동','발판을 오르고 내려가요','<b>← →</b>로 이동하고 <b>Space</b> 또는 <b>↑</b>로 점프해요. 공중에서 한 번 더 누르면 이단 점프!','높은 발판에서 <b>↓ + Space</b>를 누르면 아래층으로 내려가요.','모바일에서는 왼쪽 스틱으로 움직이고 오른쪽 점프 버튼을 눌러요.'],
+ ['전투','적을 모아 한 번에 공격해요','<b>D</b>를 길게 누르면 연속 공격해요. 적이 몰리면 <b>F</b>로 범위 공격을 써 보세요.','<b>Shift</b>로 돌진하고 <b>S</b>로 내려찍어요. 체력이 낮아지면 <b>E</b>로 회복해요.','기술을 쓰면 MP가 줄어요. 모바일에서는 화면의 기술 버튼을 누르세요.'],
+ ['보스전','공격 신호부터 살펴보세요','바닥에 경고 표시가 생기면 옆으로 빠져나오세요. 낮게 오는 파동은 점프로 넘어요.','폭발 전에 안전 지대가 나타나면 그 안으로 이동해요. 공격이 끝난 틈에 다시 접근하세요.','던전 선택 화면의 <b>클리어 목표</b>에서 이번에 만날 보스를 확인할 수 있어요.'],
+ ['성장','경험치를 모아 튜미까지','던전을 클리어해 경험치와 BP를 모아요. 마을 왼쪽 위에서 다음 전직까지 남은 성장을 확인해요.','<b>전직</b>은 Lv.20, 40, 60에 열려요. 듀미에서 듀듀미, 듀듀듀미를 거쳐 튜미가 돼요.','<b>스탯</b>에서 포인트를 배분하고 <b>아이템</b>에서 모은 전리품과 소환서를 확인해요.'],
+ ['수집','소환과 뽑기를 구분해요','<b>소환</b>에서 몬스터 전용 소환서 1장을 쓰면 30% 확률로 해당 몬스터를 얻어요.','<b>뽑기</b>는 한 번에 1,000 BP예요. 보스 1%, 일반몹 3%, 소환서 20%, BP 50%, 꽝 26%예요.','<b>보스 도감</b>과 <b>몬스터 도감</b>에서 수집 결과를 확인해요. 조작이 낯설면 아래에서 연습해 보세요.']
+ ]
+ function open(){
+  if(document.getElementById('villageGuide'))return
+  const d=document.createElement('dialog')
+  d.id='villageGuide';d.setAttribute('aria-label','듀미의 숲 튜토리얼')
+  d.style.cssText='padding:0;width:min(540px,94vw);max-width:94vw;max-height:94dvh;overflow:auto;border:2px solid #c5a464;border-radius:19px;background:#103c31;box-shadow:0 18px 72px #001c1cef;color:#fff6dc;touch-action:pan-y'
+  const ui=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
+  ui.innerHTML=`<style>
+  *{box-sizing:border-box}article{font:600 15px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(130deg,#1d5845,#082e27);padding:clamp(13px,4vw,23px);border-radius:16px}
+  header,footer,nav,section{display:flex;align-items:center;gap:9px}header,footer{justify-content:space-between}header{color:#ffe39d;font-size:17px}button{cursor:pointer;min-height:42px;padding:6px 14px;font:inherit;letter-spacing:inherit;border:1px solid #b6995a;border-radius:10px;background:linear-gradient(#275d4c,#133e35);color:inherit}button:focus-visible{outline:3px solid #86ffe0}button:disabled{opacity:.45;cursor:default}header button{padding:0;width:42px;font-size:22px}nav{gap:5px;margin:12px 0}nav button{padding:0;flex:1;min-height:34px;font-size:13px;border-color:#639380}nav button[aria-current=true],.gold{background:linear-gradient(#fff2ae,#edb448);color:#203425;border-color:#ffe899;font-weight:850}
+  main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}.hide{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:#c1dcd1;font-size:13px;padding:0 5px}.end{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.end button:last-child{color:#ffe49e}output{font-size:13px}
+  @media(max-width:410px),(max-height:520px){article{font-size:14px;padding:12px}main{padding:11px}section img{width:46px;height:46px}nav{margin:8px 0;gap:3px}nav button{font-size:11px}p{padding:7px 0}footer{margin-top:9px}}
+  @media(max-height:480px) and (min-width:640px){article{padding:8px}header button{min-height:30px}section img{display:none}section{margin:0}h2{font-size:17px}small{display:none}p{padding:4px}main{padding:7px}nav{margin:4px 0}button{min-height:34px}.end{margin:0}}
+  </style><article><header>✧ 듀미의 숲 튜토리얼<button aria-label="이번만 닫기">×</button></header>
+  <nav>${pages.map(p=>'<button>'+p[0]+'</button>').join('')}</nav>
+  <main aria-live="polite"></main><footer><button>이전</button><button class="gold"></button></footer>
+  <div class="end"><button class="hide">앞으로 보지 않기</button><button class="hide">전투 연습하기</button></div><output></output></article>`
+  const q=s=>ui.querySelector(s),tabs=[...ui.querySelectorAll('nav button')]
+  let i=0
+  function paint(n){
+   i=n
+   tabs.forEach((b,k)=>b.setAttribute('aria-current',String(k===i)))
+   const [topic,title,...tips]=pages[i]
+   q('main').innerHTML='<section><img alt=""><div><small>'+topic+' · '+(i+1)+' / '+pages.length+'</small><h2>'+title+'</h2></div></section>'+tips.map(t=>'<p>'+t+'</p>').join('')
+   const img=q('img');img.onerror=()=>img.hidden=true;img.src=jobSprites[[0,0,1,2,3,3][i]]
+   q('footer button').disabled=i===0;q('.gold').textContent=i===pages.length-1?'마을로 가기':'다음'
+   q('.hide').textContent=hidden()?'자동 표시 다시 켜기':'앞으로 보지 않기'
+  }
+  const close=()=>{dismissed=true;d.close();d.remove()}
+  q('header button').onclick=close;d.oncancel=e=>{e.preventDefault();close()}
+  tabs.forEach((b,k)=>b.onclick=()=>paint(k))
+  q('footer button').onclick=()=>paint(i-1)
+  q('.gold').onclick=()=>i===pages.length-1?close():paint(i+1)
+  q('.hide').onclick=()=>{
+   try{if(hidden())localStorage.removeItem(key);else localStorage.setItem(key,'1');close()}
+   catch{q('output').textContent='브라우저에 설정을 저장할 수 없어요.'}
+  }
+  q('.end button:last-child').onclick=()=>{close();openTutorial()}
+  d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'&&i<pages.length-1)paint(i+1);if(e.key==='ArrowLeft'&&i)paint(i-1)}
+  paint(0);document.body.append(d);d.showModal()
+ }
+ function mount(){
+  const settings=document.getElementById('gameSettings')
+  if(settings&&!settings.querySelector('#guideReplay')){
+   const b=document.createElement('button');b.id='guideReplay';b.type='button';b.textContent='튜토리얼 다시 보기'
+   b.style.cssText='width:100%;padding:10px;background:#155741;color:#ffebac;border:1px solid #bd9d5a;border-radius:9px;font-weight:700'
+   settings.querySelector('.settings-body')?.append(b)
+   const update=()=>{b.hidden=mode!=='ready'}
+   new MutationObserver(update).observe(settings,{attributes:true,attributeFilter:['open']})
+   b.onclick=()=>{settings.close();open()}
+  }
+  clearTimeout(timer)
+  function tryOpen(){
+   if(dismissed||mode!=='ready'||hidden()||document.getElementById('villageGuide'))return
+   if(window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||document.querySelector('dialog[open]:not(#dialog)')){timer=setTimeout(tryOpen,350);return}
+   open()
+  }
+  timer=setTimeout(tryOpen,150)
+ }
+ return {mount,open,nextVisit(){dismissed=false}}
+})()
