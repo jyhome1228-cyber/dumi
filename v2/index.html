@@ -1703,6 +1703,7 @@ if(zone?.mid)names[5]=zone.mid.name
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+if(routeId===0)Object.assign(widths,{2:52,3:62,4:62,5:150,8:268})
 if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
 else if(celestial&&routeId!==17)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
@@ -1906,7 +1907,7 @@ function creature(e){
   c.drawImage(im,im.naturalWidth*.30,0,im.naturalWidth*.40,im.naturalHeight,-w*.20,-h,w*.40,h)
  }else if((moon||sunset||gold)&&!reduced&&im.naturalWidth&&(moon?moonParts:gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
- if(e.enraged)c.scale(unitScale,unitScale)
+ if(e.enraged&&routeId!==0)c.scale(unitScale,unitScale)
  if(e.enraged&&!lava&&!sea&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
   oval(x,v,3,3,'#ffbb49')
@@ -1925,7 +1926,7 @@ function creature(e){
    warn(x,93,wind)
    if(e.i===8&&e.skill===0){
     const v=216+340*wind*wind
-    window.MonsterArt?.shot(c,0,x,v,Math.PI/2,69)
+    window.MonsterArt?.shot(c,0,x,v,Math.PI/2,routeId===0?41:69)
    }else label('!',x,545)
   }
  }
@@ -2034,14 +2035,14 @@ function paintedAttacks(){
   if(e.hp<=0||e.x<cam-200||e.x>cam+W+200)continue
   const w=widths[e.i],id=artFX.theme(routeId,e.i),y=e.y-(e.lift||0)
   const until=Math.max(e.slam||0,e.wind||0,e.cast||0,e.guard||0)
-  if(until>t&&!(sea||dew))artFX.gather(c,id,e.x,y-w*.39,w,clamp(1-(until-t)/.95,0,1),reduced?0:t,e.i>=5)
+  if(until>t&&!(sea||dew))artFX.gather(c,id,e.x,y-w*.39,routeId===0?Math.min(w,106):w,clamp(1-(until-t)/.95,0,1),reduced?0:t,e.i>=5)
   else if(e.rush>t)artFX.shot(c,id,e.x+e.dir*w*.39,y-w*.32,e.dir<0?Math.PI:0,w*.82)
-  if(t-e.contactFX<.23)artFX.shot(c,id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,54,1-(t-e.contactFX)/.23)
+  if(t-e.contactFX<.23)artFX.shot(c,id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
   if(t-e.bloomAt<.46)artFX.rise(c,0,e.x,y,180,114,t-e.bloomAt,e.bloomAt+.46-t,reduced)
   if(routeId===0&&e.impact>t&&e.targets&&!(e===mid&&e.skill===0)){
    for(const [i,x] of e.targets.entries()){
     c.save();c.translate(x,584);if(i%2)c.scale(-1,1)
-    artFX.rise(c,id,0,0,172,i===1?154:112+i*7,t-e.impact+.35,e.impact-t,reduced);c.restore()
+    artFX.rise(c,id,0,0,110,i===1?93:71+i*4,t-e.impact+.35,e.impact-t,reduced);c.restore()
    }
   }
  }
@@ -2271,7 +2272,7 @@ function draw(){bars.length=0;plates.length=0
  else fieldSpells(window.MonsterArt)
  for(const o of sparks)renderPulse(o)
  paintedAttacks()
- for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),58)
+ for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
  drawMonsterNames();hero();paintSkills();paintDrops()
