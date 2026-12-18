@@ -193,7 +193,8 @@ if(!endless){
  locationBar.append(district)
 }
 
-let terrain=new Image;terrain.src=routeId===10?'astral/terrace.webp':'ledge.webp'
+const stoneDeck=celestial&&routeId!==11&&routeId!==17
+let terrain=new Image;terrain.src=stoneDeck?'astral/terrace.webp':'ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
  if(!celestial&&!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
@@ -1663,29 +1664,14 @@ function tile(id,img,sx,sy,sw,sh,x,y,w,h){
  c.drawImage(img,sx,sy,sw,sh,x,y,w,h)
 }
 function floor([a,b,y]){
- if(routeId===10){
+ if(stoneDeck){
   if(y===584){
-   c.fillStyle='#191737';c.fillRect(cam,y,W,145)
+   c.fillStyle=ancient?.colors[2]||'#191737';c.fillRect(cam,y,W,145)
    for(let x=Math.floor(cam/750)*750;x<cam+W;x+=750)
     tile('star-base',terrain,155,204,1862,380,x,y-12,751,148)
   }else if(b>=cam&&a<=cam+W){
    const h=Math.min(104,(b-a)*.2)
    tile('star-bridge',terrain,0,200,2172,432,a,y-h*.083,b-a,h)
-  }
-  return
- }
- if(celestial){
-  const left=Math.max(a,Math.floor(cam)-2),right=Math.min(b,Math.ceil(cam+W)+2),h=y===584?160:31
-  const g=c.createLinearGradient(0,y,0,y+h)
-  if(ancient)ancient.colors.forEach((color,i)=>g.addColorStop([0,.22,1][i],color))
-  else {g.addColorStop(0,thunderTemple?'#ffe499':'#fff9e9');g.addColorStop(.22,thunderTemple?'#9684d3':'#e8dcce');g.addColorStop(1,thunderTemple?'#332659':'#81749d')}
-  c.fillStyle=g;c.fillRect(left,y,right-left,h)
-  c.fillStyle='#97612f';c.fillRect(left,y+4,right-left,4)
-  c.fillStyle='#ffd36d';c.fillRect(left,y+4,right-left,2)
-  for(let x=a+64;x<b-10;x+=128){
-   if(x<left||x>right)continue
-   c.fillStyle='#80708c55';c.fillRect(x,y+8,2,h-8)
-   c.save();c.translate(x,y+14);c.rotate(Math.PI/4);c.fillStyle='#ca892d';c.fillRect(-7,-7,14,14);c.fillStyle='#27bcb6';c.fillRect(-4,-4,8,8);c.restore()
   }
   return
  }
@@ -2388,9 +2374,29 @@ async function startField(){
   box.querySelector('button').onclick=startField
   return
  }
- if(lava||sea||frost||whaleGarden){
+ if(stoneDeck&&routeId!==10){
+  // Shift the stone and crystal hues once, preserving gold trim and ivory highlights.
+  const deck=document.createElement('canvas')
+  deck.width=terrain.naturalWidth;deck.height=terrain.naturalHeight
+  const brush=deck.getContext('2d')
+  brush.drawImage(terrain,0,0)
+  let pixels
+  try{pixels=brush.getImageData(0,0,deck.width,deck.height)}catch{}
+  if(pixels){
+  const d=pixels.data
+  const tint=({9:[82,152,206],12:[179,104,48],13:[81,169,203],14:[40,150,173],15:[161,35,91],16:[188,58,26],18:[67,107,156],19:[131,154,187],20:[102,77,190]})[routeId]||[98,79,164]
+  for(let k=0;k<d.length;k+=4){
+   const r=d[k],g=d[k+1],b=d[k+2]
+   if(!d[k+3]||b<=r||b<=g)continue
+   const base=Math.min(r,g),sat=(b-base)/160
+   for(let j=0;j<3;j++)d[k+j]=base+sat*tint[j]
+  }
+  brush.putImageData(pixels,0,0);terrain=deck
+  }
+ }
+ if(lava||sea||frost||whaleGarden||routeId===17||routeId===11){
   const sheet=document.createElement('canvas');sheet.width=terrain.naturalWidth;sheet.height=terrain.naturalHeight
-  const ctx=sheet.getContext('2d');ctx.filter=eternal?"hue-rotate(102deg) saturate(.58) brightness(.78)":dusk?"hue-rotate(-66deg) saturate(1.32) brightness(.8)":eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
+  const ctx=sheet.getContext('2d');ctx.filter=routeId===17?"saturate(.58) brightness(.89)":routeId===11?"hue-rotate(-58deg) saturate(.85)":eternal?"hue-rotate(102deg) saturate(.58) brightness(.78)":dusk?"hue-rotate(-66deg) saturate(1.32) brightness(.8)":eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
   ctx.globalCompositeOperation='source-atop';ctx.fillStyle=eternal?"#1745634b":dusk?"#76213056":eclipse?"#18182747":brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
   terrain=sheet
  }
