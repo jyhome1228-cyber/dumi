@@ -76,7 +76,7 @@ const DumiGuardians=(()=>{
    el.style.setProperty('--aura',g.color);el.setAttribute('aria-label',g.name+' 동행');
    const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
    img.src=g.art||'assets/crystal.webp';el.append(img);
-   const pet={g,el,img,side,u:me.u+65*side,v:me.v-30,next:g.level<10?Infinity:2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:1+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
+   const pet={g,el,img:window.ancientMotion?.(img)||img,source:img,side,u:me.u+65*side,v:me.v-30,next:g.level<10?Infinity:2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:1+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
    paint(pet);return pet
   });
   const flights=[],ticks=[];
@@ -84,6 +84,7 @@ const DumiGuardians=(()=>{
   const valid=q=>q.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0);
   const live=q=>valid(q)&&targets().includes(q);
   function fire(pet,to,from,delay,skill,awake){
+   if(!delay)pet.source.strike?.();
    const orb=node('guardian-orb');orb.hidden=true;orb.style.setProperty('--aura',pet.g.color);
    if(!skill)orb.classList.add('small-shot');
    if(awake)orb.classList.add('awake-shot');
