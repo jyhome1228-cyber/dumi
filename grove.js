@@ -1065,7 +1065,7 @@ function openGrove(wreck=false){
    if(elite){
     for(let k=0;k<rewardScale();k++)DumiCollection.captureHidden(records,elite.id);
     // damageEnemy already counted the defeat.
-    say(elite.name+' 획득!')
+    say(elite.name+' 격파!')
    }
    grantBossBP(false,elite?300:DumiRecords.forestBP(state.mapStage));
    DumiRecords.save(gameStorage,records)

@@ -64,7 +64,7 @@ const DumiHub=(()=>{
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
    title='다음 모험 · '+mapConfig(n+1).name;
-   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 수정체를 모아 듀미를 구출하세요.';
+   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 수정체로 강화 BP를 모으세요.';
    label='다음 던전';action=()=>route(n+1);
   }else{
    title='수호자 수집';detail='도감에서 다음에 도전할 보스를 선택하세요.';label='보스 도감';action=()=>{returnMain();openRecords('bosses')};
@@ -84,10 +84,10 @@ const DumiHub=(()=>{
   if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),'송곳니 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
-  if(n)entries.push(['수정체 '+n+'개 개봉','듀미 구출',()=>openCrystal('ready')]);
+  if(n)entries.push(['수정체 '+n+'개 개봉','강화 BP 받기',()=>openCrystal('ready')]);
   if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
   if(!records.tutorialSeen&&!records.totalRuns)entries.push(['첫걸음의 숲','수정체 1개 획득',()=>openTutorial(true)]);
-  if(records.lifeDust>=5)entries.push(['가루로 확정 구출','마을 재화함',openTownWallet]);
+  if(records.lifeDust>=5)entries.push(['가루로 250 BP 교환','마을 재화함',openTownWallet]);
   const stage=pets.find(g=>!g.owned&&Number(g.id));
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
   if(!found&&forest!=null)entries.push([mapConfig(forest).name+' 클리어',forest===5?'첫 수호자 도전':mapConfig(forest+1).name+' 도전',()=>openStageBrief(forest,'ready',records.selectedDifficulty)]);
@@ -100,7 +100,7 @@ const DumiHub=(()=>{
   if($('hubMenu'))return;
   const d=document.createElement('dialog');d.id='hubMenu';d.setAttribute('aria-label','전체 메뉴');
   const p=DumiTown.progress(records);
-  d.innerHTML='<header><b>전체 메뉴</b><span>듀미 '+p.owned.length+'/46 · 수호자 '+goals().found+'/19</span><button aria-label="닫기">×</button></header>'+
+  d.innerHTML='<header><b>전체 메뉴</b><span>모험 성장 '+p.count+'/46 · 수호자 '+goals().found+'/19</span><button aria-label="닫기">×</button></header>'+
    groups.map(([name,ids])=>'<section><h2>'+name+'</h2><div>'+(name==='모험'&&$('openStoredCrystals')?[...ids,'openStoredCrystals']:ids).map(id=>{
     const el=$(id),icon=el.querySelector('.lobby-destination-art')?.innerHTML||'✦';
     return '<button data-link="'+id+'"><i aria-hidden="true">'+icon+'</i><b>'+(labels[id]||el.querySelector('b').textContent)+'</b>'+(el.classList.contains('member-locked')?'<small>로그인</small>':'')+'</button>'
@@ -123,7 +123,7 @@ const DumiHub=(()=>{
   function bosses(){bossBookFilter='all';openRecords('bosses')}
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/crystal.webp">',bosses);
   left.append($('squadOpen'),$('enhanceOpen'));
-  $('squadOpen').querySelector('img').src='assets/vector/dumi-0-1.svg';
+  $('squadOpen').querySelector('img').src='assets/dumi/mint0.webp';
   $('enhanceOpen').querySelector('img').src='assets/vector/xp.svg';
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>DumiLife.open(false));
   right.append($('lobbyGift'));

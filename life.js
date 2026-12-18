@@ -10,14 +10,15 @@ const DumiLife=(()=>{
   ['물빛 심해',180,330,'spiritDust',5,20],['영원의 불꽃',480,390,'soulPieces',2,35]
  ];
  const labels={growthFruit:'성장 열매',def1:'민트석',atk1:'산호석',drop04:'진홍 영약',spiritDust:'정령 조각',soulPieces:'영혼 조각',def3:'청옥석'};
- const owned=r=>DumiCollection.all.filter(c=>r.owned?.[c.id]>0);
- const power=(r,c)=>c.hp+5*DumiRecords.enhancement(r,c.id);
- const available=(r,ids)=>ids.length===3&&ids.every(id=>owned(r).some(c=>c.id===id)&&r.owned[id]>=ids.filter(k=>k===id).length);
- const strength=(r,ids)=>ids.reduce((sum,id)=>sum+power(r,DumiCollection.byId(id)),0);
+ const available=(r,ids)=>ids.length===1&&ids[0]==='starter';
+ const strength=r=>240+15*DumiRecords.enhancement(r,'starter')+Math.max(0,DumiCollection.growth(r)-15)*5;
+
+
+
  const duration=m=>m<60?m+'분':m/60+'시간';
  const clock=ms=>[3600,60,1].map((n,i)=>String(Math.floor(Math.ceil(Math.max(0,ms)/1000)/n)%(i?60:100)).padStart(2,'0')).join(':');
  function init(){
-  const now=Date.now(),starts={...records.lifeStarts},n=owned(records).length;
+  const now=Date.now(),starts={...records.lifeStarts},n=DumiCollection.growth(records);
   let changed=false;
   for(const [need,,id] of sites)if(n>=need&&!Number.isSafeInteger(starts[id])){starts[id]=now;changed=true}
   return !changed||commit({lifeStarts:starts})
@@ -29,7 +30,7 @@ const DumiLife=(()=>{
   Object.assign(records,copy);return true
  }
  function status(r,now){
-  const count=owned(r).length;
+  const count=DumiCollection.growth(r);
   const rows=sites.map(([need,name,id,m])=>{
    const start=r.lifeStarts?.[id],period=m*minute;
    const locked=count<need,age=locked||!Number.isSafeInteger(start)?0:Math.max(0,now-start);
@@ -42,7 +43,7 @@ const DumiLife=(()=>{
  }
  function dispatch(r,ids,index,now,random=Math.random){
   const route=routes[index];
-  if(!route||r.lifeTrip||owned(r).length<15||!available(r,ids)||strength(r,ids)<route[2])return null;
+  if(!route||r.lifeTrip||DumiCollection.growth(r)<15||!available(r,ids)||strength(r,ids)<route[2])return null;
   return {lifeTrip:{ids:[...ids],route:index,start:now,great:random()<.2,rare:random()*100<route[5]}}
  }
  function collect(r,now){
@@ -83,10 +84,10 @@ const DumiLife=(()=>{
   const anchor=document.getElementById('lobbyWorld');
   const d=document.createElement('dialog');d.id='lifePanel';d.setAttribute('aria-label','미션');
   document.body.append(d);
-  const q=s=>d.querySelector(s),list=owned(records).sort((a,b)=>power(records,b)-power(records,a));
+  const q=s=>d.querySelector(s);
   const prev=records.lifeTrip||records.lifeLast;
   let index=routes[prev?.route]?prev.route:0;
-  let ids=Array.isArray(prev?.ids)&&available(records,prev.ids)?[...prev.ids]:list.slice(0,3).map(c=>c.id);
+  const ids=['starter'];
   let note=init()?'':'저장 준비 중이에요. 잠시 후 다시 열어 주세요.';
   function draw(){
    const job=records.lifeTrip;
@@ -94,18 +95,18 @@ const DumiLife=(()=>{
    q('[role=status]').textContent=note;
    if(!travel){
     q('main').innerHTML='<p>오프라인에서도 최대 8시간까지 생산해요.</p>'+sites.map(([need,name,id,m],i)=>'<article><div><b>'+name+'</b><small>'+labels[id]+' · '+duration(m)+'마다 1개</small></div><span data-row="'+i+'"></span></article>').join('')+'<p>정령 조각 '+(records.spiritDust||0)+' / 10 · 10개마다 화염의 정령 1개로 자동 합성</p>';
-   }else if(list.length<15)q('main').innerHTML='<h3>탐험대 건설 중</h3><p>듀미 '+(15-list.length)+'종을 더 모으면 세 마리를 파견할 수 있어요.</p>';
+   }else if(DumiCollection.growth(records)<15&&!job)q('main').innerHTML='<h3>탐험 준비 중</h3><p>모험을 '+(15-DumiCollection.growth(records))+'회 더 클리어하세요.</p>';
    else{
     const [name,m,req,id,n,chance]=routes[index];
-    const team=ids.map(k=>DumiCollection.byId(k));
-    q('main').innerHTML=(job?'<h3>'+name+' · <span data-clock></span></h3>':'<div class="life-routes">'+routes.map(([title,min,hp],i)=>'<button data-route="'+i+'" aria-pressed="'+(i===index)+'">'+title+'<small>'+duration(min)+' · 체력 '+hp+'</small></button>').join('')+'</div>')+
+
+    q('main').innerHTML=(job?'<h3>'+name+' · <span data-clock></span></h3>':'<div class="life-routes">'+routes.map(([title,min,hp],i)=>'<button data-route="'+i+'" aria-pressed="'+(i===index)+'">'+title+'<small>'+duration(min)+' · 탐험력 '+hp+'</small></button>').join('')+'</div>')+
     '<p>'+labels[id]+' ×'+n+' · 대성공 20%로 2배 · 희귀 청옥석 '+chance+'%</p>'+
-    '<div class="life-team">'+team.map((c,i)=>'<label><img src="'+src(c.stage,1,false,c.color)+'" alt="">'+(job?'<b>'+c.name+'</b>':'<select aria-label="대원 '+(i+1)+'">'+list.map(o=>'<option value="'+o.id+'" '+(o.id===c.id?'selected':'')+'>'+o.name+' ×'+records.owned[o.id]+'</option>').join('')+'</select>')+'<small>체력 '+power(records,c)+'</small></label>').join('')+'</div>'+
-    (job?'<p>탐험 중인 듀미도 전투에 참여할 수 있어요.</p>':'<p>합산 체력 '+strength(records,ids)+' / '+req+' · 같은 종류도 보유한 수만큼 선택할 수 있어요.</p><button data-send></button>');
+    '<p>듀미 탐험력 '+strength(records)+' / '+req+' · 강화당 +15, 모험 성장 15 이후 단계당 +5</p>'+
+    (job?'<p>탐험 중에도 전투에 참여할 수 있어요.</p>':'<button data-send></button>');
     if(!job){
      const send=q('[data-send]'),valid=available(records,ids);
      send.disabled=!valid||strength(records,ids)<req;
-     send.textContent=!valid?'같은 듀미의 보유 수량이 부족해요':send.disabled?'체력이 부족해요':(prev&&index===prev.route&&ids.join()===prev.ids.join()?'다시 파견':'파견하기')+' · '+duration(m);
+     send.textContent=!valid?'듀미를 확인하세요':send.disabled?'탐험력이 부족해요':(prev&&index===prev.route&&ids.join()===prev.ids.join()?'다시 파견':'파견하기')+' · '+duration(m);
     }
    }
    tick()
@@ -113,12 +114,12 @@ const DumiLife=(()=>{
   function tick(){
    const now=Date.now(),state=status(records,now);
    state.rows.forEach((s,i)=>{
-    const el=q('[data-row="'+i+'"]');if(el)el.textContent=s.locked?s.need+'종 필요':'×'+s.units+' · '+(s.full?'가득 참':clock(s.left))
+    const el=q('[data-row="'+i+'"]');if(el)el.textContent=s.locked?s.need+'회 필요':'×'+s.units+' · '+(s.full?'가득 참':clock(s.left))
    });
    if(q('[data-clock]'))q('[data-clock]').textContent=state.done?'탐험 완료':clock(state.due-now);
    q('[data-claim]').disabled=!state.ready
   }
-  d.onchange=()=>{ids=Array.from(d.querySelectorAll('select'),e=>e.value);draw()};
+
   d.onclick=e=>{
    if(!anchor?.isConnected)return d.close();
    const b=e.target.closest('button');if(!b||b.disabled)return;

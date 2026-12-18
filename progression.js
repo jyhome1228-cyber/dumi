@@ -40,7 +40,7 @@ const achievements=[
  {id:'a-items',name:'보물 탐험가',desc:'아이템 누적 500개 수집',key:'items',goal:500,bp:800,tickets:2},
  {id:'a-clears',name:'숲의 전설',desc:'모험 누적 30회 성공',key:'clears',goal:30,bp:1500,tickets:5}
 ];
-const collection=[{goal:5,bp:200,tickets:1},{goal:10,bp:400,tickets:2},{goal:20,bp:800,tickets:3},{goal:30,bp:1200,tickets:5},{goal:40,bp:1800,tickets:8},{goal:46,bp:3000,tickets:10}].map(x=>({...x,id:'c-'+x.goal,name:'듀미 '+x.goal+'종 수집',desc:'도감 수집 보상'}));
+const collection=[{goal:5,bp:200,tickets:1},{goal:10,bp:400,tickets:2},{goal:20,bp:800,tickets:3},{goal:30,bp:1200,tickets:5},{goal:40,bp:1800,tickets:8},{goal:46,bp:3000,tickets:10}].map(x=>({...x,id:'c-'+x.goal,name:'모험 성장 '+x.goal+'단계',desc:'듀미 성장 보상'}));
 function normalize(r,now=new Date()){
  const old=r.progression||{},d=day(now),recent=Array.isArray(r.runs)?r.runs:[],tot=old.total||{};
  const oldBoss=Object.values(r.bossDefeats||{}).reduce((n,v)=>n+num(v),0);
@@ -70,7 +70,7 @@ function entries(r,tab='missions',now=new Date()){
  const claimedIds=long?p.weeklyClaimed:period?p.dailyClaimed:p.claimed;
  const stats=long?p.weekly:period?p.daily:p.total;
  return list.map((x,i)=>{
-  const value=tab==='collection'?Object.values(r.owned||{}).filter(n=>num(n)>0).length:stats[x.key];
+  const value=tab==='collection'?Math.max(num(r.legacyGrowth),num(r.clears)+num(r.growthCredit)):stats[x.key];
   const claimed=claimedIds.includes(x.id);
   return {...x,...deck[i],value:num(value),claimed,ready:!claimed&&value>=x.goal,equipped:p.title===x.id}
  })

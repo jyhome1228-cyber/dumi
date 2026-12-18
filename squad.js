@@ -16,7 +16,7 @@ const DumiSquad=(()=>{
 
   const mounts=[['whale','듀웨일'],['dragon','듀베일'],['theDragon','더듀베일']].filter(([id])=>r[id+'Owned']>0||r[id+'Trials']>0).map(([id,name])=>({id,name}));
   const gear=slot=>DumiMarket.gear.filter(g=>g.slot===slot&&r.gearOwned?.[g.id]===true);
-  return {main:[DumiCollection.byId('starter'),...DumiCollection.all.filter(o=>r.owned[o.id])],mount:mounts,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
+  return {main:[DumiCollection.starter],mount:mounts,spirit:DumiRecords.companions.filter(bag),gem:DumiRecords.gems.filter(bag),attack:gear('attack'),defense:gear('defense')}
  }
  function validate(obj,opt){
   const plan={};
@@ -65,7 +65,7 @@ const DumiSquad=(()=>{
    const row=k=>'<label>'+titles[k]+'<select data-key="'+k+'" '+(!opt[k].length?'disabled':'')+'>'+(!opt[k].length?'<option>미보유</option>':!['main','mount'].includes(k)?'<option value="">미편성</option>':'')+opt[k].map(o=>'<option value="'+o.id+'" '+(draft[k]===o.id?'selected':'')+'>'+o.name+(o.rank?' · '+element(o.id):o.slot?' +'+DumiMarket.stat(o):'')+'</option>').join('')+'</select></label>';
    dialog.innerHTML='<header><b>전투 편성</b><button data-act="recommend">추천 편성</button><button data-act="close" aria-label="닫기">×</button></header>'+
    '<aside>수집한 수호자는 전투 중 소환 버튼으로 불러올 수 있어요.</aside>'+
-   '<section class="squad-fields">'+['main','mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
+   '<section class="squad-fields">'+['mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
    '<p>수호자 기술 간격 '+fx.period+'초 · 피해 +'+fx.power+' · 회복 +'+fx.heal+'<br>원석과 정령은 보유 중에만 수호자를 지원해요. 듀브크는 직접 소환해요.</p>'+
    '<nav>'+[0,1,2].map(i=>'<button data-slot="'+i+'" aria-pressed="'+(slot===i)+'">편성 '+(i+1)+(records.squadPresets?.[i]?' ✓':'')+'</button>').join('')+'</nav>'+
    '<footer><button data-act="save">'+(preset()?'덮어쓰기':'저장')+'</button><button data-act="load" '+(preset()?'':'disabled')+'>불러오기</button><button data-act="apply">적용하기</button></footer><output role="status">'+message+'</output>';

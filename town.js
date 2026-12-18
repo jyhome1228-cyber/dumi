@@ -1,7 +1,7 @@
 // Collection milestones are derived from the current account, including legacy saves.
 const DumiTown=(()=>{
  const places=[
-  [1,'오두막','듀미 도감','dialogCollection'],
+  [1,'오두막','듀미 성장','dialogCollection'],
   [3,'열매 농장','열매 먹이기','feed'],
   [5,'부화장','알 부화하기','egg'],
   [8,'원석 광산','원석 거래','openMarket'],
@@ -14,9 +14,9 @@ const DumiTown=(()=>{
   [46,'전설의 숲','모험 기록실','dialogRecords']
  ];
  function progress(r){
-  const owned=DumiCollection.all.filter(c=>r.owned?.[c.id]>0);
-  const level=places.filter(([n])=>n<=owned.length).length;
-  return {owned,level,label:level===places.length?'MAX':'Lv.'+level,next:places[level]}
+  const count=DumiCollection.growth(r);
+  const level=places.filter(([n])=>n<=count).length;
+  return {count,level,label:level===places.length?'MAX':'Lv.'+level,next:places[level]}
  }
  function sky(date=new Date()){
   const hour=date.getHours(),season=['겨울','봄','여름','가을'][Math.floor((date.getMonth()+1)%12/3)];
@@ -55,16 +55,16 @@ const DumiTown=(()=>{
  }
  function open(images){
   if(mode!=='ready'||document.getElementById('townMap'))return;
-  const {owned,level,label,next}=progress(records),count=owned.length;
+  const {level,label,next,count}=progress(records);
   const pets=[...Array.from({length:15},(_,i)=>i+6),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g.owned);
   const friends=pets.filter(g=>g.hatched),egg=pets.find(g=>!g.hatched);
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();
-  const walkers=[images[1],...friends.slice(0,2).map(g=>g.art),...owned.slice(0,2).map(c=>src(c.stage,1,false,c.color))];
-  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="walletOpen">재화함</button><button id="lifeOpen">미션</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
+  const walkers=[images[1]];
+  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="walletOpen">재화함</button><button id="lifeOpen">미션</button><span>모험 성장 '+count+' / 46</span><button aria-label="닫기" data-exit>×</button></header>'+
    '<section data-season="'+scene[0]+'" data-light="'+scene[1]+'"><aside>'+scene.join(' · ')+'</aside>'+
    walkers.map((s,i)=>'<img class="town-walk" src="'+s+'" alt="" style="--i:'+i+'">').join('')+
-   '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'종')+'</small></button>').join('')+'</div></section>'+
+   '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'회')+'</small></button>').join('')+'</div></section>'+
    '<div class="town-track"><i style="width:'+(100*count/46)+'%"></i></div><footer><div aria-live="polite"></div><button id="townGo"></button></footer>';
   document.body.append(d);
   function markRewards(){
@@ -86,10 +86,10 @@ const DumiTown=(()=>{
    d.querySelectorAll('[data-site]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
    const [n,name,action,dest]=places[i],locked=i>=level;
    const pet=dest==='egg'?egg:dest==='feed'?friends.find(g=>g.level<29):null;
-   const detail=locked?'새 듀미 '+(n-count)+'종을 더 모으면 열려요':dest==='egg'?'부화 대기 중인 알 '+(pets.length-friends.length)+'개':dest==='feed'?'성장 열매 '+(records.growthFruit||0)+'개 보유':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'종':'모든 시설을 완성했어요!';
+   const detail=locked?'모험을 '+(n-count)+'회 더 클리어하면 열려요':dest==='egg'?'부화 대기 중인 알 '+(pets.length-friends.length)+'개':dest==='feed'?'성장 열매 '+(records.growthFruit||0)+'개 보유':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'회':'모든 시설을 완성했어요!';
    d.querySelector('footer div').innerHTML='<b>'+name+'</b><small>'+detail+'</small>';
    const book=['boss','egg','feed'].includes(dest)&&!pet;
-   go.textContent=!locked&&dest==="squadOpen"?"파견하기":locked?'듀미 도감':book?'보스 도감':action;
+   go.textContent=!locked&&dest==="squadOpen"?"파견하기":locked?'듀미 성장':book?'보스 도감':action;
    go.onclick=()=>{
     if(!locked&&dest==="squadOpen")return DumiLife.open(true);
     d.close();
@@ -114,9 +114,9 @@ function openTownWallet(){
  document.body.append(d);
  function draw(msg=''){
   const eggs=Object.values(records.guardianGrowth||{}).filter(g=>g?.egg).length;
-  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수정체',DumiCollection.pendingCrystals(records),'듀미 구출'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['듀브크 소환권',records.whaleTickets,'동반자 소환'],['생명의 가루',records.lifeDust,'5개로 확정 구출']];
+  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수정체',DumiCollection.pendingCrystals(records),'개당 50 BP'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['듀브크 소환권',records.whaleTickets,'동반자 소환'],['생명의 가루',records.lifeDust,'5개로 250 BP']];
   d.innerHTML='<header>마을 재화함<button data-back aria-label="닫기">×</button></header>'+rows.map(([name,n,desc])=>'<article><b>'+name+'</b><small>'+desc+'</small><strong>'+(Number(n)||0).toLocaleString('ko-KR')+'</strong></article>').join('')+
-  '<p>다음 수정체 구출 '+DumiCollection.chance(records)+'% · 4회 연속 실패 후 확정 구출</p><p>중복이 나오면 50% 확률로 미보유 일반 듀미로 바뀌어요. 중복 듀미는 탐험대에 함께 보낼 수 있어요.</p><div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 구출 · 미보유 일반 듀미 우선</button>'
+  '<p>수정체 1개를 열면 50 BP를 받아요.</p><div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 250 BP 받기</button>'
  }
  d.onclick=e=>{
   if(e.target.hasAttribute('data-back'))return d.close();
@@ -124,7 +124,7 @@ function openTownWallet(){
   const copy={...records,owned:{...records.owned}},c=DumiCollection.exchangeDust(copy);if(!c)return;
   if(!DumiRecords.save(gameStorage,copy))return draw('저장에 실패했어요. 다시 시도해 주세요.');
   Object.assign(records,copy);d.close();document.getElementById('townMap')?.close();show('ready');
-  popup(c.name+' 구출!','#ffe49e');window.DumiAudio?.play('prism-rescue')
+  popup('+250 BP','#ffe49e');window.DumiAudio?.play('prism-rescue')
  };
  d.onclose=()=>d.remove();draw();d.showModal()
 }
