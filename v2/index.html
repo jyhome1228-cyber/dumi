@@ -84,6 +84,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const routeId=Number(params.get('stage')),dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const ancient={
+ 11:{name:'환각의 버섯숲',bg:'mushroom',hp:4052,units:['듀뱃','듀프로그','듀비틀','듀스네일','듀미코'],colors:['#ffe8bb','#cc446b','#582356']},
  16:{name:'영원의 불꽃',bg:'eternal-fire',hp:7720,units:['듀파이어','듀플레임','듀타이거','듀해태','듀피닉스'],colors:['#ffec98','#d85221','#431323'],skills:['화염 기둥','화염 폭발','불꽃의 재생']},
  17:{name:'대지의 신전',bg:'earth-temple',hp:8896,units:['듀스톤','듀아머','듀라이노','듀골렘','듀타이탄'],colors:['#e7ffc2','#45865a','#173536'],skills:['대지의 지진','절대 방어','바위 낙하']},
  18:{name:'폭풍의 황야',bg:'storm-wilds',hp:10232,units:['듀호크','듀울프','듀매머드','듀아리에스','듀펜리르'],colors:['#dcffff','#558cca','#20204c'],skills:['추적 돌진','칼바람','연속 돌진']}
@@ -434,6 +435,36 @@ function lightningFX(o){
  }
  c.restore()
 }
+function mushroomFight(e,dist){
+ if(!e.slam&&Math.abs(dist)<530&&t>=e.next){
+  e.skill=(e.turn||0)%2;e.turn=(e.turn||0)+1
+  e.slam=t+.96;e.next=t+(e.enraged?2.25:2.9)
+  const snail=e===mid
+  e.title=(snail?['독성 점액','껍질 방어']:['환각 폭발','포자 폭발'])[e.skill]
+  if(snail&&e.skill){e.guard=t+1.6;return}
+  const mark=(kind,x,r,h,delay,duration)=>hazards.push({e,kind,x,r,h,at:e.slam+delay,end:e.slam+delay+duration})
+  if(snail)mark('slime',p.x,95,36,0,1.8)
+  else if(!e.skill){
+   const offset=p.x<5500?195:-195
+   mark('spore',p.x,86,133,0,.31)
+   mark('illusion',p.x+offset,86,133,0,.31)
+   mark('illusion',p.x-offset,86,133,0,.31)
+  }else for(let k=-2;k<=2;k++)mark('spore',p.x+165*k,59,145,.19*Math.abs(k),.31)
+ }
+ if(e.slam&&t>=e.slam){e.slam=0;e.impact=t+.32}
+}
+function mushroomFX(o){
+ const fake=o.kind==='illusion',slime=o.kind==='slime',y=584
+ c.save()
+ if(fake){c.globalAlpha=.38;sprite(8,o.x,y-35,127);c.globalAlpha=1;c.setLineDash([8,6])}
+ c.strokeStyle=fake?'#b678ff':'#ff334e';c.lineWidth=5
+ c.fillStyle=fake?'#a050ff3a':slime&&o.live?'#b1f55fc9':'#ff304a57'
+ c.beginPath();c.ellipse(o.x,y-9,o.r,o.live?o.h:14,0,0,Math.PI*2);c.fill();c.stroke()
+ if(o.live&&!fake){
+  for(let i=0;i<14;i++)oval(o.x+Math.sin(i*4.1)*o.r*.8,y-8-((t-o.at)*2+i/14)%1*o.h,5,5,slime?'#ceff7b':'#ffe5af')
+ }else if(!fake)label('!',o.x,y-55)
+ c.restore()
+}
 function ancientFight(e,dist){
  const chief=e===finalBoss
  if(!e.slam&&Math.abs(dist)<535&&t>=e.next){
@@ -527,6 +558,7 @@ function moonTick(dt){
  for(let j=hazards.length-1;j>=0;j--){
   const o=hazards[j]
   if(!o.e.hp||t>o.end){hazards.splice(j,1);continue}
+  if(o.kind==='illusion')continue
   if(t<o.at)continue
   if(o.v)o.x+=o.v*dt
   if(o.kind==='sound'){for(const v of [-400,400])hazards.push({...o,v,kind:'ring',end:t+1.45});hazards.splice(j,1);continue}
@@ -539,6 +571,7 @@ function moonTick(dt){
 function moonFX(){
  for(let i=0;i<22;i++)oval(cam+((i*177+t*8)%W),220+i*16+16*Math.sin(t+i),2,2,'#e8dbffac')
  for(const o of hazards){
+  if(o.kind==='illusion'||o.kind==='slime'||o.kind==='spore'){mushroomFX(o);continue}
   if(o.kind==='lightning'){lightningFX(o);continue}
   if(o.kind==='sanctuary'){sanctuaryFX(o);continue}
   const x=o.x,q=clamp(1-(o.at-t)/.92,0,1)
@@ -1150,7 +1183,10 @@ function step(dt){
  if((moon||celestial)&&e.i===2&&close&&t>=e.next){
   e.next=t+2.8;hazards.push({e,x:e.x,y:e.y,v:225*e.dir,r:25,h:35,kind:'bolt',at:t,end:t+1.5})
  }
- if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
+ if(routeId===11&&e.i===3&&close&&t>=e.next){
+  e.next=t+2.5;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:195*e.dir,r:25,h:40,at:t,end:t+1.65})
+ }
+ if(boss&&routeId===11)mushroomFight(e,dist);else if(boss&&ancient)ancientFight(e,dist);else if(boss&&thunderTemple)thunderFight(e,dist);else if(boss&&celestial)altarFight(e,dist);else if(boss&&moon)moonFight(e,dist)
  else if(boss&&lava)canyonFight(e,dist)
  else if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
