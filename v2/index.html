@@ -54,8 +54,8 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
-const frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=frost||sunset||gold||dew||params.get('stage')==='1',mapScale=1.1**(frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
-if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
+const sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=1.1**(sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
+if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
 const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
 const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
 const maxHP=stat('hp',100000)||100,atk=stat('atk',999),def=stat('def',999)
@@ -66,14 +66,14 @@ const heroLv=Math.floor(stat('lv',60))||1,form=Math.floor(heroLv/20)
 const heroName=['듀미','듀듀미','튜미','듀미크'][form]
 const expPct=heroLv===60?100:stat('exp',100)
 $('article').insertAdjacentHTML('beforeend','<div id="rank"><b>Lv. '+heroLv+'</b>'+heroName+'<span>'+(heroLv===60?'MAX':'EXP '+expPct.toFixed(2)+'%')+'</span></div><div id="xpTrack"><div style="width:'+expPct+'%"></div></div>')
-const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(frost?'../assets/frost.webp':sunset?'sunset/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src=name==='local'?(sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name==='house'?'.png':'.webp');return i})
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!frost)im.onerror=()=>{art[i]=fallback};im.src=(frost?'frost/'+i:sunset?'ember/'+i:gold?'gold/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=(sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:gold?'gold/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
-function spawn(x,f,i){const hp=frost&&i===8?(stat('bossHP',99999)||2126):frost&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=(sea||frost)&&i===8?(stat('bossHP',99999)||(sea?2378:2126)):(sea||frost)&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
@@ -156,12 +156,12 @@ function castDown(){
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
-function hitFoe(e,base){if(e.hp<=0)return;if(frost||!bloom||e.i>=5)base+=atk;
- const critical=Math.random()<.2,damage=Math.min(e.hp,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:frost?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
+function hitFoe(e,base){if(e.hp<=0)return;if(sea||frost||!bloom||e.i>=5)base+=atk;
+ const critical=Math.random()<.2,damage=Math.min(e.hp,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
- if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,frost?'빙하 각성':sunset?'불꽃 각성':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':gold?'루아에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
+ if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':gold?'루아에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -317,7 +317,7 @@ function waterFight(e,dist){
  if(!e.slam&&Math.abs(dist)<540&&t>=e.next){
   e.skill=(e.turn||0)%(bunny?2:3);e.turn=(e.turn||0)+1
   e.next=t+(e.enraged?1.68:2.12);e.slam=t+.9
-  e.title=(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
+  e.title=sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
   const mark=(kind,x,delay,life,dir=0)=>hazards.push({e,kind,x,dir,at:e.slam+delay,end:e.slam+delay+life,y:584})
   if(bunny&&e.skill===1){
    e.origin=e.x;e.to=clamp(p.x,2260,2860);mark('splash',e.to,0,.28)
@@ -328,7 +328,7 @@ function waterFight(e,dist){
  if(!e.slam)return
  if(bunny&&e.skill===1){
   const q=clamp(1-(e.slam-t)/.9,0,1)
-  e.x=e.origin+(e.to-e.origin)*q;e.lift=175*Math.sin(Math.PI*q)
+  e.x=e.origin+(e.to-e.origin)*(sea?q*q*(3-2*q):q);e.lift=175*Math.sin(Math.PI*q)+(sea?(29+10*Math.sin(t*3))*(1-q):0)
  }
  if(t>=e.slam){e.slam=0;e.impact=t+.32}
 }
@@ -337,6 +337,11 @@ function waterTick(dt){
   const o=hazards[i]
   if(t>o.end||!o.e.hp){hazards.splice(i,1);continue}
   if(t<o.at)continue
+  if(o.kind==='bolt'){
+   o.x+=o.vx*dt;o.y+=o.vy*dt
+   if(p.hit<t&&p.dash<t&&Math.hypot(p.x-o.x,p.y-32-o.y)<31){p.hp=Math.max(0,p.hp-Math.max(1,Math.round(4*power-def)));p.hit=t+.85;o.end=t}
+   continue
+  }
   if(o.dir)o.x+=o.dir*430*dt
   if(!o.live){o.live=true;pulse(o.x,o.y,70,'#87faff')}
   if(Math.abs(p.x-o.x)>(o.kind==='eddy'?100:62)||p.y>o.y+15||p.y<o.y-(o.kind==='jet'?125:o.dir?75:45)||p.dash>t)continue
@@ -346,6 +351,17 @@ function waterTick(dt){
 }
 function waterFX(){
  for(const o of hazards){
+  if(o.kind==='bolt'){
+   if(t<o.at)continue
+   c.save();c.translate(o.x,o.y);c.rotate(Math.atan2(o.vy,o.vx))
+   oval(0,0,o.e.i===2?15:10,o.e.i===2?5:10,'#50469b');oval(2,0,8,4,'#acffff');c.restore();continue
+  }
+  if(sea&&o.live&&o.kind==='jet'){
+   const height=125*Math.min(1,(o.end-t)*9)
+   for(let k=0;k<12;k++){let dx=o.x+Math.sin(k*.38+t*6)*19,dy=580-k*height/12
+    oval(dx,dy,36-k*2,15,'#14517e');oval(dx-10,dy,7,5,'#fff2d4')}
+   continue
+  }
   const x=o.x,y=o.y-4,v=clamp(1-(o.at-t)/.9,0,1),r=o.kind==='eddy'?100:62
   oval(x,y,r,10,o.live?'#1483d5ac':'#b6375ada');oval(x,y,r*v,6,'#8ffbffdb')
   if(!o.live){
@@ -443,7 +459,7 @@ function gardenFX(){
 
 function step(dt){
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(frost?'듀미엘 격파':sunset?'듀아리아 격파':gold?'금여우 루아 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
+ if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':gold?'금여우 루아 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
@@ -474,8 +490,8 @@ function step(dt){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
- e.lift=sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
- if(e.i===4&&close&&t>=e.next){e.wind=t+.45;if(sunset)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
+ e.lift=sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ if(e.i===4&&close&&t>=e.next){e.wind=t+.45;if(sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close)e.dir=Math.sign(dist)||e.dir
@@ -483,6 +499,17 @@ function step(dt){
  }
  let speed=bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
  const prevX=e.x
+ if(sea){
+  speed=e.i===4?.68:e.i===8?.65:1+.26*Math.sin(t*3+e.start)
+  if(close&&e.i<4&&t>=e.next){
+   e.next=t+2.8;e.cast=t+.55
+   const dx=p.x-e.x,dy=p.y-32-(e.y-e.lift-28),angle=Math.atan2(dy,dx)
+   for(const off of e.i===2?[-.34,0,.34]:[0]){
+    const a=angle+off,s=e.i===2?245:325
+    hazards.push({e,kind:'bolt',x:e.x,y:e.y-e.lift-28,vx:s*Math.cos(a),vy:s*Math.sin(a),at:e.cast,end:e.cast+1.4})
+   }
+  }
+ }
  if(sunset)speed=e.i===3?1.18:e.i===4?.7:e.i===2?1+.32*Math.sin(t*4+e.start):1
  if(!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
  e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:sunset?665*Math.sin(Math.PI*clamp((e.rush-t)/.41,0,1)):425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
@@ -504,7 +531,7 @@ function step(dt){
  if(sunset){e.stride=(e.stride||0)+Math.abs(e.x-prevX)*.105;e.walk=Math.min(1,(e.walk||0)*Math.exp(-dt*14)+Math.abs(e.x-prevX)*.22)}
  if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
- else if(boss&&dew)waterFight(e,dist)
+ else if(boss&&(sea||dew))waterFight(e,dist)
  else if(boss&&bloom)growthFight(e,dist,dt)
  else{
  if(boss&&!e.slam&&Math.abs(dist)<510&&t>e.next){
@@ -537,7 +564,7 @@ function step(dt){
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  p.hp=Math.max(0,p.hp-Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
- if(frost||sunset||gold)goldTick();else if(dew)waterTick(dt);else if(bloom)tickGarden()
+ if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
  if(Math.hypot(o.x-p.x,o.y-p.y+28)<36&&t>p.hit&&t>p.dash){
@@ -578,9 +605,9 @@ function floor([a,b,y]){
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const names=frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:gold?{2:"금빛이",3:"도토링",4:"단풍콩",5:"은행부엉",8:"금여우 루아"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
+const names=sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:gold?{2:"금빛이",3:"도토링",4:"단풍콩",5:"은행부엉",8:"금여우 루아"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 const unitScale=.7,heroWidth=93*unitScale
-const widths=frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:82,3:95,4:105,5:186,8:248}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+const widths=sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:82,3:95,4:105,5:186,8:248}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const emberParts={
  2:[[.37,.59,0,0,.35,0,.28,.28,.34,.52,.36,.7,.31,.87,.32,1,0,1],
@@ -590,6 +617,13 @@ const emberParts={
  8:[[.245,.51,0,.17,.26,.17,.28,.45,.24,.61,.26,.74,.16,1,0,1],
     [.51,.45,.55,.20,.59,.20,.77,.36,.86,.57,.89,1,.73,1,.66,.76,.47,.56]]
 }
+const reefParts={
+ 2:[[.76,.53,.73,0,1,0,1,1,.72,1,.74,.67,.76,.51]],
+ 3:[[.67,.54,.63,0,1,0,1,1,.63,1,.66,.65,.67,.48]],
+ 4:[[.16,.75,0,.66,.23,.62,.25,1,0,1],[.42,.78,.29,.76,.49,.68,.56,1,.28,1]],
+ 5:[[.29,.41,0,0,.25,0,.3,.45,.2,.65,0,.65],[.65,.4,.67,0,1,0,1,.64,.74,.6,.63,.45]],
+ 8:[[.22,.72,0,.5,.18,.46,.26,.67,.24,.87,.13,1,0,1],[.76,.71,.84,.49,1,.46,1,1,.85,1,.76,.9,.72,.72]]
+}
 const emberRig=new Map()
 function drawEmber(e,im,w,h){
  let rig=emberRig.get(im)
@@ -597,7 +631,7 @@ function drawEmber(e,im,w,h){
   const base=document.createElement('canvas')
   base.width=im.naturalWidth;base.height=im.naturalHeight
   const ctx=base.getContext('2d');ctx.drawImage(im,0,0)
-  const parts=emberParts[e.i].map(([x,y,...pts])=>{
+  const parts=(sea?reefParts:emberParts)[e.i].map(([x,y,...pts])=>{
    const layer=base.cloneNode(),pen=layer.getContext('2d'),path=new Path2D()
    for(let j=0;j<pts.length;j+=2)path.lineTo(pts[j]*base.width,pts[j+1]*base.height)
    pen.clip(path);pen.drawImage(im,0,0)
@@ -614,10 +648,10 @@ function drawEmber(e,im,w,h){
  }
  for(const {layer,x,y} of rig.parts){
   const side=x<.5?-1:1,flap=Math.sin(t*(e.i===2?15:e.slam?11:4)+e.start)
-  const angle=e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
+  const angle=sea?Math.sin(t*(e.i===4?9:4.6)+e.start+x*7)*(e.i===8?(e.slam?.091:.035):e.i===5?.14:.105):e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
   c.save();c.translate((x-.5)*w,(y-1)*h);c.rotate(angle)
-  c.scale(e.i===2?.82+.19*flap:1,1)
-  c.drawImage(layer,-x*w-side*w*(e.i===2?.035:.014),-y*h,w,h);c.restore()
+  c.scale(!sea&&e.i===2?.82+.19*flap:1,1)
+  c.drawImage(layer,-x*w-side*w*(sea?.009:e.i===2?.035:.014),-y*h,w,h);c.restore()
  }
  c.drawImage(rig.base,-w/2,-h,w,h)
 }
@@ -667,9 +701,14 @@ function creature(e){
   if(e.i===3||e.i===4){lift+=Math.abs(stride)*moving*4;tilt+=stride*.055*moving}
   if(e.i>=5){tilt+=stride*.027*moving-.065*wind;stretch-=.07*wind**3}
  }
+ if(sea){
+  lift=e.lift||0
+  tilt=e.i===8?.009*wave:e.i===4?(e.rush>t?.12:.02*wave):.07*wave
+  stretch=1+.025*wave+(e.cast>t?.12:0)-.06*Math.sin(wind*Math.PI)
+ }
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=frost?.009:sunset?.004:gold?.018:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ const pad=sea?.006:frost?.009:sunset?.004:gold?.018:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
  c.save();c.translate(e.x,y+(sunset?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
@@ -677,7 +716,13 @@ function creature(e){
   c.scale(1/Math.sqrt(stretch),stretch)
  }
  c.globalAlpha=kick?.75:1
- if(frost&&e.i===2&&!reduced&&im.naturalWidth){
+ if(sea&&im.naturalWidth&&!reduced){
+  drawEmber(e,im,w,h)
+  if(e.i===8&&e.slam||e.i===3&&e.cast>t){
+   c.save();c.globalCompositeOperation='screen';c.globalAlpha=.28+.15*Math.sin(t*15)
+   c.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.33,-w/2,-h,w,h*.33);c.restore()
+  }
+ }else if(frost&&e.i===2&&!reduced&&im.naturalWidth){
   const flap=Math.sin(phase*1.55)*.31
   for(const d of [-1,1]){
    c.save();c.translate(d*w*.167,-h*.51);c.rotate(d*flap)
@@ -687,7 +732,7 @@ function creature(e){
  }else if(sunset&&!reduced&&im.naturalWidth&&emberParts[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
  if(e.enraged)c.scale(unitScale,unitScale)
- if(e.enraged&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
+ if(e.enraged&&!sea&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
   oval(x,v,3,3,'#ffbb49')
  }
@@ -795,14 +840,14 @@ function draw(){bars.length=0
  c.imageSmoothingQuality='low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
- let ratio=frost?art[0].naturalWidth/art[0].naturalHeight:3,w=Math.max(W,H*ratio),h=w/ratio
+ let ratio=(sea||frost)?art[0].naturalWidth/art[0].naturalHeight:3,w=Math.max(W,H*ratio),h=w/ratio
  tile("bg",art[0],0,0,art[0].naturalWidth,art[0].naturalHeight,-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
  }
  c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
- if(!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':gold?'은행부엉을 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
+ if(!sea&&!frost)sprite(7,132,587,226)
+ if(mid.hp>0&&p.x>2390)label(sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':gold?'은행부엉을 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
@@ -822,7 +867,7 @@ function draw(){bars.length=0
  }
  const activeBoss=mid.hp>0?mid:finalBoss
  if(activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
- if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(dew)waterFX();else if(bloom)gardenFX()
+ if(frost)iceFX();else if(sunset)sunsetFX();else if(gold)goldFX();else if(sea||dew)waterFX();else if(bloom)gardenFX()
  for(const o of sparks)renderPulse(o)
  for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  
@@ -865,7 +910,7 @@ function updateHud(){
  const fill='scaleX('+e.hp/e.max+')'
  if(trail.style.transform!==fill)trail.style.transform=fill
  charge.classList.toggle('casting',e.slam>t)
- if(e.slam>t)charge.style.transform='scaleX('+clamp(1-(e.slam-t)/((gold||frost)?.92:dew?.9:bloom?.83:.92),0,1)+')'
+ if(e.slam>t)charge.style.transform='scaleX('+clamp(1-(e.slam-t)/((gold||frost)?.92:(sea||dew)?.9:bloom?.83:.92),0,1)+')'
  bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
 }
 let last=performance.now()
@@ -885,17 +930,17 @@ async function prepare(img){
 }
 async function startField(){
  const box=$('#loading')
- box.textContent=frost?'설산을 불러오고 있어요…':'숲을 불러오고 있어요…'
- try{await Promise.all([art[0],terrain,art[1],...(frost?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
+ box.textContent=sea?'심해로 내려가고 있어요…':frost?'설산을 불러오고 있어요…':'숲을 불러오고 있어요…'
+ try{await Promise.all([art[0],terrain,art[1],...((sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
  catch{
   box.innerHTML='<p>숲 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
   box.querySelector('button').onclick=startField
   return
  }
- if(frost){
+ if(sea||frost){
   const sheet=document.createElement('canvas');sheet.width=terrain.naturalWidth;sheet.height=terrain.naturalHeight
-  const ctx=sheet.getContext('2d');ctx.filter='grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
-  ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
+  const ctx=sheet.getContext('2d');ctx.filter=sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
   terrain=sheet
  }
  ready=true;box.remove();last=performance.now();requestAnimationFrame(frame)
