@@ -80,7 +80,7 @@ const DumiSquad=(()=>{
    const row=k=>'<label>'+titles[k]+'<select data-key="'+k+'" '+(!opt[k].length?'disabled':'')+'>'+(!opt[k].length?'<option>미보유</option>':!['main','mount'].includes(k)?'<option value="">미편성</option>':'')+opt[k].map(o=>'<option value="'+o.id+'" '+(draft[k]===o.id?'selected':'')+'>'+o.name+(o.rank?' · '+element(o.id):o.slot?' +'+DumiMarket.stat(o):'')+'</option>').join('')+'</select></label>';
    dialog.innerHTML='<header><b>전투 편성</b><button data-act="recommend">추천 편성</button><button data-act="close" aria-label="닫기">×</button></header>'+
    '<section class="lineup">'+portrait('first')+'<div><img src="'+src(c.stage,1,false,c.color)+'" alt=""><b>'+c.name+'</b><small>메인 듀미</small></div>'+portrait('second')+'</section>'+
-   '<aside>'+(p?'<b>'+p[2]+'</b>　'+p[3]:opt.first.length<2?'보스를 쓰러뜨리고 인연을 맺어 보세요.':'아래 속성 조합에서 어울리는 두 마리를 찾아보세요.')+'</aside>'+
+   '<aside>'+(p?'<b>'+p[2]+'</b>　'+p[3]:opt.first.length<2?'보스를 쓰러뜨리고 수호자를 수집해 보세요.':'아래 속성 조합에서 어울리는 두 마리를 찾아보세요.')+'</aside>'+
    '<section class="squad-fields">'+['first','second','main','mount','spirit','gem','attack','defense'].map(row).join('')+'</section>'+
    '<p>수호자 기술 간격 '+fx.period+'초 · 피해 +'+fx.power+' · 회복 +'+fx.heal+'<br>원석과 정령은 보유 중에만 수호자를 지원해요. 듀브크는 직접 소환해요.</p>'+
    '<details><summary>속성 조합 5종 · 각성 조건</summary>'+pairs.map(([a,b,name,desc])=>'<p><b>'+a+' + '+b+' · '+name+'</b><br>'+desc+'</p>').join('')+'<p>Lv.10 이상이며 7회 격파한 수호자는 세 번째 고유 기술마다 각성해 피해가 두 배가 돼요.</p></details>'+

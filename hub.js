@@ -66,7 +66,7 @@ const DumiHub=(()=>{
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
    title='다음 모험 · '+mapConfig(n+1).name;
-   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 인연 맺기'):'숲을 클리어하고 수정체를 모아 듀미를 구출하세요.';
+   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 수정체를 모아 듀미를 구출하세요.';
    label='다음 던전';action=()=>route(n+1);
   }else{
    title='수호자 수집';detail='도감에서 다음에 도전할 보스를 선택하세요.';label='보스 도감';action=()=>{returnMain();openRecords('bosses')};
@@ -83,9 +83,9 @@ const DumiHub=(()=>{
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
   const ready=pets.find(g=>g.attempts);
-  if(ready)entries.push([ready.name+' · 인연 맺기','조각 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  if(ready)entries.push([ready.name+' · 수호자 수집하기','조각 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
-  if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'인연 맺기 도전':'격파 보너스 상승',()=>route(chosen.id)]);
+  if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
   if(n)entries.push(['수정체 '+n+'개 개봉','듀미 구출',()=>openCrystal('ready')]);
   if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
   if(!team.length&&pets.some(g=>g.hatched))entries.push(['첫 수호자 편성','함께 던전 도전',()=>DumiSquad.open()]);
@@ -94,7 +94,7 @@ const DumiHub=(()=>{
   const stage=pets.find(g=>!g.owned&&Number(g.id));
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
   if(!found&&forest!=null)entries.push([mapConfig(forest).name+' 클리어',forest===5?'첫 수호자 도전':mapConfig(forest+1).name+' 도전',()=>openStageBrief(forest,'ready',records.selectedDifficulty)]);
-  if(stage)entries.push([stage.name+' 격파','인연 맺기 도전',()=>openStageBrief(+stage.id,'ready',records.selectedDifficulty)]);
+  if(stage)entries.push([stage.name+' 격파','수호자 수집하기',()=>openStageBrief(+stage.id,'ready',records.selectedDifficulty)]);
   if(found<19)entries.push(['히든 보스 도전','보스 도감 완성',()=>{$('chooseStage').click();$('dialog').querySelector('[data-zone="4"]').click()}]);
   entries.push(['수호자 육성','각성 도전',()=>openRecords('bosses')]);
   return {entries,found}

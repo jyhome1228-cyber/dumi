@@ -365,18 +365,18 @@ function renderBossBook(){
   ['all','전체',()=>true],
   ['missing','미수집',c=>!c.guardian.owned],
   ['known','수집 완료',c=>c.guardian.owned],
-  ['bond','인연 맺기',c=>c.guardian.attempts>0],
+  ['bond','수집 가능',c=>c.guardian.attempts>0],
   ...(all.some(c=>c.guardian.egg)?[['eggs','부화할 알',c=>c.guardian.egg]]:[])
  ];
  if(!filters.some(([id])=>id===bossBookFilter))bossBookFilter="all";
  const selected=filters.find(([id])=>id===bossBookFilter)||filters[0];
  const counts=filters.map(([id,label,test])=>all.filter(test).length);
  const tabs=filters.map(([id,label],i)=>'<button class="secondary '+(selected[0]===id?'selected':'')+'" data-boss-filter="'+id+'" aria-pressed="'+(selected[0]===id)+'">'+label+' '+counts[i]+'</button>').join('');
- const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 인연을 맺어 보세요.',bond:'보스를 쓰러뜨리면 인연을 맺을 기회가 생겨요.'};
+ const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스를 쓰러뜨리면 수호자 수집 기회가 생겨요.'};
  const team=DumiSquad.slots(records);
  function entry(c){
   const g=DumiGuardians.info(records,c.id),num=String(all.indexOf(c)+1).padStart(2,'0');
-  const status=g.attempts?'인연 맺기':!g.owned?'미수집':g.egg?'알':team.includes(g.id)?'동행 중':'레벨 '+g.level;
+  const status=g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':team.includes(g.id)?'동행 중':'레벨 '+g.level;
   const name=c.name;
   const portrait=g.owned?DumiGrowth.portrait(g):`<img loading="lazy" src="${g.art||'assets/crystal.webp'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">
@@ -402,7 +402,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2>${name} <small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스를 쓰러뜨리고 인연을 맺어 보세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>누적 격파 '+total.toLocaleString('ko-KR')+'회</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>승리할 때마다 한 번씩 인연을 맺을 수 있어요. 바로 합류 5%, 해당 보스 조각 1개 45%, 획득 없음 50%예요. 같은 보스 조각을 20개 모으면 바로 합류해요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스를 쓰러뜨리고 수호자를 수집해 보세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>누적 격파 '+total.toLocaleString('ko-KR')+'회</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>승리할 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 해당 보스 조각 1개 45%, 획득 없음 50%예요. 같은 보스 조각을 20개 모으면 바로 합류해요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(bossBookFilter==='all'?group('보스의 영역',all.slice(0,5))+group('균열 너머의 세계',all.slice(5,10))+group('태고의 수호자',all.slice(10,15))+group('히든 챌린지',all.slice(15)):counts[filters.indexOf(selected)]?'<section class="boss-book-group"><div class="boss-book-grid">'+all.filter(selected[2]).map(entry).join('')+'</div></section>':'') +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{
@@ -666,7 +666,7 @@ function renderStages(){
  function preview(){
   const n=atlasStage,raid=n>=6,boss=raid?DumiExpansion.byStage(n):null,loot=raid?relicDefs[n]:null,mult=DumiRecords.rewardMultiplier({difficulty:atlasLevel}),hero=mult===2,can=allowed(n),best=(stageRecords(atlasLevel))?.[n];
   detail.innerHTML='<div class="atlas-scene"><img src="'+art(n)+'" alt=""><div><small>'+mapLabel(n)+(cleared(n)?'　✓ 클리어':'')+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(n===0?'바위 사이로 작은 빛들이 흩어진 숲이에요. 빛을 모아 잠든 숲을 깨우고 중앙의 수정체를 찾아보세요.':stageStories[n][1])+'</span></div></div>'+
-  '<div class="atlas-meta"><div><small>클리어 목표</small><b>'+(raid?boss.boss+(DumiGuardians.info(records,n).owned?' 격파':' 격파 · 인연 맺기'):n<6?'Lv.12 · 모든 적 처치 후 수정체 수집':'Lv.12 달성 후 수정체 수집')+'</b><span>'+(raid?'Lv.10부터 · 보스 HP '+dungeonBossHP(boss.hp,atlasLevel):'일반 몬스터 아이템 드롭 12%')+'</span></div><div><img src="'+(raid?relicArt(n):'assets/crystal.webp')+'" alt=""><small>주요 보상</small><b>'+(raid?loot.name:'듀미의 수정체')+' ×'+mult+(raid?' · 20%':'')+'</b><span>'+(raid?'+'+DumiRecords.bossPayout(DumiRecords.bossBP(n),atlasLevel)+' BP'+(atlasLevel==='legend'?' · 별빛 왕관':' · 장비 재료') :'기본 구출 40% · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),atlasLevel)+' BP')+'</span></div></div>'+
+  '<div class="atlas-meta"><div><small>클리어 목표</small><b>'+(raid?boss.boss+(DumiGuardians.info(records,n).owned?' 격파':' 격파 · 수호자 수집하기'):n<6?'Lv.12 · 모든 적 처치 후 수정체 수집':'Lv.12 달성 후 수정체 수집')+'</b><span>'+(raid?'Lv.10부터 · 보스 HP '+dungeonBossHP(boss.hp,atlasLevel):'일반 몬스터 아이템 드롭 12%')+'</span></div><div><img src="'+(raid?relicArt(n):'assets/crystal.webp')+'" alt=""><small>주요 보상</small><b>'+(raid?loot.name:'듀미의 수정체')+' ×'+mult+(raid?' · 20%':'')+'</b><span>'+(raid?'+'+DumiRecords.bossPayout(DumiRecords.bossBP(n),atlasLevel)+' BP'+(atlasLevel==='legend'?' · 별빛 왕관':' · 장비 재료') :'기본 구출 40% · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),atlasLevel)+' BP')+'</span></div></div>'+
   '<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="secondary" id="atlasInfo">상세 정보</button><button class="primary" id="atlasGo" '+(can?'':'disabled')+'>'+(can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':(difficultyName(atlasLevel))+' 도전하기':'STAGE '+(n-1)+' 클리어 필요')+'</button></div>'+(best?'<div class="atlas-best">최단 기록 '+Math.floor(best/60)+'분 '+best%60+'초</div>':'');
   detail.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{atlasLevel=b.dataset.difficulty;preview();detail.querySelector('[aria-pressed="true"]').focus({preventScroll:true})});
   $('atlasInfo').onclick=()=>openStageBrief(n,'stages');

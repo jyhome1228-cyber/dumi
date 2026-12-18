@@ -93,7 +93,7 @@ function openTutorial(fromSignup=false,continueRun){
  }
  function finish(){
   done=true;const message=award();
-  field.innerHTML='<div class="td-finish"><img src="assets/crystal.webp" alt=""><b>첫걸음의 숲 클리어!</b><p></p><small>마을에서 수정체를 열어 듀미를 구출하세요.<br>보스를 쓰러뜨리고 인연을 맺어 함께 모험하세요.</small><button></button></div>';
+  field.innerHTML='<div class="td-finish"><img src="assets/crystal.webp" alt=""><b>첫걸음의 숲 클리어!</b><p></p><small>마을에서 수정체를 열어 듀미를 구출하세요.<br>보스를 쓰러뜨리고 수호자를 수집해 함께 모험하세요.</small><button></button></div>';
   q('footer').hidden=true;d.dataset.done='true';
   function result(msg){
    q('.td-finish p').textContent=msg||'보상을 저장하지 못했어요.';

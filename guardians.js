@@ -36,7 +36,7 @@ const DumiGuardians=(()=>{
   window.DumiAudio?.play('gift-pick');return true
  }
  function progress(g){
-  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'격파하면 인연 맺기 1회'
+  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'격파하면 수호자 수집 기회 1회'
  }
  function action(r,g){
   if(!g.owned)return '';
@@ -53,13 +53,13 @@ const DumiGuardians=(()=>{
   return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'최대 2마리 동행 가능')+(combo?' · '+combo[2]:'')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
  function bondPanel(g,hidden=false,book=false){
-  const messages={friend:'인연을 맺었어요!',complete:'조각 20개 완성! 함께 모험해요.',piece:'조각 1개를 얻었어요!',miss:'이번에는 인연이 닿지 않았어요.'};
+  const messages={friend:'수호자 수집 성공!',complete:'조각 20개 완성! 함께 모험해요.',piece:'조각 1개를 얻었어요!',miss:'이번에는 수집에 실패했어요.'};
   const message=messages[g.outcome];
   const hint=g.owned?'이제 레벨 1부터 함께 성장해요.':g.attempts?'바로 합류 5% · 조각 1개 45% · 획득 없음 50%':'다시 쓰러뜨리면 한 번 더 시도할 수 있어요.';
-  const button=g.attempts?'<button class="primary" data-bond="'+g.id+'">인연 맺기'+(g.attempts>1?' ('+g.attempts+'회 남음)':'')+'</button>':g.owned&&!hidden&&!book?action(records,g):'';
+  const button=g.attempts?'<button class="primary" data-bond="'+g.id+'">수호자 수집하기'+(g.attempts>1?' ('+g.attempts+'회 남음)':'')+'</button>':g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
-   <small>${message||'수호자와 인연 맺기'}</small><b>${g.name}${g.owned?' 합류':''}</b>
+   <small>${message||'수호자 수집하기'}</small><b>${g.name}${g.owned?' 합류':''}</b>
    ${g.owned?'':`<span>보스 조각 ${g.pieces} / 20 · 20개를 모으면 합류</span><progress max="20" value="${g.pieces}" aria-label="보스 조각"></progress>`}
    <span>${hint}</span></div>${button}</div>`
  }
