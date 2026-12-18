@@ -2208,7 +2208,6 @@ function draw(){bars.length=0;plates.length=0
   }
  }else for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
- if(!celestial&&!lava&&!sea&&!frost)sprite(7,132,587,226)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
