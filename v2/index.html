@@ -3,8 +3,23 @@
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#071e18;color:#fff6d7;font:bold 15px system-ui;overflow:hidden}canvas{width:100%;height:100dvh;display:block}nav,aside,footer{position:absolute;display:flex;gap:7px;align-items:center}nav{left:2%;top:3%}aside{right:2%;top:3%}button,article{background:#0b392eeb;border:1px solid #d6b56e;border-radius:12px;color:inherit;font:inherit;padding:10px 15px;min-height:45px;box-shadow:0 3px 7px #001c1844}button:active,button.on{background:#148556}article{min-width:180px}small{display:block;color:#b9e9cc;margin-top:4px}progress{display:block;margin-top:5px;height:8px;width:100%;accent-color:#60f3aa}footer{bottom:4%;left:2%;right:2%;justify-content:space-between}footer button{min-width:56px;height:57px;font-size:18px}section{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#09372fee;padding:26px;border:2px solid #d6b56e;border-radius:18px;text-align:center;width:min(410px,95vw)}h2{margin:0}p{line-height:1.7}#guide{position:absolute;bottom:3%;width:100%;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}footer{display:none}@media(pointer:coarse),(max-width:850px){footer{display:flex}#guide{display:none}body{font-size:12px}article,button{padding:7px 9px}article{min-width:142px}footer button{font-size:14px;min-width:45px;height:48px}}
 article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}footer div{display:flex;gap:4px}
 @media(max-width:600px){footer div:last-child{display:grid;grid-template-columns:repeat(2,1fr)}footer button{padding:4px;min-width:40px;font-size:12px}footer{bottom:1%;align-items:flex-end}aside,nav{gap:3px}aside button{padding:4px;font-size:11px}article{min-width:0}}
+#chief,#vitals{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(#164b3deb,#092c27f5);border:1px solid #e5c478;border-radius:12px;padding:8px 14px;color:#fff5d4;box-shadow:0 3px 10px #142b2266;pointer-events:none;font-variant-numeric:tabular-nums}
+#chief{top:3%;width:min(43%,580px);text-align:center}
+#chief b{display:block;margin-bottom:6px;font-size:16px}
+#vitals{bottom:6%;display:flex;gap:9px;width:min(58%,680px)}
+.meter{position:relative;flex:1;overflow:hidden;border-radius:6px;background:#091c20;border:1px solid #af995f;height:22px;line-height:20px;text-shadow:0 1px 3px #151022;color:white;font-size:13px;text-align:center}
+.meter i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#ff9478,#ea4541 55%,#ae202f);transition:transform .14s}
+.meter span{position:relative}
+#mana i{background:linear-gradient(#75e5ff,#269ceb 55%,#1856b7)}
+#chief i{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#5d251f88 calc(10% - 1px) 10%),linear-gradient(#ffd884,#f48037 55%,#c13d25)}
+#guide{bottom:1%;font-size:13px}
+@media(pointer:coarse),(max-width:850px){#vitals{bottom:1%;width:min(90%,520px);padding:4px 7px}footer{bottom:40px}#chief{width:44%;padding:5px}#chief b{font-size:13px;margin-bottom:3px}.meter{height:17px;line-height:15px;font-size:11px}}
+@media(max-width:700px){#chief{top:88px;width:85%}}
+@media(max-height:510px){#vitals{width:32%;bottom:2%}footer{bottom:2%}footer button{min-width:34px;padding:4px;height:38px}article{min-width:0}#chief{top:2%;width:40%}#guide{display:none}}
 </style>
-<canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<progress max="100" value="100"></progress><small></small></article></nav>
+<canvas></canvas><section id="loading" style="z-index:2">숲을 불러오고 있어요…</section><nav><article>초보자의 숲<small></small></article></nav>
+<div id="chief" hidden><b></b><div class="meter"><i></i><span></span></div></div>
+<div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="auto" class="on">자동 공격 ON</button><button id="exit">나가기</button></aside>
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D / R 공격　 Shift 돌진　 S 또는 ↓↓ 내려찍기</div>
 <footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
@@ -28,7 +43,7 @@ for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  im.onerror=()=>{art[i]=fallback};im.src=(bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
-function spawn(x,f,i){const hp=Math.ceil((i===8?(bloom?195:170):i===5?(bloom?95:80):bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=Math.ceil(1.5*(i===8?(bloom?195:170):i===5?(bloom?95:80):bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=bloom?[a+305,a+955,426]:[a+270,a+925,411],d=bloom?[a+745,a+1230,255]:[a+660,a+1260,242];floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
@@ -48,12 +63,19 @@ const sparks=[]
 const quakeHint=document.createElement('span')
 $('article').append(quakeHint)
 const quakeBtn=$('[data-k="KeyS"]')
+const maxMP=stat('mp',100000)||100
+let mp=maxMP
+function spend(cost){
+ if(mp<cost){fx.push([p.x,p.y-85,t,'MP 부족']);return false}
+ mp-=cost;return true
+}
 let downAt=-1,quakeAt=0
 function pulse(x,y,r,color,kind='ring'){
  sparks.push({x,y,r,color,kind,at:t})
 }
 function castDown(){
  if(p.diving||t<quakeAt||finalBoss.hp<=0)return
+ if(!spend(5))return
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
@@ -88,7 +110,7 @@ function press(k){
  if(k==='ArrowDown'){downAt=t;return}
  if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.y<580){downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2;return}
  if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){pulse(p.x,p.y, p.jumps?74:43,p.jumps?"#ffe4a0":"#acffe3");p.v=-865;p.jumps++;p.floor=null}
- if(k.startsWith('Shift')&&t>=p.ready){p.dash=t+.16;p.ready=t+1.3}
+ if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
 onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
 for(let b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.k)};b.onlostpointercapture=()=>keys.delete(b.dataset.k)}
@@ -158,7 +180,7 @@ function gardenFX(){
 }
 
 function step(dt){
- t+=dt
+ t+=dt;mp=Math.min(maxMP,mp+4*dt)
  if(finalBoss.hp<=0){fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.4)finish(bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348))*dt,32,mid.hp>0?2890:L-32)
@@ -333,8 +355,7 @@ function creature(e){
   }
  }
  const top=y-h-14
- gauge(e,top)
- if(e.i>=5)label(names[e.i]+(bloom&&e.slam?' · '+e.title:e.slam?' · '+(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]:''),e.x,top-10)
+ if(e.i<5)gauge(e,top)
 }
 function shade(x,y,w,lift){
  c.save();c.translate(x,y+2);c.scale(w*.49,Math.min(14,w*.12))
@@ -445,10 +466,29 @@ function draw(){
  if(quakeHint.textContent!==hint)quakeHint.textContent=hint
  for(const o of fx)effect(o)
  c.restore()
- if(hpBar.value!==p.hp)hpBar.value=p.hp;const line='HP '+p.hp+'　수집 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
+ updateHud();const line='수집 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
  if(info.textContent!==line)info.textContent=line
 }
-const hpBar=$('progress'),info=$('small');hpBar.max=maxHP
+const info=$('small'),chief=$('#chief'),title=$('#chief b')
+function meter(id,prefix){
+ const bar=$(id+' i'),value=$(id+' span')
+ return (now,max)=>{
+  const line=prefix+now+' / '+max
+  if(value.textContent===line)return
+  value.textContent=line;bar.style.transform='scaleX('+clamp(now/max,0,1)+')'
+ }
+}
+const health=meter('#health','HP　'),mana=meter('#mana','MP　'),bossLife=meter('#chief','')
+function updateHud(){
+ health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
+ const e=mid.hp>0?mid:finalBoss
+ const active=e.hp>0&&(Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ if(!active){if(!chief.hidden)chief.hidden=true;return}
+ const skill=e.guard>t?'껍질 방어':!e.slam?'':bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
+ const line=(e===mid?'중간 보스　':'최종 보스　')+names[e.i]+(skill?' · '+skill:'')
+ if(title.textContent!==line)title.textContent=line
+ bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
+}
 let last=performance.now()
 document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
 function frame(now){if(document.hidden||now-last<15){requestAnimationFrame(frame);return}let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
