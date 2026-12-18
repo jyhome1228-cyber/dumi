@@ -64,7 +64,7 @@ const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!frost)im.onerror=()=>{art[i]=fallback};im.src=(frost?'frost/'+i:sunset?'sunset/'+i:gold?'gold/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!frost)im.onerror=()=>{art[i]=fallback};im.src=(frost?'frost/'+i:sunset?'ember/'+i:gold?'gold/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 function spawn(x,f,i){const hp=frost&&i===8?(stat('bossHP',99999)||2126):frost&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
@@ -160,10 +160,10 @@ function sunsetFight(e,dist){
  if(!e.slam)return
  const q=clamp(1-(e.slam-t)/.92,0,1)
  if(e.skill===(panda?1:2)){
-  e.x=e.origin+(e.to-e.origin)*(panda?q:Math.max(0,(q-.52)/.48))
-  e.lift=panda?184*Math.sin(q*Math.PI):245*Math.min(1,q*3,(1-q)*2.2)
+  const dive=clamp((q-.52)/.48,0,1);e.x=e.origin+(e.to-e.origin)*(panda?q*q*(3-2*q):dive*dive)
+  e.lift=panda?736*q*(1-q):245*(q<.52?1-(1-q/.52)**2:1-dive*dive)
  }
- if(t>=e.slam){e.slam=0;e.impact=t+.32}
+ if(t>=e.slam){if(e.skill===(panda?1:2))pulse(e.x,580,112,'#ffb48d');e.slam=0;e.impact=t+.32}
 }
 function sunsetFX(){
  for(let j=0;j<24;j++)oval(cam+((j*353+t*32)%(W+60))-30,(j*111+t*39+14*Math.sin(j+t))%580,6,3,'#ffe2e3bb')
@@ -412,16 +412,18 @@ function step(dt){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
- e.lift=frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ e.lift=sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
  if(e.i===4&&close&&t>=e.next){e.wind=t+.45;if(sunset)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
- if(!rushing){
+ if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close)e.dir=Math.sign(dist)||e.dir
  else if(Math.abs(e.x-e.start)>65||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
  }
  let speed=bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
- if(t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
- e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
+ const prevX=e.x
+ if(sunset)speed=e.i===3?1.18:e.i===4?.7:e.i===2?1+.32*Math.sin(t*4+e.start):1
+ if(!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
+ e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:sunset?665*Math.sin(Math.PI*clamp((e.rush-t)/.41,0,1)):425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
  let slam=false
  if(dew&&e.i===4&&close&&t>=e.next){e.next=t+1.4;hazards.push({e,x:e.x,y:e.y,kind:'trail',at:t,end:t+1.8})}
  if((gold||frost)&&close&&e.i<4&&t>=e.next&&(e.i===2||e.lift>20)){
@@ -429,13 +431,14 @@ function step(dt){
  }
  if(sunset&&close&&t>=e.next){
   if(e.i===2){e.next=t+2.6;hazards.push({e,shot:true,start:e.x,x:e.x,to:p.x,base:e.y-42,at:t,end:t+.84})}
-  if(e.i===3){e.next=t+2.25;e.leap=t+.52;e.face=Math.sign(dist)||1}
+  if(e.i===3){e.next=t+2.25;e.leap=t+.7;e.face=Math.sign(dist)||1;e.dir=e.face;e.from=e.x;e.land=clamp(e.x+clamp(dist,-185,185),e.f[0]+32,e.f[1]-32)}
  }
  if(sunset&&e.leap>t){
-  e.lift=90*Math.sin((e.leap-t)*Math.PI/.52)
-  e.x=clamp(e.x+e.face*245*dt,e.f[0]+32,e.f[1]-32)
-  if(e.leap-t<.16&&!e.flared){e.flared=true;hazards.push({e,x:e.x,floorY:e.y,kind:'sweep',at:t+.16,end:t+.37})}
+  const u=clamp(1-(e.leap-t)/.52,0,1)
+  e.lift=360*u*(1-u);e.x=e.from+(e.land-e.from)*u*u*(3-2*u)
+  if(e.leap-t<.16&&!e.flared){e.flared=true;hazards.push({e,x:e.land,floorY:e.y,kind:'sweep',at:t+.16,end:t+.37})}
  }else if(sunset&&e.i===3)e.flared=false
+ if(sunset){e.stride=(e.stride||0)+Math.abs(e.x-prevX)*.105;e.walk=Math.min(1,(e.walk||0)*Math.exp(-dt*14)+Math.abs(e.x-prevX)*.22)}
  if(boss&&sunset)sunsetFight(e,dist)
  else if(boss&&(gold||frost))goldFight(e,dist)
  else if(boss&&dew)waterFight(e,dist)
@@ -514,7 +517,47 @@ function floor([a,b,y]){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const names=frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"꽃나비",3:"노을냥",4:"동백꼬북",5:"단풍이",8:"노을새 아리아"}:gold?{2:"금빛이",3:"도토링",4:"단풍콩",5:"은행부엉",8:"금여우 루아"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 const unitScale=.7,heroWidth=93*unitScale
-const widths=frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:88,3:96,4:112,5:164,8:260}:gold?{2:82,3:95,4:105,5:186,8:248}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+const widths=frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:gold?{2:82,3:95,4:105,5:186,8:248}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+// Normalized outlines of independently moving parts, with pivots inside the joint.
+const emberParts={
+ 2:[[.37,.59,0,0,.35,0,.28,.28,.34,.52,.36,.7,.31,.87,.32,1,0,1],
+    [.61,.57,.69,0,1,0,1,1,.62,1,.59,.79,.58,.67,.65,.5,.62,.35]],
+ 3:[[.77,.52,.52,0,1,0,1,.7,.88,.69,.77,.57,.73,.4,.54,.26]],
+ 5:[[.79,.48,.44,0,1,0,1,.65,.86,.59,.72,.46,.65,.34,.49,.24]],
+ 8:[[.245,.51,0,.17,.26,.17,.28,.45,.24,.61,.26,.74,.16,1,0,1],
+    [.51,.45,.55,.20,.59,.20,.77,.36,.86,.57,.89,1,.73,1,.66,.76,.47,.56]]
+}
+const emberRig=new Map()
+function drawEmber(e,im,w,h){
+ let rig=emberRig.get(im)
+ if(!rig){
+  const base=document.createElement('canvas')
+  base.width=im.naturalWidth;base.height=im.naturalHeight
+  const ctx=base.getContext('2d');ctx.drawImage(im,0,0)
+  const parts=emberParts[e.i].map(([x,y,...pts])=>{
+   const layer=base.cloneNode(),pen=layer.getContext('2d'),path=new Path2D()
+   for(let j=0;j<pts.length;j+=2)path.lineTo(pts[j]*base.width,pts[j+1]*base.height)
+   pen.clip(path);pen.drawImage(im,0,0)
+   ctx.save();ctx.clip(path);ctx.clearRect(0,0,base.width,base.height);ctx.restore()
+   const seam=base.cloneNode(),brush=seam.getContext('2d')
+   brush.lineWidth=base.width*(e.i===8?.135:e.i===5?.15:.09)
+   brush.stroke(path);brush.globalCompositeOperation='source-in';brush.drawImage(im,0,0)
+   brush.globalCompositeOperation='destination-in'
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])brush.drawImage(im,dx*base.width*.026,dy*base.width*.026)
+   ctx.drawImage(seam,0,0)
+   return {layer,x,y}
+  })
+  rig={base,parts};emberRig.set(im,rig)
+ }
+ for(const {layer,x,y} of rig.parts){
+  const side=x<.5?-1:1,flap=Math.sin(t*(e.i===2?15:e.slam?11:4)+e.start)
+  const angle=e.i===2?side*.15*flap:e.i===8?side*(e.lift>10?.105:.038)*flap:e.i===5&&e.skill===0&&e.slam?-.19*Math.sin((e.slam-t)*3.4):.09*flap
+  c.save();c.translate((x-.5)*w,(y-1)*h);c.rotate(angle)
+  c.scale(e.i===2?.82+.19*flap:1,1)
+  c.drawImage(layer,-x*w-side*w*(e.i===2?.035:.014),-y*h,w,h);c.restore()
+ }
+ c.drawImage(rig.base,-w/2,-h,w,h)
+}
 function creature(e){
  const w=widths[e.i],im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
  const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.slam?clamp(1-(e.slam-t)/.92,0,1):0
@@ -539,8 +582,16 @@ function creature(e){
   if(e===mid){lift=e.lift||0;stretch=1+.037*Math.sin(t*24);tilt=e.lunge?.28:.09*wave}
   if(e.i===8&&e.lunge){tilt=-.07;lift=t>=e.slam?6*Math.abs(Math.sin(t*14)):0}
  }
- if(sunset&&e===finalBoss){lift=e.lift||0;tilt=e.slam&&e.skill===2&&e.slam-t<.4?.32:.04*wave}
- if(sunset&&e===mid&&e.skill===0&&e.impact>t)tilt=.32*Math.sin((e.impact-t)*11)
+ if(sunset){
+  const foot=Math.sin(e.stride||0)*(e.walk||0)
+  lift=e.lift||0;tilt=.034*foot;stretch=1+.016*wave+.025*Math.abs(foot)
+  if(e.i===2)tilt=.09*wave
+  if(e.i===3&&e.leap>t){const left=e.leap-t;stretch=left>.52?1-.21*Math.sin((left-.52)*Math.PI/.18):1+.07*lift/90;tilt=left>.52?0:.16*Math.sin(2*Math.PI*left/.52)}
+  if(e.i===4&&e.rush>t){if(e.wind>t)stretch=1-.22*Math.sin(Math.PI*(e.wind-t)/.45);else{tilt=-2*Math.PI*(1-(e.rush-t)/.41);lift=8*Math.abs(Math.sin(tilt))}}
+  if(e===finalBoss&&e.skill===2&&e.slam)tilt=.34*Math.sin(Math.PI*clamp((wind-.52)/.48,0,1))
+  if(e.i>=5&&e.impact>t)stretch-=.09*Math.sin(strike*Math.PI)
+ }
+ if(sunset&&e===mid&&e.skill===0&&e.impact>t)tilt=.18*Math.sin(strike*Math.PI)
  if(frost){
   if(e.i===2){tilt=.055*wave;stretch=1+.022*wave}
   if(e.i===3){stretch=1+.06*Math.sin(phase* Math.PI/6)-.09*Math.max(0,1-lift/10);tilt=.045*wave}
@@ -549,8 +600,8 @@ function creature(e){
  }
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=frost?.009:sunset?(e.i>=5?.08:.04):gold?.018:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(e.i>=5?3:0));c.scale(-e.dir,1)
+ const pad=frost?.009:sunset?.004:gold?.018:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ c.save();c.translate(e.x,y+(sunset?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
   stretch-=.10*kick+.10*strike
@@ -564,7 +615,8 @@ function creature(e){
    c.drawImage(im,d<0?0:im.naturalWidth*.69,0,im.naturalWidth*.31,im.naturalHeight,d<0?-w*.31:0,-h*.49,w*.31,h);c.restore()
   }
   c.drawImage(im,im.naturalWidth*.30,0,im.naturalWidth*.40,im.naturalHeight,-w*.20,-h,w*.40,h)
- }else sprite(e.i,0,w*pad,w)
+ }else if(sunset&&!reduced&&im.naturalWidth&&emberParts[e.i])drawEmber(e,im,w,h)
+ else sprite(e.i,0,w*pad,w)
  if(e.enraged)c.scale(unitScale,unitScale)
  if(e.enraged&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
