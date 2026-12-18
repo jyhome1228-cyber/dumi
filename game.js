@@ -191,10 +191,7 @@ function mapBackdrop(n){
  return key?'assets/'+key+'.webp':null
 }
 function bossArt(n,d=0){
- if(newMaps[n])return newMaps[n].art
- if(+n===6)return 'v2/frost/8.webp'
- if(n>=11&&n<=20&&+n!==15)return 'assets/guardians/ancient-'+n+'.webp?v=atlasLayers2'
- if(+n===15)return 'v2/eclipse/8.webp';if(+n===10)return 'v2/astral/8.webp';if(+n===9)return 'v2/aerie/8.webp';if(n===8)return 'v2/lava/8.webp';if(n===7)return 'v2/sea/8.webp';return window.DumiExpansionArt?.[n]?.boss?.[d===0?0:2]||(n>=16?src(3,d===0?0:2,false,regionColors[n][0]):'')}
+ return fieldBossArt(n)||window.DumiExpansionArt?.[n]?.boss?.[d===0?0:2]||(n>=16?src(3,d===0?0:2,false,regionColors[n][0]):'')}
 function updateGearUI(){$('gearInspect').disabled=mode!=='running'||!!abyssRun}
 function inspectGear(){if(mode==='running'&&!abyssRun)popup('총 보너스 · 공격 +'+playerAttackBonus()+' · 방어 +'+(state.defenseBonus||0),'#ffe6a0')}
 function regionScene(n){if(newMaps[n])return newMaps[n].bg;const art=window.DumiExpansionArt?.[n===17?20:n===20?17:n]?.background;if(art)return art;let bg,shapes='',floor='#496879';
@@ -422,12 +419,12 @@ const guardianTales={
 };
 function renderBossBook(){
  const panel=$('dialog'),stages=Array.from({length:15},(_,i)=>i+6);
- const all=stages.map(n=>{const c=DumiExpansion.byStage(n);return {id:n,name:c.boss,region:c.name,art:bossArt(n),tint:c.tint,hp:c.hp,skills:c.attacks.map(a=>a.name+(a.ultimate?' · 필살기 2배 피해':'')),wins:Math.max(0,Number(records.bossDefeats?.[n])||0)}});
+ const all=stages.map(n=>{const c=DumiExpansion.byStage(n);return {id:n,name:c.boss,region:c.name,art:bossArt(n),tint:c.tint,hp:c.hp,skills:fieldSkills[n],wins:Math.max(0,Number(records.bossDefeats?.[n])||0)}});
  all.unshift(...['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'].map((region,n)=>{
   const g=DumiGuardians.info(records,n);
   return {id:g.id,region,name:g.name,art:g.art,tint:g.color,wins:g.wins,forest:true}
  }));
- for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,tint:g.color,art:g.art,wins:g.wins,forest:true})}
+ for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,hp:newMaps[n].hp,skills:fieldSkills[n]||fieldSkills[newMaps[n].base],tint:g.color,art:g.art,wins:g.wins,forest:true})}
  for(const c of all){c.guardian=DumiGuardians.info(records,c.id);c.art=c.guardian.art;c.name=c.guardian.name}
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
@@ -453,6 +450,7 @@ function renderBossBook(){
     <span class="boss-book-top"><span>ST. ${num}</span><b>${status}</b></span>
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
+    <small>${c.region}</small>
     <small>${g.owned?g.form+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
@@ -460,12 +458,12 @@ function renderBossBook(){
     <div class="boss-sheet-head"><b>STAGE ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
     <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?c.region+'의 마지막 보스예요.':guardianTales[c.id]||'')}</p></div>
+    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?fieldSkills[c.id].join(' · '):guardianTales[c.id]||'')}</p></div>
     ${g.wins||g.pieces||g.attempts?DumiGuardians.bondPanel(g,false,true):''}
     ${DumiGuardians.card(records,c.id)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
     <div role="status" class="pin-note"></div>
-    ${c.wins&&!c.forest?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>기본 최대 HP ${dungeonBossHP(c.hp,'normal',Number(c.id)).toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
+    ${c.hp&&c.skills?`<details class="boss-book-details"><summary>보스 체력과 공격 기술</summary><p>노멀 최대 HP ${dungeonBossHP(c.hp,'normal',Number(c.id)).toLocaleString('ko-KR')}</p><ul>${c.skills.map(k=>'<li>'+k+'</li>').join('')}</ul></details>`:''}
    </dialog></article>`
  }
  const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
@@ -1018,7 +1016,7 @@ function launchForest(){
   return {bp,slot,crystals:f.crystals}
  }
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=trench24&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:'',bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):(forestId>=6&&forestId<=20)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=field126&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:'',bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):(forestId>=6&&forestId<=20)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false
