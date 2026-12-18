@@ -87,3 +87,14 @@ body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#jump,#attack){
  #townMap .hub-produced svg{animation:produce 2.7s ease-in-out var(--delay) infinite}
  @keyframes produce{50%{translate:0 -3px;filter:drop-shadow(0 1px 5px #fff090aa)}}
 }
+#dialog .hunt-actions:not(:empty),#dialog .hunt-next{display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap}
+#dialog .hunt-next{background:linear-gradient(110deg,#174e3c,#0b3029);border:1px solid #b79c5e;border-radius:10px;padding:12px;gap:12px;line-height:1.4;text-align:left;word-break:keep-all}
+#dialog .hunt-next div{flex:1 1 180px}
+#dialog .hunt-next b{display:block;font-size:16px;color:#ffde91}
+#dialog .hunt-next span{color:#e2f5eb;font-size:14px}
+#dialog .hunt-actions button,#dialog .hunt-next button{min-height:44px!important;flex:1 1 94px;width:auto!important;min-width:0!important;padding:6px!important;margin:0!important;font-size:14px!important;white-space:nowrap;touch-action:manipulation}
+#dialog .hunt-next button{flex:0 0 118px}
+#dialog .hunt-actions [aria-pressed=true]{background:#ffdf8d!important;color:#183b30!important;text-shadow:none!important}
+#dialog .boss-book-card:has([data-pin][aria-pressed=true]){outline:2px solid #e7bb56;outline-offset:-2px}
+#dialog [data-hunt-note]:not(:empty){background:#164a39;color:#fff3c4;padding:10px;border-radius:7px}
+@media(max-width:520px){#dialog .hunt-next button{flex:1 1 100%}}
