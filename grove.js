@@ -54,8 +54,8 @@ const wildMotion=(()=>{
  function bind(e,n,calm){
   const r=rigs[n][e.mobHits-1];e.rig=r;
   // Resize the drawing only. e.size remains the original combat radius input.
-  const [zoom,cx,foot]=bounds[n][e.mobHits-1];
-  const side=[0,104,113,122][e.mobHits]*DumiRules.actorScale;
+  const [zoom,cx,foot]=n===9?[1,0,0]:bounds[n][e.mobHits-1];
+  const side=(e.skyGuard?188:[0,104,113,122][e.mobHits])*DumiRules.actorScale;
   e.el.style.width=e.el.style.height=side+'px';
   
   const frame=document.createElement('div');
@@ -172,7 +172,7 @@ function openGrove(wreck=false){
  // Keep the decoded sprite visible even when the GPU canvas draws a blank frame.
  const directRaid=fieldRaid;
  const raidArt=directRaid?new Image():null;
- if(raidArt)raidArt.src='assets/guardians/ancient-'+state.mapStage+'.webp';
+ if(raidArt)raidArt.src=sky?'v2/aerie/8.webp':'assets/guardians/ancient-'+state.mapStage+'.webp';
  let evolved=false;
  const forestTitle=()=>theme+(evolved?' 튜미 · 2/2':' 듀미 · 1/2')+(elite?' · '+elite.name:'');
  const portraits=forestRun?[false,true].map(adult=>{
@@ -235,9 +235,9 @@ function openGrove(wreck=false){
   for(const actor of targets()){
    if(!actor?.el||actor.golden||actor.el.dataset.hasCaption)continue
    const leader=actor===bossMob||actor===boss
-   const species=actor.scrollTier?window.forestAlbum?.source(state.mapStage,actor.scrollTier+1)?.name:null
+   const species=sky&&actor.scrollTier?actor.img.alt:actor.scrollTier?window.forestAlbum?.source(state.mapStage,actor.scrollTier+1)?.name:null
    const name=leader?(actor.c?.name||bossName):species||actor.img?.alt||(wreck?(factory?'기계병':giant?'바위 정령':liquid?'액체 정령':'심해 집게게'):'듀듀미')
-   monsterCaption(actor.el,name,leader?(actor.forestForm===1?1:2):0)
+   monsterCaption(actor.el,name,actor.skyGuard?1:leader?(actor.forestForm===1?1:2):0)
    actor.el.dataset.hasCaption='1'
   }
   const dashWait=Math.ceil(rushReadyAt-elapsed),diving=elapsed<hopEnd,quakeWait=diving?0:Math.ceil(quakeAt-elapsed);
@@ -411,12 +411,13 @@ function openGrove(wreck=false){
  const fieldColors=['green','green','cyan','yellow','orange','purple','white','cyan','red','blue','purple',
   'purple','yellow','blue','cyan','black','orange','green','blue','white','purple'];
  const mobTint=wreck?'blue':fieldColors[state.mapStage]||'green';
- function mob(big=false,p=spot(430),golden=false){
+ let skyGuardSent=false;
+ function mob(big=false,p=spot(430),golden=false,skyGuard=false){
   if(!p)return;
-  const tier=wildMap&&!big?1+spawnCount%3:0;
+  const tier=skyGuard?3:wildMap&&!big?1+spawnCount%3:0;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
-  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,tier?'assets/mobs/'+state.mapStage+'-'+((phoenix||titan||wolf||altar)&&tier===3&&spawnCount%6===0?4:tier)+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
-  e.scrollTier=tier;
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,sky&&tier?'v2/aerie/'+(skyGuard?5:tier+1)+'.webp':tier?'assets/mobs/'+state.mapStage+'-'+((phoenix||titan||wolf||altar)&&tier===3&&spawnCount%6===0?4:tier)+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
+  e.scrollTier=tier;e.skyGuard=skyGuard;
   if(big&&forestRun){
    e.forestForm=evolved?2:1;
    const fallback=e.img.src;
@@ -438,7 +439,7 @@ function openGrove(wreck=false){
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   if(e.forestForm){const base=state.mapStage>=3&&state.mapStage<=5?heroHP((elite?300:156)*1.1**state.mapStage):e.maxHp;e.hp=e.maxHp=Math.ceil(base*(evolved?.84:.52))}
   if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
-  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=tier+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm)}
+  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=sky?(skyGuard?'듀그리엘':['','듀클라우','듀에어린','듀레오'][tier]):tier+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm);if(skyGuard){e.hp=e.maxHp=heroHP(24)}}
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;
@@ -1242,6 +1243,10 @@ function openGrove(wreck=false){
   if(free&&freeTick(dt))return;
   tickAutoHeal();tickMobileDoubleJump();walk(dt);tickTrait();if(!wildMap&&!free)tickRareField();
   if(mode!=='running')return;
+  if(sky&&fieldRaid&&!sweep&&!skyGuardSent&&state.level>=5){
+   const pos=spot(360)||spot(210);
+   if(pos){mob(false,pos,false,true);skyGuardSent=true;say('왕궁의 파수꾼 듀그리엘 등장!')}
+  }
   if(fieldRaid&&!sweep&&state.level>=10){
    sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
    // Keep live enemies, their windups and projectiles across the boss entrance.
