@@ -59,12 +59,12 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 또는 ↓↓ 내려찍기</div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../regions.js?v=time41"></script><script>
+<script src="../regions.js?v=garden43"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const routeId=Number(params.get('stage')),zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
+const routeId=Number(params.get('stage')),whaleGarden=routeId===26,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=zone?2.1*1.08**(routeId-21):1.1**(moon?5:lava?8:sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
 if(moon){document.title='듀미 · 달빛의 숲';$('article').firstChild.textContent='달빛의 숲'}else if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
 if(zone){document.title='듀미 · '+zone.name;$('article').firstChild.textContent=zone.name}
@@ -530,7 +530,7 @@ function waterFight(e,dist){
  if(!e.slam&&Math.abs(dist)<540&&t>=e.next){
   e.skill=(e.turn||0)%(bunny?2:3);e.turn=(e.turn||0)+1
   e.next=t+(e.enraged?1.68:2.12);e.slam=t+.9
-  e.title=sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
+  e.title=whaleGarden?(bunny?['진주 소나기','해마 급강하']:['정원의 해일','하늘 폭포','시간의 소용돌이'])[e.skill]:sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
   const mark=(kind,x,delay,life,dir=0)=>hazards.push({e,kind,x,dir,at:e.slam+delay,end:e.slam+delay+life,y:584})
   if(bunny&&e.skill===1){
    e.origin=e.x;e.to=clamp(p.x,2260,2860);mark('splash',e.to,0,.28)
@@ -712,14 +712,14 @@ function step(dt){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
- e.lift=moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ e.lift=whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
  if(!lava&&e.i===4&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close)e.dir=Math.sign(dist)||e.dir
  else if(Math.abs(e.x-e.start)>65||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
  }
- let speed=bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
+ let speed=whaleGarden&&e.i===3?.72:bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
  const prevX=e.x
  if(sea){
   speed=e.i===4?.68:e.i===8?.65:1+.26*Math.sin(t*3+e.start)
@@ -846,7 +846,8 @@ if(zone)names[8]=zone.boss
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
-if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
+if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
+else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
  2:[[.32,.55,0,.1,.24,.16,.34,.61,.27,1,0,1],[.63,.54,.63,0,1,0,1,1,.6,.9,.55,.63]],
@@ -975,7 +976,17 @@ function creature(e){
  if(moon&&e===mid){lift=e.lift;tilt=e.slam&&e.skill===1?.16*Math.sin(wind*Math.PI):.035*wave}
  if(moon&&e===finalBoss){lift=0;tilt=.018*wave;stretch=1+.018*wave+.035*Math.sin(wind*Math.PI)}
  const flying=zone?.mobs?.[e.i-2]
- if(flying){
+ if(whaleGarden){
+  lift=e.lift||0;tilt=0;stretch=1
+  if(!reduced){
+   const glide=Math.sin(t*2.4+e.start)
+   if(e.i===2)stretch=1+.05*wave
+   if(e.i===3)tilt=.025*Math.sin((e.travel||0)*.11)
+   if(e.i===4){lift+=27+7*wave;tilt=.08*glide;stretch=1+.07*wave}
+   if(e.i===5){lift+=10+4*glide;tilt=.045*glide-.14*wind}
+   if(e.i===8){lift+=20+8*glide;tilt=.024*glide-.056*wind;stretch=1+.02*wave-.05*wind}
+  }else if(e.i>=4)lift+=14
+ }else if(flying){
   lift=12+(reduced?0:5*wave)+Math.max(0,e.lift||0)
   tilt=.035*wave-.11*wind+.09*strike
   stretch=1-.05*wind
@@ -990,7 +1001,8 @@ function creature(e){
   c.scale(1/Math.sqrt(stretch),stretch)
  }
  c.globalAlpha=kick?.75:1
- if(flying)sprite(e.i,0,0,w)
+ if(whaleGarden)sprite(e.i,0,0,w)
+ else if(flying)sprite(e.i,0,0,w)
  else if(zone&&e.i===8)sprite(e.i,0,w*pad,w)
  else if(lava&&im.naturalWidth&&!reduced){
   if(lavaParts[e.i])drawEmber(e,im,w,h)

@@ -5,7 +5,7 @@ const newMaps=Object.fromEntries([
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','assets/guardians/ancient-7',-32,'가라앉은 부두를 지키는 수호자를 돌파하세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/frost/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
  ['심연의 난파선',7,'assets/wreck','심연의 듀라켄','assets/guardians/ancient-abyss',25,'부서진 선체 깊은 곳에서 심연의 듀라켄이 깨어납니다.'],
- ['새벽의 나이테',1,'v2/bloom/forest','새벽의 실바론','v2/bloom/8',26,'오래된 나이테를 따라 숲의 첫 아침으로 들어가세요.'],
+ ['고래의 정원',2,'v2/dew/forest','듀웨일','v2/garden/8',-8,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세린을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
  ['거꾸로 흐르는 개울',2,'v2/dew/forest','회귀의 미르엘','v2/dew/8',43,'거슬러 오르는 물결을 넘어 시간의 샘을 찾으세요.'],
  ['멈춰 선 정오',3,'v2/gold/forest','정오의 듀아우렐','v2/ginkgo/8',12,'해가 멈춘 숲에서 황금 수호자의 돌진을 피하세요.'],
  ['어제의 노을',4,'v2/sunset/forest','황혼의 듀아리아','v2/ember/8',-19,'되풀이되는 저녁을 끝내고 밤으로 향하세요.'],
@@ -21,4 +21,8 @@ const timeCreatures=[
 ].map(([name,fly,still])=>({name,src:'assets/duvk/'+still,fly:'assets/duvk/'+fly}))
 ;[[1,2,3,0],[0,3,2,1],[3,0,1,2],[2,1,0,3],[0,1,2,3]].forEach((ids,i)=>{
  newMaps[26+i].mobs=ids.map(j=>timeCreatures[j])
+})
+newMaps[26].mobs=['듀방울','듀파랑','듀레이','듀세린'].map((name,i)=>{
+ const src='v2/garden/'+(i+2)
+ return {name,src,fly:src}
 })
