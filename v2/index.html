@@ -1664,9 +1664,12 @@ function tile(id,img,sx,sy,sw,sh,x,y,w,h){
  c.drawImage(img,sx,sy,sw,sh,x,y,w,h)
 }
 function floor([a,b,y]){
+ if(!terrain.width)return
  if(stoneDeck){
   if(y===584){
-   c.fillStyle=ancient?.colors[2]||'#191737';c.fillRect(cam,y,W,145)
+   const shade=c.createLinearGradient(0,y,0,y+145)
+   shade.addColorStop(0,'#060d1be6');shade.addColorStop(.5,(ancient?.colors[2]||'#191737')+'99');shade.addColorStop(1,'#070e1ec9')
+   c.fillStyle=shade;c.fillRect(cam,y,W,145)
    for(let x=Math.floor(cam/750)*750;x<cam+W;x+=750)
     tile('star-base',terrain,155,204,1862,380,x,y-12,751,148)
   }else if(b>=cam&&a<=cam+W){
@@ -1677,9 +1680,9 @@ function floor([a,b,y]){
  }
  const ground=y===584,wood=whaleGarden||y<300,sy=wood?410:0,sh=wood?370:385
  let top=y-(ground?38:wood?30:29)
- if(!terrain.width){c.fillStyle='#406632';c.fillRect(a,y,b-a,ground?150:42);return}
+
  if(ground){
- let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,'#5b5427');g.addColorStop(1,'#101f19')
+ let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,ancient?.colors[2]||'#101c23cc');g.addColorStop(1,'#09151ef2')
  c.fillStyle=g;c.fillRect(a,y,b-a,160)
  for(let x=Math.floor(cam/720)*720;x<cam+W;x+=720){
  c.save();c.translate(x,top);if(x%1440){c.translate(720,0);c.scale(-1,1)}
@@ -2394,10 +2397,17 @@ async function startField(){
   brush.putImageData(pixels,0,0);terrain=deck
   }
  }
- if(lava||sea||frost||whaleGarden||routeId===17||routeId===11){
+ const forestTone={
+  2:['hue-rotate(49deg) saturate(.88)','#00898a25'],
+  3:['hue-rotate(-35deg) saturate(1.25)','#ffb02728'],
+  4:['hue-rotate(-66deg) saturate(1.16)','#d4433633'],
+  5:['hue-rotate(153deg) saturate(.76) brightness(.84)','#43328a50'],
+  22:['hue-rotate(74deg) saturate(.62) brightness(.89)','#30758752']
+ }[routeId]
+ if(forestTone||lava||sea||frost||whaleGarden||routeId===17||routeId===11){
   const sheet=document.createElement('canvas');sheet.width=terrain.naturalWidth;sheet.height=terrain.naturalHeight
-  const ctx=sheet.getContext('2d');ctx.filter=routeId===17?"saturate(.58) brightness(.89)":routeId===11?"hue-rotate(-58deg) saturate(.85)":eternal?"hue-rotate(102deg) saturate(.58) brightness(.78)":dusk?"hue-rotate(-66deg) saturate(1.32) brightness(.8)":eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
-  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=eternal?"#1745634b":dusk?"#76213056":eclipse?"#18182747":brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
+  const ctx=sheet.getContext('2d');ctx.filter=forestTone?forestTone[0]:routeId===17?"saturate(.58) brightness(.89)":routeId===11?"hue-rotate(-58deg) saturate(.85)":eternal?"hue-rotate(102deg) saturate(.58) brightness(.78)":dusk?"hue-rotate(-66deg) saturate(1.32) brightness(.8)":eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=forestTone?forestTone[1]:eternal?"#1745634b":dusk?"#76213056":eclipse?"#18182747":brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
   terrain=sheet
  }
  if(zone?.hue&&art[0].naturalWidth){
