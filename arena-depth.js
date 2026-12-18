@@ -279,7 +279,7 @@ function createArenaDepth(field,stage,raid,calm){
   const mirror=el.classList.contains('mirror-blade'),rebound=el.classList.contains('reflected');
   const col=rebound?'#ff69b3':ancient?tint:b.color||tint;
   const r=(b.large?15:11)*scale,top=y-z*scale;
-  if(spell&&b.large&&!rebound)stamp(x,top,3.5*r,.85,Math.atan2(dy,dx)-Math.PI/2);
+  if(!paint?.ready?.()&&spell&&b.large&&!rebound)stamp(x,top,3.5*r,.85,Math.atan2(dy,dx)-Math.PI/2);
   const theta=Math.atan2(dy,dx),age=Math.max(0,time-b.born);
   const tail=calm?16:Math.min(1,age*8)*(b.large?87:58)*scale;
   if(!el.hidden){el.hidden=true;el.style.display='none'}
@@ -410,9 +410,10 @@ function createArenaDepth(field,stage,raid,calm){
   const {a,el,u:x,v:y,r}=z,t=time-z.at,k=a.kind;
   if(el.hidden||a.echo&&stage===11||t<-.62)return;
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
-  if(!safe)elemental(z,k,t);
+  const painted=paint?.ready?.()&&!safe&&!el.classList.contains('refuge')&&!a.inner&&['columns','rain','zones','burst','slowZone','movingZone','pullZone','teleport','chain'].includes(k);
+  if(!safe&&!(painted&&t>=0&&t<.46))elemental(z,k,t);
   if(!safe&&!el.classList.contains('refuge')&&t>=0&&t<.46&&['columns','rain','zones','burst','slowZone','movingZone','pullZone','teleport','chain'].includes(k)&&!a.inner){
-   dirty=true;paint?.rise(ctx,element,x,y,Math.min(212,r*1.9),Math.min(178,r*1.55),t,.46-t,calm)
+   dirty=true;if(paint?.rise(ctx,element,x,y,Math.min(212,r*1.9),Math.min(178,r*1.55),t,.46-t,calm))return
   }
   if(ancient&&!calm&&!safe){
    if(stage===16&&['rain','burst'].includes(k)&&t<0){
