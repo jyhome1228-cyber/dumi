@@ -77,3 +77,9 @@
  & .bp-medal{background:radial-gradient(circle at 34% 20%,#fffab8,#f4c34d 52%,#be7321 92%)!important;color:#754916!important;box-shadow:inset 0 0 0 2px #fff7bc,0 3px #95581f!important}
 }
 }
+
+@layer jade {
+ #overlay #dialog .stage-brief .brief-head,
+ #overlay #dialog .stage-brief .brief-head::before {background:transparent!important;box-shadow:none!important}
+ #overlay #dialog .stage-brief .brief-head {position:relative!important;top:auto!important;border-bottom:1px solid #d8ba7266!important}
+}
