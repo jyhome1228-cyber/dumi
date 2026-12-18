@@ -109,7 +109,10 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 @keyframes mapTitle{0%{opacity:0;transform:translateY(10px)}24%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#loading .crest,#loading .title{animation:none}#loading.reveal:before{display:none}}
 </style><canvas></canvas><div id="loading" role="status"></div><nav><article>초보자의 숲<small></small></article></nav>
-<div id="chief" hidden><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
+<style>
+#chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
+</style>
+<div id="chief" hidden><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
@@ -435,6 +438,9 @@ function paintSkills(){
  }
 }
 
+function dropPlatform(){
+ downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2
+}
 function press(k){
  if(k==='Escape')return linked&&parent.DumiBag?.active?parent.DumiBag.close():leave()
  if(p.still>t||!ready||paused||keys.has(k))return;keys.add(k)
@@ -442,9 +448,16 @@ function press(k){
  if(k==='KeyD'){p.buffer=t+.16;return}
  if(k==='KeyF')return castArea()
  if(k==='KeyE')return mend()
- if(k==='KeyS'||k==='ArrowDown'&&(!p.floor||t-downAt<.32)){downAt=-1;castDown();return}
- if(k==='ArrowDown'){downAt=t;return}
- if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.y<580){downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2;return}
+ if(k==='KeyS'){downAt=-1;castDown();return}
+ if(k==='ArrowDown'){
+  if(p.drop>t)return
+  if(p.floor&&t-downAt>=.34){downAt=t;return}
+  downAt=-1
+  if(p.floor&&p.floor!==floors[0])dropPlatform()
+  else castDown()
+  return
+ }
+ if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.floor!==floors[0]){dropPlatform();return}
  if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
@@ -2162,7 +2175,6 @@ function draw(){bars.length=0;plates.length=0
  }else for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!celestial&&!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(eternal?'듀엘크를 격파하세요':dusk?'듀레이아를 격파하세요':ancient?names[5]+' 격파 후 이동하세요':thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':eclipse?'듀블랙혼을 격파하세요':lava?'듀플레아를 격파하세요':zone===newMaps[23]?'듀앵커를 격파하세요':routeId===25?'듀앵커를 격파하세요':routeId===21?'산호등 듀거북을 격파하세요':sea?'펄레이를 격파하세요':routeId===24?'빙갑의 크라벨을 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
@@ -2208,10 +2220,15 @@ function meter(id,prefix){
 }
 const health=meter('#health','HP　'),mana=meter('#mana','MP　'),bossLife=meter('#chief','')
 const moveLabel=$('#chief strong'),trail=$('#chief .trail'),charge=$('#chief .charge')
+const routeHint=$('#routeHint')
 function updateHud(){
+ const locked=mid.hp>0&&p.x>=2390
+ routeHint.hidden=!locked
+ if(locked&&!routeHint.textContent)routeHint.textContent='중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.'
+
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss
- const active=e.hp>0&&(Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden)chief.hidden=true;return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=e===mid?'중간 보스':'최종 보스'
