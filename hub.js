@@ -77,8 +77,8 @@ const DumiHub=(()=>{
   const pets=[...Array.from({length:21},(_,i)=>i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
-  const ready=pets.find(g=>g.attempts||g.pieces>=20);
-  if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),ready.material+' '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  const ready=pets.find(g=>g.attempts||g.pieces>=g.need);
+  if(ready)entries.push([ready.name+(ready.pieces>=ready.need?' · 교환하기':' · 수집 시도하기'),ready.material+' '+ready.pieces+' / '+ready.need,()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
   if(n)entries.push(['수정체 '+n+'개','듀미 강화',()=>show('enhance')]);
@@ -138,7 +138,7 @@ const DumiHub=(()=>{
    const status={ready:missionReady()};
    life.classList.toggle('hub-ready',!!status.ready);
    life.setAttribute('aria-label',status.ready?'미션 · 보상 받기':'미션');
-   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianRosterV2||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
+   $('hubBoss').classList.toggle('hub-ready',Object.entries(records.guardianRosterV2||{}).some(([id,g])=>g?.egg||g?.attempts||g?.pieces>=DumiGrowth.need(id)));
   };
   refresh();
   const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!missionReady()!==life.classList.contains('hub-ready'))refresh()},5000);

@@ -1,6 +1,7 @@
 // New roster starts empty, independent of legacy wins and saves.
 const DumiGrowth=(()=>{
  const clamp=(x,max=999999)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
+ function need(id){return Number.isInteger(+id)?Math.min(10,5+Math.floor(+id/5)):10}
  function read(r,id,wins){
   const raw=r.guardianRosterV2?.[id];
   const owned=(wins>0||raw?.summoned===true||String(r.forestStarter)===String(id))&&raw?.wild===false,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
@@ -10,27 +11,20 @@ const DumiGrowth=(()=>{
   const awake=hatched&&xp===2800&&raw?.awake===true;
   const level=awake?30:hatched?1+Math.floor(xp/100):0;
   const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
-  return {owned,egg,pieces,attempts,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
+  return {need:need(id),owned,egg,pieces,attempts,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
  }
- function drop(r,id){
-  const g=DumiGuardians.info(r,id);if(!g?.rank)return;
-  const raw=r.guardianRosterV2?.[id];
-  if(raw?.lastWin===g.wins)return;
-  let entry;
-  if(!g.owned){
-   entry={wild:true,pieces:g.pieces,attempts:g.attempts+1};
-  }else{
-   r.soulPieces=clamp(clamp(r.soulPieces)+1);
-   entry={...raw,xp:g.xp,bond:g.bond,awake:g.awake,attempts:g.attempts+1,outcome:'soul'};
-  }
-  r.guardianRosterV2={...r.guardianRosterV2,[id]:{...entry,lastWin:g.wins}}
- }
- function resolveCollect(r,id,roll,exchange){
+ function drop(r,id,roll=Math.random()){
   const g=DumiGuardians.info(r,id);
-  if(!g||(exchange?g.pieces<20:(!g.attempts||g.pieces>=20||!(roll>=0&&roll<1))))return null;
-  const win=exchange||roll<.05,fragment=!win&&roll<.5;
-  const entry={...r.guardianRosterV2[id],lastWin:g.wins,
-   pieces:g.pieces+(exchange?-20:Number(fragment)),attempts:g.attempts-Number(!exchange),
+  if(!g?.wins||r.guardianRosterV2?.[id]?.lastWin===g.wins)return;
+  const next=resolveCollect(r,id,roll,false,true);
+  if(next)Object.assign(r,next)
+ }
+ function resolveCollect(r,id,roll,exchange,automatic=false){
+  const g=DumiGuardians.info(r,id);
+  if(!g||(exchange?g.pieces<g.need:((!automatic&&!g.attempts)||!(roll>=0&&roll<1))))return null;
+  const win=exchange||roll<.03,fragment=!win&&roll<.33;
+  const entry={...r.guardianRosterV2?.[id],lastWin:g.wins,
+   pieces:g.pieces+(exchange?-g.need:Number(fragment)),attempts:g.attempts-Number(!exchange&&!automatic),
    outcome:win?(g.owned?'duplicate':exchange?'complete':'friend'):fragment?'piece':'miss'};
   const copy={...r,guardianRosterV2:{...r.guardianRosterV2,[id]:entry}};
   if(win){
@@ -186,5 +180,5 @@ const DumiGrowth=(()=>{
   };
   draw();d.showModal()
  }
- return {read,drop,befriend,exchangeMaterials,settle,report,button,portrait,open,upgrade,decorate}
+ return {need,read,drop,befriend,exchangeMaterials,settle,report,button,portrait,open,upgrade,decorate}
 })();

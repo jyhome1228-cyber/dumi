@@ -16,6 +16,10 @@ const DumiGuardians=(()=>{
   ['liquid',['침식 전류','chain','변종 액체 듀미','#ff9aea']]
  ]);
  // One permanent player bonus per distinct guardian, including legacy eggs.
+ for(let n=21;n<=30;n++){
+  catalog.set(String(n),n<=25?['해류 파동','burst']:['시간 결빙','ice'])
+  materials[n]=['산호 진주','해무 방울','항구의 닻','빙해 결정','심연 비늘','시간 잎','시곗바늘','기억 결정','영원의 씨앗','시간의 핵'][n-21]
+ }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
  function perk(id){return defensive.has(String(id))?'방어력 +0.5':'공격력 +1'}
  function collectedPerks(r){
@@ -29,7 +33,7 @@ const DumiGuardians=(()=>{
  function bonuses(r){
   let attack=0,defense=0;
   for(const id of catalog.keys()){
-   const wins=Number(+id<6?r.forestWins?.[id]:+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
+   const wins=Number((+id<6||+id>20)?r.forestWins?.[id]:+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
    if(!DumiGrowth.read(r,id,wins).owned)continue;
    if(defensive.has(id))defense+=.5;else attack++;
   }
@@ -37,20 +41,20 @@ const DumiGuardians=(()=>{
  }
  function info(r,key){
   const id=String(key),row=catalog.get(id);if(!row)return null;
-  const [skill,type,hiddenName,color]=row,c=hiddenName?null:DumiExpansion.byStage(+id);
-  const wins=Math.max(0,Math.floor(Number(+id<6?r.forestWins?.[id]:c?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0));
+  const [skill,type,hiddenName,color]=row,c=hiddenName?null:+id>20?newMaps[id]:DumiExpansion.byStage(+id);
+  const wins=Math.max(0,Math.floor(Number((+id<6||+id>20)?r.forestWins?.[id]:c?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0));
   const rank=wins>=7?3:wins>=3?2:wins?1:0;
   const growth=DumiGrowth.read(r,id,wins);
   const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3+Math.floor(growth.bond/20);
   const desc={strike:'단일 대상 피해 '+power,heal:'피해 '+power+' · 체력 4 회복',ice:'피해 '+power+' · 일반 적 1초 빙결',burst:'주변 최대 4마리에게 피해 '+power,chain:'최대 3마리에게 연쇄 피해 '+power}[type];
-  return {...growth,id,material:materials[id],name:c?.boss||hiddenName,color:c?.tint||color,skill,type,rank,wins,power,desc,
-   art:+id<6?'assets/guardians/forest'+id+'.webp':c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
+  return {...growth,id,material:materials[id],name:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
+   art:+id>20?c.art:+id<6?'assets/guardians/forest'+id+'.webp':c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
  }
  function current(r){
   return info(r,DumiSquad.slots(r)[0])
  }
  function progress(g){
-  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'격파하면 수호자 수집 기회 1회'
+  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'클리어 시 자동 추첨'
  }
  function action(r,g){
   if(!g.owned)return '';
@@ -67,14 +71,14 @@ const DumiGuardians=(()=>{
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
  function bondPanel(g,hidden=false,book=false){
-  const exchange=g.pieces>=20,prize=g.owned?'영혼 조각 1개':g.name;
-  const hint=exchange?''+g.material+' 20개로 '+prize+' 교환 가능':g.attempts?(g.owned?'중복 수집 시 영혼 조각 1개':'수집')+' 5% · '+g.material+' 45% · 실패 50%':'다시 격파하면 한 번 더 시도할 수 있어요.';
-  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' 20개 교환하기':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const exchange=g.pieces>=g.need,prize=g.owned?'영혼 조각 1개':g.name;
+  const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 30% · 미획득 67%';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 확정 소환':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
    <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id)+' 적용 중':''}</b>
-   <span><img class="material-mini" src="${+g.id<6?g.art:rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / 20${exchange?'':' · 20개로 교환'}</span><progress max="20" value="${g.pieces}" aria-label="${g.material}"></progress>
+   <span><img class="material-mini" src="${(+g.id<6||+g.id>20)?g.art:rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / ${g.need}</span><progress max="${g.need}" value="${g.pieces}" aria-label="${g.material}"></progress>
    <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
  function reward(r,id,hidden=false){
@@ -85,9 +89,9 @@ const DumiGuardians=(()=>{
   const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
   const note=kind==='duplicate'?'각성에 쓰는 영혼 조각 · 보유 '+records.soulPieces+'개':
    !item&&!miss?perk(g.id)+' · 소환하지 않아도 적용돼요.':
-   g.pieces>=20?g.material+' 20개를 모았어요. 이제 교환할 수 있어요!':
-   miss?'수호자와 전용 재료를 얻지 못했어요.':'20개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
-  const loot=kind==='piece'&&+g.id<6?g.art:rewardIcon(kind==='piece'?g.id:'soul');
+   g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
+   miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
+  const loot=kind==='piece'&&(+g.id<6||+g.id>20)?g.art:rewardIcon(kind==='piece'?g.id:'soul');
   const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
@@ -106,7 +110,7 @@ const DumiGuardians=(()=>{
    if(miss||kind==='piece'){
     const bar=document.createElement('div');
     bar.className='fang-meter';
-    bar.innerHTML='<span><b style="--amount:'+g.pieces/20+';--start:'+(g.pieces-Number(!miss))/20+'"></b></span>'+g.material+' '+g.pieces+' / 20';
+    bar.innerHTML='<span><b style="--amount:'+g.pieces/g.need+';--start:'+(g.pieces-Number(!miss))/g.need+'"></b></span>'+g.material+' '+g.pieces+' / '+g.need;
     d.querySelector('.draw-text').append(bar)
    }
    button.textContent='확인';
@@ -365,5 +369,5 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   r.theDragonOwned--;return true
  }
- return {tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

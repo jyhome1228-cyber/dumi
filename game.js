@@ -217,7 +217,7 @@ function beginRaidPhase(b){
  immuneUntil=Math.max(immuneUntil,elapsed+1.25);DumiEncounter.phase(b,b.x-cam,ground,b.engine.phase===3);
  bossMessage('PHASE '+b.engine.phase+' / 3 · '+(b.engine.phase===3?'최종 폭주':'각성'),'새 체력 게이지 · 공격 패턴 강화',2);
 }
-function awardStageBoss(b,kind,countKill=true){stageBossWon=true;const n=b.stageConfig.id;DumiRecords.defeatBoss(records,n);if(state.difficulty!=='easy')DumiGrowth.drop(records,n);const quantity=state.difficulty==='easy'?0:DumiRecords.rollRelic(records,n,rewardScale()===2);lastRelicReward=quantity?{name:relicDefs[n].name,quantity}:null;grantBossBP(countKill);if(kind==='blast')state.hp=Math.min(stateHpCap(state),state.hp+2);DumiRecords.save(gameStorage,records);}
+function awardStageBoss(b,kind,countKill=true){stageBossWon=true;const n=b.stageConfig.id;DumiRecords.defeatBoss(records,n);const quantity=state.difficulty==='easy'?0:DumiRecords.rollRelic(records,n,rewardScale()===2);lastRelicReward=quantity?{name:relicDefs[n].name,quantity}:null;grantBossBP(countKill);if(kind==='blast')state.hp=Math.min(stateHpCap(state),state.hp+2);DumiRecords.save(gameStorage,records);}
 function damageStageBoss(points,kind,crit){const b=boss;if(!b?.stageConfig||elapsed<(b.introUntil||0))return;const prev=b.engine.phase;if(b.guardUntil>elapsed){popup('절대 방어 · 피해 감소','#f4e5a3');points*=.25}dumiHit(b,points,crit);b.hp=Math.max(0,Math.round((b.hp-points)*10)/10);if(b.hp===0&&b.stageConfig.id===16&&!b.reborn){b.reborn=true;b.hp=Math.ceil(b.stageConfig.hp*.22);b.engine.hp=b.hp;b.engine.phase=3;clearStageHazards();b.engine.active=null;b.freezeUntil=elapsed+1.3;b.engine.nextAt=elapsed+1.6;showBossSkillVisual(b,1,1.3);bossMessage('불사조 부활!','불멸의 불꽃 · 최종 체력 회복',3);bossHP();return}b.engine.hp=b.hp;b.engine.phase=DumiExpansion.phaseFor(b.hp,b.stageConfig.hp);bossHP();b.el.classList.remove('boss-hurt');void b.el.offsetWidth;b.el.classList.add('boss-hurt');bossPuff(b.x,b.el.offsetHeight/game.clientHeight*.6,b.c.hex);if(b.hp>0){if(prev!==b.engine.phase){beginRaidPhase(b)}return}
 b.engine.defeated=true;const n=b.stageConfig.id;awardStageBoss(b,kind);clearStageHazards();for(const e of enemies)e.el.remove();enemies=[];for(const shot of shots)shot.el.remove();shots=[];DumiEncounter.defeat(b,b.x-cam,ground,true);boss=null;$('bossHud').hidden=true;finishAdventure()}
 function showBossSkillVisual(b,art,life){const image=window.DumiExpansionArt?.[b.stageConfig.id]?.skills?.[art];if(!image)return;const el=document.createElement('i');el.className='boss-skill-visual';el.style.backgroundImage='url("'+image+'")';b.el.append(el);const end=elapsed+life;(b.skillVisuals??=[]).push({el,end})}
@@ -376,7 +376,7 @@ function ui(){if(mode==='running')dungeonChain(state,state.kills,elapsed);const 
  if(abyssRun)nativeAbyssUI();
  const stunnedNow=playerStunned();if(stunnedNow!==stunControlState){stunControlState=stunnedNow;for(const id of ['attack','ultimateSkill','spirit','healSkill','bagInspect','gearInspect','whaleSkill','mobileRush','mobileDoubleJump','jump','left','right','front','mobileStick'])$(id)?.classList.toggle('stun-locked',stunnedNow)}player.classList.toggle('player-stunned',playerStunned());if(playerStunned())player.dataset.stunSeconds=Math.ceil(state.stunUntil-elapsed)+'초';else delete player.dataset.stunSeconds;
 }
-function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;DumiGrowth.settle(records,state,result);DumiProgress.record(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
+function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;if(result==='cleared'&&state.difficulty!=='easy')DumiGrowth.drop(records,state.mapStage);DumiGrowth.settle(records,state,result);DumiProgress.record(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
 function openRecords(tab='history'){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
 function closeRecords(){show(recordReturn)}
 async function loadRanking(){const token=++rankRequest,metric=rankingMetric;let result=await (window.DumiSave?.rankings(metric)||Promise.resolve({guest:true}));if(token!==rankRequest||recordTab!=='ranking'||mode!=='records')return;const el=$('rankResults');if(!el)return;if(result.guest){el.textContent='로그인한 모험가만 경쟁 기록을 확인할 수 있어요.';const b=document.createElement('button');b.className='secondary';b.textContent='로그인';b.onclick=()=>window.DumiSave?.openAccount();el.append(b);return}if(result.error){el.textContent=result.error;return}if(!result.rows?.length){el.textContent='아직 랭킹에 등록된 기록이 없어요. 첫 모험을 시작해 보세요!';return}el.textContent='';result.rows.forEach((r,i)=>{const row=document.createElement('div');row.className='rank-row'+(r.me?' mine':'');const place=document.createElement('b'),name=document.createElement('span'),value=document.createElement('strong');place.textContent=String(i+1);name.textContent=r.name+(r.me?' (나)':'');value.textContent=metric==='time'?timeFormat(r.value):metric==='level'?'Lv.'+r.value:metric==='collection'?r.value+'/40':r.value+(metric==='kills'?'마리':'회');row.append(place,name,value);el.append(row)})}
@@ -417,24 +417,25 @@ function renderBossBook(){
   const g=DumiGuardians.info(records,n);
   return {id:g.id,region,name:g.name,art:g.art,tint:g.color,wins:g.wins,forest:true}
  }));
+ for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,tint:g.color,art:g.art,wins:g.wins,forest:true})}
  for(const c of all)c.guardian=DumiGuardians.info(records,c.id);
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
   ['all','전체',()=>true],
   ['missing','미수집',c=>!c.guardian.owned],
   ['known','수집 완료',c=>c.guardian.owned],
-  ['bond','수집 가능',c=>c.guardian.attempts>0||c.guardian.pieces>=20],
+  ['bond','수집 가능',c=>c.guardian.attempts>0||c.guardian.pieces>=c.guardian.need],
   ...(all.some(c=>c.guardian.egg)?[['eggs','부화할 알',c=>c.guardian.egg]]:[])
  ];
  if(!filters.some(([id])=>id===bossBookFilter))bossBookFilter="all";
  const selected=filters.find(([id])=>id===bossBookFilter)||filters[0];
  const counts=filters.map(([id,label,test])=>all.filter(test).length);
  const tabs=filters.map(([id,label],i)=>'<button class="secondary '+(selected[0]===id?'selected':'')+'" data-boss-filter="'+id+'" aria-pressed="'+(selected[0]===id)+'">'+label+' '+counts[i]+'</button>').join('');
- const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스를 쓰러뜨리면 수호자 수집 기회가 생겨요.'};
+ const empty={missing:'모든 수호자를 모았어요!',eggs:'지금 부화할 알이 없어요.',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스 전리품을 모으면 확정 소환할 수 있어요.'};
 
  function entry(c){
   const g=DumiGuardians.info(records,c.id),num=String(all.indexOf(c)+1).padStart(2,'0');
-  const status=g.pieces>=20?'교환 가능':g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':'레벨 '+g.level;
+  const status=g.pieces>=g.need?'교환 가능':g.attempts?'수집 가능':!g.owned?'미수집':g.egg?'알':'레벨 '+g.level;
   const name=c.name;
   const portrait=`<img loading="lazy" src="${g.art||'assets/crystal.webp'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">
@@ -442,14 +443,14 @@ function renderBossBook(){
     <span class="boss-book-top"><span>${num}</span><b>${status}</b></span>
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
-    <small>${g.owned?DumiSquad.element(g.id)+' · '+g.form:g.material+' '+g.pieces+' / 20'}</small>
-    <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:g.pieces*5}%"></i></span>
+    <small>${g.owned?DumiSquad.element(g.id)+' · '+g.form:g.material+' '+g.pieces+' / '+g.need}</small>
+    <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
     <div class="boss-sheet-head"><b>No. ${num}　${name}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
     <div class="boss-preview"></div><div class="folio-origin">${c.region} · ${DumiSquad.element(g.id)}</div>
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
-    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]}</p></div>
+    <div class="folio-story"><b>${Number.isInteger(+c.id)?'STAGE '+c.id:'보스전'}</b><small>${c.wins}회 격파</small><p>${guardianTales[c.id]||newMaps[c.id]?.tip||''}</p></div>
     ${g.wins?DumiGuardians.bondPanel(g,false,true):''}
     ${DumiGuardians.card(records,c.id)}
     <div class="hunt-actions" data-hunt="${c.id}"></div>
@@ -458,12 +459,16 @@ function renderBossBook(){
    </dialog></article>`
  }
  const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
- const scenery=id=>+id<6?'assets/forest-banners/stage-'+id+'.webp':'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
+ const scenery=id=>newMaps[id]?newMaps[id].bg:+id<6?'assets/forest-banners/stage-'+id+'.webp':'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
  const group=(name,items)=>{
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 편성에서 자동 소환할 보스를 선택하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><details class="bond-guide"><summary>수호자를 모으는 방법</summary>수집한 보스마다 소환 없이도 능력치가 한 번씩 올라요. 보스를 쓰러뜨릴 때마다 한 번씩 수호자 수집을 시도할 수 있어요. 바로 합류 5%, 보스 전용 재료 1개 45%, 획득 없음 50%예요. 같은 보스의 전용 재료 20개로 수호자를 교환하세요. 이미 보유한 수호자를 다시 뽑거나 교환하면 영혼 조각 1개를 받아요. 남은 기회는 도감에 보관돼요.</details><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 수집 도감</h1><span>수집 보너스는 상시 적용돼요. 전투 편성에서 자동 소환할 보스를 선택하세요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><p class="bond-guide">노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 30% · 미획득 67%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</p><button class="primary" id="bossForge">전리품으로 확정 소환</button><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.querySelector('#bossForge').onclick=()=>{
+  window.forestAlbum.open('boss')
+  document.getElementById('forestAlbum')?.addEventListener('close',()=>{if(mode==='records')renderBossBook()},{once:true})
+ }
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{
@@ -483,7 +488,7 @@ function renderBossBook(){
    sheet.querySelector('.boss-preview').replaceChildren();sheet.querySelector('.boss-preview').style.backgroundImage='';
    if(!sheet.isConnected||!sheet.dataset.changed||mode!=='records')return;
    const scroll=panel.scrollTop;
-   if(bossBookFilter==='bond'&&!Object.values(records.guardianRosterV2||{}).some(g=>g?.attempts||g?.pieces>=20))bossBookFilter='all';
+   if(bossBookFilter==='bond'&&!Object.entries(records.guardianRosterV2||{}).some(([id,g])=>g?.attempts||g?.pieces>=DumiGrowth.need(id)))bossBookFilter='all';
    renderBossBook();panel.scrollTop=scroll;
   };
  });
@@ -816,7 +821,7 @@ function renderVictory(sec){
  const art=newMaps[n]?newMaps[n].art:n===6?'v2/frost/8.webp':raid?bossArt(n):jobSprites[DumiRecords.journey(records).form];
  const scene=raid?'<img class="victory-scene" src="'+regionScene(n)+'" alt="">':'';
  const reward=lastRelicReward?'<div class="victory-reward"><img src="'+relicArt(n)+'" alt=""><div><b>'+lastRelicReward.name+' 획득!</b><span>장비 조합 및 강화 재료</span></div><strong>+'+(lastRelicReward.quantity||1)+'</strong></div>':'';
- return {summary:'<div class="victory-hero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+(n<6?mapLabel(n):map.name)+' · '+(difficultyName(state.difficulty))+' · '+(n<6?map.name:mapLabel(n))+'</span><h1 role="alert">모험 성공</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'듀미와 튜미 격파 · 수정체 회수':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+sec+'초</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+((stageRecords(state.difficulty)?.[n])||sec)+'초</b></div>',reward:(!newMaps[n]&&raid&&state.difficulty!=='easy'?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
+ return {summary:'<div class="victory-hero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>'+(n<6?mapLabel(n):map.name)+' · '+(difficultyName(state.difficulty))+' · '+(n<6?map.name:mapLabel(n))+'</span><h1 role="alert">모험 성공</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'듀미와 튜미 격파 · 수정체 회수':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+sec+'초</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+((stageRecords(state.difficulty)?.[n])||sec)+'초</b></div>',reward:(state.difficulty!=='easy'?DumiGuardians.reward(records,n):'')+reward,unlock:(DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
 }
 function renderMapLobby(c){c=journeyHero(c);
  const pending=!runOpen&&DumiCollection.pendingCrystals(records);
@@ -1002,10 +1007,10 @@ function launchForest(){
   if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*500)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(!end){recordRun('abandoned');show('stages');return}
   if(!r.won){show('dead');return}
-  if(newMaps[forestId]){show("cleared");return}
+  if(newMaps[forestId]){records.forestWins={...records.forestWins,[forestId]:(Number(records.forestWins?.[forestId])||0)+1};show("cleared");return}
   if([6,7,8,11,12,13,14,16,17,18,19,20].includes(forestId)){awardStageBoss({stageConfig:DumiExpansion.byStage(forestId)},"forest",false);show("cleared");return}
   records.forestWins={...records.forestWins,[forestId]:(Number(records.forestWins?.[forestId])||0)+1}
-  if(state.difficulty!=='easy')DumiGrowth.drop(records,String(forestId))
+  
   grantBossBP(false,DumiRecords.forestBP(forestId))
   show('cleared')
  }
