@@ -163,6 +163,10 @@ function bootChime(t){
 }
 function du(t,high=1){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(490*high,t);o.frequency.exponentialRampToValueAtTime(295*high,t+.13);f.type='bandpass';f.Q.value=2.7;f.frequency.setValueAtTime(1450,t);f.frequency.exponentialRampToValueAtTime(540,t+.10);f2.type='lowpass';f2.frequency.value=1900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.011);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(f2);f2.connect(g);g.connect(sfx);cleanup(o,g,f,f2);o.start(t);o.stop(t+.19);tone(72,t+.009,.12,.035,'sine',sfx)}
 function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
+ case 'boss-fall':
+  tone(39,t,.66,.22,'triangle',sfx);tone(32,t+.08,.82,.16,'sine',sfx)
+  seq([79,74,67,62],.085,.095);tone(86,t+.42,.81,.055,'sine',sfx);break;
+ case 'mid-fall':tone(45,t,.4,.15,'triangle',sfx);seq([76,69],.07,.09);break;
  case 'gift-pick':seq([72,79,84],.065,.065);break;
  case 'gift-crit':tone(81,t,.085,.048,'triangle',sfx);break;
  case 'gift-arc':seq([88,76,93],.023,.04);break;

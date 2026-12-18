@@ -309,7 +309,7 @@ function finish(msg){
  if(paused)return
  paused=true;keys.clear()
  msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
- end.hidden=false;end.querySelector('h2').textContent=msg
+ if(!linked)end.querySelector('h2').textContent=msg
  if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
@@ -362,6 +362,7 @@ function hitFoe(e,base){if(e.hp<=0)return;base+=bookAtk+atk;
   e.slot=prize.slot;earned+=prize.bp;freeCrystals=prize.crystals
   fx.push([e.x,e.y-70,t,'+'+prize.bp+' BP'+(e.golden?' · 수정체 +1':'')])
  }else scatter(e)
+ if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
  e.fell=t;count++;if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
