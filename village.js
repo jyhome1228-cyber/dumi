@@ -79,9 +79,12 @@ function villageTerrain(w,h,size,blocks,bounds=null,combat=false){
  }
  return {free,clear,route,spawn(x,y){const i=nearest(x,y);return i<0?null:point(i)}};
 }
-function mountVillage(world,images,active,party){
+function mountVillage(world,images,active,party,fallback=false){
  const enabled=active;
- DumiTown.mount(world,images,party);
+ if(!fallback){
+  DumiTown.mount(world,images,party);
+  return mountStreet(world,images,active,party)
+ }
  active=()=>enabled()&&!document.querySelector("#townMap[open]");
  const residents=villageResidents(world,party);
  const patrol=world.querySelector('#lobbyPatrol'),sprite=world.querySelector('#lobbySprite');
@@ -229,4 +232,111 @@ function mountVillage(world,images,active,party){
   party.wear?.(sprite,wearAngle);
  }
  requestAnimationFrame(frame)
+}
+
+// Side-view main village. All destinations delegate to the existing account-aware buttons.
+let streetPosition=.5;
+function mountStreet(world,images,active,party){
+ const host=document.createElement('div');
+ host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
+ const root=host.attachShadow({mode:'open'});
+ const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'듀브크 뽑기','hubDraw'],[.905,'선물함','lobbyGift']];
+ const quick=[['hubBoss','보스 도감'],['squadOpen','전투 편성'],['hubLife','미션'],['lobbyManage','듀브크 관리'],['freeField','자유 필드'],['hubAll','전체 메뉴']];
+ root.innerHTML=`<style>
+ :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
+ *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}
+ button:hover,button:focus-visible,.near{color:#fff4bf;background:linear-gradient(#0e995f,#07583c);outline:2px solid #ffe39c;outline-offset:1px}
+ .view,.scene,.sky,.shade{position:absolute;inset:0;overflow:hidden}
+ .view{background:#234f34}.scene{inset:auto;top:0;left:0;will-change:transform}
+ .sky{width:100%;height:100%;pointer-events:none}
+ .shade{pointer-events:none;background:linear-gradient(#04261e4a,transparent 17%,transparent 81%,#04281ed9)}
+ .door{position:absolute;top:49%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
+ .door:after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#f6da8a}
+ .door.near{top:46%}.door.near:before{content:'✦ ';color:#ffdb74}
+ .actor,.shadow{position:absolute;top:80%;left:0;transform:translate(-50%,-100%);padding:0;background:none!important;border:0;outline:none!important;box-shadow:none;aspect-ratio:1}
+ .actor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+ .shadow{background:#36231354!important;filter:blur(3px);height:1.8%;border-radius:50%}
+ .actor output{position:absolute;top:-20%;left:50%;transform:translateX(-50%);text-shadow:0 2px 3px #14201c;font-size:20px}
+ header,footer,.move{position:absolute;display:flex;gap:7px;align-items:center}
+ header{inset:15px 16px auto;justify-content:space-between}header div{display:flex;gap:6px}
+ footer{bottom:14px;left:50%;transform:translateX(-50%);padding:5px;background:#07352bc9;border:1px solid #c8ab68;border-radius:14px}
+ footer button{background:transparent;border:none;box-shadow:none;padding:8px 13px}
+ .move{bottom:14px;left:16px}.move button{padding:6px;min-width:44px;font-size:18px}
+ .enter{position:absolute;right:16px;bottom:14px;background:linear-gradient(#14a76b,#006743);border:2px solid #fdda82;min-width:136px}
+ .light{position:absolute;left:50%;top:57%;width:7%;height:19%;transform:translate(-50%,-50%);background:radial-gradient(#ccfff6a8,transparent 70%);animation:shine 2.5s ease-in-out infinite alternate;pointer-events:none}
+ .seed{position:absolute;pointer-events:none;animation:drift 6s infinite alternate ease-in-out;color:#fffac6;text-shadow:0 0 6px gold}
+ @keyframes drift{to{translate:42px -55px;opacity:.1}}@keyframes shine{to{opacity:.2}}
+ @media(max-width:1040px){footer button:nth-child(4),footer button:nth-child(5){display:none}}
+ @media(max-width:790px),(max-height:450px){:host{font-size:13px}header{inset:7px 8px auto}button{padding:6px 10px;min-height:38px}footer{left:auto;right:8px;top:54px;bottom:auto;transform:none;padding:0}footer button:not(:last-child){display:none}.move,.enter{bottom:7px}.move{left:8px}.enter{right:8px;min-width:112px}.door{top:47%}}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ </style>
+ <div class="view"><div class="scene"><img class="sky" alt=""><div class="light"></div>
+ ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
+ <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
+ <div class="shade"></div>
+ <header><button data-open="townOpen">듀미 마을 · ${DumiTown.progress(records).label}</button><div><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
+ <footer>${quick.map(([id,label])=>'<button data-open="'+id+'">'+label+'</button>').join('')}</footer>
+ <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><button class="jump">점프</button></div>
+ <button class="enter">던전 탐험</button></div>`;
+ const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door'),enter=q('.enter');
+ sprite.src=images[1];
+ const bg=q('.sky');
+ bg.onload=()=>{
+  if(!world.isConnected)return;
+  for(const el of world.children)el.style.setProperty('display','none','important');
+  world.setAttribute('aria-label','듀미 마을 · 좌우 이동 · 스페이스 점프 · 위 방향키로 입장');
+  world.append(host);
+  const ctrl=new AbortController(),opt={signal:ctrl.signal},held=new Set();
+  let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
+  const can=()=>active()&&!document.querySelector('dialog[open]:not(#dialog)');
+  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+  const stop=()=>{held.clear();dir=0;goal=null};
+  function open(id){if(can()){stop();document.getElementById(id)?.click()}}
+  function interact(){if(nearest>=0)open(doors[nearest][2]);else open('hubAll')}
+  function jump(){if(can()&&jumps<2){vy=.99;jumps++;window.DumiAudio?.play('jump')}}
+  world.addEventListener('villagejump',jump,opt);
+  q('.jump').onclick=jump;enter.onclick=interact;
+  root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
+  root.querySelectorAll('[data-dir]').forEach(b=>{
+   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=+b.dataset.dir;goal=null};
+   b.onlostpointercapture=()=>dir=0
+  });
+  scene.onpointerdown=e=>{if(!e.target.closest('button'))goal=clamp((e.clientX-scene.getBoundingClientRect().left)/scene.getBoundingClientRect().width,.04,.96)};
+  actor.onclick=()=>{let now=performance.now();if(!can()||now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
+  window.addEventListener('keydown',e=>{
+   if(!can()||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+   if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){held.add(e.code);goal=null;e.preventDefault()}
+   if(['ArrowUp','KeyW','KeyE'].includes(e.code)&&!e.repeat){e.preventDefault();interact()}
+  },opt);
+  window.addEventListener('keyup',e=>held.delete(e.code),opt);window.addEventListener('blur',stop,opt);
+  for(let i=0;i<25;i++){let dot=document.createElement('span');dot.className='seed';dot.textContent='✦';dot.style.cssText='left:'+((i*47)%99)+'%;top:'+(30+i*17%46)+'%;animation-delay:-'+i*.71+'s;font-size:'+(7+i%6)+'px';scene.append(dot)}
+  function frame(now){
+   if(!host.isConnected){ctrl.abort();return}
+   const dt=Math.min(.05,(now-last)/1000);last=now;
+   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.55),W=H*3,top=(h-H)*.79;
+   if(!can())stop();
+   const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
+   const prev=x,speed=dt*.176;
+   if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
+   x=streetPosition=clamp(x,.04,.96);
+   vy-=dt*3.3;y=Math.max(0,y+vy*dt);if(!y){vy=0;jumps=0}
+   const move=x!==prev,a=move?(x<prev?2:5):face;
+   if(a!==face){sprite.src=images[a];face=a}
+   const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
+   signs.forEach(b=>b.style.top=Math.max(99-top,H*.45)+'px');
+   scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-cam)+'px,'+top+'px,0)';
+   const size=clamp(h*.18,56,160);
+   actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
+   actor.style.top=(80-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
+   party.wear?.(sprite,a);
+   nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
+   signs.forEach((b,i)=>b.classList.toggle('near',i===nearest));
+   const label=nearest<0?'전체 메뉴':doors[nearest][1]+' ↑';
+   if(enter.textContent!==label)enter.textContent=label;
+   requestAnimationFrame(frame)
+  }
+  frame(last)
+ };
+ bg.onerror=()=>mountVillage(world,images,active,party,true);
+ bg.src='assets/village/street.webp';
 }
