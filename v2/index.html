@@ -111,7 +111,10 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #loading .track i{display:block;height:100%;background:linear-gradient(90deg,#98713e,#ffe6a3,#fff);transform-origin:left;animation:charge 1.5s linear forwards}
 #loading small{font-size:14px;color:#dbc99f;font-weight:600}
 #loading.reveal{background:transparent;overflow:hidden}
-#loading.reveal:before{content:"";position:absolute;inset:0 -15%;background:linear-gradient(102deg,#0000 5%,#000 29%);animation:unveil .71s cubic-bezier(.45,0,.15,1) both;z-index:-1}
+#loading:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 46%,var(--mapTint,#274639),#060b14 105%)}
+#loading:not(.reveal):before{animation:mapBloom 1.5s ease-in-out both}
+@keyframes mapBloom{0%,18%{opacity:0}100%{opacity:1}}
+#loading.reveal:before{mask-image:linear-gradient(102deg,transparent 36%,black 64%);mask-size:360% 100%;animation:unveil .71s cubic-bezier(.45,0,.15,1) both}
 #loading .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle .95s both}
 #loading .title:before{content:"";position:absolute;inset:-25% -45%;z-index:-1;background:radial-gradient(ellipse,#021411db,transparent 70%)}
 #loading .title b{display:flex;justify-content:center;align-items:center;gap:14px;color:#ffde8c;letter-spacing:.18em;font-size:clamp(13px,2.4vmin,19px)}
@@ -122,7 +125,7 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!important}
 @keyframes charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes breathe{from{opacity:.7}to{opacity:1;filter:drop-shadow(0 0 18px #ffce6b99)}}
-@keyframes unveil{from{transform:translateX(-25%)}to{transform:translateX(95%)}}
+@keyframes unveil{from{mask-position:100% 0}to{mask-position:0 0}}
 @keyframes mapTitle{0%{opacity:0;transform:translateY(10px)}24%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#loading .crest,#loading .title{animation:none}#loading.reveal:before{display:none}}
 </style><canvas></canvas><div id="loading" role="status"></div><nav><article>초보자의 숲<small></small></article></nav>
@@ -2325,6 +2328,8 @@ async function prepare(img){
 async function startField(){
  const box=$('#loading')
  const started=performance.now()
+ const mapTints=['225336','596327','195582','80521c','85332e','362968','43647e','07515f','812a18','34628e','523278','75355e','80512b','454e89','174b61','551534','802518','504328','26455f','655880','423074','10635c','385467','09544e','275573','123349','165867','58377b','85531c','853652','415c36']
+ box.style.setProperty('--mapTint','#'+(endless?'385e39':mapTints[routeId]||'254838'))
  box.innerHTML='<div><svg class="crest" viewBox="0 0 80 80" fill="none" stroke="#ebc677" stroke-width="2"><circle cx="40" cy="40" r="29"/><path d="M40 2L49 31 78 40 49 49 40 78 31 49 2 40 31 31Z" fill="#ffdf8c"/><path d="M40 24L51 40 40 56 29 40Z" fill="#124639"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 38v4m6-4v4"/></svg><div class="track"><i></i></div><small>모험을 준비하고 있어요</small></div>'
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)))
  try{await Promise.all([...window.MonsterArt.sheets,...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[]),art[0],terrain,art[1],...((routeId===22||brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
