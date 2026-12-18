@@ -125,7 +125,7 @@ const DumiHub=(()=>{
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/dumi/leaf0.webp';
   $('enhanceOpen').querySelector('img').src='assets/crystal.webp';
-  const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>DumiLife.open(false));
+  const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>openMissions());
   right.append($('lobbyGift'));
   add(right,'hubAll','전체 메뉴','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></svg>',()=>menu(world));
   add(stash,'hubWallet','재화함','<img src="assets/vector/life.svg" alt="">',openTownWallet);
@@ -139,14 +139,14 @@ const DumiHub=(()=>{
    const {entries,found}=goals(),[current]=entries;
    goal.innerHTML='<small>현재 목표 <em>수호자 '+found+'/25</em></small><b>'+current[0]+'</b><span>다음 · '+(current[1])+'</span>';
    goal.onclick=current[2];
-   const status=DumiLife.status(records,Date.now());
+   const status={ready:missionReady()};
    life.classList.toggle('hub-ready',!!status.ready);
    life.setAttribute('aria-label',status.ready?'미션 · 보상 받기':'미션');
    $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianRosterV2||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
   };
   refresh();
-  const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!DumiLife.status(records,Date.now()).ready!==life.classList.contains('hub-ready'))refresh()},5000);
-  const onclose=e=>{if(world.isConnected&&['lifePanel','squadEditor','guardianNursery','townMap','townWallet'].includes(e.target.id))refresh()};
+  const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!missionReady()!==life.classList.contains('hub-ready'))refresh()},5000);
+  const onclose=e=>{if(world.isConnected&&['squadEditor','guardianNursery','townMap','townWallet'].includes(e.target.id))refresh()};
   document.addEventListener('close',onclose,true);
   const observer=new MutationObserver(()=>{if(!world.isConnected){clearInterval(timer);document.removeEventListener('close',onclose,true);observer.disconnect()}});
   observer.observe($('dialog'),{childList:true})

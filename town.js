@@ -6,7 +6,7 @@ const DumiTown=(()=>{
   [5,'부화장','알 부화하기','egg'],
   [8,'원석 광산','원석 거래','openMarket'],
   [10,'대장간','장비 관리','openGear'],
-  [15,'탐험대','전투 편성','squadOpen'],
+  [15,'훈련장','전투 편성','squadOpen'],
   [20,'정령의 샘','아이템 보기','openItems'],
   [25,'듀브크 둥지','듀브크 관리','lobbyManage'],
   [30,'수호자의 신전','수호자 육성','boss'],
@@ -40,10 +40,7 @@ const DumiTown=(()=>{
   return '<svg viewBox="0 0 100 90" aria-hidden="true" style="color:'+(['',' #89ce53','','','#dd6440','','','','','#36bf86','#e4b647'][i]||'#80d090')+'"><ellipse cx="50" cy="75" rx="45" ry="11" fill="#365e38"/><ellipse cx="50" cy="71" rx="44" ry="10" fill="#b9de72"/>'+art[i]+'</svg>'
  }
  function mount(world,images){
-  function startProduction(){
-   if(world.isConnected&&mode==='ready'&&!DumiLife.init()&&window.DumiSave?.isBusy())setTimeout(startProduction,1000)
-  }
-  startProduction();
+
   const [season,light]=sky();
   world.dataset.season=season;world.dataset.light=light;
   const old=world.querySelector('.lobby-location-name');if(!old)return;
@@ -67,20 +64,7 @@ const DumiTown=(()=>{
    '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'회')+'</small></button>').join('')+'</div></section>'+
    '<div class="town-track"><i style="width:'+(100*count/46)+'%"></i></div><footer><div aria-live="polite"></div><button id="townGo"></button></footer>';
   document.body.append(d);
-  function markRewards(){
-   const {rows,done}=DumiLife.status(records,Date.now());
-   d.querySelectorAll('.built[data-site]').forEach(b=>{
-    const i=+b.dataset.site,row=rows.find(r=>r.name===places[i][1]);
-    const text=i===5&&done?'귀환 완료':row?.units?'수령 ×'+row.units:'완공';
-    b.classList.toggle('hub-produced',text!=='완공');
-    const badge=b.querySelector('small');
-    if(badge.textContent!==text)badge.textContent=text
-   })
-  }
-  markRewards();
-  const badgeTimer=setInterval(markRewards,2000);
-  d.addEventListener('close',()=>clearInterval(badgeTimer),{once:true});
-  DumiLife.bind(d);d.querySelector('#walletOpen').onclick=openTownWallet;
+  d.querySelector('#lifeOpen').onclick=()=>{d.close();openMissions()};d.querySelector('#walletOpen').onclick=openTownWallet;
   const go=d.querySelector('#townGo');
   function select(i){
    d.querySelectorAll('[data-site]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -89,9 +73,9 @@ const DumiTown=(()=>{
    const detail=locked?'모험을 '+(n-count)+'회 더 클리어하면 열려요':dest==='egg'?'부화 대기 중인 알 '+(pets.length-friends.length)+'개':dest==='feed'?'성장 열매 '+(records.growthFruit||0)+'개 보유':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'회':'모든 시설을 완성했어요!';
    d.querySelector('footer div').innerHTML='<b>'+name+'</b><small>'+detail+'</small>';
    const book=['boss','egg','feed'].includes(dest)&&!pet;
-   go.textContent=!locked&&dest==="squadOpen"?"파견하기":locked?'듀미 성장':book?'보스 도감':action;
+   go.textContent=locked?'듀미 성장':book?'보스 도감':action;
    go.onclick=()=>{
-    if(!locked&&dest==="squadOpen")return DumiLife.open(true);
+
     d.close();
     if(locked)return openRecords('collection');
     if(book)return openRecords('bosses');
