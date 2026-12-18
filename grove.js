@@ -169,7 +169,8 @@ function openGrove(wreck=false){
  const elite=growth&&!fieldRaid&&bossPlan?DumiCollection.byId(bossPlan.id):null;
  const forestRun=!free&&!wreck&&state.mapStage>=0&&state.mapStage<=5;
  const theme=forestNames[state.mapStage];
- const directRaid=fieldRaid&&state.mapStage>=11;
+ // Keep the decoded sprite visible even when the GPU canvas draws a blank frame.
+ const directRaid=fieldRaid;
  const raidArt=directRaid?new Image():null;
  if(raidArt)raidArt.src='assets/guardians/ancient-'+state.mapStage+'.webp';
  let evolved=false;
@@ -273,12 +274,10 @@ function openGrove(wreck=false){
    el.classList.add('direct-guardian');
    const backup=window.bossBackups?.[state.mapStage]||src(3,0,false,'green');
    img.alt=DumiExpansion.byStage(state.mapStage).boss;
+   // Bind the real image directly. Never depend on a separate preload event.
    img.onerror=()=>{img.onerror=null;img.src=backup};
-   if(raidArt.complete&&raidArt.naturalWidth)img.src=raidArt.src;
-   else{
-    img.src=backup;
-    raidArt.addEventListener('load',()=>{if(el.isConnected)img.src=raidArt.src},{once:true})
-   }
+   if(img.getAttribute('src')!==raidArt.getAttribute('src'))img.src=raidArt.src;
+   if(img.complete&&!img.naturalWidth)img.onerror()
   }
   paint(q);if(bossClass.test(cls))battleDepth.attach(q);return q
  }
