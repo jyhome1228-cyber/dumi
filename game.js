@@ -753,12 +753,13 @@ function renderStages(world=atlasStage==null){
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
  const wins=DumiRecords.clearedCount(records);
  const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div><button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
+ const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
  const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
  const map=lands.map((r,i)=>{
   const [kind,name]=r.split(', ')
-  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+(i>=6?'<i>공개 예정</i>':'')+'</span></button>'
+  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+(i>=6?'<i>공개 예정</i>':stageRange(i))+'</span></button>'
  }).join('')
- p.innerHTML=head+'<div class="atlas">'+(world?'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+'</b></div><div class="atlas-body"></div>')+'</div>'
+ p.innerHTML=head+'<div class="atlas">'+(world?'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
  $('closeStages').onclick=()=>show('ready')
  if(!world)$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}

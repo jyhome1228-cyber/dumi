@@ -21,3 +21,21 @@ html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(
 #game #dialog .isles button:enabled:is(:hover,:focus-visible) .island{color:#ffda71;transform:translateX(-50%) scale(1.1)}
 #game #dialog .isles button:disabled{cursor:default}
 @media(max-width:690px) and (orientation:portrait){#game #dialog .isles .island{font-size:4cqw}#game #dialog .isles button{filter:none}}
+
+#game #dialog .stage-range{display:block;order:2;font:800 clamp(10px,1.15cqw,14px)/1.35 Pretendard,system-ui;letter-spacing:.05em;color:#fff2c5;white-space:nowrap}
+#game #dialog .island .stage-range{background:#432e1ee6;border-radius:4px;padding:1px 7px;text-shadow:none}
+#game #dialog .region-line .stage-range{font-size:11px;color:#9fe3ca;margin-top:2px}
+#game #dialog .region-line{gap:12px;font-size:clamp(14px,1.6vw,18px)}
+#game #dialog .isles button:nth-child(-n+4) .island{top:min(var(--y,73%),calc(100% - 55px))}
+@media(max-width:690px) and (orientation:portrait){
+#game #dialog .isles button:nth-child(-n+4) .island{top:min(var(--y,73%),calc(100% - 59px))}
+}
+@layer jade{
+#dialog.stage-panel .atlas-list button[data-map]{border:1px solid #517164!important;border-radius:11px!important;background:var(--jade-tile)!important;box-shadow:none!important}
+#dialog.stage-panel .atlas-list button[data-map]:hover{border-color:#7dddc0!important}
+#dialog.stage-panel .atlas-list button[data-map][aria-pressed=true]{background:#ffdf91!important;border-color:#ffedbb!important}
+#dialog.stage-panel .atlas-list button[aria-pressed=true] :is(span,small,b,i){color:#173c34!important;text-shadow:none!important}
+#dialog.stage-panel .atlas-list button[data-map] img{border-radius:8px}
+#dialog.stage-panel .atlas-tools #atlasGo:disabled{border-radius:10px!important;border:1px solid #517164!important;background:#23433c!important;color:#c6dbcf!important;clip-path:none!important}
+#dialog.stage-panel .atlas-head{border-color:#ffdf9138!important}
+}
