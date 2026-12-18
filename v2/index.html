@@ -50,10 +50,11 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D / R 공격　 Shift 돌진　 S 또는 ↓↓ 내려찍기</div>
 <footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../regions.js?v=31"></script><script>
+<script src="../regions.js?v=time41"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,auto=true,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const routeId=Number(params.get('stage')),zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=zone?2.1*1.08**(routeId-21):1.1**(moon?5:lava?8:sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
 if(moon){document.title='듀미 · 달빛의 숲';$('article').firstChild.textContent='달빛의 숲'}else if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
@@ -72,7 +73,8 @@ const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'ripple/'+i:bloom?'sprout/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};const spirit=zone?.mobs?.[i-2]
+ im.src=spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'ripple/'+i:bloom?'sprout/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 function spawn(x,f,i){const hp=zone&&i===8?(stat('bossHP',99999)||zone.hp):(lava||sea||frost)&&i===8?(stat('bossHP',99999)||(lava?2702:sea?2378:2126)):(lava||sea||frost)&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
@@ -745,11 +747,13 @@ function floor([a,b,y]){
  tile(sy+"-"+w,terrain,0,sy,1536,sh,a,top,w,h)
  }
 }
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+
 const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"듀드롭",3:"듀프리",4:"듀셀린",5:"듀플로아",8:"듀미르엘"}:bloom?{2:'듀플리',3:'듀비니',4:'듀헤지',5:'듀블리에',8:'듀실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 if(zone)names[8]=zone.boss
+zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
+if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
  2:[[.32,.55,0,.1,.24,.16,.34,.61,.27,1,0,1],[.63,.54,.63,0,1,0,1,1,.6,.9,.55,.63]],
@@ -877,6 +881,12 @@ function creature(e){
  if(gold&&e===finalBoss){lift=e.slam&&e.skill===2?8*Math.abs(Math.sin(t*16)):0;tilt=e.slam&&e.skill===2?-.09:.014*wave}
  if(moon&&e===mid){lift=e.lift;tilt=e.slam&&e.skill===1?.16*Math.sin(wind*Math.PI):.035*wave}
  if(moon&&e===finalBoss){lift=0;tilt=.018*wave;stretch=1+.018*wave+.035*Math.sin(wind*Math.PI)}
+ const flying=zone?.mobs?.[e.i-2]
+ if(flying){
+  lift=12+(reduced?0:5*wave)+Math.max(0,e.lift||0)
+  tilt=.035*wave-.11*wind+.09*strike
+  stretch=1-.05*wind
+ }
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
  const pad=moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
@@ -887,7 +897,8 @@ function creature(e){
   c.scale(1/Math.sqrt(stretch),stretch)
  }
  c.globalAlpha=kick?.75:1
- if(zone&&e.i===8)sprite(e.i,0,w*pad,w)
+ if(flying)sprite(e.i,0,0,w)
+ else if(zone&&e.i===8)sprite(e.i,0,w*pad,w)
  else if(lava&&im.naturalWidth&&!reduced){
   if(lavaParts[e.i])drawEmber(e,im,w,h)
   else sprite(e.i,0,w*pad,w)

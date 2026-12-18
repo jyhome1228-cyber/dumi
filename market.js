@@ -338,7 +338,7 @@ const DumiMarket=(()=>{
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
    foot.textContent=['일반 던전 맵당 3% · 자유 필드 12% · 보스 전리품은 격파 시 20%','자유 필드 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 일반 아이템 1개당 구매 100 BP / 판매 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
-   if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 격파 20% · 듀브크 뽑기 10% · 장비 조합에 사용하거나 판매할 수 있어요.';
+   if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 격파 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';
     for(const s of past()){if(!s)continue;const li=document.createElement('li');li.textContent=new Date(s.at).toLocaleString('ko-KR')+'　'+s.name+' × '+s.qty;const b=document.createElement('b');b.textContent=(s.earned<0?'구매 ':'판매 +')+fmt(s.earned)+' BP';li.append(b);log.append(li)}

@@ -959,13 +959,13 @@ function openGrove(wreck=false){
   window.DumiAudio?.play('pickup')
  }
 
- let pendingReward=wildMap&&state.difficulty!=='easy'&&Math.random()<.03?6+Math.floor(Math.random()*24):0;
+ let pendingReward=wildMap&&state.difficulty!=='easy'&&Math.random()<.03?[...Array.from({length:21},(_,i)=>i+6),29][Math.floor(Math.random()*22)]:0;
  function collectReward(q){
   const n=q.rewardId;
   const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},relics:{...records.relics}};
   if(n<=24)copy.relics[n]=DumiRecords.relicTotal(records,n)+1;
   else{
-   const key=['soulPieces','growthFruit','whaleTickets','whaleShards','bp'][n-25];
+   const key=['soulPieces','growthFruit',null,null,'bp'][n-25];
    copy[key]=(Number(copy[key])||0)+(n===29?100:1)
   }
   if(!DumiRecords.save(gameStorage,copy)){q.readyAt=elapsed+2;say('저장 실패 · 다시 가까이 가세요');return false}
@@ -979,7 +979,7 @@ function openGrove(wreck=false){
    const n=pendingReward,pos=land.spawn(e.u,e.v)||[e.u,e.v];
    const q=entity('glade-item lucky-drop',pos[0],pos[1],80,rewardIcon(n));
    fitDrop(q,e);pendingReward=0;q.rewardId=n;q.expires=Infinity;q.readyAt=elapsed+.65;
-   q.label=(relicDefs[n]?.name||['심연의 문장','영혼 조각','성장 열매','듀브크 소환권','듀브크 조각','BP'][n-24])+(n===29?' +100':' +1');
+   q.label=(relicDefs[n]?.name||['심연의 문장','영혼 조각','성장 열매',null,null,'BP'][n-24])+(n===29?' +100':' +1');
    floorLoot.push(q);node('glade-tag',q.el).textContent=q.label;
    node('lucky-stars',q.el).textContent='✦　✧　✦';
    impact(q,'#ffe895');say('행운의 드롭! '+q.label+' · 가까이 가서 획득하세요');window.DumiAudio?.play('gift-fever');return

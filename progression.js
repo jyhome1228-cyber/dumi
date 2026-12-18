@@ -29,18 +29,18 @@ function rewards(period,long){
  const tier=long?(roll(100)<15?4:3):(roll(100)<25?2:1);
  // Five sets of six field items. Exclude boss trophies and equipment.
  const itemId='drop'+String(roll(5)*6+tier+2).padStart(2,'0');
- const deck=[{bp,tickets:0},{bp:long?500:100,tickets:long?3:1},{bp:long?300:0,tickets:0,itemId,quantity:tier===1?2:1}];
+ const deck=[{bp},{bp:long?500:100},{bp:long?300:0,itemId,quantity:tier===1?2:1}];
  for(let i=2;i>0;i--){const j=roll(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  return deck
 }
 const achievements=[
- {id:'a-start',name:'새로운 모험가',desc:'모험 1회 완료',key:'runs',goal:1,bp:200,tickets:1},
- {id:'a-kills',name:'숲의 수호자',desc:'일반 몬스터 누적 300마리 처치',key:'kills',goal:300,bp:600,tickets:2},
- {id:'a-boss',name:'보스 토벌자',desc:'보스 누적 10마리 격파',key:'bosses',goal:10,bp:900,tickets:3},
- {id:'a-items',name:'보물 탐험가',desc:'아이템 누적 500개 수집',key:'items',goal:500,bp:800,tickets:2},
- {id:'a-clears',name:'숲의 전설',desc:'모험 누적 30회 성공',key:'clears',goal:30,bp:1500,tickets:5}
+ {id:'a-start',name:'새로운 모험가',desc:'모험 1회 완료',key:'runs',goal:1,bp:200},
+ {id:'a-kills',name:'숲의 수호자',desc:'일반 몬스터 누적 300마리 처치',key:'kills',goal:300,bp:600},
+ {id:'a-boss',name:'보스 토벌자',desc:'보스 누적 10마리 격파',key:'bosses',goal:10,bp:900},
+ {id:'a-items',name:'보물 탐험가',desc:'아이템 누적 500개 수집',key:'items',goal:500,bp:800},
+ {id:'a-clears',name:'숲의 전설',desc:'모험 누적 30회 성공',key:'clears',goal:30,bp:1500}
 ];
-const collection=[{goal:5,bp:200,tickets:1},{goal:10,bp:400,tickets:2},{goal:20,bp:800,tickets:3},{goal:30,bp:1200,tickets:5},{goal:40,bp:1800,tickets:8},{goal:46,bp:3000,tickets:10}].map(x=>({...x,id:'c-'+x.goal,name:'모험 성장 '+x.goal+'단계',desc:'듀미 성장 보상'}));
+const collection=[{goal:5,bp:200},{goal:10,bp:400},{goal:20,bp:800},{goal:30,bp:1200},{goal:40,bp:1800},{goal:46,bp:3000}].map(x=>({...x,id:'c-'+x.goal,name:'모험 성장 '+x.goal+'단계',desc:'듀미 성장 보상'}));
 function normalize(r,now=new Date()){
  const old=r.progression||{},d=day(now),recent=Array.isArray(r.runs)?r.runs:[],tot=old.total||{};
  const oldBoss=Object.values(r.bossDefeats||{}).reduce((n,v)=>n+num(v),0);
@@ -55,8 +55,8 @@ function normalize(r,now=new Date()){
  daily:{kills:num(daily.kills),bosses:num(daily.bosses),items:num(daily.items)},dailyClaimed:old.day===d&&Array.isArray(old.dailyClaimed)?old.dailyClaimed.filter(id=>missions.some(x=>x.id===id)):[],total,claimed,title:achievements.some(x=>x.id===old.title&&claimed.includes(x.id))?old.title:''};
  return r.progression;
 }
-function grant(r,bp,tickets){r.bp=num(num(r.bp)+bp);r.whaleTickets=num(num(r.whaleTickets)+tickets)}
-function welcome(r){const p=normalize(r);if(p.welcome)return false;p.welcome=true;grant(r,300,3);return true}
+function grant(r,bp){r.bp=num(num(r.bp)+bp)}
+function welcome(r){const p=normalize(r);if(p.welcome)return false;p.welcome=true;grant(r,300);return true}
 function record(r,s,result,now=new Date()){const p=normalize(r,now);if(result==='abandoned')return;const bosses=num(s.bossKills),kills=Math.max(0,num(s.kills)-bosses),items=num(s.count);for(const [key,n] of Object.entries({kills,items,bosses})){p.daily[key]=num(p.daily[key]+n);p.total[key]=num(p.total[key]+n)}// Record before records.finish; normalize will reconcile lifetime counts.
 p.weekly.kills=num(p.weekly.kills+kills);
  p.weekly.bosses=num(p.weekly.bosses+bosses);
@@ -86,7 +86,7 @@ function claim(r,id,now=new Date()){
  if(x.itemId)root.DumiRecords.addItem(r,x.itemId,x.quantity);
  (id.startsWith('w-')?p.weeklyClaimed:id.startsWith('m-')?p.dailyClaimed:p.claimed).push(id);
  if(id.startsWith('a-')&&!p.title)p.title=id;
- grant(r,x.bp,x.tickets);return true
+ grant(r,x.bp);return true
 }
 function equip(r,id){const p=normalize(r);if(!achievements.some(x=>x.id===id&&p.claimed.includes(id)))return false;p.title=p.title===id?'':id;return true}
 function title(r){const p=normalize(r);return achievements.find(x=>x.id===p.title)?.name||''}

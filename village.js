@@ -240,8 +240,8 @@ function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
  const root=host.attachShadow({mode:'open'});
- const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'듀브크 뽑기','hubDraw'],[.905,'선물함','lobbyGift']];
- const quick=[['hubBoss','보스 도감'],['squadOpen','전투 편성'],['hubLife','미션'],['lobbyManage','듀브크 관리'],['freeField','자유 필드'],['hubAll','전체 메뉴']];
+ const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
+ const quick=[['dialogRecords','모험 기록실'],['squadOpen','전투 편성'],['hubLife','미션'],['freeField','자유 필드'],['hubAll','전체 메뉴']];
  root.innerHTML=`<style>
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
  *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}

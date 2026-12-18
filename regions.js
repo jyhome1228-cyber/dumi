@@ -11,3 +11,14 @@ const newMaps=Object.fromEntries([
  ['어제의 노을',4,'v2/sunset/forest','황혼의 듀아리아','v2/ember/8',-19,'되풀이되는 저녁을 끝내고 밤으로 향하세요.'],
  ['영원의 고목',1,'assets/mushroom','시간의 파수꾼','assets/guardians/ancient-12',-28,'고목에 봉인된 시간을 깨워 숲의 흐름을 되찾으세요.']
 ].map(([name,base,bg,boss,art,hue,tip],i)=>[21+i,{name,base,bg:bg+'.webp',boss,art:art+'.webp',hue,tip,hp:4200+i*320}]))
+
+// Three roaming monsters and one mid-boss per forest map.
+const timeCreatures=[
+ ['듀웨일','whaleFly-v3','whaleStill-v3'],
+ ['듀베일','dragonFly-v2','dragonStill-v2'],
+ ['더듀웨일','theWhale-v1','theWhale-v1'],
+ ['더듀베일','theDragonFly-v2','theDragonStill-v2']
+].map(([name,fly,still])=>({name,src:'assets/duvk/'+still,fly:'assets/duvk/'+fly}))
+;[[1,2,3,0],[0,3,2,1],[3,0,1,2],[2,1,0,3],[0,1,2,3]].forEach((ids,i)=>{
+ newMaps[26+i].mobs=ids.map(j=>timeCreatures[j])
+})

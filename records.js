@@ -21,7 +21,7 @@
   while(rolls.length<n)rolls.push(50+Math.floor(Math.random()*51));
   return rolls.slice(0,n).reduce((sum,v)=>sum+v,0)+(s.bossPaidBP??bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty))
  }
- function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;if(s.difficulty!=="easy"&&(result==="cleared"||result==="dead"))records.whaleTickets=num(num(records.whaleTickets)+rewardMultiplier(s));records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
+ function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
  function fairRandom(){const c=globalThis.crypto;if(c?.getRandomValues){const a=new Uint32Array(1);c.getRandomValues(a);return a[0]/4294967296}return Math.random()}
  const upgradeTable=[50,80,120,160,220,300,400,500,650,850].map((cost,i)=>({
   cost,rate:[90,80,75,70,65,55,45,30,30,30][i],stones:[1,1,1,2,2,2,3,3,4,5][i]
@@ -93,44 +93,16 @@
  const gemById=id=>gems.find(g=>g.id===id);
  function dailyKey(now=new Date()){return new Date(now.getTime()+9*3600000).toISOString().slice(0,10)}
  function dailyAvailable(r,now=new Date()){return !r.dailyClaimDate||r.dailyClaimDate<dailyKey(now)}
- function claimDaily(r,now=new Date()){if(!dailyAvailable(r,now))return false;r.dailyClaimDate=dailyKey(now);r.whaleTickets=num(num(r.whaleTickets)+2);r.bp=num(num(r.bp)+200);return true}
+ function claimDaily(r,now=new Date()){if(!dailyAvailable(r,now))return false;r.dailyClaimDate=dailyKey(now);r.bp=num(num(r.bp)+200);return true}
  function normalizeOnline(r,now=new Date()){const day=dailyKey(now);if(r.onlineDay!==day){r.onlineDay=day;r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";}r.onlineClaims=Math.max(num(r.onlineClaims,4),r.onlineClaimDate===day?1:0);r.onlineSeconds=Math.max(r.onlineClaims*1800,num(r.onlineSeconds,7200));return r}
  function addOnline(r,seconds=1,now=new Date()){normalizeOnline(r,now);r.onlineSeconds=Math.min(7200,r.onlineSeconds+num(seconds,30));return r.onlineSeconds}
  function onlineStatus(r,now=new Date()){normalizeOnline(r,now);const total=r.onlineSeconds,claimed=r.onlineClaims,earned=Math.min(4,Math.floor(total/1800)),readyCount=Math.max(0,earned-claimed),complete=claimed===4;return {total,claimed,earned,readyCount,complete,progress:complete||readyCount?1800:Math.max(0,total-claimed*1800)}}
  function onlineAvailable(r,now=new Date()){return onlineStatus(r,now).readyCount>0}
- function claimOnline(r,now=new Date()){if(!onlineAvailable(r,now))return false;r.onlineClaims++;r.onlineClaimDate=dailyKey(now);r.whaleTickets=num(num(r.whaleTickets)+4);r.bp=num(num(r.bp)+200);return true}
+ function claimOnline(r,now=new Date()){if(!onlineAvailable(r,now))return false;r.onlineClaims++;r.onlineClaimDate=dailyKey(now);r.bp=num(num(r.bp)+200);return true}
  function normalizeBosses(r){const old=r.bossDefeats||{},counts={};for(let n=6;n<=20;n++){counts[n]=Math.max(num(old[n]),old[n]==null&&num(r.relics?.[n])?1:0,(r.runs||[]).filter(x=>x.result==='cleared'&&x.mapStage===n).length,[r.stageTimes,r.heroStageTimes,r.easyStageTimes,r.legendStageTimes].some(t=>t?.[n])?1:0)}r.bossDefeats=counts;return r}
  function defeatBoss(r,n){if(n<6||n>20)return;const count=num(r.bossDefeats?.[n]);r.bossDefeats=r.bossDefeats||{};r.bossDefeats[n]=count+1}
  function normalizeDuvk(r){r.theDragonOwned=num(r.theDragonOwned);r.theWhaleOwned=num(r.theWhaleOwned);r.duvkPaint={whale:num(r.duvkPaint?.whale,19),dragon:num(r.duvkPaint?.dragon,19)};r.equippedDuvk=duvkSpecies(r)||"";return r}
  function duvkSpecies(r){const ids=["whale","dragon","theDragon","theWhale"],has=id=>num(r[id+"Owned"])+((id==="theDragon"||id==="theWhale")?0:num(r[id+"Trials"]))>0;return ids.includes(r.equippedDuvk)&&has(r.equippedDuvk)?r.equippedDuvk:ids.find(id=>num(r[id+"Owned"])>0)||ids.find(has)||null}
- function equipDuvk(r,id){if(!["whale","dragon","theDragon","theWhale"].includes(id)||!(num(r[id+"Owned"])+((id==="theDragon"||id==="theWhale")?0:num(r[id+"Trials"]))))return false;r.equippedDuvk=id;return true}
- function evolveDuvk(r,id="theDragon"){
-  if(id==="theWhale"){
-   if(num(r.theDragonOwned)<3||num(r.theWhaleOwned)>=99999999)return false;
-   r.theDragonOwned=num(r.theDragonOwned)-3;r.theWhaleOwned=num(r.theWhaleOwned)+1;
-   if(!r.theDragonOwned&&r.equippedDuvk==="theDragon")r.equippedDuvk=id;
-   normalizeDuvk(r);return true
-  }
-  if(id!=="theDragon"||num(r.dragonOwned)<3||num(r.theDragonOwned)>=99999999)return false;r.dragonOwned=num(r.dragonOwned)-3;r.theDragonOwned=num(num(r.theDragonOwned)+1);if(r.equippedDuvk==="dragon"&&!r.dragonOwned&&!num(r.dragonTrials))r.equippedDuvk="theDragon";normalizeDuvk(r);return true}
- function paintDuvk(r,id,random=Math.random){if(!["whale","dragon"].includes(id)||!num(r[id+"Owned"])||num(r.bp)<500)return null;r.bp-=500;r.duvkPaint=r.duvkPaint||{};const color=Math.min(19,Math.max(0,Math.floor(random()*20)));r.duvkPaint[id]=color;return color}
- function rollWhale(r,random=Math.random){if(num(r.whaleTickets)<1)return null;const p=random();
-  if(p>=.399&&p<.4){
-   const key=DumiGuardians.drawBoss(r,random);
-   if(key!=='full')r.whaleTickets--;
-   return key
-  }
-  if(p>=.4&&p<.5){
-   const item=DumiMarket.summonItem(random);
-   if(num(r.fieldBag?.[item.id])>=999999)return 'full';
-   r.whaleTickets--;
-   addItem(r,item.id);
-   return 'item:'+item.id
-  }
-  r.whaleTickets--;
-  const prize=p<.4?'miss':p<.7?'shard':p<.9?'tickets':p<.94?'whaleTrial':p<.98?'dragonTrial':p<.99?'whaleOwned':'dragonOwned';const k={shard:'whaleShards',tickets:'whaleTickets',whaleTrial:'whaleTrials',dragonTrial:'dragonTrials',whaleOwned:'whaleOwned',dragonOwned:'dragonOwned'}[prize];if(k)r[k]=num(num(r[k])+(prize==='tickets'?2:1));return prize}
- function exchangeWhale(r){if(num(r.whaleShards)<3)return false;r.whaleShards-=3;r.whaleTickets=num(num(r.whaleTickets)+1);return true}
- function sellWhale(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Owned"])<1||num(r.bp)>99997000)return false;r[id+"Owned"]--;r.bp=num(num(r.bp)+3000);normalizeDuvk(r);return true}
- function consumeWhaleTrial(r,id="whale"){if(!["whale","dragon"].includes(id)||num(r[id+"Trials"])<1)return false;r[id+"Trials"]--;return true}
  // Fixed integer units keep level boundaries exact across saves.
  const stepXP=330000,forms=['듀미','듀듀미','튜미','듀미크']
  function journey(r){
@@ -150,5 +122,5 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,equipDuvk,evolveDuvk,paintDuvk,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,rollWhale,exchangeWhale,sellWhale,consumeWhaleTrial,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)

@@ -2,7 +2,7 @@
 const DumiHub=(()=>{
  const groups=[
   ['모험',['chooseStage','freeField','dialogRecords','lobbyTutorial','dialogHelp']],
-  ['동료와 성장',['hubBoss','squadOpen','dialogCollection','enhanceOpen','lobbyManage']],
+  ['동료와 성장',['hubBoss','squadOpen','dialogCollection','enhanceOpen']],
   ['장비와 재화',['openGear','openItems','openMarket','lobbyGift','townOpen','hubLife','hubWallet']]
  ];
  const labels={openStoredCrystals:'수정체 강화',chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
@@ -121,7 +121,6 @@ const DumiHub=(()=>{
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/dumi/leaf0.webp';
   $('enhanceOpen').querySelector('img').src='assets/crystal.webp';
-  add(right,'hubDraw','듀브크 뽑기','<img alt="" src="'+whaleItemArt.ticket+'">',()=>hasMemberAccess()?openWhale('summon'):window.DumiSave?.openGuestGate());
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>openMissions());
   right.append($('lobbyGift'));
   add(right,'hubAll','전체 메뉴','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></svg>',()=>menu(world));
