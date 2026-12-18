@@ -21,12 +21,15 @@ const DumiGuardians=(()=>{
   materials[n]=['산호 진주','해무 방울','항구의 닻','빙해 결정','심연 비늘','시간 잎','시곗바늘','기억 결정','영원의 씨앗','시간의 핵'][n-21]
  }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
- function perk(id){return defensive.has(String(id))?'공격력 +1 · 방어력 +0.5':'공격력 +1'}
+ function perk(id,level=1){
+  const x=DumiGrowth.multiplier(level)
+  return '공격력 +'+x+(defensive.has(String(id))?' · 방어력 +'+x/2:'')
+ }
  function collectedPerks(r){
   const rows=[];
   for(const id of catalog.keys()){
    const g=info(r,id);
-   if(g.owned)rows.push([g.name,perk(id)])
+   if(g.owned)rows.push([g.name,perk(id,g.level)])
   }
   return rows
  }
@@ -34,8 +37,8 @@ const DumiGuardians=(()=>{
   let attack=0,defense=0;
   for(const id of catalog.keys()){
    const wins=Number((+id<6||+id>20)?r.forestWins?.[id]:+id?r.bossDefeats?.[id]:r.hiddenChallenges?.[id]?.clears)||0;
-   if(!DumiGrowth.read(r,id,wins).owned)continue;
-   attack++;if(defensive.has(id))defense+=.5;
+   const g=DumiGrowth.read(r,id,wins);if(!g.owned)continue;const x=DumiGrowth.multiplier(g.level);
+   attack+=x;if(defensive.has(String(id)))defense+=x/2;
   }
   return {attack,defense}
  }
@@ -58,12 +61,12 @@ const DumiGuardians=(()=>{
  }
  function action(r,g){
   if(!g.owned)return '';
-  if(g.egg)return DumiGrowth.button(g);
+  
   return '<small>전투 중 소환 가능</small>'
  }
  function card(r,id){
   const g=info(r,id);
-  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
+  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
   return '<div class="guardian-banner"><b>소환 대기 · '+(info(r,DumiSquad.slots(r)[0])?.name||'미편성')+'</b><button class="primary" data-squad>전투 편성</button></div>'
@@ -73,12 +76,16 @@ const DumiGuardians=(()=>{
  function bondPanel(g,hidden=false,book=false){
   const exchange=g.pieces>=g.need,prize=g.owned?'영혼 조각 1개':g.name;
   const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
-  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 확정 소환':'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'영혼 조각 교환':'확정 소환'):'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  if(book&&g.owned){
+   const max=g.level>=10
+   return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>Lv.'+g.level+' · 수집 효과 ×'+DumiGrowth.multiplier(g.level)+'</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress><div class="relic-rate">Lv.5 효과 ×2　·　Lv.10 효과 ×4</div>'+(max?'<small>최대 효과 적용 중</small>':'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+g.material+' 1개 사용 · Lv.'+g.level+' → Lv.'+(g.level+1)+'</button>')+'<small role="status"></small>'+draw+'</div>'
+  }
   if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small>'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
-   <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id)+' 적용 중':''}</b>
+   <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id,g.level)+' 적용 중':''}</b>
    <span><img class="material-mini" src="${(+g.id<6||+g.id>20)?g.art:rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / ${g.need}</span><progress max="${g.need}" value="${g.pieces}" aria-label="${g.material}"></progress>
    <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
@@ -88,8 +95,8 @@ const DumiGuardians=(()=>{
  function reveal(g,refresh){
   const d=document.createElement('dialog'),kind=g.outcome;
   const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
-  const note=kind==='duplicate'?'각성에 쓰는 영혼 조각 · 보유 '+records.soulPieces+'개':
-   !item&&!miss?perk(g.id)+' · 소환하지 않아도 적용돼요.':
+  const note=kind==='duplicate'?'영혼 조각 · 보유 '+records.soulPieces+'개':
+   !item&&!miss?perk(g.id,g.level)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
    miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
   const loot=kind==='piece'&&(+g.id<6||+g.id>20)?g.art:rewardIcon(kind==='piece'?g.id:'soul');
@@ -156,7 +163,22 @@ const DumiGuardians=(()=>{
  }
  function bind(panel,refresh){
   bindBonds(panel);
-  panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));
+  panel.querySelectorAll('[data-level-boss]').forEach(b=>b.onclick=()=>{
+   if(!b.isConnected||b.disabled||runOpen)return
+   const id=b.dataset.levelBoss,sheet=b.closest('.boss-sheet'),note=sheet.querySelector('.bond-box [role=status]')
+   if(window.DumiSave?.isBusy()){note.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
+   const copy=DumiGrowth.upgrade(records,id)
+   if(!copy)return
+   if(!DumiRecords.save(gameStorage,copy)){note.textContent='저장 실패 · 전리품은 그대로예요.';return}
+   Object.assign(records,copy)
+   const g=info(records,id)
+   sheet.dataset.changed='yes'
+   sheet.querySelector('.folio-perk b').textContent=perk(id,g.level)
+   sheet.querySelector('.guardian-card').outerHTML=card(records,id)
+   sheet.querySelector('.bond-box').outerHTML=bondPanel(g,false,true)
+   sheet.querySelector('.bond-box [role=status]').textContent='Lv.'+g.level+' 달성 · '+perk(id,g.level)
+   bind(sheet)
+  })
   panel.querySelectorAll('[data-squad]').forEach(b=>{b.disabled=runOpen;b.onclick=()=>{DumiSquad.open();document.getElementById('squadEditor')?.addEventListener('close',()=>{if(mode==='records'&&recordTab==='bosses')renderBossBook()},{once:true})}});
 
  }

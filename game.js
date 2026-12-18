@@ -383,7 +383,7 @@ function ui(){if(mode==='running')dungeonChain(state,state.kills,elapsed);const 
  if(abyssRun)nativeAbyssUI();
  const stunnedNow=playerStunned();if(stunnedNow!==stunControlState){stunControlState=stunnedNow;for(const id of ['attack','ultimateSkill','spirit','healSkill','bagInspect','gearInspect','whaleSkill','mobileRush','mobileDoubleJump','jump','left','right','front','mobileStick'])$(id)?.classList.toggle('stun-locked',stunnedNow)}player.classList.toggle('player-stunned',playerStunned());if(playerStunned())player.dataset.stunSeconds=Math.ceil(state.stunUntil-elapsed)+'초';else delete player.dataset.stunSeconds;
 }
-function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;if(result==='cleared'&&state.difficulty!=='easy')DumiGrowth.drop(records,state.mapStage);DumiGrowth.settle(records,state,result);DumiProgress.record(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
+function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;if(result==='cleared'&&state.difficulty!=='easy')DumiGrowth.drop(records,state.mapStage);DumiProgress.record(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
 function openRecords(tab='history'){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
 function closeRecords(){show(recordReturn)}
 async function loadRanking(){const token=++rankRequest,metric=rankingMetric;let result=await (window.DumiSave?.rankings(metric)||Promise.resolve({guest:true}));if(token!==rankRequest||recordTab!=='ranking'||mode!=='records')return;const el=$('rankResults');if(!el)return;if(result.guest){el.textContent='로그인한 모험가만 경쟁 기록을 확인할 수 있어요.';const b=document.createElement('button');b.className='secondary';b.textContent='로그인';b.onclick=()=>window.DumiSave?.openAccount();el.append(b);return}if(result.error){el.textContent=result.error;return}if(!result.rows?.length){el.textContent='아직 랭킹에 등록된 기록이 없어요. 첫 모험을 시작해 보세요!';return}el.textContent='';result.rows.forEach((r,i)=>{const row=document.createElement('div');row.className='rank-row'+(r.me?' mine':'');const place=document.createElement('b'),name=document.createElement('span'),value=document.createElement('strong');place.textContent=String(i+1);name.textContent=r.name+(r.me?' (나)':'');value.textContent=metric==='time'?timeFormat(r.value):metric==='level'?'Lv.'+r.value:metric==='collection'?r.value+'/40':r.value+(metric==='kills'?'마리':'회');row.append(place,name,value);el.append(row)})}
@@ -442,7 +442,7 @@ function renderBossBook(){
 
  function entry(c){
   const g=DumiGuardians.info(records,c.id),num=String(c.id).padStart(2,'0');
-  const status=(g.owned?'수집 완료':'미수집')+(g.pieces>=g.need?' · 확정 소환':g.attempts?' · 시도 가능 '+g.attempts+'회':g.egg?' · 부화 가능':g.owned?' · Lv.'+g.level:'');
+  const status=(g.owned?'수집 완료':'미수집')+(g.owned?' · Lv.'+g.level:g.pieces>=g.need?' · 확정 소환':g.attempts?' · 시도 가능 '+g.attempts+'회':g.egg?' · 부화 가능':g.owned?' · Lv.'+g.level:'');
   const name=g.name;
   const portrait=`<img loading="lazy" src="${g.art||'assets/vector/light.svg'}" alt="">`;
   return `<article class="boss-book-card ${g.owned?'known':'unknown'} ${g.attempts?'bond-ready':''}" style="--boss-color:${c.tint}">
@@ -451,14 +451,14 @@ function renderBossBook(){
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
     <small>${c.region}</small>
-    <span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id)}</span>
-    <small>${g.owned?g.form+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
+    <span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
+    <small>${g.owned?'효과 ×'+DumiGrowth.multiplier(g.level)+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
     <div class="folio-layout"><div class="folio-art"><div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
     <div class="boss-preview"></div><div class="folio-origin"><strong>${name}</strong>${c.region} · ${DumiSquad.element(g.id)}</div></div><div class="folio-info">
-    <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id)}</b></div>
+    <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id,g.level)}</b></div>
     <div class="folio-story"><b>공격 패턴</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?fieldSkills[c.id].join(' · '):guardianTales[c.id]||'')}</p></div>
     
     ${DumiGuardians.card(records,c.id)}${DumiGuardians.bondPanel(g,false,true)}
@@ -473,7 +473,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>보스 한 종류를 처음 수집하면 공격력이 1 올라요.</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 2% · 미획득 95%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>전리품 1개로 레벨업 · Lv.5 수집 효과 ×2 · Lv.10 ×4</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 2% · 미획득 95%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더듀므',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelector('#bossForge').disabled=runOpen;
  panel.querySelector('#bossForge').onclick=()=>{
   window.forestAlbum.open('boss')
@@ -492,7 +492,7 @@ function renderBossBook(){
    if(note)note.textContent='';
   };
   sheet.addEventListener('click',e=>{
-   if(e.target.closest('[data-dismiss],[data-raise],[data-go],[data-guardian]'))sheet.close();
+   if(e.target.closest('[data-dismiss],[data-go],[data-guardian]'))sheet.close();
   },true);
   sheet.onclose=()=>{
    sheet.querySelector('.boss-preview').replaceChildren();sheet.querySelector('.boss-preview').style.backgroundImage='';
@@ -958,7 +958,7 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
 function renderResultLayout(result,nav){
 
 
- const rewards=(result.reward||'')+journeyReport(state.journeyReward)+DumiGrowth.report(mode==='cleared'&&state.growthReport?{growthReport:{...state.growthReport,fruit:0}}:state)+renderRareLoot();
+ const rewards=(result.reward||'')+journeyReport(state.journeyReward)+renderRareLoot();
  return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(mode==='cleared'?runLootSummary():'')+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상'+(state.difficulty!=='normal'?' <span class="hero-reward-tag">'+difficultyName(state.difficulty)+(state.difficulty==='easy'?' · BP 감소':' ×2')+'</span>':'')+'</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions"><button class="primary" id="mainMenu">메인으로</button><button class="secondary" id="restart">다시 도전</button></div><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></div>';
 }
 // Use the combat clock, so loading and pause do not spend a burst.
@@ -1071,7 +1071,7 @@ function launchForest(){
  }
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=scaleForest50&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:collectionAttackBonus(),clearBP,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=relicLevel10&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:collectionAttackBonus(),clearBP,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
