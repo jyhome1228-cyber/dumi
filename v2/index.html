@@ -1372,7 +1372,19 @@ function receiveHit(amount){
  const block=Math.min(shield,amount);shield-=block
  p.hp=Math.max(0,p.hp-amount+block)
 }
+let scorePhase='field';
+function updateScore(){
+ if(!linked||endless)return
+ let next=scorePhase
+ if(mid.hp>0){if(p.x>=2190||mid.hp<mid.max)next='mid'}
+ else if(finalBoss.hp<=0)return
+ else if(finalBoss.hp<=finalBoss.max*.30)next='danger'
+ else if(p.x>=4850||finalBoss.hp<finalBoss.max||scorePhase==='boss')next='boss'
+ else next='field'
+ if(next!==scorePhase){scorePhase=next;parent.DumiAudio?.setPhase?.(next)}
+}
 function step(dt){
+ updateScore()
  skillTick(dt)
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
  if(endless&&!fieldStep(dt))return

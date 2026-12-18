@@ -11,8 +11,8 @@ let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainM
 const last={}, voices=new Set();
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
 const hz=n=>440*Math.pow(2,(n-69)/12);
-const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전'];
-const options=[['auto','메인 테마 · 지역 자동 전환'],['lobby','메인 테마 · 던전 자동 전환'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['boss','보스 전투'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
+const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전','산호빛 여울','물안개 해협','침몰한 항구','빙하 해구','심연의 난파선','고래의 정원','거꾸로 흐르는 개울','멈춰 선 정오','어제의 노을','영원의 고목'];
+const options=[['auto','메인 테마 · 지역 자동 전환'],['lobby','메인 테마 · 던전 자동 전환'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['mid','중간보스'],['boss','최종보스'],['danger','보스 위기 구간'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
 if(!options.some(o=>o[0]===preference))preference='auto';
 function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const direct=doc?.getElementById('soundMute');if(direct){direct.classList.toggle('is-muted',muted);direct.title=muted?'소리 켜기':'소리 끄기';direct.setAttribute('aria-label',direct.title);direct.setAttribute('aria-pressed',String(muted));direct.querySelector('span').textContent=muted?'음소거':'소리 켜짐'}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
 function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;syncTrackPicker();closeTrackPicker();updateButton();d.showModal();unlock()}
@@ -32,7 +32,7 @@ function bindTrackPicker(sel){
  const list=doc.getElementById('settingsTrackList'),toggle=doc.getElementById('settingsTrackToggle');
  if(!list||!toggle)return;trackChoices=[];
  for(const [i,[v,n]] of options.entries()){
-  if(i===0||i===2||i===23){const heading=doc.createElement('div');heading.className='settings-track-group';heading.setAttribute('role','presentation');heading.textContent=i===0?'기본':i===2?'일반 스테이지':'특별 전투 · 보스';list.append(heading)}
+  if(i===0||i===2||i===mapNames.length+2){const heading=doc.createElement('div');heading.className='settings-track-group';heading.setAttribute('role','presentation');heading.textContent=i===0?'기본':i===2?'일반 스테이지':'특별 전투 · 보스';list.append(heading)}
   const option=doc.createElement('button');option.type='button';option.className='settings-track-option';option.dataset.track=v;option.setAttribute('role','option');
   const label=doc.createElement('span');label.textContent=n;option.append(label);
   const mark=doc.createElement('span');mark.className='settings-track-check';mark.textContent='✓';mark.setAttribute('aria-hidden','true');option.append(mark);
@@ -63,15 +63,16 @@ function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.s
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
 function tone(note,t,d,v,type='triangle',dest=trackBus||music,cut=0){if(!note||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));o.connect(g);if(cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);f.connect(dest);cleanup(o,g,f)}else{g.connect(dest);cleanup(o,g)}o.start(t);o.stop(t+d+.025)}
 function drum(t,snare=false,v=.045){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(snare?.11:.16));g.connect(trackBus||music);if(snare){const b=ctx.createBufferSource(),f=ctx.createBiquadFilter();b.buffer=noise;f.type='highpass';f.frequency.value=2000;b.connect(f);f.connect(g);cleanup(b,g,f);b.start(t);b.stop(t+.13)}else{const o=ctx.createOscillator();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);cleanup(o,g);o.start(t);o.stop(t+.18)}}
-function automaticScene(){if(challenge)return challenge;if(mainMode==='running'||mainMode==='paused')return boss?'map-'+mapStage+'-boss':encounter==='ship'?'ship':'map-'+mapStage;return 'lobby'}
+function automaticScene(){if(challenge)return challenge;if(mainMode==='running'||mainMode==='paused')return phase!=='field'?phase:boss?'map-'+mapStage+'-boss':encounter==='ship'?'ship':'map-'+mapStage;return 'lobby'}
 function desired(){if(doc?.hidden)return '';return previewTrack||(['auto','lobby'].includes(preference)?automaticScene():preference)}
 
 /* Composer tracks are loaded lazily from our own origin. Only a few decoded
-   buffers are kept in memory. Scene changes invalidate pending starts. Only one recording
+   buffers are kept in memory. Scene changes invalidate pending starts. Only one target recording
    may be connected, even while waiting for a slow download. */
-const stageMusic=['tutorial','village','forest','waltz','melancholy','paradise','melancholy','sky','vulcan','sky','last-journey','waltz','road','towers','paradise','dark','vulcan','knight','battle','last-journey','towers'];
-const stageBoss=['battle','battle','knight','battle','knight','dark','knight','dark','vulcan','battle','last-journey','battle','knight','towers','mechanical','dark','vulcan','knight','battle','last-journey','mechanical'];
-const sceneMusic={lobby:'lobby',forest:'forest',journey:'laugo',catch:'waltz',boss:'battle',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
+let phase='field';
+const stageMusic=['km-1','village','forest','km-2','melancholy','paradise','km-2','km-5','vulcan','sky','last-journey','km-3','road','towers','paradise','dark','km-4','knight','road','last-journey','km-4','km-5','melancholy','km-5','sky','paradise','km-6','laugo','waltz','km-5','km-6'];
+const stageBoss=stageMusic.map(()=> 'km-7');
+const sceneMusic={lobby:'km-0',mid:'battle',danger:'mechanical',forest:'forest',journey:'laugo',catch:'waltz',boss:'km-7',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
 const decoded=new Map(),loading=new Map(),failedAt=new Map();
 let currentSong=null,requestedSong='',requestToken=0,victoryPrefetched=false;
 function composerSong(scene){
@@ -81,7 +82,7 @@ function composerSong(scene){
 }
 function remember(id,buffer){
  decoded.delete(id);decoded.set(id,buffer);
- while(decoded.size>5){let victim=[...decoded.keys()].find(k=>k!=='victory'&&k!==currentSong?.id);if(!victim)break;decoded.delete(victim)}
+ while(decoded.size>3){let victim=[...decoded.keys()].find(k=>k!=='victory'&&k!==currentSong?.id);if(!victim)break;decoded.delete(victim)}
  return buffer;
 }
 function getRecording(id){
@@ -90,12 +91,18 @@ function getRecording(id){
  const pending=root.fetch('assets/music/'+encodeURIComponent(id)+'.mp3').then(r=>{if(!r.ok)throw Error('Audio HTTP '+r.status);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{failedAt.delete(id);return remember(id,buffer)}).catch(error=>{failedAt.set(id,Date.now());throw error}).finally(()=>loading.delete(id));
  loading.set(id,pending);return pending;
 }
-function stopRecording(){
+function stopRecording(fade=false){
  if(requestedSong){requestedSong='';requestToken++}
  if(!currentSong)return;
  const {source,gain}=currentSong;
  currentSong=null;activeTrack='';
  source.onended=null;
+ if(fade&&ctx.state==='running'&&source.loop){
+  const now=ctx.currentTime;
+  gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(gain.gain.value,now);gain.gain.linearRampToValueAtTime(0,now+.65);
+  source.onended=()=>{source.disconnect();gain.disconnect()};
+  source.stop(now+.68);return
+ }
  source.disconnect();gain.disconnect();
  try{source.stop()}catch{}
 }
@@ -103,10 +110,10 @@ function stopVictory(){
  if(currentSong?.id==='victory')stopRecording()
 }
 function beginRecording(id,buffer){
- stopRecording();
+ stopRecording(true);
  const now=ctx.currentTime,source=ctx.createBufferSource(),gain=ctx.createGain();
  source.buffer=buffer;source.loop=true;
- gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.25);
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.65);
  source.connect(gain);gain.connect(music);source.start(now);
  currentSong={id,source,gain}
 }
@@ -114,7 +121,7 @@ function tick(){
  if(!ctx||currentSong?.id==='victory')return;
  const scene=desired();if(!scene)return;
  const id=composerSong(scene);
- if((currentSong&&currentSong.id!==id)||(requestedSong&&requestedSong!==id))stopRecording();
+ if(requestedSong&&requestedSong!==id){requestedSong='';requestToken++}
  if(ctx.state!=='running'||muted)return;
  const now=ctx.currentTime;
  if(bootPending){bootPending=false;if(effectsLevel>0){bootChime(now+.018);bootMusicAt=now+.64}}
@@ -161,6 +168,7 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'gift-arc':seq([88,76,93],.023,.04);break;
  case 'gift-block':seq([60,67,76],.07,.08);break;
  case 'gift-break':tone(38,t,.32,.14,'triangle',sfx);seq([79,71,64],.055,.09);break;
+ case 'prize-legend':seq([55,62,67,71,74,79,83,86],.095,.078);for(const n of [55,67,71,74,79])tone(n,t+.64,1.1,.056,'sine',sfx);break;
  case 'gift-fever':seq([60,67,72,76,79,84],.06,.085);break;
  case 'gift-chain':seq([72,76,84],.05,.05);break;
  case 'forge-charge':{
@@ -191,13 +199,14 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'pressure-warning':seq([67,74],.063,.12);break;
  case 'impact-light':tone(50,t,.092,.09,'triangle',sfx);tone(81,t,.042,.042,'triangle',sfx);break;
  case 'attack':du(t);du(t+.095,1.13);break;case 'hit':du(t,.82);tone(52,t,.11,.1,'triangle',sfx);break;case 'jump':tone(69,t,.12,.08,'sine',sfx);tone(76,t+.055,.13,.08,'sine',sfx);break;case 'slam':tone(37,t,.22,.17,'triangle',sfx);du(t+.025,.65);break;case 'pickup':seq([79,84,88],.08,.055);break;case 'hurt':seq([63,56],.12,.045);break;case 'level':seq([72,76,79,84],.125,.09);break;case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':seq([45,52,57,60],.09,.16);tone(34,t,.6,.12,'triangle',sfx);break;case 'final-arrival':tone(33,t,.95,.17,'triangle',sfx);tone(40,t+.14,.8,.12,'triangle',sfx);seq([45,52,57,64,69],.10,.14);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
-function setMode(m){if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){boss=false;encounter=''}tick()}
-function setMap(n){const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=20?id:1;tick()}
+function setMode(m){if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){phase='field';boss=false;encounter=''}tick()}
+function setMap(n){phase='field';boss=false;const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=30?id:1;tick()}
+function setPhase(next){if(next===phase||mainMode!=='running')return;phase=next;tick()}
 function setBoss(b){boss=!!b;tick()}
 function setChallenge(c){if(c){clearPreview();stopVictory()}challenge=c||'';tick()}
 function setEncounter(c){encounter=c||'';tick()}
 function toggle(){muted=!muted;if(muted){bootPending=false;stopVictory()}try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock();updateButton()}
 if(doc){for(const e of ['pointerdown','touchend','click','keydown'])doc.addEventListener(e,unlock,{capture:true,passive:true});doc.addEventListener('visibilitychange',()=>{if(!ctx)return;if(doc.hidden){ctx.suspend().catch(()=>{})}else{unlock()}});doc.getElementById('audioToggle')?.addEventListener('click',openSettings);doc.getElementById('soundMute')?.addEventListener('click',toggle);bindSettings();updateButton()}
 if(bootPending&&!doc?.hidden&&setup()){if(ctx.state==='running')tick();else try{Promise.resolve(ctx.resume()).then(tick).catch(()=>{})}catch{}}
-root.DumiAudio={play,setMode,setMap,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
+root.DumiAudio={play,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
 })(window);

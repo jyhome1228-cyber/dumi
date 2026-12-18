@@ -926,7 +926,7 @@ button:disabled{opacity:.6}option{background:#143934}
     q('small').textContent=note
     q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
     sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
-    play(({boss:'prism-rare',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
+    play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
     sync();btn.textContent='한 번 더 · 1,000 BP';btn.disabled=true
     timer=setTimeout(()=>{busy=false;if(d.open)sync()},rare&&!reduce?1000:500)
    }
