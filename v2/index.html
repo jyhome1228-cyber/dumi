@@ -1,0 +1,117 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>듀미 · 초보자의 숲</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#071e18;color:#fff6d7;font:bold 15px system-ui;overflow:hidden}canvas{width:100%;height:100dvh;display:block}nav,aside,footer{position:absolute;display:flex;gap:7px;align-items:center}nav{left:2%;top:3%}aside{right:2%;top:3%}button,article{background:#0b392eeb;border:1px solid #d6b56e;border-radius:12px;color:inherit;font:inherit;padding:10px 15px;min-height:45px;box-shadow:0 3px 7px #001c1844}button:active,button.on{background:#148556}article{min-width:180px}small{display:block;color:#b9e9cc;margin-top:4px}progress{display:block;margin-top:5px;height:8px;width:100%;accent-color:#60f3aa}footer{bottom:4%;left:2%;right:2%;justify-content:space-between}footer button{min-width:56px;height:57px;font-size:18px}section{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#09372fee;padding:26px;border:2px solid #d6b56e;border-radius:18px;text-align:center;width:min(410px,95vw)}h2{margin:0}p{line-height:1.7}#guide{position:absolute;bottom:3%;width:100%;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}footer{display:none}@media(pointer:coarse),(max-width:850px){footer{display:flex}#guide{display:none}body{font-size:12px}article,button{padding:7px 9px}article{min-width:142px}footer button{font-size:14px;min-width:45px;height:48px}}
+</style>
+<canvas></canvas><nav><article>초보자의 숲 · 체험<progress max="100" value="100"></progress><small></small></article></nav>
+<aside><button id="auto" class="on">자동 공격 ON</button><button id="exit">나가기</button></aside>
+<div id="guide">← → 이동　 ↑ 사다리　 ↓ 하강　 Space 이단 점프　 R 공격　 Shift 돌진</div>
+<footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowUp">↑</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
+<section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),end=$('section'),keys=new Set(),L=6000,H=720
+let W,cam=0,t=0,auto=true,count=0,coins=0,paused=false
+function resize(){W=Math.min(1700,Math.max(360,H*innerWidth/innerHeight));canvas.width=W;canvas.height=H}
+onresize=resize;resize()
+const art=['growth','dumi/leaf0','mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal','house'].map(name=>{let i=new Image;i.src='../assets/'+name+(name==='house'?'.png':'.webp');return i})
+const floors=[[0,L,584]],ladders=[],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:100,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
+function spawn(x,f,i){const hp=i===5?170:i*5;foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+for(let j=0;j<4;j++){
+ let a=j*1250,b=[a+325,a+914,411],d=[a+730,a+1220,242];floors.push(b,d);ladders.push([a+420,411,584],[a+810,242,411])
+ spawn(a+680,b,3);spawn(a+1050,d,4);spawn(a+590,floors[0],2);spawn(a+1080,floors[0],3)
+}
+const arena=[5000,L,584];spawn(5630,arena,5)
+function finish(msg){paused=true;end.hidden=false;$('h2').textContent=msg;$('p').innerHTML='처치 '+count+'마리 · 수정체 '+coins+'개<br>체험 기록과 보상은 저장되지 않아요.'}
+function leave(){if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
+$('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
+$('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#auto').textContent='자동 공격 '+(auto?'ON':'OFF')}
+function press(k){
+ if(k==='Escape')return leave()
+ if(paused||keys.has(k))return;keys.add(k)
+ if(k==='Space'&&p.jumps<2){p.v=-865;p.jumps++;p.floor=null;p.ladder=null}
+ if(k==='ArrowDown'&&p.floor&&p.y<580){p.floor=null;p.y+=9;p.v=100}
+ if(k.startsWith('Shift')&&t>=p.ready){p.dash=t+.16;p.ready=t+1.3}
+}
+onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
+for(let b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.k)};b.onlostpointercapture=()=>keys.delete(b.dataset.k)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
+function step(dt){
+ t+=dt;const dx=+has('Right')-has('Left');if(dx)p.dir=dx
+ p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*348)*dt,32,L-32)
+ if(has('Up')&&!dx&&!p.ladder)p.ladder=ladders.find(([x,y,z])=>Math.abs(p.x-x)<40&&p.y>y+2&&p.y<=z+5)
+ if(dx)p.ladder=null
+ if(p.ladder&&!has('Up'))p.ladder=null
+ if(p.ladder){let [x,y]=p.ladder;p.x=x;p.v=0;p.floor=null;p.jumps=0;p.y-=245*dt;if(p.y<=y){p.y=y;p.ladder=null;p.floor=floors.find(f=>f[2]===y&&x>=f[0]&&x<=f[1])}}
+ else{
+ let old=p.y;p.v+=1840*dt;p.y+=p.v*dt;p.floor=null
+ for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
+ }
+ cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,L-W)
+ const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i===5?204:165)&&Math.abs(p.y-e.y)<110
+ const near=foes.find(inRange)
+ if(t>=p.next&&(keys.has('KeyR')||auto&&near)){
+ p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
+ fx.push([p.x+p.dir*34,p.y-42,t,p.dir])
+ for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
+ e.hp-=10;e.hit=t+.14;fx.push([e.x,e.y-(e.i===5?180:85),t,'10'])
+ if(e.hp<=0){count++;loot.push({x:e.x,y:e.y-24,at:t});if(e.i===5){coins++;finish('새싹 듀미 격파');return}}
+ }}
+ for(let e of foes){
+ if(e.hp<=0)continue
+ const boss=e.i===5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
+ if(close)e.dir=Math.sign(dist)||e.dir
+ else if(Math.abs(e.x-e.start)>110)e.dir=Math.sign(e.start-e.x)
+ if(t>e.hit&&(!close||Math.abs(dist)>42))e.x=clamp(e.x+e.dir*(close?92:37)*dt,e.f[0]+26,e.f[1]-26)
+ if(boss&&close&&t>e.next){e.next=t+2.6;e.mark=p.x;e.slam=t+.95}
+ let slam=boss&&e.slam&&t>=e.slam
+ if(slam){e.slam=0;fx.push([e.mark,548,t,'✦'])}
+ if(t>p.hit&&t>p.dash&&((close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y)<55)||(slam&&Math.abs(e.mark-p.x)<110&&p.y>510))){
+ p.hp=Math.max(0,p.hp-(boss?9:4));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
+ }}
+ loot=loot.filter(o=>{if(t-o.at>.32&&Math.hypot(o.x-p.x,o.y-p.y)<250){coins++;return false}return true})
+ fx=fx.filter(o=>t-o[2]<.43)
+}
+
+function sprite(i,x,y,w,dir=-1){
+ let img=art[i];if(!img.naturalWidth)return
+ let h=w*img.naturalHeight/img.naturalWidth
+ c.save();c.translate(x,y);c.scale(-dir,1);c.drawImage(img,-w/2,-h,w,h);c.restore()
+}
+function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
+function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
+function floor([a,b,y]){
+ let h=y===584?150:52
+ c.save();c.beginPath();c.roundRect(a,y,b-a,h,[12,12,32,32]);c.clip()
+ let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#412e21');g.addColorStop(.5,'#976334');g.addColorStop(1,'#382819');c.fillStyle=g;c.fillRect(a,y,b-a,h)
+ for(let x=a;x<b;x+=29){let z=Math.sin(x*19);oval(x,y+28+z*10,11,5,'#4b2e1a66');oval(x+9,y+40-z*6,6,3,'#dfab6055');if(h>100)oval(x,y+86+z*24,20,15,'#43281555')}
+ c.restore()
+ for(let x=a+10;x<b;x+=16){let z=Math.sin(x*73);oval(x,y+9,16,11+z*4,'#375628');oval(x,y+3,16,10+z*3,'#67a131');oval(x,y-3,12,5+z*2,'#b5da52');if(z>.6){oval(x,y-10,3,8,'#86bd3d');oval(x,y-18,4,4,z>.9?'#fffbdc':'#ffd057')}}
+}
+function draw(){
+ c.fillStyle='#418465';c.fillRect(0,0,W,H)
+ if(art[0].naturalWidth)c.drawImage(art[0],-cam*.09,0,W+550,H)
+ c.fillStyle='#092e2530';c.fillRect(0,0,W,H)
+ for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
+ c.save();c.translate(-cam,0)
+ sprite(7,132,587,226)
+ for(let [x,y,z] of ladders){c.fillStyle='#57381e';for(let d of [-22,16])c.fillRect(x+d,y,6,z-y);for(let j=y+14;j<z;j+=25){c.fillStyle='#71451d';c.fillRect(x-29,j,58,10);c.fillStyle='#e9b86a';c.fillRect(x-29,j,58,5)}}
+ for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
+ for(let e of foes){
+ if(e.hp<=0||e.x<cam-200||e.x>cam+W+200)continue
+ let boss=e.i===5,w=boss?211:60+e.i*7
+ if(e.slam){oval(e.mark,580,110,14,'#fa622790');label('!',e.mark,540)}
+ oval(e.x,e.y,w*.39,7,'#11241066')
+ c.globalAlpha=e.hit>t?.6:1;sprite(e.i,e.x,e.y+2*Math.sin(t*6+e.start),w,e.dir);c.globalAlpha=1
+ let y=e.y-w-6;c.fillStyle='#243829';c.fillRect(e.x-w*.42,y,w*.84,8);c.fillStyle='#ff9960';c.fillRect(e.x-w*.42+1,y+1,(w*.84-2)*e.hp/e.max,6)
+ if(boss)label('새싹 듀미',e.x,y-12)
+ }
+ for(let o of loot)sprite(6,o.x,o.y+5*Math.sin(t*5),34)
+ oval(p.x,p.y,34,7,'#0b241b66')
+ c.globalAlpha=t<p.hit?.68:1;sprite(1,p.x,p.y-2*Math.sin(t*7),93,p.dir);c.globalAlpha=1
+ for(let [x,y,start,v] of fx){let z=(t-start)/.43;c.globalAlpha=1-z;if(typeof v==='string')label(v,x,y-60*z);else{c.save();c.translate(x,y);c.scale(v,1);c.beginPath();c.arc(0,0,67+52*z,-1.15,1.15);c.strokeStyle='#fff5a8';c.lineWidth=11*(1-z);c.shadowBlur=16;c.shadowColor='#8affdc';c.stroke();c.restore()}c.globalAlpha=1}
+ c.restore()
+ $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+Math.round(p.x/60)+'%'
+}
+let last=performance.now()
+function frame(now){let dt=Math.min(.06,(now-last)/1000);last=now;while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}draw();if(!paused)requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>

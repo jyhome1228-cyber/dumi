@@ -724,6 +724,25 @@ function renderStages(){
   '<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="secondary" id="atlasInfo">상세 정보</button><button class="primary" id="atlasGo" '+(can?'':'disabled')+'>'+(can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':(difficultyName(atlasLevel))+' 도전하기':'STAGE '+(n-1)+' 클리어 필요')+'</button></div>'+(best?'<div class="atlas-best">최단 기록 '+Math.floor(best/60)+'분 '+best%60+'초</div>':'');
   detail.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{atlasLevel=b.dataset.difficulty;preview();detail.querySelector('[aria-pressed="true"]').focus({preventScroll:true})});
   $('atlasInfo').onclick=()=>openStageBrief(n,'stages');
+  if(n===0&&can){
+   const tools=$('atlasGo').parentElement,trial=document.createElement('button');
+   trial.className='secondary';trial.textContent='횡스크롤 체험';
+   tools.style.setProperty('grid-template-columns','1fr 1.3fr 1.3fr','important');
+   trial.style.cssText='min-width:0!important;padding:4px!important;font-size:clamp(11px,1.2vw,15px)!important;color:#ffdc86!important';
+   tools.insertBefore(trial,$('atlasGo'));
+   trial.onclick=()=>{
+    if(mode!=='stages'||window.DumiSave?.isBusy())return;
+    const dlg=document.createElement('dialog'),frame=document.createElement('iframe');
+    dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24';
+    frame.style.cssText='display:block;width:100%;height:100%;border:0';frame.title='초보자의 숲 횡스크롤 체험';
+    frame.src='v2/index.html?forest=1';
+    const receive=e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data==='forest-preview-close')dlg.close()};
+    window.addEventListener('message',receive);
+    dlg.onclose=()=>{window.removeEventListener('message',receive);dlg.remove();trial.focus()};
+    dlg.append(frame);document.body.append(dlg);dlg.showModal();frame.onload=()=>frame.focus()
+   }
+  }
+
   $('atlasGo').onclick=()=>{if(!can||mode!=='stages'||window.DumiSave?.isBusy())return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n)};
  }
  body.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&!e.target.dataset.fallback){const img=e.target,n=+(img.closest('[data-map]')?.dataset.map??atlasStage);img.dataset.fallback='1';img.src=n>=6?regionScene(n):'assets/forest.png'}},true);
