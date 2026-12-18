@@ -271,7 +271,7 @@ function mountStreet(world,images,active,party){
  const root=host.attachShadow({mode:'open'});
  const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
- const quick=[['dialogRecords','모험 기록실'],['squadOpen','전투 편성'],['hubLife','미션'],['freeField','자유 필드'],['hubAll','전체 메뉴']];
+ const quick=[['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['album','몬스터 도감']];
  root.innerHTML=`<style>
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
  *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}
@@ -320,6 +320,12 @@ function mountStreet(world,images,active,party){
  @media(max-width:790px),(max-height:450px){footer{top:64px}header button{padding:6px 8px}.hero{padding:4px 7px;grid-template-columns:32px auto}.hero img{width:32px;height:32px}}
  @media(max-width:600px){header div{flex-direction:column}footer{top:141px}header div button{min-width:82px}.move{left:9px}.hero{font-size:12px}}
  @media(max-width:375px){.hero img{display:none}.hero{grid-template-columns:auto}.jump{right:116px;width:46px;height:46px}.enter{min-width:100px;height:48px}}
+ footer{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,auto);gap:2px;padding:4px}
+ footer button:nth-child(n){display:block;white-space:nowrap;min-height:42px;padding:6px clamp(8px,1.1vw,18px)}
+ footer button:hover{background:#246750}
+ @media(max-width:800px){footer{left:auto;right:9px;transform:none}footer button:nth-child(n){padding:4px 7px}}
+ @media(max-width:620px){ .stick{width:82px}.move{left:6px}footer{grid-template-columns:repeat(3,1fr);width:calc(100% - 102px)}footer button:nth-child(n){font-size:12px;padding:2px;min-height:39px}}
+ @media(max-width:370px){footer{width:calc(100% - 102px)}footer button:nth-child(n){font-size:11px}}
  </style>
  <div class="view"><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
@@ -327,9 +333,9 @@ function mountStreet(world,images,active,party){
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} · Lv.${hero.level}</b><small>전직 안내${hero.form<3?' · Lv.'+[20,40,60][hero.form]:' · 완료'}</small></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label])=>'<button data-open="'+id+'">'+label+'</button>').join('')}</footer>
- <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프" role="group"><span>⌃<br>‹　　 ›<br>　</span><i></i></div></div><button class="jump">점프</button>
- <button class="enter">던전 탐험</button></div>`;
- const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door'),enter=q('.enter');
+ <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프" role="group"><span>⌃<br>‹　　 ›<br>　</span><i></i></div></div>
+ </div>`;
+ const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
  let jobArt=false;
  sprite.src=images[1];
  streetPortrait(hero.form).then(url=>{
@@ -373,11 +379,19 @@ function mountStreet(world,images,active,party){
   stick.onpointerdown=e=>{if(e.button!==0||!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
   stick.onpointermove=steer;
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)release()};
-  function open(id){if(can()){stop();document.getElementById(id)?.click()}}
-  function interact(){if(nearest>=0)open(doors[nearest][2]);else open('hubAll')}
+  function open(id){
+   if(!can())return
+   stop()
+   if(id==='bag')return window.DumiBag.open()
+   if(id==='jobs')return openRecords('collection')
+   if(id==='bosses'||id==='stats')return openRecords(id)
+   if(id==='draw'||id==='album')return forestAlbum.open(id==='draw')
+   document.getElementById(id)?.click()
+  }
+  function interact(){if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')}
   function jump(){if(can()&&jumps<2){vy=.99;jumps++;window.DumiAudio?.play('jump')}}
   world.addEventListener('villagejump',jump,opt);
-  q('.jump').onclick=jump;enter.onclick=interact;
+
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
   root.querySelectorAll('[data-dir]').forEach(b=>{
    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=+b.dataset.dir;goal=null};
@@ -414,8 +428,7 @@ function mountStreet(world,images,active,party){
    party.wear?.(sprite,jobArt?1:a);
    nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
    signs.forEach((b,i)=>b.classList.toggle('near',i===nearest));
-   const label=nearest<0?'전체 메뉴':doors[nearest][1]+' ↑';
-   if(enter.textContent!==label)enter.textContent=label;
+
    requestAnimationFrame(frame)
   }
   frame(last)
@@ -423,3 +436,94 @@ function mountStreet(world,images,active,party){
  bg.onerror=()=>mountVillage(world,images,active,party,true);
  bg.src='assets/village/street.webp';
 }
+
+window.addEventListener('DOMContentLoaded',()=>{
+const forestAlbum=(()=>{
+ const names=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡']
+ const folders=['grove','orchard','ripple','ginkgo','ember','moon','frost','sea','lava']
+ const entries=new Map(), routes={}
+ for(const stage of [0,1,2,3,4,5,6,7,8,19,...Object.keys(newMaps).map(Number)]){
+  const zone=newMaps[stage], area=zone?.name||names[stage]||'천공의 제단'
+  routes[stage]=[2,3,4].map(i=>{
+   const m=zone?.mobs?.[i-2],base=zone?.base??stage
+   const id=m?.src||(stage===19?'assets/mobs/19-'+(i-1):folders[base]?'v2/'+folders[base]+'/'+i:'v2/wood/'+(i-1))
+   if(!entries.has(id))entries.set(id,{id,name:m?.name||(stage===0?['새싹젤리','꼬물잎','도토리콩'][i-2]:area+' · 0'+(i-1)),areas:[]})
+   const entry=entries.get(id);entry.areas.push(area);return entry
+  })
+ }
+ const pool=[...entries.values()],tickets=['소환권','새잎 소환서','푸른 고래 소환서','검은 고래 소환서','해골 소환서','왕관 소환서']
+ const balance=i=>Math.max(0,Math.floor(Number(i?records.forestItems?.[14+i]:records.whaleTickets)||0))
+ const read=m=>({tries:0,pieces:0,owned:false,...records.mobAlbum?.[m.id]})
+ function defeat(stage,i){
+  const m=routes[stage]?.[i-2]
+  if(!m||mode!=='forest-run'||state.mapStage!==stage||state.difficulty==='easy')return
+  const a=read(m);a.tries++
+  records.mobAlbum??={};records.mobAlbum[m.id]=a
+ }
+ function open(draw=false){
+  if(document.getElementById('forestAlbum'))return
+  const d=document.createElement('dialog');d.id='forestAlbum'
+  d.style.cssText='position:fixed;inset:0;margin:auto;width:min(620px,95vw);max-height:90dvh;padding:0;border:1px solid #dabc70;border-radius:18px;background:#10352f;color:#fff7de;overflow:auto'
+  document.body.append(d);const root=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
+  d.onclose=()=>d.remove()
+  let choice=Math.max(0,tickets.findIndex((_,i)=>balance(i))),selected=pool.find(m=>read(m).tries)||pool[0],msg=''
+  function act(){
+   if(window.DumiSave?.isBusy()){msg='저장 중이에요. 잠시 후 다시 시도해 주세요.';return render()}
+   const copy={...records},m=draw?pool[Math.floor(Math.random()*pool.length)]:selected,a=read(m)
+   let win=true
+   if(draw){
+    if(!balance(choice))return
+    if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
+    else copy.whaleTickets=balance(0)-1
+   }else if(a.pieces>=20)a.pieces-=20
+   else{
+    if(!a.tries)return
+    a.tries--;const roll=Math.random();win=roll<.05
+    if(!win){if(roll<.5)a.pieces++;msg=roll<.5?'전용 재료 +1':'이번에는 놓쳤어요'}
+   }
+   if(win){
+    if(a.owned){copy.soulPieces=(Number(records.soulPieces)||0)+1;msg='중복 수집 · 영혼 조각 +1'}
+    else{a.owned=true;msg='새 몬스터 수집 완료!'}
+   }
+   copy.mobAlbum={...records.mobAlbum,[m.id]:a}
+   if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요';return render()}
+   Object.assign(records,copy);selected=m
+   if(win)window.DumiAudio?.play('gift-pick')
+   render()
+  }
+  function render(){
+   const got=pool.filter(m=>read(m).owned).length,a=read(selected)
+   const pic=m=>'<img alt="" src="'+m.id+'.webp">'
+   const title=draw?'소환':'몬스터 도감'
+   d.setAttribute('aria-label',title)
+   root.innerHTML=`<style>
+   *{box-sizing:border-box;touch-action:pan-y}main{padding:16px;font:600 14px/1.45 Pretendard,system-ui;text-align:center}
+   header,section{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:19px}small,p{font-size:12px;color:#d1e5d7}b,output{color:#ffdf87}output{display:block}
+   button,select{cursor:pointer;background:#204b41;color:inherit;border:1px solid #588478;border-radius:10px;font:inherit;min-height:42px;padding:6px 11px}button:disabled{opacity:.55;cursor:default}
+   section{background:#092a26;padding:12px;border-radius:14px;margin:12px 0;flex-wrap:wrap;justify-content:center}img{width:74px;height:74px;object-fit:contain}section div{flex:1;min-width:130px}
+   nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;max-height:38dvh;overflow:auto}nav button{font-size:12px;padding:3px}nav img{display:block;margin:auto;width:100%;height:58px}nav .hidden img{filter:brightness(.36) saturate(.45)}[aria-pressed=true]{border-color:#ffde7e;background:#296a55}
+   #act{background:#ffdc80;color:#3e301c;border:none;font-weight:800}select{max-width:100%}
+   </style><main><header>${title}<small>수집 ${got} / ${pool.length}</small><button aria-label="닫기">×</button></header>
+   <p>${draw?'한 장으로 일반 몬스터 한 마리를 소환해요. 전 종 동일 확률 · 중복 시 영혼 조각 +1':'일반 이상에서 처치당 기회 1회 · 수집 5% · 전용 재료 45% · 실패 50%<br>같은 몬스터의 재료 20개로 확정 교환 · 중복 시 영혼 조각 +1'}</p>
+   ${draw?'<select aria-label="소환권 선택">'+tickets.map((t,i)=>'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+' · '+balance(i)+'장</option>').join('')+'</select>':''}
+   <section>${draw&&!msg?'':pic(selected)}<div>${draw&&!msg?'소환할 몬스터를 만나보세요':'<b>'+selected.name+'</b><br><small>'+selected.areas.join(' · ')+'</small>'}${draw?'':'<br>기회 '+a.tries+'회 · 재료 '+a.pieces+'/20'}<output aria-live="polite">${msg}</output></div>
+   <button id="act" ${(draw?!balance(choice):!a.tries&&a.pieces<20)?'disabled':''}>${draw?'1장 소환':a.pieces>=20?'확정 교환':'수집 시도'}</button></section>
+   ${draw?'<button id="book">몬스터 도감 보기</button>':'<nav>'+pool.map(m=>{const v=read(m);return '<button class="'+(v.owned?'':'hidden')+'" aria-pressed="'+(m===selected)+'" title="'+m.name+'">'+pic(m)+(v.owned?'✓ ':'')+(v.pieces>=20?'교환 가능':v.tries?v.tries+'회':v.owned?'수집 완료':'미수집')+'</button>'}).join('')+'</nav>'}</main>`
+   root.querySelector('header button').onclick=()=>d.close()
+   root.querySelector('#act').onclick=act
+   if(draw){
+    root.querySelector('select').onchange=e=>{choice=+e.target.value;msg='';render()}
+    root.querySelector('#book').onclick=()=>{draw=false;msg='';render()}
+   }else{
+    const nav=root.querySelector('nav');nav.scrollTop=scroll
+    nav.onscroll=()=>scroll=nav.scrollTop
+    nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selected=pool[i];msg='';render()})
+   }
+  }
+  let scroll=0;render();d.showModal()
+ }
+ return {open,defeat}
+})()
+window.forestAlbum=forestAlbum
+
+})
