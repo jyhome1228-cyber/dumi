@@ -72,7 +72,7 @@ const art=['local','dumi/leaf'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/
 let terrain=new Image;terrain.src='ledge.webp'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||art[5]
- if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'dew/'+i:bloom?'bloom/'+i:'wood/'+key)+'.webp';art[i]=im
+ if(!lava&&!frost&&!sea)im.onerror=()=>{art[i]=fallback};im.src=zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'dew/'+i:bloom?'sprout/'+i:'wood/'+key)+'.webp';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 function spawn(x,f,i){const hp=zone&&i===8?(stat('bossHP',99999)||zone.hp):(lava||sea||frost)&&i===8?(stat('bossHP',99999)||(lava?2702:sea?2378:2126)):(lava||sea||frost)&&i<5?Math.ceil((i+1)*10*mapScale*(power>=2?1.5:1)):Math.ceil(1.5*(i===8?170*mapScale:i===5?80*mapScale:bloom?(i-1)*10:[0,0,24,30,38][i])*(power>=2&&(!bloom||i>=5)?1.5:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
@@ -182,7 +182,7 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
  if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':moon?'붉은 달':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -586,7 +586,7 @@ function gardenFX(){
 
 function step(dt){
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 실바론 격파':'숲의 수호자 포레온 격파');return}
+ if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 포레온 격파');return}
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
  for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
@@ -746,7 +746,7 @@ function floor([a,b,y]){
  }
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'솜씨앗',3:'콩토리',4:'밤송이',5:'블루미',8:'실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
+const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"방울이",3:"연잎콩",4:"꽃달팽",5:"물토리",8:"미르엘"}:bloom?{2:'듀플리',3:'듀비니',4:'듀헤지',5:'듀블리에',8:'듀실바론'}:{2:'새싹젤리',3:'꼬물잎',4:'도토리콩',5:'모루',8:'포레온'}
 if(zone)names[8]=zone.boss
 const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:101,5:167,8:250}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
@@ -1030,7 +1030,7 @@ function draw(){bars.length=0
  for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'물토리를 격파하세요':bloom?'블루미를 격파하세요':'모루를 격파하세요',2690,260)
+ if(mid.hp>0&&p.x>2390)label(lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'물토리를 격파하세요':bloom?'듀블리에를 격파하세요':'모루를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
