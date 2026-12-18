@@ -198,7 +198,25 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'impact-heavy':tone(35,t,.17,.16,'triangle',sfx);tone(49,t+.025,.11,.115,'triangle',sfx);tone(79,t,.045,.045,'sine',sfx);break;
  case 'pressure-warning':seq([67,74],.063,.12);break;
  case 'impact-light':tone(50,t,.092,.09,'triangle',sfx);tone(81,t,.042,.042,'triangle',sfx);break;
- case 'attack':du(t);du(t+.095,1.13);break;case 'hit':du(t,.82);tone(52,t,.11,.1,'triangle',sfx);break;case 'jump':tone(69,t,.12,.08,'sine',sfx);tone(76,t+.055,.13,.08,'sine',sfx);break;case 'slam':tone(37,t,.22,.17,'triangle',sfx);du(t+.025,.65);break;case 'pickup':seq([79,84,88],.08,.055);break;case 'hurt':seq([63,56],.12,.045);break;case 'level':seq([72,76,79,84],.125,.09);break;case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':seq([45,52,57,60],.09,.16);tone(34,t,.6,.12,'triangle',sfx);break;case 'final-arrival':tone(33,t,.95,.17,'triangle',sfx);tone(40,t+.14,.8,.12,'triangle',sfx);seq([45,52,57,64,69],.10,.14);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
+ case 'attack':du(t);du(t+.095,1.13);break;case 'hit':du(t,.82);tone(52,t,.11,.1,'triangle',sfx);break;case 'jump':tone(69,t,.12,.08,'sine',sfx);tone(76,t+.055,.13,.08,'sine',sfx);break;case 'slam':tone(37,t,.22,.17,'triangle',sfx);du(t+.025,.65);break;case 'pickup':seq([79,84,88],.08,.055);break;case 'hurt':seq([63,56],.12,.045);break;case 'level':seq([72,76,79,84],.125,.09);break;case 'adventure-win':{
+ if(!effectsLevel)break;
+ const now=ctx.currentTime;
+ music.gain.cancelScheduledValues(now);
+ music.gain.setTargetAtTime(.08*musicLevel/100,now,.045);
+ setTimeout(applyLevels,2210);
+ for(const [at,rootNote,third] of [[0,53,57],[.56,55,59],[1.12,48,52]]){
+  const len=at>1?1.32:.66;
+  [rootNote-12,rootNote,third,rootNote+7].forEach((n,i)=>tone(n,t+at,len,i===0?.14:.075,'triangle',sfx));
+ }
+ [72,76,77,81,79,74,79,83,84].forEach((n,i)=>{
+  const at=t+i*.14,d=i===8?1.35:.39;
+  tone(n,at,d,.145,'triangle',sfx);
+  tone(n+12,at,d*.7,.062,'sine',sfx);
+  tone(n,at+.19,d*.78,.036,'sine',sfx);
+ });
+ [88,91,96].forEach((n,i)=>tone(n,t+1.32+i*.115,.82,.052,'sine',sfx));
+ break;
+}case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':seq([45,52,57,60],.09,.16);tone(34,t,.6,.12,'triangle',sfx);break;case 'final-arrival':tone(33,t,.95,.17,'triangle',sfx);tone(40,t+.14,.8,.12,'triangle',sfx);seq([45,52,57,64,69],.10,.14);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
 function setMode(m){if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){phase='field';boss=false;encounter=''}tick()}
 function setMap(n){phase='field';boss=false;const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=30?id:1;tick()}
 function setPhase(next){if(next===phase||mainMode!=='running')return;phase=next;tick()}
