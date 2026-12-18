@@ -1018,7 +1018,7 @@ function openGrove(wreck=false){
   if(wind)wind(dt,elapsed<hopEnd||elapsed<dashEnd||whaleActive());
   const pressed=(a,b)=>keys.has(a)||keys.has(b)?1:0;
   let dx=mobileStickX||((held.has('right')?1:0)-(held.has('left')?1:0)),dy=mobileStickY||pressed('ArrowDown','KeyS')-pressed('ArrowUp','KeyW');
-  if(free?.auto&&!dx&&!dy&&!path.length&&elapsed>=free.nextRoute){
+  if(free?.autoMove&&!dx&&!dy&&!path.length&&elapsed>=free.nextRoute){
    free.nextRoute=elapsed+.4;
    const target=nearestFree();
    if(target&&(dist(me,target)>170||!land.clear(me.u,me.v,target.u,target.v)))path=land.route(me.u,me.v,target.u,target.v)
@@ -1219,10 +1219,6 @@ function openGrove(wreck=false){
  }
  function combatAssist(){
   if(raid?.machineTransitionUntil||raid?.clearPending||raid?.transitionAt||state.hp<=0||!sceneInputReady())return;
-  if((free?free.auto:autoAttackEnabled)&&!whaleActive()&&grounded&&elapsed>=hopEnd&&elapsed>=dashEnd&&elapsed>=quakeAt&&!playerStunned()){
-   let near=0;
-   for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake(true);break}
-  }
   if(whaleActive()&&elapsed>=whaleNext){whaleNext+=mountInterval;if(whaleRideSpecies==='theDragon')theDragonBreathUntil=elapsed+.32;
    const ripple=node('ride-surge'+((whaleRideSpecies==='whale'||whaleRideSpecies==='theWhale')?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
@@ -1316,7 +1312,7 @@ function openGrove(wreck=false){
    mob(false,spot(390)||spot(265))
   }
   if(free){
-   if(mobileAttackPointer!==null||free.auto)attackGrove();
+   if(mobileAttackPointer!==null)attackGrove();
 
   }else if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
 
