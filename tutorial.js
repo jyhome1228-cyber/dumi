@@ -219,7 +219,7 @@ const forestGuide=(()=>{
   ui.innerHTML=`<style>
   *{box-sizing:border-box}article{font:600 15px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(130deg,#1d5845,#082e27);padding:clamp(13px,4vw,23px);border-radius:16px}
   header,footer,nav,section{display:flex;align-items:center;gap:9px}header,footer{justify-content:space-between}header{color:#ffe39d;font-size:17px}button{cursor:pointer;min-height:42px;padding:6px 14px;font:inherit;letter-spacing:inherit;border:1px solid #b6995a;border-radius:10px;background:linear-gradient(#275d4c,#133e35);color:inherit}button:focus-visible{outline:3px solid #86ffe0}button:disabled{opacity:.45;cursor:default}header button{padding:0;width:42px;font-size:22px}nav{gap:5px;margin:12px 0}nav button{padding:0;flex:1;min-height:34px;font-size:13px;border-color:#639380}nav button[aria-current=true],.gold{background:linear-gradient(#fff2ae,#edb448);color:#203425;border-color:#ffe899;font-weight:850}
-  main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}.hide{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:#c1dcd1;font-size:13px;padding:0 5px}.end{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.end button:last-child{color:#ffe49e}output{font-size:13px}
+  main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}.hide{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:#c1dcd1;font-size:13px;padding:0 5px}.end{display:flex;justify-content:center;align-items:center;margin-top:6px}output{font-size:13px}
   @media(max-width:410px),(max-height:520px){article{font-size:14px;padding:12px}main{padding:11px}section img{width:46px;height:46px}nav{margin:8px 0;gap:3px}nav button{font-size:11px}p{padding:7px 0}footer{margin-top:9px}}
   @media(max-height:480px) and (min-width:640px){article{padding:8px}header button{min-height:30px}section img{display:none}section{margin:0}h2{font-size:17px}small{display:none}p{padding:4px}main{padding:7px}nav{margin:4px 0}button{min-height:34px}.end{margin:0}}
   main{padding:10px;overflow:hidden}
@@ -238,7 +238,7 @@ const forestGuide=(()=>{
   </style><article><header>✧ 듀미의 숲 튜토리얼<button aria-label="이번만 닫기">×</button></header>
   <nav>${pages.map(p=>'<button>'+p[0]+'</button>').join('')}</nav>
   <main aria-live="polite"></main><footer><button>이전</button><button class="gold"></button></footer>
-  <div class="end"><button class="hide">앞으로 보지 않기</button><button class="hide">전투 연습하기</button></div><output></output></article>`
+  <div class="end"><button class="hide">앞으로 보지 않기</button></div><output></output></article>`
   const q=s=>ui.querySelector(s),tabs=[...ui.querySelectorAll('nav button')]
   let frame,elapsed=0,playing=false,prev=0,step=-1
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -378,7 +378,6 @@ const forestGuide=(()=>{
    try{if(hidden())localStorage.removeItem(key);else localStorage.setItem(key,'1');close()}
    catch{q('output').textContent='브라우저에 설정을 저장할 수 없어요.'}
   }
-  q('.end button:last-child').onclick=()=>{close();openTutorial()}
   d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'&&i<pages.length-1)paint(i+1);if(e.key==='ArrowLeft'&&i)paint(i-1)}
   paint(0);document.body.append(d);d.showModal()
  }
