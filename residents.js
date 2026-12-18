@@ -1,19 +1,3 @@
-// Articulated village companions. Combat mounts keep their own rider sprites.
-function villageFlyer(id){
- const elder=id==='theDragon',whale=id==='whale';
- const body=elder?'#105337':'#45965f',light=elder?'#9be8ae':'#bcf5ba',horn=elder?'#ffe278':'#d5ffd2';
- const wing='<path fill="'+body+'" d="M50 55 Q73 -4 113 17 Q101 20 101 34 Q93 32 90 44 Q80 41 77 54 Q65 50 56 61Z"/>'+
- '<path fill="'+light+'" d="M56 50 Q80 5 106 17 Q95 20 97 30 Q78 24 56 50M58 53 Q76 29 96 33 Q90 34 88 41 Q75 36 58 53M57 56 Q74 40 86 43 Q79 43 76 50 Q65 48 57 56"/>';
- const tail=whale?
- '<path fill="#459365" d="M73 43 Q102 54 108 30 Q94 26 96 15 Q106 15 111 24 Q116 14 126 14 Q125 27 114 30 Q110 61 74 62Z"/><path fill="#c3f9d7" d="M74 55 Q100 59 108 43 Q101 59 78 62Z"/>':
- '<path fill="'+body+'" d="M65 47 Q97 67 114 43 Q99 75 64 59Z"/><path fill="'+light+'" d="M71 57 Q97 68 110 51 Q99 68 69 60Z"/>'+
- (elder?'<path fill="#ffad30" d="M106 51 Q101 40 115 32 L113 40 Q121 37 124 23 Q131 43 106 51"/><path fill="#fff687" d="M107 50 L112 42 L112 46 L122 36 Q118 48 107 50"/>':'<path fill="#7ace78" d="M107 51 Q106 37 124 35 Q121 48 107 51"/>');
- const creature=whale?
- '<path fill="#49976a" d="M7 51 C8 28 38 21 59 30 Q76 34 89 48 Q89 71 53 73 Q14 74 7 51"/><path fill="#d1fae0" d="M7 51 C37 44 52 67 84 58 Q72 74 43 73 Q14 71 7 51"/><path fill="#b6f3cc" d="M39 40 Q53 34 68 43 L81 49 Q65 47 57 43 Q48 40 39 40M19 34 L25 28 L24 34 L19 38Z"/><ellipse fill="#082817" cx="18" cy="44" rx="2.7" ry="4"/><g class="pond-fin"><path fill="#387f59" d="M43 50 Q58 53 75 69 Q56 79 43 50"/><path fill="#bcf6d5" d="M45 54 Q59 69 75 69 Q57 77 45 54"/></g>':
- '<g class="far-wing" opacity=".8" transform="translate(-6 5) scale(.9)">'+wing+'</g><path fill="'+body+'" d="M8 48 Q9 36 23 32 Q22 24 17 21 Q28 20 32 30 Q42 29 49 39 Q69 36 80 53 Q78 68 46 64 Q37 62 32 53 Q9 61 8 48Z"/><path fill="'+light+'" d="M9 51 Q21 54 32 47 Q53 65 78 58 Q64 70 46 64 Q37 62 32 54 Q16 60 9 51"/><path fill="'+body+'" d="M39 53 Q39 70 49 69 L52 58 M62 56 Q64 70 72 67 L71 57"/><path fill="'+horn+'" d="M26 35 Q43 18 47 14 Q46 34 26 35M12 41 L18 34 L17 39Z"/><ellipse fill="#072b1b" cx="20" cy="46" rx="2.3" ry="3.6"/><g class="pond-wing">'+wing+'</g>';
- return '<svg viewBox="0 0 130 85" aria-hidden="true"><g class="pond-tail">'+tail+'</g>'+creature+'</svg>';
-}
-
 function villageResidents(world,party){
  const layer=document.createElement('div');
  layer.className='village-residents';layer.setAttribute('aria-hidden','true');
@@ -66,8 +50,12 @@ function villageResidents(world,party){
   }
   const ids=party.mounts;
   ids.forEach(({id,filter},i)=>{
-   const el=node('flyer');el.dataset.species=id;el.innerHTML=villageFlyer(id);
-   const art=el.firstElementChild;art.style.filter=filter;
+   const el=node('flyer');el.dataset.species=id;
+   const art=new Image();
+   art.alt='';art.draggable=false;art.style.filter=filter;
+   const fallback=mountSprite(id,false);
+   art.onerror=()=>{art.onerror=null;if(art.getAttribute('src')!==fallback)art.src=fallback};
+   art.src=still?fallback:mountSprite(id,true);el.append(art);
    const span=DumiRules.actorScale*Math.min(size*1.56,w*.205,h*.19);
    el.style.width=span+'px';el.style.setProperty('--beat',random(.68,.96)+'s');
    const compact=w<560,low=h<425;

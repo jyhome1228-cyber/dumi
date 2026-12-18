@@ -30,7 +30,7 @@
 
 
  function select(r,id){r.selected='starter';return id==='starter'}
- function image(stage,angle,color='green',hurt=false){if(color==='green')return 'assets/dumi/mint'+stage+(angle===5?'-r':'')+'.webp';if(color.startsWith('hidden-')){if(stage===3&&hidden.some(c=>c.color===color))return 'assets/guardians/tumi-'+color.slice(7)+'-v1.webp';if(stage===3)return 'assets/boss/'+color.slice(7)+'-'+angle+'.svg';if(stage===0)return 'assets/boss/'+color.slice(7)+'-minion-'+angle+'.svg';color=byId(color).minion||'green'}return 'assets/vector/'+((color==='green'||hurt)?'dumi-':'collection/'+color+'-')+stage+'-'+angle+(hurt?'-hit':'')+'.svg'}
+ function image(stage,angle,color='green',hurt=false){if(color==='green')return 'assets/dumi/leaf'+stage+(angle===5?'-right':angle===3||angle===4?'-r':'')+'.webp';if(color.startsWith('hidden-')){if(stage===3&&hidden.some(c=>c.color===color))return 'assets/guardians/tumi-'+color.slice(7)+'-v1.webp';if(stage===3)return 'assets/boss/'+color.slice(7)+'-'+angle+'.svg';if(stage===0)return 'assets/boss/'+color.slice(7)+'-minion-'+angle+'.svg';color=byId(color).minion||'green'}return 'assets/vector/'+((color==='green'||hurt)?'dumi-':'collection/'+color+'-')+stage+'-'+angle+(hurt?'-hit':'')+'.svg'}
  function lifePlan(r=Math.random){return r()<.30?8+r()*12:null} function crystalPlan(r=Math.random){return r()<.2?12+r()*24:null}
 
 
