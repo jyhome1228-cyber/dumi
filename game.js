@@ -843,7 +843,6 @@ function runLootSummary(){
   if(got)rows.push({name,i:+id,got})
  }
  if(lastRelicReward)rows.unshift({name:lastRelicReward.name,got:lastRelicReward.quantity,art:relicArt(state.mapStage)})
- if(state.growthReport?.fruit)rows.push({name:'성장 열매',got:state.growthReport.fruit,art:'assets/rewards/26.webp'})
  const list=document.createElement('section')
  list.className='runLoot'
  list.innerHTML='<strong>획득 전리품</strong>'
@@ -1072,7 +1071,7 @@ function launchForest(){
  }
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=tint48&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:collectionAttackBonus(),clearBP,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=validLoot49&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:collectionAttackBonus(),clearBP,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -1656,7 +1655,7 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
 
 ;
 const DumiBag=(()=>{
- const titles={7:'숲 산딸기',8:'자수정',9:'새싹 정령',10:'별빛 결정',11:'숲의 기운',12:'야수의 송곳니',14:'붉은 뿔',15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
+ const titles={15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
  let panel=null,lastFocus,timer
  function collect(i){
   if(!titles[i])return ''
@@ -1723,12 +1722,16 @@ const DumiBag=(()=>{
    const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
    find('footer b').textContent=fmt(Math.min(100000000,(records.bp||0)+(state.fieldSession?0:pending)))
    find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
-   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([records.forestItems,scrolls])
+   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([records.forestItems,scrolls,records.fieldBag])
    if(stamp===key)return
    stamp=key;items=scrolls
    for(const [id,name] of Object.entries(titles)){
     const i=+id,n=records.forestItems?.[i]||0
-    if(n>0)items.push({name,n,i,group:i>=15?'소환서':'전리품',desc:i>=15?'마을 소환에서 1장씩 사용':'몬스터 전리품',got:live||field?state.pickedItems?.[i]:0})
+    if(n>0)items.push({name,n,i,group:'소환서',desc:'마을 소환에서 1장씩 사용',got:live||field?state.pickedItems?.[i]:0})
+   }
+   for(const o of DumiMarket.bossItems()){
+    const n=records.fieldBag?.[o.id]||0
+    if(n>0)items.push({name:o.name,n,i:o.id,group:'전리품',desc:o.source+' · 장비 재료',art:o.art})
    }
    tab(current)
   }

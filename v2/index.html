@@ -250,9 +250,10 @@ function scatter(e){
  const add=(i,dx)=>loot.push({i,scroll:i===15?scroll:null,bp,x:e.x,y:e.y,at:t,dx,size,lift:e.lift||0})
  const raw=Math.random(),roll=boss||dry>=3?raw*.4:raw
  // Scroll interval in raw rolls: [.34,.385) normally, [.85,.895) on dry streaks.
- const i=difficulty==='easy'?-1:roll<.12?5:roll<.24?6:roll<.34?13:scroll&&raw<(dry>=3 ? .895 : .385)?15:roll<.50?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1
+ const i=difficulty==='easy'?-1:roll<.12?5:roll<.24?6:roll<.34?13:scroll&&raw<(dry>=3 ? .895 : .385)?15:-1
  add(bp===500?4:bp>=200?3:0,i<0?0:-size*.62)
- if(i>=0){add(i,size*.62);dry=0}else dry++
+ if(i>=0)add(i,size*.62)
+ dry=roll<.50?0:dry+1
 }
 let lastChime=-1
 function pickupFlash(o){

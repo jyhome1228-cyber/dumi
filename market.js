@@ -419,5 +419,5 @@ const DumiMarket=(()=>{
   filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {summonItem,buyStones,stat,open,roll,collect,collectPack,items,gear,equipped,art}
+ return {bossItems(){registerBossItems();return items.filter(o=>o.boss)},summonItem,buyStones,stat,open,roll,collect,collectPack,items,gear,equipped,art}
 })();
