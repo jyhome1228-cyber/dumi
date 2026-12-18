@@ -1,6 +1,6 @@
 /* Shared inventory palette. Layered important declarations supersede older page skins. */
 @layer jade {
-:root{--jade-shell:linear-gradient(145deg,#174f42,#082922);--jade-tile:linear-gradient(#28564d,#143934);--jade-gold:#ffdf91;--jade-ink:#fff6d5;--jade-muted:#beded5}
+:root{--jade-shell:linear-gradient(145deg,#174f42,#082922);--jade-tile:linear-gradient(#28564d,#143934);--jade-gold:#ffdf91;--jade-honey:radial-gradient(ellipse at 50% 0%,#fffad18a,transparent 68%),linear-gradient(180deg,#fff4bf 0%,#ffdf81 41%,#f8c553 58%,#eaa53b 100%);--jade-bevel:inset 0 1px #fffde2,inset 0 -2px #ce852e,inset 0 0 0 2px #fff2a870,0 3px 0 #744717,0 5px 9px #021c195c;--jade-ink:#fff6d5;--jade-muted:#beded5}
 :is(#overlay:not(.splash) #dialog:not(.hc-play),#accountDialog,#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){
  background:var(--jade-shell)!important;color:var(--jade-ink)!important;border:2px solid #b69b5b!important;border-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #ffdc9044,0 12px 35px #02191366!important;scrollbar-color:#bfa467 #10362e;letter-spacing:-.03em;
 }
@@ -17,7 +17,7 @@
  & :is(.hero-switch,.record-tabs,.help122-tabs,.progress-tabs,.ranking-filters,.boss-book-filters,.forge-tabs) button{
  background:transparent!important;color:#d6ebe4!important;border:none!important;box-shadow:none!important;border-radius:10px!important;clip-path:none!important;text-shadow:none!important;min-height:35px!important;
  &:hover{background:#ffffff14!important}
- &:is(.active,.selected,.on,[aria-selected=true],[aria-pressed=true]){background:var(--jade-gold)!important;color:#173c34!important}
+ &:is(.active,.selected,.on,[aria-selected=true],[aria-pressed=true]){background:var(--jade-honey)!important;color:#173c34!important}
  }
  & :is(.help122-card,.progress-card,.stat-line,.collection-summary,.record-list,.gift-columns>section,.online-gift-card,.stat-hero,.boss-sheet,.sheet-person,.record-stats>div,.settings-body,.account-identity,.rank-results,.boss-book-group,.stat-sheet,.pr-modal){border:1px solid #ad985c99!important;border-radius:12px!important;background:#0a2827!important;color:var(--jade-ink)!important;box-shadow:none!important}
  & :is(.boss-book-card,.guardian-card,.evo,.collection-card,.pr-card,.record-row,.settings-row,.hero-cell){background:var(--jade-tile)!important;border:1px solid #517164!important;border-radius:10px!important;box-shadow:none!important;color:var(--jade-ink)!important}
@@ -25,7 +25,7 @@
  & :is(.collection-summary,.boss-book-group,.boss-sheet,.progress-card,.gift-columns,.record-stats,.help122-card) :is(h2,h3,strong,b){color:#ffe6a1!important}
  & :is(.collection-summary,.boss-book-group,.progress-card,.gift-columns,.record-stats) :is(p,small){color:#c3e7d8!important}
  & :is(.record-back,.secondary,.primary,#toWorld,#settingsDone,#accountSignin,.pause-actions button,.grow-action,.stat-line button):not(:disabled){background:var(--jade-tile)!important;color:var(--jade-ink)!important;border:1px solid #65877b!important;border-radius:9px!important;clip-path:none!important;box-shadow:none!important;text-shadow:none!important}
- & :is(.primary,#settingsDone,.grow-action,.stat-line button):enabled{background:var(--jade-gold)!important;color:#173c34!important;border-color:#fce3a3!important}
+ & :is(.primary,#settingsDone,.grow-action,.stat-line button):enabled{background:var(--jade-honey)!important;color:#173c34!important;border-color:#fce3a3!important}
  & button:enabled:hover{filter:brightness(1.12)}
  & button:focus-visible{outline:2px solid #6aebc5!important;outline-offset:-3px}
 }
@@ -49,7 +49,7 @@
 #overlay #dialog .atlas-meta>div{background:#0a2827!important;border:1px solid #ad985c99!important;border-radius:12px!important}
 :is(#dumiExit,#squadEditor,#dumiDecision) :is(h1,h2){color:#ffe6a1!important}
 :is(#dumiExit,#squadEditor,#dumiDecision) button{border-radius:10px!important}
-#gameSettings #settingsMute[aria-pressed=true],#squadEditor nav button[aria-pressed=true]{background:var(--jade-gold)!important;color:#173c34!important}
+#gameSettings #settingsMute[aria-pressed=true],#squadEditor nav button[aria-pressed=true]{background:var(--jade-honey)!important;color:#173c34!important}
 #gameSettings #settingsTrackToggle span{color:#fff3cb!important}
 @media(max-width:540px){#overlay:not(.splash) #dialog:not(.hc-play){padding-inline:9px!important}#gameSettings .settings-body{padding:4px!important}}
 }
@@ -57,4 +57,23 @@
 #accountDialog .account-fixed-head:before,#overlay #dialog.progress-panel .record-head:before{inset:-2px -8px 0!important}
 #accountDialog .account-fixed-head,#overlay #dialog.progress-panel .record-head{background:#14473c!important}
 #overlay #dialog :is(.record-head h1,.pause-heading h1):before{font-size:14px!important;width:auto!important;height:auto!important}
+}
+
+@layer jade {
+#overlay:not(.splash) #dialog.gift-panel {
+ & :is(#claimGift,#claimOnlineGift){border-radius:11px!important;min-height:46px!important;font-weight:850!important;transition:transform .12s,filter .15s}
+ & :is(#claimGift,#claimOnlineGift):enabled{background:var(--jade-honey)!important;border:1px solid #ffea97!important;color:#263823!important;box-shadow:var(--jade-bevel)!important;text-shadow:0 1px #fff7c4!important}
+ & :is(#claimGift,#claimOnlineGift):enabled:hover{filter:brightness(1.055) saturate(1.09)}
+ & :is(#claimGift,#claimOnlineGift):enabled:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #90510766,0 1px #744717!important}
+ & :is(#claimGift,#claimOnlineGift):disabled{background:linear-gradient(#24473f,#183832)!important;border:1px solid #537369!important;color:#b6ccc1!important;opacity:1!important;box-shadow:none!important}
+ & .online-slot{border-radius:9px!important;background:linear-gradient(#173f36,#102f2b)!important;border:1px solid #3a6056!important}
+ & .online-slot.waiting :is(b,span){color:#b6cec6!important}
+ & .online-slot.ready{background:radial-gradient(ellipse at top,#a76c25,#493019 90%)!important;border-color:#ffda7b!important;box-shadow:inset 0 1px #fff4a95c,0 0 10px #ffcf591f!important}
+ & .online-slot.ready :is(b,span){color:#fff1ba!important}
+ & .online-slot.received{background:linear-gradient(#1d5945,#103d31)!important;border-color:#458d72!important}
+ & .online-slot.received :is(b,span){color:#92ecc0!important}
+ & .daily-rewards{display:flex!important}
+ & .daily-reward:only-child{flex:1}
+ & .bp-medal{background:radial-gradient(circle at 34% 20%,#fffab8,#f4c34d 52%,#be7321 92%)!important;color:#754916!important;box-shadow:inset 0 0 0 2px #fff7bc,0 3px #95581f!important}
+}
 }

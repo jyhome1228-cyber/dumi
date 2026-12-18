@@ -331,9 +331,12 @@ function mountStreet(world,images,active,party){
 
  footer{border:2px solid #b69b5b;background:var(--jade-shell);box-shadow:inset 0 0 0 2px #ffdc9044,0 5px 15px #01251e55;border-radius:16px}
  footer button,header button,.door{background:var(--jade-tile);border:1px solid #517164;border-radius:10px;color:#fff6d5;box-shadow:none}
- footer button:is(:hover,:focus-visible),.door.near{background:#ffdf91;color:#173c34;text-shadow:none}
+ footer button:is(:hover,:focus-visible),.door.near{background:var(--jade-honey);color:#213b2b;text-shadow:0 1px #fff7c4;border-color:#fff0a5;box-shadow:var(--jade-bevel)}
  footer button:is(:hover,:focus-visible) svg{stroke:currentColor;color:inherit}
+ .door.near{outline:1px solid #ffe49a;outline-offset:2px}
  .door.near:before{color:#11614a}
+ .door.near:after{border-top-color:#efae43;top:calc(100% + 2px)}
+ .door.near:active{filter:brightness(.94);box-shadow:inset 0 2px 4px #ac691e77}
  .hero{grid-template-columns:42px minmax(130px,1fr);row-gap:3px;padding:9px 13px;background:linear-gradient(120deg,#092d29f5,#154b37ef);border:1px solid #dfc67f;box-shadow:0 3px 9px #05271d55,inset 0 0 0 3px #092d2980}
  .hero img{grid-row:1/5;width:42px;height:46px}.hero b,.hero small{display:flex;justify-content:space-between;align-items:center;line-height:1.25}.hero b span{color:#ffe39b;font-size:12px}.hero small{color:#b6ffdb;font-size:11px}.hero i{height:6px;background:#061f1b;border-radius:8px;overflow:hidden}.hero u{display:block;height:100%;background:linear-gradient(90deg,#42dc9e,#dbff85);border-radius:inherit}.hero em{font-weight:600;line-height:1.4;font-style:normal;font-size:11px;color:#f8eac0}
  @media(max-width:790px),(max-height:450px){.hero{grid-template-columns:30px 110px;gap:2px 6px;padding:6px 8px}.hero img{width:30px;height:36px}}
