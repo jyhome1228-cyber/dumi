@@ -493,16 +493,20 @@ function renderBossBook(){
 }
 function renderMyStatsHTML(){
  const current=runOpen&&recordReturn==='paused',st=current?state:initial();
- const {j,left,used}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
+ const {j,left}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
  const fmt=n=>n.toLocaleString('ko-KR'),values={hp:stateHpCap(st),mp:st.maxMp,atk:(current&&abyssRun?12:10)+st.attackBonus+collectionAttackBonus(),def:st.defenseBonus};
- return `<section class="forest-points">
- <div class="fp-hero"><img src="${jobSprites[j.form]}" alt=""><div>
- <div class="fp-line"><strong>Lv.${j.level}　${j.name}</strong><b>${j.pct}</b></div>
- <progress aria-label="레벨 경험치" value="${exp}" max="${step}"></progress>
- <div class="fp-line"><span>경험치 ${fmt(exp)} / ${fmt(step)}</span><span>${max?'최고 레벨':'Lv.'+(j.level+1)+'까지 '+fmt(step-exp)}</span></div>
- </div></div>
- <div class="fp-line fp-head"><strong>남은 포인트 ${left}</strong><span role="status">${left?'한 번 누르면 1포인트를 사용해요':max?'모든 포인트를 사용했어요':'레벨이 오르면 1포인트를 받아요'}</span></div>
- ${DumiStats.choices.map(([k,label,unit])=>`<div class="fp-row"><b>${label}</b><strong>${fmt(values[k])}</strong><button type="button" data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+ ${unit}</button></div>`).join('')}
+ const marks={hp:['#ff978a','M12 21 3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z'],mp:['#84d6ff','M12 2Q4 11 4 15a8 8 0 1 0 16 0Q20 11 12 2Z'],atk:['#ffda83','M3 19 7 15 5 13 7 11 9 13 18 3 22 2 21 7 11 15 13 17 11 19 9 17 5 21Z'],def:['#94e8ba','M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5Z']}
+ return `<section class="hero-sheet">
+ <div class="hero-exp">
+ <img src="${jobSprites[j.form]||src(j.form,1)}" alt="">
+ <div><div class="hero-line"><strong><small>Lv. ${j.level}</small> ${j.name}</strong><b>${j.pct}</b></div>
+ <progress aria-label="경험치" value="${exp}" max="${step}"></progress>
+ <div class="hero-line xp-count"><span>경험치 ${fmt(exp)} / ${fmt(step)}</span><span>${max?'최고 레벨':'다음 레벨까지 '+fmt(step-exp)}</span></div></div>
+ </div>
+ <div class="hero-line fp-head"><b>남은 포인트　${left}P</b><span role="status">${left?'강화할 능력치를 선택하세요':max?'배분 완료':'레벨업마다 +1P'}</span></div>
+ <div class="hero-grid">${DumiStats.choices.map(([k,label,unit])=>`<div class="hero-cell">
+ <div><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="${marks[k][0]}"><path d="${marks[k][1]}"/></svg>${label}</div>
+ <strong>${fmt(values[k])}</strong><button data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+${unit}</button></div>`).join('')}</div>
  </section>`
 }
 function bindLevelPoints(panel){
@@ -520,13 +524,24 @@ function bindLevelPoints(panel){
    if(key==='def')state.defenseBonus+=unit
   }
   const y=panel.scrollTop;
-  panel.querySelector('.forest-points').outerHTML=renderMyStatsHTML();
+  panel.querySelector('.hero-sheet').outerHTML=renderMyStatsHTML();
   bindLevelPoints(panel);
   panel.querySelector('.fp-head span').textContent=label+' +'+unit+' 적용 완료';
   panel.scrollTop=y
  }
 }
-function renderRecords(){if(recordTab==='bosses'){renderBossBook();return}const panel=$('dialog');const previousScroll=panel.scrollTop||0;const history=recordTab==='history',ranking=recordTab==='ranking',stats=recordTab==='stats',labels={cleared:'모험 성공',dead:'모험 실패',abandoned:'중도 종료'};const rows=records.runs.map(r=>'<div class="record-row"><div><b class="record-result '+(r.result==='cleared'?'success':'')+'">'+(labels[r.result]||'모험 종료')+'</b><small>'+mapLabel(r.mapStage??1)+' · '+new Date(r.date).toLocaleDateString('ko-KR')+'</small></div><b>Lv.'+Number(r.level)+'</b><span>'+timeFormat(Number(r.time))+'</span><span>'+Number(r.kills)+' 처치</span><span>'+Number(r.count)+' 수집</span></div>').join('');
+function renderRecords(){if(recordTab==='bosses'){renderBossBook();return}const panel=$('dialog');const previousScroll=panel.scrollTop||0;const history=recordTab==='history',ranking=recordTab==='ranking',stats=recordTab==='stats',labels={cleared:'모험 성공',dead:'모험 실패',abandoned:'중도 종료'};if(stats||recordTab==='collection'){
+ panel.innerHTML=`<div id="heroLedger">
+ <div class="hero-switch"><button id="statsTab" aria-pressed="${stats}">스탯</button><button id="collectionTab" aria-pressed="${!stats}">전직</button><button id="closeRecords" aria-label="닫기">×</button></div>
+ ${stats?renderMyStatsHTML():jobGuide(DumiRecords.journey(records))}
+ </div>`
+ $('closeRecords').onclick=closeRecords
+ for(const [id,tab] of [['statsTab','stats'],['collectionTab','collection']])$(id).onclick=()=>{recordTab=tab;renderRecords()}
+ if(stats)bindLevelPoints(panel)
+ panel.scrollTop=0
+ return
+}
+const rows=records.runs.map(r=>'<div class="record-row"><div><b class="record-result '+(r.result==='cleared'?'success':'')+'">'+(labels[r.result]||'모험 종료')+'</b><small>'+mapLabel(r.mapStage??1)+' · '+new Date(r.date).toLocaleDateString('ko-KR')+'</small></div><b>Lv.'+Number(r.level)+'</b><span>'+timeFormat(Number(r.time))+'</span><span>'+Number(r.kills)+' 처치</span><span>'+Number(r.count)+' 수집</span></div>').join('');
 const collection=recordTab==='collection'?'<section class="mint-growth">'+jobGuide(DumiRecords.journey(records))+'</section>':'';
 
 
