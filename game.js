@@ -195,7 +195,16 @@ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http:
 function updateRegion(){if(abyssRun?.kind){raidRegion();return}if(abyssRun){const n='abyss-'+abyssRun.phase+(abyssRun.transitionAt?'-transition':'');if(regionShown===n)return;regionShown=n;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky '+n;el.style.backgroundImage='url("'+window.DumiAbyssArt[abyssRun.phase===2&&!abyssRun.transitionAt?'wreck':'sea']+'")';el.innerHTML='';if(abyssRun.transitionAt){const layer=document.createElement('div');layer.className='abyss-wreck-fade';layer.style.backgroundImage='url("'+window.DumiAbyssArt.wreck+'")';el.append(layer);el.style.setProperty('--abyss-descent','0');el.style.setProperty('--abyss-dim','.78')}return}let n=state.mapStage;if(regionShown===n)return;regionShown=n;let el=$('regionSky');el.hidden=n<6;el.className='region-sky region-'+n;if(n<6){el.innerHTML='';return}el.style.backgroundImage='url("'+regionScene(n)+'")';el.innerHTML=Array.from({length:24},(_,i)=>'<i style="--px:'+((i*37+13)%100)+'%;--py:'+((i*23+9)%83)+'%;--dur:'+(3+i%7)+'s;--delay:-'+(i%8)+'s;--size:'+(3+i%5*2)+'px"></i>').join('')}
 function clearStageHazards(){for(const q of stageHazards)q.el.remove();stageHazards=[];$('stageHazards').innerHTML=''}
 function spawnStageBoss(){if(boss||stageBossWon)return;let c=DumiExpansion.byStage(state.mapStage);if(!c)return;c={...c,hp:dungeonBossHP(c.hp,state.difficulty)};for(const e of enemies)e.expires=Infinity;for(const s of shots)s.el.remove();shots=[];clearStageHazards();for(const o of drops)o.el.remove();drops=[];journeyPending=0;bossPlan=null;shipAt=shipStart=null;crystalAt=crystalX=lifeAt=lifeX=null;crystalNoticeUntil=shipNoticeUntil=lifeNoticeUntil=0;for(const id of ['fieldCrystal','fieldLife','shipEvent','shipNotice','crystalNotice','lifeNotice','banner'])$(id).hidden=true;state.hp=rewardScale()===2?Math.min(stateHpCap(state),state.hp+Math.ceil(stateHpCap(state)*.25)):stateHpCap(state);immuneUntil=elapsed+3;spawn=3;let el=document.createElement('div');el.className='hidden-boss stage-boss' ;el.style.setProperty('--elite-color',c.tint);el.innerHTML='<img src="'+bossArt(c.id,0)+'" alt="'+c.boss+'">';$('enemies').append(el);window.ancientMotion?.(el.firstElementChild);const bx=x<4.86?5.03:4.52;boss={stageConfig:c,c:{name:c.boss,hex:c.tint},engine:{...DumiExpansion.createBoss(c.id,elapsed),hp:c.hp,maxHP:c.hp},el,x:bx,z:0,hp:c.hp,d:bx>x?-1:1,freezeUntil:0,stompReady:true,stompAt:0,knockUntil:0,knockDir:0,counter:null,counterReadyAt:0,nextWaveAt:elapsed+10,waveCount:0,move:null,moveIndex:0,nextMoveAt:elapsed+1.55,turnAt:elapsed+1};game.style.setProperty('--boss-tint',c.tint);game.classList.add('boss-active');$('bossHud').hidden=false;$('bossName').textContent=c.boss;bossHP();DumiEncounter.ship(false);DumiEncounter.entrance(boss,bx-cam,ground,true);boss.introUntil=boss.freezeUntil=elapsed+1.3;battleCues.sync(boss,c.boss,false)}
-function grantBossBP(countKill=true,base=DumiRecords.bossBP(state.mapStage)){showBPDrop(DumiRecords.bossPayout(base,state.difficulty),boss);state.bossBaseBP=(state.bossBaseBP||0)+base;if(countKill)state.kills++;state.bossKills=(state.bossKills||0)+1;records.bp=Math.min(100000000,(Number(records.bp)||0)+DumiRecords.bossPayout(base,state.difficulty));$('bpCount').textContent=records.bp.toLocaleString('ko-KR');popup('+'+(DumiRecords.bossPayout(base,state.difficulty))+' BP','#ffe58c')}
+function grantBossBP(countKill=true,base=DumiRecords.bossBP(state.mapStage)){
+ if(countKill)state.kills++;
+ state.bossKills=(state.bossKills||0)+1;
+ if(state.forestLootBP!=null)return;
+ const amount=200+Math.floor(Math.random()*301);
+ state.bossPaidBP=(state.bossPaidBP||0)+amount;
+ showBPDrop(amount,boss);
+ records.bp=Math.min(100000000,(Number(records.bp)||0)+amount);
+ $('bpCount').textContent=records.bp.toLocaleString('ko-KR');popup('+'+amount+' BP','#ffe58c')
+}
 function beginRaidPhase(b){
  clearStageHazards();b.counter=null;b.move=null;b.extraDash=null;b.guardUntil=0;b.engine.active=null;b.engine.sequence=b.engine.phase===3?4:3;
  b.freezeUntil=Math.max(b.freezeUntil,elapsed+1.25);b.engine.nextAt=b.freezeUntil+.25;b.nextMoveAt=b.freezeUntil+1;
@@ -682,7 +691,7 @@ function renderStageBrief(){
    </div>
    <div class="departure-guides">
     <details data-guide="tips"><summary>${raid?'보스 패턴과 전리품':'숲 공략과 조작 방법'}</summary>
-     <p>${story[3]} · ${raid?'보스전 중 기존 적 유지 · 10초마다 10마리 추가': '일반 적 '+DumiRecords.mobPayout(briefDifficulty)+' BP · 숲 보스 '+DumiRecords.bossPayout(DumiRecords.forestBP(n),briefDifficulty)+' BP · 히든 엘리트 '+DumiRecords.bossPayout(300,briefDifficulty)+' BP'}</p>
+     <p>${story[3]} · ${raid?'보스전 중 기존 적 유지 · 10초마다 10마리 추가': '일반 적 50~100 BP · 보스 200~500 BP'}</p>
      ${raid?`<p>${controls}</p><p>${c.attacks.map(a=>a.name+(a.ultimate?' (필살기 2배 피해)':'')).join(' · ')}</p>${briefDifficulty==='easy'?'':`<b>${r.name} · 드롭 확률 20%</b><p>장비 조합 및 강화 시 소모됩니다.</p>`}`:`<p>${n>1?story[2]+' ':''}${controls}</p>`}
     </details>
     <details data-guide="keys"><summary>${raid?'이동과 스킬 조작':'스킬 단축키'}</summary>${raid?'<p>'+controls+'</p>':''}<p>R 듐 발사 · F 듐 이펙트 · T 무적 · H 회복 · E 아이템 · Q 장비 확인 · Y 듀브크</p></details>
@@ -919,7 +928,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=ember18&'+new URLSearchParams({stage:forestId,bossHP:forestId===6?dungeonBossHP(DumiExpansion.byStage(6).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=lootfx24&'+new URLSearchParams({stage:forestId,bossHP:forestId===6?dungeonBossHP(DumiExpansion.byStage(6).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -929,7 +938,7 @@ function launchForest(){
   if(end&&(!r||(!r.won&&r.hp>0)))return
   done=true;window.removeEventListener('message',receive)
   dlg.close();dlg.remove();clearInput()
-  if(r){state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
+  if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*500)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(!end){recordRun('abandoned');show('stages');return}
   if(!r.won){show('dead');return}
   if(forestId===6){awardStageBoss({stageConfig:DumiExpansion.byStage(6)},"forest",false);show("cleared");return}
@@ -1154,7 +1163,8 @@ function damageEnemy(index,kind,points=1,quiet=false,compact=false,mounted=false
  if(e.hp>0){e.el.dataset.hp=String(e.hp);if(!e.bar)mobMeter(e.el,e.hp,e.maxHp);e.el.classList.remove('enemy-hurt');e.el.classList.add('enemy-hurt');setTimeout(()=>e.el.classList.remove('enemy-hurt'),180);return false}if(state.fieldSession&&!freeReward(e))return false;if(grove)e.line?.remove();
  if(compact)e.el.remove();
  else{e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}
- enemies.splice(index,1);if(state.fieldSession){grove?.fieldDrops?.(e);return true}if(grove)grove.dropLoot(e);else showBPDrop(DumiRecords.mobPayout(state.difficulty),e);if(!grove){const o=DumiMarket.roll();if(o)fieldRareSpawn('item',o,e.x,e.z)}hit(kind,quiet);return true}
+ enemies.splice(index,1);if(state.fieldSession){grove?.fieldDrops?.(e);return true}if(!e.big){e.dropBP=50+Math.floor(Math.random()*51);(state.mobRolls??=[]).push(e.dropBP)}
+ if(grove)grove.dropLoot(e);else if(e.dropBP)showBPDrop(e.dropBP,e);if(!grove){const o=DumiMarket.roll();if(o)fieldRareSpawn('item',o,e.x,e.z)}hit(kind,quiet);return true}
 function updateShots(dt,w,h){for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.d*dt*(s.kind==='leaf'?1.26:.62);s.y+=s.vertical*dt;s.life-=dt;s.el.style.left=(s.x-cam)*100+'%';s.el.style.top=s.y*100+'%';let remove=s.life<=0||s.x<cam-.22||s.x>cam+1.22||s.y<-.1||s.y>1.1;if(!remove&&s.kind!=='leaf'&&elapsed>=immuneUntil&&Math.abs(s.x-x)*w<player.offsetWidth*.38+(s.kind==='bossPoison'?s.el.offsetWidth*.38:12)&&s.y*h>=(ground-z)*h-player.offsetHeight-(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)&&s.y*h<=(ground-z)*h+(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)){immuneUntil=elapsed+HIT_COOLDOWN;remove=true;if(s.damage)hit('bossAttack',false,s.damage);else hit('shot')}if(!remove&&s.kind==='leaf'){let j=enemies.findIndex(e=>Math.abs(e.x-s.x)*w<e.el.offsetWidth*.42+15&&s.y*h>=(ground-e.z)*h-e.el.offsetHeight-10&&s.y<=ground-e.z+.02);if(j>=0){remove=true;sideHit(j,'blast',doomTraitMultiplier())}else if(boss&&Math.abs(boss.x-s.x)*w<boss.el.offsetWidth*.42+15&&s.y*h>=(ground-(boss.z||0))*h-boss.el.offsetHeight-10&&s.y<=ground-(boss.z||0)+.02){remove=true;damageBoss(10*doomTraitMultiplier(),'blast')}}if(remove){s.el.remove();shots.splice(i,1)}if(mode!=='running')break}}
 $('bagInspect').addEventListener('click',()=>inspectBag());$('gearInspect').addEventListener('click',()=>inspectGear());$('ultimateSkill').addEventListener('click',()=>castUltimate());$('spirit').addEventListener('click',()=>spirit());$('healSkill').addEventListener('click',()=>castHeal());$('autoHealToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoHealToggle').addEventListener('click',e=>{e.stopPropagation();autoHealEnabled=!autoHealEnabled;try{localStorage.setItem('dumi-auto-heal',autoHealEnabled?'1':'0')}catch{}updateHealUI();tickAutoHeal()});$('autoAttackToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoAttackToggle').addEventListener('click',e=>{e.stopPropagation();if(state.fieldSession){state.fieldSession.auto=!state.fieldSession.auto;grove?.reset();updateAutoAttackUI();return}autoAttackEnabled=!autoAttackEnabled;try{localStorage.setItem('dumi-auto-attack',autoAttackEnabled?'1':'0')}catch{}updateAutoAttackUI();tickAutoAttack()});$('attack').addEventListener('pointerdown',e=>{if(!touchDevice){e.preventDefault();attack()}});$('attack').addEventListener('click',e=>{if(e.detail===0)attack()});
 function moveKey(k){return ['ArrowLeft','a','A'].includes(k)?'left':['ArrowRight','d','D'].includes(k)?'right':null}
