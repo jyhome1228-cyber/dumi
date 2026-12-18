@@ -76,3 +76,33 @@
 #game .lean-fx .glade-mob:not(.glade-king)::before{background:#14231266;inset:auto 12% -4%;height:19%}
 #game .lean-fx .glade-mob .glade-bar{box-shadow:none}
 #game .lean-fx .glade-bolt:not(.hostile){box-shadow:0 0 6px #d4ff81}
+
+/* The ground footprint remains the combat ellipse. Only the bolt projects above it. */
+.thunder-hall .high-zone:is(.chain,.zones,.teleport){
+ background:radial-gradient(ellipse closest-side,#4514329e 10%,#9c2443bf 69%,#ed5a22cb 91%,#ffd583);
+ box-shadow:0 0 0 2px #ffdf84,0 4px 9px #301025b3,inset 0 0 14px #f24b28;
+}
+.thunder-hall .high-zone:is(.chain,.zones,.teleport)::before{
+ background:radial-gradient(ellipse closest-side,#ffb04455 26%,#ff641ae6 85%,#fff2a3);
+}
+.thunder-hall .high-zone .strike-seal{
+ position:absolute;inset:-6%;background:url(assets/guardians/seal.webp) center/100% 100% no-repeat;
+ pointer-events:none;filter:drop-shadow(0 2px 3px #621628);
+}
+.thunder-hall .high-zone.chain strong{
+ z-index:2;bottom:7%;min-width:46px;padding:3px 5px;text-align:center;
+ border:2px solid #ffe392;border-radius:50%;font:900 36px/1.12 sans-serif;
+ color:#fffce5;background:radial-gradient(circle at 38% 18%,#733651,#2a112c 75%);
+ box-shadow:0 3px 5px #230c25be,inset 0 1px 3px #feb958;
+}
+.thunder-hall .high-zone:is(.chain,.zones,.teleport).active{
+ background:radial-gradient(ellipse closest-side,#fffde2,#ffbc36b8 42%,#f1462685);
+}
+.thunder-hall .high-zone:is(.chain,.zones,.teleport).active::after{
+ content:"";position:absolute;bottom:42%;width:145%;left:-22.5%;height:510px;
+ clip-path:none;background:url(assets/guardians/bolt.webp) center bottom/100% 100% no-repeat;
+ mask-image:linear-gradient(transparent,#000 14%);filter:drop-shadow(0 0 6px #ffa430);
+}
+@media(prefers-reduced-motion:reduce){
+ .thunder-hall .high-zone:is(.chain,.zones,.teleport).active::after{animation:none;opacity:.8}
+}

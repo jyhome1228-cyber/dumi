@@ -129,7 +129,7 @@ function openGrove(wreck=false){
   const el=node('glade-rock glade-object');el.innerHTML='<svg viewBox="0 0 160 130"><path fill="#344641" d="M3 108L19 55 38 23 97 10 134 39 157 99 123 120 48 121Z"/><path fill="#657765" d="M5 101L21 56 45 32 103 28 90 81 59 115 25 113Z"/><path fill="#93a082" d="M20 57L42 23 96 14 114 37 65 71Z"/><path fill="#4b5c52" d="M90 81L106 28 133 40 151 95 125 109 83 114Z"/><path fill="#2e6039" d="M8 74Q22 26 40 22Q98 -13 139 46L114 44 94 63 77 49 43 72 40 54Z"/><path fill="#719739" d="M15 58Q26 14 67 12Q112 2 135 37L107 32 85 45 67 38 39 52 42 41Z"/><path fill="#b8cc54" d="M26 39Q40 6 94 13L74 23 64 19Z"/><path fill="#437235" d="M0 120L13 101 16 113 34 93 29 114 49 108 42 122 114 120 126 98 129 112 154 89 148 114 160 111 154 124Z"/><path fill="#ffc" d="M77 23L81 34 92 38 81 41 77 53 73 41 62 38 73 34Z"/></svg>';
   if(sea)el.innerHTML=reefCover();
   if(canyon)el.innerHTML=obsidianCover();
-  if(sky||altar||thunder)el.innerHTML=skyPillarArt();
+  if(sky||altar||thunder)el.innerHTML='<img alt="" src="assets/guardians/pillar.webp">';
   if(wolf)el.innerHTML=stormCover();
   if(titan)el.innerHTML=earthCover();
   if(dark)el.innerHTML=eclipseAltar();
@@ -232,7 +232,7 @@ function openGrove(wreck=false){
  }
  function item(id,p=spot(105)){
   if(!p)return;
-  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/crystal.webp':'assets/vector/'+id+'.svg');
+  const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='exit'?'assets/crystal.webp':id==='light'?'assets/guardians/sun.webp':'assets/vector/'+id+'.svg');
   o.id=id;o.born=elapsed;o.img.style.animationDelay=-Math.random()+'s';items.push(o);return o
  }
  // Use combat time so pausing never creates a backlog. Sample walkable, distant

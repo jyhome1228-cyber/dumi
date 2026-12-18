@@ -414,6 +414,7 @@ function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slo
   if(a.kind==='teleport')b.el.classList.remove('thunder-arrival');
   if(a.kind==='groundWave')el.innerHTML='<strong>'+(a.double?'×2':'×1')+'</strong>';
   if(a.kind==='chain')el.innerHTML='<strong>'+a.order+'</strong>';
+  if(['chain','zones','teleport'].includes(a.kind))el.insertAdjacentHTML('afterbegin','<i class="strike-seal" aria-hidden="true"></i>');
 
  }
  function cast(z,t,dt){
