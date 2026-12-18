@@ -427,7 +427,7 @@ function openGrove(wreck=false){
    node('glade-tag',e.el).textContent='황금 튜미';setImage(e.img,src(3,0,false,'hidden-gold'))
   }
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
-  if(e.forestForm)e.hp=e.maxHp=Math.ceil(e.maxHp*(evolved?.84:.52));
+  if(e.forestForm){const base=state.mapStage>=3&&state.mapStage<=5?heroHP((elite?300:156)*1.1**state.mapStage):e.maxHp;e.hp=e.maxHp=Math.ceil(base*(evolved?.84:.52))}
   if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
   if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=tier+'타 몬스터';e.el.classList.add('wild-species');wildMotion.bind(e,state.mapStage,calm)}
   // Patrol sectors and flanking lanes spread the pack across the clearing.
