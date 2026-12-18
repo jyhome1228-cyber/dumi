@@ -76,7 +76,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    king.img.style.scale=king.u>me.u?'1 1':'-1 1';
    king.el.classList.toggle('casting',volley-elapsed<.65);
    if(elapsed>=volley){
-    fan(king,rage?7:5,.26,15);volley=elapsed+1.525/speed
+    battleDepth.release(king,rage);fan(king,rage?7:5,.26,15);volley=elapsed+1.525/speed
    }
    if(elapsed>=next){
     zone('tentacles',me.u,me.v,114,1.3,.48,18);
@@ -98,7 +98,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
    if(elapsed>=next&&collapse-elapsed>2.45){pattern(rage);next=elapsed+1.24/speed}
    king.el.classList.toggle('casting',volley-elapsed<.55);
    if(elapsed>=volley){
-    fan(king,rage?11:7,.19,23);
+    battleDepth.release(king,rage);fan(king,rage?11:7,.19,23);
     if(rage)for(let i=0;i<12;i++)shoot(king,me,true,21,(i+.5)*tau/12);
     volley=elapsed+1.275/speed
    }

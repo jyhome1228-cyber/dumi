@@ -16,7 +16,9 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
  function clear(){
   if(titan)pattern.dropGuard();
   for(const z of zones)z.el.remove();
-  zones=[];slowEnd=0;engine.active=null;
+  zones=[];slowEnd=0;engine.active=null;b.aiming=null;b.jointCharge=0;
+  b.img.style.translate=b.img.style.rotate='';
+  b.el.classList.remove('depth-wind');
   // A phase can end inside the projectile loop. Expire shots without changing its indices.
   for(const shot of bolts)if(shot.hostile||!b.hp){shot.end=-1;shot.el.remove()}
  }
@@ -35,7 +37,7 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   }
   if(!b.hp){
    engine.defeated=true;clear();awardStageBoss(b,kind);
-   b.el.classList.add('shattered');
+   battleDepth.fall(b);
    say(c.boss+' 격파'+(lastRelicReward?'  ·  '+lastRelicReward.name+' ×'+lastRelicReward.quantity:''));
    finishAdventure();
   }else if(phase!==engine.phase){
@@ -94,9 +96,12 @@ function createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,m
   if(stunned){
    engine.nextAt+=dt;
    if(engine.active){engine.active.at+=dt;for(const z of zones)if(z.at>elapsed-dt)z.at+=dt}
-  }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600))if(e.type==='telegraph')warn(e.attack);
+  }else for(const e of DumiExpansion.step(engine,elapsed,me.u/1600)){
+   if(e.type==='telegraph')warn(e.attack);
+   if(e.type==='cast'){b.releaseTime=elapsed;battleDepth.release(b,e.attack.ultimate)}
+  }
   const charge=engine.active?1-(engine.active.at-elapsed)/engine.active.attack.warning:0;
-  if(b.aiming&&!engine.active&&!stunned)b.releaseTime=elapsed;
+
   fx.guardian(b,charge,stunned);
   battleDepth.face(b,me,engine,charge,stunned);
   if(altar)pattern.pose(charge);

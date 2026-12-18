@@ -93,9 +93,105 @@ const battleDepth=(()=>{
   'wreck-king':['#57cfff','bubble',11],'factory-chief':['#65ffc2','gear',7],
   'gorge-titan':['#aedb73','stone',16],'ooze-queen':['#ff64e2','spore',10]
  };
+ // Local offsets as fractions of sprite size. Weight and timing are specific to
+ // the silhouette. Never move the world anchor or retarget a telegraph here.
+ // [draw back, lift, pitch, follow-through, drop, recovery seconds, finish]
+ const poses={
+  frost:[.01,.02,2,.03,.026,.49,'ice'],
+  sea:[.03,-.025,4,.014,-.047,.54,'tide'],
+  lava:[.035,.041,5,.042,.041,.5,'rock'],
+  sky:[.012,.042,4,.056,.03,.43,'feather'],
+  star:[0,.035,6,0,-.034,.51,'light'],
+  myco:[.012,-.028,3,0,-.09,.52,'tide'],
+  chrono:[0,.012,10,0,-.018,.6,'light'],
+  mirror:[.032,.01,7,.054,-.01,.36,'ice'],
+  rift:[.015,-.02,4,.018,-.052,.43,'light'],
+  chaos:[.042,.012,6,.033,.024,.49,'tide'],
+  phoenix:[.032,.054,7,.084,.09,.57,'feather'],
+  earth:[.013,.045,5,.015,.027,.58,'rock'],
+  storm:[.067,-.012,5,.092,-.035,.4,'light'],
+  altar:[.037,.05,5,.07,.064,.5,'feather'],
+  thunder:[.044,.012,6,.059,.025,.38,'light'],
+  'wreck-king':[0,-.037,3,0,-.07,.56,'tide'],
+  'factory-chief':[0,.01,2,-.052,.012,.42,'metal'],
+  'gorge-titan':[.012,.038,4,.022,.018,.62,'rock'],
+  'ooze-queen':[0,-.035,2,0,-.057,.54,'tide']
+ };
+ const unit=n=>Math.min(1,Math.max(0,n));
+ const ease=n=>n*n*(3-2*n);
+ function pose(q,stunned){
+  if(!q.motionKind||q.falling)return;
+  const style=q.img.style;
+  if(reduced.matches){style.translate=style.rotate='';q.slump=0;return}
+  const [pull,lift,tilt,reach,drop,duration]=poses[q.motionKind];
+  const t=elapsed,age=t-(q.burstAt??-10);
+  const p=unit(age/duration),side=q.facingRight?1:-1;
+  const stop=stunned?unit((t-(q.stunStart??=t))/.09):0;
+  if(stunned)q.lastStun=t;else q.stunStart=null;
+  const limp=q.slump=stunned?stop:ease(unit(1-(t-(q.lastStun??-1))/.19));
+  const cast=age>=0&&p<1&&!stunned;
+  const strength=q.strongCast?1.15:1;
+  const release=cast?ease(unit(p/.22)):1;
+  const gather=(1-limp)*(ease(q.jointCharge||0)+(1-release)*(q.heldCharge||0));
+  // Short acceleration and damped counter-motion. A phase interrupt has no impulse.
+  const drive=cast?strength*(p<.22?release:Math.cos((p-.22)*6.1)*Math.pow(1-(p-.22)/.78,2)):0;
+  const hit=unit(1-(t-(q.lastDepthHit??-1))/.17);
+  const recoil=Math.sin(hit*Math.PI)*.018;
+  const x=side*(-pull*gather+reach*drive-recoil);
+  const y=-lift*gather+drop*drive+limp*.064-recoil*.45;
+  const roll=side*(tilt*(drive-gather)+limp*(7+Math.sin(t*19)*1.3));
+  style.translate=(q.size*x).toFixed(2)+'px '+(q.size*y).toFixed(2)+'px';
+  style.rotate=roll.toFixed(2)+'deg';
+ }
+ function release(q,ultimate=false){
+  if(q.falling)return;
+  q.burstAt=elapsed;q.strongCast=ultimate;q.heldCharge=q.jointCharge||0;
+  if(reduced.matches||!q.motionKind)return;
+  const family=poses[q.motionKind][6];
+  if(family==='rock'||family==='metal'||family==='tide'){
+   const ring=document.createElement('i');
+   ring.style.cssText='position:absolute;pointer-events:none;left:0;bottom:-6%;width:100%;height:21%;border-radius:50%;box-shadow:inset 0 0 8px 4px var(--essence);z-index:-1';
+   q.el.append(ring);
+   const a=ring.animate([{transform:'scale(.35)',opacity:.82},{transform:'scale(1.42)',opacity:0}],{duration:390,easing:'ease-out'});
+   a.onfinish=a.oncancel=()=>ring.remove()
+  }
+ }
+ function fall(q){
+  if(!q?.motionKind||q.falling)return;
+  q.falling=true;
+  const host=q.el,body=window.DumiRig?.surface(q)||q.img;
+  const kind=poses[q.motionKind][6],air=kind==='feather'||kind==='light';
+  const liquid=kind==='tide',machine=kind==='metal';
+  for(const dot of q.motes)dot.hidden=true;
+  host.style.pointerEvents='none';
+  if(!reduced.matches){
+   const sign=q.facingRight?-1:1;
+   const sink=liquid?'1.22 .12':air?'.58 .62':'1.12 .55';
+   body.getAnimations().forEach(a=>a.cancel());
+   body.animate([
+    {translate:'0 0',rotate:'0deg',opacity:1},
+    {translate:'0 -4%',rotate:sign*5+'deg',filter:'brightness(2.2)',opacity:1,offset:.16},
+    {translate:'0 '+(air?'-9%':'3%'),rotate:sign*(machine?14:9)+'deg',opacity:.86,offset:.52},
+    {translate:'0 '+(air?'-16%':'7%'),rotate:sign*14+'deg',scale:body.style.scale.startsWith('-')?'-'+sink:sink,opacity:0}
+   ],{duration:735,fill:'forwards',easing:'ease-out',composite:'replace'});
+   const count=lite?6:12;
+   for(let i=0;i<count;i++){
+    const part=document.createElement('i'),angle=i*2.4;
+    const dx=Math.cos(angle)*q.size*(.19+i%4*.095);
+    const dy=q.size*(air?-.4-i%3*.12:liquid?.18:.35);
+    part.style.cssText='position:absolute;left:48%;top:54%;width:4%;height:'+(air?'11%':'5%')+';pointer-events:none;background:linear-gradient(135deg,#fff,var(--essence));border-radius:'+(liquid?'50%':air?'90% 0':'12%');
+    host.append(part);
+    const point=f=>'translate('+dx*f+'px,'+(dy*f-q.size*.24*4*f*(1-f))+'px) rotate('+(angle*54+210*f)+'deg) scale('+(1.18-f)+')';
+    part.animate([{transform:point(0),opacity:0},{transform:point(.32),opacity:1,offset:.32},{transform:point(1),opacity:0}],{duration:560+i%3*60,delay:75+i%4*21,fill:'both'})
+   }
+  }
+  host.animate([{opacity:1},{opacity:1,offset:reduced.matches?0:.48},{opacity:0}],{duration:reduced.matches?190:815,fill:'forwards'});
+  setTimeout(()=>host.remove(),840)
+ }
  function dress(q){
   const kind=Object.keys(motifs).find(k=>q.el.classList.contains(k.includes('-')?k:k+'-lord'));
   if(!kind)return;
+  q.motionKind=kind;
   const [tint,form,weight]=motifs[kind];
   q.el.style.setProperty('--essence',tint);q.weight=weight;
   q.motes=Array.from({length:lite?2:4},()=>{
@@ -131,11 +227,12 @@ const battleDepth=(()=>{
   const winding=q.el.classList.contains('casting')||remaining>0;
   const stunned=elapsed<(q.stunnedUntil||0);
   if(winding&&!q.gathering)q.collectAt=elapsed;
-  if(!winding&&q.gathering&&!stunned)kick(q,1);
+  if(!winding&&q.gathering&&!stunned&&q.motionKind!=='wreck-king'&&elapsed>q.introUntil+.08)release(q);
   q.gathering=winding;
   const t=elapsed-q.collectAt;
   const left=remaining>0?remaining:Math.max(.01,.55-t);
   orbit(q,winding?t/(t+left):0,stunned);
+  pose(q,stunned);
   window.DumiRig?.update(q)
  }
  function attach(q){
@@ -166,38 +263,27 @@ const battleDepth=(()=>{
     }
    }
   }
-  if(b.aiming&&!active&&!stunned)kick(b,1);
+
   orbit(b,charge,stunned);
+  pose(b,stunned);
   b.aiming=active;
   b.el.classList.toggle('depth-wind',!!active&&!stunned);
   b.el.classList.toggle('depth-stun',stunned);
   b.el.style.setProperty('--wind',Math.max(0,Math.min(1,charge)).toFixed(2))
  }
- function kick(q,cast=0){
+ function kick(q){
   if(!q?.img||reduced.matches||q.img.getAttribute('aria-hidden')==='true')return;
-  if(!cast&&q.lastDepthHit>elapsed-.13)return;
-  if(!cast)q.lastDepthHit=elapsed;
+  if(q.lastDepthHit>elapsed-.13)return;
+  q.lastDepthHit=elapsed;
+  if(q.motionKind)return;
   q.depthMotion?.cancel();
-  if(cast)q.burstAt=elapsed;
-  if(cast&&q.el.classList.contains('ancient-guardian')){
-   const heavy=q.engine.stage===17,wing=q.engine.stage===16||q.engine.stage===19;
-   const side=q.facingRight?1:-1;
-   const dx=heavy?0:side*(wing?6:14),dy=heavy?12:wing?17:-5;
-   q.depthMotion=(window.DumiRig?.surface(q)||q.img).animate([
-    {translate:'0 0',rotate:'0deg'},
-    {translate:dx+'px '+dy+'px',rotate:side*(heavy?1:4)+'deg',offset:.23},
-    {translate:-dx*.33+'px '+(-dy*.32)+'px',rotate:-side+'deg',offset:.64},
-    {translate:'0 0',rotate:'0deg'}
-   ],{duration:heavy?460:340,easing:'ease-out'});
-   return
-  }
-  const reach=cast?q.weight||9:-7,side=q.facingRight?1:-1;
+  const reach=-7,side=q.facingRight?1:-1;
   q.depthMotion=(window.DumiRig?.surface(q)||q.img).animate([
    {translate:'0 0',rotate:'0deg'},
    {translate:side*reach*.48+'px '+reach+'px',rotate:side*reach*.24+'deg',offset:.2},
    {translate:-side*reach*.17+'px '+(-reach*.38)+'px',rotate:-side+'deg',offset:.63},
    {translate:'0 0',rotate:'0deg'}
-  ],{duration:cast?340:205,easing:'ease-out'})
+  ],{duration:205,easing:'ease-out'})
  }
  function spark(q,color,node){
   if(reduced.matches||!q?.img||q.sparkAt>elapsed-.09||lite&&node.lastSpark>elapsed-.09)return;
@@ -274,7 +360,7 @@ const battleDepth=(()=>{
    if(source&&!source.startsWith('blob:'))texture(img,source,154,true)
   }
  }
- return {portraits,attach,raidPose,face,kick,spark,contact,foot}
+ return {portraits,attach,fall,release,raidPose,face,kick,spark,contact,foot}
 })();
 function createThunderPattern({zone,b,me,dist,move,paint,hurt,shoot,say,land,slow,bolts}){
  const depth=1.32;

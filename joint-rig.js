@@ -77,7 +77,7 @@ window.DumiRig=(()=>{
   }
   return bones
  }
- function skin(r,t,c,burst,stride,speed){
+ function skin(r,t,c,burst,stride,speed,slump,id,age){
   const out=r.vertices;out.set(r.rest);
   for(const b of r.bones){
    const {s,delay,amp,x,y,weights}=b;
@@ -93,6 +93,26 @@ window.DumiRig=(()=>{
     case 'paw':a=-.21*speed*step;ty=-r.h*.017*speed*lift;break;
     case 'cap':a=s*(.095*sin(t*3.3)+.13*burst);ty=r.h*(.023*cos(t*3)+.044*c-.047*burst);break;
     case 'cannon':a=s*(.05*sin(t*2.5)-.17*c+.13*burst);tx=r.w*s*(.019*c-.047*burst);break
+   }
+   // Follow-through travels outwards. The limb, not the root, absorbs the stop.
+   const wave=clamp((age-delay*.048)/.38);
+   const snap=sin(PI*wave)*Math.exp(-wave*1.6);
+   if(b.type==='wing'||b.type==='tip'){
+    const tip=b.type==='tip';
+    a+=s*((tip?.13:.08)*snap+.19*slump);
+    z+=s*(.24*c-.21*snap);
+   }else if(b.type==='curl'){
+    a+=s*(.24*snap-.125*slump);
+    ty+=r.h*(.046*slump-.035*snap)
+   }else if(b.type==='leg'||b.type==='paw'){
+    const heavy=id===17||id==='giant';
+    ty+=r.h*((heavy?-.104:-.026)*c+(heavy?.052:.014)*burst+.022*slump);
+    a+=s*(.12*slump-(heavy?.12:.04)*c)
+   }else if(b.type==='horn'){
+    a+=s*(.11*slump+.066*snap);
+    ty+=r.h*.056*slump
+   }else if(b.type==='cannon'){
+    tx-=r.w*s*.051*snap;ty+=r.h*.08*slump;a+=s*.17*slump
    }
    const p=r.bones[b.parent];
    a*=amp;z*=amp;
@@ -187,7 +207,7 @@ window.DumiRig=(()=>{
  function fallback(){release();disabled=true}
  slow.addEventListener?.('change',()=>{if(slow.matches)release()});
  function update(q){
-  if(disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
+  if(q?.falling||disabled||slow.matches||!q?.motes||!q.el.isConnected)return;
   const id=q.stageConfig?.id??(q.el.classList.contains('wreck-king')?'abyss':q.el.classList.contains('factory-chief')?'machine':q.el.classList.contains('gorge-titan')?'giant':'liquid');
   const im=q.img;
   if(!im.complete||!im.naturalWidth||!im.currentSrc){if(q===owner&&im.complete)release();return}
@@ -210,9 +230,10 @@ window.DumiRig=(()=>{
    state.t=elapsed;state.u=q.u;state.v=q.v;
    const age=elapsed-(q.burstAt??-1);
    const burst=age<0||age>.42?0:sin(PI*age/.42)*Math.exp(-age*2);
-   skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,state.speed);
+   skin(r,state.time,frozen?0:q.jointCharge||0,frozen?0:burst,state.stride,frozen?0:state.speed,q.slump||0,id,frozen?-1:age);
    r.draw();
    canvas.style.transform=im.style.transform;canvas.style.scale=im.style.scale;
+   canvas.style.translate=im.style.translate;canvas.style.rotate=im.style.rotate;
    const fx=q.el.className+q.el.dataset.phase;
    if(fx!==state.fx){state.fx=fx;canvas.style.filter=getComputedStyle(im).filter}
    im.style.visibility='hidden'

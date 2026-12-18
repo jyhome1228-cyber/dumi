@@ -15,7 +15,7 @@ function factoryHit(a,e,power,kind,bolts){
  if(e.hp>0)return;
  for(const q of [...bolts,...a.hazards])q.el.remove();
  bolts.length=0;a.hazards=[];a.reverseWarnUntil=a.reverseUntil=0;a.nextMalfunctionAt=Infinity;
- boss=null;e.el.remove();game.classList.remove('boss-active');
+ boss=null;battleDepth.fall(e);game.classList.remove('boss-active');
  if(++a.completed===3){finishNativeAbyss(true,'듀메카를 격파했습니다!');return}
  raidXP(60);a.machineTransitionUntil=elapsed+2;immuneUntil=a.machineTransitionUntil+.3;
  window.DumiAudio?.setChallenge('machine')

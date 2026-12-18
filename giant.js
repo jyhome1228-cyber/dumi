@@ -9,7 +9,7 @@ function giantHit(a,b,power){
  b.flash=elapsed+.14;window.DumiAudio?.play('hit');
  if(b.hp)return;
  game.classList.remove('boss-active');boss=null;
- b.el.classList.add('fallen');
+ battleDepth.fall(b);
  finishNativeAbyss(true,'듀골리앗을 격파했습니다!')
 }
 function createGiant({fx,raid:a,me,item,items,entity,paint,move,dist,hurt,node,notice,hero}){

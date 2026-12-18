@@ -43,7 +43,7 @@ function createLiquid({raid:a,me,bolts,impact,item,items,entity,paint,move,shoot
   a.bossDamage=(cfg.max-cfg.minionScore)*(e.maxHp-e.hp)/e.maxHp;
   a.score=cfg.minionScore+a.bossDamage;
   if(e.hp)return;
-  game.classList.remove('boss-active');boss=null;e.el.classList.add('dissolve');
+  game.classList.remove('boss-active');boss=null;battleDepth.fall(e);
   finishNativeAbyss(true,'변종 액체 듀미를 격파했습니다!')
  };
  function enter(){
