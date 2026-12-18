@@ -45,7 +45,7 @@ const DumiGuardians=(()=>{
  }
  function card(r,id){
   const g=info(r,id);
-  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
+  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
   const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
@@ -54,7 +54,8 @@ const DumiGuardians=(()=>{
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
   const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 획득'):'영혼 조각 +1';
-  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.hatched?' · '+g.form+' Lv.'+g.level:'')+'</small><b>'+g.name+' · '+g.skill+'</b><span>'+(g.level<10?'Lv.10 해금 · ':'')+g.desc+'</span><span>'+(hidden?'보스 도감에서 육성':progress(g))+(g.legend?' · 별빛 왕관 보유':'')+'</span></div>'+(hidden?'':action(r,g))+'</div>'
+  const hint=hidden?'보스 도감에서 키울 수 있어요.':!g.hatched?'부화하면 함께 싸울 수 있어요.':g.level<10?'레벨 10에 배우는 기술 · '+g.skill:g.skill+' · '+g.desc;
+  return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.legend?' · 별빛 왕관 보유':'')+'</small><b>'+g.name+(g.hatched?' · 레벨 '+g.level:'')+'</b><span>'+hint+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
  function bind(panel,refresh){
   panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));

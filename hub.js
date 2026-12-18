@@ -56,6 +56,8 @@ const DumiHub=(()=>{
    detail=n>=16?stageStories[n][2]:n>=6?'보스의 공격 예고를 보고 이동하세요. 도감에서 동행 수호자를 바꿀 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.';
    label=lower?difficultyName(lower)+'로 준비':'듀미 강화소';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('enhanceOpen')?.click()}};
+  }else if(panel.querySelector(".guardian-reward")&&(!g?.hatched||!DumiSquad.slots(records).length)){
+   return;
   }else if(g?.wins&&!g.hatched){
    title=g.name+'의 알';detail='무료로 부화한 뒤 전투에 편성할 수 있어요.';label='부화하기';action=()=>DumiGrowth.open(g.id);
   }else if(g?.hatched&&!DumiSquad.slots(records).length){

@@ -84,20 +84,31 @@ const DumiGrowth=(()=>{
  }
  function open(id){
   if(runOpen||document.querySelector('#guardianNursery[open]'))return;
-  const d=document.createElement('dialog');d.id='guardianNursery';d.setAttribute('aria-label','수호자 육성');document.body.append(d);
+  const d=document.createElement('dialog');d.id='guardianNursery';d.setAttribute('aria-label','수호자 키우기');document.body.append(d);
   let changed=false;
   function draw(message=''){
    const g=DumiGuardians.info(records,id),fruit=clamp(records.growthFruit),pieces=clamp(records.soulPieces);
    const action=!g.hatched?'hatch':g.level<29?'feed':'awaken';
-   const title={hatch:'무료 부화하기',feed:'성장 열매 1개 사용 · 경험치 +100',awaken:'영혼 조각 3개로 각성'}[action];
-   d.innerHTML='<header><strong>수호자 육성</strong><button aria-label="닫기" data-close>×</button></header>'+
-    '<section>'+portrait(g)+'<div><small>'+DumiSquad.element(id)+' · '+g.form+(g.legend?' · 레전드 별빛 왕관':'')+'</small><h2>'+g.name+'</h2><b>Lv.'+g.level+' / 30</b><p>친밀도 '+g.bond+' / 100 · 피해 +'+Math.floor(g.bond/20)+'</p></div></section>'+
-    (g.hatched&&g.level<29?'<label>다음 레벨　'+g.xp%100+' / 100 XP<progress max="100" value="'+g.xp%100+'"></progress></label>':'')+
-    '<ol>'+[[1,'유년기','기본 공격'],[10,'성장기',g.skill+' · '+g.desc],[20,'성체','기본 공격 간격 2.6초 → 2초'],[30,'각성체','궁극기 · 주변 최대 6마리에게 고유 피해 2배']].map(([lv,name,skill])=>'<li class="'+(lv<=g.level?'achieved':'')+'"><b>Lv.'+lv+' '+name+'</b><span>'+skill+'</span></li>').join('')+'</ol>'+
-    '<p>던전 클리어 시 동행 경험치 +100 · 친밀도 +5 · 성장 열매 1개</p><p>성장 열매 '+fruit+'개　영혼 조각 '+pieces+'개　격파 '+g.wins+'회</p>'+
-    (g.awake?'<p>전투 중 각성 버튼 또는 G키로 발동 · 재사용 25초</p>':'<p>각성 조건은 Lv.29, 같은 보스 2회 이상 격파, 영혼 조각 3개예요. 이미 보유한 보스를 격파하면 조각 1개를 얻어요.</p>')+
-    '<output role="status">'+message+'</output>'+
-    (g.awake?'':'<button class="grow-action" data-do="'+action+'" '+(upgrade(records,id,action)?'':'disabled')+'>'+title+'</button>')
+   const title={hatch:'무료로 부화하기',feed:'열매 1개로 레벨 '+(g.level+1)+' 만들기',awaken:'영혼 조각 3개로 각성하기'}[action];
+   const hint=!g.hatched?'알을 부화시키면 함께 싸울 수 있어요.'
+    :g.awake?'전투 중 각성 버튼이나 G키로 궁극기를 쓰세요. 25초마다 사용할 수 있어요.'
+    :g.level===29?'각성 준비 · 보스 격파 '+g.wins+'/2회 · 영혼 조각 '+pieces+'/3개'
+    :g.level<10?'레벨 10이 되면 ‘'+g.skill+'’ 기술을 배워요.'
+    :g.level<20?'레벨 20부터 2초마다 기본 공격을 해요.'
+    :'레벨 29가 되면 각성에 도전할 수 있어요.';
+   const stock=action==='feed'?(fruit?'성장 열매 '+fruit+'개 보유':'던전을 클리어하면 성장 열매를 1개 받아요.')
+    :action==='awaken'&&!g.awake&&(pieces<3||g.wins<2)?'같은 보스를 다시 쓰러뜨리면 영혼 조각을 1개 받아요.':'';
+   const expanded=!!d.querySelector('details[open]');
+   d.innerHTML='<header><strong>수호자 키우기</strong><button aria-label="닫기" data-close>×</button></header>'+
+    '<section>'+portrait(g)+'<div><small>'+DumiSquad.element(id)+' · '+g.form+(g.legend?' · 별빛 왕관':'')+'</small><h2>'+g.name+'</h2>'+
+    (g.hatched?'<b>레벨 '+g.level+'</b>'+(g.level<29?'<label>경험치 '+g.xp%100+' / 100<progress max="100" value="'+g.xp%100+'"></progress></label>':''):'')+'</div></section>'+
+    '<output role="status">'+message+'</output><div class="growth-tip">'+hint+'</div>'+
+    (stock?'<p>'+stock+'</p>':'')+
+    (g.awake?'':'<button class="grow-action" data-do="'+action+'" '+(upgrade(records,id,action)?'':'disabled')+'>'+title+'</button>')+
+    '<details '+(expanded?'open':'')+'><summary>성장 단계와 각성 조건</summary>'+
+    '<ol>'+[[1,'기본 공격'],[10,g.skill+' · '+g.desc],[20,'기본 공격 간격이 2.6초에서 2초로 줄어요.'],[30,'궁극기로 주변 적 최대 6마리에게 기술 피해의 2배를 줘요.']].map(([lv,skill])=>'<li class="'+(lv<=g.level?'achieved':'')+'"><b>레벨 '+lv+'</b><span>'+skill+'</span></li>').join('')+'</ol>'+
+    '<p>함께 던전을 클리어하면 경험치 100과 친밀도 5를 얻어요.</p><p>친밀도 '+g.bond+'/100 · 추가 피해 +'+Math.floor(g.bond/20)+'</p>'+
+    (g.awake?'':'<p>레벨 29에 같은 보스를 2번 이상 쓰러뜨린 기록과 영혼 조각 3개가 있으면 각성할 수 있어요.</p><p>격파 '+g.wins+'회 · 영혼 조각 '+pieces+'개 보유</p>')+'</details>';
   }
   d.onkeydown=e=>e.stopPropagation();
   d.onclick=e=>{
@@ -108,7 +119,7 @@ const DumiGrowth=(()=>{
    const before=DumiGuardians.info(records,id),after=DumiGuardians.info(copy,id);
    Object.assign(records,copy);changed=true;
    window.DumiAudio?.play(kind==='feed'?'gift-pick':'forge-win');
-   draw(kind==='feed'&&after.form!==before.form?after.form+' 진화! '+(after.level===10?after.skill+' 해금':'기본 공격 간격이 2초로 줄었어요.'):kind==='hatch'?'부화 성공! 동행할 수 있어요.':kind==='feed'?'성장 열매를 먹었어요.':'각성 성공! 궁극기가 열렸어요.');
+   draw(kind==='feed'&&after.form!==before.form?after.form+' 진화! '+(after.level===10?after.skill+' 기술을 배웠어요.':'기본 공격 간격이 2초로 줄었어요.'):kind==='hatch'?'부화했어요! 이제 함께 싸울 수 있어요.':kind==='feed'?'성장 열매를 먹었어요.':'각성 성공! 궁극기가 열렸어요.');
    if(after.form!==before.form){
     d.scrollTop=0;
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.querySelector('.growth-art').animate([{scale:.6,filter:'brightness(2)'},{scale:1.12},{scale:1}],{duration:530})

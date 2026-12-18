@@ -51,3 +51,21 @@
  #game #overlay #dialog .guardian-reward,.guardian-reward{grid-template-columns:52px minmax(0,1fr);padding:10px;gap:10px}
  #game #overlay #dialog .guardian-reward>button{grid-column:1/-1;width:100%!important;max-width:none!important}
 }
+
+#guardianNursery .growth-tip{margin:14px 0 8px;color:#fff2c9}
+#guardianNursery .grow-action{position:static;min-height:46px;font-size:16px}
+#guardianNursery details,.result-layout details.loot-fold{margin-top:10px;border-top:1px solid #ffffff26}
+#guardianNursery summary,.result-layout .loot-fold summary{cursor:pointer;padding:13px 0;color:#d7eddf;text-align:left;font-weight:700}
+#guardianNursery li{grid-template-columns:72px minmax(0,1fr)}
+#guardianNursery label{font-size:13px;margin:5px 0}
+#guardianNursery output:not(:empty){margin-top:8px}
+#game #overlay #dialog .result-rewards .guardian-reward{margin:0}
+@media(min-width:601px){
+ #game #overlay #dialog .result-rewards:not(:has(.result-crystal)):has(.growth-summary) :is(.growth-summary,.whale-run-reward){grid-column:auto;align-content:center}
+}
+@media(max-height:460px){
+ #guardianNursery{padding:8px 14px;max-height:97dvh}
+ #guardianNursery .growth-art{height:78px}
+ #guardianNursery section{padding:4px}
+ #guardianNursery .growth-tip{margin:7px 0}
+}
