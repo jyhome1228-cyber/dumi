@@ -25,7 +25,7 @@ function syncBattleReadout(running){
  if(!running&&row.firstElementChild)hud.prepend(row.firstElementChild);
  if(!running)$('battleGoal').hidden=true
 }
-function syncTouchLayout(){if(!touchDevice){syncBattleReadout(mode==='running');return}const running=mode==='running';syncBattleReadout(running);document.body.classList.toggle('touch-playing',!!runOpen);document.body.classList.toggle('touch-running',running);$('rotateHint').hidden=!mobilePortrait()||running||runOpen;}
+function syncTouchLayout(){document.body.classList.toggle('field-wide',mode==='running'||(mode==='paused'&&runOpen));if(!touchDevice){syncBattleReadout(mode==='running');return}const running=mode==='running';syncBattleReadout(running);document.body.classList.toggle('touch-playing',!!runOpen);document.body.classList.toggle('touch-running',running);$('rotateHint').hidden=!mobilePortrait()||running||runOpen;}
 function releaseMobileStick(){const el=$('mobileStick'),id=stickPointer;stickPointer=null;stickGestureY=0;mobileStickX=0;mobileStickY=0;rushStickDir=0;if(!touchDevice)return;const t=$('stickThumb');t.style.transform='translate(-50%,-50%)';if(id!==null&&el.hasPointerCapture?.(id))el.releasePointerCapture(id);}
 function releaseMobileAttack(){const el=$('attack'),id=mobileAttackPointer;mobileAttackPointer=null;if(!touchDevice)return;el.classList.remove('touch-pressed');if(id!==null&&el.hasPointerCapture?.(id))el.releasePointerCapture(id);}
 function setMobileStick(e){
@@ -735,7 +735,7 @@ function renderStages(){
     const dlg=document.createElement('dialog'),frame=document.createElement('iframe');
     dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24';
     frame.style.cssText='display:block;width:100%;height:100%;border:0';frame.title='초보자의 숲 횡스크롤 체험';
-    frame.src='v2/index.html?forest=1';
+    frame.src='v2/index.html?forest=2';
     const receive=e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data==='forest-preview-close')dlg.close()};
     window.addEventListener('message',receive);
     dlg.onclose=()=>{window.removeEventListener('message',receive);dlg.remove();trial.focus()};
