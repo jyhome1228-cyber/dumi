@@ -337,7 +337,7 @@ const DumiMarket=(()=>{
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
    get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 몬스터 드롭 12% · 보스 전리품은 격파 시 20%','일반 몬스터 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 일반 아이템 1개당 구매 100 BP / 판매 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
+   foot.textContent=['일반 던전 맵당 3% · 자유 필드 12% · 보스 전리품은 격파 시 20%','자유 필드 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 일반 아이템 1개당 구매 100 BP / 판매 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
    if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 전리품 드롭 20% · 장비 조합에 사용하거나 판매할 수 있어요.';
    if(history){
     const log=get('ol');log.textContent='';
@@ -364,7 +364,7 @@ const DumiMarket=(()=>{
    if(usedBy)detail.insertAdjacentHTML('beforeend','<small>'+usedBy.name+' 강화 재료</small>');
    if(tab!==3){
     if(o.boss)bossDetail(o);
-    else detail.insertAdjacentHTML('beforeend','<p>일반 몬스터 처치당 약 '+Number(o.chance.toFixed(5))+'%</p><small>12% × '+weights[o.tier]+'% ÷ '+pools[o.tier].length+'종</small>');
+    else detail.insertAdjacentHTML('beforeend','<p>자유 필드 처치당 약 '+Number(o.chance.toFixed(5))+'%</p><small>12% × '+weights[o.tier]+'% ÷ '+pools[o.tier].length+'종</small>');
     if(o.tier>=2)button('장비 조합 보기',()=>change(2,gear[o.tier]));
     button(common(o)?'거래소 구매 · 판매':'거래소에서 판매',()=>change(3,o)).disabled=!n&&!common(o);return
    }

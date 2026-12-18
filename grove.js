@@ -25,6 +25,7 @@ function closeGrove(){
 }
 function openGrove(wreck=false){
  const free=state.fieldSession;
+ const wildMap=!wreck&&!free&&state.mapStage>=0&&state.mapStage<=20;
  DumiTalents.reset(!wreck&&!free&&state.mapStage>=1&&state.mapStage<=20);
  const gift=DumiTalents.count;
  const cooldown=()=>1-.15*gift('cool');
@@ -247,7 +248,7 @@ function openGrove(wreck=false){
   }
   return null
  }
- function rare(kind,item){
+ function rare(kind,item){if(wildMap)return false;
   if(state.difficulty==='easy'&&!free)return false;
   const p=spot(120);if(!p)return false;
   const q=entity('glade-item glade-loot',p.u,p.v,64,item.art);
@@ -283,7 +284,7 @@ function openGrove(wreck=false){
    window.DumiAudio?.play('pickup')
   }
  }
- function item(id,p=spot(105)){
+ function item(id,p=spot(105)){if(wildMap&&id!=='exit')return;
   if(!free&&state.difficulty==='easy'&&id!=='exit'&&id!=='xp')return;
   if(!p)return;
   const o=entity('glade-item '+id,p.u,p.v,id==='exit'?100:id==='life'?67:51,id==='mana'||id==='exit'?'assets/crystal.webp':id==='light'?'assets/guardians/sun.webp':'assets/vector/'+id+'.svg');
@@ -317,8 +318,9 @@ function openGrove(wreck=false){
  const mobTint=wreck?'blue':fieldColors[state.mapStage]||'green';
  function mob(big=false,p=spot(430),golden=false){
   if(!p)return;
+  const tier=wildMap&&!big?1+spawnCount%3:0;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
-  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):79,src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
+  const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,tier?'assets/mobs/'+state.mapStage+'-'+tier+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
   if(big&&forestRun){
    e.forestForm=evolved?2:1;
    const fallback=e.img.src;
@@ -340,6 +342,7 @@ function openGrove(wreck=false){
   e.hp=e.maxHp=free?(golden?145:[30,40,55][spawnCount%3]):growth?heroHP(thunder?28:altar?27:wolf?26:titan?25:dark?23:zero?22:mirror?21:desert?20:mushroom?19:phoenix?24:stars?18:sky?17:canyon?16:sea?15:fieldRaid?14:moon?(big?(elite?470:255):13):sunset?(big?(elite?435:235):12):gold?(big?(elite?400:215):11):dew?(big?(elite?365:195):10):(big?(elite?300:156):8)):big?(hero?180:120):(hero?9:6);e.big=big;e.color=color;e.x=e.u/W;e.z=ground-e.v/H;
   if(e.forestForm)e.hp=e.maxHp=Math.ceil(e.maxHp*(evolved?.84:.52));
   if(big)e.hp=e.maxHp=doubleBossHP(e.maxHp);
+  if(tier){e.mobHits=e.hp=e.maxHp=tier;e.img.alt=tier+'타 몬스터';e.el.classList.add('wild-species')}
   // Patrol sectors and flanking lanes spread the pack across the clearing.
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;
@@ -374,7 +377,7 @@ function openGrove(wreck=false){
   const result=move(q,dx*t,dy*t);if(t===1)route.shift();return result
  }
  function look(q,dx,dy,level,color){
-  if(q.forestForm||q.golden){if(Math.abs(dx)>.01)q.img.style.scale=dx>0?'-1 1':'1 1';return}
+  if(q.mobHits||q.forestForm||q.golden){if(Math.abs(dx)>.01)q.img.style.scale=dx>0?'-1 1':'1 1';return}
   const side=Math.abs(dy)<Math.abs(dx)*.38,vertical=Math.abs(dx)<Math.abs(dy)*.46;
   if(Math.abs(dx)+Math.abs(dy)>.01){
    q.angle=side?(dx<0?2:5):vertical?(dy<0?4:0):dy<0?3:1;q.flip=!side&&!vertical&&dx>0;
@@ -829,7 +832,30 @@ function openGrove(wreck=false){
  const wind=sky?createSkyWind({node,field,me,move,root}):null;
  const pressure=createBossPressure({fx,hero,wreck,node,me,dist,shoot,hurt,impact,root,stage:state.mapStage});
  const floorLoot=[];
+ let pendingReward=wildMap&&state.difficulty!=='easy'&&Math.random()<.03?6+Math.floor(Math.random()*24):0;
+ function collectReward(q){
+  const n=q.rewardId;
+  const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},relics:{...records.relics}};
+  if(n<=24)copy.relics[n]=DumiRecords.relicTotal(records,n)+1;
+  else{
+   const key=['soulPieces','growthFruit','whaleTickets','whaleShards','bp'][n-25];
+   copy[key]=(Number(copy[key])||0)+(n===29?100:1)
+  }
+  if(!DumiRecords.save(gameStorage,copy)){q.readyAt=elapsed+2;say('저장 실패 · 다시 가까이 가세요');return false}
+  Object.assign(records,copy);state.mapReward={id:n,label:q.label};
+  return true
+ }
  function dropLoot(e){
+  if(wildMap){
+   if(!pendingReward||!e.mobHits)return;
+   const n=pendingReward,pos=land.spawn(e.u,e.v)||[e.u,e.v];
+   const q=entity('glade-item lucky-drop',pos[0],pos[1],80,rewardIcon(n));
+   pendingReward=0;q.rewardId=n;q.expires=Infinity;q.readyAt=elapsed+.65;
+   q.label=(relicDefs[n]?.name||['심연의 문장','영혼 조각','성장 열매','듀브크 소환권','듀브크 조각','BP'][n-24])+(n===29?' +100':' +1');
+   floorLoot.push(q);node('glade-tag',q.el).textContent=q.label;
+   node('lucky-stars',q.el).textContent='✦　✧　✦';
+   impact(q,'#ffe895');say('행운의 드롭! '+q.label+' · 가까이 가서 획득하세요');window.DumiAudio?.play('gift-fever');return
+  }
   if(state.difficulty==='easy'&&!free)return;
   if(floorLoot.length>=18)return;
   const loot=DumiMarket.roll();
@@ -847,7 +873,7 @@ function openGrove(wreck=false){
   DumiStats.tick(dt);
   if(elapsed>=manaAt){
    manaAt=elapsed+12;
-   if(state.mp<state.maxMp&&!items.some(o=>o.id==='mana'))item('mana')
+   if(!wildMap&&state.mp<state.maxMp&&!items.some(o=>o.id==='mana'))item('mana')
   }
   const m=items.findIndex(o=>o.id==='mana');
   if(m>=0){
@@ -898,6 +924,10 @@ function openGrove(wreck=false){
   let pack;
   for(let i=floorLoot.length-1;i>=0;i--){
    const q=floorLoot[i],expired=elapsed>=q.expires;
+   if(q.rewardId){
+    if(elapsed<q.readyAt||!touchesPickup(q)||!collectReward(q))continue;
+    floorLoot.splice(i,1);q.el.remove();impact(q,'#fff4a0');say(q.label+' 획득!');window.DumiAudio?.play('gift-fever');continue
+   }
    const picked=touchesPickup(q);if(!expired&&!picked)continue;
    q.el.remove();floorLoot.splice(i,1);
    if(picked)(pack??=[]).push(q.loot)
@@ -1080,7 +1110,7 @@ function openGrove(wreck=false){
   DumiTalents.tick(n=>extraFire(n,true));
   elapsed+=dt;state.time=elapsed;
   if(free&&freeTick(dt))return;
-  tickAutoHeal();tickMobileDoubleJump();walk(dt);tickTrait();if(!free)tickRareField();
+  tickAutoHeal();tickMobileDoubleJump();walk(dt);tickTrait();if(!wildMap&&!free)tickRareField();
   if(mode!=='running')return;
   if(fieldRaid&&!sweep&&state.level>=10){
    sweep=true;vents?.clear();shipAt=null;ship?.el.remove();ship=null;
@@ -1093,7 +1123,7 @@ function openGrove(wreck=false){
    fight=createFieldFight({fx,thunder,altar,wolf,titan,dark,zero,mirror,desert,mushroom,phoenix,stars,sky,canyon,land,sea,move,canPull:()=>elapsed>=dashEnd&&elapsed>=hopEnd&&!whaleActive(),node,entity,paint,me,shoot,hurt,dist,impact,say,bolts});
    bossMob=fight.boss;camera();skillUI()
   }
-  if(state.difficulty!=='easy'&&sea&&elapsed>=bubbleAt){
+  if(!wildMap&&state.difficulty!=='easy'&&sea&&elapsed>=bubbleAt){
    const bubble=item('berry',spot(190));
    if(bubble){bubble.el.classList.add('sea-heal');bubbleAt=elapsed+DumiExpansion.byStage(7).field.bubbleEvery}
   }
@@ -1101,12 +1131,12 @@ function openGrove(wreck=false){
   if(!free&&!fieldRaid&&!sweep&&state.level>=CLEAR_LEVEL){
    sweep=true;shipAt=null;say(!bossDone?bossName+' 격파 후 남은 적을 정리하세요':'마지막 전투  ·  남은 적을 모두 처치하세요')
   }
-  if(state.difficulty!=="easy"&&!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
+  if(!wildMap&&state.difficulty!=="easy"&&!wreck&&!portal&&lifeAt!==null&&elapsed>=lifeAt){
    const orb=item('life',spot(230)||spot());
    if(orb){lifeAt=null;node('glade-tag',orb.el).textContent='생명구슬';say('생명구슬이 나타났어요!')}
   }
   if(!free&&growth&&!portal){growthEvents();if(mode!=='running')return}
-  if(!free&&!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
+  if(!wildMap&&!free&&!sweep&&elapsed>=itemAt){itemAt=elapsed+(growth?.81:.93);if(items.length<14)item(Math.random()<.82?'xp':Math.random()<.5?'berry':'light')}
   for(let i=items.length-1;i>=0;i--){
    const o=items[i],take=o===portal?dist(me,o)<94:touchesPickup(o)||(o.id==='life'&&dist(me,o)<96);
    if(o===portal&&elapsed-o.born<.75)continue;
