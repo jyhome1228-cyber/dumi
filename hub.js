@@ -81,7 +81,7 @@ const DumiHub=(()=>{
   const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
   const entries=[];
   const ready=pets.find(g=>g.attempts||g.pieces>=20);
-  if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),'송곳니 '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  if(ready)entries.push([ready.name+(ready.pieces>=20?' · 교환하기':' · 수집 시도하기'),ready.material+' '+ready.pieces+' / 20',()=>{bossBookFilter='bond';openRecords('bosses')}]);
   const chosen=target();
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
   if(n)entries.push(['수정체 '+n+'개 개봉','강화 BP 받기',()=>openCrystal('ready')]);
@@ -142,7 +142,7 @@ const DumiHub=(()=>{
    const status=DumiLife.status(records,Date.now());
    life.classList.toggle('hub-ready',!!status.ready);
    life.setAttribute('aria-label',status.ready?'미션 · 보상 받기':'미션');
-   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
+   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianRosterV2||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
   };
   refresh();
   const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!DumiLife.status(records,Date.now()).ready!==life.classList.contains('hub-ready'))refresh()},5000);

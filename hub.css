@@ -175,7 +175,7 @@ html body #game #overlay #dialog.records-panel .boss-book-group{
  & .boss-book-card{background:linear-gradient(155deg,#224b40,#0a2a25);border:1px solid #45735d}
  & .boss-book-art{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--boss-color) 44%,#24463e),#092721 85%)}
  & .boss-book-art:before{content:"";position:absolute;z-index:-1;inset:10% 0;margin:auto;aspect-ratio:1;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 6px #ffffff07,0 0 0 12px #ffffff06}
- & .boss-book-art>img{position:absolute!important;inset:0!important;margin:auto!important;width:92%!important;height:86%!important;object-fit:contain!important;transform:none!important;scale:1!important}
+ & .boss-book-art>img{position:absolute!important;inset:0!important;margin:auto!important;width:83%!important;height:78%!important;object-fit:contain!important;transform:none!important;scale:1!important}
  & .unknown:not(.bond-ready) .boss-tile img{filter:grayscale(.78) brightness(.83);opacity:.8}
  & .bond-ready{border-color:#e8bd64;box-shadow:inset 0 0 0 1px #f2d58a}
  & .bond-ready .boss-book-top b{color:#ffe088}
@@ -299,10 +299,3 @@ html body #game #overlay #dialog .guardian-reward.bond-box .draw-actions button,
  @keyframes fangGrow{from{transform:scaleX(var(--start))}}
 }
 .guardian-reward.bond-box span{word-break:keep-all;text-wrap:balance}
-/* Match the footprint of neighboring guardians even without the collection crest. */
-html body #game #overlay #dialog.records-panel .boss-book-group .boss-book-card:has([data-hunt="17"]) .boss-tile .boss-book-art>img{
- height:62%!important;width:78%!important;top:6%!important
-}
-html body #game #overlay #dialog.records-panel .boss-book-group .boss-book-card:has([data-hunt="17"]) .boss-tile .growth-art img{
- height:73%!important;width:78%!important;bottom:7%!important
-}
