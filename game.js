@@ -729,7 +729,7 @@ function renderStageBrief(){
 }
 
 let atlasStage=null,atlasRegion=0,atlasLevel='normal';
-function renderStages(){
+function renderStages(world=atlasStage==null){
  const p=$('dialog'),regions=['태초의 숲, 더듀므','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른'],starts=[0,6,11,16,21,26,31];
  p.classList.remove('crystal-panel');
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
@@ -737,15 +737,22 @@ function renderStages(){
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
  const wins=DumiRecords.clearedCount(records);
  const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div><button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
- p.innerHTML=head+'<div class="atlas"><nav aria-label="던전 지역">'+regions.map((r,i)=>'<button data-zone="'+i+'" aria-pressed="'+(atlasRegion===i)+'"><span>'+r.replace(', ', '<em>')+'</em>'+'</span></button>').join('')+'</nav><div class="atlas-body"></div></div>';
- const body=p.querySelector('.atlas-body');
- $('closeStages').onclick=()=>show('ready');
+ const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
+ const map=lands.map((r,i)=>{
+  const [kind,name]=r.split(', ')
+  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+(i>=6?'<i>공개 예정</i>':'')+'</span></button>'
+ }).join('')
+ p.innerHTML=head+'<div class="atlas">'+(world?'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+'</b></div><div class="atlas-body"></div>')+'</div>'
+ const body=p.querySelector('.atlas-body')
+ $('closeStages').onclick=()=>show('ready')
+ if(!world)$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
-  atlasRegion=+b.dataset.zone;
+  if(b.disabled)return;atlasRegion=+b.dataset.zone;
   if(atlasRegion<6){const lo=starts[atlasRegion],hi=starts[atlasRegion+1],current=records.selectedStage;
   atlasStage=current>=lo&&current<hi?current:Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>allowed(n)&&!cleared(n))??lo}
   renderStages();p.scrollTop=0
  });
+ if(world)return;
  body.classList.add('atlas-split');
  const lo=starts[atlasRegion],hi=starts[atlasRegion+1];
  body.innerHTML='<div class="atlas-list" role="group" aria-label="스테이지">'+Array.from({length:hi-lo},(_,i)=>{
