@@ -83,3 +83,10 @@
  #overlay #dialog .stage-brief .brief-head::before {background:transparent!important;box-shadow:none!important}
  #overlay #dialog .stage-brief .brief-head {position:relative!important;top:auto!important;border-bottom:1px solid #d8ba7266!important}
 }
+
+@layer jade {
+ html body #game #overlay #dialog:has(.boss-book-filters) > .record-head {
+  position:relative!important;top:auto!important;background:none!important;box-shadow:none!important
+ }
+ html body #game #overlay #dialog:has(.boss-book-filters) > .record-head::before {content:none!important;background:none!important}
+}

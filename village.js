@@ -641,7 +641,7 @@ progress::-webkit-progress-bar{background:#dbd9bc}progress::-webkit-progress-val
 .tabs{display:flex;gap:5px;padding:3px;background:#e9e4ce;border-radius:10px}
 .tabs button{border:0;color:#355748;flex:1;min-height:36px;padding:4px 0;font-size:13px;border-radius:8px}
 .tabs button[aria-pressed=true]{background:linear-gradient(#276848,#104432);color:#fff4c6;box-shadow:0 2px 3px #23361433}
-.album nav{max-height:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-content:start;scrollbar-color:#8caa86 transparent;scrollbar-width:thin;touch-action:pan-y}
+.album nav{grid-auto-rows:max-content;max-height:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-content:start;scrollbar-color:#8caa86 transparent;scrollbar-width:thin;touch-action:pan-y}
 .album nav button{background:linear-gradient(#fffdf2,#f0e8cc);color:#184531;border:1px solid #cebc8c;border-radius:10px;padding:6px 2px;box-shadow:0 2px 0 #77652a22;font-size:13px}
 .album nav button[aria-pressed=true]{outline:2px solid #d99f39;background:radial-gradient(ellipse at 50% 30%,#458668,#093c31);color:#fff4c2;border-color:#ffe7a3}
 .album nav img{width:90%;height:clamp(66px,10.5dvh,105px);margin-bottom:4px;filter:drop-shadow(0 3px 2px #28392924)}
@@ -671,7 +671,17 @@ section{border:1px solid #ad985c;background:#0a2827;border-radius:12px}
 nav [aria-pressed=true]{outline:0;border-color:#ffdc83;box-shadow:inset 0 0 10px #ffdc8355}
 #act:enabled,.prize button,#book{border:1px solid #ffdf91;background:#ffdf91;color:#173c34;padding:9px 16px}
 button:disabled{opacity:.6}option{background:#143934}
-.tray{overflow:auto;min-height:0}.tray nav{overflow:visible}.types{flex-wrap:wrap;margin-bottom:6px}.types button{flex:1 0 28%;font-size:12px}.album header #book{min-width:0;flex-shrink:0;margin-top:0;margin-left:auto;width:auto;padding:0 12px;min-height:34px;font-size:13px}.album progress{max-width:95%;accent-color:#f5cb65}.album nav button{overflow-wrap:anywhere}.album .tray nav button{position:relative}</style><main></main>`
+.tray{overflow:auto;min-height:0}.tray nav{overflow:visible}.types{flex-wrap:wrap;margin-bottom:6px}.types button{flex:1 0 28%;font-size:12px}.album header #book{min-width:0;flex-shrink:0;margin-top:0;margin-left:auto;width:auto;padding:0 12px;min-height:34px;font-size:13px}.album progress{max-width:95%;accent-color:#f5cb65}
+.album nav button{overflow-wrap:anywhere;min-height:max-content;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.album nav img{flex:none;margin:0 auto 5px;object-fit:contain}
+.album nav small{display:block;font-size:11px}
+.album .tabs{background:#072a25;border:1px solid #608574;padding:4px}
+.album .tabs button{color:#e2f4e8;background:linear-gradient(#27574e,#163e38);border:1px solid #477167;word-break:keep-all}
+.album .tabs button[aria-pressed=true],.album #act:enabled,.album header #book{background:linear-gradient(#fff5bb,#ffdb79 53%,#ecae40);color:#17392e;border:1px solid #ffe49c;box-shadow:inset 0 1px #fffbd3,0 2px 4px #001c1880}
+.album header button:not(#book){height:36px;min-height:36px;width:36px;flex:none;border-image:none;border-radius:9px}
+.album section{background:radial-gradient(ellipse at 50% 36%,#215b4d,#092c29 65%)}
+.album .altar img{width:82%;height:78%}
+.album .tray nav button{position:relative}</style><main></main>`
    if(draw&&!prize){
     const main=root.querySelector('main'),common=choice>=0
     const bosses=bossTab?Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
