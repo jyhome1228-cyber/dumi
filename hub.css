@@ -264,3 +264,10 @@ html body #game #overlay #dialog .guardian-reward.bond-box .draw-actions button,
  @keyframes drawHalo{0%{transform:scale(.1)}60%{background:#ffeda6;transform:scale(.7)}100%{transform:scale(1)}}
 }
 .guardian-reward.bond-box span{word-break:keep-all;text-wrap:balance}
+/* Match the footprint of neighboring guardians even without the collection crest. */
+html body #game #overlay #dialog.records-panel .boss-book-group .boss-book-card:has([data-hunt="17"]) .boss-tile .boss-book-art>img{
+ height:62%!important;width:78%!important;top:6%!important
+}
+html body #game #overlay #dialog.records-panel .boss-book-group .boss-book-card:has([data-hunt="17"]) .boss-tile .growth-art img{
+ height:73%!important;width:78%!important;bottom:7%!important
+}
