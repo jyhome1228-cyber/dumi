@@ -898,7 +898,7 @@ function openGrove(wreck=false){
    me.img.style.scale='1 1';
    me.img.style.filter=records.duvkPaint?.[whaleRideSpecies]?duvkPaintFilter(whaleRideSpecies):'none'
   }
-  const t=elapsed-flightStart,whale=whaleRideSpecies==='whale';
+  const t=elapsed-flightStart,whale=(whaleRideSpecies==='whale'||whaleRideSpecies==='theWhale');
   if(!rideFrames||rideStage!==stage(state.level)){
    rideStage=stage(state.level);rideFrame=-1;
    rideFrames=duvkArt(whaleRideSpecies,state.level,state.color)
@@ -1171,7 +1171,7 @@ function openGrove(wreck=false){
    for(const e of targets())if(chainTarget(e)&&dist(me,e)<200&&++near===2){quake(true);break}
   }
   if(whaleActive()&&elapsed>=whaleNext){whaleNext+=mountInterval;if(whaleRideSpecies==='theDragon')theDragonBreathUntil=elapsed+.32;
-   const ripple=node('ride-surge'+(whaleRideSpecies==='whale'?'':' leaf-surge'));
+   const ripple=node('ride-surge'+((whaleRideSpecies==='whale'||whaleRideSpecies==='theWhale')?'':' leaf-surge'));
    Object.assign(ripple.style,{left:me.u+'px',top:me.v+'px'});setTimeout(()=>ripple.remove(),650);
    const spec=rideBalance[whaleRideSpecies];
    const reach=spec.radius*2;

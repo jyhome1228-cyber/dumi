@@ -361,5 +361,11 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   return 'boss:'+id
  }
- return {drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ function tradeDragon(r,key){
+  const id=String(key),g=info(r,id);
+  if(!g||g.owned||!Number.isSafeInteger(r.theDragonOwned)||r.theDragonOwned<2)return false;
+  r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
+  r.theDragonOwned--;return true
+ }
+ return {tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

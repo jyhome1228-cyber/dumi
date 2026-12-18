@@ -60,11 +60,11 @@ function villageResidents(world,party){
    const span=Math.min(baseSpan*2.1,w*.30,h*.295);
    el.style.width=span+'px';el.style.setProperty('--beat',random(.68,.96)+'s');
    const compact=w<560,low=h<425;
-   const center=low && ids.length===1 ? .29 : low && i===2 ? .64 : ids.length===1 || i===2 ? .5 : i===0 ? (compact ? .18 : .265) : (compact ? .82 : .735);
-   const range=low ? .046 : ids.length===1 ? .30 : i===2 ? (compact ? .075 : .13) : compact ? .045 : .095;
+   const center=ids.length===4?[.2,.8,.22,.78][i]:low && ids.length===1 ? .29 : low && i===2 ? .64 : ids.length===1 || i===2 ? .5 : i===0 ? (compact ? .18 : .265) : (compact ? .82 : .735);
+   const range=ids.length===4 ? .043:low ? .046 : ids.length===1 ? .30 : i===2 ? (compact ? .075 : .13) : compact ? .045 : .095;
    const edge=span*.55/w;
    const lane=Math.max(edge+range,Math.min(1-edge-range,center));
-   flyers.push({el,art,span,baseSpan,center:lane,range,phase:[-.6,2.6,0][i],speed:random(.32,.48)*(ids.length===1?.55:1),i})
+   flyers.push({el,art,span,baseSpan,center:lane,range,four:ids.length===4,phase:[-.6,2.6,0,3.14][i],speed:random(.32,.48)*(ids.length===1?.55:1),i})
   });
   draw(0,x,y)
  }
@@ -140,7 +140,7 @@ function villageResidents(world,party){
    const a=p.phase+clock*p.speed,dir=Math.cos(a),u=Math.sin(a);
    const fx=width*(p.center+p.range*u);
    const middle=Math.max(0,1-Math.abs(fx/width-.5)*5);
-   const altitude=height<425 ? (p.i===2 ? .13 : .30) :
+   const altitude=p.four?(p.i<2 ? .16 : .40):height<425 ? (p.i===2 ? .13 : .30) :
     width<560 ? .18+.082*middle : p.i===2 ? .30 : .154+.14*Math.min(1,middle*2);
    const fy=Math.max(p.span*.38,height*altitude+p.baseSpan*(.095*Math.cos(a*2)+.065*Math.sin(clock*1.65+p.i)));
    p.el.style.transform='translate3d('+fx+'px,'+fy+'px,0) translate(-50%,-50%)';
