@@ -408,6 +408,7 @@ function openGrove(wreck=false){
   const tier=wildMap&&!big?1+spawnCount%3:0;
   const color=big?(growth?elite?.color||(moon?'purple':sunset?'red':gold?'hidden-gold':dew?'blue':'hidden-aurora'):'hidden-gold'):['cyan','purple','red','cyan','red'][spawnCount++%5];
   const e=entity('glade-mob'+(big?' glade-king':''),p.u,p.v,big?(forestRun?(evolved?246:174):182):tier?[0,76,93,112][tier]:79,tier?'assets/mobs/'+state.mapStage+'-'+((phoenix||titan||wolf||altar)&&tier===3&&spawnCount%6===0?4:tier)+'.webp':src(big?3:1,0,false,big&&forestRun?'green':big?color:mobTint));
+  e.scrollTier=tier;
   if(big&&forestRun){
    e.forestForm=evolved?2:1;
    const fallback=e.img.src;
@@ -935,10 +936,11 @@ function openGrove(wreck=false){
    coin.el.animate?.([{translate:'0 0'},{translate:'0 -58px',offset:.4},{translate:'0 0'}],{duration:550});
    coin.readyAt=elapsed+.58;flyingCoins.push(coin);
   }
-  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24?15+Math.floor(Math.random()*5):r<.34?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1;
+  const scroll=e.scrollTier?window.forestAlbum?.source(state.mapStage,e.scrollTier+1):null;
+  const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.24&&scroll?15:r<.34?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1;
   if(i<0||floorLoot.length>=16)return;
   const q=entity('glade-item instant-pickup',e.u,e.v,48,battleDropArt);
-  fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;q.expires=elapsed+24;q.readyAt=elapsed+.22;
+  fitDrop(q,e);q.img.remove();lootIcon(q.el,i);q.instant=i;if(i===15){q.scroll=scroll;q.el.style.filter='hue-rotate('+scroll.hue+'deg) saturate(1.65)'}q.expires=elapsed+24;q.readyAt=elapsed+.22;
   q.el.title=i===5?'HP 회복':i===6?'MP 회복':i===13?'깃털 · 이동속도 1.3배 · 10초':i>=15?'소환서':'전리품';
   q.el.animate?.([{translate:'0 0'},{translate:'0 -35px'},{translate:'0 0'}],{duration:290});
   floorLoot.push(q)
@@ -951,8 +953,8 @@ function openGrove(wreck=false){
   if(a<1)return false
   q.u=me.u;q.v=me.v;return true
  }
- function takeInstant(i){
-  const saved=window.DumiBag.collect(i);
+ function takeInstant(i,scroll){
+  const saved=scroll?window.forestAlbum.collect(scroll):window.DumiBag.collect(i);
   if(i===5){state.hp=stateHpCap(state);ui();say('HP 전부 회복!')}
   else if(i===6){state.mp=state.maxMp;state.nextManaUI=0;DumiStats.tick(0);say('MP 전부 회복!')}
   else if(i===13){featherUntil=elapsed+10;say('깃털 · 이동속도 1.3배 · 10초')}
@@ -1040,7 +1042,7 @@ function openGrove(wreck=false){
      if(!pullLoot(q))continue
     }
     floorLoot.splice(i,1);q.el.remove();
-    if(q.pullAt!=null){takeInstant(q.instant);impact(q,'#fff6cd')}
+    if(q.pullAt!=null){takeInstant(q.instant,q.scroll);impact(q,'#fff6cd')}
     continue
    }
    if(q.rewardId){

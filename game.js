@@ -942,7 +942,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=forestId===11||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=paint32&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8,11,16,17,18,19,20].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=scroll81&'+new URLSearchParams({stage:forestId,bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):[6,7,8,11,16,17,18,19,20].includes(forestId)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -1588,9 +1588,9 @@ const DumiBag=(()=>{
    const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
    find('footer b').textContent=fmt((records.bp||0)+pending)
    find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
-   const key=JSON.stringify(records.forestItems||{})
+   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([records.forestItems,scrolls])
    if(stamp===key)return
-   stamp=key;items=[]
+   stamp=key;items=scrolls
    for(const [id,name] of Object.entries(titles)){
     const i=+id,n=records.forestItems?.[i]||0
     if(n>0)items.push({name,n,i,group:i>=15?'소환서':'전리품',desc:i>=15?'마을 소환에서 1장씩 사용':'몬스터 전리품',got:live||field?state.pickedItems?.[i]:0})
@@ -1610,7 +1610,7 @@ const DumiBag=(()=>{
     if(o.art)icon.src=o.art
     else{lootIcon(icon,o.i);icon.style.backgroundImage='url('+battleDropArt+')'}
     n.textContent=fmt(o.n);b.setAttribute('aria-label',o.name+' '+o.n+'개')
-    b.dataset.item=o.i;b.append(icon,n);grid.append(b)
+    if(o.hue!=null){lootIcon(icon,15);icon.style.backgroundImage='url('+battleDropArt+')';icon.style.filter='hue-rotate('+o.hue+'deg) saturate(1.65)'}b.dataset.item=o.i;b.append(icon,n);grid.append(b)
     b.onclick=()=>{
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')

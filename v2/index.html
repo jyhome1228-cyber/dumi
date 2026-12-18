@@ -128,9 +128,10 @@ function scatter(e){
  const boss=e.i>=5,bp=(boss?200:50)+Math.floor(Math.random()*(boss?301:51))
  earned+=bp
  const size=52 // Same loot footprint for every enemy tier.
- const add=(i,dx)=>loot.push({i,bp,x:e.x,y:e.y,at:t,dx,size,lift:e.lift||0})
+ const scroll=linked&&!boss?parent.forestAlbum?.source(routeId,e.i):null
+ const add=(i,dx)=>loot.push({i,scroll:i===15?scroll:null,bp,x:e.x,y:e.y,at:t,dx,size,lift:e.lift||0})
  const roll=boss||dry>=3?Math.random()*.4:Math.random()
- const i=roll<.12?5:roll<.24?6:roll<.34?13:roll<.40?15+Math.floor(Math.random()*5):roll<.50?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1
+ const i=roll<.12?5:roll<.24?6:roll<.34?13:roll<.40&&scroll?15:roll<.50?[7,8,9,10,11,12,14][Math.floor(Math.random()*7)]:-1
  add(bp===500?4:bp>=200?3:0,i<0?0:-size*.62)
  if(i>=0){add(i,size*.62);dry=0}else dry++
 }
@@ -151,7 +152,7 @@ function updateDrops(){
   if(t-o.pull<(reduced?.09:.32))return true
   pickupFlash(o)
   if(o.i<5)return false
-  const saved=linked?parent.DumiBag?.collect(o.i):''
+  const saved=linked?o.scroll?parent.forestAlbum.collect(o.scroll):parent.DumiBag?.collect(o.i):''
   let msg
   if(o.i===5){p.hp=maxHP;msg='HP 회복'}
   else if(o.i===6){mp=maxMP;msg='MP 회복'}
@@ -176,10 +177,12 @@ function paintDrops(){
    c.globalAlpha=1-k*k
   }
   c.shadowColor=o.i<5?'#ffbe32':'#e6fdff';c.shadowBlur=10
+  if(o.scroll){c.save();c.filter='hue-rotate('+o.scroll.hue+'deg) saturate(1.65)'}
   if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
   else sprite(6,x,y,s)
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
+  if(o.scroll)c.restore()
   if(o.i<5){c.font='900 17px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#352036';c.strokeText('+'+o.bp+' BP',x,y-s-4);c.fillStyle='#ffe570';c.fillText('+'+o.bp+' BP',x,y-s-4)}
   c.restore()
  }
@@ -221,7 +224,7 @@ function hitFoe(e,base){if(e.hp<=0)return;if(lava||sea||frost||!bloom||e.i>=5)ba
   }
  }
  if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,ancient?'수호자 각성':lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':moon?'붉은 달':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;if(linked&&e.i>=2&&e.i<=4)parent.forestAlbum?.defeat(routeId,e.i);scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ if(e.hp<=0){e.fell=t;count++;scatter(e);if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){

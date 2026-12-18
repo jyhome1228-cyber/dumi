@@ -488,23 +488,43 @@ const forestAlbum=(()=>{
  const names=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡']
  const folders=['grove','orchard','ripple','ginkgo','ember','moon','frost','sea','lava']
  const entries=new Map(), routes={}
- for(const stage of [0,1,2,3,4,5,6,7,8,19,...Object.keys(newMaps).map(Number)]){
-  const zone=newMaps[stage], area=zone?.name||names[stage]||'천공의 제단'
+ const labels=['듀젤리 듀리프 듀코른','듀플리 듀비니 듀헤지','듀드롭 듀프리 듀셀린','듀루미엘 듀리안 듀브론','듀나비 듀냥 듀꼬북','듀셀리아 듀루네 듀크레센','서리날개 눈솔이 빙갑이','복실핀 루미앙 소라칸','듀플릿 듀드라 듀볼칸']
+ Object.assign(labels,{11:'듀뱃 듀프로그 듀비틀',16:'듀파이어 듀플레임 듀타이거',17:'듀스톤 듀아머 듀라이노',18:'듀호크 듀울프 듀매머드',19:'듀엔젤 듀피콕 듀페가수스',20:'듀볼트 듀코브라 듀고릴라'})
+ for(const stage of new Set([...Array.from({length:21},(_,i)=>i),...Object.keys(newMaps).map(Number)])){
+  const zone=newMaps[stage], area=zone?.name||names[stage]||mapConfig(stage).name
   routes[stage]=[2,3,4].map(i=>{
    const m=zone?.mobs?.[i-2],base=zone?.base??stage
-   const id=m?.src||(stage===19?'assets/mobs/19-'+(i-1):folders[base]?'v2/'+folders[base]+'/'+i:'v2/wood/'+(i-1))
-   if(!entries.has(id))entries.set(id,{id,name:m?.name||(stage===0?['새싹젤리','꼬물잎','도토리콩'][i-2]:area+' · 0'+(i-1)),areas:[]})
+   const id=m?.src||(stage>=9&&stage<=20?'assets/mobs/'+stage+'-'+(i-1):folders[base]?'v2/'+folders[base]+'/'+i:'v2/wood/'+(i-1))
+   if(!entries.has(id))entries.set(id,{id,name:m?.name||labels[base]?.split(' ')[i-2]||(stage===0?['새싹젤리','꼬물잎','도토리콩'][i-2]:area+' · 0'+(i-1)),areas:[]})
    const entry=entries.get(id);entry.areas.push(area);return entry
   })
  }
  const pool=[...entries.values()],tickets=['소환권','새잎 소환서','푸른 고래 소환서','검은 고래 소환서','해골 소환서','왕관 소환서']
  const balance=i=>Math.max(0,Math.floor(Number(i?records.forestItems?.[14+i]:records.whaleTickets)||0))
  const read=m=>({tries:0,pieces:0,owned:false,...records.mobAlbum?.[m.id]})
- function defeat(stage,i){
+ const palette=['#72eda5','#ffab59','#83ccff','#f69aca','#bca5ff','#f7df76']
+ for(const [index,m] of pool.entries()){
+  m.hue=(index*137)%360
+  m.color=palette[index%palette.length]
+  m.art=m.id.replace('v2/orchard/','v2/orchardInk/').replace('v2/ripple/','v2/lotus/')+'.webp'
+ }
+ function source(stage,i){
   const m=routes[stage]?.[i-2]
-  if(!m||mode!=='forest-run'||state.mapStage!==stage||state.difficulty==='easy')return
-  const a=read(m);a.tries++
-  records.mobAlbum??={};records.mobAlbum[m.id]=a
+  if(!m||state.mapStage!==stage||!['forest-run','running'].includes(mode))return null
+  return {id:m.id,hue:m.hue,name:m.name}
+ }
+ function collect(scroll){
+  const m=entries.get(scroll?.id)
+  if(!m||!routes[state.mapStage]?.includes(m)||!['forest-run','running'].includes(mode))return '소환서 확인 실패'
+  const a=read(m);a.tries=Number(a.tries)+1
+  const copy={...records,mobAlbum:{...records.mobAlbum,[m.id]:a}}
+  if(!DumiRecords.save(gameStorage,copy))return '소환서 저장 실패'
+  records.mobAlbum=copy.mobAlbum
+  const run=state.pickedItems??={};run[m.id]=(run[m.id]||0)+1
+  return m.name+' 소환서 +1'
+ }
+ function inventory(){
+  return pool.filter(m=>read(m).tries>0).map(m=>({name:m.name+' 소환서',n:read(m).tries,i:m.id,hue:m.hue,group:'소환서',desc:'마을 소환대에서 '+m.name+' 소환 · 성공률 30%',got:state.pickedItems?.[m.id]}))
  }
  function open(draw=false){
   if(document.getElementById('forestAlbum'))return
@@ -512,63 +532,71 @@ const forestAlbum=(()=>{
   d.style.cssText='position:fixed;inset:0;margin:auto;width:min(620px,95vw);max-height:90dvh;padding:0;border:1px solid #dabc70;border-radius:18px;background:#10352f;color:#fff7de;overflow:auto'
   document.body.append(d);const root=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
   d.onclose=()=>d.remove()
-  let choice=Math.max(0,tickets.findIndex((_,i)=>balance(i))),selected=pool.find(m=>read(m).tries)||pool[0],msg=''
+  let selected=null,choice=-1,msg='',busy=false,scroll=0
+  const pic=m=>'<img alt="" src="'+m.art+'">'
   function act(){
+   if(!selected||busy||!d.open)return
+   const a=read(selected),copy={...records},exchange=!draw&&a.pieces>=20
    if(window.DumiSave?.isBusy()){msg='저장 중이에요. 잠시 후 다시 시도해 주세요.';return render()}
-   const copy={...records},m=draw?pool[Math.floor(Math.random()*pool.length)]:selected,a=read(m)
-   let win=true
-   if(draw){
+   if(exchange)a.pieces-=20
+   else if(choice<0){if(!(a.tries>0))return;a.tries--}
+   else{
     if(!balance(choice))return
     if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
     else copy.whaleTickets=balance(0)-1
-   }else if(a.pieces>=20)a.pieces-=20
-   else{
-    if(!a.tries)return
-    a.tries--;const roll=Math.random();win=roll<.05
-    if(!win){if(roll<.5)a.pieces++;msg=roll<.5?'전용 재료 +1':'이번에는 놓쳤어요'}
    }
+   const win=exchange||Math.random()<.30
    if(win){
-    if(a.owned){copy.soulPieces=(Number(records.soulPieces)||0)+1;msg='중복 수집 · 영혼 조각 +1'}
-    else{a.owned=true;msg='새 몬스터 수집 완료!'}
-   }
-   copy.mobAlbum={...records.mobAlbum,[m.id]:a}
-   if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요';return render()}
-   Object.assign(records,copy);selected=m
-   if(win)window.DumiAudio?.play('gift-pick')
-   render()
+    if(a.owned){copy.soulPieces=(Number(records.soulPieces)||0)+1;msg='중복 소환 · 영혼 조각 +1'}
+    else{a.owned=true;msg=selected.name+' 소환 성공!'}
+   }else msg='소환 실패 · 소환서 1장을 사용했어요.'
+   copy.mobAlbum={...records.mobAlbum,[selected.id]:a}
+   if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요.';return render()}
+   Object.assign(records,copy);busy=true;render()
+   setTimeout(()=>{busy=false;if(!d.open)return;if(win)window.DumiAudio?.play('gift-pick');render()},650)
   }
   function render(){
-   const got=pool.filter(m=>read(m).owned).length,a=read(selected)
-   const pic=m=>'<img alt="" src="'+m.id+'.webp">'
-   const title=draw?'소환':'몬스터 도감'
+   const got=pool.filter(m=>read(m).owned).length,a=selected&&read(selected)
+   const title=draw?'소환대':'몬스터 도감',legacy=tickets.map((s,i)=>balance(i)?'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+s+' · '+balance(i)+'장</option>':'').join('')
+   const list=draw&&choice<0?pool.filter(m=>read(m).tries>0):pool
+   const count=choice<0?a?.tries:balance(choice)
+   const exchange=!draw&&a?.pieces>=20
    d.setAttribute('aria-label',title)
    root.innerHTML=`<style>
-   *{box-sizing:border-box;touch-action:pan-y}main{padding:16px;font:600 14px/1.45 Pretendard,system-ui;text-align:center}
-   header,section{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:19px}small,p{font-size:12px;color:#d1e5d7}b,output{color:#ffdf87}output{display:block}
-   button,select{cursor:pointer;background:#204b41;color:inherit;border:1px solid #588478;border-radius:10px;font:inherit;min-height:42px;padding:6px 11px}button:disabled{opacity:.55;cursor:default}
-   section{background:#092a26;padding:12px;border-radius:14px;margin:12px 0;flex-wrap:wrap;justify-content:center}img{width:74px;height:74px;object-fit:contain}section div{flex:1;min-width:130px}
-   nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;max-height:38dvh;overflow:auto}nav button{font-size:12px;padding:3px}nav img{display:block;margin:auto;width:100%;height:58px}nav .hidden img{filter:brightness(.36) saturate(.45)}[aria-pressed=true]{border-color:#ffde7e;background:#296a55}
-   #act{background:#ffdc80;color:#3e301c;border:none;font-weight:800}select{max-width:100%}
+   *{box-sizing:border-box}main{padding:16px;font:600 14px/1.45 Pretendard,system-ui;text-align:center}
+   header{display:flex;justify-content:space-between;align-items:center;font-size:19px}small,p{font-size:12px;color:#d1e5d7}output,b{color:#ffdf87}output{display:block;min-height:21px}
+   button,select{cursor:pointer;background:#204b41;color:inherit;border:1px solid #588478;border-radius:10px;font:inherit;min-height:44px;padding:6px 10px;max-width:100%}button:disabled{opacity:.5;cursor:default}
+   section{background:radial-gradient(ellipse at 50% 40%,#216653,#082924 75%);margin:10px 0;padding:12px;border-radius:14px}
+   .altar{position:relative;margin:auto;width:142px;height:101px;display:grid;place-items:center;isolation:isolate}
+   .altar:before{content:"";position:absolute;bottom:7px;width:100%;height:32px;border:3px double #ffdf87;border-radius:50%;background:#275949;box-shadow:0 7px #062720,0 0 21px var(--glow);z-index:-1}
+   .altar img{height:73px;width:90px;object-fit:contain;filter:drop-shadow(0 0 8px var(--glow));margin-bottom:16px}
+   i{display:block;width:48px;height:48px;margin:auto}.altar i{position:absolute;right:0;bottom:10px}
+   .casting{animation:cast .65s ease-in-out}@keyframes cast{50%{transform:translateY(-6px) scale(1.12);filter:brightness(2)}}
+   nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;max-height:32dvh;overflow:auto;overscroll-behavior:contain}nav button{font-size:12px;padding:5px;position:relative}nav img{width:52px;height:50px;object-fit:contain;display:block;margin:auto}nav i+img{position:absolute;width:30px;height:30px;right:8%;top:23px}nav small{display:block}.hidden img{filter:brightness(.5) saturate(.5)}[aria-pressed=true]{outline:2px solid #ffde7e;outline-offset:-2px;background:#296a55}
+   #act{background:#ffdc80;color:#3e301c;border:none;font-weight:800;min-width:145px}#book{margin-top:12px}
    </style><main><header>${title}<small>수집 ${got} / ${pool.length}</small><button aria-label="닫기">×</button></header>
-   <p>${draw?'한 장으로 일반 몬스터 한 마리를 소환해요. 전 종 동일 확률 · 중복 시 영혼 조각 +1':'일반 이상에서 처치당 기회 1회 · 수집 5% · 전용 재료 45% · 실패 50%<br>같은 몬스터의 재료 20개로 확정 교환 · 중복 시 영혼 조각 +1'}</p>
-   ${draw?'<select aria-label="소환권 선택">'+tickets.map((t,i)=>'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+' · '+balance(i)+'장</option>').join('')+'</select>':''}
-   <section>${draw&&!msg?'':pic(selected)}<div>${draw&&!msg?'소환할 몬스터를 만나보세요':'<b>'+selected.name+'</b><br><small>'+selected.areas.join(' · ')+'</small>'}${draw?'':'<br>기회 '+a.tries+'회 · 재료 '+a.pieces+'/20'}<output aria-live="polite">${msg}</output></div>
-   <button id="act" ${(draw?!balance(choice):!a.tries&&a.pieces<20)?'disabled':''}>${draw?'1장 소환':a.pieces>=20?'확정 교환':'수집 시도'}</button></section>
-   ${draw?'<button id="book">몬스터 도감 보기</button>':'<nav>'+pool.map(m=>{const v=read(m);return '<button class="'+(v.owned?'':'hidden')+'" aria-pressed="'+(m===selected)+'" title="'+m.name+'">'+pic(m)+(v.owned?'✓ ':'')+(v.pieces>=20?'교환 가능':v.tries?v.tries+'회':v.owned?'수집 완료':'미수집')+'</button>'}).join('')+'</nav>'}</main>`
+   <p>${draw?'소환서를 선택해 소환대에 올려주세요. 성공 확률 30% · 시도마다 1장 소모':'몬스터를 처치하고 전용 소환서를 주워 마을에서 소환하세요.'}</p>
+   ${draw&&(legacy||choice>=0)?'<select aria-label="소환서 종류"><option value="-1">몬스터 전용 소환서</option>'+legacy+'</select>':''}
+   <section><div class="altar ${busy?'casting':''}" style="--glow:${selected?.color||'#69d9bd'}">${selected?pic(selected)+(draw&&count?'<i data-hue="'+selected.hue+'"></i>':''):'✦'}</div>
+   ${selected?'<b>'+selected.name+'</b> · '+(draw?'남은 '+count+'장':selected.areas.join(' · ')+(a.pieces?' · 재료 '+a.pieces+'/20':'')):'소환대가 비어 있어요'}
+   <output role="status">${busy?'소환 중…':msg}</output>
+   <button id="act" ${busy||!selected||(draw&&!count)?'disabled':''}>${draw?'소환!':exchange?'재료 20개 교환':'소환대로 이동'}</button></section>
+   ${list.length?'<nav>'+list.map(m=>{const r=read(m);return '<button class="'+(!draw&&!r.owned?'hidden':'')+'" aria-pressed="'+(selected===m)+'">'+(draw?'<i data-hue="'+m.hue+'"></i>':'')+pic(m)+m.name+'<small>'+(draw&&choice>=0?'대상 선택':(draw?'':r.owned?'수집 · ':'미수집 · ')+r.tries+'장')+'</small></button>'}).join('')+'</nav>':'<p>보유한 전용 소환서가 없어요. 필드에서 몬스터가 떨어뜨린 소환서를 주워 보세요.</p>'}
+   <button id="book">${draw?'몬스터 도감 보기':'소환대 열기'}</button></main>`
+   root.querySelectorAll('i[data-hue]').forEach(el=>{lootIcon(el,15);el.style.backgroundImage='url('+battleDropArt+')';el.style.filter='hue-rotate('+el.dataset.hue+'deg) saturate(1.65)'})
    root.querySelector('header button').onclick=()=>d.close()
-   root.querySelector('#act').onclick=act
-   if(draw){
-    root.querySelector('select').onchange=e=>{choice=+e.target.value;msg='';render()}
-    root.querySelector('#book').onclick=()=>{draw=false;msg='';render()}
-   }else{
-    const nav=root.querySelector('nav');nav.scrollTop=scroll
-    nav.onscroll=()=>scroll=nav.scrollTop
-    nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selected=pool[i];msg='';render()})
-   }
+   if(busy){root.querySelectorAll('button:not(header button),select').forEach(b=>b.disabled=true);return}
+   function swap(){draw=!draw;choice=-1;scroll=0;msg='';if(draw&&!read(selected||{}).tries)selected=null;render()}
+   root.querySelector('#act').onclick=draw||exchange?act:swap
+   root.querySelector('#book').onclick=swap
+   const select=root.querySelector('select')
+   if(select&&choice>=0&&!balance(choice)){select.add(new Option(tickets[choice]+' · 0장',choice));select.value=choice}if(select)select.onchange=()=>{choice=+select.value;selected=null;scroll=0;msg='';render()}
+   const nav=root.querySelector('nav')
+   if(nav){nav.scrollTop=scroll;nav.onscroll=()=>scroll=nav.scrollTop;nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selected=list[i];msg='';render()})}
   }
-  let scroll=0;render();d.showModal()
+  render();d.showModal()
  }
- return {open,defeat}
+ return {open,source,collect,inventory}
 })()
 window.forestAlbum=forestAlbum
 
