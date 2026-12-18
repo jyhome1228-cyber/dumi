@@ -928,7 +928,7 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const forestId=state.mapStage;frame.title=forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=sunNames25&'+new URLSearchParams({stage:forestId,bossHP:forestId===6?dungeonBossHP(DumiExpansion.byStage(6).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=sunNames26&'+new URLSearchParams({stage:forestId,bossHP:forestId===6?dungeonBossHP(DumiExpansion.byStage(6).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:DumiRecords.journey(records).pct,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
