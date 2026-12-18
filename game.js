@@ -735,7 +735,7 @@ function renderStages(){
     const dlg=document.createElement('dialog'),frame=document.createElement('iframe');
     dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#092b24';
     frame.style.cssText='display:block;width:100%;height:100%;border:0';frame.title='초보자의 숲 횡스크롤 체험';
-    frame.src='v2/index.html?forest=5';
+    frame.src='v2/index.html?forest=6';
     const receive=e=>{if(e.source===frame.contentWindow&&e.origin===location.origin&&e.data==='forest-preview-close')dlg.close()};
     window.addEventListener('message',receive);
     dlg.onclose=()=>{window.removeEventListener('message',receive);dlg.remove();trial.focus()};

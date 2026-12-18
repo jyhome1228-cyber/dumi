@@ -1,11 +1,13 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>듀미 · 초보자의 숲</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#071e18;color:#fff6d7;font:bold 15px system-ui;overflow:hidden}canvas{width:100%;height:100dvh;display:block}nav,aside,footer{position:absolute;display:flex;gap:7px;align-items:center}nav{left:2%;top:3%}aside{right:2%;top:3%}button,article{background:#0b392eeb;border:1px solid #d6b56e;border-radius:12px;color:inherit;font:inherit;padding:10px 15px;min-height:45px;box-shadow:0 3px 7px #001c1844}button:active,button.on{background:#148556}article{min-width:180px}small{display:block;color:#b9e9cc;margin-top:4px}progress{display:block;margin-top:5px;height:8px;width:100%;accent-color:#60f3aa}footer{bottom:4%;left:2%;right:2%;justify-content:space-between}footer button{min-width:56px;height:57px;font-size:18px}section{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#09372fee;padding:26px;border:2px solid #d6b56e;border-radius:18px;text-align:center;width:min(410px,95vw)}h2{margin:0}p{line-height:1.7}#guide{position:absolute;bottom:3%;width:100%;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}footer{display:none}@media(pointer:coarse),(max-width:850px){footer{display:flex}#guide{display:none}body{font-size:12px}article,button{padding:7px 9px}article{min-width:142px}footer button{font-size:14px;min-width:45px;height:48px}}
+article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}footer div{display:flex;gap:4px}
+@media(max-width:600px){footer div:last-child{display:grid;grid-template-columns:repeat(2,1fr)}footer button{padding:4px;min-width:40px;font-size:12px}footer{bottom:1%;align-items:flex-end}aside,nav{gap:3px}aside button{padding:4px;font-size:11px}article{min-width:0}}
 </style>
 <canvas></canvas><nav><article>초보자의 숲 · 체험<progress max="100" value="100"></progress><small></small></article></nav>
 <aside><button id="auto" class="on">자동 공격 ON</button><button id="exit">나가기</button></aside>
-<div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 R 공격　 Shift 돌진</div>
-<footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
+<div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 R 공격　 Shift 돌진　 D 또는 ↓↓ 내려찍기</div>
+<footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyD">내려찍기</button> <button data-k="KeyR">공격</button> <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),end=$('section'),keys=new Set(),L=6000,H=720
@@ -31,11 +33,50 @@ function finish(msg){paused=true;end.hidden=false;$('h2').textContent=msg;$('p')
 function leave(){if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 $('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);$('#auto').textContent='자동 공격 '+(auto?'ON':'OFF')}
+const sparks=[]
+const quakeHint=document.createElement('span')
+$('article').append(quakeHint)
+const quakeBtn=$('[data-k="KeyD"]')
+let downAt=-1,quakeAt=0
+function pulse(x,y,r,color,kind='ring'){
+ sparks.push({x,y,r,color,kind,at:t})
+}
+function castDown(){
+ if(p.diving||t<quakeAt||finalBoss.hp<=0)return
+ quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
+ p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
+}
+function hitFoe(e,base){
+ const damage=e.guard>t?Math.ceil(base*.3):base
+ pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30])
+ if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-220,t,'숲의 깨어남'])}
+ if(e.hp<=0){e.fell=t;count++;loot.push({x:e.x,y:e.y-24,at:t});if(e===mid){spores=[];fx.push([e.x,410,t,'포레온에게 가는 길이 열렸어요'])};if(e.i===8){coins++;return}}
+
+}
+function renderPulse(o){
+ const z=clamp((t-o.at)/.45,0,1),r=o.r*(1-(1-z)**3)
+ c.save();c.translate(o.x,o.y);c.globalAlpha=1-z
+ if(o.kind!=='hit'){
+  c.beginPath();c.ellipse(0,0,r,Math.max(2,r*.12),0,0,Math.PI*2)
+  c.strokeStyle=o.color;c.lineWidth=5*(1-z)+1;c.stroke()
+ }
+ if(!reduced)for(let n=0;n<12;n++){
+  const a=n*Math.PI/6,d=r*(.55+(n%4)*.14)
+  c.save();c.translate(Math.cos(a)*d,o.kind==='hit'?Math.sin(a)*d:-Math.sin(z*Math.PI)*(16+o.r*.19)*(1+n%3*.2))
+  c.rotate(a+z*4);oval(0,0,3,7,n%3?o.color:'#fffbd6');c.restore()
+ }
+ c.restore()
+}
 function press(k){
  if(k==='Escape')return leave()
  if(paused||keys.has(k))return;keys.add(k)
- if((k==='ArrowDown'||k==='Space'&&keys.has('ArrowDown'))&&p.floor&&p.y<580){p.floor=null;p.y+=9;p.v=160;p.drop=t+.2;return}
- if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
+ if(p.diving)return
+ if(k==='KeyR'){p.buffer=t+.18;return}
+ if(k==='KeyD'||k==='ArrowDown'&&(!p.floor||t-downAt<.32)){downAt=-1;castDown();return}
+ if(k==='ArrowDown'){downAt=t;return}
+ if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.y<580){downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2;return}
+ if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){pulse(p.x,p.y, p.jumps?74:43,p.jumps?"#ffe4a0":"#acffe3");p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready){p.dash=t+.16;p.ready=t+1.3}
 }
 onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
@@ -44,25 +85,31 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 function step(dt){
  t+=dt
  if(finalBoss.hp<=0){fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.4)finish('숲의 수호자 포레온 격파');return}
- const wasGrounded=!!p.floor
  const dx=+has('Right')-has('Left');if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*348)*dt,32,mid.hp>0?2890:L-32)
+ for(let i=sparks.length-1;i>=0;i--)if(t-sparks[i].at>.45)sparks.splice(i,1)
+ if(p.diving&&t>=p.plunge)p.v=1370
+ const wasAir=!p.floor
  let old=p.y;p.v+=1840*dt;p.y+=p.v*dt;p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
- if(!wasGrounded&&p.floor)p.land=t
+ if(wasAir&&p.floor){
+  p.land=t
+  if(p.diving){
+   p.diving=false;p.next=t+.26;p.hit=Math.max(p.hit,t+.18)
+   pulse(p.x,p.y,238,'#7affdc');pulse(p.x,p.y,170,'#fff098')
+   for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82)hitFoe(e,20)
+  }else pulse(p.x,p.y,43,'#d7ebaf')
+ }
  camY+=(Math.min(0,p.y-222)-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-114)
  cam=clamp(cam+(p.x-W*.37-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>e.hp>0&&Math.abs(e.x-p.x)<(e.i>=5?204:165)&&Math.abs(p.y-e.y)<110
  const near=foes.find(inRange)
- if(t>=p.next&&(keys.has('KeyR')||auto&&near)){
- p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
+ if(!p.diving&&t>=p.next&&(p.buffer>t||keys.has('KeyR')||auto&&near)){
+ p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+.38;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  p.facing=p.dir;fx.push([p.x,p.y-42,t,p.dir,p.combo])
  for(let e of foes.filter(inRange))if((e.x-p.x)*p.dir>=-36){
- const damage=e.guard>t?3:10
- e.before=e.hp;e.hp-=damage;e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30])
- if(e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-220,t,'숲의 깨어남'])}
- if(e.hp<=0){e.fell=t;count++;loot.push({x:e.x,y:e.y-24,at:t});if(e===mid){spores=[];fx.push([e.x,410,t,'포레온에게 가는 길이 열렸어요'])};if(e.i===8){coins++;return}}
+ hitFoe(e,10)
  }}
  for(let e of foes){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
@@ -82,25 +129,29 @@ function step(dt){
  e.skill=(e.turn||0)%3;e.turn=(e.turn||0)+1
  e.next=t+(e.enraged?1.26:1.84)
  if(e.skill===2){
-  if(e===mid)e.guard=t+1.05
+  if(e===mid){e.guard=t+1.05;pulse(e.x,540,102,'#fce883')}
   else{
    fx.push([e.x,373,t,'새싹 부르기'])
-   for(const offset of [-190,130,240])spawn(clamp(e.x+offset,5030,5970),arena,2)
+   for(const offset of [-190,130,240]){const spot=clamp(e.x+offset,5030,5970);pulse(spot,580,75,'#acff83');if(foes.filter(v=>v.f===arena&&v.i===2&&v.hp>0).length<6)spawn(spot,arena,2)}
   }
  }else{
-  e.slam=t+.92
-  e.targets=e===mid?[p.x]:e.skill===0?[p.x-230,p.x,p.x+230]:[e.x-154,e.x,e.x+154]
+  e.slam=t+.92;e.launchX=e.x;e.face=Math.sign(p.x-e.x)||e.dir
+  e.targets=e===mid?[e.skill===1?clamp(p.x,2250,2870):p.x]:e.skill===0?[p.x-230,p.x,p.x+230]:[e.x-154,e.x,e.x+154]
  }
+ }
+ if(e===mid&&e.skill===1&&e.slam){
+  const q=clamp((t-e.slam+.92)/.92,0,1)
+  e.x=e.launchX+(e.targets[0]-e.launchX)*q*q*(3-2*q)
  }
  let slam=boss&&e.slam&&t>=e.slam
  if(slam){
  e.slam=0;e.impact=t+.35
  if(e===mid&&e.skill===0){
   slam=false
-  for(let k=-1;k<=1;k++)spores.push({x:e.x,y:518,dx:Math.sign(e.targets[0]-e.x||e.dir)*265,dy:k*57,until:t+2.4})
- }else for(let x of e.targets)fx.push([x,548,t,'✦'])
+  for(let k=-1;k<=1;k++)spores.push({x:e.x,y:518,dx:e.face*265,dy:k*57,until:t+2.4})
+ }else for(let x of e.targets)pulse(x,578,93,'#ffb565')
  }
- if(t>p.hit&&t>p.dash&&((close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y+e.lift)<55)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
+ if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(dist)<(boss?95:44)&&Math.abs(p.y-e.y+e.lift)<55)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  p.hp=Math.max(0,p.hp-(boss?9:4));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  spores=spores.filter(o=>{
@@ -156,7 +207,7 @@ function creature(e){
  if(e.i===5){stretch=1+.035*wave;tilt=.04*wave
   if(e.guard>t)stretch=.69
   else if(e.skill===0)tilt+=.15*(wind-strike)
-  else lift=wind*wind*56
+  else lift=115*Math.sin(Math.PI*wind)
  }
  if(e.i===8){lift=5*Math.abs(wave);tilt=.035*wave+.19*wind-.08*strike;stretch=1+.02*wave+.06*wind}
  const y=e.y-lift
@@ -178,9 +229,9 @@ function creature(e){
  if(e.wind>t)label("!",e.x,y-h-27)
  if(e.slam){
   if(e.skill===0&&e===mid){
-   for(let n=0;n<3;n++){const x=e.x+(e.targets[0]-e.x)*(n+1)/4;oval(x,510,9,9,'#fff19caa')}
+   for(let n=0;n<3;n++){const x=e.x+e.face*(45+n*38);oval(x,510,9,9,'#fff19caa')}
   }
-  for(let x of e.targets){
+  if(e!==mid||e.skill!==0)for(let x of e.targets){
    oval(x,580,93,11,'#fa622780')
    if(e.i===8&&e.skill===0){
     const v=216+340*wind*wind
@@ -222,10 +273,11 @@ function hero(){
  const dash=t<p.dash
  if(p.floor)shade(p.x,p.y,93,0)
  c.save();c.translate(p.x,p.y)
+ if(p.diving&&p.v>0)for(let k=-2;k<=2;k++)oval(k*15,-75,3,70-9*Math.abs(k),'#aaffda88')
  if(!reduced){
-  const stretch=1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.12*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
+  const stretch=(p.diving?.16:0)+1+.022*Math.sin(t*5)+(walk?.045*beat:0)-.12*land-(dash?.15:0)+clamp(-p.v/7500,-.08,.09)
   c.translate(dir*pulse*(p.combo===2?21:13),-(walk?Math.abs(beat)*6:0)-pulse*6)
-  c.rotate(dir*(pulse*.27+(dash?.28:0)+(walk?.05*beat:0)))
+  c.rotate(dir*(pulse*.27+(!p.floor?clamp(p.v*.00022,-.22,.24):0)+(dash?.28:0)+(walk?.05*beat:0)))
   c.scale(1/stretch,stretch)
  }
  c.globalAlpha=t<p.hit?.7:1;sprite(1,0,1,93,dir);c.restore()
@@ -259,8 +311,8 @@ function effect([x,y,start,v,n,offset]){
  c.restore()
 }
 function draw(){
- c.fillStyle='#418465';c.fillRect(0,0,W,H)
  c.imageSmoothingQuality='high'
+ c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
  let w=Math.max(W,H*3),h=w/3
  c.drawImage(art[0],-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
@@ -287,9 +339,16 @@ function draw(){
  }
  if(e!==finalBoss||mid.hp<=0)creature(e)
  }
+ for(const o of sparks)renderPulse(o)
  for(const o of spores){oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  for(let o of loot)sprite(6,o.x,o.y+5*Math.sin(t*5),34)
+ oval(p.x,p.y,34,7,'#0b241b66')
  hero()
+ const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
+ if(quakeBtn.textContent!==status)quakeBtn.textContent=status
+ quakeBtn.disabled=cooldown>0
+ const hint=cooldown>0?'내려찍기 '+cooldown+'초':'내려찍기 준비'
+ if(quakeHint.textContent!==hint)quakeHint.textContent=hint
  for(const o of fx)effect(o)
  c.restore()
  $('progress').value=p.hp;$('small').textContent='HP '+p.hp+'　수정체 '+coins+'　'+(finalBoss.hp<=0?100:Math.min(99,Math.round(p.x/60)))+'%'
