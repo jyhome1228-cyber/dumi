@@ -465,7 +465,7 @@ function openGrove(wreck=false){
   if(guardianTick?.block()||DumiTalents.block())return;
   guardianTick?.hurt();
   me.hitTime=elapsed;hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');if(free){
-   const loss=Math.round(Math.max(2,Math.ceil(Math.min(16,amount*.65)-state.defenseBonus))*9)/10;
+   const loss=Math.round(DumiRules.incomingDamage(Math.max(2,Math.ceil(Math.min(16,amount*.65)-state.defenseBonus))*.9)*10)/10;
    state.hp=Math.max(0,Math.round((state.hp-loss)*10)/10);popup('체력 −'+loss,'#ffb0a5');window.DumiAudio?.play('hurt');
    if(!state.hp){free.revive=elapsed+3;clearInput();rebirth.hidden=false;ui()}
   }else hit('bossAttack',false,scaledDamage(amount));return true

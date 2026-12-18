@@ -1407,8 +1407,8 @@ function nativeAbyssBossPosition(){
 function nativeAbyssHurt(points){
  if(!abyssRun||whaleActive()||abyssRun.clearPending||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
  points=Math.max(1,Math.round(points*.9*({easy:.5,normal:1,hero:2.5,legend:4}[state.difficulty]||1)));
- points=Math.min(points,Math.ceil(stateHpCap(state)*({easy:.26,normal:.34,hero:.44,legend:.56}[state.difficulty]||.34)));
- points=Math.max(1,points-state.defenseBonus);
+ const limit=Math.ceil(stateHpCap(state)*({easy:.26,normal:.34,hero:.44,legend:.56}[state.difficulty]||.34));
+ points=Math.min(limit,Math.round(DumiRules.incomingDamage(Math.max(1,points-state.defenseBonus))*10)/10);
  const a=abyssRun,oldHP=state.hp;state.hp=Math.max(0,state.hp-points);if(a.kind==='machine'){const lost=oldHP-state.hp;a.score-=lost;a.damageTaken=(a.damageTaken||0)+lost;popup('점수 −'+lost,'#ffc0b4')}immuneUntil=elapsed+1.05;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');
  if(!state.hp&&!a.revived){a.revived=true;state.hp=stateHpCap(state);immuneUntil=elapsed+3.5;hurtUntil=0;specialFx('rebirth');popup('소생! HP '+state.hp,'#d2ff9b');return}
  popup('-'+points+' HP','#ffc0b4');if(!state.hp)defeatCue(()=>finishNativeAbyss(false,'체력이 모두 소진되었습니다.'));
