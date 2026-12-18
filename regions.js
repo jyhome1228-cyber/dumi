@@ -8,7 +8,7 @@ const newMaps=Object.fromEntries([
  ['고래의 정원',2,'v2/garden/canopy','듀웨일','v2/garden/8',0,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세린을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
  ['거꾸로 흐르는 개울',2,'v2/brook/forest','회귀의 미르엘','v2/brook/8',0,'듀리온을 지나 시간의 샘으로 향하세요. 미르엘의 파도는 지나간 길을 되짚어 돌아와요.'],
  ['멈춰 선 정오',8,'v2/eclipse/forest','듀베일','v2/eclipse/8',0,'검은 태양 아래 듀베일이 깨어났어요. 발밑의 금빛 고리가 차오르기 전에 불길을 피하세요.'],
- ['어제의 노을',4,'v2/sunset/forest','황혼의 듀아리아','v2/ember/8',-19,'되풀이되는 저녁을 끝내고 밤으로 향하세요.'],
+ ['어제의 노을',2,'v2/dusk/forest','더듀웨일','v2/dusk/8',0,'붉은 해가 질 때 더듀웨일의 시계탑이 울려요. 첫 파도를 넘은 뒤 두 번째 파도에 대비하세요.'],
  ['영원의 고목',1,'assets/mushroom','시간의 파수꾼','assets/guardians/ancient-12',-28,'고목에 봉인된 시간을 깨워 숲의 흐름을 되찾으세요.']
 ].map(([name,base,bg,boss,art,hue,tip],i)=>[21+i,{name,base,bg:bg+'.webp',boss,art:art+'.webp',hue,tip,hp:4200+i*320}]))
 
@@ -34,5 +34,10 @@ newMaps[27].mobs=['듀이슬','듀소라','듀비늘','듀리온'].map((name,i)=
 
 newMaps[28].mobs=['듀알','듀카본','듀배트','듀블랙혼'].map((name,i)=>{
  const src='v2/eclipse/'+(i+2)
+ return {name,src,fly:src}
+})
+
+newMaps[29].mobs=['듀단풍','듀소라게','듀제비','듀레이아'].map((name,i)=>{
+ const src='v2/dusk/'+(i+2)
  return {name,src,fly:src}
 })

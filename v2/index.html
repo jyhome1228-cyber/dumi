@@ -77,12 +77,12 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 내려찍기　 I 보관함</div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../regions.js?v=eclipse84"></script><script>
+<script src="../regions.js?v=dusk95"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const routeId=Number(params.get('stage')),eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
+const routeId=Number(params.get('stage')),dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const ancient={
  16:{name:'영원의 불꽃',bg:'eternal-fire',hp:7720,units:['듀파이어','듀플레임','듀타이거','듀해태','듀피닉스'],colors:['#ffec98','#d85221','#431323'],skills:['화염 기둥','화염 폭발','불꽃의 재생']},
  17:{name:'대지의 신전',bg:'earth-temple',hp:8896,units:['듀스톤','듀아머','듀라이노','듀골렘','듀타이탄'],colors:['#e7ffc2','#45865a','#173536'],skills:['대지의 지진','절대 방어','바위 낙하']},
@@ -826,10 +826,20 @@ function waterFight(e,dist){
  const bunny=e===mid
  if(!e.slam&&Math.abs(dist)<540&&t>=e.next){
   e.skill=(e.turn||0)%(bunny?2:3);e.turn=(e.turn||0)+1
-  e.next=t+(e.enraged?1.68:2.12);e.slam=t+.9
-  e.title=brook?(bunny?['거슬비','물살 가르기']:['되돌아오는 파도','역류하는 샘','회귀의 소용돌이'])[e.skill]:whaleGarden?(bunny?['진주 소나기','해마 급강하']:['정원의 해일','하늘 폭포','시간의 소용돌이'])[e.skill]:sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
+  e.next=t+(dusk&&!bunny?(e.enraged?2.85:3.45):e.enraged?1.68:2.12);e.slam=t+.9
+  e.title=dusk?(bunny?['단풍 소나기','황혼의 활강']:['두 번 울리는 해일','노을 분수','어제의 잔상'])[e.skill]:brook?(bunny?['거슬비','물살 가르기']:['되돌아오는 파도','역류하는 샘','회귀의 소용돌이'])[e.skill]:whaleGarden?(bunny?['진주 소나기','해마 급강하']:['정원의 해일','하늘 폭포','시간의 소용돌이'])[e.skill]:sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
   const mark=(kind,x,delay,life,dir=0)=>hazards.push({e,kind,x,dir,at:e.slam+delay,end:e.slam+delay+life,y:584})
-  if(bunny&&e.skill===1){
+  if(dusk&&!bunny){
+   if(!e.skill){
+    const dir=Math.sign(dist)||-1
+    mark('wave',e.x,0,1.55,dir);mark('wave',e.x,.88,1.55,dir)
+   }else if(e.skill===1){
+    for(let i=-2;i<=2;i++)mark('jet',clamp(p.x+i*165,60,L-60),.22*(i+2),.36)
+   }else{
+    mark('eddy',p.x,0,1.3)
+    mark('drop',clamp(p.x-(Math.sign(dist)||1)*190,60,L-60),.6,.29)
+   }
+  }else if(bunny&&e.skill===1){
    e.origin=e.x;e.to=clamp(p.x,2260,2860);mark('splash',e.to,0,.28)
   }else if(!bunny&&!e.skill)mark('wave',e.x,0,1.6,Math.sign(dist)||-1)
   else if(e.skill===2)mark('eddy',p.x,0,1.55)
@@ -868,16 +878,16 @@ function gardenWater(o){
  }
  function pearl(x,y,s){
   const g=c.createRadialGradient(x-s*.35,y-s*.42,0,x,y,s)
-  ;['#ffffff','#92ffff','#309fedcc','#173896ee','#55efff','#ffffff'].forEach((col,i)=>g.addColorStop([0,.22,.56,.78,.94,1][i],col))
+  ;['#ffffff',(dusk?'#ffed98':'#92ffff'),(dusk?'#ff6526ed':'#309fedcc'),(dusk?'#8d1246ee':'#173896ee'),(dusk?'#ffbf50':'#55efff'),'#ffffff'].forEach((col,i)=>g.addColorStop([0,.22,.56,.78,.94,1][i],col))
   oval(x,y,s,s,g)
-  arc(x,y,s*.83,s*.83,.32,1.7,'#caffff',s*.09)
+  arc(x,y,s*.83,s*.83,.32,1.7,(dusk?'#ffefd0':'#caffff'),s*.09)
   oval(x-s*.36,y-s*.43,s*.19,s*.12,'white')
  }
  function plume(h,w){
   let g=c.createLinearGradient(-w,0,w,0)
-  ;['#edffff','#47edffbd','#173ba9dd','#22bdffad','#ffffff'].forEach((col,i)=>g.addColorStop(i/4,col))
+  ;[(dusk?'#fff5cd':'#edffff'),(dusk?'#ffbf59dc':'#47edffbd'),(dusk?'#9c1449ee':'#173ba9dd'),(dusk?'#ff592cae':'#22bdffad'),'#ffffff'].forEach((col,i)=>g.addColorStop(i/4,col))
   c.beginPath();c.moveTo(-w,0);c.quadraticCurveTo(0,-h*.56,-w*.6,-h);c.bezierCurveTo(w,-h*.87,0,-h*.4,w,0);c.fillStyle=g;c.fill()
-  arc(-w*.7,-h*.45,w*.64,h*.47,-1.2,1.25,'#edffff',2)
+  arc(-w*.7,-h*.45,w*.64,h*.47,-1.2,1.25,(dusk?'#fff5cd':'#edffff'),2)
  }
  if(k==='bolt'){
   if(age>=0){c.rotate(Math.atan2(o.vy,o.vx)-Math.PI/2);plume(38,7);pearl(0,0,10)}
@@ -885,10 +895,10 @@ function gardenWater(o){
  }
  c.translate(0,-4);c.lineCap='round'
  const glow=c.createRadialGradient(0,0,0,0,0,r)
- glow.addColorStop(0,o.live?'#84ffffbf':'#ff9849b0');glow.addColorStop(1,'#23ffff00')
+ glow.addColorStop(0,o.live?(dusk?'#ffca4fbf':'#84ffffbf'):'#ff9849b0');glow.addColorStop(1,'#23ffff00')
  c.fillStyle=glow;c.fillRect(-r,-r,r*2,r*2)
  oval(0,0,r,11,'#092e5688')
- arc(0,0,r,11,0,6.29,o.live?'#73faff':'#ff6541',3)
+ arc(0,0,r,11,0,6.29,o.live?(dusk?'#ffd367':'#73faff'):'#ff6541',3)
  if(!o.live){
   arc(0,0,r,11,-1.57,6.283*v-1.57,'#fff5ae',2)
   arc(0,0,r*(1.45-.45*v),16-5*v,0,6.29,'#fff6ceaa',1)
@@ -903,7 +913,7 @@ function gardenWater(o){
   const q=clamp(age/(o.end-o.at),0,1)
   c.globalAlpha=Math.min(1,(1-q)*7)
   if(k==='eddy'||k==='trail'){
-   for(let i=1;i<=5;i++)arc(0,-i*3,i*r/5,i*2,t*8+i,t*8+i+4,'#cdffff',2)
+   for(let i=1;i<=5;i++)arc(0,-i*3,i*r/5,i*2,t*8+i,t*8+i+4,(dusk?'#ffed96':'#cdffff'),2)
   }else{
    if(brook&&k==='jet')for(let i=0;i<14;i++){
     const u=(i/14+age*2)%1
@@ -916,14 +926,14 @@ function gardenWater(o){
      label(o.reversed?'회귀':'↶',0,-98)
      for(let i=0;i<8;i++)pearl(-8-i*10,-35+Math.sin(i+t*9)*12,7-i*.7)
     }
-    let g=c.createLinearGradient(0,-80,0,0);g.addColorStop(0,'white');g.addColorStop(.24,'#55faff');g.addColorStop(1,'#1543bdad')
+    let g=c.createLinearGradient(0,-80,0,0);g.addColorStop(0,'white');g.addColorStop(.24,(dusk?'#ffbf55':'#55faff'));g.addColorStop(1,(dusk?'#a50839e8':'#1543bdad'))
     c.beginPath();c.moveTo(-85,0);c.bezierCurveTo(-13,-26,-35,-106,43,-71);c.bezierCurveTo(-6,-68,24,-15,61,0);c.fillStyle=g;c.fill()
     arc(28,-50,24,23,2,6,'#fff',4)
    }
    for(let i=0;i<14;i++){
     const f=o.dir||k==='jet'?(age*2+i*.37)%1:q
     const x=(i%2?1:-1)*(8+f*(24+i*3)),y=-4*f*(1-f)*(19+i*3+(k==='jet'?78:0))
-    if(i%3===0)arc(x*.6,y*.5,5,Math.abs(y)*.63,2.7,5,'#baffff',3,Math.sign(x)*.6)
+    if(i%3===0)arc(x*.6,y*.5,5,Math.abs(y)*.63,2.7,5,(dusk?'#fff5ad':'#baffff'),3,Math.sign(x)*.6)
     pearl(x,y,2+i%5)
    }
   }
@@ -932,7 +942,7 @@ function gardenWater(o){
 }
 function waterFX(){
  for(const o of hazards){
-  if(whaleGarden){gardenWater(o);continue}
+  if(whaleGarden){if(!dusk||o.at-t<=.9)gardenWater(o);continue}
   if(o.kind==='bolt'){
    if(t<o.at)continue
    c.save();c.translate(o.x,o.y);c.rotate(Math.atan2(o.vy,o.vx))
@@ -1244,6 +1254,7 @@ const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:28
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
 else if(celestial)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
 if(eclipse)Object.assign(widths,{2:76,3:110,4:115,5:205,8:340})
+else if(dusk)Object.assign(widths,{2:75,3:103,4:111,5:212,8:385})
 else if(brook)Object.assign(widths,{2:76,3:98,4:111,5:204,8:295})
 else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
@@ -1384,7 +1395,8 @@ function creature(e){
    if(e.i===3)tilt=.025*Math.sin((e.travel||0)*.11)
    if(e.i===4){lift+=27+7*wave;tilt=.08*glide;stretch=1+.07*wave}
    if(e.i===5){lift+=10+4*glide;tilt=.045*glide-.14*wind}
-   if(brook&&e.i===8){tilt=-.045*wind;stretch=1+.018*glide-.055*wind}
+   if(dusk&&e.i===8){lift+=32+11*glide;tilt=.035*glide-.1*wind;stretch=1+.025*wave-.06*wind}
+   else if(brook&&e.i===8){tilt=-.045*wind;stretch=1+.018*glide-.055*wind}
    else if(e.i===8){lift+=20+8*glide;tilt=.024*glide-.056*wind;stretch=1+.02*wave-.05*wind}
   }else if(e.i>=4&&!(brook&&e.i===8))lift+=14
  }else if(flying){
@@ -1539,12 +1551,18 @@ function draw(){bars.length=0
  let ratio=(celestial||zone||lava||sea||frost)?art[0].naturalWidth/art[0].naturalHeight:3,w=Math.max(W,H*ratio),h=w/ratio
  tile("bg",zoneBG||art[0],0,0,art[0].naturalWidth,art[0].naturalHeight,-(w-W)*cam/Math.max(1,L-W),(H-h)*.5,w,h)
  }
- if(eclipse)c.fillStyle='#09091a13';else if(lava){
+ if(dusk)c.fillStyle='#9c162112';else if(eclipse)c.fillStyle='#09091a13';else if(lava){
   const sky=c.createLinearGradient(0,0,0,H)
   sky.addColorStop(0,'#ff24002b');sky.addColorStop(.28,'#ffbf2855');sky.addColorStop(.66,'#c11c0045');sky.addColorStop(1,'#50061566')
   c.fillStyle=sky
  }else c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
- if(eclipse){if(!reduced)for(let j=0;j<48;j++)oval((j*191+W*6-cam*.3+12*Math.sin(j+t))%W,H-(j*77+t*35)%H,1.4,2.1,"#ffba609e")}else if(brook&&!reduced){
+ if(dusk&&!reduced){
+  for(let i=0;i<36;i++){
+   const a=t*1.8+i*42
+   c.save();c.translate((i*197+W*6-cam*.32+t*29+20*Math.sin(a))%W,(i*57+t*(22+i%13))%H)
+   c.rotate(a);oval(0,0,4,1.6,i%2?'#ffc25ac9':'#be1624b9');c.restore()
+  }
+ }else if(eclipse){if(!reduced)for(let j=0;j<48;j++)oval((j*191+W*6-cam*.3+12*Math.sin(j+t))%W,H-(j*77+t*35)%H,1.4,2.1,"#ffba609e")}else if(brook&&!reduced){
   for(let i=0;i<40;i++){
    const u=(i*.618+t*.14)%1,x=(i*163+W*5-cam*.23)%W+15*Math.sin(u*9+i),y=H*(1-u),r=1+i%4
    oval(x,y,r,r,'#a9fdff91');oval(x-r*.3,y-r*.3,r*.36,r*.36,'#ffffffdc')
@@ -1552,7 +1570,7 @@ function draw(){bars.length=0
  }else for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!celestial&&!lava&&!sea&&!frost)sprite(7,132,587,226)
- if(mid.hp>0&&p.x>2390)label(ancient?names[5]+' 격파 후 이동하세요':thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':eclipse?'듀블랙혼을 격파하세요':lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
+ if(mid.hp>0&&p.x>2390)label(dusk?'듀레이아를 격파하세요':ancient?names[5]+' 격파 후 이동하세요':thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':eclipse?'듀블랙혼을 격파하세요':lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
 
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
@@ -1644,8 +1662,8 @@ async function startField(){
  }
  if(lava||sea||frost||whaleGarden){
   const sheet=document.createElement('canvas');sheet.width=terrain.naturalWidth;sheet.height=terrain.naturalHeight
-  const ctx=sheet.getContext('2d');ctx.filter=eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
-  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=eclipse?"#18182747":brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
+  const ctx=sheet.getContext('2d');ctx.filter=dusk?"hue-rotate(-66deg) saturate(1.32) brightness(.8)":eclipse?"grayscale(.96) brightness(.61) contrast(1.12)":brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=dusk?"#76213056":eclipse?"#18182747":brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
   terrain=sheet
  }
  if(zone?.hue&&art[0].naturalWidth){
