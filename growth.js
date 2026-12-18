@@ -128,7 +128,19 @@ const DumiGrowth=(()=>{
   d.onclose=()=>{
    d.remove();if(!changed)return;
    const panel=$('dialog'),scroll=panel.scrollTop;
-   if(mode==='records')renderBossBook();else if(mode==='cleared')show('cleared');
+   if(mode==='records'){
+    const lastEgg=bossBookFilter==='eggs'&&!Object.values(records.guardianGrowth||{}).some(g=>g?.egg);
+    if(lastEgg)bossBookFilter='known';
+    renderBossBook();
+    if(lastEgg){
+     const card=Array.from(panel.querySelectorAll('[data-hunt]')).find(e=>e.dataset.hunt===String(id))?.closest('.boss-book-card');
+     if(card){
+      card.scrollIntoView({block:'center'});
+      card.querySelector('[data-guardian]')?.focus({preventScroll:true});
+      return
+     }
+    }
+   }else if(mode==='cleared')show('cleared');
    panel.scrollTop=scroll
   };
   draw();d.showModal()

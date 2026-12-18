@@ -121,7 +121,7 @@ const DumiHub=(()=>{
    b.innerHTML='<span class="lobby-destination-art" aria-hidden="true">'+icon+'</span><b>'+title+'</b>';
    parent.append(b);b.onclick=action;return b
   };
-  function bosses(){openRecords('bosses')}
+  function bosses(){bossBookFilter=Object.values(records.guardianGrowth||{}).some(g=>g?.egg)?'eggs':'all';openRecords('bosses')}
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/crystal.webp">',bosses);
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/vector/dumi-0-1.svg';
@@ -143,7 +143,7 @@ const DumiHub=(()=>{
    const status=DumiLife.status(records,Date.now());
    life.classList.toggle('hub-ready',!!status.ready);
    life.querySelector('b').textContent=status.ready?'보상 받기':'생활 · 탐험';
-   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g.egg));
+   $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g?.egg));
   };
   refresh();
   const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!DumiLife.status(records,Date.now()).ready!==life.classList.contains('hub-ready'))refresh()},5000);

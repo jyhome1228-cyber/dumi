@@ -98,3 +98,25 @@ body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#jump,#attack){
 #dialog .boss-book-card:has([data-pin][aria-pressed=true]){outline:2px solid #e7bb56;outline-offset:-2px}
 #dialog [data-hunt-note]:not(:empty){background:#164a39;color:#fff3c4;padding:10px;border-radius:7px}
 @media(max-width:520px){#dialog .hunt-next button{flex:1 1 100%}}
+
+/* Keep handbook controls legible within the existing game frames. */
+html body #game #overlay #dialog.help-panel .record-head>div{display:flex!important;align-items:center;gap:10px;min-width:0}
+html body #game #overlay #dialog #practiceReplay{
+ width:auto!important;min-width:max-content!important;height:auto!important;min-height:40px!important;
+ padding:6px 13px!important;white-space:nowrap!important;margin:0!important;
+ background:#19563f!important;color:#fff6d8!important;border:1px solid #dabc71!important;border-radius:8px;
+ font-size:14px!important;line-height:1.35!important;font-weight:700
+}
+html body #game #overlay #dialog.records-panel .boss-book-group>h2,
+html body #game #overlay #dialog.records-panel .boss-book-empty{color:#174a36!important;text-shadow:none!important}
+html body #game #overlay #dialog.records-panel .boss-book-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html body #game #overlay #dialog.records-panel .boss-book-filters button{width:100%!important;min-width:0!important;padding:6px!important;min-height:44px!important;margin:0!important;font-size:14px!important;white-space:normal!important;word-break:keep-all}
+html body #game #overlay #dialog.records-panel .boss-book-filters button.selected{--dumi-button:var(--dumi-primary)!important}
+@media(max-width:660px){
+ html body #game #overlay #dialog.records-panel .boss-book-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ html body #game #overlay #dialog.help-panel .record-head h1{font-size:17px!important;gap:4px!important}
+ html body #game #overlay #dialog #practiceReplay{padding:6px 9px!important}
+}
+html body #game #overlay #dialog.records-panel:has(.guardian-banner)>.record-head::before{inset-inline:0!important}

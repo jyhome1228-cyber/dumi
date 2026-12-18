@@ -16,7 +16,7 @@ const DumiMarket=(()=>{
    const tier=boss<=10?2:boss<=15?3:4;
    const raid=['machine','giant','liquid','abyss'][boss-21];
    const source=raid?(boss===24?'심연의 듀라켄':window.DumiRaids[raid].name):'STAGE '+boss+' · '+DumiExpansion.byStage(boss).boss;
-   const item={id:'boss'+boss,boss,raid,source,tier,name:relicDefs[boss]?.name||'심연의 문장',art:boss===24?window.DumiRelicArt.abyss:relicArt(boss),grade:grades[tier],price:2*prices[tier],color:colors[tier]};
+   const item={id:'boss'+boss,boss,raid,source,tier,name:relicDefs[boss]?.name||'심연의 문장',art:boss===24?(window.DumiRelicArt?.abyss||'assets/crystal.webp'):relicArt(boss),grade:grades[tier],price:2*prices[tier],color:colors[tier]};
    items.push(item);craftingPools[tier].push(item)
   }
  }
