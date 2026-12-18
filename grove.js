@@ -232,6 +232,14 @@ function openGrove(wreck=false){
   popup(count?'땅울림 · '+count+'마리 적중':'땅울림','#ffe695');return true
  }
  function skillUI(){
+  for(const actor of targets()){
+   if(!actor?.el||actor.golden||actor.el.dataset.hasCaption)continue
+   const leader=actor===bossMob||actor===boss
+   const species=actor.scrollTier?window.forestAlbum?.source(state.mapStage,actor.scrollTier+1)?.name:null
+   const name=leader?(actor.c?.name||bossName):species||actor.img?.alt||(wreck?(factory?'기계병':giant?'바위 정령':liquid?'액체 정령':'심해 집게게'):'듀듀미')
+   monsterCaption(actor.el,name,leader?(actor.forestForm===1?1:2):0)
+   actor.el.dataset.hasCaption='1'
+  }
   const dashWait=Math.ceil(rushReadyAt-elapsed),diving=elapsed<hopEnd,quakeWait=diving?0:Math.ceil(quakeAt-elapsed);
   DumiStats.mark(front,diving?5:15,diving?0:quakeAt,4*cooldown());
   setText(skills.firstChild,'↑↑ 돌격 · MP 10  '+(dashWait>0?dashWait+'초':'준비'));

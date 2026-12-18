@@ -1655,6 +1655,7 @@ function creature(e){
    }else label('!',x,545)
   }
  }
+ plates.push([e,y])
  const top=y-h+w*pad-14
  if(e.i<5){
  let yBar=top
@@ -1770,7 +1771,59 @@ function paintedAttacks(){
  }
 }
 
-function draw(){bars.length=0
+// Draw after the actors so nearby sprites cannot obscure the lettering.
+const plates=[],guideEl=$('#guide')
+let hudRects,guideUntil=0
+function nameBounds(){
+ const scale=H/innerHeight
+ return ['#guide','#skills','#vitals','footer div:first-child','footer div:last-child'].map(s=>{
+  const box=$(s)?.getBoundingClientRect()
+  return box?.width?{l:box.left*scale,r:box.right*scale,t:box.top*scale,b:box.bottom*scale}:null
+ })
+}
+window.addEventListener('resize',()=>hudRects=null)
+function drawMonsterNames(){
+ hudRects??=nameBounds()
+ const unit=clamp(H/innerHeight,.88,1.75),occupied=[]
+ c.save()
+ c.textAlign='center';c.textBaseline='middle'
+ for(const [e,foot] of plates){
+  const rank=e.i===8?2:e.i===5?1:0
+  const name=names[e.i]
+  if(!name||e.x<cam||e.x>cam+W)continue
+  const size=(rank?14:12)*unit,h=(rank?25:21)*unit
+  c.font='800 '+size+'px Pretendard,system-ui,sans-serif'
+  const w=Math.ceil(c.measureText(name).width)+(rank?38:19)*unit
+  let x=clamp(e.x,cam+w/2+3,cam+W-w/2-3)
+  let y=foot+5*unit
+  const intersects=b=>b&&x+w/2>cam+b.l-3&&x-w/2<cam+b.r+3&&y+h>camY+b.t-3&&y<camY+b.b+3
+  for(let lane=0;lane<=occupied.length;lane++){
+   for(const b of hudRects.slice(1))if(intersects(b)){
+    if(b.l>W*.55&&b.l+cam-e.x>-w*2)x=cam+b.l-w/2-6
+    else y=camY+b.t-h-4
+   }
+   const hit=occupied.find(b=>Math.abs(x-b.x)<(w+b.w)/2+3&&y<b.y+b.h+2&&y+h+2>b.y)
+   if(!hit)break
+   if(hit.y+hit.h+h+5>camY+H*.86)x=clamp(hit.x+(x>hit.x?-1:1)*((hit.w+w)/2+4),cam+w/2,cam+W-w/2)
+   else y=hit.y+hit.h+3
+  }
+  if(intersects(hudRects[0]))guideUntil=t+.55
+  occupied.push({x,y,w,h})
+  const ink=['#fffbee','#9bffeb','#ffe292'][rank]
+  c.beginPath();c.roundRect(x-w/2,y,w,h,h/2)
+  c.fillStyle=rank===2?'#382633f5':'#082926e8';c.fill()
+  c.lineWidth=rank?1.35*unit:unit;c.strokeStyle=rank?ink:'#b1d9b38c';c.stroke()
+  c.fillStyle=ink
+  if(rank)for(const side of [-1,1]){
+   c.save();c.translate(x+side*(w/2-10*unit),y+h/2);c.rotate(Math.PI/4)
+   c.fillRect(-2.4*unit,-2.4*unit,4.8*unit,4.8*unit);c.restore()
+  }
+  c.fillText(name,x,y+h/2+unit*.3)
+ }
+ guideEl.style.visibility=t<guideUntil?'hidden':''
+ c.restore()
+}
+function draw(){bars.length=0;plates.length=0
  c.imageSmoothingQuality='low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
@@ -1822,7 +1875,7 @@ function draw(){bars.length=0
  for(const o of spores){if(window.MonsterArt?.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),58))continue;oval(o.x,o.y,15,15,'#ffd986');oval(o.x-4,o.y-5,5,5,'#fff8cb')}
  
 
- hero();paintSkills();paintDrops()
+ drawMonsterNames();hero();paintSkills();paintDrops()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
