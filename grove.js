@@ -49,13 +49,25 @@ const wildMotion=(()=>{
  ['bat 11 8 B 50 53 13','walk 5 6 R 51 59 8','rush 6 10 W 53 52 10'],
  ['buzz 24 11 T 50 55 11','coil 8 8 T 46 62 14','trudge 6 5 R 67 66 9']
  ].map(row=>row.map(spec=>{const [kind,...a]=spec.split(' ');return {kind,hz:+a[0],amp:+a[1],edge:a[2],x:+a[3],y:+a[4],angle:+a[5]}}));
+ // Per-sprite visible area correction, horizontal centering and foot offset.
+ const bounds=[[[1.635,-0.69,11],[1.335,-2.41,9.97],[1.194,-1.8,7.21]],[[1.609,-3.7,9.09],[1.379,-0.34,9.09],[1.092,-0.66,5.9]],[[1.77,-0.34,16.22],[1.366,1.18,12.84],[1.141,0.66,7.87]],[[1.461,-0.69,13.06],[1.165,-1.37,7.56],[1.156,1.15,8.85]],[[1.413,0.34,11.34],[1.233,-2.23,8.93],[1.125,-2.62,7.54]],[[1.659,-1.88,18.75],[1.365,0.94,11.88],[1.208,-1.41,10.31]],[[1.615,-3.94,13.56],[1.288,-1.74,8.52],[1.172,-1.15,6.92]],[[1.583,-2.08,13.42],[1.255,0.16,8.04],[1.212,0.14,5.48]],[[1.657,-2.56,11.5],[1.339,-1.29,8.68],[1.158,0.72,4.9]],[[1.442,1.76,13.1],[1.239,0.8,5.79],[1.122,-0.43,4.32]],[[1.739,0.75,18.59],[1.542,-0.13,16.58],[1.399,-0.25,13.57]],[[1.343,0,15.43],[1.323,-1.4,9.35],[1.282,-0.88,7.67]],[[1.931,-0.32,9.94],[1.315,0.47,5.3],[1.338,0.15,4.42]],[[1.352,-1.29,9.65],[1.216,0,7.48],[1.152,-0.29,4.13]],[[1.6,2.19,12.5],[1.329,-0.16,4.69],[1.232,0.69,4.68]],[[1.593,-0.14,22.22],[1.438,-2.98,15.72],[1.123,1.76,13.55]],[[1.372,-2.66,10.34],[1.267,1.26,9.12],[1.214,0.14,4.9]],[[1.712,-0.31,8.46],[1.242,2.24,8.97],[1.183,-0.14,6.63]],[[1.343,-1.41,8.78],[1.286,0,7.21],[1.131,1.87,5.76]],[[1.347,0,7.84],[1.099,-1.46,7.12],[1.236,-2.02,7.78]],[[1.631,0.53,26.4],[1.475,0.8,20],[1.208,2.27,18.13]]];
  function bind(e,n,calm){
   const r=rigs[n][e.mobHits-1];e.rig=r;
+  // Resize the drawing only. e.size remains the original combat radius input.
+  const [zoom,cx,foot]=bounds[n][e.mobHits-1];
+  const side=[0,104,113,122][e.mobHits]*DumiRules.actorScale;
+  e.el.style.width=e.el.style.height=side+'px';
+  
+  const frame=document.createElement('div');
+  frame.className='species-frame';
+  frame.style.cssText='position:absolute;inset:0;pointer-events:none;transform-origin:center bottom;transform:scale('+zoom+') translate('+cx+'%,'+foot+'%)';
+  e.img.before(frame);frame.append(e.img);
   if(calm)return;
   const body=document.createElement('div');
   body.className='species-body';body.style.cssText='position:absolute;inset:0;transform-origin:50% 100%;pointer-events:none';
   e.img.before(body);body.append(e.img);e.body=body;
   const {edge,x,y}=r;
+  if(r.kind==='trudge'){e.parts=[];return}
   // Cut on a diagonal for wings. The inner seam stays behind the moving joint.
   const line=edge==='W'?[x-y*.38,0,x+(100-y)*.38,100]:edge==='R'?[x,0,x,100]:edge==='L'?[0,0,x,100]:null;
   const parts=[];
@@ -104,6 +116,7 @@ const wildMotion=(()=>{
    default:{
     const heavy=kind==='trudge',run=kind==='rush';
     up=amp*step*(run?step:1);tilt=walk?Math.sin(stride*2)*(heavy?5:3)+(run?5:0):slow;
+    if(heavy)tilt+=w*angle*.22;
     s+=walk?(step-.5)*(heavy?.09:.06):0;j=walk?Math.cos(stride):slow*.35;break
    }
   }
@@ -235,6 +248,7 @@ function openGrove(wreck=false){
  }
  const keys=new Set(),items=[],bolts=[],rand=(a,b)=>a+(b-a)*Math.random(),dist=(a,b)=>Math.hypot(a.u-b.u,(a.v-b.v)*1.32);
  const scaleAt=v=>.69+.39*v/H;
+ const visualScale=q=>q.mobHits ? .94+.10*q.v/H:scaleAt(q.v);
  let nextUI=0,path=[],bossMob=null,warn=null,bossDone=false,portal=null,spawnAt=3,itemAt=1,hopEnd=0,hopStart=0,dashEnd=0,dashX=0,dashY=0,hitAt=0,announceEnd=0,scale=1,left=0,top=0,lastWidth=0,lastHeight=0;
  function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -269,7 +283,7 @@ function openGrove(wreck=false){
   paint(q);if(bossClass.test(cls))battleDepth.attach(q);return q
  }
  function paint(q){
-  q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+scaleAt(q.v)+')';
+  q.el.style.transform='translate3d('+q.u+'px,'+q.v+'px,0) translate(-50%,-100%) scale('+visualScale(q)+')';
   const depth=Math.round(q.v);if(q.depthIndex!==depth)q.el.style.zIndex=q.depthIndex=depth
  }
  const blocks=[];
@@ -452,7 +466,7 @@ function openGrove(wreck=false){
   e.patrol=!big&&spawnCount%3===0;
   e.slot=spawnCount*2.399963;
   e.home=at(e.u,e.v);
-  e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';
+  e.stride=0;e.born=elapsed;e.think=elapsed+rand(0,.3);e.volley=elapsed+2.1;e.next=elapsed+rand(1.2,2.8);e.retreat=0;e.charge=0;e.route=[];e.phase=rand(0,6);e.bar=node('glade-bar',e.el);e.bar.innerHTML='<i></i>';if(tier){e.el.dataset.hp=String(tier);e.bar.style.cssText='top:-21%;z-index:2;left:17%;width:66%'}
   enemies.push(e);if(big){bossMob=e;battleCues.sync(e,bossName)}
  }
  function move(q,du,dv){
