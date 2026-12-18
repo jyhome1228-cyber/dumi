@@ -103,6 +103,7 @@ const battleDepth=(()=>{
   });
  }
  function orbit(q,charge,stunned){
+  q.jointCharge=Math.min(1,Math.max(0,charge||0));
   if(!q?.motes)return;
   if(reduced.matches||stunned){
    if(!q.still){q.still=true;for(const dot of q.motes)dot.hidden=true}
@@ -133,7 +134,8 @@ const battleDepth=(()=>{
   q.gathering=winding;
   const t=elapsed-q.collectAt;
   const left=remaining>0?remaining:Math.max(.01,.55-t);
-  orbit(q,winding?t/(t+left):0,stunned)
+  orbit(q,winding?t/(t+left):0,stunned);
+  window.DumiRig?.update(q)
  }
  function attach(q){
   dress(q);
@@ -157,7 +159,7 @@ const battleDepth=(()=>{
      const im=new Image();im.src=frames[f];
      im.decode().then(()=>{
       if(b.el.isConnected&&b.faceIndex===f){
-       b.img.src=frames[f];texture(b.img,frames[f],b.size)
+       b.drawFace=f;b.img.src=frames[f];texture(b.img,frames[f],b.size)
       }
      }).catch(()=>{})
     }
@@ -180,7 +182,7 @@ const battleDepth=(()=>{
    const heavy=q.engine.stage===17,wing=q.engine.stage===16||q.engine.stage===19;
    const side=q.facingRight?1:-1;
    const dx=heavy?0:side*(wing?6:14),dy=heavy?12:wing?17:-5;
-   q.depthMotion=q.img.animate([
+   q.depthMotion=(window.DumiRig?.surface(q)||q.img).animate([
     {translate:'0 0',rotate:'0deg'},
     {translate:dx+'px '+dy+'px',rotate:side*(heavy?1:4)+'deg',offset:.23},
     {translate:-dx*.33+'px '+(-dy*.32)+'px',rotate:-side+'deg',offset:.64},
@@ -189,7 +191,7 @@ const battleDepth=(()=>{
    return
   }
   const reach=cast?q.weight||9:-7,side=q.facingRight?1:-1;
-  q.depthMotion=q.img.animate([
+  q.depthMotion=(window.DumiRig?.surface(q)||q.img).animate([
    {translate:'0 0',rotate:'0deg'},
    {translate:side*reach*.48+'px '+reach+'px',rotate:side*reach*.24+'deg',offset:.2},
    {translate:-side*reach*.17+'px '+(-reach*.38)+'px',rotate:-side+'deg',offset:.63},
@@ -240,7 +242,7 @@ const battleDepth=(()=>{
   if(q.img){
    const force=q.big?.045:heavy?.16:.11;
    const press=(1+force)+' '+(1-force);
-   q.img.animate([{scale:'1 1'},{scale:press,offset:.1},{scale:press,offset:.26},
+   (window.DumiRig?.surface(q)||q.img).animate([{scale:'1 1'},{scale:press,offset:.1},{scale:press,offset:.26},
     {scale:(1-force*.42)+' '+(1+force*.42),offset:.62},{scale:'1 1'}],
     {composite:'add',duration:heavy?235:172,easing:'ease-out'});
    if(!q.big)kick(q)

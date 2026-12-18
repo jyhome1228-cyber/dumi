@@ -2,6 +2,7 @@
 let grove=null;
 function closeGrove(){
  if(!grove)return;
+ window.DumiRig?.release();
  DumiTalents.reset();grove.destroy();grove=null;game.classList.remove('in-grove','forest-finished');
 }
 function openGrove(wreck=false){
@@ -925,7 +926,7 @@ function openGrove(wreck=false){
    const bubble=item('berry',spot(190));
    if(bubble){bubble.el.classList.add('sea-heal');bubbleAt=elapsed+DumiExpansion.byStage(7).field.bubbleEvery}
   }
-  if(fight){fight.tick(dt);if(mode!=='running')return}
+  if(fight){fight.tick(dt);window.DumiRig?.update(fight?.boss);if(mode!=='running')return}
   if(!free&&!fieldRaid&&!sweep&&state.level>=CLEAR_LEVEL){
    sweep=true;shipAt=null;say('마지막 전투  ·  남은 적을 모두 처치하세요')
   }
