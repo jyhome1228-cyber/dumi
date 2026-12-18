@@ -39,18 +39,13 @@ const DumiTown=(()=>{
   ];
   return '<svg viewBox="0 0 100 90" aria-hidden="true" style="color:'+(['',' #89ce53','','','#dd6440','','','','','#36bf86','#e4b647'][i]||'#80d090')+'"><ellipse cx="50" cy="75" rx="45" ry="11" fill="#365e38"/><ellipse cx="50" cy="71" rx="44" ry="10" fill="#b9de72"/>'+art[i]+'</svg>'
  }
- function mount(world,images,party){
+ function mount(world,images){
   function startProduction(){
    if(world.isConnected&&mode==='ready'&&!DumiLife.init()&&window.DumiSave?.isBusy())setTimeout(startProduction,1000)
   }
   startProduction();
   const [season,light]=sky();
   world.dataset.season=season;world.dataset.light=light;
-  const image=party.image;
-  const ids=new Set([...DumiSquad.slots(records),...Array.from({length:15},(_,i)=>String(6+i)),'abyss','machine','liquid','giant']);
-  const companions=[...ids].map(id=>DumiGuardians.info(records,id)).filter(g=>g?.hatched);
-  party.friends.push(...companions.map(g=>({id:'guardian-'+g.id,guardianArt:g.art,guardian:g})));
-  party.image=(c,i)=>c.guardianArt||image(c,i);
   const old=world.querySelector('.lobby-location-name');if(!old)return;
   const b=document.createElement('button'),p=progress(records);
   b.id='townOpen';b.type='button';b.textContent='듀미 마을 · '+p.label+'  〉';
@@ -66,7 +61,7 @@ const DumiTown=(()=>{
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();
   const walkers=[images[1],...friends.slice(0,2).map(g=>g.art),...owned.slice(0,2).map(c=>src(c.stage,1,false,c.color))];
-  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="walletOpen">재화함</button><button id="lifeOpen">생활 · 탐험</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
+  d.innerHTML='<header><strong>듀미 마을 <em>'+label+'</em></strong><button id="walletOpen">재화함</button><button id="lifeOpen">미션</button><span>듀미 '+count+' / 46종</span><button aria-label="닫기" data-exit>×</button></header>'+
    '<section data-season="'+scene[0]+'" data-light="'+scene[1]+'"><aside>'+scene.join(' · ')+'</aside>'+
    walkers.map((s,i)=>'<img class="town-walk" src="'+s+'" alt="" style="--i:'+i+'">').join('')+
    '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'종')+'</small></button>').join('')+'</div></section>'+

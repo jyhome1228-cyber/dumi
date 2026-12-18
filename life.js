@@ -73,7 +73,7 @@ const DumiLife=(()=>{
   b.onclick=()=>open(false);
   const tick=()=>{
    if(!anchor?.isConnected){document.getElementById('lifePanel')?.close();map.close();return}
-   const text=status(records,Date.now()).ready?'보상 받기':'생활 · 탐험';
+   const text=status(records,Date.now()).ready?'미션 · 보상 받기':'미션';
    if(b.textContent!==text)b.textContent=text
   };
   tick();const timer=setInterval(tick,1000);map.addEventListener('close',()=>clearInterval(timer),{once:true})
@@ -81,7 +81,7 @@ const DumiLife=(()=>{
  function open(travel){
   if(document.getElementById('lifePanel')||mode!=='ready')return;
   const anchor=document.getElementById('lobbyWorld');
-  const d=document.createElement('dialog');d.id='lifePanel';d.setAttribute('aria-label','생활 및 탐험');
+  const d=document.createElement('dialog');d.id='lifePanel';d.setAttribute('aria-label','미션');
   document.body.append(d);
   const q=s=>d.querySelector(s),list=owned(records).sort((a,b)=>power(records,b)-power(records,a));
   const prev=records.lifeTrip||records.lifeLast;
@@ -90,7 +90,7 @@ const DumiLife=(()=>{
   let note=init()?'':'저장 준비 중이에요. 잠시 후 다시 열어 주세요.';
   function draw(){
    const job=records.lifeTrip;
-   d.innerHTML='<header><b>마을 생활</b><button data-close aria-label="닫기">×</button></header><nav><button data-tab="0" aria-pressed="'+!travel+'">시설 생산</button><button data-tab="1" aria-pressed="'+travel+'">탐험대</button></nav><main></main><footer><div role="status"></div><button data-claim>보상 일괄 수령</button></footer>';
+   d.innerHTML='<header><b>미션</b><button data-close aria-label="닫기">×</button></header><nav><button data-tab="0" aria-pressed="'+!travel+'">시설 생산</button><button data-tab="1" aria-pressed="'+travel+'">탐험대</button></nav><main></main><footer><div role="status"></div><button data-claim>보상 일괄 수령</button></footer>';
    q('[role=status]').textContent=note;
    if(!travel){
     q('main').innerHTML='<p>오프라인에서도 최대 8시간까지 생산해요.</p>'+sites.map(([need,name,id,m],i)=>'<article><div><b>'+name+'</b><small>'+labels[id]+' · '+duration(m)+'마다 1개</small></div><span data-row="'+i+'"></span></article>').join('')+'<p>정령 조각 '+(records.spiritDust||0)+' / 10 · 10개마다 화염의 정령 1개로 자동 합성</p>';

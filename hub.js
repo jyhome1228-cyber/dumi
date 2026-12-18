@@ -5,7 +5,7 @@ const DumiHub=(()=>{
   ['동료와 성장',['hubBoss','squadOpen','dialogCollection','enhanceOpen','dialogWhale','lobbyManage']],
   ['장비와 재화',['openGear','openItems','openMarket','lobbyGift','townOpen','hubLife','hubWallet']]
  ];
- const labels={openStoredCrystals:'수정체 개봉',chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'생활 · 탐험',hubWallet:'재화함',hubBoss:'보스 도감'};
+ const labels={openStoredCrystals:'수정체 개봉',chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
  // Keep the selected hunt local to the current play session, outside the save economy.
  let hunt=null;
  document.addEventListener('dumi-auth-state',()=>{if(hunt&&hunt.owner!==records)hunt=null});
@@ -125,7 +125,7 @@ const DumiHub=(()=>{
   left.append($('squadOpen'),$('enhanceOpen'));
   $('squadOpen').querySelector('img').src='assets/vector/dumi-0-1.svg';
   $('enhanceOpen').querySelector('img').src='assets/vector/xp.svg';
-  const life=add(right,'hubLife','생활 · 탐험','<img alt="" src="assets/house.png">',()=>DumiLife.open(false));
+  const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>DumiLife.open(false));
   right.append($('lobbyGift'));
   add(right,'hubAll','전체 메뉴','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 2h8v8H2zm12 0h8v8h-8zM2 14h8v8H2zm12 0h8v8h-8z"/></svg>',()=>menu(world));
   add(stash,'hubWallet','재화함','<img src="assets/vector/life.svg" alt="">',openTownWallet);
@@ -141,7 +141,7 @@ const DumiHub=(()=>{
    goal.onclick=current[2];
    const status=DumiLife.status(records,Date.now());
    life.classList.toggle('hub-ready',!!status.ready);
-   life.querySelector('b').textContent=status.ready?'보상 받기':'생활 · 탐험';
+   life.setAttribute('aria-label',status.ready?'미션 · 보상 받기':'미션');
    $('hubBoss').classList.toggle('hub-ready',Object.values(records.guardianGrowth||{}).some(g=>g?.egg||g?.attempts||g?.pieces>=20));
   };
   refresh();
