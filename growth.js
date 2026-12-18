@@ -144,11 +144,26 @@ const DumiGrowth=(()=>{
    const before=DumiGuardians.info(records,id),after=DumiGuardians.info(copy,id);
    Object.assign(records,copy);changed=true;
    window.DumiAudio?.play(kind==='feed'?'gift-pick':'forge-win');
-   draw(kind==='feed'&&after.form!==before.form?after.form+' 진화! '+(after.level===10?after.skill+' 기술을 배웠어요.':'기본 공격 간격이 2초로 줄었어요.'):kind==='hatch'?'부화했어요! 이제 함께 싸울 수 있어요.':kind==='feed'?'성장 열매를 먹었어요.':'각성 성공! 궁극기가 열렸어요.');
-   if(after.form!==before.form){
-    d.scrollTop=0;
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.querySelector('.growth-art').animate([{scale:.6,filter:'brightness(2)'},{scale:1.12},{scale:1}],{duration:530})
+   draw(kind==='feed'&&after.form!==before.form?after.form+' 진화! '+(after.level===10?after.skill+' 기술을 배웠어요.':'기본 공격 간격이 2초로 줄었어요.'):kind==='hatch'?'부화했어요! 이제 함께 싸울 수 있어요.':kind==='feed'?'레벨 '+before.level+' → '+after.level+' · 성장 열매 1개 사용':'각성 성공! 궁극기가 열렸어요.');
+   d.scrollTop=0;
+   const art=d.querySelector('.growth-art'),button=d.querySelector('.grow-action');
+   const evolve=before.form!==after.form;
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const fx=document.createElement('span');
+   fx.className='level-bloom'+(evolve?' milestone':'');
+   fx.setAttribute('aria-hidden','true');
+   const label=kind==='hatch'?'부화 성공':kind==='awaken'?'각성 성공':evolve?after.form+' 진화':'레벨 +1';
+   fx.innerHTML=(kind==='feed'?'<i class="fruit-in"></i>':'')+'<i class="level-wave"></i><strong>'+label+'</strong>';
+   art.append(fx);
+   if(!reduced){
+    const start=kind==='feed'?260:0;
+    const avatar=art.querySelector('img');
+    avatar?.animate?.([{transform:'none'},{transform:'translateY(4px) scale(1.08,.88)',offset:.2},{transform:'translateY(-10px) scale(1.08)',filter:'brightness(1.45)',offset:.5},{transform:'none'}],{delay:start,duration:evolve?620:450});
+    d.querySelector('section b')?.animate?.([{color:'#fff',textShadow:'0 0 12px #ffe194'},{color:'#ffe292',textShadow:'none'}],{duration:640,delay:start});
    }
+   const unlock=button&&!button.disabled;
+   if(unlock)button.disabled=true;
+   setTimeout(()=>{fx.remove();if(unlock&&button.isConnected)button.disabled=false},reduced?480:evolve?1150:900);
   };
   d.onclose=()=>{
    d.remove();if(!changed)return;

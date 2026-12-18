@@ -69,3 +69,16 @@
  #guardianNursery section{padding:4px}
  #guardianNursery .growth-tip{margin:7px 0}
 }
+
+#guardianNursery .level-bloom{position:absolute;inset:0;pointer-events:none;z-index:5;display:grid;place-items:center;--glow:#a4ffd7}
+#guardianNursery .level-bloom.milestone{--glow:#ffe396}
+.level-bloom .fruit-in,.level-bloom .level-wave,.level-bloom strong{position:absolute;grid-area:1/1}
+.level-bloom .fruit-in{width:42px;height:42px;background:center/contain no-repeat url(assets/rewards/26.webp);filter:drop-shadow(0 0 6px #fff0a0);animation:feedFruit .36s ease-in both}
+.level-bloom .level-wave{width:65px;height:65px;border-radius:50%;border:2px solid var(--glow);box-shadow:inset 0 0 16px var(--glow),0 0 10px var(--glow);animation:growWave .55s ease-out both}
+.level-bloom .level-wave:after{content:'';position:absolute;inset:50%;box-shadow:0 -36px 2px 2px var(--glow),30px -19px 1px 2px white,-30px -19px 1px 2px white,30px 19px 1px 2px var(--glow),-30px 19px 1px 2px var(--glow),0 36px 1px 2px white}
+.level-bloom strong{white-space:nowrap;bottom:0;padding:2px 9px;background:#06271ef0;color:var(--glow);font-size:14px;border-radius:12px;animation:growBadge .56s ease-out both}
+.level-bloom .fruit-in~*{animation-delay:.26s}
+@keyframes feedFruit{from{transform:translate(32px,32px) scale(.45);opacity:0}50%{transform:translate(15px,-8px) scale(1);opacity:1}to{transform:scale(.15);opacity:0}}
+@keyframes growWave{from{transform:scale(.3);opacity:0}25%{opacity:1}to{transform:scale(1.48);opacity:0}}
+@keyframes growBadge{from{transform:translateY(9px);opacity:0}45%{transform:translateY(-3px);opacity:1}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.level-bloom i{display:none}.level-bloom strong{animation:none}}
