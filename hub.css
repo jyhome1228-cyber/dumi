@@ -1,0 +1,89 @@
+#lobbyWorld .hub-stash{display:none!important}
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-right,.lobby-left){top:49%!important;bottom:auto!important;transform:translateY(-50%)!important;gap:clamp(6px,1.5vh,14px)!important;width:clamp(125px,15vw,190px)}
+html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-left,.lobby-right) button.lobby-destination{max-height:none!important;height:clamp(46px,8vh,66px)!important;min-height:44px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px;padding:6px 10px!important;border-radius:11px!important;border:1px solid #d3c286!important;background:linear-gradient(145deg,#245744f7,#10372df7)!important;color:#fff7da!important;box-shadow:0 3px 0 #12382c99!important}
+html body #game #dialog #lobbyWorld .lobby-destination-art{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#082b2585;display:grid;place-items:center}
+html body #game #dialog #lobbyWorld .lobby-destination-art :is(img,svg){width:28px!important;height:28px!important;object-fit:contain;margin:0!important}
+#lobbyWorld .lobby-destination-art svg{padding:4px}
+#lobbyWorld .lobby-destination b{font:800 clamp(13px,1.2vw,17px)/1.2 Pretendard,sans-serif!important;letter-spacing:-.035em;white-space:nowrap}
+#lobbyWorld :is(.hub-ready,.has-gift):after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#ff7051;box-shadow:0 0 0 2px #ffe2a0,0 1px 8px #6b341e}
+#lobbyWorld #lobbyGift .gift-hint{display:none!important}
+html body #game #dialog #lobbyWorld #hubGoal{box-sizing:border-box;width:100%!important;min-width:0!important;min-height:48px!important;max-width:none!important;display:grid!important;text-align:left;justify-content:stretch;gap:3px;padding:9px 13px!important;background:linear-gradient(120deg,#153f33ed,#0c302af7)!important;border:1px solid #edcf83!important;border-radius:10px!important;color:#fff7df!important;line-height:1.3;letter-spacing:-.025em}
+#hubGoal small{display:flex;justify-content:space-between;color:#ffe096;font-size:12px}
+#hubGoal em{font-style:normal;color:#aee8c3}
+#hubGoal b{font-size:clamp(14px,1.35vw,18px)}
+#hubGoal span{font-size:12px;color:#cbeadf;white-space:normal}
+#hubMenu{box-sizing:border-box;width:min(660px,95vw);max-width:none;max-height:94dvh;padding:0 clamp(12px,3vw,24px) 20px}
+:is(#hubMenu,#townWallet,#townMap,#lifePanel,#guardianNursery,#squadEditor){background:linear-gradient(145deg,#194c3c,#092c25);color:#fff7df;border:4px double #dfc27e;border-radius:16px;box-shadow:0 14px 45px #001f1780;font:600 clamp(14px,1.25vw,16px)/1.4 Pretendard,system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;scrollbar-color:#6e947c #14392f;overscroll-behavior:contain}
+:is(#hubMenu,#townWallet,#townMap,#lifePanel,#guardianNursery,#squadEditor)::backdrop{background:#031e18b8;backdrop-filter:blur(4px)}
+:is(#hubMenu,#townWallet,#townMap,#lifePanel,#guardianNursery,#squadEditor) button{touch-action:manipulation;cursor:pointer}
+#hubMenu header{position:sticky;top:0;z-index:2;background:#174436;border-bottom:1px solid #c7af73;height:auto;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:10px 0;margin:0;gap:6px}
+#hubMenu header b{font-size:1.2em}
+#hubMenu header span{color:#abe6c8;font-size:.85em}
+#hubMenu h2{font-size:1em;color:#ffdc92;margin:15px 0 7px}
+#hubMenu section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#hubMenu button{position:relative;min-width:44px;min-height:44px;border-radius:8px;background:#0e332b;color:#fff8df;border:1px solid #558572;padding:8px;display:flex;justify-content:center;align-items:center;gap:6px;font:inherit}
+#hubMenu button:hover,#hubMenu button:focus-visible{border-color:#f8de8d;background:#24664f}
+#hubMenu i{display:grid;place-items:center;font:700 20px/1 sans-serif;color:#f7d47d}
+#hubMenu :is(img,svg,i){width:27px;height:27px;object-fit:contain}
+#hubMenu small{font-size:10px;color:#ffdf92}
+#dialog .boss-book-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px}
+#dialog .boss-book-card{padding:12px;border-radius:11px;box-shadow:none}
+#dialog .boss-book-art{max-height:140px;width:100%;aspect-ratio:1.65}
+#dialog .guardian-banner{padding:14px;gap:8px;border-radius:11px}
+#dialog .guardian-banner span{order:3;width:100%}
+#dialog .guardian-card{gap:6px}
+#dialog .guardian-card :is(.raise-pet,.guardian-select),#dialog .guardian-banner button,#guardianNursery button,#squadEditor button{min-height:44px!important;touch-action:manipulation}
+#dialog .guardian-card :is(.raise-pet,.guardian-select){margin:0!important;width:100%!important}
+#dialog .boss-book-card:has([data-guardian][aria-pressed=true]){border-color:#299464;box-shadow:inset 0 0 0 2px #299464}
+#squadEditor select{min-height:43px!important}
+body.touch-running #battleReadout .meter span:last-child{font-weight:850;font-size:12px;color:#fff9e5;min-width:54px}
+body.touch-running #battleReadout .meter .line:not(.xp){height:12px;border-radius:6px}
+body.touch-running #battleReadout #hpbar{background:linear-gradient(#75eca1,#25af77)}
+body.touch-running #battleReadout :is(#autoHealToggle,#autoAttackToggle){min-height:36px!important;min-width:40px!important}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock .control{border-radius:9px!important;touch-action:none}
+body.touch-device.touch-running:not(.ipad-mode) #controlDock :is(#jump,#attack){border-radius:19px!important}
+@media(orientation:landscape) and (max-height:520px){
+ body.touch-device.touch-running:not(.ipad-mode) #controlDock{--pad:85px;gap:4px!important}
+}
+@media(max-width:880px),(max-height:530px){
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-right,.lobby-left){width:108px;gap:6px!important}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-left,.lobby-right) button.lobby-destination{height:44px!important;gap:5px;padding:4px 6px!important}
+ html body #game #dialog #lobbyWorld .lobby-destination-art{width:23px;height:23px;flex-basis:23px}
+ html body #game #dialog #lobbyWorld .lobby-destination-art :is(img,svg){height:23px!important;width:23px!important}
+ #lobbyWorld .lobby-destination b{font-size:12px!important}
+ html body #game #dialog #lobbyWorld #hubGoal{padding:5px 8px!important;gap:1px}
+ #hubGoal :is(small,span){font-size:11px}
+}
+@media(max-width:620px){
+ #hubMenu section>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hubMenu button{padding:6px;font-size:13px}
+ #hubMenu small{display:none}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-right,.lobby-left){width:78px;top:51%!important}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-left,.lobby-right) button.lobby-destination{flex-direction:column!important;height:57px!important;gap:3px;justify-content:center}
+ #lobbyWorld .lobby-top .lobby-crystal-slot{position:absolute;left:0;right:auto;top:76px;width:min(50%,208px)}
+ #hubGoal b{font-size:13px}
+ #dialog .boss-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #dialog .boss-book-card{padding:7px}
+ #dialog .boss-book-card :is(.guardian-card,.boss-book-top,.boss-book-count){font-size:12px}
+}
+@media(max-width:370px){#dialog .boss-book-grid{grid-template-columns:1fr}}
+@media(max-height:430px) and (orientation:landscape){
+ #lobbyWorld .lobby-top .lobby-crystal-slot{width:100%;max-width:210px}
+ #hubGoal span{display:none}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-right,.lobby-left){top:47%!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hubMenu[open],#guardianNursery[open],#squadEditor[open],#townMap[open]{animation:hubIn .2s ease-out}
+ #townMap .built svg{transition:transform .22s ease}
+ #townMap .built:is(:hover,[aria-pressed=true]) svg{transform:translateY(-4px)}
+ @keyframes hubIn{from{opacity:0;translate:0 7px}}
+}
+@media(max-width:620px) and (max-height:680px){
+ #hubGoal span,#hubGoal em{display:none}
+ html body #game #overlay.splash #dialog #lobbyWorld .lobby-destinations:is(.lobby-left,.lobby-right) button.lobby-destination{height:47px!important}
+}
+#townMap .town-sites .hub-produced small{background:#ffdf88;color:#233922;border-radius:6px;padding:2px 5px}
+@media(prefers-reduced-motion:no-preference){
+ #townMap .hub-produced svg{animation:produce 2.7s ease-in-out var(--delay) infinite}
+ @keyframes produce{50%{translate:0 -3px;filter:drop-shadow(0 1px 5px #fff090aa)}}
+}

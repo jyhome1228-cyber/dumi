@@ -54,7 +54,8 @@ const DumiTown=(()=>{
   const b=document.createElement('button'),p=progress(records);
   b.id='townOpen';b.type='button';b.textContent='듀미 마을 · '+p.label+'  〉';
   b.setAttribute('aria-label','듀미 마을 재건 '+p.label);old.replaceWith(b);
-  b.onclick=()=>open(images)
+  b.onclick=()=>open(images);
+  DumiHub.mount(world)
  }
  function open(images){
   if(mode!=='ready'||document.getElementById('townMap'))return;
@@ -70,6 +71,19 @@ const DumiTown=(()=>{
    '<div class="town-sites">'+places.map(([n,name],i)=>'<button data-site="'+i+'" aria-pressed="false" class="'+(i<level?'built':'planned')+'" style="--delay:'+i*55+'ms">'+icon(i)+'<b>'+name+'</b><small>'+(i<level?'완공':n+'종')+'</small></button>').join('')+'</div></section>'+
    '<div class="town-track"><i style="width:'+(100*count/46)+'%"></i></div><footer><div aria-live="polite"></div><button id="townGo"></button></footer>';
   document.body.append(d);
+  function markRewards(){
+   const {rows,done}=DumiLife.status(records,Date.now());
+   d.querySelectorAll('.built[data-site]').forEach(b=>{
+    const i=+b.dataset.site,row=rows.find(r=>r.name===places[i][1]);
+    const text=i===5&&done?'귀환 완료':row?.units?'수령 ×'+row.units:'완공';
+    b.classList.toggle('hub-produced',text!=='완공');
+    const badge=b.querySelector('small');
+    if(badge.textContent!==text)badge.textContent=text
+   })
+  }
+  markRewards();
+  const badgeTimer=setInterval(markRewards,2000);
+  d.addEventListener('close',()=>clearInterval(badgeTimer),{once:true});
   DumiLife.bind(d);d.querySelector('#walletOpen').onclick=openTownWallet;
   const go=d.querySelector('#townGo');
   function select(i){
