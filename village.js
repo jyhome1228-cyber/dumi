@@ -237,33 +237,7 @@ function mountVillage(world,images,active,party,fallback=false){
 // Side-view main village. All destinations delegate to the existing account-aware buttons.
 
 // Draw the selected permanent job from the existing 1120x560 lineup.
-const streetForms=new Map();
-function streetPortrait(form){
- if(streetForms.has(form))return streetForms.get(form);
- const task=new Promise((resolve,reject)=>{
-  const sheet=new Image();
-  sheet.onerror=reject;
-  sheet.onload=()=>{
-   try{
-    const [x,y,w,h]=[[26,286,168,160],[210,216,222,230],[452,152,268,294],[726,60,378,386]][form];
-    const canvas=document.createElement('canvas');
-    canvas.width=w;canvas.height=h;
-    const ctx=canvas.getContext('2d');
-    ctx.drawImage(sheet,x,y,w,h,0,0,w,h);
-    const frame=ctx.getImageData(0,0,w,h),p=frame.data;
-    for(let i=0;i<p.length;i+=4){
-     const blue=p[i+2],green=p[i+1];
-     if(blue>green+8&&blue>p[i]+24)p[i+3]=Math.max(0,Math.min(255,(108-blue)*8));
-    }
-    ctx.putImageData(frame,0,0);
-    resolve(canvas.toDataURL())
-   }catch(err){reject(err)}
-  };
-  sheet.src='assets/dumi-jobs.webp'
- });
- streetForms.set(form,task);
- return task
-}
+function streetPortrait(form){return Promise.resolve(DumiCollection.image(form,1))}
 let streetPosition=.5;
 function mountStreet(world,images,active,party){
  const host=document.createElement('div');
@@ -370,7 +344,7 @@ function mountStreet(world,images,active,party){
   sprite.src=q('.hero img').src=url;
   sprite.alt=hero.name;
   actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
- }).catch(()=>streetForms.delete(hero.form));
+ }).catch(()=>{sprite.src=images[1]});
  const bg=q('.sky');
  bg.onload=()=>{
   if(!world.isConnected)return;
@@ -490,7 +464,7 @@ function mountStreet(world,images,active,party){
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
    signs.forEach(b=>b.style.top=Math.max(80-top,H*.545)+'px');
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-cam)+'px,'+top+'px,0)';
-   const size=.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
+   const size=.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
    shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
    party.wear?.(sprite,jobArt?1:a);

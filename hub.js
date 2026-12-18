@@ -119,7 +119,7 @@ const DumiHub=(()=>{
   function bosses(){bossBookFilter='all';openRecords('bosses')}
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/crystal.webp">',bosses);
   left.append($('squadOpen'),$('enhanceOpen'));
-  $('squadOpen').querySelector('img').src='assets/dumi/leaf0.webp';
+  $('squadOpen').querySelector('img').src=DumiCollection.image(DumiRecords.journey(records).form,1);
   $('enhanceOpen').querySelector('img').src='assets/crystal.webp';
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>openMissions());
   right.append($('lobbyGift'));
