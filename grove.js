@@ -349,7 +349,8 @@ function openGrove(wreck=false){
  }
  function hurt(amount){
   if(free?.revive||elapsed<hitAt||elapsed<immuneUntil||elapsed<hopEnd||elapsed<dashEnd||whaleActive())return;
-  if(DumiTalents.block())return;
+  if(guardianTick?.block()||DumiTalents.block())return;
+  guardianTick?.hurt();
   me.hitTime=elapsed;hitAt=elapsed+(hero&&!wreck&&bossMob?.hp>0 ? .9 : 1.05);impact(me,'#ff8566');if(free){
    const loss=Math.round(Math.max(2,Math.ceil(Math.min(16,amount*.65)-state.defenseBonus))*9)/10;
    state.hp=Math.max(0,Math.round((state.hp-loss)*10)/10);popup('체력 −'+loss,'#ffb0a5');window.DumiAudio?.play('hurt');
@@ -379,6 +380,8 @@ function openGrove(wreck=false){
   setTimeout(()=>el.remove(),540)
  }
  function applyStrike(e,power,kind,slam,angle){
+  if(kind==='blast'||kind==='stomp')guardianTick?.thaw(e);
+  if(mode!=='running')return;
   const crit=DumiTalents.active&&kind==='blast'&&Math.random()<.12;
   const mult=(crit?1.75:1)*(e===bossMob&&!fight&&elapsed<e.weakUntil?1.3:1);
   if(crit)window.DumiAudio?.play('gift-crit');

@@ -22,30 +22,32 @@ const DumiGuardians=(()=>{
    art:c?bossArt(+id):id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp'}
  }
  function current(r){
-  const g=info(r,r.guardianId);return g?.rank?g:null
+  return info(r,DumiSquad.slots(r)[0])
  }
  function toggle(id){
   const g=info(records,id);
   if(!g?.rank||window.DumiSave?.isBusy()||runOpen)return false;
-  const prev=records.guardianId;
-  records.guardianId=current(records)?.id===g.id?null:g.id;
-  if(!DumiRecords.save(gameStorage,records)){records.guardianId=prev;return false}
+  const ids=DumiSquad.slots(records),i=ids.indexOf(g.id);
+  if(i>=0)ids.splice(i,1);else if(ids.length<2)ids.push(g.id);else{DumiSquad.open();return true}
+  const copy={...records,guardianId:ids[0]||null,guardianSecond:ids[1]||null};
+  if(!DumiRecords.save(gameStorage,copy))return false;
+  Object.assign(records,copy);
   window.DumiAudio?.play('gift-pick');return true
  }
  function progress(g){
   return g.rank===3?'최고 단계':g.rank?'다음 단계까지 '+((g.rank===1?3:7)-g.wins)+'회':'첫 격파 시 합류'
  }
  function action(r,g){
-  const selected=current(r)?.id===g.id;
-  return '<button class="guardian-select '+(selected?'secondary':'primary')+'" data-guardian="'+g.id+'" aria-pressed="'+selected+'">'+(selected?'동행 해제':'동행하기')+'</button>'
+  const ids=DumiSquad.slots(r),selected=ids.includes(g.id);
+  return '<button class="guardian-select '+(selected?'secondary':'primary')+'" data-guardian="'+g.id+'" aria-pressed="'+selected+'">'+(selected?'동행 해제':ids.length===2?'편성 변경':'동행하기')+'</button>'
  }
  function card(r,id){
   const g=info(r,id);
-  return '<div class="guardian-card"><strong>'+g.skill+(g.rank?' · '+g.rank+'단계':'')+'</strong><span>'+g.desc+'</span><small>'+progress(g)+'</small>'+(g.rank?action(r,g):'')+'</div>'
+  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · '+g.rank+'단계':'')+'</strong><span>'+g.desc+'</span><small>'+progress(g)+'</small>'+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
-  const g=current(r);
-  return '<div class="guardian-banner"><b>'+(g?g.name+' 동행 중 · '+g.skill:'함께할 수호자를 선택하세요')+'</b><span>던전 1~20에서 한 마리가 5초마다 지원해요. 1·3·7회 격파 시 성장해요.</span></div>'
+  const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
+  return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'함께할 수호자를 선택하세요')+(combo?' · '+combo[2]:'')+'</b><span>던전 1~20 · 최대 2마리 동행 · 1·3·7회 격파 시 성장</span><button class="primary" data-squad>전투 편성</button></div>'
  }
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
@@ -53,6 +55,7 @@ const DumiGuardians=(()=>{
   return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+' · '+g.rank+'단계</small><b>'+g.name+' · '+g.skill+'</b><span>'+g.desc+'</span><span>'+(hidden?'보스 도감에서 동행 선택':progress(g))+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
  function bind(panel,refresh){
+  if(panel.querySelector('[data-squad]'))panel.querySelector('[data-squad]').onclick=DumiSquad.open;
   panel.querySelectorAll('[data-guardian]').forEach(btn=>btn.onclick=()=>{
    if(!toggle(btn.dataset.guardian)){btn.textContent='잠시 후 다시 시도';return}
    if(refresh)refresh();
@@ -61,59 +64,115 @@ const DumiGuardians=(()=>{
   })
  }
  function summon({me,node,paint,targets,dist,land,strike,calm}){
-  const g=current(records);if(!g)return null;
-  const el=node('guardian-pet'),pet={u:me.u-65,v:me.v-30,el};
-  el.style.setProperty('--aura',g.color);el.setAttribute('aria-label',g.name+' 동행');
-  const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
-  img.src=g.art||'assets/crystal.webp';el.append(img);paint(pet);
-  let next=2,side=-1;
-  const flights=[];
-  function fire(to,from,delay){
-   const orb=node('guardian-orb');orb.hidden=true;orb.style.setProperty('--aura',g.color);
-   flights.push({to,u:from.u,v:from.v,at:elapsed+delay,orb})
+  const ids=DumiSquad.slots(records);if(!ids.length)return null;
+  const combo=DumiSquad.pair(ids)?.[2],fx=DumiSquad.support(DumiSquad.current(records));
+  const pets=ids.map((id,i)=>{
+   const g=info(records,id),el=node('guardian-pet'),side=i?1:-1;
+   el.style.setProperty('--aura',g.color);el.setAttribute('aria-label',g.name+' 동행');
+   const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
+   img.src=g.art||'assets/crystal.webp';el.append(img);
+   const pet={g,el,img,side,u:me.u+65*side,v:me.v-30,next:2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:1+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
+   paint(pet);return pet
+  });
+  const flights=[],ticks=[];
+  let shield=false,recharge=12;
+  const valid=q=>q.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0);
+  const live=q=>valid(q)&&targets().includes(q);
+  function fire(pet,to,from,delay,skill,awake){
+   const orb=node('guardian-orb');orb.hidden=true;orb.style.setProperty('--aura',pet.g.color);
+   if(!skill)orb.classList.add('small-shot');
+   if(awake)orb.classList.add('awake-shot');
+   flights.push({pet,to,u:from.u,v:from.v,at:elapsed+delay,orb,skill,awake})
   }
-  return dt=>{
-   if(me.u<110)side=1;else if(me.u>180)side=-1;
-   const a=1-Math.exp(-10*dt);
-   pet.u+=(me.u+side*62-pet.u)*a;pet.v+=(me.v-28-pet.v)*a;
-   paint(pet);
-   const valid=q=>q.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0);
-   if(elapsed>=next){
-    const list=targets().filter(q=>valid(q)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v)).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b));
-    const first=list[0];next=elapsed+(first?5:.25);
-    if(first){
-     el.dataset.casts=String((+el.dataset.casts||0)+1);
-     if(!calm)img.animate([{scale:1},{scale:1.18},{scale:1}],{duration:380});
-     fire(first,pet,0);
-     if(g.type==='heal'){const gain=healHP(state,4);if(gain)popup(g.skill+' +'+gain,'#adffce')}
-     if(g.type==='burst'||g.type==='chain'){
-      const chain=g.type==='chain';let origin=first;
-      for(let j=1;j<(chain?3:4);j++){
-       const q=list.slice(1).find(t=>dist(origin,t)<(chain?240:148)&&land.clear(origin.u,origin.v,t.u,t.v));
-       if(!q)break;
-       fire(q,origin,chain?j*.3:.3);list.splice(list.indexOf(q),1);if(chain)origin=q
-      }
+  function thaw(q){
+   if(combo!=='열충격'||!(q.frostMark>elapsed))return;
+   q.frostMark=0;popup(combo,'#ffbd80');
+   for(const other of targets().filter(o=>o!==q&&valid(o)&&dist(o,q)<150&&land.clear(o.u,o.v,q.u,q.v)).slice(0,4)){
+    if(mode!=='running')return;
+    strike(other,9,'skillKill')
+   }
+  }
+  function impactShot({pet,to,skill,awake}){
+   const g=pet.g;
+   thaw(to);if(mode!=='running'||!live(to))return;
+   if(skill&&g.type==='ice'){
+    to.frostMark=elapsed+1;
+    if(!to.big)to.stunnedUntil=Math.max(to.stunnedUntil||0,elapsed+1)
+   }
+   if(skill&&(combo==='심연의 침식'||combo==='화염 폭풍'&&DumiSquad.element(g.id)==='불')){
+    const area=combo==='화염 폭풍';
+    const list=area?[to,...targets().filter(o=>o!==to&&valid(o)&&dist(o,to)<145&&land.clear(o.u,o.v,to.u,to.v)).slice(0,3)]:[to];
+    for(const victim of list)ticks.push({victim,next:elapsed+1,left:3,power:area?3:4});
+    popup(combo,area?'#ffd292':'#deb3ff')
+   }
+   strike(to,skill?(g.power+fx.power)*(awake?2:1):(pet.close?5:3)+g.rank,'skillKill')
+  }
+  function update(dt){
+   if(combo==='수호의 축복'&&elapsed>=recharge){
+    shield=true;recharge=elapsed+12;popup(combo,'#ffeca2')
+   }
+   const ride=whaleActive(),a=1-Math.exp(-dt*11);
+   let list;
+   for(const p of pets){
+    const {g,img,el,side}=p;
+    const lunge=p.until>elapsed&&live(p.target);
+    let x=me.u+side*(ride?114:65),y=me.v-(ride?48:26);
+    if(x<40||x>1560){x=me.u-side*46;y-=72}
+    if(lunge){x=p.target.u+side*38;y=p.target.v-12}
+    p.u+=(x-p.u)*a;p.v+=(y-p.v)*a;paint(p);
+    if(elapsed<Math.min(p.next,p.basic))continue;
+    list??=targets().filter(q=>valid(q)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v)).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b));
+    const first=list[0],skill=elapsed>=p.next;
+    if(!first){p.next=Math.max(elapsed+.2,p.next);p.basic=Math.max(elapsed+.2,p.basic);continue}
+    if(!calm)img.animate([{scale:1},{scale:skill?1.24:1.1},{scale:1}],{duration:300});
+    if(!skill){
+     p.basic=elapsed+2.6;
+     if(p.close){p.until=elapsed+.32;p.target=first}
+     fire(p,first,p,0,false,false);
+     continue
+    }
+    p.next=elapsed+fx.period;el.dataset.casts=String(++p.casts);
+    const awake=g.rank===3&&p.casts%3===0;
+    if(awake)popup('각성 · '+g.skill,'#ffe28b');
+    fire(p,first,p,0,true,awake);
+    const heal=(g.type==='heal'?4:0)+fx.heal;
+    if(heal){const gain=healHP(state,heal);if(gain)popup(g.skill+' +'+gain,'#adffce')}
+    if(g.type==='burst'||g.type==='chain'){
+     const chain=g.type==='chain',remaining=list.slice(1);let origin=first;
+     const limit=chain?(combo==='감전'?5:3):4;
+     for(let j=1;j<limit;j++){
+      const q=remaining.find(t=>dist(origin,t)<(chain?240:148)&&land.clear(origin.u,origin.v,t.u,t.v));
+      if(!q)break;
+      fire(p,q,origin,chain?j*.3:.3,true,awake);remaining.splice(remaining.indexOf(q),1);if(chain)origin=q
      }
     }
    }
+   for(let i=ticks.length-1;i>=0;i--){
+    const d=ticks[i];
+    if(!live(d.victim)){ticks.splice(i,1);continue}
+    if(elapsed<d.next)continue;
+    d.next+=1;if(!--d.left)ticks.splice(i,1);
+    strike(d.victim,d.power,'skillKill');if(mode!=='running')return
+   }
    for(let i=flights.length-1;i>=0;i--){
-    const {to,u,v,at,orb}=flights[i],t=Math.min(1,(elapsed-at)/.3);
+    const flight=flights[i],{to,u,v,at,orb}=flight,t=Math.min(1,(elapsed-at)/.3);
     if(t<0)continue;
     if(!valid(to)||t>=1){
      orb.remove();flights.splice(i,1);
-     if(valid(to)&&targets().includes(to)){
-      if(!to.big&&g.type==='ice')to.stunnedUntil=Math.max(to.stunnedUntil||0,elapsed+1);
-      strike(to,g.power,'skillKill',false,Math.atan2(to.v-v,to.u-u));
-      if(mode!=='running')return
-     }
+     if(live(to))impactShot(flight);
+     if(mode!=='running')return;
      continue
     }
-    orb.hidden=false;
+    orb.hidden=flight.pet.close&&!flight.skill;
     const x=u+(to.u-u)*t,y=v+(to.v-v)*t;
     orb.style.transform='translate3d('+x+'px,'+(y-52-40*Math.sin(Math.PI*t))+'px,0)';
     orb.style.zIndex=Math.round(y)+5
    }
   }
+  update.thaw=thaw;
+  update.hurt=()=>{if(!calm)for(const p of pets)p.img.animate([{rotate:'0deg'},{rotate:p.side*16+'deg',opacity:.65},{rotate:'0deg'}],{duration:240})};
+  update.block=()=>{if(!shield)return false;shield=false;immuneUntil=elapsed+.7;popup('수호의 축복 · 방어','#fff5a5');window.DumiAudio?.play('gift-block');return true};
+  return update
  }
  return {info,current,card,header,reward,bind,summon}
 })();
