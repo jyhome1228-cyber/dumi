@@ -61,7 +61,7 @@ const DumiTown=(()=>{
  function open(images){
   if(mode!=='ready'||document.getElementById('townMap'))return;
   const {owned,level,label,next}=progress(records),count=owned.length;
-  const pets=[...Array.from({length:15},(_,i)=>i+6),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g.wins);
+  const pets=[...Array.from({length:15},(_,i)=>i+6),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g.owned);
   const friends=pets.filter(g=>g.hatched),egg=pets.find(g=>!g.hatched);
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();

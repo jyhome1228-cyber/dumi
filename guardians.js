@@ -1,4 +1,4 @@
-// Ownership follows the existing boss ledger. Only the active slot is additional save data.
+// Combat rank follows victories. Recruitment is tracked independently.
 const DumiGuardians=(()=>{
  const catalog=new Map([
   ['6',['서리 숨결','ice']],['7',['파도 고리','burst']],['8',['용암탄','strike']],
@@ -36,10 +36,11 @@ const DumiGuardians=(()=>{
   window.DumiAudio?.play('gift-pick');return true
  }
  function progress(g){
-  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'첫 격파 시 알 획득'
+  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'격파하면 인연 맺기 1회'
  }
  function action(r,g){
-  if(!g.hatched)return DumiGrowth.button(g);
+  if(!g.owned)return '';
+  if(g.egg)return DumiGrowth.button(g);
   const ids=DumiSquad.slots(r),selected=ids.includes(g.id);
   return '<button class="guardian-select '+(selected?'secondary':'primary')+'" data-guardian="'+g.id+'" aria-pressed="'+selected+'">'+(selected?'동행 해제':ids.length===2?'편성 변경':'동행하기')+'</button>'
  }
@@ -51,13 +52,52 @@ const DumiGuardians=(()=>{
   const ids=DumiSquad.slots(r),combo=DumiSquad.pair(ids);
   return '<div class="guardian-banner"><b>'+ (ids.map(i=>info(r,i).name).join(' + ')||'최대 2마리 동행 가능')+(combo?' · '+combo[2]:'')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
+ function bondPanel(g,hidden=false,book=false){
+  const messages={friend:'인연을 맺었어요!',complete:'조각 20개 완성! 함께 모험해요.',piece:'조각 1개를 얻었어요!',miss:'이번에는 인연이 닿지 않았어요.'};
+  const message=messages[g.outcome];
+  const hint=g.owned?'이제 레벨 1부터 함께 성장해요.':g.attempts?'바로 합류 5% · 조각 1개 45% · 획득 없음 50%':'다시 쓰러뜨리면 한 번 더 시도할 수 있어요.';
+  const button=g.attempts?'<button class="primary" data-bond="'+g.id+'">인연 맺기'+(g.attempts>1?' ('+g.attempts+'회 남음)':'')+'</button>':g.owned&&!hidden&&!book?action(records,g):'';
+  return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
+   <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
+   <small>${message||'수호자와 인연 맺기'}</small><b>${g.name}${g.owned?' 합류':''}</b>
+   ${g.owned?'':`<span>보스 조각 ${g.pieces} / 20 · 20개를 모으면 합류</span><progress max="20" value="${g.pieces}" aria-label="보스 조각"></progress>`}
+   <span>${hint}</span></div>${button}</div>`
+ }
  function reward(r,id,hidden=false){
   const g=info(r,id);if(!g?.rank)return '';
-  const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 획득'):'영혼 조각 +1';
-  const hint=hidden?'보스 도감에서 키울 수 있어요.':!g.hatched?'부화하면 함께 싸울 수 있어요.':g.level<10?'레벨 10에 배우는 기술 · '+g.skill:g.skill+' · '+g.desc;
+  if(!g.owned||['friend','complete'].includes(g.outcome))return bondPanel(g,hidden);
+  const title=g.wins===1?(g.hatched?'부화 완료':'수호자 알 보유'):'영혼 조각 +1';
+  const hint=hidden?'보스 도감에서 키울 수 있어요.':g.egg?'부화하면 함께 싸울 수 있어요.':g.level<10?'레벨 10에 배우는 기술 · '+g.skill:g.skill+' · '+g.desc;
   return '<div class="guardian-reward"><img src="'+(g.art||'assets/crystal.webp')+'" alt=""><div><small>'+title+(g.legend?' · 별빛 왕관 보유':'')+'</small><b>'+g.name+(g.hatched?' · 레벨 '+g.level:'')+'</b><span>'+hint+'</span></div>'+(hidden?'':action(r,g))+'</div>'
  }
+ function bindBonds(panel){
+  panel.querySelectorAll('[data-bond]').forEach(btn=>{
+   const id=btn.dataset.bond,box=btn.closest('.bond-box'),owner=records,entry=records.guardianGrowth?.[id];
+   btn.onclick=()=>{
+    if(!btn.isConnected||btn.disabled||owner!==records||records.guardianGrowth?.[id]!==entry||runOpen||window.DumiSave?.isBusy())return;
+    btn.disabled=true;
+    const copy=DumiGrowth.befriend(records,id,Math.random());
+    if(!copy||!DumiRecords.save(gameStorage,copy)){
+     btn.disabled=false;box.querySelector('small').textContent='저장하지 못했어요. 다시 시도해 주세요.';return
+    }
+    Object.assign(records,copy);
+    const g=info(records,id),book=box.dataset.book==='true',hidden=box.dataset.hidden==='true';
+    const sheet=box.closest('.boss-sheet');
+    box.outerHTML=bondPanel(g,hidden,book);
+    if(book){
+     sheet.dataset.changed='yes';
+     if(g.owned)sheet.querySelector('.guardian-card').outerHTML=card(records,id);
+     bindBonds(sheet);
+     if(g.owned)bind(sheet,()=>{sheet.close()});
+    }else if(hidden)bindBonds(panel);else bind(panel);
+    const next=(sheet||panel).querySelector(`[data-bond="${id}"]`);
+    if(next){next.disabled=true;setTimeout(()=>{if(next.isConnected)next.disabled=false},550)}
+    window.DumiAudio?.play(g.owned?'forge-win':g.outcome==='piece'?'gift-pick':'pickup')
+   }
+  })
+ }
  function bind(panel,refresh){
+  bindBonds(panel);
   panel.querySelectorAll('[data-raise]').forEach(b=>b.onclick=()=>DumiGrowth.open(b.dataset.raise));
   if(panel.querySelector('[data-squad]'))panel.querySelector('[data-squad]').onclick=DumiSquad.open;
   panel.querySelectorAll('[data-guardian]').forEach(btn=>btn.onclick=()=>{
@@ -205,5 +245,5 @@ const DumiGuardians=(()=>{
   update.block=()=>{if(!shield)return false;shield=false;immuneUntil=elapsed+.7;popup('수호의 축복 · 방어','#fff5a5');window.DumiAudio?.play('gift-block');return true};
   return update
  }
- return {info,current,card,header,reward,bind,summon}
+ return {info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

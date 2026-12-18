@@ -1,20 +1,39 @@
-// Existing recruits keep their signature skill. New drops have an explicit egg record.
+// Legacy wins remain owned. New victories grant a chance to recruit.
 const DumiGrowth=(()=>{
  const clamp=(x,max=999999)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
  function read(r,id,wins){
   const raw=r.guardianGrowth?.[id];
-  const hatched=!!wins&&raw?.egg!==true;
+  // Old wins without a growth entry remain owned. Only new encounters carry wild.
+  const owned=!!wins&&!raw?.wild,egg=owned&&raw?.egg===true,hatched=owned&&!egg;
+  const pieces=clamp(raw?.pieces,19),attempts=owned?0:clamp(raw?.attempts,wins);
   const xp=hatched?clamp(raw?raw.xp:900,2800):0;
   const bond=hatched?clamp(raw?.bond,100):0;
   const awake=hatched&&xp===2800&&raw?.awake===true;
   const level=awake?30:hatched?1+Math.floor(xp/100):0;
   const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
-  return {hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
+  return {owned,egg,pieces,attempts,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
  }
  function drop(r,id){
   const g=DumiGuardians.info(r,id);if(!g?.rank)return;
-  if(g.wins===1)r.guardianGrowth={...r.guardianGrowth,[id]:{egg:true,xp:0,bond:0}};
-  else r.soulPieces=clamp(clamp(r.soulPieces)+1)
+  const raw=r.guardianGrowth?.[id];
+  if(raw?.lastWin===g.wins)return;
+  let entry;
+  if(g.wins===1||raw?.wild){
+   entry={wild:true,pieces:g.pieces,attempts:g.attempts+1};
+  }else{
+   r.soulPieces=clamp(clamp(r.soulPieces)+1);
+   entry={...raw,xp:g.xp,bond:g.bond,awake:g.awake,outcome:'soul'};
+  }
+  r.guardianGrowth={...r.guardianGrowth,[id]:{...entry,lastWin:g.wins}}
+ }
+ function befriend(r,id,roll){
+  const g=DumiGuardians.info(r,id);
+  if(!g?.attempts||g.owned||!(roll>=0&&roll<1))return null;
+  const direct=roll<.05,fragment=!direct&&roll<.5,pieces=g.pieces+Number(fragment);
+  const entry=direct||pieces===20
+   ?{xp:0,bond:0,awake:false,outcome:direct?'friend':'complete'}
+   :{wild:true,pieces,attempts:g.attempts-1,outcome:fragment?'piece':'miss'};
+  return {...r,guardianGrowth:{...r.guardianGrowth,[id]:{...entry,lastWin:g.wins}}}
  }
  function settle(r,s,result){
   if(s.mapStage<1||s.mapStage>20||s.fieldSession||s.growthReport||!['cleared','dead'].includes(result))return;
@@ -69,7 +88,7 @@ const DumiGrowth=(()=>{
   return '<span class="growth-art" data-form="'+g.form+'" style="--aura:'+g.color+'">'+crest(g)+(g.hatched?'<img src="'+(g.art||'assets/crystal.webp')+'" alt="'+g.name+'">':'<i class="guardian-egg"></i>')+'</span>'
  }
  function upgrade(r,id,kind){
-  const g=DumiGuardians.info(r,id);if(!g?.rank)return null;
+  const g=DumiGuardians.info(r,id);if(!g?.owned)return null;
   const entry={xp:g.xp,bond:g.bond,awake:g.awake};
   const copy={...r,guardianGrowth:{...r.guardianGrowth,[id]:entry}};
   if(kind==='hatch'&&!g.hatched)return copy;
@@ -83,7 +102,7 @@ const DumiGrowth=(()=>{
   return null
  }
  function open(id){
-  if(runOpen||document.querySelector('#guardianNursery[open]'))return;
+  if(!DumiGuardians.info(records,id)?.owned||runOpen||document.querySelector('#guardianNursery[open]'))return;
   const d=document.createElement('dialog');d.id='guardianNursery';d.setAttribute('aria-label','수호자 키우기');document.body.append(d);
   let changed=false;
   function draw(message=''){
@@ -146,5 +165,5 @@ const DumiGrowth=(()=>{
   };
   draw();d.showModal()
  }
- return {read,drop,settle,report,button,portrait,open,upgrade,decorate}
+ return {read,drop,befriend,settle,report,button,portrait,open,upgrade,decorate}
 })();
