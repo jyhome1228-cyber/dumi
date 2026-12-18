@@ -575,20 +575,12 @@ function openGrove(wreck=false){
   }
   if(kills)popup('연쇄 처치 ×'+kills,'#ffe58c')
  }
- function hitNumber(e,amount,crit){
-  if(!DumiTalents.active||amount<=0||elapsed<(e.numberAt||0)&&!crit)return;
-  e.numberAt=elapsed+.12;
-  const el=node('gift-hit'+(crit?' critical':''));
-  el.textContent=(crit?'✦ ':'')+Math.round(amount*10)/10;
-  el.style.left=e.u+'px';el.style.top=(e.v-(e.big?145:75))+'px';
-  setTimeout(()=>el.remove(),540)
- }
  function applyStrike(e,power,kind,slam,angle){
   if(kind==='blast'||kind==='stomp')guardianTick?.thaw(e);
   if(mode!=='running')return;
-  const crit=DumiTalents.active&&kind==='blast'&&Math.random()<.12;
-  const mult=(crit?1.75:1)*(e===bossMob&&!fight&&elapsed<e.weakUntil?1.3:1);
-  if(crit)window.DumiAudio?.play('gift-crit');
+  const crit=dumiCritical();
+  const mult=(crit?2:1)*(e===bossMob&&!fight&&elapsed<e.weakUntil?1.3:1);
+
   // A volley may defeat a whole pack on one tick. Keep all damage and drops
   // synchronous, but share the existing particle plane for overlapping hits.
   const compact=!wreck&&!e.big&&!e.golden&&e!==bossMob&&++hitVisuals>(reducedFX?3:6);
@@ -597,18 +589,21 @@ function openGrove(wreck=false){
   if(fight&&e===bossMob){if(mode==='running'){
     const before=e.hp;
     fight.damage((kind==='blast'?10*doomTraitMultiplier()+playerAttackBonus():power)*mult,kind);
-    hitNumber(e,before-e.hp,crit)
+    dumiHit(e,before-e.hp,crit,field)
    }return}
   if(wreck){
    if(mode!=='running')return;
    // Timed assistance applies only to bosses, never to score or kill quotas.
    if(e.big&&elapsed>120)power*=1+Math.min(.65,(elapsed-120)/90);
+   const hpBefore=e.hp;
+   power*=mult;
    impact(e,'#aeffff');
    if(liquid)raid.liquidHit(e,power,kind);
    else if(giant)giantHit(raid,e,power);
    else if(factory)factoryHit(raid,e,power,kind,bolts);
    else if(e===boss)nativeAbyssDamage(power);
    else {const idx=raid.crabs.indexOf(e);if(idx<0)return;e.hp-=power;mobMeter(e.el,e.hp,e.maxHp);if(e.hp<=0){raid.crabs.splice(idx,1);dropLoot(e);e.el.remove();state.kills++}}
+   dumiHit(e,hpBefore-e.hp,crit,field);
    return
   }
   const i=enemies.indexOf(e);if(i<0)return;
@@ -627,8 +622,8 @@ function openGrove(wreck=false){
   if(growth&&!fieldRaid&&e.big&&elapsed>38)power*=1+Math.min(1,(elapsed-38)/20);
   const before=e.hp;
   if(e.mobHits)e.flinch=elapsed+.19;
-  const killed=damageEnemy(i,kind==='chain'||kind==='mount'?'skillKill':kind,power*mult,true,compact,kind==='mount');
-  if(!compact)hitNumber(e,Math.min(before,before-e.hp),crit);
+  const killed=damageEnemy(i,kind==='chain'||kind==='mount'?'skillKill':kind,power*mult,true,compact,kind==='mount',crit);
+  if(!compact||crit)dumiHit(e,before-e.hp,crit,field);
   if(!killed&&e===bossMob)DumiTalents.stagger(e,say);
   if(killed&&gift('drain')&&state.hp>0)healHP(state,gift('drain'))
  }
@@ -1461,3 +1456,41 @@ function setMapPalette(key){
  if(tone)root.style.setProperty('--map-tone',tone);
  else root.style.removeProperty('--map-tone');
 }
+
+function dumiCritical(){return Math.random()<.20}
+function dumiHit(e,amount,crit,field){
+ if(!(amount>0)||!Number.isFinite(amount))return;
+ if(crit)window.DumiAudio?.play('gift-crit');
+ const local=field&&Number.isFinite(e.u)&&Number.isFinite(e.v);
+ const rect=local?null:e.el?.getBoundingClientRect();
+ if(!local&&!rect)return;
+ const host=local?field:document.body;
+ const rows=(e.hitRows||[]).filter(n=>n.isConnected);
+ if(rows.length>=5)rows.shift().remove();
+ const n=document.createElement('div');
+ n.className='dyumi-hit'+(crit?' is-critical':'');
+ n.dataset.value=String(Math.round(amount*100)/100);
+ n.textContent=n.dataset.value;
+ n.style.position=local?'absolute':'fixed';
+ n.style.left=(local?e.u:rect.left+rect.width/2)+'px';
+ n.style.top=(local?e.v-(e.big?145:75):rect.top)+'px';
+ host.append(n);
+ rows.push(n);e.hitRows=rows;
+ let lift=0;
+ for(let i=rows.length-1;i>=0;i--){
+  rows[i].style.marginTop=-lift+'px';
+  lift+=rows[i].classList.contains('is-critical')?33:26;
+ }
+ setTimeout(()=>n.remove(),720)
+}
+(()=>{
+ const css=document.createElement('style');
+ css.textContent=`
+ .dyumi-hit{pointer-events:none;z-index:9999;white-space:nowrap;font:1000 29px/1 "Arial Black",Arial,sans-serif;letter-spacing:-.045em;color:#fff; -webkit-text-stroke:6px #291525;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #2b1124);transition:margin-top .09s ease-out;animation:dyumi-rise .7s ease-out forwards}
+ .dyumi-hit.is-critical{font-size:37px}
+ .dyumi-hit:after{content:attr(data-value);position:absolute;inset:0;color:transparent;-webkit-text-stroke:1.6px transparent;background:linear-gradient(#ff5100 12%,#ff9200 48%,#ffeb50 90%);background-clip:text;-webkit-background-clip:text}
+ .dyumi-hit.is-critical:after{background-image:linear-gradient(#da0018 8%,#ff193d 38%,#ff46a3 72%,#ffa5e5 98%)}
+ .dyumi-hit.is-critical:before{content:'';position:absolute;right:100%;top:7%;width:.8em;height:.85em;background:radial-gradient(white 38%,#ffe568 52%,#ff8700 70%);clip-path:polygon(0 4%,39% 25%,53% 0,67% 27%,99% 14%,82% 48%,100% 80%,66% 71%,46% 100%,32% 69%,0 81%,20% 48%)}
+ @keyframes dyumi-rise{0%{transform:translate(-50%,-80%) scale(.72)}14%{transform:translate(-50%,-110%) scale(1.1)}28%{transform:translate(-50%,-116%)}70%{opacity:1}100%{transform:translate(-50%,calc(-116% - 28px));opacity:0}}`;
+ document.head.append(css)
+})();
