@@ -106,7 +106,7 @@
  // Fixed integer units keep level boundaries exact across saves.
  const stepXP=330000,forms=['듀미','듀듀미','튜미','듀미크']
  function journey(r){
-  const total=num(r.journeyXP,59*stepXP),level=1+Math.floor(total/stepXP),form=Math.floor(level/20)
+  const total=num(r.journeyXP,59*stepXP),level=1+Math.floor(total/stepXP),form=level>=60?3:level>=40?2:level>=30?1:0
   return {total,level,form,name:forms[form],pct:level===60?'MAX':(Math.floor(total%stepXP*10000/stepXP)/100).toFixed(2)+'%'}
  }
  function clearXP(r,n,d){
