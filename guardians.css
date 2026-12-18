@@ -1,0 +1,37 @@
+.guardian-banner,.guardian-reward{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:12px 0;background:linear-gradient(110deg,#215846,#0b3129);color:#e5f8e9;border:1px solid #ceb574;border-radius:10px;text-align:left;word-break:keep-all;line-height:1.45}
+.guardian-banner{justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.guardian-banner b,.guardian-reward b{color:#ffe7a0;font-size:16px}
+.guardian-banner span,.guardian-reward span,.guardian-reward small{font-size:13px;color:#e0f0e5}
+.guardian-reward img{width:clamp(48px,8vw,84px);height:74px;object-fit:contain;filter:drop-shadow(0 4px 6px #031c18)}
+.guardian-reward>div{flex:1;display:grid;gap:2px}
+.guardian-card{display:flex;flex-direction:column;gap:4px;padding:10px 0 4px;word-break:keep-all;line-height:1.4}
+#dialog .boss-book-card .guardian-card{color:#244c3b;font-size:13px}
+#dialog .guardian-card strong{color:#155838;font-size:14px}
+#dialog .guardian-card small{font-size:12px;color:#6b5125;font-weight:700}
+#dialog .guardian-select{width:100%;min-height:42px;font-size:14px;padding:6px;margin:4px 0}
+#dialog .guardian-reward button{max-width:155px}
+#dialog .boss-book-card:has([data-guardian][aria-pressed=true]){box-shadow:inset 0 0 0 3px #22915b,0 2px 0 #be9d5b}
+#dialog .guardian-select[aria-pressed=true]::before{content:'✓ '}
+.guardian-pet,.guardian-orb{position:absolute;top:0;left:0;pointer-events:none}
+.guardian-pet{width:56px;height:56px}
+.guardian-pet img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #052325a6) drop-shadow(0 0 6px var(--aura));animation:guardianHover 2.2s ease-in-out infinite}
+.guardian-pet:after{content:'';position:absolute;bottom:-3px;left:12%;width:76%;height:8px;background:radial-gradient(ellipse,#fff,var(--aura) 25%,transparent 72%)}
+.guardian-orb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 15%,var(--aura) 63%,#fff);box-shadow:0 0 14px 4px var(--aura)}
+@keyframes guardianHover{0%,100%{translate:0 -5px}50%{translate:0 -12px}}
+@media(prefers-reduced-motion:reduce){.guardian-pet img{animation:none}}
+@media(max-width:580px){.guardian-reward{flex-wrap:wrap;gap:8px;padding:10px}#dialog .guardian-reward button{max-width:none}.guardian-banner b,.guardian-reward b{font-size:14px}#dialog .guardian-card span{font-size:12px}}
+.guardian-pet{transform-origin:center bottom}
+html body #game #overlay #dialog.records-panel:has(.guardian-banner)>.record-head{overflow:clip;max-width:100%;box-sizing:border-box}
+html body #game #overlay #dialog .boss-book-group>h2{color:#ffe5a0}
+html body #game #overlay #dialog .boss-book-grid .boss-book-card{background:#102f29;border:1px solid #47675a;box-shadow:none;border-radius:9px;padding:10px;color:#e5eee2}
+html body #game #overlay #dialog .boss-book-card.known{background:linear-gradient(155deg,#21503e,#102e29);border-color:#ac945e}
+html body #game #overlay #dialog .boss-book-card:has([aria-pressed=true]){border-color:#fff2ac;box-shadow:inset 0 0 0 2px #92dea0;background:#19543e}
+html body #game #overlay #dialog .boss-book-card :is(h3,.guardian-card strong,.boss-book-count strong){color:#fff1c1}
+html body #game #overlay #dialog .boss-book-card :is(p,.boss-book-top,.guardian-card,.boss-book-details,.boss-book-count){color:#d9ede1}
+html body #game #overlay #dialog .boss-book-card .guardian-card small{color:#a2e9b5}
+html body #game #overlay #dialog .boss-book-card .boss-book-art{background:radial-gradient(ellipse,#355849,#092620);aspect-ratio:auto;height:clamp(80px,14vh,145px)}
+html body #game #overlay #dialog .boss-book-card.known .boss-book-art{background:radial-gradient(ellipse,color-mix(in srgb,var(--boss-color) 38%,#163430),#08231f)}
+html body #game #overlay #dialog .boss-book-card .boss-book-count{background:#092923;border-radius:6px;padding:6px}
+html body #game #overlay #dialog .boss-book-card .guardian-card{flex:1}
+html body #game #overlay #dialog .boss-book-card .guardian-card small{margin-top:auto;padding-top:6px}
+html body #game #overlay #dialog .boss-book-card .guardian-select{font-size:13px!important;min-width:0!important}

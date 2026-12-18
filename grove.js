@@ -142,6 +142,7 @@ function openGrove(wreck=false){
   blocks.push([u-s*.40,v-s*.29,u+s*.40,v+10])
  }
  const land=villageTerrain(W,H,60,blocks,giant||liquid?giantBounds:wreck?wreckBounds:growth?meadow:null,true),me=entity('glade-player',free?W/2:792,655,96,src(0,0,false,state.color));
+ const guardianTick=DumiTalents.active?DumiGuardians.summon({me,node,paint,targets,dist,land,strike,calm}):null;
  // Foot anchors stay on the terrain. Elevation only shields against low attacks.
  const rim=node('battle-rim',root);
  rim.setAttribute('aria-hidden','true');
@@ -970,6 +971,7 @@ function openGrove(wreck=false){
   if(pendingNova){pendingNova=false;for(const e of [...targets()])strike(e,10,'skillKill');impact(me,'#ffef85')}
   routeBudget=1;indexMobs();
   for(const e of [...enemies]){updateMob(e,e.big?dt:dt*(1-.15*gift('slow')));if(mode!=='running')return}
+  guardianTick?.(dt);if(mode!=='running')return;
   updateBolts(dt);if(mode!=='running')return;
   if(!fieldRaid&&bossMob&&!enemies.includes(bossMob)){
    bossDone=true;battleCues.reset();say(bossName+' 격파! 빛의 열매가 피어났어요');

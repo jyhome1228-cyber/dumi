@@ -503,7 +503,7 @@ function end(clear,winPlayed=false){const s=state;if(!s||s.ended)return;if(s.kin
  const scale=root.DumiRecords.rewardMultiplier(s);
  s.loot.bp=s.difficulty==='easy'?Math.floor(s.loot.bp/2):s.loot.bp*scale;
  s.loot.shards*=scale;s.loot.tickets*=scale;
- r.bp=integer(r.bp)+s.loot.bp;r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets}else settleJourneyLoot(r,s,score);const previousBest=normalize(r)[s.kind].best;finishRecord(r,s.kind,score,clear,s.loot,Date.now(),s.difficulty);bridge.persist();let k=s.kind;view='result';section(k==='journey'?(clear?'클리어!':'실패!'):(clear?'도전 성공!':s.endReason==='중도 종료'?'도전 종료':'도전 실패'),resultHero(k,clear,score,normalize(r)[k].best,previousBest,s.endReason,s.breakdown)+
+ r.bp=integer(r.bp)+s.loot.bp;r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets}else settleJourneyLoot(r,s,score);const previousBest=normalize(r)[s.kind].best;finishRecord(r,s.kind,score,clear,s.loot,Date.now(),s.difficulty);bridge.persist();let k=s.kind;view='result';section(k==='journey'?(clear?'클리어!':'실패!'):(clear?'도전 성공!':s.endReason==='중도 종료'?'도전 종료':'도전 실패'),resultHero(k,clear,score,normalize(r)[k].best,previousBest,s.endReason,s.breakdown)+(clear&&root.DumiGuardians?root.DumiGuardians.reward(r,k,true):'')+
  '<section class="hc-result-loot"><div class="hc-result-subhead"><h2>획득 보상</h2><span>남은 도전 '+quota(r,k).left+'/'+limit(k)+'회</span></div>'+
  (k==='journey'&&s.collected?'<button class="hc-primary hc-reveal-button" data-reveal>수집 보상 한 번에 열기 · '+s.collected+'개</button>':'')+
  '<div class="hc-result-rewards" '+(k==='journey'&&s.collected?'data-journey-rewards hidden':'')+'>'+
