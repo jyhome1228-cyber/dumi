@@ -686,8 +686,7 @@ function paintBossRows(track,ratio){
  }
 }
 function dungeonBossHP(base,level,n=state.mapStage){
- if(Number.isInteger(n)&&n>=6&&n<=20)base*=1.1**n;
- return doubleBossHP(Math.ceil(base*({easy:.85,normal:1,hero:1.5,legend:1.85}[level]||1)))
+ return forestFinalHP(n,level,base)
 }
 function targetDuration(n,level){
  return n<6?'40~60초':level==='legend'?'120~150초':level==='hero'?'90~120초':'60~90초'
@@ -1017,7 +1016,7 @@ function launchForest(){
   return {bp,slot,crystals:f.crystals}
  }
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- frame.src='v2/index.html?forest=starGate1&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:'',bossHP:newMaps[forestId]?dungeonBossHP(newMaps[forestId].hp,state.difficulty,forestId):(forestId>=6&&forestId<=20)?dungeonBossHP(DumiExpansion.byStage(forestId).hp,state.difficulty):0,lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
+ frame.src='v2/index.html?forest=reefBalance4&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:'',bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,def:state.defenseBonus})
  mode='forest-run'
  window.DumiAudio?.setMap(newMaps[forestId]?.base||forestId);window.DumiAudio?.setMode('running')
  let done=false

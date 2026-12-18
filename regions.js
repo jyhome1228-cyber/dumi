@@ -1,13 +1,13 @@
 // Shared by the atlas and the side-scrolling battle frame.
 const newMaps=Object.fromEntries([
- ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/sea/5',-23,'산호 사이로 흘러온 난파선의 흔적을 따라가세요.'],
+ ['산호빛 여울',7,'assets/deepsea','산호지기 펄레이','v2/sea/5',-23,'산호등 듀거북을 지나 산호지기 펄레이를 만나세요.'],
  ['물안개 해협',2,'assets/wreck','해무의 미르엘','v2/mist22/8',17,'물안개 너머로 솟구치는 물기둥을 피하세요.'],
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','v2/harbor/8',-32,'부두를 지키는 듀앵커를 지나 항구의 듀라켄을 만나세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/trench/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
  ['심연의 난파선',7,'v2/wreck25/bg','심연의 듀라켄','v2/wreck25/8',0,'등불을 따라 부서진 선체로 들어가세요. 닻을 든 듀앵커 너머에 듀라켄이 숨어 있어요.'],
  ['고래의 정원',2,'v2/garden/canopy','듀웨일','v2/garden/8',0,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세린을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
  ['거꾸로 흐르는 개울',2,'v2/brook/forest','회귀의 미르엘','v2/brook/8',0,'듀리온을 지나 시간의 샘으로 향하세요. 미르엘의 파도는 지나간 길을 되짚어 돌아와요.'],
- ['멈춰 선 정오',8,'v2/eclipse/forest','듀베일','v2/eclipse/8',0,'검은 태양 아래 듀베일이 깨어났어요. 발밑의 금빛 고리가 차오르기 전에 불길을 피하세요.'],
+ ['멈춰 선 정오',8,'v2/eclipse/forest','듀베일','v2/noon/8',0,'검은 태양 아래 듀베일이 깨어났어요. 발밑의 금빛 고리가 차오르기 전에 불길을 피하세요.'],
  ['어제의 노을',2,'v2/dusk/forest','더듀웨일','v2/dusk/r2/8',0,'붉은 해가 질 때 더듀웨일의 등에 노을빛 구슬이 떠올라요. 첫 파도를 넘은 뒤 두 번째 파도에 대비하세요.'],
  ['영원의 고목',8,'v2/eternal/forest','더듀베일','v2/eternal/8',0,'영원의 고목을 지키는 백룡 더듀베일을 만나세요. 시곗바늘이 한 바퀴 돌면 빛의 결정이 솟아올라요.']
 ].map(([name,base,bg,boss,art,hue,tip],i)=>[21+i,{name,base,bg:bg+'.webp',boss,art:art+'.webp',hue,tip,hp:4200+i*320}]))
@@ -33,7 +33,7 @@ newMaps[27].mobs=['듀이슬','듀소라','듀비늘','듀리온'].map((name,i)=
 })
 
 newMaps[28].mobs=['듀알','듀카본','듀배트','듀블랙혼'].map((name,i)=>{
- const src='v2/eclipse/'+(i+2)
+ const src='v2/noon/'+(i+2)
  return {name,src,fly:src}
 })
 
@@ -99,4 +99,16 @@ function fieldBossArt(stage){
  const n=Number(stage),folder=['grove','orchardBloom','lotus','ginkgo','ember','moon','frost','sea','lava','aerie','astral'][n]||(n===15?'eclipse':'')
  const path=newMaps[n]?.art||(folder?'v2/'+folder+'/8.webp':n>=11&&n<=20?'assets/guardians/ancient-'+n+'.webp':'')
  return path?path+'?v=field126':''
+}
+
+newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
+
+// Final encounters only. The first 6 stages use their existing field scale.
+function forestFinalHP(stage,difficulty,base){
+ const n=Number(stage)
+ const factor=({easy:.85,normal:1,hero:1.5,legend:1.85})[difficulty]||1
+ if(n<6)return Math.round(.8*Math.ceil(255*1.1**n*(factor>=1.5?1.5:1)))
+ const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
+ const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
+ return Math.round(normal*factor)
 }

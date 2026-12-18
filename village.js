@@ -501,12 +501,12 @@ const forestAlbum=(()=>{
  const folders=['grove','orchard','ripple','ginkgo','ember','moon','frost','sea','lava']
  const entries=new Map(), routes={}
  const labels=['듀젤리 듀리프 듀코른','듀플리 듀비니 듀헤지','듀드롭 듀프리 듀셀린','듀루미엘 듀리안 듀브론','듀나비 듀냥 듀꼬북','듀셀리아 듀루네 듀크레센','서리날개 눈솔이 빙갑이','복실핀 루미앙 소라칸','듀플릿 듀드라 듀볼칸']
- Object.assign(labels,{11:'듀뱃 듀프로그 듀비틀',16:'듀파이어 듀플레임 듀타이거',17:'듀스톤 듀아머 듀라이노',18:'듀호크 듀울프 듀매머드',19:'듀엔젤 듀피콕 듀페가수스',20:'듀볼트 듀코브라 듀고릴라'})
+ Object.assign(labels,{9:'듀클라우 듀에어린 듀레오',10:'듀엘피 듀오르빗 듀루체',12:'듀스카라 듀네프 듀스콜피',13:'듀루미 듀미호 듀실드',14:'듀메테오 듀젤리 듀그래비',15:'듀배트 듀펜릴 듀타우로',11:'듀뱃 듀프로그 듀비틀',16:'듀파이어 듀플레임 듀타이거',17:'듀스톤 듀아머 듀라이노',18:'듀호크 듀울프 듀매머드',19:'듀엔젤 듀피콕 듀페가수스',20:'듀볼트 듀코브라 듀고릴라'})
  for(const stage of new Set([...Array.from({length:21},(_,i)=>i),...Object.keys(newMaps).map(Number)])){
   const zone=newMaps[stage], area=zone?.name||names[stage]||mapConfig(stage).name
   routes[stage]=[2,3,4].map(i=>{
    const m=zone?.mobs?.[i-2],base=zone?.base??stage
-   const id=m?.src||(stage>=9&&stage<=20?'assets/mobs/'+stage+'-'+(i-1):folders[base]?'v2/'+folders[base]+'/'+i:'v2/wood/'+(i-1))
+   const id=(stage===28?'v2/eclipse/'+i:m?.src)||(stage>=9&&stage<=20?'assets/mobs/'+stage+'-'+(i-1):folders[base]?'v2/'+folders[base]+'/'+i:'v2/wood/'+(i-1))
    if(!entries.has(id))entries.set(id,{id,name:m?.name||labels[base]?.split(' ')[i-2]||(stage===0?['새싹젤리','꼬물잎','도토리콩'][i-2]:area+' · 0'+(i-1)),areas:[]})
    const entry=entries.get(id);entry.areas.push(area);return entry
   })
@@ -518,7 +518,8 @@ const forestAlbum=(()=>{
  for(const [index,m] of pool.entries()){
   m.hue=(index*137)%360
   m.color=palette[index%palette.length]
-  m.art=m.id.replace('v2/orchard/','v2/orchardInk/').replace('v2/ripple/','v2/lotus/')+'.webp'
+  // Keep existing album and scroll IDs when changing portraits.
+  m.art=m.id.replace('v2/orchard/','v2/orchardBloom/').replace('v2/ripple/','v2/lotus/').replace('v2/eclipse/','v2/noon/').replace(/^assets\/mobs\/(9|10|15)-(\d)$/,(_,n,k)=>'v2/'+({9:'aerie',10:'astral',15:'eclipse'})[n]+'/'+(+k+1))+'.webp'
  }
  function source(stage,i){
   const m=routes[stage]?.[i-2]
