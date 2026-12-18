@@ -52,7 +52,7 @@ const battleDepth=(()=>{
  }
  function texture(img,source,size,portrait=false){
   const guardian=img.parentElement?.classList.contains('depth-boss')&&!img.parentElement.classList.contains('glade-king');
-  if((!guardian&&!portrait)||!source||source.startsWith('data:image/svg')||/\.svg($|\?)/.test(source))return;
+  if((!guardian&&!portrait)||!source||(source.startsWith('data:image/svg')&&!source.includes('data%3Aimage%2Fwebp'))||/\.svg($|\?)/.test(source))return;
   const density=Math.min(2,Math.max(1.5,devicePixelRatio||1)),target=Math.min(896,Math.ceil(size*density*1.25));
   const key='lit'+target+'|'+source;
   let pending=cache.get(key);
