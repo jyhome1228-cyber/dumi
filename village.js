@@ -241,6 +241,7 @@ function mountStreet(world,images,active,party){
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
  const root=host.attachShadow({mode:'open'});
  const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
+ const hero=DumiRecords.journey(records);
  const quick=[['dialogRecords','모험 기록실'],['squadOpen','전투 편성'],['hubLife','미션'],['freeField','자유 필드'],['hubAll','전체 메뉴']];
  root.innerHTML=`<style>
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
@@ -267,16 +268,37 @@ function mountStreet(world,images,active,party){
  .seed{position:absolute;pointer-events:none;animation:drift 6s infinite alternate ease-in-out;color:#fffac6;text-shadow:0 0 6px gold}
  @keyframes drift{to{translate:42px -55px;opacity:.1}}@keyframes shine{to{opacity:.2}}
  @media(max-width:1040px){footer button:nth-child(4),footer button:nth-child(5){display:none}}
- @media(max-width:790px),(max-height:450px){:host{font-size:13px}header{inset:7px 8px auto}button{padding:6px 10px;min-height:38px}footer{left:auto;right:8px;top:54px;bottom:auto;transform:none;padding:0}footer button:not(:last-child){display:none}.move,.enter{bottom:7px}.move{left:8px}.enter{right:8px;min-width:112px}.door{top:47%}}
+ @media(max-width:930px),(max-height:450px){:host{font-size:13px}header{inset:7px 8px auto}button{padding:6px 10px;min-height:38px}footer{left:auto;right:8px;top:54px;bottom:auto;transform:none;padding:0}footer button:not(:last-child){display:none}.move,.enter{bottom:7px}.move{left:8px}.enter{right:8px;min-width:112px}.door{top:47%}}
  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  
+ .hero{display:grid;grid-template-columns:40px auto;text-align:left;padding:5px 10px;column-gap:7px;align-items:center}
+ .hero img{width:40px;height:40px;object-fit:contain;grid-row:span 2}
+ .hero small{color:#ffe099;font-size:12px}
+ header{align-items:flex-start}
+ .move{left:max(14px,env(safe-area-inset-left));bottom:12px}
+ .move button,.jump{width:54px;height:54px;border-radius:50%;padding:0}
+ .jump{position:absolute;right:166px;bottom:14px}
+ .enter{height:56px}
+ .stick{display:none}
+ @media(pointer:coarse),(max-width:790px){
+ .move button{display:none}
+ .stick{display:grid;place-items:center;width:clamp(88px,21vh,126px);aspect-ratio:1;border-radius:50%;background:#092b2c99;border:2px solid #ffe4a8bf;touch-action:none;position:relative;color:#fff2cb;font-size:20px}
+ .stick span{text-align:center;white-space:nowrap;position:absolute;inset:0;display:grid;place-items:center}
+ .stick i{width:44%;aspect-ratio:1;border:2px solid #ffe6ae;border-radius:50%;background:radial-gradient(circle at 40% 28%,#86deba,#16725e 60%,#0e403c);box-shadow:0 4px 9px #09282080}
+ .jump{right:130px;bottom:12px}.enter{right:10px;bottom:12px;min-width:110px;padding:6px}
+ }
+ @media(max-width:1040px){footer button:last-child{display:block}footer button:nth-child(3){display:none}}
+ @media(max-width:790px),(max-height:450px){footer{top:64px}header button{padding:6px 8px}.hero{padding:4px 7px;grid-template-columns:32px auto}.hero img{width:32px;height:32px}}
+ @media(max-width:600px){header div{flex-direction:column}footer{top:141px}header div button{min-width:82px}.move{left:9px}.hero{font-size:12px}}
+ @media(max-width:375px){.hero img{display:none}.hero{grid-template-columns:auto}.jump{right:116px;width:46px;height:46px}.enter{min-width:100px;height:48px}}
  </style>
  <div class="view"><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
- <header><button data-open="townOpen">듀미 마을 · ${DumiTown.progress(records).label}</button><div><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
+ <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} · Lv.${hero.level}</b><small>전직 안내${hero.form<3?' · Lv.'+[20,40,60][hero.form]:' · 완료'}</small></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label])=>'<button data-open="'+id+'">'+label+'</button>').join('')}</footer>
- <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><button class="jump">점프</button></div>
+ <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프" role="group"><span>⌃<br>‹　　 ›<br>　</span><i></i></div></div><button class="jump">점프</button>
  <button class="enter">던전 탐험</button></div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door'),enter=q('.enter');
  sprite.src=images[1];
@@ -290,7 +312,22 @@ function mountStreet(world,images,active,party){
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
   const can=()=>active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
-  const stop=()=>{held.clear();dir=0;goal=null};
+  const stick=q('.stick'),thumb=q('.stick i');
+  let pointer=null,up=false;
+  function release(){pointer=null;up=false;dir=0;thumb.style.translate=''}
+  const stop=()=>{held.clear();release();goal=null};
+  function steer(e){
+   if(pointer!==e.pointerId)return;
+   const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width*2-1,dy=(e.clientY-r.top)/r.height*2-1;
+   const scale=r.width*.29/Math.max(1,Math.hypot(dx,dy));
+   thumb.style.translate=dx*scale+'px '+dy*scale+'px';
+   dir=Math.abs(dx)<.22?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.22)/.78);
+   if(dy<-.55&&!up){jump();up=true}
+   if(dy>-.25)up=false
+  }
+  stick.onpointerdown=e=>{if(!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
+  stick.onpointermove=steer;
+  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)release()};
   function open(id){if(can()){stop();document.getElementById(id)?.click()}}
   function interact(){if(nearest>=0)open(doors[nearest][2]);else open('hubAll')}
   function jump(){if(can()&&jumps<2){vy=.99;jumps++;window.DumiAudio?.play('jump')}}
