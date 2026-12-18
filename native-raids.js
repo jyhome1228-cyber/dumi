@@ -33,7 +33,7 @@ function startNativeRaid(kind,difficulty='normal'){
  const points=kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
- boss=null;rushReadyAt=0;grove=openGrove(true);
+ boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();grove=openGrove(true);
  resume(true);
 }
 function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+raidArt(a.kind+'-map')+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}

@@ -209,6 +209,8 @@ function openGrove(wreck=false){
  // Include the visible body and its ground position, including jumps and pads.
  function touchesPickup(o){
   const dx=o.u-me.u,dy=o.v-o.size*scaleAt(o.v)*.5-me.v;
+  // The flying rider occupies a larger, elevated silhouette.
+  if(whaleActive()&&Math.hypot(dx,dy+62)<116)return true;
   const gap=Math.max(0,dy,-dy-me.size*scaleAt(me.v)-(me.airHeight||0));
   return Math.hypot(dx,gap*1.32)<88||dist(me,o)<79
  }
@@ -317,21 +319,55 @@ function openGrove(wreck=false){
  let resized=true;
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{resized=true}):null;
  observer?.observe(game);
+ // Ease only the boss framing offset. Direct movement stays responsive.
+ let edges,cameraTime=0,zoom=1,panX=0,panY=0;
+ const bound=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  function camera(){
   const measure=resized||!observer||!lastWidth||!lastHeight;
   const w=measure?game.clientWidth:lastWidth,h=measure?game.clientHeight:lastHeight;
   resized=false;
   if(!w||!h)return;
-  if(w!==lastWidth||h!==lastHeight){lastWidth=w;lastHeight=h;scale=Math.max(w/(free?1600:W),h/H);
-   if(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom){
-    field.style.setProperty('--gorge-width',Math.max(W,w/scale)+'px')
-   }
-   field.style.width=W+'px';field.style.height=H+'px'}
-  left=Math.max(w-W*scale,Math.min(0,w*.5-me.u*scale));top=Math.max(h-H*scale,Math.min(0,h*.64-me.v*scale));
-  if(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom){
-   if(w>W*scale)left=(w-W*scale)/2;
-   top=Math.max(h-H*scale,Math.min(0,h*.67-me.v*scale))
+  const resizedView=w!==lastWidth||h!==lastHeight;
+  const base=Math.max(w/(free?1600:W),h/H);
+  if(resizedView){
+   lastWidth=w;lastHeight=h;
+   field.style.width=W+'px';field.style.height=H+'px';
+   field.style.setProperty('--gorge-width',W+'px')
   }
+  const target=bossMob?.hp>0&&bossMob.el.isConnected?bossMob:null;
+  const dt=bound(elapsed-cameraTime,0,.08),mix=resizedView||calm?1:1-Math.exp(-dt*8);
+  cameraTime=elapsed;
+  const wide=w>h,anchor=(giant||liquid||thunder||altar||wolf||titan||dark||zero||mirror||desert||mushroom) ? .67 : .64;
+  let desired=1,offsetX=0,offsetY=0;
+  if(target){
+   const size=target.size*scaleAt(target.v),radius=size*.57;
+   const dx=target.u-me.u,dy=target.v-me.v;
+   const spanX=Math.max(size*1.15,Math.abs(dx)+radius+72);
+   const spanY=Math.max(74,dy+22)-Math.min(-125,dy-size*1.12);
+   // Zoom within a limited range. Decorative edges are outside playable coordinates.
+   desired=bound(Math.min((w-24)/spanX,(h-(wide?74:120))/spanY)/base,Math.max(.8,Math.min(w/W,h/H)/base),1);
+   const unit=desired*base;
+   const bx=dx*unit,by=dy*unit;
+   const reach=Math.max(0,w*.5-radius*unit-12);
+   offsetX=bound(bound(-bx*.36,-reach-bx,reach-bx),-w*.32,w*.32);
+   const head=(wide?Math.min(52,h*.21):100)-by+size*unit*1.1;
+   const feet=h-(wide?30:65)-by;
+   offsetY=bound(Math.min(feet,Math.max(head,h*(wide?.71:.61)-by*.24)),h*.32,h*.84)-h*anchor
+  }
+  zoom+=(desired-zoom)*mix;panX+=(offsetX-panX)*mix;panY+=(offsetY-panY)*mix;
+  if(!target&&zoom>.999){zoom=1;panX=panY=0}
+  scale=base*zoom;
+  const fit=(p,extent)=>extent<0?bound(p,extent,0):extent/2;
+  left=fit(w*.5+panX-me.u*scale,w-W*scale);
+  top=fit(h*anchor+panY-me.v*scale,h-H*scale);
+  if(zoom<1&&!edges){
+   edges=node('arena-edges');
+   edges.setAttribute('aria-hidden','true');
+   const art=getComputedStyle(field,'::before').backgroundImage;
+   if(art.includes('url('))edges.style.background=art+' center / 100% 100%';
+   for(let i=0;i<4;i++)node('edge-copy',edges)
+  }
+  if(edges&&edges.hidden!==(zoom===1))edges.hidden=zoom===1;
   field.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+scale+')';
   x=me.u/W;z=ground-me.v/H
  }
@@ -744,9 +780,9 @@ function openGrove(wreck=false){
   me.airHeight=height;
   for(let i=floorLoot.length-1;i>=0;i--){
    const q=floorLoot[i],expired=elapsed>=q.expires;
-   if(!expired&&!touchesPickup(q))continue;
+   const picked=touchesPickup(q);if(!expired&&!picked)continue;
    q.el.remove();floorLoot.splice(i,1);
-   if(!expired)DumiMarket.collect(q.loot)
+   if(picked)DumiMarket.collect(q.loot)
   }
 
   if(riding)fly(...delta,dt,height);
@@ -948,7 +984,7 @@ function openGrove(wreck=false){
     records.lifeOrbs=Math.min(999999,records.lifeOrbs+1);DumiRecords.save(gameStorage,records);
     popup('생명구슬 +1','#fff2a6');continue
    }
-   hit(o.id)
+   hit(o.id);if(mode!=='running')return
   }
   const bossDue=sweep||(elite?elapsed>=bossPlan.at:((!growth||elapsed>6)&&state.level>=5)||elapsed>21);
   if(!free&&!fieldRaid&&!bossMob&&!warn&&!bossDone&&bossDue){
@@ -967,7 +1003,7 @@ function openGrove(wreck=false){
    mob(false,spot(390)||spot(265))
   }
   if(free){
-   if(mobileAttackPointer!==null||free.auto||enemies.some(e=>dist(e,me)<300))attackGrove();
+   if(mobileAttackPointer!==null||free.auto)attackGrove();
 
   }else if(mobileAttackPointer!==null)attackGrove();else tickAutoAttack();
 

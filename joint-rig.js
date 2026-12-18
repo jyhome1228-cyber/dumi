@@ -1,7 +1,8 @@
 // One shared surface for the active boss. All pivots use coordinates inside the
 // original art, before object-fit, facing, perspective and the parent pose.
 window.DumiRig=(()=>{
- const N=40,PAD=1.36,slow=matchMedia('(prefers-reduced-motion: reduce)');
+ const lite=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
+ const N=lite?28:40,PAD=1.36,slow=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=x=>Math.max(0,Math.min(x,1));
  const smooth=x=>{const f=clamp(x);return f*f*(3-2*f)};
  const {sin,cos,PI}=Math;
@@ -155,7 +156,7 @@ window.DumiRig=(()=>{
   return {canvas,vertices,rest,
    load(q,id,face){
     const im=q.img,longest=Math.max(im.naturalWidth,im.naturalHeight);
-    const res=Math.min(768,Math.ceil(q.size*Math.min(2,devicePixelRatio||1.6)*1.48));
+    const res=Math.min(lite?512:768,Math.ceil(q.size*Math.min(2,devicePixelRatio||1.6)*1.48));
     const dim=Math.ceil(res*PAD);
     if(canvas.width!==dim){canvas.width=canvas.height=dim;gl.viewport(0,0,dim,dim)}
     this.w=im.naturalWidth/longest;this.h=im.naturalHeight/longest;
@@ -164,7 +165,10 @@ window.DumiRig=(()=>{
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bake);
     if(gl.getError()!==gl.NO_ERROR)throw Error('sprite upload');
     gl.uniform2f(size,this.w,this.h);
-    this.bones=skeleton(id,face,this.w,this.h);
+    const key=[id,face,this.w,this.h].join('/');
+    const cache=q.skinState.poses;
+    if(!cache.has(key))cache.set(key,skeleton(id,face,this.w,this.h));
+    this.bones=cache.get(key);
     for(let i=0;i<uv.length/2;i++){rest[i*3]=uv[i*2]*this.w;rest[i*3+1]=uv[i*2+1]*this.h}
     this.src=im.currentSrc
    },
@@ -192,7 +196,7 @@ window.DumiRig=(()=>{
    if(q!==owner){
     release();owner=q;
     q.el.insertBefore(canvas,im.nextSibling);canvas.style.cssText='';
-    q.skinState={u:q.u,v:q.v,t:elapsed,stride:0,speed:0,time:0};
+    q.skinState={poses:new Map(),u:q.u,v:q.v,t:elapsed,stride:0,speed:0,time:0};
    }
    const state=q.skinState;
    if(r.src!==im.currentSrc)r.load(q,id,q.drawFace||0);

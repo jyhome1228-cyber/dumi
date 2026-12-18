@@ -87,3 +87,26 @@ body.touch-running #game .hud{justify-content:flex-end}
  body.touch-device.touch-running:not(.ipad-mode) #controlDock#controlDock .control b[data-phone]::after{font-size:11px}
 }
 .result-scroll .series-goal{color:#d4f5d8;font-size:clamp(12px,1vw,15px);line-height:1.45;word-break:keep-all;padding:6px 0}
+
+/* Mirrored border beyond the arena when the camera pulls back. */
+.glade-field>.arena-edges,.arena-edges>.edge-copy{position:absolute;inset:0;pointer-events:none;background:inherit;z-index:-3}
+.glade-field>.arena-edges{clip-path:polygon(-13% -13%,113% -13%,113% 113%,-13% 113%,-13% -13%,0 0,0 100%,100% 100%,100% 0,0 0)}
+.arena-edges>.edge-copy{opacity:.65}
+.edge-copy:nth-child(1){transform:translateX(-100%) scaleX(-1)}
+.edge-copy:nth-child(2){transform:translateX(100%) scaleX(-1)}
+.edge-copy:nth-child(3){transform:translateY(-100%) scaleY(-1)}
+.edge-copy:nth-child(4){transform:translateY(100%) scaleY(-1)}
+body.touch-running #battleReadout .status-body{grid-template-rows:repeat(2,20px)}
+body.touch-running #battleReadout .status-body button:is(#autoAttackToggle,#autoHealToggle){box-sizing:border-box!important;max-height:none!important;height:44px!important;min-height:44px!important;min-width:44px!important}
+@media(orientation:landscape) and (max-height:600px){
+ body.touch-running #game.in-grove>.killChain{top:32%;left:14%;font-size:12px;padding:5px 14px}
+ body.touch-running #game.in-grove .grove-meter{font-size:10px;line-height:1.2;padding:4px 4px 9px;top:3%;bottom:auto;width:31%}
+}
+@media(max-width:590px) and (orientation:portrait){
+ body.touch-running #game.in-grove .grove-meter{top:57px;bottom:auto;width:min(84%,342px);font-size:11px;padding:5px 3px 10px}
+ body.touch-running #game.in-grove>.killChain{top:99px;left:16%;font-size:11px;padding:4px 9px}
+}
+@media(max-height:600px){
+ body.touch-running #game.in-grove .float{animation-name:short-rise!important;font-size:12px}
+ @keyframes short-rise{from{transform:translate(-50%,0)}to{transform:translate(-50%,-18px);opacity:0}}
+}

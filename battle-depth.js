@@ -1,6 +1,7 @@
 // A small, evictable display cache. SVGs stay vector, bitmaps are reconstructed
 // once at display density, with a mild luminance sharpen inside opaque regions.
 const battleDepth=(()=>{
+ const lite=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
  const cache=new Map(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
  // Preserve each traced silhouette and its palette, including the tiny eye cutouts.
  function enamel(source){
@@ -97,7 +98,7 @@ const battleDepth=(()=>{
   if(!kind)return;
   const [tint,form,weight]=motifs[kind];
   q.el.style.setProperty('--essence',tint);q.weight=weight;
-  q.motes=Array.from({length:4},()=>{
+  q.motes=Array.from({length:lite?2:4},()=>{
    const dot=document.createElement('i');dot.className='boss-mote mote-'+form;
    dot.setAttribute('aria-hidden','true');q.el.append(dot);return dot
   });
@@ -116,8 +117,8 @@ const battleDepth=(()=>{
   const dt=Math.min(.06,Math.max(0,elapsed-(q.orbitTime??elapsed)));
   q.orbitTime=elapsed;
   const t=q.angleFX=(q.angleFX||0)+dt*(.55+q.weight*.024+3*c*c);
-  for(let i=0;i<4;i++){
-   const dot=q.motes[i],a=t+i*Math.PI/2,z=Math.sin(a),u=radius*Math.cos(a);
+  for(let i=0;i<q.motes.length;i++){
+   const dot=q.motes[i],a=t+i*2*Math.PI/q.motes.length,z=Math.sin(a),u=radius*Math.cos(a);
    const v=z*radius*.31+q.size*(.075*Math.sin(2*a+t)-.09*c);
    dot.style.transform='translate3d('+u.toFixed(1)+'px,'+v.toFixed(1)+'px,0) rotate('+(a*41).toFixed(1)+'deg) scale('+(.76+.28*z+.55*c+.24*pop).toFixed(2)+')';
    dot.style.opacity=(.62+.2*z+.18*c).toFixed(2);
@@ -199,13 +200,14 @@ const battleDepth=(()=>{
   ],{duration:cast?340:205,easing:'ease-out'})
  }
  function spark(q,color,node){
-  if(reduced.matches||!q?.img||q.sparkAt>elapsed-.09)return;
+  if(reduced.matches||!q?.img||q.sparkAt>elapsed-.09||lite&&node.lastSpark>elapsed-.09)return;
+  if(lite)node.lastSpark=elapsed;
   q.sparkAt=elapsed;
   const el=node('depth-spark');
   Object.assign(el.style,{left:q.u+'px',top:q.v+'px',zIndex:Math.round(q.v)+2,color});
   const h=Math.min(110,(q.size||84)*.42);
-  for(let i=0;i<5;i++){
-   const a=i*1.257+.35,d=44+i%3*14;
+  for(let i=0;i<(lite?3:5);i++){
+   const a=i*(lite?2.094:1.257)+.35,d=44+i%3*14;
    const part=node('spark-bit',el);
    part.animate([{transform:'translateY(-'+h+'px) scale(.4)'},{transform:'translate('+Math.cos(a)*d+'px,'+(-h+Math.sin(a)*d*.64-34)+'px)',offset:.52},{transform:'translate('+Math.cos(a)*d*1.38+'px,'+(-h+Math.sin(a)*d+13)+'px) scale(.1)',opacity:0}],{duration:350+i*18,fill:'forwards'})
   }
