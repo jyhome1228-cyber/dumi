@@ -271,6 +271,15 @@ function mountStreet(world,images,active,party){
  const root=host.attachShadow({mode:'open'});
  const doors=[[.106,'거래소','openMarket'],[.284,'듀미 강화','enhanceOpen'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
+ const emblems=[
+ 'M6 9V6Q12 0 18 6V9 M4 9L20 9 22 19 19 22H5L2 19Z M12 12L15 15 12 18 9 15Z',
+ 'M12 21V12 M12 15Q3 16 2 6Q11 5 12 15 M12 12Q12 3 22 3Q22 13 12 12 M6 21H18',
+ 'M3 20V13H7V20Z M10 20V8H14V20Z M17 20V3H21V20Z',
+ 'M12 2L15 9 22 12 15 15 12 22 9 15 2 12 9 9Z M4 3V7 M2 5H6 M20 17V21 M18 19H22',
+ 'M2 6L7 11 12 3 17 11 22 6 19 17H5Z M6 21H18 M12 11V13',
+ 'M12 7Q7 3 2 5V20Q7 18 12 22Q17 18 22 20V5Q17 3 12 7V22 M5 10L9 11 M5 14L9 15 M15 11L19 10 M15 15L19 14'
+ ];
+ function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
  const quick=[['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['album','몬스터 도감']];
  root.innerHTML=`<style>
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
@@ -331,13 +340,23 @@ function mountStreet(world,images,active,party){
  .fieldJump{position:absolute;right:16px;bottom:16px;border-radius:50%;width:64px;height:64px;padding:0}
  @media(max-width:900px){.fieldJump{bottom:74px;right:10px;width:50px;height:50px}}
  @media(max-width:620px){.fieldJump{bottom:108px}}
+ footer{isolation:isolate;border:2px solid #ebc778;border-radius:16px;padding:5px;gap:3px;background:linear-gradient(#235448,#092a27);box-shadow:0 0 0 2px #342516,inset 0 0 0 2px #775329,0 6px 16px #03171699}
+ footer:before,footer:after{content:"";position:absolute;top:50%;width:10px;height:10px;transform:translateY(-50%) rotate(45deg);border:2px solid #ffdf8a;background:linear-gradient(120deg,#b7ffe1,#18b58b 50%,#055049);box-shadow:0 0 0 2px #694324;pointer-events:none}
+ footer:before{left:-7px}footer:after{right:-7px}
+ footer button:nth-child(n){display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:13px;line-height:1.2;min-width:0;width:clamp(78px,6.4vw,98px);min-height:61px;padding:5px 3px;border-radius:10px;background:linear-gradient(#34705a77,#123c3477);box-shadow:inset 0 1px #c8ffda35,0 2px #031f1b}
+ footer button svg{width:24px;height:24px;fill:#48dba62e;stroke:#ffe398;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #052420);pointer-events:none}
+ footer button:is(:hover,:focus-visible,:active){background:linear-gradient(#398963,#12604c);box-shadow:inset 0 0 0 1px #ffe1a0;outline:none}
+ footer button:hover svg{stroke:#b2ffe0;transform:translateY(-1px)}
+ @media(max-width:900px){footer{right:14px;left:auto;transform:none;width:min(480px,calc(100% - 168px));grid-template-columns:repeat(6,1fr)}footer button:nth-child(n){width:auto;font-size:12px;min-height:48px}footer button svg{width:19px;height:19px}.fieldJump{bottom:84px}}
+ @media(max-width:620px){footer{width:calc(100% - 112px);grid-template-columns:repeat(3,1fr);bottom:8px}footer button:nth-child(n){font-size:11px;min-height:44px;padding:2px;gap:2px}.fieldJump{bottom:121px}}
+ @media(max-height:470px) and (min-width:621px){footer button:nth-child(n){min-height:40px;padding:2px;gap:2px;font-size:11px}footer button svg{width:17px;height:17px}}
  </style>
  <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} · Lv.${hero.level}</b><small>전직 안내${hero.form<3?' · Lv.'+[20,40,60][hero.form]:' · 완료'}</small></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
- <footer>${quick.map(([id,label])=>'<button data-open="'+id+'">'+label+'</button>').join('')}</footer>
+ <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'">'+emblem(i)+label+'</button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프, 아래로 내려가기" role="group"><span>⌃<br>‹　　 ›<br>⌄</span><i></i></div></div>
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
