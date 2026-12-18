@@ -1117,7 +1117,7 @@ function openGrove(wreck=false){
     if(mode==='running'&&elapsed>=nextUI){skillUI();ui();nextUI=elapsed+.06}
    },dropLoot,...fieldSkills,rare,checkRare,attack:attackGrove,jump:jumpGrove,dash,quake,verticalTap,reset:resetControls,destroy:destroyControls,goal:()=>'',popup:popupPosition}
   }
-  const beginPhase=()=>createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root});
+  const beginPhase=()=>createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root});
   let battle=beginPhase();bossMob=boss;camera();skillUI();
   return {update(dt){
     renderBudget();

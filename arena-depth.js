@@ -150,7 +150,102 @@ function createArenaDepth(field,stage,raid,calm){
   }
   ctx.restore()
  }
+ // Charge converges on the caster. The follow-through starts at the combat event.
+ function riftCast(b,charge){
+  const p=clamp(charge),f=p?0:clamp((time-(b.releaseTime??-1))/.48);
+  if(!p&&f===1)return;
+  const h=b.size*depth(b.v),r=h*(.45+.19*(p?1-p:0)+.38*f),n=density<.7?6:12;
+  ctx.save();ctx.translate(b.u,b.v-h*.43);
+  ctx.globalAlpha=.88*(p||1-f);dirty=true;
+  if(stage===11){
+   // Spores lift clear of the cap, then drift apart.
+   for(let i=0;i<n;i++){
+    const a=tau*i/n+clock*.7,u=cos(a)*r,v=h*(-.3+.18*sin(a)-.25*f);
+    glow(u,v,18,18,tint);dot(u,v,4+i%3,'#ffe4ff');dot(u-4,v+11,2,tint)
+   }
+  }else if(stage===12){
+   ctx.rotate(clock*.55+f);
+   ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();
+   for(let i=0;i<12;i++){ctx.rotate(tau/12);line(r,0,r-(i%3?8:18),0,i%3?3:6,'#fff3b0')}
+   ctx.rotate(p*p*tau);line(.64*r,0,r,0,5,'#fffad9');dot(r,0,6,tint)
+  }else if(stage===13){
+   ctx.rotate(clock*.65+p);
+   for(let i=0;i<6;i++){
+    ctx.rotate(tau/6);ctx.save();ctx.translate(r+f*65,0);ctx.rotate(.65*(1-p)*(1-f));
+    for(const s of [-1,1]){
+     ctx.fillStyle=s>0?'#efffff':'#78bcff';ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(0,s*9);ctx.lineTo(29,0);ctx.fill()
+    }
+    ctx.restore()
+   }
+  }else if(stage===14){
+   for(const s of [-1,1]){
+    ctx.save();ctx.rotate(s*.49);ctx.scale(1,.39);
+    for(let i=0;i<n;i++){
+     const a=tau*i/n+s*clock*(1+3*p),u=cos(a)*r*1.28,v=sin(a)*r*1.28;
+     line(u,v,cos(a-s*.23)*r*1.28,sin(a-s*.23)*r*1.28,3,tint);dot(u,v,5,'#ddfff7')
+    }
+    ctx.restore()
+   }
+  }else{
+   for(const s of [-1,1]){
+    ctx.save();ctx.scale(s,1);ctx.rotate(.45*p-1.1*f);
+    for(let i=0;i<2;i++){
+     ctx.translate(18,-8);ctx.fillStyle=i?'#ff647e':'#ac6aff';ctx.beginPath();
+     ctx.moveTo(.21*r,-r);ctx.quadraticCurveTo(1.6*r,-.28*r,.54*r,.84*r);
+     ctx.quadraticCurveTo(1.27*r,-.23*r,.21*r,-r);ctx.fill()
+    }
+    ctx.restore()
+   }
+  }
+  ctx.restore()
+ }
+ function abyss(b,rage,shield,until,zones){
+  if(calm)return;
+  const lean=density<.7,h=b.size*depth(b.v),c=shield?1:clamp(1-until/.55);
+  const col=rage?'#ef82ff':'#64ecff',steps=lean?10:18;
+  ctx.save();ctx.globalAlpha=.87;
+  // Two trailing arms with a travelling bend and a luminous inner ridge.
+  for(const s of [-1,1]){
+   let x=b.u+s*h*.36,y=b.v-h*.12;
+   for(let i=1;i<=steps;i++){
+    const k=i/steps,a=clock*(rage?3.9:2.6)-k*4+s;
+    const u=b.u+s*h*(.36+.32*sin(k*2.1)+.075*k*sin(a)+.06*c*k);
+    const v=b.v-h*(.12+k*(.39+.22*c)+.095*k*cos(a)-.09*sin(k*6));
+    const w=3+h*.079*(1-k);
+    line(x,y,u,v,w+3,'#0a1a40');line(x,y,u,v,w,rage?'#5d367b':'#185678');
+    line(x-s*w*.29,y,u-s*w*.29,v,w*.14,col);
+    if(!lean&&i%2)dot(u,v,w*.12,'#bbefff');
+    x=u;y=v
+   }
+   glow(x,y,14+c*22,14+c*22,col);dot(x,y,3+c*3,'#efffff')
+  }
+  if(shield){
+   const r=139+clamp((shield.end-time)/2)*105;
+   for(let i=0;i<12;i++){
+    const a=i*tau/12+clock;
+    line(shield.u+r*cos(a),shield.v+r*.76*sin(a),shield.u+(r+15)*cos(a),shield.v+(r+15)*.76*sin(a),4,'#93ffdb')
+   }
+  }
+  for(const q of zones){
+   const t=time-q.fire;
+   if(t<-.5)continue;
+   const spin=q.type==='vortex'||q.type==='cloud';
+   if(!spin&&(t<0||t>.48))continue;
+   for(let i=0;i<(lean?5:10);i++){
+    const a=i*2.4+clock*(spin?3:0);
+    if(spin){
+     const r=q.r*(1-((clock+i*.31)%1));
+     dot(q.u+r*cos(a),q.v+r*.76*sin(a),3+i%3,q.type==='cloud'?'#c791ff':col)
+    }else{
+     const f=t/.48,x=q.u+q.r*cos(a)*(.25+.68*f),y=q.v+q.r*.35*sin(a)-4*f*(1-f)*(38+i*7);
+     line(x,y,x-6*cos(a),y+12*(1-2*f),4*(1-f)+1,'#bbfaff')
+    }
+   }
+  }
+  ctx.restore()
+ }
  function guardian(b,charge,stunned){
+  if(!raid&&!calm&&!stunned&&stage>=11&&stage<=15)riftCast(b,charge);
   if(spell?.naturalWidth&&!stunned){
    const h=b.size*depth(b.v),power=clamp(charge);
    if(stage===17&&b.guardUntil>time){
@@ -405,6 +500,20 @@ function createArenaDepth(field,stage,raid,calm){
    }
    return
   }
+  if(!calm&&stage>=11&&stage<=15&&r>0&&t>=0&&t<.36){
+   const f=t/.36,n=density<.7?5:10;
+   ctx.save();ctx.globalAlpha=1-f;
+   for(let j=0;j<n;j++){
+    const a=j*tau/n+f*(stage===14?2:.45),d=r*(stage===14?1-f:.45+.55*f);
+    const u=x+cos(a)*d,v=y+sin(a)*d*.76;
+    if(stage===11)dot(u,v-65*f,4+j%4,'#ffd7ff');
+    else if(stage===12)line(u,v,u-14*cos(a),v-11*sin(a),4,tint);
+    else if(stage===13)line(u,v,u+8,v-37*f,5,'#cffaff');
+    else if(stage===14)line(u,v,u+18*sin(a),v-14*cos(a),4,tint);
+    else line(u,v,u+19,v-42,4,'#ff698c')
+   }
+   ctx.restore()
+  }
   if(k==='pullZone'||k==='movingZone'||k==='slowZone'){
    if(t<0)return;
    const count=28;
@@ -426,5 +535,5 @@ function createArenaDepth(field,stage,raid,calm){
   sparks.length=0;flash=null;
   plane.width=plane.height=0;plane.remove()
  }
- return {elementReady:()=>!!spell?.naturalWidth,dispose,begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
+ return {elementReady:()=>!!spell?.naturalWidth,dispose,begin,abyss,guardian,cast,bolt,mob,zone,ring,wall,shatter}
 }

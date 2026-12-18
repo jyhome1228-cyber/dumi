@@ -2,13 +2,13 @@
 function wreckBounds(u,v){
  return arenaFloor(u,v,350,40)
 }
-function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
+function createWreck({fx,raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,impact,move,notice,field,root}){
  const art=window.DumiAbyssArt,start=elapsed;
  const deep=raid.phase===2,hp=heroHP(deep?1875:375);
  root.classList.toggle('shallows',!deep);
- const king=entity('wreck-king',800,429,deep?338:234,deep?art.abyssFront:art.normalLeft);
+ const king=entity('wreck-king',800,deep?490:429,deep?430:234,deep?art.abyssFront:art.normalLeft);
  game.classList.add('boss-active');
- boss=Object.assign(king,{big:true,c:{name:deep?'심연의 듀라켄':'듀라켄',hex:'#6ff3ff'},hp,maxHp:hp,x:.5,z:0,introUntil:start+1.25});
+ boss=Object.assign(king,{big:true,deep,c:{name:deep?'심연의 듀라켄':'듀라켄',hex:'#6ff3ff'},hp,maxHp:hp,x:.5,z:0,introUntil:start+1.25});
  bossHP();immuneUntil=Math.max(immuneUntil,start+2);
  const zones=[],tau=2*Math.PI;
  let skill=0,next=start+2,spawn=start+3,drop=start+4,volley=start+3.6,collapse=start+12,shield=null,tipEnd=0,side=1;
@@ -67,8 +67,8 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
  }
  return function tick(dt){
   const t=elapsed-start,rage=king.hp<=king.maxHp*.5,speed=(hero?1.16:1)*(rage?1.28:1);
-  king.u=800+352*Math.sin(.48*t);king.v=429+44*Math.sin(t*.83);
-  king.du=352*.48*Math.cos(.48*t);king.dv=44*.83*Math.cos(t*.83);
+  king.u=800+352*Math.sin(.48*t);king.v=(deep?490:429)+(deep?30:44)*Math.sin(t*.83);
+  king.du=352*.48*Math.cos(.48*t);king.dv=(deep?30:44)*.83*Math.cos(t*.83);
   king.x=king.u/1600;king.z=ground-king.v/900;paint(king);
   king.el.classList.toggle('rage',rage);
   if(elapsed>=tipEnd)notice.hidden=true;
@@ -103,6 +103,7 @@ function createWreck({raid,hero,me,node,entity,paint,shoot,hurt,dist,item,items,
     volley=elapsed+1.275/speed
    }
   }
+  if(deep)fx?.abyss?.(king,rage,shield,volley-elapsed,zones);
   if(deep&&elapsed>=spawn&&raid.crabs.length<(hero?6:4)){summon();spawn=elapsed+3.4/speed}
   for(const c of raid.crabs){
    const d=dist(c,me),a=Math.atan2(me.v-c.v,me.u-c.u),pace=d>340?110:d<155?-68:0;
