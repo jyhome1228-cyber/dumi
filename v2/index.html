@@ -67,12 +67,12 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 <div id="guide">← → 이동　 ↑ 점프　 ↓ + Space 아래층　 Space 이단 점프　 D 일반 공격　 F 범위 공격　 E 회복　 Shift 돌진　 S 또는 ↓↓ 내려찍기</div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
-<script src="../regions.js?v=canopy62"></script><script>
+<script src="../regions.js?v=brook73"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000,H=720
 let W,camY=0,cam=0,t=0,count=0,coins=0,paused=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const routeId=Number(params.get('stage')),whaleGarden=routeId===26,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
+const routeId=Number(params.get('stage')),brook=routeId===27,whaleGarden=routeId===26||brook,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const thunderTemple=routeId===20,celestial=routeId===19||thunderTemple,moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=celestial||moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=celestial?1.1**routeId:zone?2.1*1.08**(routeId-21):1.1**(moon?5:lava?8:sea?7:frost?6:sunset?4:gold?3:dew?2:bloom?1:0)
 if(thunderTemple){document.title='듀미 · 뇌명의 성전';$('article').firstChild.textContent='뇌명의 성전'}else if(celestial){document.title='듀미 · 천공의 제단';$('article').firstChild.textContent='천공의 제단'}else if(moon){document.title='듀미 · 달빛의 숲';$('article').firstChild.textContent='달빛의 숲'}else if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
 if(zone){document.title='듀미 · '+zone.name;$('article').firstChild.textContent=zone.name}
@@ -730,7 +730,7 @@ function waterFight(e,dist){
  if(!e.slam&&Math.abs(dist)<540&&t>=e.next){
   e.skill=(e.turn||0)%(bunny?2:3);e.turn=(e.turn||0)+1
   e.next=t+(e.enraged?1.68:2.12);e.slam=t+.9
-  e.title=whaleGarden?(bunny?['진주 소나기','해마 급강하']:['정원의 해일','하늘 폭포','시간의 소용돌이'])[e.skill]:sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
+  e.title=brook?(bunny?['거슬비','물살 가르기']:['되돌아오는 파도','역류하는 샘','회귀의 소용돌이'])[e.skill]:whaleGarden?(bunny?['진주 소나기','해마 급강하']:['정원의 해일','하늘 폭포','시간의 소용돌이'])[e.skill]:sea?(bunny?['진주 폭우','심해 급강하']:['대해일','촉수 내려찍기','심해 소용돌이'])[e.skill]:(bunny?['물방울 폭탄','퐁당 내려찍기']:['너울 파도','물기둥','소용돌이'])[e.skill]
   const mark=(kind,x,delay,life,dir=0)=>hazards.push({e,kind,x,dir,at:e.slam+delay,end:e.slam+delay+life,y:584})
   if(bunny&&e.skill===1){
    e.origin=e.x;e.to=clamp(p.x,2260,2860);mark('splash',e.to,0,.28)
@@ -755,6 +755,7 @@ function waterTick(dt){
    if(p.hit<t&&p.dash<t&&Math.hypot(p.x-o.x,p.y-32-o.y)<31){receiveHit(Math.max(1,Math.round(4*power-def)));p.hit=t+.85;o.end=t}
    continue
   }
+  if(brook&&o.kind==='wave'&&!o.reversed&&t-o.at>=.8){o.reversed=true;o.dir*=-1}
   if(o.dir)o.x+=o.dir*430*dt
   if(!o.live){o.live=true;pulse(o.x,o.y,70,'#87faff')}
   if(Math.abs(p.x-o.x)>(o.kind==='eddy'?100:62)||p.y>o.y+15||p.y<o.y-(o.kind==='jet'?125:o.dir?75:45)||p.dash>t)continue
@@ -796,6 +797,7 @@ function gardenWater(o){
   arc(0,0,r*(1.45-.45*v),16-5*v,0,6.29,'#fff6ceaa',1)
   if(k==='drop'){
    c.translate(0,-300+276*v*v)
+   if(brook)c.rotate(.22*Math.sin(t*7+o.x))
    plume(44+54*v,14)
    for(let i=1;i<6;i++)pearl(Math.sin(i*8+t*7)*15,-18-i*14,5-i*.65)
    pearl(0,0,21)
@@ -806,9 +808,17 @@ function gardenWater(o){
   if(k==='eddy'||k==='trail'){
    for(let i=1;i<=5;i++)arc(0,-i*3,i*r/5,i*2,t*8+i,t*8+i+4,'#cdffff',2)
   }else{
+   if(brook&&k==='jet')for(let i=0;i<14;i++){
+    const u=(i/14+age*2)%1
+    pearl(Math.cos(9*u+i)*42,-155*u,3+4*(1-u))
+   }
    if(k==='jet')plume(132*Math.min(1,q*5),46)
    if(o.dir){
     c.scale(o.dir,1)
+    if(brook){
+     label(o.reversed?'회귀':'↶',0,-98)
+     for(let i=0;i<8;i++)pearl(-8-i*10,-35+Math.sin(i+t*9)*12,7-i*.7)
+    }
     let g=c.createLinearGradient(0,-80,0,0);g.addColorStop(0,'white');g.addColorStop(.24,'#55faff');g.addColorStop(1,'#1543bdad')
     c.beginPath();c.moveTo(-85,0);c.bezierCurveTo(-13,-26,-35,-106,43,-71);c.bezierCurveTo(-6,-68,24,-15,61,0);c.fillStyle=g;c.fill()
     arc(28,-50,24,23,2,6,'#fff',4)
@@ -1134,7 +1144,8 @@ const unitScale=.7,heroWidth=93*unitScale
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
 else if(celestial)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
-if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
+if(brook)Object.assign(widths,{2:76,3:98,4:111,5:204,8:295})
+else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
  2:[[.32,.55,0,.1,.24,.16,.34,.61,.27,1,0,1],[.63,.54,.63,0,1,0,1,1,.6,.9,.55,.63]],
@@ -1272,8 +1283,9 @@ function creature(e){
    if(e.i===3)tilt=.025*Math.sin((e.travel||0)*.11)
    if(e.i===4){lift+=27+7*wave;tilt=.08*glide;stretch=1+.07*wave}
    if(e.i===5){lift+=10+4*glide;tilt=.045*glide-.14*wind}
-   if(e.i===8){lift+=20+8*glide;tilt=.024*glide-.056*wind;stretch=1+.02*wave-.05*wind}
-  }else if(e.i>=4)lift+=14
+   if(brook&&e.i===8){tilt=-.045*wind;stretch=1+.018*glide-.055*wind}
+   else if(e.i===8){lift+=20+8*glide;tilt=.024*glide-.056*wind;stretch=1+.02*wave-.05*wind}
+  }else if(e.i>=4&&!(brook&&e.i===8))lift+=14
  }else if(flying){
   lift=12+(reduced?0:5*wave)+Math.max(0,e.lift||0)
   tilt=.035*wave-.11*wind+.09*strike
@@ -1431,7 +1443,12 @@ function draw(){bars.length=0
   sky.addColorStop(0,'#ff24002b');sky.addColorStop(.28,'#ffbf2855');sky.addColorStop(.66,'#c11c0045');sky.addColorStop(1,'#50061566')
   c.fillStyle=sky
  }else c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
- for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
+ if(brook&&!reduced){
+  for(let i=0;i<40;i++){
+   const u=(i*.618+t*.14)%1,x=(i*163+W*5-cam*.23)%W+15*Math.sin(u*9+i),y=H*(1-u),r=1+i%4
+   oval(x,y,r,r,'#a9fdff91');oval(x-r*.3,y-r*.3,r*.36,r*.36,'#ffffffdc')
+  }
+ }else for(let i=0;i<60;i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!celestial&&!lava&&!sea&&!frost)sprite(7,132,587,226)
  if(mid.hp>0&&p.x>2390)label(thunderTemple?'듀보어를 격파하세요':celestial?'듀레온을 격파하세요':lava?'듀플레아를 격파하세요':sea?'펄레이를 격파하세요':frost?'설목양을 격파하세요':sunset?'듀단비를 격파하세요':moon?'듀녹티스를 격파하세요':gold?'듀오르비스를 격파하세요':dew?'듀플로아를 격파하세요':bloom?'듀블리에를 격파하세요':'듀모르를 격파하세요',2690,260)
@@ -1518,7 +1535,7 @@ async function prepare(img){
 async function startField(){
  const box=$('#loading')
  box.textContent=thunderTemple?'뇌명의 성전을 불러오고 있어요…':celestial?'천공의 제단을 불러오고 있어요…':lava?'불꽃의 협곡을 불러오고 있어요…':sea?'심해로 내려가고 있어요…':frost?'설산을 불러오고 있어요…':'숲을 불러오고 있어요…'
- try{await Promise.all([art[0],terrain,art[1],...((celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
+ try{await Promise.all([art[0],terrain,art[1],...((brook||celestial||lava||sea||frost)?[2,3,4,5,8].map(i=>art[i]):[])].map(prepare))}
  catch{
   box.innerHTML='<p>숲 이미지를 불러오지 못했어요.</p><button>다시 시도</button>'
   box.querySelector('button').onclick=startField
@@ -1526,8 +1543,8 @@ async function startField(){
  }
  if(lava||sea||frost||whaleGarden){
   const sheet=document.createElement('canvas');sheet.width=terrain.naturalWidth;sheet.height=terrain.naturalHeight
-  const ctx=sheet.getContext('2d');ctx.filter=whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
-  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
+  const ctx=sheet.getContext('2d');ctx.filter=brook?"hue-rotate(190deg) saturate(.83)":whaleGarden?"hue-rotate(60deg) saturate(1.18)":lava?'sepia(.9) saturate(2.9) hue-rotate(-29deg) brightness(.84)':sea?'hue-rotate(103deg) saturate(.8) brightness(.85)':'grayscale(1) brightness(1.55)';ctx.drawImage(terrain,0,0)
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle=brook?"#3b26634d":whaleGarden?"#00574645":lava?'#84151642':sea?'#044a6980':'#67b9ff55';ctx.fillRect(0,0,sheet.width,sheet.height)
   terrain=sheet
  }
  if(zone?.hue&&art[0].naturalWidth){
