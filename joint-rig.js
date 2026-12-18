@@ -59,14 +59,19 @@ window.DumiRig=(()=>{
    case 7:crown(.36,.16,.82);coils(.69,.88);break;
    case 8:crown(.4,.15,1.15);feet(.68,.75);break;
    case 9:crown(.28,.10,.62);wings(.42,.92);break;
-   case 10:crown(.34,.135);feet(.74,.7);break;
+   case 10:crown(.34,.135);feet(.74,.7);
+    for(const s of [-1,1])joint('veil',.5+s*.15,.47,s*.298,.14,.18,s,1);
+    break;
    case 11:for(const s of [-1,1])joint('cap',.5,.47,s*.44,-.13,.29,s,.85);feet(.79,.6);break;
    case 12:crown(.35,.12);wings(.58,.44);break;
    case 13:crown(.39,.12);wings(.69,.38);break;
    case 14:crown(.31,.105);coils(.55,.53);feet(.83,.6);break;
    case 15:crown(.38,.15);coils(.71,.72);break;
    case 16:wings(.43,1.12);for(const s of [-1,1])joint('tail',center,.58,s*.22,.31,.23,s,1);break;
-   case 17:joint('cap',.5,.37,0,-.29,.25,1,.5);feet(.68,1.1);break;
+   case 17:
+    joint('neck',.405,.68,-.29,-.109,.20,-1,1,-1,(u,v)=>smooth((.42-u)/.14)*smooth((.83-v)/.12));
+    for(const s of [-1,1])joint('leg',s<0?.5:.82,.69,s*.045,.26,.16,s,.86);
+    break;
    case 18:if(side||angled)joint('tail',.62,.51,.32,-.21,.2,1,1.16);else crown(.35,.13,.6);feet(.66);break;
    case 19:wings(.445);feet(.69,.9);break;
    case 20:crown(.36,.108,1.16);feet(.66);break;
@@ -84,6 +89,8 @@ window.DumiRig=(()=>{
    const step=sin(stride+(s===1?PI:0)),lift=Math.max(0,step);
    let a=0,z=0,tx=0,ty=0;
    switch(b.type){
+    case 'neck':a=.033*sin(t*2.3)+.145*c-.113*burst;tx=r.w*(.031*c-.038*burst);break;
+    case 'veil':a=s*(.103*sin(t*3.9+s)-.18*c+.2*burst);ty=.024*r.h*sin(t*4+s);z=s*.23*cos(t*3);break;
     case 'wing':a=s*(.27*sin(t*5.3)+.09*sin(t*10.6)-.27*c+.39*burst);z=s*(.31+.29*cos(t*5.3));break;
     case 'tip':a=s*(.22*sin(t*5.3-delay)-.13*c+.16*burst);z=s*.26*cos(t*5.3-delay);break;
     case 'horn':a=s*(.055*sin(t*2.9+s*.28)-.14*c+.18*burst);z=s*.15*sin(t*2);break;
@@ -114,6 +121,11 @@ window.DumiRig=(()=>{
    }else if(b.type==='cannon'){
     tx-=r.w*s*.051*snap;ty+=r.h*.08*slump;a+=s*.17*slump
    }
+   if(id===6&&b.type==='leg'){ty+=r.h*(-.16*c+.065*burst);a+=s*.13*c}
+   if(id===7&&b.type==='curl'){ty-=r.h*.063*c;tx+=s*r.w*(.054*burst-.028*c);a+=s*.13*sin(t*4-delay)}
+   if(id===8&&b.type==='horn'){a+=s*(.13*c-.18*burst);ty+=r.h*(.048*c-.037*burst)}
+   if(id===8&&b.type==='leg')tx+=r.w*s*.046*burst;
+   if(id===9&&b.type==='wing'){ty-=r.h*.055*c;z+=s*.26*sin(t*5.3);a+=s*.18*snap}
    const p=r.bones[b.parent];
    a*=amp;z*=amp;
    // Orthographic projection of a hinged blade, with the elbow pivot carried
@@ -229,7 +241,7 @@ window.DumiRig=(()=>{
    const lean=q.el.closest('.lean-fx');
    const changed=r.src!==im.currentSrc||state.compact!==!!lean;
    state.compact=!!lean;
-   if(changed)r.load(q,id,id>=6&&id<=10?0:(q.drawFace||0),state.compact);
+   if(changed)r.load(q,id,(id>=6&&id<=10||id===17)?0:(q.drawFace||0),state.compact);
    const dt=Math.max(0,Math.min(.075,elapsed-state.t));
    const distance=Math.min(.055,Math.hypot(q.u-state.u,q.v-state.v)/q.size);
    const frozen=q.el.classList.contains('depth-stun')||elapsed<(q.stunnedUntil||0);

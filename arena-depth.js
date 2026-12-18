@@ -12,6 +12,54 @@ function createArenaDepth(field,stage,raid,calm){
  let time=0,clock=0,dirty=false,density=0;
  const sparks=[];
  let flash=null;
+
+ // Load only the active stage's spell. The original floor indicators stay visible.
+ const elementIndex=[6,7,8,9,10,17].indexOf(stage);
+ const spell=!raid&&!calm&&elementIndex>=0?new Image():null;
+ if(spell)spell.src='assets/guardians/fx'+elementIndex+'.webp';
+ function stamp(x,y,size,alpha,rotation=0){
+  if(!spell?.naturalWidth||alpha<=0||size<=0)return;
+  dirty=true;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha*=clamp(alpha);
+  ctx.drawImage(spell,-size/2,-size*.89,size,size);ctx.restore()
+ }
+ function elemental(z,k,t){
+  if(!spell?.naturalWidth)return;
+  const {u:x,v:y,r,el}=z;
+  if(k==='groundWave'){
+   if(t<0)return;
+   if(stage===7){
+    const row=parseFloat(el.style.top);
+    if(Number.isFinite(row))for(let i=0;i<9;i++)stamp(80+i*180,row,156+13*sin(i+clock*8),.63);
+   }else{
+    const radius=stage===6?105+505*t:parseFloat(el.style.width)/2;
+    if(!(radius>0))return;
+    for(let i=0;i<12;i++){
+     const a=i*tau/12;
+     const u=x+cos(a)*radius,v=y+sin(a)*radius/1.32;
+     if(u>0&&u<1600&&v>0&&v<940)stamp(u,v,Math.min(radius*.4,68),.68,.14*sin(i+clock*5))
+    }
+   }
+   return
+  }
+  if(k==='sweep'&&t>=0){for(let j=0;j<5;j++)stamp(x,320+j*118,102,.7);return}
+  if(stage===17&&k==='columns'){
+   if(t>=0)for(let j=0;j<5;j++)stamp(x,340+j*104,Math.min(2*r,154)*clamp((t+.04)*7),.85*clamp((.68-t)*7));
+   return
+  }
+  if(!['zones','rain','columns','burst','slowZone','pullZone','movingZone'].includes(k))return;
+  const size=Math.min(208,r*1.62),fall=k==='rain'&&[8,10].includes(stage);
+  if(t<0){
+   if(fall&&t>-.48){const f=1+t/.48;stamp(x,y-318*(1-f*f),size*.87,f*.9)}
+   return
+  }
+  const lasting=['slowZone','pullZone','movingZone'].includes(k);
+  const p=clamp(t/(lasting?1:stage===7?.62:stage===17?1.05:.44));
+  const lift=fall?1:1-Math.pow(1-clamp(t*7+.1),3);
+  const alpha=lasting?.58:.91*clamp((1-p)*3);
+  stamp(x,y+size*.06,size*lift,alpha,lasting?.13*sin(clock*6):0);
+  if(t<.36)discharge(x,y,r*.77,t)
+ }
  function cast(b){
   // One flash per volley, including fan attacks. Never advance on pause.
   if(calm||flash?.at===time)return;
@@ -103,6 +151,18 @@ function createArenaDepth(field,stage,raid,calm){
   ctx.restore()
  }
  function guardian(b,charge,stunned){
+  if(spell?.naturalWidth&&!stunned){
+   const h=b.size*depth(b.v),power=clamp(charge);
+   if(stage===17&&b.guardUntil>time){
+    for(let i=0;i<6;i++){const a=clock*1.9+i*tau/6;dot(b.u+cos(a)*h*.49,b.v-h*.28+sin(a)*h*.16,5,'#97ffcd')}
+   }
+   if(power>.03){
+    for(let i=0;i<5;i++){
+     const a=i*tau/5+clock*2.7,d=h*(.56-.31*power);
+     const u=b.u+cos(a)*d,v=b.v-h*.32+sin(a)*d*.45;glow(u,v,8+power*9,6+power*7,tint);dot(u,v,2+power*2,"#fffde9")
+    }
+   }
+  }
   if(!ancient||stunned||calm)return;
   const x=b.u,y=b.v,s=b.size*depth(y),air=stage===16||stage===19;
   const pulse=clamp(charge),beat=sin(clock*(stage===16?4:4.6));
@@ -128,6 +188,7 @@ function createArenaDepth(field,stage,raid,calm){
   const mirror=el.classList.contains('mirror-blade'),rebound=el.classList.contains('reflected');
   const col=rebound?'#ff69b3':ancient?tint:b.color||tint;
   const r=(b.large?15:11)*scale,top=y-z*scale;
+  if(spell&&b.large&&!rebound)stamp(x,top,3.5*r,.85,Math.atan2(dy,dx)-Math.PI/2);
   const theta=Math.atan2(dy,dx),age=Math.max(0,time-b.born);
   const tail=calm?16:Math.min(1,age*8)*(b.large?87:58)*scale;
   if(!el.hidden){el.hidden=true;el.style.display='none'}
@@ -256,6 +317,7 @@ function createArenaDepth(field,stage,raid,calm){
   const {a,el,u:x,v:y,r}=z,t=time-z.at,k=a.kind;
   if(el.hidden||a.echo&&stage===11||t<-.62)return;
   const safe=a.safe||k==='haven'||k==='burst'&&[8,9,10,17,19].includes(stage);
+  if(!safe)elemental(z,k,t);
   if(ancient&&!calm&&!safe){
    if(stage===16&&['rain','burst'].includes(k)&&t<0){
     const p=clamp(1+t/.62),u=x+95*(1-p),v=y-305*(1-p*p);
@@ -364,5 +426,5 @@ function createArenaDepth(field,stage,raid,calm){
   sparks.length=0;flash=null;
   plane.width=plane.height=0;plane.remove()
  }
- return {dispose,begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
+ return {elementReady:()=>!!spell?.naturalWidth,dispose,begin,guardian,cast,bolt,mob,zone,ring,wall,shatter}
 }

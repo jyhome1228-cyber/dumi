@@ -1,6 +1,7 @@
 (()=>{
 // Joint coordinates in a 280-unit-wide local space. Each part rotates around its root.
 const rigs={
+17:[[103,122,'M0 60H62L88 88 111 113 93 147 68 134 52 128 0 125Z']],
 16:[
  [100,99,'M0 0H104L97 55 105 91 94 107 80 113 72 153 0 165Z'],
  [165,99,'M171 0H280V165L189 150 177 116 159 102 174 84Z'],
@@ -56,18 +57,20 @@ function draw(c,r,id,t,charge,phase){
  }
  if(id===16||id===19){limb(0,flap);limb(1,-flap)}
  if(id===16)limb(2,.09*Math.sin(t*4-.7)+.12*hit);
+ if(id===17)limb(0,.028*beat+.067*wind-.087*hit);
  if(id===18)limb(0,.052*Math.sin(t*3.6)-.09*wind);
  if(id===20)limb(1,.038*Math.sin(t*3.7));
  c.drawImage(body,0,0,280,H);
  if(id===18)limb(1,.078*wind+.018*beat-.03*hit,-4*wind-2+2*hit);
  if(id===20)limb(0,-.035*beat-.075*wind-.105*hit,3*wind+4*hit);
- const color={16:'#ff972e',18:'#7deaff',19:'#fff1ab',20:'#fff168'}[id];
+ const color={16:'#ff972e',17:'#6bffc0',18:'#7deaff',19:'#fff1ab',20:'#fff168'}[id];
  function flare(x,y,r){
   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.28,color);g.addColorStop(1,color+'00');
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
  c.globalCompositeOperation='lighter';c.globalAlpha=.18+.10*beat+.28*wind+.42*hit;
  if(id===18){flare(81,107,18);flare(145,50,20);flare(115,21,12)}
+ if(id===17){flare(176,24,21);flare(197,95,12)}
  if(id===19)flare(110,111,17);
  if(id===16)for(let i=0;i<7;i++){const v=(t*.65+i*.143)%1;flare(135+Math.sin(i*14+t)*86,H-60*v,5*(1-v))}
  if(id===20){
@@ -80,7 +83,7 @@ function draw(c,r,id,t,charge,phase){
  c.restore()
 }
 window.ancientMotion=function(img){
- const id=Number(img.src.match(/ancient-(16|18|19|20)\.webp/)?.[1]);
+ const id=Number(img.src.match(/ancient-(16|17|18|19|20)\.webp/)?.[1]);
  if(!id||!window.Path2D||matchMedia('(prefers-reduced-motion: reduce)').matches)return img;
  const el=img.parentElement,pet=el.classList.contains('guardian-pet');
  const c=document.createElement('canvas'),p=c.getContext('2d');if(!p)return img;

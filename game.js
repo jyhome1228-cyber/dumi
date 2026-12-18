@@ -660,7 +660,7 @@ function renderStages(){
  const lo=starts[atlasRegion],hi=starts[atlasRegion+1];
  body.innerHTML='<div class="atlas-list" role="group" aria-label="스테이지">'+Array.from({length:hi-lo},(_,i)=>{
   const n=lo+i;
-  return '<button data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'"><img src="'+(n>=6&&n<=10?'assets/guardians/thumb'+n+'.webp':art(n))+'" alt=""><span><small>'+mapLabel(n)+'</small><b>'+mapConfig(n).name+'</b></span><i aria-label="'+(cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김')+'">'+(cleared(n)?'✓':allowed(n)?'›':'잠김')+'</i></button>'
+  return '<button data-map="'+n+'" aria-pressed="'+(n===atlasStage)+'"><img src="'+((n>=6&&n<=10||n===17)?'assets/guardians/thumb'+n+'.webp':art(n))+'" alt=""><span><small>'+mapLabel(n)+'</small><b>'+mapConfig(n).name+'</b></span><i aria-label="'+(cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김')+'">'+(cleared(n)?'✓':allowed(n)?'›':'잠김')+'</i></button>'
  }).join('')+'</div><div class="atlas-detail"></div>';
  const detail=body.querySelector('.atlas-detail');
  function preview(){
