@@ -62,7 +62,7 @@ const DumiGuardians=(()=>{
   return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.hatched?DumiGrowth.button(g):'')+(g.rank?action(r,g):'')+'</div>'
  }
  function header(r){
-  return '<div class="guardian-banner"><b>동행 중 · '+(info(r,DumiSquad.slots(r)[0])?.name||'미편성')+'</b><button class="primary" data-squad>전투 편성</button></div>'
+  return '<div class="guardian-banner"><b>소환 대기 · '+(info(r,DumiSquad.slots(r)[0])?.name||'미편성')+'</b><button class="primary" data-squad>전투 편성</button></div>'
  }
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
@@ -161,47 +161,38 @@ const DumiGuardians=(()=>{
   if(!available.length)return null;
   const bar=document.createElement('div'),pick=document.createElement('select'),call=document.createElement('button');
   bar.className='guardian-call';
-  pick.setAttribute('aria-label','소환할 수호자');
   const chosen=available.find(g=>g.id===DumiSquad.slots(records)[0])||available[0];
-  pick.add(new Option(chosen.name,chosen.id));pick.style.pointerEvents="none";pick.tabIndex=-1;
-  const el=node('guardian-pet'),icon=document.createElement('img');
-  icon.src=chosen.art;icon.alt=chosen.name;el.append(icon);
-  el.style.cssText='--aura:'+chosen.color+';width:64px;height:64px;pointer-events:none';
-  const buddy={el,u:me.u-60,v:me.v-18};
-  paint(buddy);state.guardianParty=[chosen.id];
+  pick.setAttribute('aria-label',chosen.name+' 자동 소환');
+  pick.add(new Option(chosen.name+' · 자동','auto'));
+  pick.add(new Option(chosen.name+' · 수동','manual'));
+  try{pick.value=localStorage.getItem('dumi-boss-mode')==='manual'?'manual':'auto'}catch{}
+  pick.onchange=()=>{try{localStorage.setItem('dumi-boss-mode',pick.value)}catch{}};
+  const valid=q=>q?.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0);
+  const reachable=q=>valid(q)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v);
   call.type='button';call.textContent='소환 V · MP 50';call.title='15초간 소환 · 사용 후 30초 뒤 재사용';
   bar.append(pick,call);root.append(bar);
   bar.onpointerdown=e=>e.stopPropagation();
   let active=null,end=0,ready=0;
   function cast(){
-   if(active||elapsed<ready||!sceneInputReady()||state.hp<=0||playerStunned()||!info(records,pick.value)?.hatched)return;
+   if(active||elapsed<ready||!sceneInputReady()||state.hp<=0||playerStunned()||!info(records,chosen.id)?.hatched)return;
    if(!DumiStats.spend(50))return;
-   active=begin([pick.value]);setPetHidden(el,true);end=elapsed+15;ready=elapsed+30;
-   if(!state.guardianParty.includes(pick.value))state.guardianParty.push(pick.value);
-   popup(info(records,pick.value).name+' 소환!','#ffe491');labels()
+   active=begin([chosen.id]);end=elapsed+15;ready=elapsed+30;
+   if(!state.guardianParty.includes(chosen.id))state.guardianParty.push(chosen.id);
+   popup(chosen.name+' 소환!','#ffe491');labels()
   }
   function labels(){
    const label=active?'소환 중 '+Math.ceil(end-elapsed)+'초':elapsed<ready?'대기 '+Math.ceil(ready-elapsed)+'초':'소환 V · MP 50';
    if(call.textContent!==label)call.textContent=label;
-   call.classList.toggle("no-mana",state.mp<50);call.disabled=elapsed<ready;pick.disabled=!!active
+   call.classList.toggle("no-mana",state.mp<50);call.disabled=elapsed<ready
   }
   call.onclick=cast;
   document.addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey)cast()},opts);
-  function setPetHidden(pet,hidden){
-   if(pet.hidden===hidden)return;
-   pet.hidden=hidden;
-   if(hidden)pet.style.setProperty('display','none','important');
-   else pet.style.removeProperty('display')
-  }
+  let scanAt=0;
   function tick(dt){
    if(active&&elapsed>=end){active.dispose();active=null}
-   const hideBuddy=!!active||whaleActive();
-   setPetHidden(el,hideBuddy);
-   if(!active){
-    const a=1-Math.exp(-7*dt);
-    buddy.u+=((me.u<85?me.u+62:me.u-62)-buddy.u)*a;
-    buddy.v+=(me.v-14+4*Math.sin(elapsed*3)-buddy.v)*a;
-    paint(buddy)
+   if(!active&&pick.value==='auto'&&elapsed>=ready&&elapsed>=scanAt&&state.mp>=50&&sceneInputReady()){
+    scanAt=elapsed+.15;
+    if(targets().some(reachable))cast()
    }
    active?.(dt);labels()
   }
@@ -217,12 +208,12 @@ const DumiGuardians=(()=>{
    const img=document.createElement('img');img.alt='';img.onerror=()=>{img.onerror=null;img.src='assets/crystal.webp'};
    img.src=g.art||'assets/crystal.webp';el.append(img);
    const pet={g,el,img:window.ancientMotion?.(img)||img,source:img,side,u:me.u+65*side,v:me.v-30,next:g.level<10?Infinity:elapsed+2+(combo==='열충격'?(g.type==='ice'?0:.6):i*.6),basic:elapsed+.4+i*.4,casts:0,close:['ice','burst'].includes(g.type)};
-   setPetHidden(el,Number(g.id)<6&&whaleActive());
+
    paint(pet);return pet
   });
   const flights=[],ticks=[];
   let shield=false,recharge=12;
-  const valid=q=>q.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0);
+
   const live=q=>valid(q)&&targets().includes(q);
   function fire(pet,to,from,delay,skill,awake){
    if(!delay)pet.source.strike?.();
@@ -284,17 +275,24 @@ const DumiGuardians=(()=>{
     shield=true;recharge=elapsed+12;popup(combo,'#ffeca2')
    }
    const ride=whaleActive(),a=1-Math.exp(-dt*11);
-   let list;
+   const list=targets().filter(reachable).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b));
    for(const p of pets){
     const {g,img,el,side}=p;
-    setPetHidden(el,Number(g.id)<6&&ride);
+
     const lunge=p.until>elapsed&&live(p.target);
-    let x=me.u+side*(ride?114:65),y=me.v-(ride?48:26);
-    if(x<40||x>1560){x=me.u-side*46;y-=72}
+    const foe=list[0];
+    let x=p.u,y=p.v;
+    if(foe){
+     const fraction=p.close?.82:.44;
+     x=me.u+(foe.u-me.u)*fraction;
+     y=me.v+(foe.v-me.v)*fraction-(ride?84:40);
+     if(Math.abs(x-me.u)<55)x+=me.u<140?80:-80;
+     y=Math.max(90,y)
+    }
     if(lunge){x=p.target.u+side*38;y=p.target.v-12}
     p.u+=(x-p.u)*a;p.v+=(y-p.v)*a;paint(p);
     if(elapsed<Math.min(p.next,p.basic))continue;
-    list??=targets().filter(q=>valid(q)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v)).sort((a,b)=>Number(!!b.big)-Number(!!a.big)||dist(me,a)-dist(me,b));
+
     const first=list[0],skill=elapsed>=p.next;
     if(!first){p.next=Math.max(elapsed+.2,p.next);p.basic=Math.max(elapsed+.2,p.basic);continue}
     if(!calm)img.animate([{scale:1},{scale:skill?1.24:1.1},{scale:1}],{duration:300});

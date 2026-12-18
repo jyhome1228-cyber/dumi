@@ -38,14 +38,14 @@ const DumiSquad=(()=>{
   const active=slots(records)[0];
   let chosen=bosses.find(g=>g.id===active)||bosses[0];
   dialog.innerHTML=`<header><b>전투 편성</b><button data-close aria-label="닫기">×</button></header>
-   <p>${chosen?'전투에 데려갈 보스 한 마리를 선택하세요.':'보스를 수집하면 함께 전투에 나갈 수 있어요.'}</p>
+   <p>${chosen?'함께 싸울 보스 한 마리를 선택하세요.':'보스를 수집하면 함께 전투에 나갈 수 있어요.'}</p>
    <section aria-label="보유 보스">${bosses.map(g=>`<button data-boss="${g.id}" aria-pressed="${g===chosen}">
-    <img src="${g.art}" alt=""><b>${g.name}</b><small>${g.id===active?'동행 중 · ':''}Lv.${g.level}</small></button>`).join('')}</section>
+    <img src="${g.art}" alt=""><b>${g.name}</b><small>${g.id===active?'편성 중 · ':''}Lv.${g.level}</small></button>`).join('')}</section>
    <output role="status"></output><footer><button data-act="apply"></button></footer>`;
   const apply=dialog.querySelector('[data-act]'),note=dialog.querySelector('output');
   function update(){
    for(const btn of dialog.querySelectorAll('[data-boss]'))btn.setAttribute('aria-pressed',String(btn.dataset.boss===chosen.id));
-   note.textContent=chosen?'전투 중 소환 버튼 또는 V키로 공격을 요청하세요.':'';
+   note.textContent=chosen?'적이 가까워지면 자동 소환해요. MP 50 · 15초 전투 · 재사용 30초':'';
    apply.textContent=!chosen||chosen.id===active?'확인':chosen.name+' 데려가기'
   }
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
