@@ -961,6 +961,7 @@ function openGrove(wreck=false){
  }
  let manaAt=8;
  function walk(dt){
+  if(typeof DumiAutoRide==='function')DumiAutoRide(()=>targets().some(q=>q?.hp>0&&elapsed>=(q.introUntil||0)&&elapsed>=(q.rebirthUntil||0)&&dist(me,q)<580&&land.clear(me.u,me.v,q.u,q.v)));
   DumiStats.tick(dt);
   if(elapsed>=manaAt){
    manaAt=elapsed+12;

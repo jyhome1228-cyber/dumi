@@ -1228,6 +1228,7 @@ function updateWhaleUI(){const active=whaleActive(),id=active?whaleRideSpecies:(
 function whaleSound(win=false){window.DumiAudio?.play(win?'win':'summon')}
 function castWhale(){if((abyssRun&&(!machineMount()||abyssRun.machineTransitionUntil||abyssRun.clearPending))||playerStunned())return false;if(!hasMemberAccess())return false;if(mode!=='running'||rushMove||state.hp<=0||elapsed<whaleAt)return false;const id=whaleTrialRun||DumiRecords.duvkSpecies(records);if(!id||(id==='theDragon'||id==='theWhale')&&stage(state.level)!==3)return false;if(!records[id+'Owned']&&!whaleTrialRun){if(!DumiRecords.consumeWhaleTrial(records,id))return false;whaleTrialRun=id;DumiRecords.save(gameStorage,records)}whaleRideSpecies=id;whaleUntil=elapsed+rideBalance[id].duration;state.stunUntil=0;whaleAt=elapsed+rideBalance[id].cooldown;whaleNext=elapsed+mountInterval;whaleSound();const fx=document.createElement('div');fx.className='whale-summon-fx';const [left,top]=grove?grove.popup():[(x-cam)*100,(ground-z-.09)*100];fx.style.left=left+'%';fx.style.top=top+'%';fx.innerHTML='<i></i><i></i><i></i><strong>'+duvkNames[id]+' 소환!</strong>';game.append(fx);setTimeout(()=>fx.remove(),950);updateWhaleUI();return true}
 function tickWhale(w,h){
+ if(typeof DumiAutoRide==='function')DumiAutoRide(()=>!!(boss&&boss.hp>0&&Math.abs(boss.x-x)*w<580)||enemies.some(e=>Math.abs(e.x-x)*w<580));
  if(!whaleActive()||elapsed<whaleNext)return;
  whaleNext+=mountInterval;
  const spec=rideBalance[whaleRideSpecies];
