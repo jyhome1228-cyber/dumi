@@ -115,19 +115,26 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #loading:not(.reveal):before{animation:mapBloom .5s ease-in-out both}
 @keyframes mapBloom{0%,18%{opacity:0}100%{opacity:1}}
 #loading.reveal:before{mask-image:linear-gradient(102deg,transparent 36%,black 64%);mask-size:360% 100%;animation:unveil .71s cubic-bezier(.45,0,.15,1) both}
-#loading .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle .95s both}
-#loading .title:before{content:"";position:absolute;inset:-25% -45%;z-index:-1;background:radial-gradient(ellipse,#021411db,transparent 70%)}
-#loading .title b{display:flex;justify-content:center;align-items:center;gap:14px;color:#ffde8c;letter-spacing:.18em;font-size:clamp(13px,2.4vmin,19px)}
-#loading .title b:before,#loading .title b:after{content:"";height:1px;width:clamp(42px,10vw,106px);background:linear-gradient(90deg,transparent,#ecc974)}
-#loading .title b:after{transform:rotate(180deg)}
-#loading h1{margin:6px 0 9px;line-height:1.25;font-size:clamp(28px,min(8vw,8vmin),66px);letter-spacing:-.05em;color:#fff9e7}
-#loading .title span{font-size:clamp(14px,2.8vmin,22px);color:#fff3cc}
+:is(#loading,#adventureClear) .title{padding:18px 12px;text-shadow:0 2px 8px #000,0 0 30px #000;animation:mapTitle .95s both}
+:is(#loading,#adventureClear) .title:before{content:"";position:absolute;inset:-25% -45%;z-index:-1;background:radial-gradient(ellipse,#021411db,transparent 70%)}
+:is(#loading,#adventureClear) .title b{display:flex;justify-content:center;align-items:center;gap:14px;color:#ffde8c;letter-spacing:.18em;font-size:clamp(13px,2.4vmin,19px)}
+:is(#loading,#adventureClear) .title b:before,:is(#loading,#adventureClear) .title b:after{content:"";height:1px;width:clamp(42px,10vw,106px);background:linear-gradient(90deg,transparent,#ecc974)}
+:is(#loading,#adventureClear) .title b:after{transform:rotate(180deg)}
+:is(#loading,#adventureClear) h1{margin:6px 0 9px;line-height:1.25;font-size:clamp(28px,min(8vw,8vmin),66px);letter-spacing:-.05em;color:#fff9e7}
+:is(#loading,#adventureClear) .title span{font-size:clamp(14px,2.8vmin,22px);color:#fff3cc}
+#adventureClear{position:fixed;inset:0;z-index:100;display:grid;place-content:center;text-align:center;isolation:isolate;overflow:hidden;font-family:Pretendard,system-ui,sans-serif;background:radial-gradient(ellipse,#06132255,#020c19bd);animation:clearVeil .26s ease-out both}
+#adventureClear .title{position:relative;animation:clearRise .38s ease-out both}
+#adventureClear h1{text-shadow:0 3px 10px #170f09,0 0 28px #ffcf6459}
+body:has(#adventureClear)>:not(canvas,#adventureClear,script,style){visibility:hidden!important}
+@keyframes clearRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes clearVeil{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#adventureClear,#adventureClear .title{animation:none}}
 body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!important}
 @keyframes charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes breathe{from{opacity:.7}to{opacity:1;filter:drop-shadow(0 0 18px #ffce6b99)}}
 @keyframes unveil{from{mask-position:100% 0}to{mask-position:0 0}}
 @keyframes mapTitle{0%{opacity:0;transform:translateY(10px)}24%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){#loading .crest,#loading .title{animation:none}#loading.reveal:before{display:none}}
+@media(prefers-reduced-motion:reduce){#loading .crest,:is(#loading,#adventureClear) .title{animation:none}#loading.reveal:before{display:none}}
 #danger{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse closest-side,transparent 67%,#ff142510 87%,#e5001538 115%,#ac001955),linear-gradient(90deg,#eb001a70,transparent 9% 91%,#eb001a70),linear-gradient(#eb001a66,transparent 12% 88%,#eb001a66);opacity:0;transition:opacity .25s}
 #danger.low{opacity:.74}#danger.urgent{opacity:1}
 #skills #mendAuto{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;height:32px;padding:0 10px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:bold 12px system-ui;border:1px solid #ddc486}
@@ -314,12 +321,24 @@ function paintDrops(){
  }
 }
 window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,won:finalBoss.hp<=0&&paused})
+let clearTitle=null
+function showAdventureClear(){
+ if(clearTitle||endless)return
+ const box=document.createElement('div')
+ box.id='adventureClear'
+ box.setAttribute('role','status')
+ box.innerHTML='<div class="title"><b></b><h1>모험 성공!</h1><span></span></div>'
+ box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
+ box.querySelector('span').textContent=mapLabel+' · '+grade.textContent
+ document.body.append(box)
+ clearTitle=box
+}
 function finish(msg){
  if(endless)return
  if(paused)return
  paused=true;keys.clear()
  msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
- if(!linked)end.querySelector('h2').textContent=msg
+ if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
@@ -1489,7 +1508,7 @@ function step(dt){
  skillTick(dt)
  t+=dt;mp=Math.min(maxMP,mp+4*dt)
  if(endless&&!fieldStep(dt))return
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
+ if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.25&&!clearTitle)showAdventureClear();if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*.5&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
  const dx=p.rush>t?1:p.still>t?0:+has('Right')-has('Left');if(dx)p.dir=dx
