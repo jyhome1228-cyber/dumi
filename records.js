@@ -25,14 +25,30 @@
   while(rolls.length<n)rolls.push(50+Math.floor(Math.random()*51));
   return rolls.slice(0,n).reduce((sum,v)=>sum+v,0)+(s.bossPaidBP??bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty))
  }
- function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:result==='abandoned'?0:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='dead'){
+ // Lock the run's rate at entry so an in-run level up cannot change its reward.
+ function beginForestXP(records,stage,difficulty){const j=journey(records);return {start:j.total,full:clearXP(records,stage,difficulty),paid:0,kills:0}}
+ function forestKillXP(records,ledger,kills,storage){
+  if(!ledger||!Number.isSafeInteger(kills)||kills!==ledger.kills+1)return 0
+  const target=Math.floor(ledger.full*kills/50),gain=Math.min(Math.max(0,target-ledger.paid),59*stepXP-journey(records).total)
+  if(gain>0){const copy={...records,journeyXP:journey(records).total+gain};if(!save(storage,copy)){ledger.kills=kills;return 0}records.journeyXP=copy.journeyXP;ledger.paid+=gain}
+  ledger.kills=kills
+  return gain
+ }
+ function settleForestXP(records,ledger,kills,result){
+  const target=result==='abandoned'?ledger.paid:Math.max(Math.floor(ledger.full*kills/50),result==='cleared'?ledger.full:0)
+  const added=applyJourneyXP(records,Math.max(0,target-ledger.paid))
+  const before=journey({journeyXP:ledger.start}),j=journey(records),gain=ledger.paid+added.gain
+  return {...j,previous:before.level,gain,evolved:j.form!==before.form,...(result==='cleared'?{}:{kills})}
+ }
+ function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:result==='abandoned'?0:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(s.forestXP){s.journeyReward=settleForestXP(records,s.forestXP,num(run.kills),result);run.killXP=s.journeyReward.gain}
+ else if(result==='dead'){
   // Each defeat earns 2% of the current clear award per kill, capped at half.
   const kills=num(run.kills),full=clearXP(records,run.mapStage,run.difficulty)
   const amount=Math.floor(full*Math.min(kills,25)/50)
   s.journeyReward={...applyJourneyXP(records,amount),kills}
   run.killXP=s.journeyReward.gain
  }
- if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
+ if(result==='cleared'){if(!s.forestXP)s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
  function fairRandom(){const c=globalThis.crypto;if(c?.getRandomValues){const a=new Uint32Array(1);c.getRandomValues(a);return a[0]/4294967296}return Math.random()}
  const upgradeTable=[50,80,120,160,220,300,400,500,650,850].map((cost,i)=>({
   cost,rate:[90,80,75,70,65,55,45,30,30,30][i],stones:[1,1,1,2,2,2,3,3,4,5][i]
@@ -136,5 +152,5 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)

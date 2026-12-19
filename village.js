@@ -447,6 +447,18 @@ function mountStreet(world,images,active,party){
 .questBody progress{width:100%;height:7px;accent-color:#70edba}
 .questBody output{color:#ffdf91;font-weight:800}
 .questBody .note{color:#95f4c9}
+.welcomeBody{text-align:center;gap:13px}
+.welcomeBody .welcomeHero{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:14px;text-align:left}
+.localTalk .welcomeHero img{grid-row:auto;width:100%;height:100px;object-fit:contain;filter:drop-shadow(0 5px 10px #071c16)}
+.welcomeBody .welcomeHero b{font-size:19px;color:#ffecad}.welcomeBody .welcomeHero p{display:block;color:#eff8e9;margin-top:5px}
+.welcomeBody .startGift{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 0;border-block:1px solid #a7b88a55;color:#ffe6a2}
+.localTalk .startGift img{grid-row:auto;width:35px;height:35px;object-fit:contain}.welcomeBody .startGift b{font-size:23px}
+.welcomeBody .bossPreview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.welcomeBody .bossPreview>div{min-width:0;display:grid;gap:4px;justify-items:center}
+.localTalk .bossPreview img{grid-row:auto;width:100%;height:clamp(60px,13vh,104px);object-fit:contain;animation:none}
+.welcomeBody .bossPreview span{font-size:12px;color:#fff1bd}
+.welcomeBody .welcomeHint{display:block;color:#e2f0e6;font-size:13px;margin:0;line-height:1.5}
+@media(max-height:510px){.welcomeBody{gap:8px}.welcomeBody .welcomeHero{grid-template-columns:64px 1fr}.localTalk .welcomeHero img{height:64px}.welcomeBody .startGift{padding:4px 0}}
 @media(max-width:500px),(max-height:510px){.localTalk.quests{padding:13px;gap:6px}.questBody{gap:7px;font-size:14px}.questBody .story,.questBody .objective{padding:10px}.questBody .story p{font-size:14px}.questBody button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.localTalk.quests *{animation:none!important}}
  `;
@@ -701,14 +713,27 @@ function mountStreet(world,images,active,party){
   journal.onclick=()=>{if(can())board()}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
+  function showAdventureWelcome(){
+   talk.classList.add('quests');talk.querySelector('#localName').textContent='모험의 시작'
+   const body=document.createElement('section');body.className='questBody welcomeBody'
+   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>어서 와, 새로운 모험가!</b><p>듀미와 함께 숲을 탐험하고 너만의 보스 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><p class="welcomeHint">노멀 이상 던전에 도전해 보스 전리품을 모으고 보스 도감을 채워 보세요.</p><footer><button data-later>마을 둘러보기</button><button class="primary" data-start>첫 모험 시작하기</button></footer>'
+   talk.append(body);body.querySelector('[data-later]').onclick=()=>talk.close()
+   body.querySelector('[data-start]').onclick=()=>{const x=VillageMissions.list(records).find(x=>x.id==='firstForest');talk.close();if(x)go(x)}
+   stop();talk.showModal();talk.scrollTop=0
+  }
   function maybeFirstQuest(){
-   if(!can()||document.hidden)return
+   if(!active()||document.hidden||window.DumiSave?.isBusy())return
    if(VillageMissions.ensureFirst(records,gameStorage))mark()
-   if(records.firstForestQuest!=='active'||records.firstForestIntroSeen||records.totalRuns||records.runs?.length||!forestGuide.questReady())return
-   const copy={...records,firstForestIntroSeen:true}
+   if(records.firstForestQuest!=='active'||records.adventureWelcomeSeen||records.totalRuns||records.runs?.length)return
+   if(!records.progression?.welcome){
+    const copy={...records};DumiProgress.welcome(copy)
+    if(!DumiRecords.save(gameStorage,copy))return
+    Object.assign(records,copy);syncQuestHero()
+   }
+   if(!can()||!forestGuide.questReady())return
+   const copy={...records,firstForestIntroSeen:true,adventureWelcomeSeen:true}
    if(!DumiRecords.save(gameStorage,copy))return
-   Object.assign(records,copy)
-   board('첫 퀘스트를 받았어요!',0,'firstForest')
+   Object.assign(records,copy);showAdventureWelcome()
   }
   let nextQuestCheck=0;
   function interact(){

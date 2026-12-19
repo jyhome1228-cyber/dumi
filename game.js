@@ -164,7 +164,7 @@ function journeyReport(j){
  if(j?.kills!=null){
   const amount=j.gain.toLocaleString('ko-KR')
   const label=j.previous===60?'최고 레벨 달성':'처치 경험치 +'+amount+' EXP · +'+(100*j.gain/DumiRecords.stepXP).toFixed(2)+'%'
-  return '<div role="status" style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px"><b>'+label+'</b><br><small>Lv.'+j.level+' · '+j.pct+(j.kills>=25&&j.previous<60?' · 25마리 상한 도달':'')+'</small></div>'
+  return '<div role="status" style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px"><b>'+label+'</b><br><small>Lv.'+j.level+' · '+j.pct+''+'</small></div>'
  }
  if(!j)return ''
  const gain=j.gain?' · EXP +'+(100*j.gain/DumiRecords.stepXP).toFixed(2)+'%':''
@@ -1182,7 +1182,8 @@ function launchForest(){
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- const rewardXP=DumiRecords.clearXP(records,forestId,state.difficulty),rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
+ if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
+ const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
  const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
@@ -1201,6 +1202,10 @@ function launchForest(){
   const current=frame;
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
+   if(!free)current.forestKillXP=kills=>{
+    if(current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run')return 0;
+    return DumiRecords.forestKillXP(records,state.forestXP,kills,gameStorage);
+   };
   current.onerror=()=>{if(current===frame)failedEntry('전투 화면 연결이 끊겼어요.')};
   // Safari can suspend a blank iframe attached to a modal. Set a real URL before insertion.
   showEntry('모험을 준비하고 있어요…');
