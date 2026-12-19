@@ -43,6 +43,12 @@ const DumiHub=(()=>{
  }
  function result(panel,won){
   if(runOpen||state.fieldSession||window.DumiSave?.guestTrialUsed())return;
+  if(records.firstForestQuest==='done'&&state.mapStage===0){
+   const card=document.createElement('div');card.className='hunt-next';
+   card.innerHTML='<div><b>첫 퀘스트 완료!</b><span>마을에 돌아가 첫 수호자와 아이템 보상을 받아 보세요.</span></div><button class="secondary">보상 받으러 가기</button>';
+   card.querySelector('button').onclick=()=>returnMain(false);
+   panel.querySelector('.result-scroll')?.append(card);return
+  }
   const n=state.mapStage,g=n>=6&&n<=20?DumiGuardians.info(records,n):null;
   const pinned=target();
   let title,detail,label,action;

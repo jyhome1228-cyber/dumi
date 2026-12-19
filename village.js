@@ -156,7 +156,14 @@ const VillageMissions=(()=>{
   if(!row.active)q.active=true
   else{
    if(row.count<row.goal)return false
-   if(id==='firstForest')copy.firstForestQuest='claimed'
+   if(id==='firstForest'){
+    copy.firstForestQuest='claimed'
+    copy.fieldBag={...r.fieldBag};copy.fieldSeen={...r.fieldSeen}
+    DumiRecords.addItem(copy,'drop01',1)
+    if(!DumiGrowth.read(r,'0',Number(r.forestWins?.[0])||0).owned){
+     copy.guardianRosterV2={...r.guardianRosterV2,'0':{...r.guardianRosterV2?.[0],wild:false,summoned:true,xp:0,bond:0,awake:false}}
+    }
+   }
    else if(row.p)q[id.startsWith('week')?'week':'day'].claimed|=row.bit
    else {q.index++;q.active=false;q.count=0}
    copy.bp+=row.bp
@@ -664,7 +671,7 @@ function mountStreet(world,images,active,party){
    if(starter){
     firstTask.dataset.done=String(done)
     firstTask.querySelector('span').textContent=done?'완료 · 보상 받기 ›':'이지 · 모험 시작 ›'
-    firstTask.onclick=()=>{if(can()){if(done)board('',first.owner,first.id);else go(first)}}
+    firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
    travel.hidden=starter||!(first.stage!=null&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
    journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
@@ -706,7 +713,7 @@ function mountStreet(world,images,active,party){
    const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks[0]
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
-   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')
+   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 생명의 핏방울 1개 · 듀포레온':'')
    const map=story?mapConfig(x.stage).name:''
    const goal=story?x.title:x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
    const request=[
@@ -759,6 +766,7 @@ function mountStreet(world,images,active,party){
     syncQuestHero()
     if(!x.active)return board('의뢰를 수락했어요.',owner,x.id)
     window.DumiAudio?.play(hero.level>lv?'level':'gift-pick')
+    if(x.id==='firstForest')return showFirstForestReceipt(x)
     board((hero.level>lv?'레벨 업! ':'')+hero.name+' Lv.'+hero.level+' · '+hero.pct,owner,x.id,{task:x})
    }
    if(!talk.open){stop();talk.showModal()}
@@ -767,27 +775,54 @@ function mountStreet(world,images,active,party){
   journal.onclick=()=>{if(can())board()}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
+  let firstQuestPresented=false,firstRewardPresented=false
+  function showFirstForestReceipt(task){
+   talk.classList.add('quests');talk.querySelector('#localName').textContent='첫 퀘스트 완료!'
+   const body=talk.querySelector('.questBody')||document.createElement('section')
+   body.className='questBody welcomeBody';if(!body.isConnected)talk.append(body)
+   const guest=!window.DumiSave?.isSignedIn()
+   body.innerHTML='<div class="welcomeHero"><img src="v2/grove/8.webp" alt="듀포레온"><div><b>듀포레온 · 수집 완료!</b><p>초보자의 숲 수호자가 보스 도감에 등록되었어요. 수집 효과도 적용돼요.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>획득한 보상</small><b>+'+task.bp.toLocaleString()+' BP</b><p>EXP +'+Number((task.xp*100/DumiRecords.stepXP).toFixed(3))+'%</p></div></div><div class="startGift"><img src="assets/drops/drop01.png" alt=""><div><small>아이템 획득 · 보관함에 추가</small><b>생명의 핏방울 × 1</b></div></div><p class="welcomeHint">'+(guest?'회원가입하면 지금까지의 레벨, BP, 아이템과 듀포레온을 계정에 저장해 다른 기기에서도 이어서 모험할 수 있어요.':'새로운 숲에 도전하고 더 많은 수호자를 모아 보세요.')+'</p><footer><button data-later>계속 모험하기</button>'+(guest?'<button class="primary" data-signup>회원가입하고 저장하기</button>':'')+'</footer>'
+   body.querySelector('[data-later]').onclick=()=>talk.close()
+   body.querySelector('[data-signup]')?.addEventListener('click',()=>{talk.close();window.DumiSave?.openGuestGate(true)})
+   if(!talk.open){stop();talk.showModal()}talk.scrollTop=0
+  }
   function showAdventureWelcome(){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='모험의 시작'
    const body=document.createElement('section');body.className='questBody welcomeBody'
-   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>어서 와, 새로운 모험가!</b><p>듀미와 함께 숲을 탐험하고 너만의 보스 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><p class="welcomeHint">노멀 이상 던전에 도전해 보스 전리품을 모으고 보스 도감을 채워 보세요.</p><footer><button data-later>마을 둘러보기</button><button class="primary" data-start>첫 모험 시작하기</button></footer>'
-   talk.append(body);body.querySelector('[data-later]').onclick=()=>talk.close()
-   body.querySelector('[data-start]').onclick=()=>{const x=VillageMissions.list(records).find(x=>x.id==='firstForest');talk.close();if(x)go(x)}
+   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>듀미의 숲에 온 걸 환영해!</b><p>듀미와 함께 숲을 탐험하고 나만의 수호자 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><p class="welcomeHint">던전을 탐험해 경험치와 BP를 모으고, 노멀 이상에서 전리품과 수호자를 수집해요. 먼저 간단한 조작법을 알아볼까요?</p><footer><button class="primary" data-start>튜토리얼 시작하기</button></footer>'
+   talk.append(body);body.querySelector('[data-start]').onclick=()=>talk.close()
+   const owner=records
+   talk.addEventListener('close',()=>{
+    if(records!==owner||!host.isConnected)return
+    const copy={...records,adventureWelcomeSeen:true}
+    if(DumiRecords.save(gameStorage,copy))Object.assign(records,copy)
+   },{once:true})
    stop();talk.showModal();talk.scrollTop=0
   }
   function maybeFirstQuest(){
-   if(!active()||document.hidden||window.DumiSave?.isBusy())return
+   if(!active()||document.hidden||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||!can())return
    if(VillageMissions.ensureFirst(records,gameStorage))mark()
-   if(records.firstForestQuest!=='active'||records.adventureWelcomeSeen||records.totalRuns||records.runs?.length)return
+   if(records.firstForestQuest==='done'){
+    if(!firstRewardPresented){firstRewardPresented=true;board('',0,'firstForest')}
+    return
+   }
+   if(records.firstForestQuest!=='active'||records.totalRuns||records.runs?.length)return
    if(!records.progression?.welcome){
     const copy={...records};DumiProgress.welcome(copy)
     if(!DumiRecords.save(gameStorage,copy))return
     Object.assign(records,copy);syncQuestHero()
    }
-   if(!can()||!forestGuide.questReady())return
-   const copy={...records,firstForestIntroSeen:true,adventureWelcomeSeen:true}
-   if(!DumiRecords.save(gameStorage,copy))return
-   Object.assign(records,copy);showAdventureWelcome()
+   if(!records.adventureWelcomeSeen){showAdventureWelcome();return}
+   if(!records.firstForestGuideDone){
+    const owner=records
+    forestGuide.open(()=>{
+     if(records!==owner||!host.isConnected)return
+     const copy={...records,firstForestGuideDone:true}
+     if(DumiRecords.save(gameStorage,copy))Object.assign(records,copy)
+    })
+    return
+   }
+   if(!firstQuestPresented){firstQuestPresented=true;board('',0,'firstForest')}
   }
   let nextQuestCheck=0;
   function interact(){
