@@ -239,6 +239,65 @@ function mountVillage(world,images,active,party,fallback=false){
 // Draw the selected permanent job from the existing 1120x560 lineup.
 function streetPortrait(form){return Promise.resolve(DumiCollection.image(form,1))}
 let streetPosition=.5;
+const VillageMissions=(()=>{
+ const stories=[["성장의 숲","듀베리","두 번 열린 열매에 묶인 실을 따라간다"],["이슬의 숲","듀플로","마르지 않는 이슬에서 시곗바늘을 발견한다"],["황금빛 숲","듀로","낙엽이 거슬러 오르는 길을 조사한다"],["노을의 숲","듀베리","어제의 배달 표식을 찾는다"],["달빛의 숲","듀루나","첫 기록에서 사라진 하루를 확인한다"],["서리의 설산","듀로","눈밭에 겹쳐 찍힌 발자국을 쫓는다"],["물빛 심해","듀플로","얼음 속에 갇힌 물살을 깨운다"],["불꽃의 협곡","듀베리","열기에 드러난 배달지 이름을 읽는다"],["구름의 왕국","듀로","구름 위에 비친 길을 그린다"],["별빛의 성역","듀루나","별자리의 빈칸을 지도에 옮긴다"],["환각의 버섯숲","듀플로","포자 속에서 진짜 길을 가려낸다"],["시간의 사막","듀로","멈춘 모래시계의 방향을 확인한다"],["거울의 미궁","듀베리","거울에만 보이는 열매를 찾는다"],["무중력의 균열","듀루나","떠다니는 바늘을 별빛으로 맞춘다"],["태초의 어둠","듀루나","반복의 시작이 된 그림자를 기록한다"],["영원의 불꽃","듀베리","꺼지지 않는 등불을 빌린다"],["대지의 신전","듀플로","뿌리에 새겨진 고대 문양을 읽는다"],["폭풍의 황야","듀로","바람을 거슬러 제단을 찾는다"],["천공의 제단","듀루나","문양에 등불을 비춘다"],["뇌명의 성전","듀로","천둥이 가리킨 바닷길을 그린다"],["산호빛 여울","듀플로","산호에 남은 물때를 살핀다"],["물안개 해협","듀로","같은 신호를 반복하는 등대를 찾는다"],["침몰한 항구","듀베리","도착하지 못한 화물의 주인을 찾는다"],["빙하 해구","듀플로","얼어붙은 항해일지를 녹인다"],["심연의 난파선","듀루나","일지에서 시계의 출발지를 읽는다"],["고래의 정원","듀루나","고래가 기억한 시간을 듣는다"],["거꾸로 흐르는 개울","듀플로","역류의 시작점을 찾는다"],["멈춰 선 정오","듀로","그림자가 사라진 자리를 표시한다"],["어제의 노을","듀베리","첫 열매의 배달 시간을 확인한다"],["영원의 고목","듀루나","나이테 속에서 기계 소리를 듣는다"]]
+ const names=['듀베리','듀플로','듀로','듀루나']
+ const period=(now=Date.now())=>{
+  const d=new Date(now+32400000),day=d.toISOString().slice(0,10)
+  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
+  return [day,d.toISOString().slice(0,10)]
+ }
+ function state(r,now){
+  const q=r.villageMissions??={index:0,active:false,count:0}
+  for(const [i,key] of period(now).entries()){
+   const k=i?'week':'day'
+   if(q[k]?.key!==key)q[k]={key,wins:0,kills:0,claimed:0}
+  }
+  return q
+ }
+ function list(r,now){
+  const q=state(r,now),level=DumiRecords.journey(r).level,rows=[]
+  if(q.index<Math.min(60,level)*2){
+   const lv=1+Math.floor(q.index/2),stage=(lv-1)%30+1,[map,npc,line]=stories[stage-1]
+   const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
+   const goal=second?10+5*Math.floor((lv-1)/10):lv>30?2:1
+   const known=!second&&lv<=30&&DumiRecords.stageCleared(r,stage)
+   rows.push({id:'story:'+q.index,owner,stage,tag:'Lv.'+lv+' · '+(second+1)+'/2 · '+names[owner],
+    title:second?'주변 정찰 · 몬스터 '+goal+'마리 처치':'STAGE '+stage+' · '+map+' '+goal+'회 완료',
+    hint:second?'모든 던전에서 처치 수가 누적돼요.':lv>30?'다시 찾은 '+map+'에서 수호자의 흔적을 조사해요.':line,
+    goal,count:known?goal:q.count,active:q.active,bp:second?150:stage%5?300:1000})
+  }
+  for(const k of ['day','week']){
+   const weekly=k==='week',p=q[k]
+   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치']]){
+    rows.push({id:k+p.key+bit,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat],active:true,paid:!!(p.claimed&bit)})
+   }
+  }
+  return rows
+ }
+ function run(r,s,result,now){
+  if(!['cleared','dead'].includes(result)||s.fieldSession||!(s.mapStage>=0&&s.mapStage<=30))return
+  const q=state(r,now),wins=Number(result==='cleared'),kills=Math.max(0,Math.floor(s.kills||0))
+  for(const p of [q.day,q.week]){p.wins+=wins;p.kills+=kills}
+  const row=list(r,now)[0]
+  if(q.active&&row.stage)q.count=Math.min(row.goal,q.count+(q.index%2?kills:row.stage===Number(s.mapStage)?wins:0))
+ }
+ function act(r,id,storage,now){
+  const row=list(r,now).find(x=>x.id===id)
+  if(!row||row.paid)return false
+  const q=r.villageMissions,old=JSON.stringify(q),bp=r.bp
+  if(!row.active)q.active=true
+  else if(row.count>=row.goal){
+   if(row.p)row.p.claimed|=row.bit
+   else {q.index++;q.active=false;q.count=0}
+   r.bp+=row.bp
+  }else return false
+  if(DumiRecords.save(storage,r))return true
+  r.villageMissions=JSON.parse(old);r.bp=bp;return false
+ }
+ return {run,list,act}
+})()
+
 function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
@@ -411,6 +470,25 @@ function mountStreet(world,images,active,party){
  @keyframes herbLeaf{0%,28%,100%{opacity:0;transform:scale(.2)}45%{opacity:1}90%{opacity:0;transform:translate(170%,-380%) rotate(85deg)}}
  @keyframes localSpeak{from{opacity:0;transform:translateY(5px)}}
  }
+.questLamp{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);width:clamp(21px,3.6vh,32px);pointer-events:none;color:white;text-shadow:0 1px 3px #002c1a;font:bold 16px system-ui;display:flex;align-items:center}
+.questLamp svg{width:100%;flex:none;filter:drop-shadow(0 0 5px #65ff91)}
+.questLamp.dim svg{filter:grayscale(.85) brightness(.58)}
+@media(prefers-reduced-motion:no-preference){.questLamp:not(.dim){animation:lampHover 2s ease-in-out infinite alternate}@keyframes lampHover{to{translate:0 -4px}}}
+.questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
+.questTab{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;white-space:nowrap;min-height:40px}
+.localTalk .questLink{grid-column:1/-1}
+.localTalk.quests{width:min(490px,94vw);padding:18px;grid-template-columns:1fr;overflow:auto}
+.localTalk.quests>:is(img,p,.visit,.questLink){display:none}
+.localTalk.quests .bye{position:sticky;grid-row:1;grid-column:1;justify-self:end;top:0;background:#10372f;border-radius:50%}
+.quests strong{grid-row:1;grid-column:1}
+.questBody{font:14px/1.45 system-ui;text-align:left}
+.questBody article{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px;background:#071f1daa;border-radius:10px;margin-bottom:6px}
+.questBody h3,.questBody output{font-size:14px;color:#ffe097;margin:10px 0}
+.questBody small{display:block;color:#b7e1ce;font-size:12px}
+.questBody button{flex:none;min-height:40px;padding:7px 10px;background:#ffdf91;color:#153630}
+.questBody button:disabled{color:#b0cabe;background:#21463c;border-color:#486759}
+@media(max-width:600px){.questTab{top:22%;font-size:12px;padding:6px 10px}}
+
  @keyframes localBreath{50%{transform:scale(.987,1.027)}}
  @media(prefers-reduced-motion:reduce){.local img{animation:none}}
  .localTalk{position:fixed;inset:0;margin:auto;width:min(390px,92vw);max-height:90dvh;border:2px solid #e4c37e;border-radius:18px;background:linear-gradient(145deg,#1b5343,#062c29);box-shadow:inset 0 0 0 4px #0d352c,inset 0 0 0 5px #9b8755;color:#fff5dc;padding:24px;display:none;grid-template-columns:27% 1fr;gap:10px 16px;align-items:center;text-align:left;letter-spacing:-.03em}
@@ -516,13 +594,58 @@ function mountStreet(world,images,active,party){
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=()=>{
     if(!can())return;
-    stop();talk.querySelector('img').src=el.querySelector('img').src;
+    stop();const current=VillageMissions.list(records)[0];link.textContent=current.owner===i?current.tag+' · '+(current.active?(current.count>=current.goal?'보상 받기':'진행 중'):'의뢰 받기'):'미션 보기';talk.querySelector('img').src=el.querySelector('img').src;
     talk.querySelector('strong').textContent=role+' '+name;talk.querySelector('p').textContent=line;
     const visit=talk.querySelector('.visit');visit.textContent=action;
     visit.onclick=()=>{talk.close();open(id)};talk.showModal()
    };
    scene.insertBefore(el,shade)
   });
+  const journal=document.createElement('button')
+  journal.className='questTab'
+  root.append(journal)
+  const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" fill="#009761" stroke="#123829" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" fill="#7affaf"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" fill="#ebfff1"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
+  function mark(){
+   const rows=VillageMissions.list(records),first=rows[0],pending=DumiRecords.journey(records).level*2-records.villageMissions.index
+   journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
+   scene.querySelectorAll('.local').forEach((el,i)=>{
+    el.querySelector('.questLamp')?.remove()
+    if(first.owner!==i)return
+    const lamp=document.createElement('i'),done=first.active&&first.count>=first.goal
+    lamp.className='questLamp'+(first.active&&!done?' dim':'')
+    lamp.innerHTML=crystal+(done?'✓':'')
+    lamp.title=done?'보상 받기':first.active?'진행 중':'새 의뢰'
+    el.append(lamp)
+   })
+  }
+  function board(message=''){
+   const rows=VillageMissions.list(records)
+   talk.classList.add('quests')
+   talk.querySelector('#localName').textContent='마을 의뢰와 미션'
+   let body=talk.querySelector('.questBody')
+   if(!body){body=document.createElement('section');body.className='questBody';talk.append(body)}
+   body.innerHTML='<output role="status">'+message+'</output>'+
+    (rows[0].stage?'':'<p>현재 레벨의 의뢰를 모두 마쳤어요.</p>')+
+    rows.map((x,i)=>{
+     const done=x.count>=x.goal
+     return (x.id.startsWith('day')&&x.bit===1?'<h3>데일리 · 매일 0시 갱신</h3>':x.id.startsWith('week')&&x.bit===1?'<h3>위클리 · 월요일 0시 갱신</h3>':'')+
+      '<article><div>'+(x.stage?'<small>'+x.tag+'</small>':'')+'<b>'+x.title+'</b>'+(x.hint?'<small>'+x.hint+'</small>':'')+'<small>'+Math.min(x.count,x.goal)+' / '+x.goal+'　·　'+x.bp.toLocaleString()+' BP</small></div><button data-row="'+i+'" '+(x.paid||(!x.stage&&!done)?'disabled':'')+'>'+(x.paid?'받음':!x.active?'수락하기':done?'보상 받기':x.stage?'던전 가기':'진행 중')+'</button></article>'
+    }).join('')+'<small>한국 시간 기준 · 모든 난이도 · 자유 사냥 제외</small>'
+   body.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    const x=rows[Number(btn.dataset.row)]
+    if(x.stage&&x.active&&x.count<x.goal){talk.close();openStageBrief(x.stage);return}
+    if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.')
+    const ok=VillageMissions.act(records,x.id,gameStorage)
+    const bp=document.getElementById('bpCount');if(bp)bp.textContent=records.bp.toLocaleString('ko-KR')
+    mark();board(ok?(x.active?x.bp.toLocaleString()+' BP를 받았어요.':'의뢰를 수락했어요.'):'목록을 새로 확인해 주세요.')
+   })
+   if(!talk.open){stop();talk.showModal()}
+  }
+  journal.onclick=()=>{if(can())board()}
+  const link=document.createElement('button')
+  link.className='questLink';talk.append(link);link.onclick=()=>board()
+  talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
+  mark()
   function interact(){if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')}
   function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
   world.addEventListener('villagejump',jump,opt);q('.fieldJump').onclick=jump;
