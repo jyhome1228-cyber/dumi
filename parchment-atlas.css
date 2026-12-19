@@ -144,12 +144,19 @@ html body #game #overlay #dialog.stage-panel:has(.region-sheet) .trail button[da
 
 html body #game #overlay #dialog.stage-panel .isles:has([data-zone="11"]){
  aspect-ratio:4/3!important;grid-template-rows:repeat(3,1fr)!important;
- background:url(world-isles.webp?v=110) top/100% 66.7% no-repeat,url(forest-row.webp) bottom/100% 33.4% no-repeat #ebc385!important;
+ position:relative;isolation:isolate;
+ background:url(world-isles.webp?v=110) top/100% 68% no-repeat #ebc385!important;
+ &::before{content:"";position:absolute;inset:61% 0 0;pointer-events:none;
+  background:url(forest-row.webp) center bottom/100% 100% no-repeat;
+  mask-image:linear-gradient(transparent 4%,#000 16%)}
+ & button[data-zone]{filter:none!important;z-index:1}
  & button[data-zone]:nth-child(n+9) .island{top:min(63%,calc(100% - 57px))!important}
 }
 #game #dialog.stage-panel .atlas:has(.isles){max-height:calc(90dvh - 96px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cdaa62 #153b31}
 @media(max-width:690px) and (orientation:portrait){
 html body #game #overlay #dialog.stage-panel .isles:has([data-zone="11"]){
  aspect-ratio:1/3!important;grid-template-rows:repeat(6,1fr)!important;background:#ebc385!important;
+ &::before{display:none}
+ & button[data-zone]:nth-child(n){mask-image:linear-gradient(transparent,#000 7% 92%,transparent),linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask-composite:intersect}
  & button[data-zone]:nth-child(n+9){background:url(forest-row.webp) var(--ix) center/400% 100% no-repeat!important}
 }}

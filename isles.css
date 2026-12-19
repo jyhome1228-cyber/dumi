@@ -6,7 +6,7 @@ html body #game #overlay #dialog.stage-panel #toWorld{width:auto!important;min-h
 @media(max-width:690px) and (orientation:portrait){
 #game #dialog .isles{aspect-ratio: .49;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);background-image:none}
 html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(n){background:#ceb690 url(world-isles.webp?v=110) var(--ix) var(--iy)/400% 200% no-repeat!important;padding:0 0 6px!important}
-#game #dialog .isles button:disabled{filter:saturate(.55)}
+#game #dialog .isles button:disabled{filter:none}
 #game #dialog .isles .island{padding:4px 8px}
 }
 @media(orientation:landscape) and (max-height:540px){#game #dialog .isles{max-width:calc((100dvh - 92px)*2);margin:auto}#game #dialog .isles .island{padding:3px 6px;font-size:13px}}
@@ -40,29 +40,7 @@ html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(
 #dialog.stage-panel .atlas-head{border-color:#ffdf9138!important}
 }
 
-/* Align the desaturated layer with the shared 4 by 2 world illustration. */
-#game #dialog .isles button[data-zone][data-preview]{filter:none}
-#game #dialog .isles button[data-zone][data-preview]::before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:url(world-isles.webp?v=110) var(--ix) 0/400% 200% no-repeat;
- filter:grayscale(1);mask-image:radial-gradient(ellipse 47% 38% at var(--x,50%) calc(var(--y,73%) - 18%),#000 66%,transparent 100%);
-}
-#game #dialog .isles button[data-preview]:nth-child(n+5)::before{background-position-y:100%}
-#game #dialog .isles [data-preview] .stage-range{background:#343735;color:#fff}
 #game #dialog .trail [data-preview] .landmark,
-#game #dialog .atlas-detail[data-preview] .atlas-scene{filter:grayscale(1)}
+#game #dialog .atlas-detail[data-preview] .atlas-scene,
+#game #dialog .new-forests .forest-view{filter:grayscale(1)}
 #game #dialog .atlas-detail[data-preview] #atlasGo:disabled{opacity:1;cursor:not-allowed;background:#494d4a;color:#fff;border-color:#686861}
-@media(min-width:691px),(orientation:landscape){
- html body #game #overlay #dialog.stage-panel .isles button[data-preview]{overflow:visible!important}
- #game #dialog .isles button[data-preview]:nth-child(n+5)::before{
-  top:-20%;background-size:400% 166.66667%;
-  mask-image:radial-gradient(ellipse 46% 32% at var(--x,50%) calc(var(--y,50%) * .83333 + 1%),#000 68%,transparent 100%);
- }
-}
-@media(max-width:690px) and (orientation:portrait){
- #game #dialog .isles button[data-zone][data-preview]::before{mask-image:none}
-}
-#game #dialog .isles button[data-zone][data-preview]:nth-child(n+9)::before{
- inset:0;background:url(forest-row.webp) var(--ix) center/400% 100% no-repeat;
- mask-image:radial-gradient(ellipse 50% 43% at 50% 43%,#000 70%,transparent);
-}
