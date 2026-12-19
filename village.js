@@ -175,6 +175,11 @@ function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
  const root=host.attachShadow({mode:'open'});
+ const touchQuery=window.matchMedia('(pointer:coarse), (any-pointer:coarse) and (hover:none)');
+ const tabletTouch=/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
+ const forceTouch=new URLSearchParams(location.search).get('touch')==='1';
+ const syncVillageControls=()=>host.toggleAttribute('data-touch-controls',forceTouch||tabletTouch||touchQuery.matches);
+ syncVillageControls();
  const doors=[[.106,'의뢰 게시판','missions'],[.284,'스탯','stats'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
  const xp=hero.level===60?100:parseFloat(hero.pct),nextJob=[20,40,60][hero.form];
@@ -325,6 +330,8 @@ function mountStreet(world,images,active,party){
  @media(pointer:coarse) and (orientation:landscape) and (min-width:900px){
   .view>footer{grid-template-columns:repeat(8,minmax(0,1fr))}
  }
+  :host(:not([data-touch-controls])) .view> :is(.move,.fieldJump){display:none!important}
+ @media(max-width:850px){:host(:not([data-touch-controls])) .view>footer{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:680px}}
  </style>
  <div class="view"><button type="button" class="fieldJump" aria-label="점프, 다시 누르면 이단 점프" style="z-index:4"><span aria-hidden="true">↑</span>점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
@@ -480,6 +487,7 @@ function mountStreet(world,images,active,party){
   }
   fitStreet();
   const ctrl=new AbortController(),opt={signal:ctrl.signal},held=new Set();
+  touchQuery.addEventListener?.('change',syncVillageControls,opt);
   window.addEventListener('resize',fitStreet,opt);
   requestAnimationFrame(fitStreet);
   const tiers=[[.5,.46,.106]];
