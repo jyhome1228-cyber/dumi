@@ -23,7 +23,14 @@
   while(rolls.length<n)rolls.push(50+Math.floor(Math.random()*51));
   return rolls.slice(0,n).reduce((sum,v)=>sum+v,0)+(s.bossPaidBP??bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty))
  }
- function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:result==='abandoned'?0:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
+ function finish(records,s,result,now=new Date()){let run={date:now.toISOString(),result,mapStage:num(s.mapStage??1,30),difficulty:s.difficulty==="easy"?"easy":s.difficulty==="legend"?"legend":s.difficulty==="hero"?"hero":"normal",level:s.maxLevel||s.level,time:Math.max(0,Math.floor(s.time)),kills:s.kills,count:s.count,bp:result==='abandoned'?0:runBP(s)};records.runs.unshift(run);records.runs=records.runs.slice(0,30);records.totalRuns++;records.bp=num(num(records.bp)+Math.max(0,run.bp-(s.bossPaidBP??(s.forestLootBP!=null?0:bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty)))));records.bestTime=Math.max(records.bestTime,run.time);records.bestKills=Math.max(records.bestKills,run.kills);records.bestDrops=Math.max(records.bestDrops,run.count);if(result==='dead'){
+  // Each defeat earns 2% of the current clear award per kill, capped at half.
+  const kills=num(run.kills),full=clearXP(records,run.mapStage,run.difficulty)
+  const amount=Math.floor(full*Math.min(kills,25)/50)
+  s.journeyReward={...applyJourneyXP(records,amount),kills}
+  run.killXP=s.journeyReward.gain
+ }
+ if(result==='cleared'){s.journeyReward=advance(records,run.mapStage,run.difficulty);records.clears++;let prior=num(records.clearedStages,20);records.clearedStages=prior;records.stageTimes=records.stageTimes||{};records.heroStageTimes=records.heroStageTimes||{};records.legendStageTimes??={};records.easyStageTimes??={};const times=s.difficulty==="easy"?records.easyStageTimes:s.difficulty==="legend"?records.legendStageTimes:s.difficulty==="hero"?records.heroStageTimes:records.stageTimes,t=Math.max(1,run.time);times[run.mapStage]=Math.min(times[run.mapStage]||t,t);while(records.clearedStages<20&&(records.stageTimes[records.clearedStages+1]||records.heroStageTimes[records.clearedStages+1]||records.easyStageTimes[records.clearedStages+1]||records.legendStageTimes[records.clearedStages+1]))records.clearedStages++;records.bestClear=records.bestClear?Math.min(records.bestClear,Math.max(1,run.time)):Math.max(1,run.time)}return run}
  function fairRandom(){const c=globalThis.crypto;if(c?.getRandomValues){const a=new Uint32Array(1);c.getRandomValues(a);return a[0]/4294967296}return Math.random()}
  const upgradeTable=[50,80,120,160,220,300,400,500,650,850].map((cost,i)=>({
   cost,rate:[90,80,75,70,65,55,45,30,30,30][i],stones:[1,1,1,2,2,2,3,3,4,5][i]
@@ -120,7 +127,10 @@
   return Math.min(99000,Math.round(stepXP*pace/(runs[0]+(runs[1]-runs[0])*t**2.1)))
  }
  function advance(r,n,d){
-  const before=journey(r),gain=Math.min(clearXP(r,n,d),59*stepXP-before.total)
+  return applyJourneyXP(r,clearXP(r,n,d))
+ }
+ function applyJourneyXP(r,amount){
+  const before=journey(r),gain=Math.min(amount,59*stepXP-before.total)
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
