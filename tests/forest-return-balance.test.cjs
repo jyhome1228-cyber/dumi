@@ -40,7 +40,7 @@ console.log('PASS: viewport return, delayed resize, battle and zoom guards');
 const balanceCode=field.slice(field.indexOf('function dungeonMobHP('),field.indexOf('function spawn(x,f,i)'));
 const balance=vm.runInNewContext(balanceCode+'\ndungeonMobHP');
 const grades=['easy','normal','hero','legend'];
-assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[21,31,42],[30,44,60],[48,70,96],[72,106,144]]);
+assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[26,37,51],[30,44,60],[48,70,96],[72,106,144]]);
 for(let stage=0;stage<=30;stage++){
  const scale=1.1**stage;
  for(const i of [2,3,4]){
@@ -54,3 +54,32 @@ for(let stage=0;stage<=30;stage++){
  }
 }
 console.log('PASS: 31 stage curves, 3 tiers, 4 distinct difficulty levels');
+
+ 
+// Low difficulty still has real contact damage even with very high defense.
+const damageCode=field.slice(field.indexOf('function dungeonIncomingDamage('),field.indexOf('function incomingFrom(source,points)'));
+const incoming=vm.runInNewContext(damageCode+'\ndungeonIncomingDamage');
+assert.deepEqual(grades.map(g=>incoming(4,g,0,false)),[4,5,10,20]);
+assert.deepEqual(grades.map(g=>incoming(4,g,999,false)),[2,3,5,10]);
+assert.deepEqual(grades.map(g=>incoming(9,g,999,true)),[5,7,13,25]);
+assert(incoming(9,'easy',0,true)<incoming(9,'normal',0,true));
+assert(field.includes('mp+(endless?4:3.2)*dt'));
+assert(field.includes("difficulty==='easy'?.5:1"),'easy BP multiplier is unchanged');
+console.log('PASS: damage pressure, defense floors, MP policy and easy rewards');
+
+// The follow camera cannot expose a flat black ground rectangle on mobile.
+const floorCode=field.slice(field.indexOf('function floor([a,b,y])'),field.indexOf('const names=lava?'));
+for(const stoneDeck of [false,true]){
+ for(const mobileBattle of [false,true]){
+  let fills=0,tiles=0;
+  const ctx=vm.createContext({
+   terrain:{width:1536},stoneDeck,mobileBattle,cam:0,W:480,ancient:null,whaleGarden:false,
+   c:{createLinearGradient:()=>({addColorStop(){}}),fillRect(){fills++},save(){},restore(){},translate(){},scale(){}},
+   tile(){tiles++}
+  });
+  vm.runInContext(floorCode+'\nfloor([0,6000,584])',ctx);
+  assert(tiles>0,'terrain art is still drawn');
+  assert.equal(fills,mobileBattle?0:1,'flat base rectangle must never be drawn on mobile');
+ }
+}
+console.log('PASS: mobile terrain keeps art without opaque ground strip');

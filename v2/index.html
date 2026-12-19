@@ -443,7 +443,7 @@ function resize(){
  const landscape=w>=h
  document.body.classList.toggle('mobile-battle',mobileBattle)
  // The map, combat ranges and physics keep their original world units.
- H=mobileBattle?(landscape?Math.max(455,Math.min(565,h*1.32)):680):720
+ H=mobileBattle?(landscape?Math.max(455,Math.min(565,h*1.32)):740):720
  W=H*w/h
  const scale=mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(1100000/(W*H)),1920/W):Math.min(1.65,h*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W)
  const rw=Math.max(1,Math.round(W*scale)),rh=Math.max(1,Math.round(H*scale))
@@ -485,7 +485,7 @@ const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:m
 // Dungeon mobs use independent HP curves; hero and legend must not share a multiplier.
 function dungeonMobHP(i,stageScale,grade){
  const tier=[30,44,60][i-2]||30;
- const multiplier=({easy:.7,normal:1,hero:1.6,legend:2.4})[grade]||1;
+ const multiplier=({easy:.85,normal:1,hero:1.6,legend:2.4})[grade]||1;
  return Math.max(1,Math.round(tier*stageScale*multiplier))
 }
 function spawn(x,f,i){const scale=mapScale*(power>=2?1.5:1);const hp=i===8?(stat("bossHP",99999)||forestFinalHP(routeId,difficulty)):i===5?Math.ceil(120*scale):dungeonMobHP(i,mapScale,difficulty);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
@@ -659,7 +659,7 @@ function castDown(){
 }
 // One budget per target and cast, shared by all hits including criticals.
 const bossRules=({
- easy:{ratio:4,f:.22,d:1,scale:1},
+ easy:{ratio:3.7,f:.18,d:1,scale:1},
  normal:{ratio:3.5,f:.14,d:1,scale:1},
  hero:{ratio:3,f:.09,d:.04,scale:.85},
  legend:{ratio:2.75,f:.06,d:.025,scale:.7}
@@ -675,10 +675,18 @@ function finalHit(e,raw,scaled){
  const adjusted=Math.min(volley,knee)+span*excess/(span+excess);
  return Math.max(1,Math.round(adjusted*ratio/hits))
 }
+// Separate combat pressure from BP rewards. Easy keeps its existing 0.5x reward.
+function dungeonIncomingDamage(points,grade,defense,isBoss){
+ const modifier=({easy:.8,normal:1,hero:2,legend:4})[grade]||1;
+ // Raise the low-impact contact/skill baseline and prevent stacked defense
+ // from reducing every enemy attack to a single point of damage.
+ const raw=points*1.25*modifier;
+ const minimum=Math.ceil(raw*(isBoss?.55:.5));
+ return Math.max(1,minimum,Math.round(raw-defense))
+}
 function incomingFrom(source,points){
- const raw=points*power;
- const floor=source?.i===8?(difficulty==='legend' ? .55 : difficulty==='hero' ? .4 : 0):0;
- return Math.max(1,Math.round(Math.max(raw*floor,raw-def)))
+ if(endless)return Math.max(1,Math.round(points*power-def));
+ return dungeonIncomingDamage(points,difficulty,def,source?.i>=5)
 }
 function hitFoe(e,base,scaled=false,cap=Infinity){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
@@ -1948,7 +1956,7 @@ function step(dt){
  }
  updateScore()
  skillTick(dt)
- t+=dt;mp=Math.min(maxMP,mp+4*dt)
+ t+=dt;mp=Math.min(maxMP,mp+(endless?4:3.2)*dt)
  if(endless&&!fieldStep(dt))return
  if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.25&&!clearTitle)showAdventureClear();if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
@@ -2133,9 +2141,13 @@ function floor([a,b,y]){
  if(!terrain.width)return
  if(stoneDeck){
   if(y===584){
-   const shade=c.createLinearGradient(0,y,0,y+145)
-   shade.addColorStop(0,'#060d1be6');shade.addColorStop(.5,(ancient?.colors[2]||'#191737')+'99');shade.addColorStop(1,'#070e1ec9')
-   c.fillStyle=shade;c.fillRect(cam,y,W,145)
+   // Portrait/mobile follow camera exposes the underside of the ground.
+   // A flat opaque rectangle here creates a visible dark strip over the backdrop.
+   if(!mobileBattle){
+    const shade=c.createLinearGradient(0,y,0,y+145)
+    shade.addColorStop(0,'#060d1be6');shade.addColorStop(.5,(ancient?.colors[2]||'#191737')+'99');shade.addColorStop(1,'#070e1ec9')
+    c.fillStyle=shade;c.fillRect(cam,y,W,145)
+   }
    for(let x=Math.floor(cam/750)*750;x<cam+W;x+=750)
     tile('star-base',terrain,155,204,1862,380,x,y-12,751,148)
   }else if(b>=cam&&a<=cam+W){
@@ -2148,8 +2160,12 @@ function floor([a,b,y]){
  let top=y-(ground?38:wood?30:29)
 
  if(ground){
- let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,ancient?.colors[2]||'#101c23cc');g.addColorStop(1,'#09151ef2')
- c.fillStyle=g;c.fillRect(a,y,b-a,160)
+ if(!mobileBattle){
+  let g=c.createLinearGradient(0,y,0,y+136);g.addColorStop(0,ancient?.colors[2]||'#101c23cc');g.addColorStop(1,'#09151ef2')
+  c.fillStyle=g;c.fillRect(a,y,b-a,160)
+ }
+ // Let the scenery show through the painted edge of the mobile ground texture,
+ // including the area behind the controls; never paint a solid black strip.
  for(let x=Math.floor(cam/720)*720;x<cam+W;x+=720){
  c.save();c.translate(x,top);if(x%1440){c.translate(720,0);c.scale(-1,1)}
  tile("grass",terrain,155,whaleGarden?410:0,1226,385,0,0,721,187);c.restore()
