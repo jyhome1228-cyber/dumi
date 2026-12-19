@@ -31,16 +31,16 @@ function setMobileStick(e){
  let dx=(e.clientX-r.left-r.width/2)/limit,dy=(e.clientY-r.top-r.height/2)/limit;
  const length=Math.hypot(dx,dy),gain=Math.max(0,Math.min(1,(length-.16)/.84))/Math.max(.16,Math.min(1,length));
  if(length>1){dx/=length;dy/=length}
- mobileStickX=grove?(Math.abs(dx)<.09?0:dx*gain):Math.abs(dx)<.22?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.22)/.78);
+ mobileStickX=grove?(Math.abs(dx)<.09?0:dx*gain):Math.abs(dx)<.17?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.17)/.66);
  const tapDir=Math.abs(dx)>.52&&Math.abs(dx)>=Math.abs(dy)*.85?Math.sign(dx):0;
  // A new directional stroke, not a held input, counts toward a dash.
  if(tapDir&&tapDir!==rushStickDir)rushTap(tapDir,performance.now(),ipadControls?480:300);
  if(!ipadControls||tapDir||Math.abs(dx)<.28)rushStickDir=tapDir;
- const vertical=Math.abs(dy)>.58&&Math.abs(dy)>Math.abs(dx)*1.12?Math.sign(dy):Math.abs(dy)<.32?0:mobileStickY;
+ const vertical=dy<-.43?-1:dy>.52?1:mobileStickY<0&&dy<-.22?-1:mobileStickY>0&&dy>.25?1:0;
  if(grove){
-  const gesture=Math.abs(dy)>.64&&Math.abs(dy)>Math.abs(dx)*1.2?Math.sign(dy):0;
-  if(gesture&&!stickGestureY)grove.verticalTap(gesture,430);
-  if(gesture||length<.3)stickGestureY=gesture;
+  const gesture=dy<-.43?-1:dy>.52?1:stickGestureY<0&&dy<-.22?-1:stickGestureY>0&&dy>.25?1:0;
+  if(gesture&&gesture!==stickGestureY)grove.verticalTap(gesture,430);
+  stickGestureY=gesture;
  }
  if(!grove&&vertical&&vertical!==mobileStickY){if(vertical<0)jump(false);else downPress(performance.now(),ipadControls?480:380);}
  mobileStickY=grove?(Math.abs(dy)<.09?0:dy*gain):vertical;
@@ -60,7 +60,7 @@ function setupTouchControls(){
    viewport?.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
    const stopGesture=e=>{if(e.cancelable)e.preventDefault()};
    for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,stopGesture,{capture:true,passive:false});
-   for(const type of ['touchstart','touchmove'])document.addEventListener(type,e=>{if(e.touches.length>1&&e.cancelable&&!Array.from(e.touches).every(t=>t.target?.closest?.('#controlDock')))e.preventDefault()},{capture:true,passive:false});
+   for(const type of ['touchstart','touchmove'])document.addEventListener(type,e=>{if(e.touches.length>1&&e.cancelable&&!Array.from(e.touches).every(t=>t.target?.closest?.('#controlDock,#lobbyWorld')))e.preventDefault()},{capture:true,passive:false});
    let tap=null,startTap=null;
    document.addEventListener('touchstart',e=>{const t=e.touches[0];startTap=e.touches.length===1&&t?{x:t.clientX,y:t.clientY}:null},{capture:true,passive:true});
    document.addEventListener('touchend',e=>{
@@ -77,7 +77,7 @@ function setupTouchControls(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='running')clearInput()});
  front.innerHTML='↓ <span>하강</span>';
  if(ipadControls){
-  stick.setAttribute('aria-label','오른손 원형 스틱: 좌우 이동, 같은 방향 두 번 돌격, 위 두 번 2단 점프, 아래 두 번 하강');
+  stick.setAttribute('aria-label','왼손 원형 스틱: 좌우 이동, 위·대각선 위 점프, 위 두 번 2단 점프, 아래 두 번 하강');
   stick.querySelector('.stick-label').textContent='';
   $('jump').setAttribute('aria-label','점프 · Lv.6부터 공중에서 다시 누르면 2단 점프');
   const activate=(id,action)=>{
@@ -1120,7 +1120,7 @@ function launchForest(){
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- frame.src='v2/index.html?forest=twoThumb67&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ frame.src='v2/index.html?forest=mobileThumb68&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
