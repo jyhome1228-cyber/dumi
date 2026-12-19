@@ -402,11 +402,28 @@ const bossRules=({
  hero:{ratio:3,f:.09,d:.04,scale:.85},
  legend:{ratio:2.75,f:.06,d:.025,scale:.7}
 })[difficulty]||{ratio:3.5,f:.14,d:1,scale:1}
+// Budget each volley as a whole so extra projectiles cannot multiply every perk.
+function finalHit(e,raw,scaled){
+ const legend=difficulty==='legend', hits=scaled?[1,2,4,6][form]:form+1;
+ const ratio=scaled?bossRules.ratio:1;
+ const volley=raw*hits/ratio;
+ const budget=e.max*[1,.95,.82,.68][form];
+ const knee=budget*(legend ? .003 : .0048), span=budget*(legend ? .00175 : .0029);
+ const excess=Math.max(0,volley-knee);
+ const adjusted=Math.min(volley,knee)+span*excess/(span+excess);
+ return Math.max(1,Math.round(adjusted*ratio/hits))
+}
+function incomingFrom(source,points){
+ const raw=points*power;
+ const floor=source?.i===8?(difficulty==='legend' ? .55 : difficulty==='hero' ? .4 : 0):0;
+ return Math.max(1,Math.round(Math.max(raw*floor,raw-def)))
+}
 function hitFoe(e,base,scaled=false,cap=Infinity){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
  base=Math.round(base);if(e.i>=5){base=Math.max(1,Math.round(base*bossRules.scale));cap=Math.min(cap,Math.floor(e.max*(scaled?bossRules.f:bossRules.d)))}
+ if(e.i===8&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
  const critical=Math.random()<.2,damage=Math.min(e.hp,cap,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
@@ -924,7 +941,7 @@ function moonTick(dt){
   if(o.kind==='sound'){for(const v of [-400,400])hazards.push({...o,v,kind:'ring',end:t+1.45});hazards.splice(j,1);continue}
   if(!o.live)o.live=true
   if(p.hit>t||p.dash>t||(o.kind==='sanctuary'?Math.abs(p.x-o.x)<=o.r:Math.abs(p.x-o.x)>o.r||Math.abs(p.y-(o.y||584))>o.h))continue
-  receiveHit(Math.max(1,Math.round((o.kind==='bolt'?4:9)*power-def)));p.hit=t+.94
+  receiveHit(incomingFrom(o.e,(o.kind==='bolt'?4:9)));p.hit=t+.94
   if(o.kind==='reverse'){p.floor=null;p.v=-560;p.reverse=t+.23}
   if(o.stop){p.still=t+.55;fx.push([p.x,p.y-90,t,'시간 정지'])}
   if(o.slow)p.slow=t+1.5
@@ -992,7 +1009,7 @@ function goldTick(){
   else if(!o.live)o.live=true
   if(p.hit>t||p.dash>t)continue
   if(o.shot?Math.abs(p.x-o.x)<32&&Math.abs(p.y-32-o.y)<39:Math.abs(p.x-o.x)<66&&p.y<=(o.floorY||584)+15&&p.y+584-(o.floorY||584)>(o.kind==='slam'||o.kind==='sweep'?535:477)){
-   receiveHit(Math.max(1,Math.round((o.shot?4:9)*power-def)));p.hit=t+.94
+   receiveHit(incomingFrom(o.e,(o.shot?4:9)));p.hit=t+.94
    if(o.shot)o.end=t
   }
  }
@@ -1171,7 +1188,7 @@ function fireTick(){
   if(o.e.hp<=0||t>=o.end){hazards.splice(k,1);continue}
   if(t<o.at||p.hit>t||p.dash>t)continue
   if(Math.abs(p.x-o.x)<=o.r&&p.y<=o.y+14&&p.y>=o.y-o.h){
-   receiveHit(Math.max(1,Math.round((o.e.i<5?4:10)*power-def)));p.hit=t+.91
+   receiveHit(incomingFrom(o.e,(o.e.i<5?4:10)));p.hit=t+.91
   }
  }
 }
@@ -1304,7 +1321,7 @@ function waterTick(dt){
   if(t<o.at)continue
   if(o.kind==='bolt'){
    o.x+=o.vx*dt;o.y+=o.vy*dt
-   if(p.hit<t&&p.dash<t&&Math.hypot(p.x-o.x,p.y-32-o.y)<31){receiveHit(Math.max(1,Math.round(4*power-def)));p.hit=t+.85;o.end=t}
+   if(p.hit<t&&p.dash<t&&Math.hypot(p.x-o.x,p.y-32-o.y)<31){receiveHit(incomingFrom(o.e,4));p.hit=t+.85;o.end=t}
    continue
   }
   if(brook&&o.kind==='wave'&&!o.reversed&&t-o.at>=.8){o.reversed=true;o.dir*=-1}
@@ -1312,7 +1329,7 @@ function waterTick(dt){
   if(!o.live)o.live=true
   if(Math.abs(p.x-o.x)>(o.kind==='eddy'?100:62)||p.y>o.y+15||p.y<o.y-(o.kind==='jet'?125:o.dir?75:45)||p.dash>t)continue
   if(o.kind==='trail'||o.kind==='eddy')p.slow=t+.26
-  if(o.kind!=='trail'&&t>p.hit){receiveHit(Math.max(1,Math.round(9*power-def)));p.hit=t+.92}
+  if(o.kind!=='trail'&&t>p.hit){receiveHit(incomingFrom(o.e,9));p.hit=t+.92}
  }
 }
 function gardenWater(o){
@@ -1504,7 +1521,7 @@ function tickGarden(){
   if(!o.live)o.live=true
   if(Math.abs(o.x-p.x)>68||p.y<(o.kind==='root'?584-rootHeight(o):535)||p.dash>t)continue
   if(o.kind==='honey'){p.slow=t+.27;continue}
-  if(t>p.hit){receiveHit(Math.max(1,Math.round(9*power-def)));p.hit=t+.92}
+  if(t>p.hit){receiveHit(incomingFrom(o.e,9));p.hit=t+.92}
  }
 }
 function gardenFX(){
@@ -1699,18 +1716,18 @@ function step(dt){
  e.slam=0;e.impact=t+.35
  if(e===mid&&e.skill===0){
   slam=false
-  for(let k=-1;k<=1;k++)spores.push({x:e.x,y:518,dx:e.face*265,dy:k*57,until:t+2.4})
+  for(let k=-1;k<=1;k++)spores.push({e,x:e.x,y:518,dx:e.face*265,dy:k*57,until:t+2.4})
  }else for(let x of e.targets)pulse(x,578,93,'#ffb565')
  }
  }
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
- e.contactFX=t;receiveHit(Math.max(1,Math.round((boss?9:4)*power-def)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
+ e.contactFX=t;receiveHit(incomingFrom(e,(boss?9:4)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  if(moon||celestial)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
  if(Math.hypot(o.x-p.x,o.y-p.y+28)<36&&t>p.hit&&t>p.dash){
- receiveHit(Math.max(1,Math.round(6*power-def)));p.hit=t+.95;return false
+ receiveHit(incomingFrom(o.e,6));p.hit=t+.95;return false
  }
  return t<o.until
  })
