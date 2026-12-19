@@ -362,6 +362,13 @@ body.mobile-battle>#rewardFeed{left:var(--safe-left);bottom:calc(var(--safe-bott
 @media(prefers-reduced-motion:reduce){#rewardFeed>div{animation:rewardFeedOut .01s linear 2.8s both}}
 </style>
 <div id="rewardFeed" aria-hidden="true"></div>
+<style>
+#forestProtectionNotice{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;width:max-content;max-width:90vw;color:#f5ffdf;text-shadow:0 2px 5px #052a1b,0 0 17px #1b8154;animation:forestProtectNotice 2.2s ease both}
+#forestProtectionNotice b{display:block;font:900 clamp(24px,3.3vw,42px)/1.2 system-ui;letter-spacing:-.035em;color:#fff4bc}
+#forestProtectionNotice span{display:block;font:800 clamp(13px,1.5vw,18px)/1.5 system-ui;color:#d1ffcd;margin-top:5px}
+@keyframes forestProtectNotice{0%{opacity:0;transform:translate(-50%,-37%) scale(.9)}12%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@media(prefers-reduced-motion:reduce){#forestProtectionNotice{animation:none}}
+</style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
@@ -1964,7 +1971,23 @@ function gardenFX(){
  }
 }
 
+// A single rescue per dungeon, using the entry level just like the other battle stats.
+let forestProtectionAvailable=!endless&&heroLv<=20,forestProtectionUntil=-Infinity
+function protectFromDefeat(){
+ if(!forestProtectionAvailable||p.hp>0)return false
+ forestProtectionAvailable=false
+ p.hp=Math.ceil(maxHP*.5)
+ forestProtectionUntil=t+2.5
+ p.hit=Math.max(p.hit,forestProtectionUntil);p.venom=0;p.slow=0;p.still=0
+ pulse(p.x,p.y-30,75,'#b3ff9b');pulse(p.x,p.y-37,110,'#ffe39a')
+ const notice=document.createElement('div');notice.id='forestProtectionNotice';notice.setAttribute('role','status')
+ notice.innerHTML='<b>숲의 보호</b><span>체력 50% 회복 · 모험 중 1회</span>'
+ document.body.append(notice);setTimeout(()=>notice.remove(),2200)
+ if(linked)try{parent.DumiAudio?.play('heal')}catch{}
+ return true
+}
 function receiveHit(amount){
+ if(p.hp<=0||t<forestProtectionUntil)return
  const before=p.hp;
  p.hurtAt=t
  const block=Math.min(shield,amount);shield-=block
@@ -1973,6 +1996,7 @@ function receiveHit(amount){
  if(lost>0){receivedDamage.push({at:t,value:lost});if(receivedDamage.length>5)receivedDamage.shift()}
  // Only real HP loss triggers feedback. Blocking and healing never vibrate.
  if(p.hp<before&&linked&&mobileBattle)try{parent.DumiHitFeedback?.hit($('#hitFeedback'))}catch{}
+ if(p.hp<=0)protectFromDefeat()
 }
 let scorePhase='field';
 function updateScore(){
