@@ -646,7 +646,7 @@ const forestAlbum=(()=>{
    Object.assign(records,copy);busy=true;render();d.scrollTop=0
    setTimeout(()=>{
     busy=false;if(!d.open)return
-    if(win)prize={duplicate,exchange}
+    prize={win,duplicate,exchange,spent:choice<0?selected.name+' 소환서':tickets[choice]}
     render()
     if(win)window.DumiAudio?.play(duplicate||exchange?'gift-pick':'gift-fever')
    },window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:760)
@@ -707,7 +707,15 @@ nav [aria-pressed=true]{border-image-source:var(--dumi-primary);outline:2px soli
 @keyframes star{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(150deg) scale(.5)}}
 @keyframes reveal{from{opacity:0;transform:scale(.18) translateY(45px);filter:brightness(4)}}
 @keyframes dawn{from{box-shadow:inset 0 0 90px #ffdf87}}
-.prize button{min-width:144px}
+.prize button{min-width:110px}
+.prize.miss h2{color:#ffb7a7}
+.prize.miss .altar:after{display:none}
+.prize.miss img{animation:none;filter:saturate(.55);opacity:.78}
+.prize .used{margin:10px auto 16px;padding:10px;background:#062c29;border-radius:10px;color:#ceeee4;font-size:15px}
+.prize .used b{color:#ffe299}
+.prize #retry{margin-left:8px}
+.prize #accept:has(+button){background:#214c42;color:#ffecb3;border-color:#719789}
+.album .facts small{font-size:13px;color:#c6e4dc}
 @media(max-width:480px){main{padding:0;font-size:13px}header{gap:3px}header strong{font-size:16px;height:46px}header small{padding:2px;font-size:11px}nav{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:540px){.prize .altar{height:105px}.prize{padding:4px}.prize h2,.prize p{margin:0}.prize strong{font-size:16px}}
 .album{height:min(74dvh,670px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:13px;padding:0 8px 7px}
@@ -777,9 +785,9 @@ button:disabled{opacity:.6}option{background:#143934}
     <div class="altar ${busy?'casting':''}">${m?pic(m):'✦'}</div>
     <h2>${m?.name||'전용 소환서'}</h2>
     <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 2% · 미획득 95%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
-    <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':'1회 1장 · 성공 확률 30%'}</div>
-    <output>${busy?'소환 중…':msg||(m&&(g||a).owned?'중복 소환 시 영혼 조각 +1':'')}</output>
-    <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?'1장 사용해 소환':'소환서 부족'}</button></section></div>`
+    <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
+    <output>${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'성공 시 영혼 조각 1개 획득':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>
+    <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?'소환하기 · 1장 사용':'소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
      main.querySelectorAll('[data-hue]').forEach(el=>{lootIcon(el,15);el.style.backgroundImage='url('+battleDropArt+')';el.style.filter='hue-rotate('+el.dataset.hue+'deg)'})
@@ -840,7 +848,16 @@ button:disabled{opacity:.6}option{background:#143934}
      const rad=j*Math.PI/10,r=98+(j%3)*26
      return '<em aria-hidden="true" style="--x:'+Math.round(Math.cos(rad)*r)+'px;--y:'+Math.round(Math.sin(rad)*r*.76)+'px;--delay:'+(j%5)*.08+'s">✦</em>'
     }).join('')
-    root.querySelector('main').innerHTML='<section class="prize" role="status"><h2>'+(prize.exchange?'교환 완료':'소환 성공!')+'</h2><div class="altar" style="--glow:'+selected.color+'">'+pic(selected)+stars+'</div><strong>'+selected.name+'</strong><p>'+(prize.duplicate?'이미 만난 친구예요 · 영혼 조각 +1':'새로운 친구를 만났어요 · 도감 '+got+' / '+pool.length)+'</p><button id="accept">확인</button></section>'
+    const {win,exchange:trade,duplicate,spent}=prize
+    const headline=trade?'교환 완료':win?'소환 성공!':'소환 실패'
+    const note=!win?'이번에는 '+selected.name+' 소환에 실패했어요.':duplicate?'이미 수집한 몬스터예요. 영혼 조각 1개를 받았어요.':'몬스터 도감에 새로 등록했어요. ('+got+' / '+pool.length+')'
+    root.querySelector('main').innerHTML=`<section class="prize ${win?'':'miss'}" role="status">
+     <h2>${headline}</h2><div class="altar" style="--glow:${selected.color}">${pic(selected)}${win?stars:''}</div>
+     <strong>${selected.name}</strong><p>${note}</p>
+     <div class="used">${trade?'재료 20개 사용 · 남은 재료 '+a.pieces+'개':spent+' 1장 사용 · <b>남은 수량 '+count+'장</b>'}</div>
+     <button id="accept">확인</button>${!win&&count>0?'<button id="retry">다시 소환 · 1장 사용</button>':''}</section>`
+    const retry=root.querySelector('#retry')
+    if(retry)retry.onclick=()=>{if(!retry.isConnected||!prize||busy)return;prize=null;act()}
     const accept=root.querySelector('#accept')
     accept.onclick=()=>{prize=null;msg='';if(draw&&!count)selected=null;render();root.querySelector('#book,nav [aria-pressed=true]')?.focus({preventScroll:true})}
     accept.focus({preventScroll:true})
