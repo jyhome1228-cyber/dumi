@@ -178,7 +178,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 </style>
 <div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
-<aside><button id="fieldBagBtn" hidden>보관함 I</button><button id="exit">나가기</button></aside>
+<aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <div id="mobileStick" aria-label="이동 조이스틱" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
@@ -187,7 +187,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 #mobileStick,#mobileAuto{display:none}
 body.mobile-battle{--control-size:clamp(70px,22vw,104px);--edge:10px;--safe-bottom:max(10px,env(safe-area-inset-bottom));--safe-left:max(var(--edge),env(safe-area-inset-left));--safe-right:max(var(--edge),env(safe-area-inset-right));--hud-center:calc(var(--control-size) + max(var(--safe-left),var(--safe-right)) + 6px)}
 body.mobile-battle>footer,body.mobile-battle>#guide{display:none!important}
-body.mobile-battle>nav{left:var(--safe-left);top:max(8px,env(safe-area-inset-top));z-index:4;max-width:calc(100% - 150px)}
+body.mobile-battle>nav{left:var(--safe-left);top:max(8px,env(safe-area-inset-top));z-index:4;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 170px)}
 body.mobile-battle>nav article.waypoint{padding:6px 10px;gap:2px;min-width:0;max-width:100%;border-radius:8px;font-size:12px}
 body.mobile-battle>nav .waypoint>img{width:100%;opacity:.35;mask-image:linear-gradient(90deg,transparent,black)}
 body.mobile-battle>nav article small{font-size:10px;gap:7px;white-space:nowrap}
@@ -197,6 +197,13 @@ body.mobile-battle>aside{top:max(8px,env(safe-area-inset-top));right:var(--safe-
 body.mobile-battle>aside button{min-width:44px;min-height:44px;height:44px;padding:0 8px;font-size:12px;border-radius:9px}
 body.mobile-battle>aside #fieldBagBtn{font-size:0}
 body.mobile-battle>aside #fieldBagBtn::after{content:"가방";font-size:12px}
+#battleMusic{display:none}
+body.mobile-battle>aside #battleMusic:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;min-width:52px;padding:0 6px;background:linear-gradient(#226046,#103b31);border-color:#a3d5a8;color:#f9f6db}
+#battleMusic span{font-size:19px;line-height:1;color:#e9d79e}
+#battleMusic b{font-size:10px;line-height:1}
+body.mobile-battle>aside #battleMusic[aria-pressed="false"]{background:#142d2bea;border-color:#a39f85;color:#d2cfbd}
+#battleMusic[aria-pressed="false"] span{opacity:.75;text-decoration:line-through}
+#battleMusic:focus-visible{outline:2px solid #fff0b5;outline-offset:2px}
 body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 52px);width:min(88vw,430px);max-width:calc(100% - 28px);padding:6px 10px 2px;border-radius:9px;z-index:3}
 body.mobile-battle>#chief b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mobile-battle>#chief header{gap:6px;margin-bottom:4px}
@@ -224,7 +231,7 @@ body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%
 #mobileAuto button::after{content:"OFF";display:block;font-size:10px;color:#e4dfc7}
 #mobileAuto button[aria-pressed="true"]{background:#176c49f5;border-color:#9aeabc;color:#fff}
 #mobileAuto button[aria-pressed="true"]::after{content:"ON";color:#b9ffcf}
-@media(orientation:landscape){body.mobile-battle{--control-size:clamp(70px,24dvh,106px);--edge:12px}body.mobile-battle>#chief{top:max(8px,env(safe-area-inset-top));width:min(42vw,440px);max-width:calc(100% - 310px)}body.mobile-battle>nav{max-width:27vw}body.mobile-battle>aside{max-width:28vw}body.mobile-battle>#vitals{flex-direction:row;padding:5px 8px;gap:6px}body.mobile-battle>#vitals .meter{flex:1;width:auto;height:20px;line-height:18px;font-size:12px}body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + 37px);max-width:290px}#mobileAuto button{font-size:11px}}
+@media(orientation:landscape){body.mobile-battle{--control-size:clamp(70px,24dvh,106px);--edge:12px}body.mobile-battle>#chief{top:max(8px,env(safe-area-inset-top));width:min(42vw,440px);max-width:calc(100% - 380px)}body.mobile-battle>nav{max-width:27vw}body.mobile-battle>aside{max-width:none}body.mobile-battle>#vitals{flex-direction:row;padding:5px 8px;gap:6px}body.mobile-battle>#vitals .meter{flex:1;width:auto;height:20px;line-height:18px;font-size:12px}body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + 37px);max-width:290px}#mobileAuto button{font-size:11px}}
 @media(orientation:landscape) and (max-width:600px){body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 50px);width:60vw;max-width:90vw}}
 </style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
@@ -232,6 +239,41 @@ body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
+// Reuse the lobby audio mixer: music volume changes do not affect combat SFX.
+(function bindBattleMusic(){
+ const button=$('#battleMusic');
+ if(!linked||!parent.DumiAudio)return;
+ const volume=parent.document.getElementById('settingsMusic');
+ if(!volume)return;
+ const audio=parent.DumiAudio,volumeKey='dumi-battle-music-volume';
+ let lastVolume=52;
+ try{const stored=Number(localStorage.getItem(volumeKey));if(stored>0&&stored<=100)lastVolume=stored}catch{}
+ function sync(){
+  const v=Number(volume.value);
+  if(v>0)lastVolume=v;
+  const on=v>0&&!audio.muted();
+  button.setAttribute('aria-pressed',String(on));
+  button.title=on?'배경음악 끄기':'배경음악 켜기';
+  button.setAttribute('aria-label',button.title);
+  button.querySelector('b').textContent=on?'ON':'OFF';
+ }
+ button.hidden=false;sync();
+ button.addEventListener('click',()=>{
+  const v=Number(volume.value),on=v>0&&!audio.muted();
+  if(on){
+   lastVolume=v;try{localStorage.setItem(volumeKey,String(v))}catch{}
+   volume.value=0;
+  }else{
+   if(v===0)volume.value=lastVolume;
+   if(audio.muted())audio.toggle();
+  }
+  volume.dispatchEvent(new parent.Event('input',{bubbles:true}));
+  audio.unlock();sync();button.blur();
+ });
+ volume.addEventListener('input',sync);
+ // The frame is removed on exit; do not retain it through a parent listener.
+ window.addEventListener('pagehide',()=>volume.removeEventListener('input',sync),{once:true});
+})();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
 const routeId=Number(params.get('stage')),eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
