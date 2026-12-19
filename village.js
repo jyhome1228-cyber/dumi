@@ -740,16 +740,25 @@ const forestAlbum=(()=>{
  function inventory(){
   return pool.filter(m=>read(m).tries>0).map(m=>({name:m.name+' 소환서',n:read(m).tries,i:m.id,hue:m.hue,group:'소환서',desc:'마을 소환대에서 '+m.name+' 소환 · 성공률 30%',got:state.pickedItems?.[m.id]}))
  }
+ const sets=Object.values(routes).filter(team=>new Set(team).size===3)
+ const setCount=(team,r)=>team.filter(m=>r.mobAlbum?.[m.id]?.owned).length
+ const setAttack=r=>sets.filter(team=>setCount(team,r)===3).length
+ function setInfo(m,pic){
+  const team=sets.find(group=>group.includes(m))
+  if(!team)return ''
+  const n=setCount(team,records)
+  return '<div class="team"><b>던전 세트 '+n+'/3 · '+(n===3?'공격력 +1 적용 중':'완성 시 공격력 +1')+'</b><div>'+team.map(o=>'<button type="button" data-member="'+pool.indexOf(o)+'" aria-label="'+o.name+(read(o).owned?' 수집 완료':' 미수집')+'">'+pic(o)+(read(o).owned?'✓ ':'')+o.name+'</button>').join('')+'</div></div>'
+ }
  function open(draw=false){
   if(document.getElementById('forestAlbum'))return
   const d=document.createElement('dialog');d.id='forestAlbum'
   d.style.cssText='position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(680px,96vw);max-height:94dvh;padding:0;border:clamp(14px,3vw,24px) solid transparent;border-image:var(--dumi-frame) 68 fill stretch;border-radius:0;background:transparent;color:#13422e;overflow:auto;overscroll-behavior:contain;filter:drop-shadow(0 8px 12px #062b2066)'
   document.body.append(d);const root=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
   d.onclose=()=>d.remove()
-  let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,prize=null,selected=null,choice=-1,msg='',busy=false,scroll=0
+  let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,choice=-1,msg='',busy=false,scroll=0
   const pic=m=>'<img alt="" src="'+m.art+'">'
   function act(){
-   if(!selected||busy||prize||!d.open)return
+   if(!selected||busy||!d.open)return
    const a=read(selected),copy={...records},exchange=!draw&&a.pieces>=20
    if(window.DumiSave?.isBusy()){msg='저장 중이에요. 잠시 후 다시 시도해 주세요.';return render()}
    if(exchange)a.pieces-=20
@@ -759,28 +768,29 @@ const forestAlbum=(()=>{
     if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
     else copy.whaleTickets=balance(0)-1
    }
-   const duplicate=a.owned,win=exchange||Math.random()<.30
+   const previous=setAttack(records),duplicate=a.owned,win=exchange||Math.random()<.30
    if(win){
     if(a.owned){copy.soulPieces=(Number(records.soulPieces)||0)+1;msg='중복 소환 · 영혼 조각 +1'}
     else{a.owned=true;msg=selected.name+' 소환 성공!'}
    }else msg='소환 실패 · 1장을 사용했어요.'
    copy.mobAlbum={...records.mobAlbum,[selected.id]:a}
    if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요.';return render()}
-   Object.assign(records,copy);busy=true;render();d.scrollTop=0
+   Object.assign(records,copy);busy=true;render()
    setTimeout(()=>{
     busy=false;if(!d.open)return
-    prize={win,duplicate,exchange,spent:choice<0?selected.name+' 소환서':tickets[choice]}
+    msg=(exchange?'교환 완료':win?'소환 성공':'소환 실패')+' · '+(!win?'소환서 1장 사용':duplicate?'영혼 조각 +1':'도감 등록')+(setAttack(records)>previous?' · 세트 완성! 공격력 +1':'')
     render()
     if(win)window.DumiAudio?.play(duplicate||exchange?'gift-pick':'gift-fever')
    },window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:760)
   }
   function render(){
-   const gallery=!draw&&!prize
-   d.style.width=!prize?'min(1180px,96vw)':'min(680px,96vw)'
+   const gallery=!draw
+   d.style.width='min(1180px,96vw)'
    if(gallery&&!selected)selected=pool.find(m=>read(m).owned)||pool[0]
    const list=draw&&!bossTab?pool.filter(m=>read(m).tries>0):pool
-   // Preserve the summoned portrait until the result is dismissed.
-   if(draw&&!bossTab&&!busy&&!prize&&!list.includes(selected))selected=list[0]||null
+   // Keep the last scroll target visible with its inline result.
+   if(draw&&!bossTab&&selected&&(busy||msg)&&!list.includes(selected))list.push(selected)
+   if(draw&&!bossTab&&!list.includes(selected))selected=list[0]||null
    const got=pool.filter(m=>read(m).owned).length,a=selected&&read(selected)
    const title=draw?'소환대':'몬스터 도감'
    const count=choice<0?a?.tries:balance(choice)
@@ -867,7 +877,16 @@ progress::-webkit-progress-bar{background:#dbd9bc}progress::-webkit-progress-val
 .album .facts{width:92%;border-block:1px solid #dfce8c66;padding:9px 0;color:#fff3c3}
 .album #act{margin:0;width:87%}
 .album .serial{color:#ffe4a0;letter-spacing:.08em;font-size:12px}
-.album output{margin:0}
+.album output{margin:0;line-height:1.4}
+.album output.result,.album output.failed{font-weight:800;font-size:14px;color:#91ffce}
+.album output.failed{color:#ffb6a3}
+.team{width:100%;color:#ffdf99;font-size:13px}
+.team div{display:flex;justify-content:center;gap:4px;margin-top:5px}
+.album .team button{display:grid;justify-items:center;min-width:0;flex:1;background:#092926;border:1px solid #d8c58e55;padding:3px;color:#fff4cd;font-size:11px;line-height:1.35}
+.team img{width:42px;height:36px;object-fit:contain}
+.team button[aria-label$="미수집"] img{filter:grayscale(1);opacity:.58}
+@media(max-width:620px) and (orientation:portrait){.album .team,.album section #act{grid-column:1/-1}.album section .altar{grid-row:1/4}.team img{height:25px}.album header .total{font-size:11px}}
+@media(max-height:570px) and (orientation:landscape){.album section .altar{min-height:46px}.team img{display:none}.album .team{font-size:11px}.album section>*{flex-shrink:0}}
 .album nav p{grid-column:1/-1;padding:30px 5px}
 @media(max-width:1000px){.album nav{grid-template-columns:repeat(4,minmax(0,1fr))}.spread{gap:10px;grid-template-columns:1.45fr 1fr}}
 @media(max-width:760px){.album nav{grid-template-columns:repeat(3,minmax(0,1fr))}.album{padding:0}.tabs button{font-size:11px}}
@@ -892,7 +911,7 @@ button:disabled{opacity:.6}option{background:#143934}
 .album section{background:radial-gradient(ellipse at 50% 36%,#215b4d,#092c29 65%)}
 .album .altar img{width:82%;height:78%}
 .album .tray nav button{position:relative}</style><main></main>`
-   if(draw&&!prize){
+   if(draw){
     const main=root.querySelector('main'),common=choice>=0
     const bosses=bossTab?Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
     const rows=bossTab?bosses:list
@@ -909,7 +928,7 @@ button:disabled{opacity:.6}option{background:#143934}
     <h2>${m?.name||'전용 소환서'}</h2>
     <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 2% · 미획득 95%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
-    <output>${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'성공 시 영혼 조각 1개 획득':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>
+    <output role="status" class="${!busy&&msg?(msg.includes('실패')?'failed':'result'):''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'성공 시 영혼 조각 1개 획득':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?'소환하기 · 1장 사용':'소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
@@ -941,14 +960,15 @@ button:disabled{opacity:.6}option{background:#143934}
     const shown=groups[filter]
     const main=root.querySelector('main')
     main.className='album'
-    main.innerHTML=`<header><strong>몬스터 도감</strong><div class="total">수집 ${got} / ${pool.length}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
+    main.innerHTML=`<header><strong>몬스터 도감</strong><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${filters.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+' '+groups[i].length+'</button>').join('')}</div>
     <nav aria-label="몬스터 목록">${shown.map(m=>{const r=read(m);return '<button class="'+(r.owned?'owned':'hidden')+'" aria-pressed="'+(m===selected)+'">'+pic(m)+m.name+'<small>'+(r.tries?'소환서 '+r.tries+'장':r.owned?'수집 완료':'미수집')+'</small></button>'}).join('')||'<p>해당하는 몬스터가 없어요.</p>'}</nav></div>
     <section aria-live="polite"><span class="serial">No. ${String(pool.indexOf(selected)+1).padStart(3,'0')}</span>
     <div class="altar ${busy?'casting':''}">${pic(selected)}</div>
     <h2>${selected.name}</h2><div class="area">${selected.areas.join(' · ')}</div>
     <div class="facts">${a.owned?'✓ 수집 완료':'미수집'}　·　소환서 ${a.tries}장${a.pieces?' · 재료 '+a.pieces+'/20':''}</div>
-    <output>${busy?'교환 중…':msg}</output>
+    ${setInfo(selected,pic)}
+    <output role="status">${busy?'교환 중…':msg}</output>
     ${'<button id="act">'+(exchange?'재료 20개 교환':'소환대 열기')+'</button>'}
     </section></div>`
     main.querySelector('header button').onclick=()=>d.close()
@@ -962,31 +982,15 @@ button:disabled{opacity:.6}option{background:#143934}
      bookScroll=nav.scrollTop;selected=shown[i];msg='';render()
      root.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true})
     })
+    main.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{
+     selected=pool[Number(btn.dataset.member)];filter=0;msg='';render()
+     root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+    })
     const action=main.querySelector('#act')
     if(action)action.onclick=exchange?act:()=>{bookScroll=nav.scrollTop;draw=true;choice=a.tries?-1:tickets.findIndex((_,i)=>balance(i)>0);if(!a.tries&&choice<0)selected=null;scroll=0;msg='';render()}
     return
    }
-   if(prize){
-    const stars=Array.from({length:20},(_,j)=>{
-     const rad=j*Math.PI/10,r=98+(j%3)*26
-     return '<em aria-hidden="true" style="--x:'+Math.round(Math.cos(rad)*r)+'px;--y:'+Math.round(Math.sin(rad)*r*.76)+'px;--delay:'+(j%5)*.08+'s">✦</em>'
-    }).join('')
-    const {win,exchange:trade,duplicate,spent}=prize
-    const headline=trade?'교환 완료':win?'소환 성공!':'소환 실패'
-    const note=!win?'이번에는 '+selected.name+' 소환에 실패했어요.':duplicate?'이미 수집한 몬스터예요. 영혼 조각 1개를 받았어요.':'몬스터 도감에 새로 등록했어요. ('+got+' / '+pool.length+')'
-    root.querySelector('main').innerHTML=`<section class="prize ${win?'':'miss'}" role="status">
-     <h2>${headline}</h2><div class="altar" style="--glow:${selected.color}">${pic(selected)}${win?stars:''}</div>
-     <strong>${selected.name}</strong><p>${note}</p>
-     <div class="used">${trade?'재료 20개 사용 · 남은 재료 '+a.pieces+'개':spent+' 1장 사용 · <b>남은 수량 '+count+'장</b>'}</div>
-     <button id="accept">확인</button>${!win&&count>0?'<button id="retry">다시 소환 · 1장 사용</button>':''}</section>`
-    const retry=root.querySelector('#retry')
-    if(retry)retry.onclick=()=>{if(!retry.isConnected||!prize||busy)return;prize=null;act()}
-    const accept=root.querySelector('#accept')
-    accept.onclick=()=>{prize=null;msg='';if(draw&&!count)selected=null;render();root.querySelector('#book,nav [aria-pressed=true]')?.focus({preventScroll:true})}
-    accept.focus({preventScroll:true})
-    d.scrollTop=0
-    return
-   }
+
   }
   if(draw&&!bossTab&&!pool.some(m=>read(m).tries>0)){choice=tickets.findIndex((_,i)=>balance(i)>0);selected=null}
   render();d.showModal()
@@ -1166,7 +1170,7 @@ button:disabled{opacity:.6}option{background:#143934}
   d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;d.remove()}
   sync();document.body.append(d);d.showModal()
  }
- return {open,source,collect,inventory,luckyDraw}
+ return {open,source,collect,inventory,luckyDraw,setAttack}
 })()
 window.forestAlbum=forestAlbum
 

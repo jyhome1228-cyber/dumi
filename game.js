@@ -154,7 +154,7 @@ function mintStages(){
 
 
 
-function collectionAttackBonus(r=records){return seriesAttack(r)+DumiGuardians.bonuses(r).attack}
+function collectionAttackBonus(r=records){return seriesAttack(r)+DumiGuardians.bonuses(r).attack+(window.forestAlbum?.setAttack(r)??0)}
 function playerAttackBonus(){return (state.attackBonus||0)+collectionAttackBonus(records)}
 const initial=()=>{const c=DumiCollection.byId(records.selected),mapStage=records.selectedStage??0,level=mapStage!==1?1:c.level,enhance=DumiRecords.enhancement(records,c.id),growth=DumiStats.initial(records);return {...growth,difficulty:records.selectedDifficulty||"normal",stunUntil:0,bagLoot:{},attackBonus:growth.stats.atk+DumiMarket.stat(DumiMarket.equipped(records,'attack')),defenseBonus:growth.stats.def/2+DumiMarket.stat(DumiMarket.equipped(records,'defense'))+DumiGuardians.bonuses(records).defense,hp:maxHP(level)+growth.hpBonus,enhance,level,maxLevel:level,xp:0,count:0,kills:0,bossKills:0,time:0,color:c.color,character:c.id,mapStage}};
 const rewardScale=()=>DumiRecords.rewardMultiplier(state),heroHP=hp=>Math.ceil(hp*(rewardScale()===2?1.5:1));
