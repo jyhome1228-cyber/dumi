@@ -159,7 +159,16 @@ const VillageMissions=(()=>{
   Object.assign(r,copy)
   return true
  }
- return {run,list,act}
+ // Completed missions outrank new missions; active, unfinished missions stay dim.
+ function indicator(rows,owner){
+  const tasks=rows.filter(x=>x.owner===owner&&!x.paid);
+  const done=tasks.find(x=>x.active&&x.count>=x.goal);
+  if(done)return {task:done,status:'complete'};
+  const fresh=tasks.find(x=>!x.active||x.id==='firstForest');
+  if(fresh)return {task:fresh,status:'new'};
+  return tasks.length?{task:tasks[0],status:'progress'}:null
+ }
+ return {run,list,act,indicator}
 })()
 
 function mountStreet(world,images,active,party){
@@ -373,10 +382,18 @@ function mountStreet(world,images,active,party){
  @keyframes herbLeaf{0%,28%,100%{opacity:0;transform:scale(.2)}45%{opacity:1}90%{opacity:0;transform:translate(170%,-380%) rotate(85deg)}}
  @keyframes localSpeak{from{opacity:0;transform:translateY(5px)}}
  }
-.questLamp{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);width:clamp(21px,3.6vh,32px);pointer-events:none;color:white;text-shadow:0 1px 3px #002c1a;font:bold 16px system-ui;display:flex;align-items:center}
-.questLamp svg{width:100%;flex:none;filter:drop-shadow(0 0 5px #65ff91)}
-.questLamp.dim svg{filter:grayscale(.85) brightness(.58)}
-@media(prefers-reduced-motion:no-preference){.questLamp:not(.dim){animation:lampHover 2s ease-in-out infinite alternate}@keyframes lampHover{to{translate:0 -4px}}}
+.questLamp{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);width:clamp(24px,4.1vh,36px);pointer-events:none;color:#fff2bd;text-shadow:0 1px 3px #002c1a;font:800 17px/1 system-ui;display:flex;align-items:center;gap:3px;z-index:3;--gem-edge:#123829;--gem-base:#009761;--gem-light:#7affaf;--gem-reflect:#ebfff1;--gem-glow:#79ffab}
+.questLamp svg{display:block;width:100%;flex:none;overflow:visible;filter:drop-shadow(0 0 6px var(--gem-glow))}
+.questLamp .questCheck{font-style:normal;color:#fff0aa;text-shadow:0 0 7px #ffce55,0 2px 2px #54320b;flex:none;font-size:clamp(17px,2.6vh,24px)}
+.questLamp[data-state="progress"] svg{filter:grayscale(.6) brightness(.62);opacity:.86}
+.questLamp[data-state="complete"]{--gem-edge:#7d4c12;--gem-base:#eaa42b;--gem-light:#ffdf6e;--gem-reflect:#fff4bd;--gem-glow:#ffd65c}
+.questLamp[data-state="complete"] svg{filter:drop-shadow(0 0 5px #fff1a7) drop-shadow(0 0 12px #ffb928)}
+@media(prefers-reduced-motion:no-preference){
+ .questLamp[data-state="new"] svg{animation:questBlink 1.5s ease-in-out infinite}
+ .questLamp[data-state="complete"] svg{animation:questGoldGlow 2.1s ease-in-out infinite}
+ @keyframes questBlink{0%,100%{opacity:1;filter:drop-shadow(0 0 4px #75ffa3) drop-shadow(0 0 10px #39ed7b);transform:translateY(-3px)}50%{opacity:.40;filter:drop-shadow(0 0 1px #43d878);transform:translateY(1px)}}
+ @keyframes questGoldGlow{0%,100%{filter:drop-shadow(0 0 5px #fff1a7) drop-shadow(0 0 10px #ffb928)}50%{filter:drop-shadow(0 0 8px #fff8c4) drop-shadow(0 0 16px #ffce4e);transform:translateY(-2px)}}
+}
 .questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
 .questActions{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;gap:4px;align-items:center}
 .questTab{position:static;white-space:nowrap;min-height:40px}
@@ -543,7 +560,7 @@ function mountStreet(world,images,active,party){
   locals.forEach(([u,role,name,line,action,id],i)=>{
    const el=document.createElement('button');
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
-   el.setAttribute('aria-label',role+' '+name+'와 대화');
+   el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
    el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+name+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=()=>{
@@ -556,20 +573,23 @@ function mountStreet(world,images,active,party){
   journal.className='questTab'
   const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true;const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,travel);root.append(questActions)
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.stage===0){if(talk.open)talk.close();return startFirstForest()}if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
-  const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" fill="#009761" stroke="#123829" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" fill="#7affaf"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" fill="#ebfff1"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
+  const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function mark(){
    const rows=VillageMissions.list(records),first=rows[0],pending=first.id==="firstForest"?1:DumiRecords.journey(records).level*2-records.villageMissions.index
    travel.hidden=!(first.stage!=null&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
    journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
-    el.querySelector('.questLamp')?.remove()
-    const owned=rows.filter(x=>x.owner===i&&!x.paid)
-    const task=owned.find(x=>x.active&&x.count>=x.goal)||owned[0]
-    if(!task)return
-    const lamp=document.createElement('i'),done=task.active&&task.count>=task.goal
-    lamp.className='questLamp'+(task.active&&!done?' dim':'')
-    lamp.innerHTML=crystal+(done?'✓':'')
-    lamp.title=done?'보상 받기':task.active?'진행 중':'새 의뢰'
+    const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
+    if(!info){current?.remove();el.setAttribute('aria-label',el.dataset.baseLabel);return}
+    const {task,status}=info,key=task.id+':'+status;
+    if(current?.dataset.key===key)return;
+    current?.remove();
+    const lamp=document.createElement('i'),done=status==='complete';
+    lamp.className='questLamp';lamp.dataset.state=status;lamp.dataset.key=key;
+    lamp.innerHTML=crystal+(done?'<b class="questCheck">✓</b>':'');
+    lamp.title=done?'퀘스트 완료 · 보상 받기':status==='new'?'새 퀘스트':'퀘스트 진행 중';
+    lamp.setAttribute('aria-hidden','true');
+    el.setAttribute('aria-label',el.dataset.baseLabel+' · '+lamp.title);
     el.append(lamp)
    })
   }
@@ -653,6 +673,7 @@ function mountStreet(world,images,active,party){
   journal.onclick=()=>{if(can())board()}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
+  let nextQuestCheck=0;
   function interact(){
    // NPCs stand on the street, directly below some facility signs.
    if(Math.abs(y)<=.04){
@@ -694,6 +715,7 @@ function mountStreet(world,images,active,party){
    const dt=Math.min(.05,(now-last)/1000);last=now;
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
    if(!window.__dumiTownEntered)enterTown();if(!can())stop();
+   if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1500;mark()}
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*.176;
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
