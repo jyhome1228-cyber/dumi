@@ -426,14 +426,53 @@ function mountStreet(world,images,active,party){
  .hero em:after{content:"›";float:right;color:#ffe198}
  @media(max-width:790px),(max-height:450px){header .hero{--size:40px;grid-template-columns:var(--size) 110px;gap:2px 9px;padding:6px 9px}.hero b{font-size:13px}.hero b span,.hero small,.hero em{font-size:10px}.hero i{height:6px}}
  @media(max-width:340px){header .hero{grid-template-columns:110px}.hero .portrait{display:none}}
+ .stick span{position:absolute;inset:auto;display:block;pointer-events:none;font-size:22px;line-height:1.1;text-shadow:0 2px 4px #061e19}
+ .stick .dirUp{top:1px;left:50%;translate:-50% 0}
+ .stick .dirDown{bottom:2px;left:50%;translate:-50% 0}
+ .stick .dirLeft{left:5px;top:50%;translate:0 -50%}
+ .stick .dirRight{right:5px;top:50%;translate:0 -50%}
+ .stick i{pointer-events:none;will-change:translate}
+ .stick[data-up] .dirUp,.stick[data-down] .dirDown,.stick[data-left] .dirLeft,.stick[data-right] .dirRight{color:#a6ffcb;text-shadow:0 0 6px #60ffbb}
+ .fieldJump span{display:none}
+ @media(pointer:coarse),(max-width:850px){
+  .view{--edge: max(10px,env(safe-area-inset-left,0px));--right:max(10px,env(safe-area-inset-right,0px));--bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(80px,22vw,104px);--menu-height:100px}
+  .view>header{inset:8px var(--right) auto var(--edge);gap:8px;z-index:5}
+  .view>header .hero{--size:40px;grid-template-columns:var(--size) minmax(0,1fr);width:min(190px,57%);min-width:0;gap:2px 7px;padding:7px 9px;min-height:70px}
+  .view>header .hero b{font-size:13px;gap:4px}
+  .view>header .hero :is(small,em){font-size:10px}
+  .view>header>div{gap:4px;flex-shrink:0}
+  .view>header>div button{min-height:44px;padding:6px 10px;min-width:84px;font-size:12px;touch-action:manipulation}
+  .view>header>div button:last-child{background:linear-gradient(#287353,#14513c);border-color:#d5bd80;color:#fff7d7}
+  .view>footer{left:var(--edge);right:var(--right);bottom:var(--bottom);width:auto;transform:none;top:auto;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:3px;z-index:5;border-radius:12px}
+  .view>footer:before,.view>footer:after{display:none}
+  .view>footer button:nth-child(n){width:100%;min-height:44px;height:44px;padding:3px 1px;gap:2px;font-size:clamp(10px,2.8vw,12px);border-radius:7px;letter-spacing:-.045em;touch-action:manipulation}
+  .view>footer button svg{width:18px;height:18px;flex:none}
+  .view>.move{bottom:calc(var(--bottom) + var(--menu-height) + 8px);left:var(--edge);z-index:6}
+  .view .stick{width:var(--stick);background:radial-gradient(circle,#1d6553a8,#092b2ce0);box-shadow:0 3px 10px #04221e88,inset 0 0 0 3px #c6c99022}
+  .view>.fieldJump{right:var(--right);bottom:calc(var(--bottom) + var(--menu-height) + 8px);width:var(--stick);height:var(--stick);min-height:44px;display:grid;place-content:center;gap:0;font-size:13px;background:radial-gradient(circle at 35% 22%,#419a70,#0b5340 70%);border:2px solid #efd091;box-shadow:inset 0 0 0 3px #153d32,0 4px 10px #062a215e;touch-action:none}
+  .fieldJump span{display:block;font-size:26px;line-height:1.05;color:#ffe7a8}
+  .fieldJump.pressed{filter:brightness(1.25);transform:scale(.96)}
+ }
+ @media(max-width:340px){.view>header .hero{grid-template-columns:minmax(0,1fr);width:min(164px,54%)}.view>header .hero .portrait{display:none}}
+ @media(pointer:coarse) and (orientation:landscape), (max-width:850px) and (orientation:landscape){
+  .view{--stick:clamp(70px,22dvh,96px)}
+  .view>header .hero{width:178px}
+  .view>header>div{flex-direction:row}
+  .view>header>div button{min-width:74px}
+  .view>footer{left:calc(var(--edge) + var(--stick) + 10px);right:calc(var(--right) + var(--stick) + 10px);grid-template-columns:repeat(4,minmax(0,1fr))}
+  .view>.move,.view>.fieldJump{bottom:var(--bottom)}
+ }
+ @media(pointer:coarse) and (orientation:landscape) and (min-width:900px){
+  .view>footer{grid-template-columns:repeat(8,minmax(0,1fr))}
+ }
  </style>
- <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
+ <div class="view"><button type="button" class="fieldJump" aria-label="점프, 다시 누르면 이단 점프" style="z-index:4"><span aria-hidden="true">↑</span>점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'">'+emblem(i)+label+'</button>').join('')}</footer>
- <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프, 아래로 내려가기" role="group"><span>⌃<br>‹　　 ›<br>⌄</span><i></i></div></div>
+ <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위 또는 대각선 위로 점프, 아래로 내려가기" role="group"><span class="dirUp">⌃</span><span class="dirLeft">‹</span><span class="dirRight">›</span><span class="dirDown">⌄</span><i></i></div></div>
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
  let jobArt=false;
@@ -488,9 +527,12 @@ function mountStreet(world,images,active,party){
 .questLamp.dim svg{filter:grayscale(.85) brightness(.58)}
 @media(prefers-reduced-motion:no-preference){.questLamp:not(.dim){animation:lampHover 2s ease-in-out infinite alternate}@keyframes lampHover{to{translate:0 -4px}}}
 .questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
-.questTab{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;white-space:nowrap;min-height:40px}
+.questActions{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;gap:4px;align-items:center}
+.questTab{position:static;white-space:nowrap;min-height:40px}
+.questTab[hidden]{display:none}
 .localTalk .questLink{grid-column:1/-1}
-@media(max-width:600px){.questTab{top:22%;font-size:12px;padding:6px 10px}}
+@media(pointer:coarse),(max-width:850px){.questActions{top:86px;left:max(10px,env(safe-area-inset-left,0px));transform:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;max-width:calc(100% - 108px);gap:4px}.questTab{font-size:11px;padding:5px 8px;min-height:44px;touch-action:manipulation}}
+@media(pointer:coarse) and (orientation:landscape),(max-width:850px) and (orientation:landscape){.questActions{top:86px;max-width:calc(100% - 20px)}}
 
  @keyframes localBreath{50%{transform:scale(.987,1.027)}}
  @media(prefers-reduced-motion:reduce){.local img{animation:none}}
@@ -614,20 +656,25 @@ function mountStreet(world,images,active,party){
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
-  function release(){pointer=null;up=false;down=false;dir=0;thumb.style.translate=''}
+  function release(){const id=pointer;pointer=null;up=false;down=false;dir=0;thumb.style.translate='';for(const k of ['up','down','left','right'])delete stick.dataset[k];if(id!==null&&stick.hasPointerCapture?.(id))stick.releasePointerCapture(id)}
   const stop=()=>{held.clear();release();goal=null};
   function steer(e){
    if(pointer!==e.pointerId)return;
-   const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width*2-1,dy=(e.clientY-r.top)/r.height*2-1;
-   const scale=r.width*.29/Math.max(1,Math.hypot(dx,dy));
-   thumb.style.translate=dx*scale+'px '+dy*scale+'px';
-   dir=Math.abs(dx)<.22?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.22)/.78);
-   if(dy<-.55&&!up){jump();up=true}
-   if(dy>-.25)up=false; if(dy>.6&&!down){descend();down=true}if(dy<.3)down=false
+   const r=stick.getBoundingClientRect(),radius=Math.max(16,r.width*.32);
+   let dx=(e.clientX-r.left-r.width/2)/radius,dy=(e.clientY-r.top-r.height/2)/radius;
+   const n=Math.max(1,Math.hypot(dx,dy));dx/=n;dy/=n;
+   thumb.style.translate=dx*radius+'px '+dy*radius+'px';
+   dir=Math.abs(dx)<.16?0:Math.sign(dx)*Math.min(1,(Math.abs(dx)-.16)/.54);
+   if(dy<-.43&&!up){jump();up=true}
+   if(dy>-.22)up=false;
+   if(dy>.52&&!down){descend();down=true}if(dy<.25)down=false;
+   for(const [k,on] of [['left',dir<0],['right',dir>0],['up',up],['down',down]]){if(on)stick.dataset[k]='';else delete stick.dataset[k]}
   }
-  stick.onpointerdown=e=>{if(e.button!==0||!can()||pointer!==null)return;pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
-  stick.onpointermove=steer;
+  stick.onpointerdown=e=>{if((e.pointerType==='mouse'&&e.button!==0)||!can()||pointer!==null)return;e.preventDefault();pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
+  stick.onpointermove=e=>{if(pointer===e.pointerId){e.preventDefault();steer(e)}};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)release()};
+  window.addEventListener('resize',release,opt);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},opt);
   function open(id){
    if(!can())return
    stop()
@@ -653,7 +700,7 @@ function mountStreet(world,images,active,party){
   });
   const journal=document.createElement('button')
   journal.className='questTab'
-  const travel=document.createElement('button');travel.className='questTab';travel.style.marginTop='44px';travel.textContent='퀘스트 하러 가기';travel.hidden=true;root.append(journal,travel)
+  const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true;const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,travel);root.append(questActions)
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.stage===0){if(talk.open)talk.close();return startFirstForest()}if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" fill="#009761" stroke="#123829" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" fill="#7affaf"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" fill="#ebfff1"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function mark(){
@@ -765,7 +812,13 @@ function mountStreet(world,images,active,party){
    if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')
   }
   function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
-  world.addEventListener('villagejump',jump,opt);q('.fieldJump').onclick=jump;
+  world.addEventListener('villagejump',jump,opt);
+  const jumpButton=q('.fieldJump');let jumpPointer=null;
+  jumpButton.onpointerdown=e=>{if(!can()||jumpPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();jumpPointer=e.pointerId;jumpButton.setPointerCapture(e.pointerId);jumpButton.classList.add('pressed');jump()};
+  const stopJump=e=>{if(e.pointerId===jumpPointer){jumpPointer=null;jumpButton.classList.remove('pressed')}};
+  jumpButton.onpointerup=jumpButton.onpointercancel=jumpButton.onlostpointercapture=stopJump;
+  window.addEventListener('blur',()=>{const id=jumpPointer;jumpPointer=null;jumpButton.classList.remove('pressed');if(id!==null&&jumpButton.hasPointerCapture(id))jumpButton.releasePointerCapture(id)},opt);
+  jumpButton.onclick=e=>{if(e.detail===0)jump()};
 
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));
   root.querySelectorAll('[data-dir]').forEach(b=>{
