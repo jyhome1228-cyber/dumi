@@ -19,10 +19,10 @@ const forestGuide=(()=>{
   const ui=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
   ui.innerHTML=`<style>
   *{box-sizing:border-box}article{font:600 15px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;background:linear-gradient(130deg,#1d5845,#082e27);padding:clamp(13px,4vw,23px);border-radius:16px}
-  header,footer,nav,section{display:flex;align-items:center;gap:9px}header,footer{justify-content:space-between}header{color:#ffe39d;font-size:17px}button{cursor:pointer;min-height:42px;padding:6px 14px;font:inherit;letter-spacing:inherit;border:1px solid #b6995a;border-radius:10px;background:linear-gradient(#275d4c,#133e35);color:inherit}button:focus-visible{outline:3px solid #86ffe0}button:disabled{opacity:.45;cursor:default}header button{padding:0;width:42px;font-size:22px}nav{gap:5px;margin:12px 0}nav button{padding:0;flex:1;min-height:34px;font-size:13px;border-color:#639380}nav button[aria-current=true],.gold{background:linear-gradient(#fff2ae,#edb448);color:#203425;border-color:#ffe899;font-weight:850}
-  main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}.hide{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:#c1dcd1;font-size:13px;padding:0 5px}.end{display:flex;justify-content:center;align-items:center;margin-top:6px}output{font-size:13px}
+  header,footer,nav,section{display:flex;align-items:center;gap:9px}header,footer{justify-content:space-between}header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:#16483b;color:#ffe39d;font-size:16px;padding:5px 0 8px;border-bottom:1px solid #d1b67955}header .guide-title{min-width:0;line-height:1.25;word-break:keep-all}header .guide-actions{display:flex;align-items:center;gap:6px;flex:none}button{cursor:pointer;min-height:42px;padding:6px 14px;font:inherit;letter-spacing:inherit;border:1px solid #b6995a;border-radius:10px;background:linear-gradient(#275d4c,#133e35);color:inherit}button:focus-visible{outline:3px solid #86ffe0}button:disabled{opacity:.45;cursor:default}header .guide-close{padding:0;width:44px;min-width:44px;height:44px;min-height:44px;font-size:22px}header .hide{min-height:44px;min-width:0;padding:5px 10px;white-space:nowrap;font-size:13px;font-weight:750;color:#ffedb2;background:#0b3028;border:1px solid #c9aa66;border-radius:8px;text-decoration:none;touch-action:manipulation}nav{gap:5px;margin:12px 0}nav button{padding:0;flex:1;min-height:34px;font-size:13px;border-color:#639380}nav button[aria-current=true],.gold{background:linear-gradient(#fff2ae,#edb448);color:#203425;border-color:#ffe899;font-weight:850}
+  main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}output{display:block;font-size:12px;color:#ffd89a;margin:4px 0}output:empty{display:none}
   @media(max-width:410px),(max-height:520px){article{font-size:14px;padding:12px}main{padding:11px}section img{width:46px;height:46px}nav{margin:8px 0;gap:3px}nav button{font-size:11px}p{padding:7px 0}footer{margin-top:9px}}
-  @media(max-height:480px) and (min-width:640px){article{padding:8px}header button{min-height:30px}section img{display:none}section{margin:0}h2{font-size:17px}small{display:none}p{padding:4px}main{padding:7px}nav{margin:4px 0}button{min-height:34px}.end{margin:0}}
+  @media(max-height:480px) and (min-width:640px){article{padding:8px}header .guide-actions button{min-height:44px}section img{display:none}section{margin:0}h2{font-size:17px}small{display:none}p{padding:4px}main{padding:7px}nav{margin:4px 0}button{min-height:34px}.end{margin:0}}
   main{padding:10px;overflow:hidden}
   .scene{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(#062e3252,#092c2470),url(v2/forest.webp) center 66%/cover,#17534a}
   canvas{display:block;width:100%;aspect-ratio:600/220}
@@ -35,11 +35,12 @@ const forestGuide=(()=>{
   summary{cursor:pointer;font-size:13px;color:#35624c;padding:5px 0;border-top:1px solid #97753342}
   details p{font-size:13px;padding:6px 0}
   @media(max-width:510px){.controls h2{font-size:14px}.controls button{padding:3px 6px;font-size:11px}.cue{font-size:13px}.cue b{font-size:11px;padding:6px}nav button{font-size:11px}}
-  @media(max-height:520px) and (min-width:600px){article{padding:8px}header,header button,nav button,footer button,.end button{min-height:28px;padding:2px;font-size:13px}nav,footer,.end{margin:3px 0}main{display:grid;grid-template-columns:57% 1fr;gap:5px 10px;padding:6px}.scene{grid-column:1;grid-row:1/4;align-self:center}.controls,.cue,details{grid-column:2;margin:0;flex-wrap:wrap}.controls h2{width:100%;font-size:14px}.cue{font-size:12px;min-height:35px}.cue b{padding:4px;font-size:11px}}
-  </style><article><header>✧ 듀미의 숲 튜토리얼<button aria-label="이번만 닫기">×</button></header>
+  @media(max-height:520px) and (min-width:600px){article{padding:8px}header,nav button,footer button{min-height:28px;padding:2px;font-size:13px}header .guide-actions button{min-height:44px}nav,footer{margin:3px 0}main{display:grid;grid-template-columns:57% 1fr;gap:5px 10px;padding:6px}.scene{grid-column:1;grid-row:1/4;align-self:center}.controls,.cue,details{grid-column:2;margin:0;flex-wrap:wrap}.controls h2{width:100%;font-size:14px}.cue{font-size:12px;min-height:35px}.cue b{padding:4px;font-size:11px}}
+  @media(max-width:390px){header{font-size:13px;gap:5px}header .guide-actions{gap:4px}header .guide-actions .hide{font-size:12px;padding:5px 7px}header .guide-close{width:44px;min-width:44px;height:44px}}
+  </style><article><header><strong class="guide-title">✧ 듀미의 숲 튜토리얼</strong><div class="guide-actions"><button type="button" class="hide">다시 보지 않기</button><button type="button" class="guide-close" aria-label="이번만 닫기">×</button></div></header><output role="status" aria-live="polite"></output>
   <nav>${pages.map(p=>'<button>'+p[0]+'</button>').join('')}</nav>
   <main aria-live="polite"></main><footer><button>이전</button><button class="gold"></button></footer>
-  <div class="end"><button class="hide">앞으로 보지 않기</button></div><output></output></article>`
+  </article>`
   const q=s=>ui.querySelector(s),tabs=[...ui.querySelectorAll('nav button')]
   let frame,elapsed=0,playing=false,prev=0,step=-1
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -167,16 +168,15 @@ const forestGuide=(()=>{
    q('.restart').onclick=()=>{elapsed=0;playing=false;toggle()}
    draw();if(!still)toggle()
    q('footer button').disabled=i===0;q('.gold').textContent=i===pages.length-1?'마을로 가기':'다음'
-   q('.hide').textContent=hidden()?'자동 표시 다시 켜기':'앞으로 보지 않기'
   }
   d.addEventListener('close',()=>cancelAnimationFrame(frame))
   const close=()=>{cancelAnimationFrame(frame);dismissed=true;d.close();d.remove()}
-  q('header button').onclick=close;d.oncancel=e=>{e.preventDefault();close()}
+  q('.guide-close').onclick=close;d.oncancel=e=>{e.preventDefault();close()}
   tabs.forEach((b,k)=>b.onclick=()=>paint(k))
   q('footer button').onclick=()=>paint(i-1)
   q('.gold').onclick=()=>i===pages.length-1?close():paint(i+1)
   q('.hide').onclick=()=>{
-   try{if(hidden())localStorage.removeItem(key);else localStorage.setItem(key,'1');close()}
+   try{localStorage.setItem(key,'1');close()}
    catch{q('output').textContent='브라우저에 설정을 저장할 수 없어요.'}
   }
   d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'&&i<pages.length-1)paint(i+1);if(e.key==='ArrowLeft'&&i)paint(i-1)}
