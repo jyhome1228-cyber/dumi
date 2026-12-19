@@ -374,7 +374,7 @@ body.mobile-battle #vitals .meter i{transition:none}
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -631,11 +631,7 @@ function leave(){
  const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
  if(paused)return exit()
  askingExit=true
- window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()})
- if(linked&&!endless){
-  const footer=document.querySelector('#dumiExit footer')
-  if(footer){const note=document.createElement('p');note.style.cssText='font-size:14px;color:#ffdb8a;margin:12px 0';note.textContent='지금 나가면 이번 모험에서 얻은 BP와 소환서는 저장되지 않아요.';footer.before(note)}
- }
+ window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()},{rewardWarning:linked&&!endless})
 }
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 
