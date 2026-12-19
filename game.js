@@ -170,12 +170,29 @@ function journeyReport(j){
  const gain=j.gain?' · EXP +'+(100*j.gain/DumiRecords.stepXP).toFixed(2)+'%':''
  return '<div style="padding:10px;background:#133c32;color:#ffe5a3;text-align:center;border-radius:9px">'+(j.evolved?'자동 전직 완료! ':j.previous<j.level?'레벨 업! ':'')+j.name+' Lv.'+j.level+gain+(j.level>j.previous?' · 내 스탯 +'+(j.level-j.previous)+'P':'')+'<div style="height:6px;background:#071d19;margin:7px 0"><div style="height:100%;background:#8af6c5;width:'+(j.level===60?'100%':j.pct)+'"></div></div>'+j.pct+'</div>'
 }
+const careerLore=[
+ {title:'숲의 작은 씨앗',story:'거목 아래 태어난 작은 듀미. 사라진 숲의 빛을 되찾기 위해 처음으로 마을 밖을 향한다.',strength:'기본 조작과 전투를 익히며 안정적으로 성장',skills:['리프 샷','그린 웨이브','새싹의 숨결'],desc:['잎사귀 1발 발사','반경 250px · 최대 3마리 공격','최대 HP 25% 회복']},
+ {title:'깨어난 숲의 힘',story:'모험에서 만난 정령들이 듀미에게 새 힘을 건넨다. 두 갈래 잎의 마법으로 동료들을 지키기 시작한다.',strength:'연속 공격과 속박, 추가 회복으로 사냥 효율 향상',skills:['트윈 리프','바인 버스트','블루밍'],desc:['잎사귀 2발 발사','반경 350px · 최대 5마리 · 일반 몬스터 속박','HP 30% 회복 · 3초 뒤 10% 추가 회복']},
+ {title:'에메랄드의 수호자',story:'고대 숲의 기억을 밝힌 튜미는 수정의 힘을 받아들인다. 이제 숲을 위협하는 거대한 수호자에게도 맞설 수 있다.',strength:'넓은 범위 공격과 보호막으로 강력한 적에 대응',skills:['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],desc:['수정 화살 3발 발사','반경 480px · 최대 8마리 공격','HP 40% 회복 · 5초간 HP 15% 보호막']},
+ {title:'세계수의 계승자',story:'모든 숲의 빛을 이어받은 듀미크. 오래된 세계수의 의지와 함께 시간의 끝에 숨은 비밀을 찾아 나선다.',strength:'최종 전직 · 가장 넓은 타격 범위와 강력한 생존력',skills:['디바인 리프','월드 트리','이터널 블룸'],desc:['신성한 잎 4발 발사','반경 650px · 최대 12마리 공격','HP 50% 회복 · 2초간 피해 보호']}
+];
+function careerDetail(i){
+ const v=careerLore[i];
+ return '<div class="career-story"><small>'+v.title+'</small><h3>'+DumiRecords.forms[i]+'</h3><p>'+v.story+'</p><b>'+v.strength+'</b></div><div class="career-skills">'+v.skills.map((n,k)=>'<div><kbd>'+['D','F','E'][k]+'</kbd><div><strong>'+n+'</strong><small>'+v.desc[k]+'</small></div></div>').join('')+'</div>';
+}
 function jobGuide(j){
  const levels=[1,20,40,60],next=j.form+1;
- const note=next<4?'Lv.'+levels[next]+'에 '+DumiRecords.forms[next]+'로 자동 전직해요.':'최종 전직을 완료했어요.';
+ const note=next<4?'Lv.'+levels[next]+'에 '+DumiRecords.forms[next]+'로 자동 전직 · '+(levels[next]-j.level)+'레벨 남음':'최종 전직을 완료했어요.';
  const pct=j.level>=60?100:Math.min(100,Math.max(0,parseFloat(j.pct)||0));
  return '<div class="career-track"><div class="career-xp"><b>'+j.name+' · Lv.'+j.level+'</b><span>'+(j.level>=60?'최고 레벨':'경험치 '+j.pct)+'</span></div><div class="career-meter"><i style="width:'+pct+'%"></i></div><div class="career-cards">'+DumiRecords.forms.map((name,i)=>
- '<article '+(i===j.form?'aria-current="step"':'')+'><small>'+(i===j.form?'현재 전직':i<j.form?'달성':i===next?'다음 전직':'전직 예정')+'</small><div><img data-job="'+i+'" src="'+(jobSprites[i]||src(i,1))+'" alt="" style="width:'+(58+13*i)+'%"></div><strong>'+name+'</strong><span>Lv.'+levels[i]+'</span></article>').join('')+'</div><b class="career-next">'+note+'</b></div>'
+ '<article '+(i===j.form?'aria-current="step"':'')+'><button type="button" class="career-select" data-career="'+i+'" aria-pressed="'+(i===j.form)+'"><small>'+(i===j.form?'현재 전직':i<j.form?'달성':'Lv.'+levels[i]+' 달성 시')+'</small><div><img data-job="'+i+'" src="'+(jobSprites[i]||src(i,1))+'" alt="" style="width:'+(58+13*i)+'%"></div><strong>'+name+'</strong><span>Lv.'+levels[i]+'</span></button></article>').join('')+'</div><section class="career-detail" aria-live="polite">'+careerDetail(j.form)+'</section><b class="career-next">'+note+'</b></div>'
+}
+function bindCareer(panel){
+ const detail=panel.querySelector('.career-detail');
+ panel.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{
+  panel.querySelectorAll('[data-career]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
+  detail.innerHTML=careerDetail(Number(b.dataset.career));
+ });
 }
 function mintStages(){
  return '<div class="mint-stages">'+DumiRecords.forms.map((name,i)=>'<div><img src="'+src(i,1)+'" alt=""><b>'+name+'</b><small>Lv.'+[1,20,40,60][i]+'</small></div>').join('')+'</div>'
@@ -607,7 +624,7 @@ function renderRecords(){if(recordTab==='bosses'){renderBossBook();return}const 
  </div>`
  $('closeRecords').onclick=closeRecords
  for(const [id,tab] of [['statsTab','stats'],['collectionTab','collection']])$(id).onclick=()=>{recordTab=tab;renderRecords()}
- if(stats)bindLevelPoints(panel)
+ if(stats)bindLevelPoints(panel);else bindCareer(panel)
  panel.scrollTop=0
  return
 }
@@ -1067,10 +1084,10 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
 function renderResultLayout(result,nav){
  const won=mode==='cleared',next=won&&result.next!=null;
  const rewards=(result.reward||'')+(won?runLootSummary():journeyReport(state.journeyReward))+renderRareLoot();
- const main=next?'<button class="secondary" id="mainMenu">마을로</button>':'<button class="primary" id="mainMenu">메인으로</button>';
+ const main=next?'<button class="secondary" id="mainMenu">마을로</button>':'<button class="primary" id="mainMenu">마을로</button>';
  const retry='<button class="secondary" id="restart">다시 도전</button>';
  const advance=next?'<button class="primary" id="resultNextStage" data-stage="'+result.next+'"><span>다음 스테이지</span><small>'+mapConfig(result.next).name+'</small></button>':'';
- return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions'+(next?' has-next':'')+'">'+main+retry+advance+'</div><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></div>';
+ return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="모험 보상 및 수집 결과">'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions'+(next?' has-next':'')+'">'+main+retry+advance+'</div><details class="result-more"><summary>기록 · 스탯 · 도감</summary><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></details></div>';
 }
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){

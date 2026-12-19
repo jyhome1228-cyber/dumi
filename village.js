@@ -538,15 +538,16 @@ function mountStreet(world,images,active,party){
  `
  let arriving=false
  function enterTown(){
-  if(window.__dumiTownEntered||!active()||!host.clientWidth||!host.clientHeight||document.hidden||document.querySelector('dialog[open]:not(#dialog)'))return
-  window.__dumiTownEntered=true
+  if(window.__dumiTownEntered||window.__dumiTownArriving||!window.DumiSave?.hasEntered?.()||!active()||!host.clientWidth||!host.clientHeight||document.hidden||document.querySelector('dialog[open]:not(#dialog)'))return
+  window.__dumiTownArriving=true
   arriving=true
-  root.append(arrivalStyle,arrival)
+  const cover=document.createElement('div');cover.id='townArrivalCover';cover.style.cssText='position:fixed;inset:0;z-index:2147483000;pointer-events:auto';
+  const shadeRoot=cover.attachShadow({mode:'open'});shadeRoot.append(arrivalStyle,arrival);document.body.append(cover)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const ready=Promise.allSettled([...root.querySelectorAll('img')].map(img=>img.decode?.()))
   Promise.all([new Promise(r=>setTimeout(r,reduced?350:1700)),Promise.race([ready,new Promise(r=>setTimeout(r,3000))])]).then(()=>{
    arrival.querySelector('small').textContent='마을에 오신 걸 환영해요!'
-   setTimeout(()=>{arrival.style.opacity='0';setTimeout(()=>{arrival.remove();arriving=false},reduced?0:550)},reduced?0:370)
+   setTimeout(()=>{arrival.style.opacity='0';setTimeout(()=>{cover.remove();arriving=false;window.__dumiTownArriving=false;window.__dumiTownEntered=true},reduced?0:550)},reduced?0:370)
   })
  }
  const bg=q('.sky');
@@ -610,7 +611,7 @@ function mountStreet(world,images,active,party){
    if(y>.61){y=.61;vy=Math.min(0,vy)}
   }
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
-  const can=()=>!arriving&&!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
+  const can=()=>!arriving&&!window.__dumiTownArriving&&!!window.__dumiTownEntered&&!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
@@ -1015,6 +1016,7 @@ const forestAlbum=(()=>{
    if(draw&&!bossTab&&!list.includes(selected))selected=list[0]||null
    const got=pool.filter(m=>read(m).owned).length,a=selected&&read(selected)
    const title=draw?'소환대':'몬스터 도감'
+   if(choice>=0&&!balance(choice)&&!result&&!busy)choice=-1
    const count=choice<0?a?.tries:balance(choice)
    const exchange=!draw&&a?.pieces>=20
    d.setAttribute('aria-label',title)
@@ -1155,6 +1157,18 @@ button:disabled{opacity:.6}option{background:#143934}
 @keyframes outcome-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:620px) and (orientation:portrait){.album output.summon-outcome{grid-column:1/-1;padding:7px 10px}.outcome-copy strong{font-size:15px}.outcome-copy small{font-size:11px}.summon-seal{right:2%;top:5%}}
 @media(max-height:600px){.album output.summon-outcome{padding:5px 8px;gap:6px}.outcome-icon{width:24px;height:24px;flex-basis:24px;font-size:17px}.outcome-copy strong{font-size:14px}.outcome-copy small{font-size:10px}}
+ 
+.summon-simple .shelf>.tabs{grid-template-columns:1fr 1fr}
+.summon-simple.no-target .spread{grid-template-columns:1fr}
+.summon-simple.no-target .spread>section{display:none}
+.summon-simple.no-target .tray{display:grid;min-height:180px;place-items:center}
+.summon-empty{max-width:340px;color:#b9ded0;line-height:1.8;padding:24px}
+.summon-empty b{font-size:17px;color:#ffe5a4}
+.summon-simple .payment-label{display:grid;gap:5px;text-align:left;width:100%;font-size:12px;color:#c9e3d4}
+.summon-simple .payment-label select{width:100%;border:1px solid #789d87;border-radius:7px;background:#0b3029;color:#f0e8ce;padding:8px;min-height:40px}
+.summon-simple .facts{padding:5px 0;border:0}
+.summon-simple .altar{max-height:200px;min-height:76px}
+@media(max-width:620px){.summon-simple .payment-label{grid-column:1/-1}.summon-simple.no-target .spread{display:block}}
 </style><main></main>`
    if(draw){
     const main=root.querySelector('main'),common=choice>=0
@@ -1163,15 +1177,15 @@ button:disabled{opacity:.6}option{background:#143934}
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
     const ready=g?g.pieces>=g.need:!!m&&a.tries>0&&count>0
-    main.className='album'
+    main.className='album summon-simple'+(!m?' no-target':'')
     main.innerHTML=`<header><strong>소환대</strong><button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
-    <div class="spread"><div class="shelf"><div class="tabs">${['전용 소환서','일반 소환','보스 전리품'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?2:common?1:0))+'">'+t+'</button>').join('')}</div>
-    <div class="tray">${common&&!g?'<div class="tabs types">'+tickets.map((t,i)=>'<button aria-pressed="'+(choice===i)+'">'+t+' '+balance(i)+'장</button>').join('')+'</div>':''}
-    <nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g||common?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:(common?'전용 소환서 ':'')+read(o).tries+'장')+'</small></button>').join('')||'<p>보유한 전용 소환서가 없어요.</p>'}</nav></div></div>
+    <div class="spread"><div class="shelf"><div class="tabs">${['몬스터 소환','보스 확정 소환'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?1:0))+'">'+t+'</button>').join('')}</div>
+    <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g||common?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:(common?'전용 소환서 ':'')+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>던전에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${altarState()}">${m?pic(m):'✦'}${seal()}</div>
-    <h2>${m?.name||'전용 소환서'}</h2>
-    <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 2% · 미획득 95%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
+    <h2>${m?.name||'소환할 몬스터 선택'}</h2>
+    <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?'전용 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
+    ${!g&&m?'<label class="payment-label">사용할 소환서<select id="summonPayment"><option value="-1">전용 소환서 · '+a.tries+'장</option>'+tickets.map((t,i)=>balance(i)>0?'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+' · '+balance(i)+'장</option>':'').join('')+'</select></label>':''}
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
     ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'소환서 부족'}</button></section></div>`
@@ -1180,13 +1194,13 @@ button:disabled{opacity:.6}option{background:#143934}
      main.querySelectorAll('[data-hue]').forEach(el=>{lootIcon(el,15);el.style.backgroundImage='url('+battleDropArt+')';el.style.filter='hue-rotate('+el.dataset.hue+'deg)'})
     }
     const tray=main.querySelector('.tray');tray.scrollTop=scroll
-    if(busy){main.querySelectorAll('button').forEach(b=>b.disabled=true);return}
+    if(busy){main.querySelectorAll('button,select').forEach(b=>b.disabled=true);return}
     main.querySelector('#book').onclick=()=>{draw=bossTab=false;filter=0;msg='';result=null;render();root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
     main.querySelectorAll('.shelf>.tabs button').forEach((b,i)=>b.onclick=()=>{
-     bossTab=i===2;choice=i===1?Math.max(0,tickets.findIndex((_,j)=>balance(j)>0)):-1
+     bossTab=i===1;choice=-1
      selected=null;scroll=0;msg='';result=null;render()
     })
-    main.querySelectorAll('.types button').forEach((b,i)=>b.onclick=()=>{choice=i;msg='';result=null;render()})
+    const payment=main.querySelector('#summonPayment');if(payment){payment.disabled=busy;payment.onchange=()=>{choice=Number(payment.value);msg='';result=null;render()}}
     main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
      scroll=tray.scrollTop;if(g)bossId=rows[i].id;else selected=rows[i];msg='';result=null;render()
     })

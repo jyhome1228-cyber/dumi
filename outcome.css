@@ -111,3 +111,57 @@ html body #hiddenChallenge.hc-panel:has(.hc-result-hero,.hc-catch-result){
  & .hc-result-loot,& .hc-catch-total{background:transparent!important;color:var(--cream)!important;border-color:var(--edge)!important}
  & .hc-actions{align-items:stretch}
 }
+
+/* Progression atlas and concise adventure results. */
+html body #game #overlay.overlay #dialog.dialog.records-panel:has(.career-track){
+ width:min(810px,96vw)!important;max-width:min(96vw,100%)!important;max-height:94dvh!important;
+ padding:clamp(12px,2vw,22px)!important;overflow:auto!important
+}
+#dialog #heroLedger .career-cards{gap:8px}
+#dialog #heroLedger .career-cards article{padding:0!important;border-radius:10px;box-shadow:none}
+#dialog #heroLedger .career-cards article:has(button[aria-pressed=true]){border-color:#f7d88c;box-shadow:inset 0 0 0 1px #f7d88c}
+#dialog #heroLedger .career-cards button.career-select{width:100%!important;height:auto!important;display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:10px 5px!important;margin:0!important;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;color:#fff5d5!important;font-weight:700!important;cursor:pointer;white-space:normal}
+#dialog #heroLedger .career-cards button.career-select:focus-visible{outline:2px solid #ffe4a0;outline-offset:-3px}
+#dialog #heroLedger .career-cards article div{height:clamp(68px,12dvh,122px);margin:4px 0}
+#dialog #heroLedger .career-cards article small{font-size:10px;padding:3px 6px;white-space:nowrap}
+#dialog #heroLedger .career-cards article strong{font-size:17px}
+#dialog #heroLedger .career-detail{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:center;margin-top:12px;padding:14px 16px;background:#0a3029;border:1px solid #73957a66;border-radius:10px;text-align:left;color:#e1eee0}
+#dialog #heroLedger .career-story{min-width:0}
+#dialog #heroLedger .career-story>small{color:#e5c57d;font-size:12px;font-weight:750}
+#dialog #heroLedger .career-story h3{font-size:22px;color:#fff2cf;margin:4px 0}
+#dialog #heroLedger .career-story p{font-size:13px;line-height:1.6;margin:7px 0 9px;color:#c7ddce}
+#dialog #heroLedger .career-story>b{font-size:12px;color:#f4d79a;line-height:1.5}
+#dialog #heroLedger .career-skills{display:grid;gap:8px}
+#dialog #heroLedger .career-skills>div{display:flex;gap:10px;align-items:center;min-width:0}
+#dialog #heroLedger .career-skills kbd{background:#275848;border:1px solid #71977e;border-radius:5px;width:30px;height:30px;display:grid;place-items:center;flex:none;color:#fff0c2;font-size:14px}
+#dialog #heroLedger .career-skills>div>div{display:grid;gap:2px;min-width:0}
+#dialog #heroLedger .career-skills strong{font-size:13px;color:#fff2cf}
+#dialog #heroLedger .career-skills small{font-size:11px;line-height:1.4;color:#c5dbce}
+#dialog #heroLedger .career-next{font-size:13px;margin:12px 0 0}
+html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout{
+ width:min(740px,96vw)!important;gap:7px!important;border:2px solid #c7ae73!important;border-radius:12px!important;padding:clamp(10px,1.4vw,18px)!important
+}
+html body #game #overlay:not(.splash) #dialog.dialog.result-layout .victory-hero{min-height:clamp(84px,14dvh,120px)!important;padding:8px 14px!important;gap:12px!important}
+html body #game #overlay:not(.splash) #dialog.dialog.result-layout .victory-character{width:clamp(70px,12dvh,102px)!important;height:clamp(70px,12dvh,102px)!important}
+html body #game #overlay:not(.splash) #dialog.dialog.result-layout .victory-stats{padding:9px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #66897466!important;border-radius:0!important}
+html body #game #overlay #dialog.result-layout .level-notice{padding:8px 12px!important;margin:0!important;min-height:0!important;font-size:13px!important;border:1px solid #b79d5a!important;border-radius:7px!important}
+html body #game #overlay #dialog.result-layout .level-notice :is(b,small){font-size:13px!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box{padding:8px 10px!important;margin:0!important;min-height:0!important;border:1px solid #547764!important;border-radius:8px!important;gap:8px!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box>img{width:62px!important;height:62px!important;object-fit:contain!important;margin:0!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box[data-outcome=miss] div[aria-live] > span:last-child{display:none}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box div[aria-live]{gap:3px!important}
+html body #game #overlay #dialog.result-layout .runLoot{margin:0!important;padding:8px 10px!important;border:0!important;background:transparent!important;gap:6px!important}
+html body #game #overlay #dialog.result-layout .runLoot span{padding:4px 7px!important;border-radius:5px!important;font-size:12px!important}
+html body #game #overlay #dialog.result-layout .runLoot :is(i,img){width:25px!important;height:25px!important}
+html body #game #overlay #dialog.result-layout .result-footer{padding:8px 0 0!important;gap:5px!important}
+#dialog.result-layout .result-more{color:#bbd7c8;text-align:center;font-size:12px}
+#dialog.result-layout .result-more summary{padding:6px;cursor:pointer;font-weight:650}
+#dialog.result-layout .result-more:not([open]) .victory-nav{display:none!important}
+@media(max-width:580px){
+ #dialog #heroLedger .career-detail{grid-template-columns:1fr;gap:12px;padding:12px}
+ #dialog #heroLedger .career-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #dialog #heroLedger .career-cards article strong{font-size:12px}
+ #dialog #heroLedger .career-cards article span{font-size:11px}
+ #dialog #heroLedger .career-cards article div{height:60px}
+ #dialog #heroLedger .career-cards article small{font-size:9px;padding:2px 3px;letter-spacing:-.04em}
+}
