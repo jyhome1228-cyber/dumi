@@ -354,9 +354,14 @@ body.mobile-battle>#mobileJump{--jump-size:clamp(54px,16vw,72px);position:fixed;
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
- const box=document.getElementById('loading'),embedded=parent!==window&&new URLSearchParams(location.search).has('run');
- window.__dumiForestBuild='redHp1';
- window.__dumiForestRoute=Number(new URLSearchParams(location.search).get('stage')??0);
+ const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
+ // The actual revision is independent of the stable contract. Older open tabs
+ // can still enter the current side-view engine using their known build alias.
+ const revision='forestReady2',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1',revision]);
+ window.__dumiForestRevision=revision;
+ window.__dumiForestProtocol='sideview-v1';
+ window.__dumiForestBuild=compatible.has(requested)?requested:revision;
+ window.__dumiForestRoute=Number(params.get('stage')??0);
  let phase='forest-shell';
  function signal(next){
   phase=next;window.__dumiForestStage=next;

@@ -1160,7 +1160,10 @@ window.addEventListener('beforeunload',e=>{
  if(runOpen){e.preventDefault();e.returnValue=true}
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=30&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
-const FOREST_BUILD='redHp1';
+// Asset revisions may change without changing the side-view bridge contract.
+const FOREST_BUILD='forestReady2',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1',FOREST_BUILD]);
+function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
  const touchFrame=touchDevice||matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
@@ -1182,14 +1185,14 @@ function launchForest(){
  const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
- let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll;
+ let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
  const cover=document.createElement('div');cover.className='forest-entry-cover';
  function showEntry(message,failed=false){if(done)return;cover.hidden=false;cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>던전으로 돌아가기</button></div></div>';cover.querySelector('strong').textContent=message;cover.querySelector('[data-retry]').hidden=!failed;cover.querySelector('[data-retry]').onclick=()=>loadFrame(true);cover.querySelector('[data-leave]').onclick=()=>settle(false);}
  function clearLoadWatch(){clearTimeout(loadTimer);clearInterval(fieldPoll)}
  function failedEntry(message){if(done||fieldReady)return;clearLoadWatch();showEntry(message,true)}
  function loadFrame(retry=false){
   if(done||fieldReady)return;
-  clearLoadWatch();loaded=false;attempt++;
+  clearLoadWatch();loaded=false;mismatchPending=false;attempt++;
   if(retry){
    const old=frame;frame=document.createElement('iframe');frame.title=old.title;frame.style.cssText=old.style.cssText;
    if(free)frame.fieldKill=old.fieldKill;old.remove();
@@ -1201,7 +1204,8 @@ function launchForest(){
   // Safari can suspend a blank iframe attached to a modal. Set a real URL before insertion.
   showEntry('모험을 준비하고 있어요…');
   current.onload=()=>{if(current===frame)pollField()};
-  current.src=fieldURL+'&attempt='+attempt+(retry?'&retry='+Date.now():'');
+  // A unique request on every launch prevents stale HTML between deployments.
+  current.src=fieldURL+'&attempt='+attempt+'&launch='+Date.now();
   dlg.insertBefore(current,cover);
   function pollField(){
    if(done||current!==frame||fieldReady)return;
@@ -1254,9 +1258,17 @@ function launchForest(){
  }
  function receive(e){
   if(e.source!==frame.contentWindow||e.origin!==location.origin)return
-  // The frame must be the current side-view build and match the selected dungeon.
+  // Only compatible side-view clients may join this exact selected dungeon.
   if(['forest-shell','forest-boot','forest-ready','forest-load-error'].includes(e.data)){
-   try{if(e.source.__dumiForestBuild!==FOREST_BUILD||e.source.__dumiForestRoute!==forestId){failedEntry('최신 전투 화면을 다시 불러와 주세요.');return}}catch{failedEntry('전투 화면을 확인하지 못했어요.');return}
+   let compatible=false;try{compatible=compatibleForestFrame(e.source,forestId)}catch{}
+   if(!compatible){
+    if(done||fieldReady||mismatchPending)return;
+    if(attempt===1){
+     mismatchPending=true;clearLoadWatch();showEntry('전투 화면을 새로 연결하고 있어요…');
+     const current=frame;setTimeout(()=>{if(!done&&!fieldReady&&frame===current)loadFrame(true)},0);
+    }else failedEntry('전투 화면 연결을 확인하지 못했어요. 다시 시도해 주세요.');
+    return
+   }
   }
   if(e.data==='forest-shell'||e.data==='forest-boot')markLoaded();
   if(e.data==='forest-load-error')markLoaded(false,true);
