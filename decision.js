@@ -16,7 +16,7 @@ window.DumiDecision=(()=>{
   const head=add(dialog,'header');
   if(image){const icon=add(head,'img');icon.alt='';icon.onerror=()=>icon.remove();icon.src=image}
   const heading=add(head,'div');
-  add(heading,'small',subject||'듀미의 삶');
+  add(heading,'small',subject||'듀미의 숲');
   add(heading,'h2',title||action+'하시겠습니까?').id='decisionTitle';
   const body=add(dialog,'section');body.id='decisionBody';
   if(lines.length){

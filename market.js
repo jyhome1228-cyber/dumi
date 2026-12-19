@@ -79,26 +79,7 @@ const DumiMarket=(()=>{
   }
   return r
  }
- const past=()=>Array.isArray(records.sales)?records.sales.slice(0,30):[];
- function sell(lines){
-  const r=consume(lines);if(!r||!lines.length)return false;
-  const earned=lines.reduce((s,[o,n])=>s+n*o.price,0),qty=lines.reduce((s,[o,n])=>s+n,0);
-  r.bp+=earned;r.sales=[{at:Date.now(),name:lines.length===1?lines[0][0].name:'수집품 '+lines.length+'종',qty,earned},...past()].slice(0,30);
-  return commit(r)
- }
  const common=o=>o.tier===0&&!o.boss&&pools[0].includes(o);
- const buyLimit=o=>Math.min(999999-count(records,o),Math.floor(records.bp/(2*o.price)));
- function purchase(o,n,expectedMode){
-  if(!common(o)||!Number.isInteger(n)||n<1||n>buyLimit(o))return false;
-  const r=consume([]),cost=n*o.price*2;
-  DumiRecords.addItem(r,o.id,n);r.bp-=cost;
-  r.sales=[{at:Date.now(),name:o.name,qty:n,earned:-cost},...past()].slice(0,30);
-  return commit(r,expectedMode)
- }
- function buyStones(id,n){
-  const o=pools[0].find(x=>x.id===id);
-  return !!o&&['atk1','def1'].includes(id)&&!forgeBusy&&purchase(o,n,'enhance')
- }
  function craft(o,lines){
   if(!gear.includes(o)||records.gearOwned?.[o.id]||lines.some(([x])=>x.tier<2))return false;
   if(!o.recipe.every((n,i)=>lines.reduce((s,[x,q])=>s+(x.tier===i+2?q:0),0)===n))return false;
@@ -142,25 +123,18 @@ const DumiMarket=(()=>{
   registerBossItems();
   const box=document.createElement('dialog');box.id='bazaar';box.setAttribute('aria-label','아이템과 장비');
   document.body.append(box);
-  box.innerHTML='<header><strong></strong><b></b><button aria-label="닫기">×</button></header><nav><button>아이템</button><button>아이템 도감</button><button>조합하기</button><button>거래소</button><button>거래 내역</button><button>보유 장비</button></nav><section><div class="filters"><select aria-label="아이템 분류 및 등급"><option value="">전체 분류</option><option value="boss">보스 전리품</option>'+grades.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')+'</select><input type="search" placeholder="이름 검색" aria-label="이름 검색"><select aria-label="정렬"><option>기본순</option><option>가격순</option><option>수량순</option></select></div><div class="shelf"><div class="stock"></div><aside></aside></div></section><ol></ol><footer role="status"></footer>';
+  box.innerHTML='<header><strong></strong><b></b><button aria-label="닫기">×</button></header><nav><button>아이템</button><button>아이템 도감</button><button>조합하기</button><button>보유 장비</button></nav><section><div class="filters"><select aria-label="아이템 분류 및 등급"><option value="">전체 분류</option><option value="boss">보스 전리품</option>'+grades.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')+'</select><input type="search" placeholder="이름 검색" aria-label="이름 검색"><select aria-label="정렬"><option>기본순</option><option>수량순</option></select></div><div class="shelf"><div class="stock"></div><aside></aside></div></section><footer role="status"></footer>';
   const get=s=>box.querySelector(s),tabs=[...box.querySelectorAll('nav button')],list=get('.stock'),detail=get('aside'),filter=get('select'),search=get('input'),order=get('select:last-child'),foot=get('footer');
-  let refill=null,buying=true,tab=shop==="gear"?5:0,selected;
+  let tab=shop==="gear"?3:0,selected;
   const escape=e=>{if(DumiDecision.active)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(get('.forgeFlash'))get('.forgeFlash').click();else box.close()}};
   window.addEventListener('keydown',escape,true);box.addEventListener('keydown',e=>e.stopPropagation());
   box.onclose=()=>{window.removeEventListener('keydown',escape,true);box.remove()};
   get('header button').onclick=()=>box.close();
   function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;detail.append(b);return b}
-  function change(i,o){if(i===3||i===4)return;buying=true;if(i!==3)refill=null;tab=i;selected=o;filter.value=search.value='';draw();list.scrollTop=0}
+  function change(i,o){tab=i;selected=o;filter.value=search.value='';draw();list.scrollTop=0}
   function result(ok,msg){draw();tabs[tab].focus();foot.textContent=ok?msg:'처리할 수 없습니다. 보유 수량과 BP, 저장 상태를 확인하세요.'}
   const ask=options=>DumiDecision.ask({...options,balance:records.bp});
   const parts=lines=>lines.map(([x,n])=>[x.name,'× '+fmt(n)]);
-  async function sale(lines){
-   if(!lines.length||lines.some(([o,n])=>!Number.isSafeInteger(n)||n<1||n>count(records,o)))return;
-   const sum=lines.reduce((s,[o,n])=>s+n*o.price,0);
-   if(records.bp+sum>100000000){foot.textContent='BP 한도를 초과합니다.';return}
-   const label=lines.length===1?lines[0][0].name+' '+lines[0][1]+'개':'목록에 있는 '+lines.length+'종 전부';
-   if(await ask({action:'판매',subject:lines.length===1?'거래소':label,image:lines.length===1?lines[0][0].art:null,lines:parts(lines),delta:sum,note:lines.some(([o])=>common(o)||o.tier>=2)?'장비 강화 또는 조합에 쓰는 재료가 포함되어 있습니다.':''}))result(sell(lines),'판매 완료 · +'+fmt(sum)+' BP')
-  }
   function promotion(from,to){
    const price=to.cost-from.cost,lv=rank(from),short=price-records.bp;
    const label=to.name+' 업그레이드';
@@ -171,7 +145,7 @@ const DumiMarket=(()=>{
     if(!await ask({action:'업그레이드',subject:to.name,lines:rows,delta:-price,
      note:'기존 장비는 새 장비로 교체됩니다. 장착 상태는 유지됩니다.'}))return;
     if(!promote(from,to,lv)){result(false);return}
-    change(5,to);detail.scrollTop=0;foot.textContent=label+' 완료 · '+fmt(price)+' BP 사용'
+    change(3,to);detail.scrollTop=0;foot.textContent=label+' 완료 · '+fmt(price)+' BP 사용'
    }).disabled=short>0
   }
   function forgeFlash(o,character,lv,next,success){
@@ -212,7 +186,7 @@ const DumiMarket=(()=>{
    }
   }
   function equipment(o){
-   const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===5;
+   const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===3;
    const character=DumiCollection.byId(records.selected);
    detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<rates.length?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';
    const source=tradeSource(o);
@@ -223,10 +197,10 @@ const DumiMarket=(()=>{
     button(active===o?'장착 해제':'장착하기',()=>result(commit({...records,gearSlots:{...records.gearSlots,[o.slot]:active===o?null:o.id}}),o.name+(active===o?' 해제':' 장착')));
     if(lv>=rates.length)return;
     detail.insertAdjacentHTML('beforeend','<div class="forgeOdds"><b>+'+(lv+1)+'강 성공률 '+rates[lv]+'%</b><small>'+(lv===0?'첫 강화는 반드시 성공합니다':lv===1?'실패 시 +0으로 하락':'실패 시 −1강 70% · −2강 30%')+'</small></div>')
-   }else if(owned){button('보유 장비에서 관리',()=>change(5,o));return}
+   }else if(owned){button('보유 장비에서 관리',()=>change(3,o));return}
    function crafted(lines){
     if(!craft(o,lines)){result(false);return}
-    change(5,o);foot.textContent=o.name+' 획득 · 장착하면 다음 모험부터 적용됩니다.'
+    change(3,o);foot.textContent=o.name+' 획득 · 장착하면 다음 모험부터 적용됩니다.'
    }
    if(!raising&&o.tier<2){button(fmt(o.cost)+' BP · '+(records.bp<o.cost?'BP 부족':'구매하기'),async()=>{if(await ask({action:'구매',subject:o.name,lines:[[o.stat,'+'+stat(o)]],delta:-o.cost}))crafted([])}).disabled=records.bp<o.cost;return}
    const cost=raising?fee(o,lv):o.cost,action=raising?'+'+(lv+1)+' 강화':'조합하기';
@@ -330,92 +304,38 @@ const DumiMarket=(()=>{
    if(!o.raid)button('보스 도전',()=>{box.close();openStageBrief(o.boss,'ready')})
   }
   function draw(){
-   const book=tab===1,equip=tab===2||tab===5,history=tab===4;
-   tabs.forEach((b,i)=>{b.hidden=(i===2||i===5)!==equip;b.setAttribute('aria-pressed',i===tab)});
+   const book=tab===1,equip=tab===2||tab===3;
+   tabs.forEach((b,i)=>{b.hidden=(i===2||i===3)!==equip;b.setAttribute('aria-pressed',i===tab)});
    get('header strong').textContent=equip?'장비':tabs[tab].textContent+(book?'  '+items.filter(seen).length+' / '+items.length:'');
    get('header b').textContent=fmt(records.bp)+' BP';
-   get('section').hidden=history;get('ol').hidden=!history;get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
-   foot.textContent=['일반 던전 맵당 3% · 자유 필드 12% · 보스 전리품은 격파 시 20%','자유 필드 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','일반 등급만 구매 가능 · 일반 아이템 1개당 구매 100 BP / 판매 50 BP','최근 구매·판매 30건','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
-   if(!history&&!equip&&filter.value==='boss')foot.textContent='보스 격파 20% · 장비 조합에 사용해요.';
-   if(history){
-    const log=get('ol');log.textContent='';
-    for(const s of past()){if(!s)continue;const li=document.createElement('li');li.textContent=new Date(s.at).toLocaleString('ko-KR')+'　'+s.name+' × '+s.qty;const b=document.createElement('b');b.textContent=(s.earned<0?'구매 ':'판매 +')+fmt(s.earned)+' BP';li.append(b);log.append(li)}
-    if(!log.children.length)log.textContent='아직 거래한 내역이 없습니다.';return
-   }
-   const rows=equip?gear.filter(o=>tab===2||records.gearOwned?.[o.id]):items.filter(o=>(filter.value==='boss'?o.boss:!filter.value||o.tier===+filter.value)&&o.name.includes(search.value.trim())&&(book||count(records,o)||(tab===3&&common(o))));
-   if(!equip&&order.selectedIndex)rows.sort((a,b)=>order.selectedIndex===1?b.price-a.price:count(records,b)-count(records,a));
+   get('.filters').hidden=equip;box.classList.toggle('gearing',equip);
+   foot.textContent=['일반 던전 맵당 3% · 자유 필드 12% · 보스 전리품은 격파 시 20%','자유 필드 1마리 기준 · 드롭 시 일반 55% / 고급 25% / 희귀 14% / 영웅 5% / 전설 1%','일반 장비는 차액만 내고 고급으로 업그레이드할 수 있어요. 희귀 이상은 재료와 BP로 조합합니다.','최대 +10강 · 시도마다 장비별 지정 재료 1~3개와 BP 소모 · 최저 +0강'][tab];
+   if(!equip&&filter.value==='boss')foot.textContent='보스 격파 20% · 장비 조합에 사용해요.';
+   const rows=equip?gear.filter(o=>tab===2||records.gearOwned?.[o.id]):items.filter(o=>(filter.value==='boss'?o.boss:!filter.value||o.tier===+filter.value)&&o.name.includes(search.value.trim())&&(book||count(records,o)));
+   if(!equip&&order.selectedIndex)rows.sort((a,b)=>count(records,b)-count(records,a));
    if(!rows.includes(selected))selected=rows[0];
    const keep=list.scrollTop;list.replaceChildren();detail.replaceChildren();
    if(!rows.length&&equip){list.innerHTML='<div class="emptyGear"><b>아직 보유한 장비가 없어요</b>투구는 방어력, 목걸이는 공격력을 높여요.</div>';detail.innerHTML=art(gear[0])+'<strong>첫 장비 만들기</strong><p>새싹 투구와 잎사귀 목걸이는 각각 1,000 BP로 구매할 수 있어요.</p>';button('조합하기',()=>change(2));return}
    if(!rows.length){const empty=document.createElement('div');empty.className='stock-empty';empty.setAttribute('role','status');empty.textContent=search.value||filter.value?'검색 결과가 없습니다.':'보유 아이템이 없습니다.';list.append(empty);if(search.value||filter.value)button('검색 초기화',()=>{filter.value=search.value='';draw();search.focus()});button('아이템 도감 보기',()=>{const boss=filter.value==='boss';change(1);if(boss){filter.value='boss';draw()}});return}
    for(const o of rows){
     const b=document.createElement('button'),n=count(records,o);
-    const caption=equip&&tradeSource(o)?'차액 '+fmt(o.cost-tradeSource(o).cost)+' BP':equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):tab===3?(common(o)?'구매 '+fmt(2*o.price):'판매 '+fmt(o.price))+' BP':'';
+    const caption=equip&&tradeSource(o)?'차액 '+fmt(o.cost-tradeSource(o).cost)+' BP':equip?((equipped(records,o.slot)===o?'장착 중 · ':records.gearOwned?.[o.id]?'보유 · ':'')+o.stat+' +'+stat(o)):book?(seen(o)?'발견':'미발견'):'';
     b.innerHTML='<small style="color:'+tints[o.tier]+'">'+labels[o.tier]+'</small>'+art(o)+'<b>'+o.name+(equip&&rank(o)?' +'+rank(o):'')+'</b>'+(caption?'<small>'+caption+'</small>':'')+(!equip?'<span class="qty'+(n?'':' none')+'">'+(n?'보유 '+fmt(n):'미보유')+'</span>':'');
     b.classList.toggle('unknown',book&&!seen(o));b.setAttribute('aria-pressed',o===selected);
-    b.onclick=()=>{buying=true;selected=o;draw();detail.scrollTop=0};list.append(b)
+    b.onclick=()=>{selected=o;draw();detail.scrollTop=0};list.append(b)
    }
    list.scrollTop=keep;const o=selected,n=count(records,o);
    if(equip){equipment(o);return}
-   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(['atk1','def1'].includes(o.id)?' · 듀미 및 장비 강화':common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 재료')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div><div>개당 판매가<b>'+fmt(o.price)+' BP</b></div></div>';
+   detail.innerHTML='<small style="color:'+o.color+'">'+o.grade+(['atk1','def1'].includes(o.id)?' · 듀미 및 장비 강화':common(o)?' · 강화 재료':o.tier>=2?' · 조합 재료':' · 재료')+'</small>'+art(o)+'<strong>'+o.name+'</strong><div class="facts"><div>보유 수량<b>×'+fmt(n)+'</b></div></div>';
    const usedBy=gear.find(g=>g.material===o);
    if(usedBy)detail.insertAdjacentHTML('beforeend','<small>'+usedBy.name+' 강화 재료</small>');
-   if(tab!==3){
     if(o.boss)bossDetail(o);
     else detail.insertAdjacentHTML('beforeend','<p>자유 필드 처치당 약 '+Number(o.chance.toFixed(5))+'%</p><small>12% × '+weights[o.tier]+'% ÷ '+pools[o.tier].length+'종</small>');
     if(o.tier>=2)button('장비 조합 보기',()=>change(2,gear[o.tier]));
-    return
-   }
-   const buy=common(o)&&buying,limit=buy?buyLimit(o):n,unit=o.price*(buy?2:1);
-   if(common(o)){
-    const modes=document.createElement('div');modes.className='trade-modes';detail.append(modes);
-    for(const flag of [true,false]){
-     const b=document.createElement('button');b.textContent=flag?'구매 · '+fmt(2*o.price)+' BP':'판매 · '+fmt(o.price)+' BP';
-     b.setAttribute('aria-pressed',flag===buy);b.onclick=()=>{buying=flag;draw()};modes.append(b)
-    }
-   }
-   const action=buy?'구매':'판매';
-   detail.insertAdjacentHTML('beforeend','<div class="quantity"><small>'+action+' 수량</small><div><button aria-label="한 개 줄이기">−</button><label>×<input aria-label="'+action+' 수량" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+(buy&&refill?refill.n:1)+'"></label><button aria-label="한 개 늘리기">+</button><button>최대</button></div></div>');
-   const input=detail.querySelector('.quantity input'),[minus,plus,max]=detail.querySelectorAll('.quantity button');
-   const submit=button('',async()=>{
-    const q=input.valueAsNumber;
-    if(!buy)return sale([[o,q]]);
-    if(!await ask({action:'구매',subject:'거래소',image:o.art,lines:[[o.name,'× '+fmt(q)]],delta:-unit*q}))return;
-    const ok=purchase(o,q);
-    if(ok&&refill)change(5,refill.gear);
-    result(ok,o.name+' '+q+'개 구매 완료')
-   });submit.className='sell';
-   function update(){
-    const q=input.valueAsNumber;minus.disabled=q<=1;plus.disabled=q>=limit;max.disabled=!limit||q===limit;
-    const invalid=!Number.isInteger(q)||q<1;
-    submit.disabled=invalid||q>limit;
-    submit.textContent=invalid?'수량 확인':q>limit?(buy?(q+n>999999?'보유 한도 초과':'BP 부족'):'보유 수량 부족'):fmt(q)+'개 '+action+' · '+(buy?'−':'+')+fmt(q*unit)+' BP'
-   }
-   function set(q){input.value=Math.max(1,Math.min(limit,q||1));update()}
-   minus.onclick=()=>set(input.valueAsNumber-1);plus.onclick=()=>set(input.valueAsNumber+1);max.onclick=()=>set(limit);
-   input.oninput=update;update();
-   if(refill)button('장비 강화로 돌아가기',()=>change(5,refill.gear)).className='bulk';
-   const owned=rows.filter(x=>count(records,x)),cheap=owned.filter(x=>x.tier<2);
-   if(owned.length>1){
-    const group=document.createElement('details');group.className='saleGroup';
-    group.innerHTML='<summary>검색 목록 일괄 판매 · '+owned.length+'종</summary>';
-    detail.append(group);
-    const option=(name,items)=>{
-     const lines=items.map(x=>[x,count(records,x)]);
-     const amount=lines.reduce((v,[x,q])=>v+x.price*q,0);
-     const qty=lines.reduce((v,[x,q])=>v+q,0);
-     const b=button('',()=>sale(lines));b.className='bulk';
-     b.innerHTML='<span>'+name+' · '+fmt(qty)+'개</span><b>+'+fmt(amount)+' BP</b>';
-     group.append(b)
-    };
-    if(cheap.length)option('일반·고급',cheap);
-    if(owned.length>cheap.length)option('전체 등급',owned);
-    group.ontoggle=()=>{if(group.open)group.scrollIntoView({block:'nearest'})}
-   }
   }
-  tabs[3].remove();tabs[4].remove();tabs.forEach((b,i)=>b.onclick=()=>change(i));
+  tabs.forEach((b,i)=>b.onclick=()=>change(i));
   filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {bossItems(){registerBossItems();return items.filter(o=>o.boss)},summonItem,buyStones,stat,open,roll,collect,collectPack,items,gear,equipped,art}
+ return {bossItems(){registerBossItems();return items.filter(o=>o.boss)},summonItem,stat,open,roll,collect,collectPack,items,gear,equipped,art}
 })();
