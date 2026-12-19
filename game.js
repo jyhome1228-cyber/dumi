@@ -10,6 +10,29 @@ const game=$('game'),player=$('player'),sprite=$('sprite'),held=new Set,cache=[]
 let stickGestureY=0;
 let touchDevice=false,ipadControls=false,mobileDoubleAt=null,stickPointer=null,mobileStickX=0,mobileStickY=0,mobileAttackPointer=null,touchPortrait=null;
 function mobilePortrait(){return !!window.matchMedia?.('(orientation: portrait)').matches}
+// Measure the visible top-level viewport after Safari leaves the battle iframe.
+let lobbyViewportTimers=[];
+function syncLobbyViewport(resetScroll=false){
+ if(!touchDevice||mode!=='ready'||!game.classList.contains('map-lobby-context'))return;
+ const viewport=window.visualViewport;
+ if(viewport&&Math.abs((viewport.scale||1)-1)>.03)return;
+ const height=Math.round(viewport?.height||window.innerHeight||document.documentElement.clientHeight);
+ const header=document.querySelector('body > header');
+ if(!header||!(height>0))return;
+ const top=Math.ceil(header.getBoundingClientRect().height);
+ if(height<=top)return;
+ document.body.style.setProperty('--dumi-visible-height',height+'px');
+ document.body.style.setProperty('--dumi-lobby-head',top+'px');
+ if(resetScroll&&(window.scrollX||window.scrollY))window.scrollTo(0,0);
+}
+function refreshLobbyViewport(){
+ if(!touchDevice)return;
+ lobbyViewportTimers.forEach(clearTimeout);lobbyViewportTimers=[];
+ syncLobbyViewport(true);
+ requestAnimationFrame(()=>syncLobbyViewport(true));
+ // Safari's address bar and history restoration can settle later.
+ for(const delay of [100,350,750])lobbyViewportTimers.push(setTimeout(()=>syncLobbyViewport(true),delay));
+}
 function syncBattleReadout(running){
  const hud=game.querySelector('.hud'),dock=$('controlDock');
  if(!hud||!dock)return;
@@ -112,6 +135,11 @@ function setupTouchControls(){
  const orient=window.matchMedia('(orientation: portrait)');touchPortrait=orient.matches;
  const onOrientation=()=>{const next=orient.matches;if(next!==touchPortrait){touchPortrait=next;clearInput();if(mode==='running')show('paused')}syncTouchLayout()};
  if(orient.addEventListener)orient.addEventListener('change',onOrientation);else orient.addListener?.(onOrientation);
+ window.visualViewport?.addEventListener('resize',()=>syncLobbyViewport());
+ window.addEventListener('resize',()=>syncLobbyViewport());
+ window.addEventListener('orientationchange',refreshLobbyViewport);
+ window.addEventListener('pageshow',refreshLobbyViewport);
+ window.addEventListener('popstate',refreshLobbyViewport);
  syncTouchLayout();
 }
 
@@ -770,7 +798,7 @@ function renderStageBrief(){
    <div class="departure-grid">
     <section><h2>클리어 조건</h2><b>${goal}</b><p>${hint}</p><p>목표 시간 ${targetDuration(n,briefDifficulty)}${raid&&briefDifficulty==='legend'?' · 수호자 별빛 왕관 획득':''}</p><p>보스전 · 10초마다 적 10마리 추가${hero&&raid?' · 진입 시 HP 25% 회복':''}</p></section>
     <section><h2>모험 보상</h2>${briefDifficulty==='easy'?'<p>BP만 지급 · 아이템 드롭 없음</p>':`<div class="departure-item"><img src="${loot}" alt=""><div><b>${reward}${raid?' ×'+mult+' · 20%':''}</b><p>${raid?'격파 시 '+DumiRecords.bossPayout(DumiRecords.bossBP(n),briefDifficulty)+' BP 추가':xpText(n,briefDifficulty)}</p></div></div>`}</section>
-    <section><h2>필드 보상</h2><b>${briefDifficulty==="easy"?"이지 · 아이템 없음":"맵당 3% · 24종 중 하나"}</b><p>일반 몬스터는 크기 순으로 1타 · 2타 · 3타에 쓰러져요.</p></section>
+    <section><h2>필드 보상</h2><b>${briefDifficulty==="easy"?"이지 · 아이템 없음":"맵당 3% · 24종 중 하나"}</b><p>일반 몬스터는 종류와 스테이지에 따라 체력이 달라지며 난이도가 높을수록 강해져요.</p></section>
    </div>
    <div class="departure-guides">
     <details data-guide="tips"><summary>${raid?'보스 패턴과 전리품':'숲 공략과 조작 방법'}</summary>
@@ -1001,6 +1029,7 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
  if(portrait)portrait.src=jobSprites[c.stage]
  const world=$('lobbyWorld');
  if(!world)return;
+ refreshLobbyViewport();
  world.querySelectorAll('.map-arrow').forEach(b=>b.onclick=()=>cycleVillageMap(Number(b.dataset.step)));
  $('squadOpen').onclick=DumiSquad.open;
  const card=$('chooseStage');
@@ -1132,6 +1161,7 @@ window.addEventListener('beforeunload',e=>{
 })
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
+ const touchFrame=touchDevice||matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
  const dlg=document.createElement('dialog');let frame=document.createElement('iframe')
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;z-index:2147483000;overflow:hidden;box-sizing:border-box'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
@@ -1147,7 +1177,7 @@ function launchForest(){
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- const fieldURL='v2/index.html?forest=linkedStart3&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest=townReturn4&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll;
@@ -1190,7 +1220,7 @@ function launchForest(){
  function markLoaded(ready=false,failed=false){
   if(done||fieldReady)return;
   const wasLoaded=loaded;loaded=true;cover.hidden=true;
-  if(ready||failed){clearLoadWatch();fieldReady=ready;if(ready){try{frame.focus({preventScroll:true})}catch{}}return}
+  if(ready||failed){clearLoadWatch();fieldReady=ready;if(ready&&!touchFrame){try{frame.focus({preventScroll:true})}catch{}}return}
   if(!wasLoaded){clearTimeout(loadTimer);loadTimer=setTimeout(()=>failedEntry('전투 준비 시간이 길어지고 있어요. 다시 시도해 주세요.'),28000)}
  }
  function settle(end){
@@ -1200,7 +1230,7 @@ function launchForest(){
   done=true;clearLoadWatch();game.classList.remove('forest-battle-active');window.removeEventListener('message',receive)
   window.DumiBag?.close();clearInput()
   const lost=end&&!free&&!r.won&&typeof frame.contentWindow.showAdventureClear==='function'
-  const dismiss=()=>{dlg.close();dlg.remove()}
+  const dismiss=()=>{if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
   if(lost){
    // Keep the paused last frame above the result while saving the run immediately.
    dlg.oncancel=e=>e.preventDefault()
@@ -1234,7 +1264,7 @@ function launchForest(){
  // Keep the embedded battle outside Safari's modal top layer on touch devices.
  dlg.append(cover);document.body.append(dlg);game.classList.add('forest-battle-active');
  loadFrame();
- if(matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1){dlg.setAttribute('open','');dlg.setAttribute('aria-label','모험 전투 화면')}
+ if(touchFrame){dlg.setAttribute('open','');dlg.setAttribute('aria-label','모험 전투 화면')}
  else dlg.showModal()
 }
 function reset(source){if(mode==="forest-run")return;const free=source==='free';if(abyssRun){finishNativeAbyss(false,'중도 종료');return}if(!free&&!DumiRecords.stageAvailable(records,records.selectedStage??0)){atlasStage=null;show('stages');return}if(window.DumiSave?.isBusy())return;if(window.DumiSave?.guestTrialUsed()){if(runOpen){recordRun('abandoned');show('ready')}window.DumiSave.openGuestGate();return}if(window.DumiSave?.beginGuestTrial&&!window.DumiSave.beginGuestTrial())return;resetWhale();resetRush();resetTrait();resetSpirit();slamActive=slamArmed=false;player.classList.remove('slamming');clearInput();if(runOpen)recordRun('abandoned');DumiProgress.normalize(records);runOpen=true;guardAdventure();lastRescue=null;clearBoss();bossPlan=rareEventsAllowed(records.selectedStage)?DumiCollection.bossPlan(Math.random,records.lastHiddenBoss):null;resetRareField(true);crystalAt=null;crystalX=null;lifeAt=DumiCollection.lifePlan();lifeX=null;lifeNoticeUntil=0;$('lifeNoticeTitle').textContent='희귀한 생명구슬이 나타났다!';$('lifeNoticeText').textContent='듀미의 생명구슬을 찾아보세요.';$('fieldLife').hidden=true;$('lifeNotice').hidden=true;$('fieldCrystal').hidden=true;$('gradeBanner').hidden=true;gradeToken++;fxToken++;visualStage=null;hurtUntil=0;immuneUntil=0;$('fx').hidden=true;player.classList.remove('damaged','levelup');$('drops').innerHTML='';$('enemies').innerHTML='';game.querySelectorAll('.float,.dust,.boss-puff,.gem-loot-toast,.rare-loot-stack,.ultimate-fx,.item-pickup-fx,.wide-slam-fx,.raid-chain-pulse,.whale-summon-fx').forEach(e=>e.remove());drops=[];enemies=[];shots=[];$('shots').innerHTML='';journey=false;journeyStarted=-Infinity;journeyPending=0;journeyFromCam=0;journeySpawnMark=0;cam=0;attackAt=0;motionUntil=0;motion='';bannerToken++;$('banner').hidden=true;state=free?freeFieldState():initial();
