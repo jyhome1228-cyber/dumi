@@ -11,7 +11,7 @@ html body #game #overlay #dialog.stage-panel:has(.region-sheet){
  & .landmark{height:82%;aspect-ratio:1.18;max-width:97%;position:relative;transition:transform .2s}
  & .landmark:before{content:"";position:absolute;inset:0;background:var(--land) var(--x) var(--y)/400% 400%;mask-image:radial-gradient(ellipse,#000 54%,transparent 73%)}
  & .trail button:hover .landmark{transform:translateY(-3px)}
- & .trail b{position:relative;white-space:nowrap;font-size:clamp(12px,1.25vw,18px);font-weight:850;letter-spacing:-.045em;color:var(--ink)!important;text-shadow:0 0 4px #fff4ca;background:linear-gradient(90deg,transparent,#ffe4ac 14% 86%,transparent);padding:0 12px;line-height:1.25}
+ & .trail b{position:relative;white-space:nowrap;font-size:clamp(11px,1.02vw,14px)!important;font-weight:750;letter-spacing:-.03em;color:var(--ink)!important;text-shadow:0 0 3px #ffecc1;background:transparent;padding:0 5px;line-height:1.3}
  & .trail em{color:#006349;font-style:normal}
  & .trail i{font-size:.69em;color:#fff1cf;font-style:normal;background:#684126;padding:2px 4px;border-radius:3px;text-shadow:none}
  & .atlas-detail{background:linear-gradient(#ffebc6b8,#fff1d4ab),url(atlas-paper.webp) center/160% 150%;border:3px double var(--rule);outline:1px solid #824914;outline-offset:4px;border-radius:8px;margin:16px;padding:12px;box-shadow:0 4px 12px #612700aa;min-width:0}
@@ -114,8 +114,8 @@ html body #game #overlay #dialog.stage-panel .atlas-detail .atlas-scene:has(img[
 html body #game #overlay #dialog.stage-panel:has(.region-sheet) .trail button[data-map][aria-pressed=true] {
  & .landmark:before{filter:drop-shadow(0 0 3px #fff6ba) drop-shadow(0 4px 4px #76390788)!important}
  & .landmark{translate:0 -3px}
- & b{color:#fff6d5!important;background:linear-gradient(#22614c,#09372e)!important;border:1px solid #ffdb83;border-radius:5px;padding:2px .6em;box-shadow:0 2px 4px #48290c66;text-shadow:0 1px 2px #05211b!important}
- & b em{color:#8fffc4!important}
+ & b{color:var(--ink)!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0 5px;box-shadow:none!important;text-shadow:0 0 3px #ffecc1!important}
+ & b em{color:#006349!important}
 }
 #game #dialog #forecast{width:auto;min-width:0;padding:6px 10px;font-size:13px;white-space:nowrap;color:#ffe394;background:#11392f;border:1px solid #c6a968;border-radius:7px}
 
