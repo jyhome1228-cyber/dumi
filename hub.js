@@ -84,7 +84,7 @@ const DumiHub=(()=>{
   if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
 
   if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
-  if(!records.tutorialSeen&&!records.totalRuns)entries.push(['첫걸음의 숲','조작법 연습',()=>openTutorial(true)]);
+  if(!records.tutorialSeen&&!records.totalRuns)entries.push(['초보자의 숲','모험 안내',()=>openTutorial(true)]);
   if(records.lifeDust>=5)entries.push(['가루로 250 BP 교환','마을 재화함',openTownWallet]);
   const stage=pets.find(g=>!g.owned&&Number(g.id));
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
