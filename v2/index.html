@@ -180,15 +180,16 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
-<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
+<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 또는 대각선 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
+<button id="mobileJump" type="button" data-k="KeyZ" aria-label="점프, 공중에서 다시 눌러 이단 점프"><span aria-hidden="true">↑</span><b>점프</b></button>
 <div id="mobileAuto" aria-label="자동 전투 설정">
  <button id="huntAuto" aria-pressed="false" aria-label="자동 사냥"><span class="hunt-icon" aria-hidden="true">✦</span> 자동 사냥 <b class="auto-state">OFF</b></button>
  <div class="auto-skills"><button id="mobileMend" aria-pressed="true" aria-label="자동 회복"><span>회복</span><b class="auto-state">ON</b></button><button id="areaAuto" aria-pressed="true" aria-label="자동 필살기"><span>필살기</span><b class="auto-state">ON</b></button></div>
 </div>
 <style>
-#mobileStick,#mobileAuto{display:none}
+#mobileStick,#mobileAuto,#mobileJump{display:none}
 /* Two-thumb HUD: artwork is unobstructed, and mobile-only controls never alter PC layout. */
 body.mobile-battle{
  --control-size:clamp(76px,23vw,114px);
@@ -345,12 +346,16 @@ body.mobile-battle #vitals .meter i{transition:none}
  body.mobile-battle>aside #battleMusic:not([hidden]){min-width:44px}
 }
 
+/* Dedicated jump stays clear of the attack, stick and center HUD. */
+body.mobile-battle>#mobileJump{--jump-size:clamp(54px,16vw,72px);position:fixed;right:var(--safe-right);bottom:calc(var(--safe-bottom) + var(--control-size) + 10px);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:var(--jump-size);height:var(--jump-size);min-height:0;border-radius:50%;border:2px solid #ddcf96;padding:0;background:radial-gradient(circle at 45% 25%,#67997b,#1c5845 70%,#0b332c);color:#fff2cb;box-shadow:0 0 0 2px #173c30b0,0 3px 6px #001d1b80;touch-action:none;-webkit-tap-highlight-color:transparent}
+#mobileJump span{font-size:25px;line-height:1;font-weight:900}#mobileJump b{font-size:12px;line-height:1}#mobileJump:active{transform:scale(.94);filter:brightness(1.2)}#mobileJump:focus-visible{outline:2px solid #fff0b5;outline-offset:2px}
+@media(orientation:portrait){body.mobile-battle>#mobileJump{right:calc(var(--safe-right) + var(--control-size) + 9px);bottom:calc(var(--safe-bottom) + (var(--control-size) - var(--jump-size))/2)}}
 </style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
  const box=document.getElementById('loading'),embedded=parent!==window&&new URLSearchParams(location.search).has('run');
- window.__dumiForestBuild='sideview1';
+ window.__dumiForestBuild='jumpDamage1';
  window.__dumiForestRoute=Number(new URLSearchParams(location.search).get('stage')??0);
  let phase='forest-shell';
  function signal(next){
@@ -486,7 +491,7 @@ for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  if(!celestial&&!lava&&!frost&&!sea)im.fallback=fallback;const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
  im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===9?'aerie/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';art[i]=im
 }
-const floors=[[0,L,584]],foes=[];let loot=[],fx=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
+const floors=[[0,L,584]],foes=[];let loot=[],fx=[],receivedDamage=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 // Dungeon mobs use independent HP curves; hero and legend must not share a multiplier.
 function dungeonMobHP(i,stageScale,grade){
  const tier=[30,44,60][i-2]||30;
@@ -901,7 +906,7 @@ function press(k){
   return
  }
  if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.floor!==floors[0]){dropPlatform();return}
- if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
+ if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
 window.openFieldBag=()=>{if(!linked||!ready||paused||askingExit)return;releaseControls();parent.DumiBag?.open(endless?0:earned)}
@@ -1933,6 +1938,8 @@ function receiveHit(amount){
  p.hurtAt=t
  const block=Math.min(shield,amount);shield-=block
  p.hp=Math.max(0,p.hp-amount+block)
+ const lost=before-p.hp;
+ if(lost>0){receivedDamage.push({at:t,value:lost});if(receivedDamage.length>5)receivedDamage.shift()}
  // Only real HP loss triggers feedback. Blocking and healing never vibrate.
  if(p.hp<before&&linked&&mobileBattle)try{parent.DumiHitFeedback?.hit($('#hitFeedback'))}catch{}
 }
@@ -2486,6 +2493,26 @@ function hero(){
  }
  sprite(1,0,1,heroDisplayWidth(),dir);c.restore()
 }
+function drawReceivedDamage(){
+ receivedDamage=receivedDamage.filter(o=>t-o.at<.85);
+ if(!receivedDamage.length)return;
+ const unit=H/Math.max(1,canvas.clientHeight),font=clamp(28*unit,23,58);
+ c.save();c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ for(let i=0;i<receivedDamage.length;i++){
+  const o=receivedDamage[i],age=(t-o.at)/.85,older=receivedDamage.length-1-i;
+  const lift=reduced?0:age*30*unit;
+  const x=clamp(p.x,cam+font*1.4,cam+W-font*1.4);
+  const y=Math.max(camY+font/2+8,p.y-heroDisplayWidth()*.81-font*.64-lift-older*font*.9);
+  c.save();c.translate(x,y);
+  if(!reduced){const pop=1+.24*Math.sin(Math.min(1,age*4)*Math.PI);c.scale(pop,pop)}
+  c.globalAlpha=age<.68?1:(1-age)/.32;
+  c.font='900 '+font+'px Arial,system-ui,sans-serif';
+  const value='−'+o.value;c.lineWidth=Math.max(3,4.5*unit);c.strokeStyle='#351521';c.strokeText(value,0,0);
+  c.lineWidth=Math.max(1,1.4*unit);c.strokeStyle='#ffe2d2';c.strokeText(value,0,0);
+  c.fillStyle='#ff596d';c.fillText(value,0,0);c.restore()
+ }
+ c.restore()
+}
 function effect([x,y,start,v,n,offset,critical]){
  const z=clamp((t-start)/.43,0,1)
  c.save();c.translate(x,y)
@@ -2658,7 +2685,7 @@ const plates=[],guideEl=$('#guide')
 let hudRects,guideUntil=0,hudSampleAt=-Infinity
 function nameBounds(){
  const scale=H/Math.max(1,canvas.clientHeight)
- return ['#guide','#skills','#vitals','footer div:first-child','footer div:last-child','#mobileStick','#mobileAuto','nav','aside','#chief'].map(s=>{
+ return ['#guide','#skills','#vitals','footer div:first-child','footer div:last-child','#mobileStick','#mobileJump','#mobileAuto','nav','aside','#chief'].map(s=>{
   const box=$(s)?.getBoundingClientRect()
   return box?.width&&box.height?{l:box.left*scale,r:box.right*scale,t:box.top*scale,b:box.bottom*scale}:null
  })
@@ -2791,6 +2818,7 @@ function draw(){bars.length=0;plates.length=0
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
  for(const o of fx)effect(o)
+ drawReceivedDamage()
  c.restore()
  if(!mobileBattle||t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
 }
