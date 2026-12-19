@@ -646,7 +646,18 @@ function mountStreet(world,images,active,party){
   link.className='questLink';talk.append(link);link.onclick=()=>board()
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
-  function interact(){if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')}
+  function interact(){
+   // NPCs stand on the street, directly below some facility signs.
+   if(Math.abs(y)<=.04){
+    let closest=-1,range=.035;
+    locals.forEach(([u],i)=>{const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
+    if(closest>=0){
+     const npc=scene.querySelector('.local[data-job="'+closest+'"]');
+     if(npc){npc.click();return}
+    }
+   }
+   if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')
+  }
   function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
   world.addEventListener('villagejump',jump,opt);q('.fieldJump').onclick=jump;
 
