@@ -941,8 +941,7 @@ const forestAlbum=(()=>{
    const entry=entries.get(id);entry.areas.push(area);return entry
   })
  }
- const pool=[...entries.values()],tickets=['소환권','새잎 소환서','푸른 고래 소환서','검은 고래 소환서','해골 소환서','왕관 소환서']
- const balance=i=>Math.max(0,Math.floor(Number(i?records.forestItems?.[14+i]:records.whaleTickets)||0))
+ const pool=[...entries.values()]
  const read=m=>({tries:0,pieces:0,owned:false,...records.mobAlbum?.[m.id]})
  const palette=['#72eda5','#ffab59','#83ccff','#f69aca','#bca5ff','#f7df76']
  for(const [index,m] of pool.entries()){
@@ -995,7 +994,7 @@ const forestAlbum=(()=>{
   let pendingPublish=null
   d.onclose=()=>{pendingPublish?.();pendingPublish=null;d.remove()}
   d.oncancel=e=>{if(busy)e.preventDefault()}
-  let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,choice=-1,msg='',busy=false,scroll=0,result=null
+  let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,msg='',busy=false,scroll=0,result=null
   const pic=m=>'<img alt="" src="'+m.art+'">'
   const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.win&&result.duplicate?(result.reward>0?'+'+result.reward.toLocaleString('ko-KR')+' BP 획득!':'중복 소환'):result.exchange?'교환 완료!':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
   const seal=()=>result?`<span class="summon-seal ${result.win?'success':'failure'}" aria-hidden="true">${result.win?'✓':'×'}</span>`:'';
@@ -1006,12 +1005,7 @@ const forestAlbum=(()=>{
    const a=read(selected),copy={...records},exchange=!draw&&a.pieces>=20
    if(window.DumiSave?.isBusy()){msg='저장 중이에요. 잠시 후 다시 시도해 주세요.';return render()}
    if(exchange)a.pieces-=20
-   else if(choice<0){if(!(a.tries>0))return;a.tries--}
-   else{
-    if(!(a.tries>0)||!balance(choice))return
-    if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
-    else copy.whaleTickets=balance(0)-1
-   }
+   else{if(!(a.tries>0))return;a.tries--}
    const previous=setAttack(records),duplicate=a.owned,win=exchange||Math.random()<.30;
    let reward=0;
    if(win){
@@ -1043,8 +1037,6 @@ const forestAlbum=(()=>{
    if(draw&&!bossTab&&!list.includes(selected))selected=list[0]||null
    const got=pool.filter(m=>read(m).owned).length,a=selected&&read(selected)
    const title=draw?'소환대':'몬스터 도감'
-   if(choice>=0&&!balance(choice)&&!result&&!busy)choice=-1
-   const count=choice<0?a?.tries:balance(choice)
    const exchange=!draw&&a?.pieces>=20
    d.setAttribute('aria-label',title)
    root.innerHTML=`<style>*{box-sizing:border-box}
@@ -1191,31 +1183,28 @@ button:disabled{opacity:.6}option{background:#143934}
 .summon-simple.no-target .tray{display:grid;min-height:180px;place-items:center}
 .summon-empty{max-width:340px;color:#b9ded0;line-height:1.8;padding:24px}
 .summon-empty b{font-size:17px;color:#ffe5a4}
-.summon-simple .payment-label{display:grid;gap:5px;text-align:left;width:100%;font-size:12px;color:#c9e3d4}
-.summon-simple .payment-label select{width:100%;border:1px solid #789d87;border-radius:7px;background:#0b3029;color:#f0e8ce;padding:8px;min-height:40px}
 .summon-simple .facts{padding:5px 0;border:0}
 .summon-simple .altar{max-height:200px;min-height:76px}
-@media(max-width:620px){.summon-simple .payment-label{grid-column:1/-1}.summon-simple.no-target .spread{display:block}}
+@media(max-width:620px){.summon-simple.no-target .spread{display:block}}
 </style><main></main>`
    if(draw){
-    const main=root.querySelector('main'),common=choice>=0
+    const main=root.querySelector('main')
     const bosses=bossTab?Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
     const rows=bossTab?bosses:list
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
-    const ready=g?g.pieces>=g.need:!!m&&a.tries>0&&count>0
+    const ready=g?g.pieces>=g.need:!!m&&a.tries>0
     main.className='album summon-simple'+(!m?' no-target':'')
     main.innerHTML=`<header><strong>소환대</strong><button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${['몬스터 소환','보스 확정 소환'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?1:0))+'">'+t+'</button>').join('')}</div>
-    <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g||common?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:(common?'전용 소환서 ':'')+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>던전에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
+    <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:'소환서 '+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>던전에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${altarState()}">${m?pic(m):'✦'}${seal()}</div>
     <h2>${m?.name||'소환할 몬스터 선택'}</h2>
-    <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?'전용 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
-    ${!g&&m?'<label class="payment-label">사용할 소환서<select id="summonPayment"><option value="-1">전용 소환서 · '+a.tries+'장</option>'+tickets.map((t,i)=>balance(i)>0?'<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+' · '+balance(i)+'장</option>':'').join('')+'</select></label>':''}
+    <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
     ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
-    <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'소환서 부족'}</button></section></div>`
+    <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
      main.querySelectorAll('[data-hue]').forEach(el=>{lootIcon(el,15);el.style.backgroundImage='url('+battleDropArt+')';el.style.filter='hue-rotate('+el.dataset.hue+'deg)'})
@@ -1224,10 +1213,9 @@ button:disabled{opacity:.6}option{background:#143934}
     if(busy){main.querySelectorAll('button,select').forEach(b=>b.disabled=true);return}
     main.querySelector('#book').onclick=()=>{draw=bossTab=false;filter=0;msg='';result=null;render();root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
     main.querySelectorAll('.shelf>.tabs button').forEach((b,i)=>b.onclick=()=>{
-     bossTab=i===1;choice=-1
+     bossTab=i===1
      selected=null;scroll=0;msg='';result=null;render()
     })
-    const payment=main.querySelector('#summonPayment');if(payment){payment.disabled=busy;payment.onchange=()=>{choice=Number(payment.value);msg='';result=null;render()}}
     main.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
      scroll=tray.scrollTop;if(g)bossId=rows[i].id;else selected=rows[i];msg='';result=null;render()
     })
@@ -1274,12 +1262,11 @@ button:disabled{opacity:.6}option{background:#143934}
      root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
     })
     const action=main.querySelector('#act')
-    if(action)action.onclick=exchange?act:()=>{bookScroll=nav.scrollTop;draw=true;choice=a.tries?-1:tickets.findIndex((_,i)=>balance(i)>0);if(!a.tries&&choice<0)selected=null;scroll=0;msg='';result=null;render()}
+    if(action)action.onclick=exchange?act:()=>{bookScroll=nav.scrollTop;draw=true;if(!a.tries)selected=null;scroll=0;msg='';result=null;render()}
     return
    }
 
   }
-  if(draw&&!bossTab&&!pool.some(m=>read(m).tries>0)){choice=tickets.findIndex((_,i)=>balance(i)>0);selected=null}
   render();d.showModal()
  }
  function rollPrize(copy,random){

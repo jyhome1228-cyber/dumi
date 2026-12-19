@@ -23,11 +23,12 @@ test('arrival waits for actual auth or guest entry before showing, and blocks ov
  assert.match(village,/document.body.append\(cover\)/);
  assert.match(tutorial,/!window.__dumiTownEntered\|\|window.__dumiTownArriving/);
 });
-test('summon payment remains available only for a selected eligible monster; result links remain usable',()=>{
+test('monster summon uses only its own scroll; result links remain usable',()=>{
  const v=read('village.js'),g=read('game.js');
- assert.match(v,/\!g&&m\?'<label class="payment-label"/);
- assert.match(v,/balance\(i\)>0\?'<option/);
- assert.match(v,/if\(\!\(a.tries>0\)\|\|!balance\(choice\)\)return/);
+ assert.doesNotMatch(v,/summonPayment|payment-label|balance\(choice\)/);
+ assert.match(v,/else\{if\(!\(a.tries>0\)\)return;a.tries--\}/);
+ assert.match(v,/const ready=g\?g.pieces>=g.need:!!m&&a.tries>0/);
+ assert.match(v,/pool.filter\(m=>read\(m\).tries>0\)/);
  assert.match(g,/<details class="result-more">/);
  for(const id of ['dialogRecords','dialogCollection','dialogHelp','resultBossBook','resultNextStage'])assert.ok(g.includes('id="'+id+'"'));
 });
