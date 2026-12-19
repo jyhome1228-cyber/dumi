@@ -150,7 +150,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 #skills #mendAuto{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;height:32px;padding:0 10px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:bold 12px system-ui;border:1px solid #ddc486}
 #skills #mendAuto:before,#skills #mendAuto:after{display:none}
 #skills #mendAuto[aria-pressed=true]{background:#076344;border-color:#91ffd3;color:#caffdf}
-</style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="loading" role="status"></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
+</style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="loading" role="status"><div><small>모험을 준비하고 있어요…</small></div></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
 </style>
@@ -286,6 +286,64 @@ body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%
  body.mobile-battle>#vitals{padding:4px 3px}
 }
 @media(prefers-reduced-motion:reduce){body.mobile-battle #vitals .meter i{transition:none}}
+
+/* Mobile battle: thumb-safe HUD and non-overlapping status rows. */
+body.mobile-battle{
+ --control-size:clamp(88px,24vw,116px);
+ --edge:12px;
+ --safe-bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));
+ --hud-center:calc(var(--control-size) + max(var(--safe-left),var(--safe-right)) + 10px);
+}
+body.mobile-battle>nav{max-width:calc(100% - var(--safe-left) - var(--safe-right) - 166px)}
+body.mobile-battle>nav article.waypoint{width:100%;max-width:100%;min-width:0}
+body.mobile-battle>aside button{flex-shrink:0}
+body.mobile-battle>#mobileAuto{
+ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);
+ gap:5px;bottom:calc(var(--safe-bottom) + 34px);
+}
+body.mobile-battle>#mobileAuto button{min-height:44px;min-width:0;line-height:1.15;gap:3px}
+body.mobile-battle>#mobileAuto .auto-skills{gap:5px}
+body.mobile-battle>#mobileAuto .auto-skills button{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:4px;row-gap:1px}
+body.mobile-battle>#mobileAuto .hunt-icon{display:none}
+body.mobile-battle>#vitals{flex-direction:row;gap:5px;padding:5px 6px}
+body.mobile-battle>#vitals .meter{flex:1;min-width:0;width:auto;height:19px;line-height:17px;font-size:11px;white-space:nowrap}
+body.mobile-battle>#skills [data-k="KeyD"]{box-shadow:0 0 0 3px #12382fc9,0 4px 8px #001b1b88,inset 0 0 0 2px #946b38}
+body.mobile-battle>#mobileStick .stick-ring i{will-change:transform}
+body.mobile-battle>#chief:before,body.mobile-battle>#chief:after{width:9px;height:9px}
+body.mobile-battle>#chief header b{min-width:0}
+body.mobile-battle #vitals .meter i{transition:none}
+@media(orientation:portrait){
+ body.mobile-battle>#vitals{
+  bottom:calc(var(--safe-bottom) + var(--control-size) + 59px);
+  left:50%;width:min(430px,calc(100% - var(--safe-left) - var(--safe-right)));
+ }
+ body.mobile-battle>#mobileAuto{
+  bottom:calc(var(--safe-bottom) + var(--control-size) + 8px);
+  width:min(430px,calc(100% - var(--safe-left) - var(--safe-right)));
+ }
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 68px)}
+}
+@media(orientation:landscape){
+ body.mobile-battle{--control-size:clamp(82px,25dvh,118px);--edge:12px}
+ body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + 36px)}
+ body.mobile-battle>#vitals{width:calc(100% - var(--hud-center) - var(--hud-center))}
+ body.mobile-battle>nav{max-width:26vw}
+}
+@media(orientation:landscape) and (max-width:660px){
+ body.mobile-battle{--control-size:clamp(76px,22dvh,94px);--edge:8px}
+ body.mobile-battle>#mobileAuto{width:calc(100% - var(--hud-center) - var(--hud-center));gap:3px}
+ body.mobile-battle>#mobileAuto .auto-skills{gap:3px}
+ body.mobile-battle>#mobileAuto .auto-skills button{flex-direction:column;gap:1px}
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 52px)}
+}
+@media(orientation:portrait) and (max-width:360px){
+ body.mobile-battle{--control-size:88px;--edge:9px}
+ body.mobile-battle>nav{max-width:calc(100% - var(--safe-left) - var(--safe-right) - 144px)}
+ body.mobile-battle>aside{gap:4px}
+ body.mobile-battle>aside button{padding:0 5px}
+ body.mobile-battle>aside #battleMusic:not([hidden]){min-width:44px}
+}
+
 </style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
@@ -351,14 +409,16 @@ const maxHP=stat('hp',100000)||100,bookAtk=stat('bookAtk',999),atk=stat('atk',99
 let ready=false
 function resize(){
  const w=Math.max(1,canvas.clientWidth||innerWidth),h=Math.max(1,canvas.clientHeight||innerHeight)
- mobileBattle=matchMedia('(pointer:coarse)').matches||/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1)||w<=850
+ mobileBattle=matchMedia('(any-pointer:coarse)').matches||/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1)||w<=850
  const landscape=w>=h
  document.body.classList.toggle('mobile-battle',mobileBattle)
  // The map, combat ranges and physics keep their original world units.
  H=mobileBattle?(landscape?Math.max(455,Math.min(565,h*1.32)):680):720
  W=H*w/h
- const scale=mobileBattle?Math.min(1.9,h*Math.min(devicePixelRatio||1,2)/H,Math.sqrt(2000000/(W*H)),2560/W):Math.min(1.65,h*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W)
- canvas.width=Math.max(1,Math.round(W*scale));canvas.height=Math.max(1,Math.round(H*scale))
+ const scale=mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(1100000/(W*H)),1920/W):Math.min(1.65,h*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W)
+ const rw=Math.max(1,Math.round(W*scale)),rh=Math.max(1,Math.round(H*scale))
+ if(canvas.width!==rw)canvas.width=rw
+ if(canvas.height!==rh)canvas.height=rh
  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
 }
 onresize=resize;resize()
@@ -748,8 +808,9 @@ function skillTick(dt){
   if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap)
  }
 }
+let lastSkillHud=-Infinity
 function paintSkills(){
- skillHud()
+ if(!mobileBattle||t-lastSkillHud>=.08){skillHud();lastSkillHud=t}
  if(shield>0)window.MonsterArt.gather(c,0,p.x,p.y-32,68,.15,reduced?0:t,true)
  if(!skillSheet.naturalWidth)return
  if(emblem&&emblem.slot!==0&&t-emblem.at<.55){
@@ -825,21 +886,21 @@ for(let b of document.querySelectorAll('[data-k]')){
 }
 function releaseControls(){keys.clear();p.buffer=0;restJoy();restAttack()}
 const joy=$('#mobileStick'),thumb=joy.querySelector('.stick-ring i')
-let joyPointer=null,joyX=0,joyY=0
+let joyPointer=null,joyX=0,joyY=0,joyBounds=null
 function restJoy(){
- const id=joyPointer;joyPointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'
+ const id=joyPointer;joyPointer=null;joyBounds=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'
  for(const k of ['up','down','left','right'])delete joy.dataset[k]
  if(id!==null&&joy.hasPointerCapture(id))joy.releasePointerCapture(id)
 }
 function steer(e){
  if(e.pointerId!==joyPointer)return
- const b=joy.getBoundingClientRect(),r=b.width*.31
+ const b=joyBounds||joy.getBoundingClientRect(),r=Math.max(1,b.width*.31)
  let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
  const m=Math.max(r,Math.hypot(x,y));x/=m;y/=m
  thumb.style.transform='translate(-50%,-50%) translate('+x*r+'px,'+y*r+'px)'
  // Independent axes allow left/right movement and jump on the same gesture.
  joyX=Math.abs(x)>.17?Math.sign(x):0
- const vertical=y<-.43?-1:y>.52?1:joyY<0&&y<-.22?-1:joyY>0&&y>.25?1:0
+ const vertical=y<-.36?-1:y>.50?1:joyY<0&&y<-.17?-1:joyY>0&&y>.24?1:0
  if(vertical!==joyY&&vertical!==0&&ready&&!paused&&!askingExit&&!(p.still>t)&&!p.diving){
   if(vertical<0){keys.delete('ArrowUp');press('ArrowUp');keys.delete('ArrowUp')}
   else if(p.floor&&p.floor!==floors[0])dropPlatform()
@@ -848,10 +909,11 @@ function steer(e){
  joyY=vertical
  for(const [k,on] of [['left',joyX<0],['right',joyX>0],['up',joyY<0],['down',joyY>0]]){if(on)joy.dataset[k]='';else delete joy.dataset[k]}
 }
-joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)}
+joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;joyBounds=joy.getBoundingClientRect();joy.setPointerCapture(e.pointerId);steer(e)}
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
-window.addEventListener('resize',releaseControls)
+let inputPortrait=innerHeight>innerWidth
+window.addEventListener('resize',()=>{const portrait=innerHeight>innerWidth;if(portrait!==inputPortrait){inputPortrait=portrait;releaseControls()}})
 document.addEventListener('visibilitychange',releaseControls)
 // Only auto-hunt when explicitly enabled; use original combat and movement rules.
 let huntTarget=null,huntCheckAt=0,huntJumpAt=0,huntDirection=0
@@ -1875,7 +1937,7 @@ function step(dt){
    for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
- const cameraY=mobileBattle?p.y-H*(innerWidth>=innerHeight?.72:.74):Math.min(0,p.y-222)
+ const cameraY=mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
  camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
  const portrait=innerHeight>innerWidth
@@ -2067,7 +2129,7 @@ if(zone)names[8]=zone.boss
 if(zone?.mid)names[5]=zone.mid.name
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
-const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.32,Math.max(heroWidth,58*H/Math.max(1,canvas.clientHeight))):heroWidth
+const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.55,Math.max(heroWidth,64*H/Math.max(1,canvas.clientHeight))):heroWidth
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 if(routeId===0)Object.assign(widths,{2:52,3:62,4:62,5:150,8:268})
 if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
@@ -2121,18 +2183,19 @@ function drawEmber(e,im,w,h){
  let rig=emberRig.get(im)
  if(!rig){
   const base=document.createElement('canvas')
-  base.width=im.naturalWidth;base.height=im.naturalHeight
-  const ctx=base.getContext('2d');ctx.drawImage(im,0,0)
+  const factor=mobileBattle?Math.min(1,(e.i>=5?640:384)/Math.max(im.naturalWidth,im.naturalHeight)):1
+  base.width=Math.max(1,Math.round(im.naturalWidth*factor));base.height=Math.max(1,Math.round(im.naturalHeight*factor))
+  const ctx=base.getContext('2d');ctx.drawImage(im,0,0,base.width,base.height)
   const parts=(lava?lavaParts:sea?reefParts:moon?moonParts:gold?ginkgoParts:emberParts)[e.i].map(([x,y,...pts])=>{
    const layer=base.cloneNode(),pen=layer.getContext('2d'),path=new Path2D()
    for(let j=0;j<pts.length;j+=2)path.lineTo(pts[j]*base.width,pts[j+1]*base.height)
-   pen.clip(path);pen.drawImage(im,0,0)
+   pen.clip(path);pen.drawImage(im,0,0,base.width,base.height)
    ctx.save();ctx.clip(path);ctx.clearRect(0,0,base.width,base.height);ctx.restore()
    const seam=base.cloneNode(),brush=seam.getContext('2d')
    brush.lineWidth=base.width*(e.i===8?.135:e.i===5?.15:.09)
-   brush.stroke(path);brush.globalCompositeOperation='source-in';brush.drawImage(im,0,0)
+   brush.stroke(path);brush.globalCompositeOperation='source-in';brush.drawImage(im,0,0,base.width,base.height)
    brush.globalCompositeOperation='destination-in'
-   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])brush.drawImage(im,dx*base.width*.026,dy*base.width*.026)
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])brush.drawImage(im,dx*base.width*.026,dy*base.width*.026,base.width,base.height)
    ctx.drawImage(seam,0,0)
    return {layer,x,y}
   })
@@ -2152,8 +2215,8 @@ function displayWidth(i){
  if(!mobileBattle)return base
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
  if(i>=5)return Math.min(base,W*.82,H*.57*ratio)
- const minWidth=64*H/Math.max(1,canvas.clientHeight)
- return Math.min(Math.max(base*1.21,minWidth),base*1.8,W*.42)
+ const minWidth=76*H/Math.max(1,canvas.clientHeight)
+ return Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42)
 }
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
@@ -2262,13 +2325,13 @@ function creature(e){
  else if(lava&&im.naturalWidth&&!reduced){
   if(lavaParts[e.i])drawEmber(e,im,w,h)
   else sprite(e.i,0,w*pad,w)
-  if(e===finalBoss){
+  if(e===finalBoss&&!mobileBattle){
    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.055*(heat(e)-1)+(e.slam?.09*wind:0)
    c.drawImage(im,-w/2,w*pad-h,w,h);c.restore()
   }
  }else if(sea&&im.naturalWidth&&!reduced){
   drawEmber(e,im,w,h)
-  if(e.i===8&&e.slam||e.i===3&&e.cast>t){
+  if(!mobileBattle&&(e.i===8&&e.slam||e.i===3&&e.cast>t)){
    c.save();c.globalCompositeOperation='screen';c.globalAlpha=.28+.15*Math.sin(t*15)
    c.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.33,-w/2,-h,w,h*.33);c.restore()
   }
@@ -2588,6 +2651,18 @@ function drawMonsterNames(){
  guideEl.style.visibility=t<guideUntil?'hidden':''
  c.restore()
 }
+let mobileHudRatio=.64,mobileHudAt=-Infinity
+function mobileFootRatio(){
+ if(t-mobileHudAt>.3){
+  const h=Math.max(1,canvas.clientHeight),rect=$('#vitals').getBoundingClientRect(),auto=$('#mobileAuto').getBoundingClientRect()
+  const top=Math.min(rect.top,auto.top)
+  mobileHudRatio=clamp((top-24)/h,.45,.72)
+  mobileHudAt=t
+ }
+ return mobileHudRatio
+}
+window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
+let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
  c.imageSmoothingQuality='low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
@@ -2599,7 +2674,7 @@ function draw(){bars.length=0;plates.length=0
   c.fillStyle='#10083556';c.fillRect(0,0,W,H)
   if(!reduced){
    c.save();c.fillStyle='#fff5cb'
-   for(let j=0;j<42;j++){
+   for(let j=0;j<(mobileBattle?16:42);j++){
     const x=(W*5+j*239-cam*.24)%W,y=(j*117+600-t*5%600)%600
     c.globalAlpha=.5+.45*Math.sin(t*2+j)
     c.fillRect(x-2,y,5,1);c.fillRect(x,y-3,1,7)
@@ -2613,17 +2688,17 @@ function draw(){bars.length=0;plates.length=0
   c.fillStyle=sky
  }else c.fillStyle='#e4f8df23';c.fillRect(0,0,W,H)
  if(dusk&&!reduced){
-  for(let i=0;i<36;i++){
+  for(let i=0;i<(mobileBattle?14:36);i++){
    const a=t*1.8+i*42
    c.save();c.translate((i*197+W*6-cam*.32+t*29+20*Math.sin(a))%W,(i*57+t*(22+i%13))%H)
    c.rotate(a);oval(0,0,4,1.6,i%2?'#ffc25ac9':'#be1624b9');c.restore()
   }
- }else if(eclipse){if(!reduced)for(let j=0;j<48;j++)oval((j*191+W*6-cam*.3+12*Math.sin(j+t))%W,H-(j*77+t*35)%H,1.4,2.1,"#ffba609e")}else if(brook&&!reduced){
-  for(let i=0;i<40;i++){
+ }else if(eclipse){if(!reduced)for(let j=0;j<(mobileBattle?20:48);j++)oval((j*191+W*6-cam*.3+12*Math.sin(j+t))%W,H-(j*77+t*35)%H,1.4,2.1,"#ffba609e")}else if(brook&&!reduced){
+  for(let i=0;i<(mobileBattle?16:40);i++){
    const u=(i*.618+t*.14)%1,x=(i*163+W*5-cam*.23)%W+15*Math.sin(u*9+i),y=H*(1-u),r=1+i%4
    oval(x,y,r,r,'#a9fdff91');oval(x-r*.3,y-r*.3,r*.36,r*.36,'#ffffffdc')
   }
- }else for(let i=0;i<(mobileBattle?28:60);i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
+ }else for(let i=0;i<(mobileBattle?16:60);i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
  c.save();c.translate(-cam,-camY)
  if(!reduced&&t-burstAt<.18){
   const age=t-burstAt
@@ -2661,7 +2736,7 @@ function draw(){bars.length=0;plates.length=0
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
  for(const o of fx)effect(o)
  c.restore()
- updateHud()
+ if(!mobileBattle||t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
 }
 const chief=$('#chief'),title=$('#chief b')
 function meter(id,prefix){
@@ -2717,16 +2792,26 @@ function updateHud(){
 }
 let last=performance.now()
 document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
-let frameErrors=0,blocked=false
+let frameErrors=0,blocked=false,lastPaint=-Infinity,paintCost=0,slowPaints=0,fastPaints=0,paintInterval=15
 function frame(now){
  if(paused||blocked)return
  try{
   if(askingExit||document.hidden||(mobileBattle&&linked&&parent.DumiBag?.active)){releaseControls();last=now;return}
   if(now-last<15)return
-  let dt=Math.min(.06,(now-last)/1000);last=now
+  let dt=Math.min(mobileBattle?.10:.06,(now-last)/1000);last=now
   while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}
   if(paused)return
-  draw();frameErrors=0
+  if(!mobileBattle||now-lastPaint>=paintInterval){
+   const started=performance.now()
+   draw();frameErrors=0;lastPaint=now
+   if(mobileBattle){
+    paintCost=paintCost*.85+(performance.now()-started)*.15
+    slowPaints=paintCost>15?slowPaints+1:0
+    fastPaints=paintCost<9?fastPaints+1:0
+    if(slowPaints>=8)paintInterval=29
+    if(fastPaints>=90)paintInterval=15
+   }
+  }
  }catch(error){
   console.error('forest frame',routeId,t,error)
   keys.clear()
@@ -2778,11 +2863,12 @@ async function startField(){
  box.innerHTML='<div><svg class="crest" viewBox="0 0 80 80" fill="none" stroke="#ebc677" stroke-width="2"><circle cx="40" cy="40" r="29"/><path d="M40 2L49 31 78 40 49 49 40 78 31 49 2 40 31 31Z" fill="#ffdf8c"/><path d="M40 24L51 40 40 56 29 40Z" fill="#124639"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 38v4m6-4v4"/></svg><div class="track"><i></i></div><small>모험을 준비하고 있어요</small></div>'
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)))
  const required=[art[0],terrain,art[1],...[2,3,4,5,8].map(i=>art[i])];let finished=0;
+ for(const img of required)if(img)img.fetchPriority='high' 
  const progress=()=>{const track=box.querySelector('.track i'),caption=box.querySelector('small');if(track){track.style.animation='none';track.style.width=100*finished/required.length+'%'}if(caption)caption.textContent='모험을 준비하고 있어요 · '+finished+'/'+required.length};
  progress();
  if(linked){const exit=document.createElement('button');exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>parent.postMessage('forest-preview-close',location.origin);box.append(exit)}
  const effects=[...(window.MonsterArt?.sheets||[]),...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[])];
- Promise.allSettled(effects.map(prepare));
+ // Effect sheets already begin loading from their Image src; only retry them after the required assets settle.
  try{const results=await Promise.allSettled(required.map(async img=>{await prepare(img);finished++;progress()}));const fail=results.find(r=>r.status==='rejected');if(fail)throw fail.reason}
  catch(error){
   console.warn('Forest image load',error);fieldStarting=false;
@@ -2792,6 +2878,7 @@ async function startField(){
   if(linked)box.querySelector('.load-exit').onclick=()=>parent.postMessage('forest-preview-close',location.origin);
   return
  }
+ void Promise.allSettled(effects.map(prepare));
  if(stoneDeck&&routeId!==10){
   // Shift the stone and crystal hues once, preserving gold trim and ivory highlights.
   const deck=document.createElement('canvas')
@@ -2831,7 +2918,7 @@ async function startField(){
  }
  await wait((mobileBattle?120:350)-(performance.now()-started))
  const region=stageRealm
- const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*(innerWidth>=innerHeight?.72:.74);cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
+ const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
  box.querySelector('b').textContent=endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
@@ -2839,7 +2926,7 @@ async function startField(){
  box.querySelector('span').textContent=region||''
  box.className='reveal'
  window.addEventListener('resize',paintIntro)
- await wait(mobileBattle?480:800)
+ await wait(mobileBattle?320:800)
  window.removeEventListener('resize',paintIntro)
  releaseControls()
  ready=true;fieldStarting=false;box.remove();if(linked)parent.postMessage('forest-ready',location.origin);last=performance.now();requestAnimationFrame(frame)
