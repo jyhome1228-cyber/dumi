@@ -107,6 +107,13 @@ const VillageMissions=(()=>{
   }
   return q
  }
+ function ensureFirst(r,storage){
+  if(r.firstForestQuest!=null||DumiRecords.journey(r).total!==0||r.totalRuns||r.runs?.length||r.clears||r.clearedStages||DumiRecords.clearedCount(r)||DumiRecords.stageCleared(r,0)||r.villageMissions?.index)return false
+  const copy={...r,firstForestQuest:'active'}
+  if(!DumiRecords.save(storage,copy))return false
+  Object.assign(r,copy)
+  return true
+ }
  function list(r,now){
   const q=state(r,now),level=DumiRecords.journey(r).level,rows=[]
   if(['active','done'].includes(r.firstForestQuest)){
@@ -168,7 +175,7 @@ const VillageMissions=(()=>{
   if(fresh)return {task:fresh,status:'new'};
   return tasks.length?{task:tasks[0],status:'progress'}:null
  }
- return {run,list,act,indicator}
+ return {run,list,act,indicator,ensureFirst}
 })()
 
 function mountStreet(world,images,active,party){
@@ -404,7 +411,10 @@ function mountStreet(world,images,active,party){
 .questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
 .questActions{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;gap:4px;align-items:center}
 .questTab{position:static;white-space:nowrap;min-height:40px}
-.questTab[hidden]{display:none}
+.questTab[hidden],.firstTask[hidden]{display:none}
+.firstTask{display:grid;gap:3px;text-align:left;min-width:210px;max-width:100%;padding:10px 14px;border:1px solid #e3ca85;border-radius:10px;background:linear-gradient(145deg,#164b3d,#10372d);color:#fff4c8;box-shadow:0 3px 14px #08241b80;cursor:pointer;font:inherit}
+.firstTask small{font-size:11px;color:#e1cd8c;letter-spacing:0}.firstTask strong{font-size:13px;line-height:1.4;word-break:keep-all}.firstTask span{font-size:12px;font-weight:800;color:#ffdd83}.firstTask:hover,.firstTask:focus-visible{border-color:#fff1b6;background:#215d48}.firstTask[data-done=true]{box-shadow:0 0 14px #ffd86b88}
+@media(pointer:coarse),(max-width:850px){.firstTask{min-width:0;padding:7px 10px;gap:2px}.firstTask strong{font-size:12px}.firstTask span{font-size:11px}}
 .localTalk .questLink{grid-column:1/-1}
 @media(pointer:coarse),(max-width:850px){.questActions{top:86px;left:max(10px,env(safe-area-inset-left,0px));transform:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;max-width:calc(100% - 108px);gap:4px}.questTab{font-size:11px;padding:5px 8px;min-height:44px;touch-action:manipulation}}
 @media(pointer:coarse) and (orientation:landscape),(max-width:850px) and (orientation:landscape){.questActions{top:86px;max-width:calc(100% - 20px)}}
@@ -579,12 +589,22 @@ function mountStreet(world,images,active,party){
   });
   const journal=document.createElement('button')
   journal.className='questTab'
-  const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true;const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,travel);root.append(questActions)
+  const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true
+  const firstTask=document.createElement('button');firstTask.type='button';firstTask.className='firstTask';firstTask.hidden=true
+  firstTask.innerHTML='<small>첫 퀘스트</small><strong>초보자의 숲 한 번 모험하기</strong><span></span>'
+  const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,firstTask,travel);root.append(questActions)
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.stage===0){if(talk.open)talk.close();return startFirstForest()}if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function mark(){
    const rows=VillageMissions.list(records),first=rows[0],pending=first.id==="firstForest"?1:DumiRecords.journey(records).level*2-records.villageMissions.index
-   travel.hidden=!(first.stage!=null&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
+   const starter=first.id==='firstForest',done=starter&&first.count>=first.goal;
+   firstTask.hidden=!starter
+   if(starter){
+    firstTask.dataset.done=String(done)
+    firstTask.querySelector('span').textContent=done?'완료 · 보상 받기 ›':'이지 · 모험 시작 ›'
+    firstTask.onclick=()=>{if(can()){if(done)board('',first.owner,first.id);else go(first)}}
+   }
+   travel.hidden=starter||!(first.stage!=null&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
    journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
@@ -636,12 +656,12 @@ function mountStreet(world,images,active,party){
    const speech=receipt?'고마워! 덕분에 마을에 큰 도움이 됐어. 약속한 보상을 챙겨 뒀어.':
     x.paid?'이번 부탁은 이미 마쳤어. 다음에 또 만나자!':
     done?'무사히 돌아왔구나! 부탁한 일을 다 해냈네. 보상을 받아 줘.':
-    !story?request:x.stage===0?'초보자의 숲에서 첫 모험을 해 봐. 쓰러져도 괜찮아. 끝까지 도전하고 돌아와 줘.':
+    !story?request:x.stage===0?'어서 와, 듀미! 초보자의 숲에서 첫 모험을 시작해 보자. 쓰러져도 괜찮아. 끝까지 도전하고 돌아와 줘.':
     x.difficulty?map+'에 '+(x.difficulty==='hero'?'히어로':'레전드')+' 난이도로 도전해 볼래? 승패와 관계없이 끝까지 싸우면 돼.':
     !x.active&&x.count>=x.goal?map+'에 벌써 다녀왔구나! 의뢰를 수락하면 바로 보상을 줄게.':
     [map+'에 전할 소식이 있어. 길을 막고 있는 보스를 물리쳐 줄래?',map+'에 약초를 구하러 가야 해. 보스를 물리쳐 길을 열어 줄래?',map+'의 길을 조사하고 있어. 보스를 쓰러뜨린 뒤 내게 돌아와 줘.',map+'의 수호자를 기록하려고 해. 전투를 마치고 이야기를 들려줄래?'][owner]
    talk.classList.add('quests')
-   talk.querySelector('#localName').textContent='마을 의뢰'
+   talk.querySelector('#localName').textContent=x.id==='firstForest'?'첫 퀘스트':'마을 의뢰'
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');body.className='questBody';talk.append(body)}
    body.innerHTML=`
@@ -656,7 +676,7 @@ function mountStreet(world,images,active,party){
      ${x.paid&&!receipt?'':'<output>'+reward+'</output>'}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer><button data-service ${!story&&!done&&!x.paid&&!receipt&&service==='chooseStage'?'hidden':''}>${action}</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?'퀘스트 하러 가기':'던전 선택하기'}</button></footer>`
+    <footer><button data-service ${!story&&!done&&!x.paid&&!receipt&&service==='chooseStage'?'hidden':''}>${action}</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
    body.querySelectorAll('[data-npc]').forEach(b=>b.onclick=()=>board('',+b.dataset.npc))
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    body.querySelector('[data-service]').onclick=()=>{talk.close();open(service)}
@@ -681,6 +701,15 @@ function mountStreet(world,images,active,party){
   journal.onclick=()=>{if(can())board()}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
+  function maybeFirstQuest(){
+   if(!can()||document.hidden)return
+   if(VillageMissions.ensureFirst(records,gameStorage))mark()
+   if(records.firstForestQuest!=='active'||records.firstForestIntroSeen||records.totalRuns||records.runs?.length||!forestGuide.questReady())return
+   const copy={...records,firstForestIntroSeen:true}
+   if(!DumiRecords.save(gameStorage,copy))return
+   Object.assign(records,copy)
+   board('첫 퀘스트를 받았어요!',0,'firstForest')
+  }
   let nextQuestCheck=0;
   function interact(){
    // NPCs stand on the street, directly below some facility signs.
@@ -723,7 +752,7 @@ function mountStreet(world,images,active,party){
    const dt=Math.min(.05,(now-last)/1000);last=now;
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
    if(!window.__dumiTownEntered)enterTown();if(!can())stop();
-   if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1500;mark()}
+   if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1000;mark();maybeFirstQuest()}
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*.176;
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
