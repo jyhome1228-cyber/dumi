@@ -463,7 +463,7 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='forestBalance3',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2',revision]);
+ const revision='mobileAudio2',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -504,6 +504,10 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
  const volume=parent.document.getElementById('settingsMusic');
  if(!volume)return;
  const audio=parent.DumiAudio,volumeKey='dumi-battle-music-volume';
+ // Touches in an iframe do not bubble to the parent. Resume its single mixer
+ // directly from the battle gesture, preserving one soundtrack across scenes.
+ const onGesture=e=>{if(!e.target?.closest?.('#battleMusic'))audio.unlock(e)};
+ for(const e of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,onGesture,{capture:true,passive:true});
  let lastVolume=52;
  try{const stored=Number(localStorage.getItem(volumeKey));if(stored>0&&stored<=100)lastVolume=stored}catch{}
  function sync(){
@@ -511,26 +515,29 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
   if(v>0)lastVolume=v;
   const on=v>0&&!audio.muted();
   button.setAttribute('aria-pressed',String(on));
-  button.title=on?'배경음악 끄기':'배경음악 켜기';
+  const status=audio.musicState?.()||(audio.contextState?.()==='running'?'playing':'blocked'),retry=on&&(status==='blocked'||status==='retry');
+  button.title=retry?'배경음악 재생':on?'배경음악 끄기':'배경음악 켜기';
   button.setAttribute('aria-label',button.title);
-  button.querySelector('b').textContent=on?'ON':'OFF';
+  button.querySelector('b').textContent=retry?'재생':on&&status==='loading'?'…':on?'ON':'OFF';
  }
  button.hidden=false;sync();
- button.addEventListener('click',()=>{
-  const v=Number(volume.value),on=v>0&&!audio.muted();
+ button.addEventListener('click',e=>{
+  const v=Number(volume.value),on=v>0&&!audio.muted(),status=audio.musicState?.()||(audio.contextState?.()==='running'?'playing':'blocked');
+  if(on&&(status==='blocked'||status==='retry')){audio.unlock(e);sync();button.blur();return}
   if(on){
    lastVolume=v;try{localStorage.setItem(volumeKey,String(v))}catch{}
    volume.value=0;
   }else{
    if(v===0)volume.value=lastVolume;
-   if(audio.muted())audio.toggle();
+   if(audio.muted())audio.toggle(e);
   }
   volume.dispatchEvent(new parent.Event('input',{bubbles:true}));
-  audio.unlock();sync();button.blur();
+  audio.unlock(e);sync();button.blur();
  });
  volume.addEventListener('input',sync);
- // The frame is removed on exit; do not retain it through a parent listener.
- window.addEventListener('pagehide',()=>volume.removeEventListener('input',sync),{once:true});
+ parent.document.addEventListener('dumi-audio-state',sync);
+ // The frame is removed on exit; do not retain it through parent listeners.
+ window.addEventListener('pagehide',()=>{volume.removeEventListener('input',sync);parent.document.removeEventListener('dumi-audio-state',sync)},{once:true});
  }catch(error){console.warn('Battle music unavailable',error)}
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches

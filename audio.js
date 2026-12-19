@@ -46,14 +46,15 @@ const settingsKey='dumi-audio-settings-v1';
 try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');/* Music selection resets to automatic on each new game visit. */if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
 function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({music:musicLevel,effects:effectsLevel}))}catch{}}
 function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
-let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,pendingResume=false;
+let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,resumeAttempt=0,resumePending=false,lastResumeAt=0,hasActivated=false;
 const last={}, voices=new Set();
+const touchAudio=/iPhone|iPad|iPod|Android/i.test(root.navigator?.userAgent||'')||(root.navigator?.maxTouchPoints>0&&!!root.matchMedia?.('(any-pointer:coarse)').matches);
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
 const hz=n=>440*Math.pow(2,(n-69)/12);
 const mapNames=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡','구름의 왕국','별빛의 성역','환각의 버섯숲','시간의 사막','거울의 미궁','무중력의 균열','태초의 어둠','영원의 불꽃','대지의 신전','폭풍의 황야','천공의 제단','뇌명의 성전','산호빛 여울','물안개 해협','침몰한 항구','빙하 해구','심연의 난파선','고래의 정원','거꾸로 흐르는 개울','멈춰 선 정오','어제의 노을','영원의 고목'];
 const options=[['auto','메인 테마 · 지역 자동 전환'],['lobby','메인 테마 · 던전 자동 전환'],...mapNames.map((n,i)=>['map-'+i,n]),['journey','듀미의 여행'],['catch','듀미 뽑기'],['mid','중간보스'],['boss','최종보스'],['danger','보스 위기 구간'],['abyss','심연의 듀라켄'],['abyss-boss','심연의 난파선'],['machine','고대 기계공장'],['machine-boss','기계의 반란 · 보스'],['machine-final','듀메카 · 최종 전투'],['ship','우주선 습격'],['giant','거인의 협곡'],['giant-boss','거대 듀미 · 보스'],['liquid','침식된 지하동굴'],['liquid-boss','변종 액체 듀미 · 보스']];
 if(!options.some(o=>o[0]===preference))preference='auto';
-function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const direct=doc?.getElementById('soundMute');if(direct){direct.classList.toggle('is-muted',muted);direct.title=muted?'소리 켜기':'소리 끄기';direct.setAttribute('aria-label',direct.title);direct.setAttribute('aria-pressed',String(muted));direct.querySelector('span').textContent=muted?'음소거':'소리 켜짐'}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
+function updateButton(){const b=doc?.getElementById('audioToggle');if(b){b.title='게임 설정';b.setAttribute('aria-label','게임 설정');b.setAttribute('aria-haspopup','dialog')}const direct=doc?.getElementById('soundMute');if(direct){direct.classList.toggle('is-muted',muted);const needsPlay=ctx?.state!=='running'||musicState()==='retry';direct.title=muted?'소리 켜기':needsPlay?'소리 재생':'소리 끄기';direct.setAttribute('aria-label',direct.title);direct.setAttribute('aria-pressed',String(muted));const label=direct.querySelector('span');if(label)label.textContent=muted?'음소거':needsPlay?'소리 재생':'소리 켜짐'}const m=doc?.getElementById('settingsMute');if(m){m.textContent=muted?'소리 켜기':'소리 끄기';m.setAttribute('aria-pressed',String(muted))}}
 function openSettings(){const d=doc?.getElementById('gameSettings');if(!d||d.open)return;doc.dispatchEvent(new Event('dumi-settings-open'));const sel=doc.getElementById('settingsTrack');sel.value=preference;syncTrackPicker();closeTrackPicker();updateButton();d.showModal();unlock()}
 // Native selects can cover the game and scroll the page on Safari. Keep the
 // stored select value but use a bounded, keyboard-accessible in-game list.
@@ -95,10 +96,38 @@ function bindSettings(){const d=doc.getElementById('gameSettings');if(!d)return;
 const stopPreview=()=>{clearPreview();tick()};
 sel.value=preference;sel.addEventListener('change',()=>{stopVictory();preference=sel.value;saveSettings();syncTrackPicker();stopPreview();unlock()});bindTrackPicker(sel);
 preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}stopVictory();if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
-for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
+for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings();publishState()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
 doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',()=>{closeTrackPicker();stopPreview()})}
-function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){next=ctx.currentTime+.055;tick()}};clock=root.setInterval(tick,45);return true}catch{return false}}
-function unlock(){if(muted||doc?.hidden||!setup()||pendingResume)return;if(ctx.state==='running'){tick();return}pendingResume=true;try{const p=ctx.resume();Promise.resolve(p).then(()=>{next=ctx.currentTime+.055;tick()}).catch(()=>{}).finally(()=>pendingResume=false)}catch{pendingResume=false}}
+function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){resumePending=false;next=ctx.currentTime+.055;tick()}publishState()};clock=root.setInterval(tick,45);return true}catch{return false}}
+// A touch pointerdown does not necessarily grant Safari an audio gesture.
+ // Never let an earlier unresolved resume() prevent a real touchend/click retry.
+ function unlock(event){
+  if(event?.isTrusted&&event.type==='pointerdown'&&event.pointerType!=='mouse')return;
+  const gesture=!!event?.isTrusted||!!root.navigator?.userActivation?.isActive;
+  if(gesture)hasActivated=true;
+  if(muted||doc?.hidden)return;
+  if(touchAudio&&!hasActivated&&!gesture)return;
+  if(!setup())return;
+  if(gesture){
+   // Retry a failed track on demand, without waiting for the normal cooldown.
+   const id=composerSong(desired());
+   if(failedAt.has(id)&&Date.now()-failedAt.get(id)>1000)failedAt.delete(id);
+  }
+  if(ctx.state==='running'){tick();publishState();return}
+  const now=Date.now();
+  if(!gesture&&resumePending&&now-lastResumeAt<1800)return;
+  resumePending=true;lastResumeAt=now;
+  const attempt=++resumeAttempt;
+  const done=()=>{if(attempt===resumeAttempt)resumePending=false;next=ctx.currentTime+.055;tick();publishState()};
+  try{
+   // Prime the output synchronously during the actual gesture on iOS, not in
+   // a timer or after fetching/decoding a recording.
+   if(gesture&&touchAudio){
+    try{const silent=ctx.createBufferSource();silent.buffer=ctx.createBuffer(1,1,ctx.sampleRate);silent.connect(ctx.destination);silent.onended=()=>silent.disconnect();silent.start(0)}catch{}
+   }
+   Promise.resolve(ctx.resume()).then(done,()=>{if(attempt===resumeAttempt)resumePending=false;publishState()});
+  }catch{if(attempt===resumeAttempt)resumePending=false;publishState()}
+ }
 function cleanup(node,...nodes){voices.add(node);node.onended=()=>{voices.delete(node);try{node.disconnect();for(const n of nodes)n?.disconnect()}catch{}}}
 function tone(note,t,d,v,type='triangle',dest=trackBus||music,cut=0){if(!note||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=hz(note);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));o.connect(g);if(cut){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=cut;g.connect(f);f.connect(dest);cleanup(o,g,f)}else{g.connect(dest);cleanup(o,g)}o.start(t);o.stop(t+d+.025)}
 function drum(t,snare=false,v=.045){const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(snare?.11:.16));g.connect(trackBus||music);if(snare){const b=ctx.createBufferSource(),f=ctx.createBiquadFilter();b.buffer=noise;f.type='highpass';f.frequency.value=2000;b.connect(f);f.connect(g);cleanup(b,g,f);b.start(t);b.stop(t+.13)}else{const o=ctx.createOscillator();o.frequency.setValueAtTime(105,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);cleanup(o,g);o.start(t);o.stop(t+.18)}}
@@ -165,17 +194,18 @@ function tick(){
  const now=ctx.currentTime;
  if(bootPending){bootPending=false;if(effectsLevel>0){bootChime(now+.018);bootMusicAt=now+.64}}
  if(now<bootMusicAt)return;
- if(!victoryPrefetched){victoryPrefetched=true;getRecording('victory').catch(()=>{})}
- if(currentSong?.id===id){activeTrack=scene;return}
+ // On mobile, avoid competing with the first (much more important) BGM download.
+ if(!victoryPrefetched&&(!touchAudio||currentSong)){victoryPrefetched=true;getRecording('victory').catch(()=>{})}
+ if(currentSong?.id===id){activeTrack=scene;publishState();return}
  if(requestedSong===id)return;
  if(failedAt.has(id)&&Date.now()-failedAt.get(id)<30000)return;
- requestedSong=id;const token=++requestToken;
+ requestedSong=id;const token=++requestToken;publishState();
  getRecording(id).then(buffer=>{
    if(token!==requestToken)return;
    requestedSong='';
    if(muted||doc?.hidden||ctx.state!=='running'||composerSong(desired())!==id)return;
-   beginRecording(id,buffer);activeTrack=desired();
- }).catch(()=>{if(token===requestToken)requestedSong=''});
+   beginRecording(id,buffer);activeTrack=desired();publishState();
+ }).catch(()=>{if(token===requestToken){requestedSong='';publishState()}});
 }
 function victoryRecording(t){
  const buffer=decoded.get('victory');
@@ -268,8 +298,36 @@ function setPhase(next){if(next===phase||mainMode!=='running')return;phase=next;
 function setBoss(b){boss=!!b;tick()}
 function setChallenge(c){if(c){clearPreview();stopVictory()}challenge=c||'';tick()}
 function setEncounter(c){encounter=c||'';tick()}
-function toggle(){muted=!muted;if(muted){bootPending=false;stopVictory()}try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock();updateButton()}
-if(doc){for(const e of ['pointerdown','touchend','click','keydown'])doc.addEventListener(e,unlock,{capture:true,passive:true});doc.addEventListener('visibilitychange',()=>{if(!ctx)return;if(doc.hidden){ctx.suspend().catch(()=>{})}else{unlock()}});doc.getElementById('audioToggle')?.addEventListener('click',openSettings);doc.getElementById('soundMute')?.addEventListener('click',toggle);bindSettings();updateButton()}
-if(bootPending&&!doc?.hidden&&setup()){if(ctx.state==='running')tick();else try{Promise.resolve(ctx.resume()).then(tick).catch(()=>{})}catch{}}
-root.DumiAudio={play,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle'};
+function musicState(){
+  if(muted||musicLevel<=0)return 'off';
+  if(!ctx||ctx.state!=='running')return 'blocked';
+  if(currentSong)return 'playing';
+  return failedAt.has(composerSong(desired()))?'retry':'loading';
+ }
+ let publishedState='';
+ function publishState(){
+  const status=musicState(),signature=String(muted)+':'+String(ctx?.state||'idle')+':'+status;
+  if(signature===publishedState)return;
+  publishedState=signature;updateButton();doc?.dispatchEvent(new Event('dumi-audio-state'));
+ }
+ function toggle(event){muted=!muted;if(muted){bootPending=false;stopVictory()}try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock(event);updateButton();publishState()}
+if(doc){
+  const onGesture=e=>{
+   // The explicit sound control owns its click so a retry never toggles it off.
+   if(e.target?.closest?.('#soundMute,#settingsMute'))return;
+   unlock(e);
+  };
+  for(const e of ['pointerdown','pointerup','touchend','click','keydown'])doc.addEventListener(e,onGesture,{capture:true,passive:true});
+  const sleep=()=>{if(ctx?.state==='running')try{ctx.suspend().catch(()=>{})}catch{}};
+  const wake=()=>{if(!doc.hidden){resumePending=false;unlock();publishState()}};
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)sleep();else wake()});
+  root.addEventListener('pagehide',sleep);root.addEventListener('pageshow',wake);
+  doc.getElementById('audioToggle')?.addEventListener('click',openSettings);
+  doc.getElementById('soundMute')?.addEventListener('click',e=>{if(!muted&&(ctx?.state!=='running'||musicState()==='retry'))unlock(e);else toggle(e)});
+  bindSettings();updateButton();
+ }
+ // Desktop may allow autoplay. Mobile should wait until a genuine user action.
+ if(!touchAudio&&bootPending&&!doc?.hidden)unlock();
+ root.DumiAudio={play,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle',musicState};
+ publishState();
 })(window);
