@@ -181,19 +181,30 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
-<div id="mobileStick" aria-label="이동 조이스틱" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
-<div id="mobileAuto"><button id="huntAuto" aria-pressed="false">자동사냥</button><button id="mobileMend" aria-pressed="true">회복</button><button id="areaAuto" aria-pressed="true">필살기</button></div>
+<div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
+<div id="mobileAuto" aria-label="자동 전투 설정">
+ <button id="huntAuto" aria-pressed="false" aria-label="자동 사냥"><span class="hunt-icon" aria-hidden="true">✦</span> 자동 사냥 <b class="auto-state">OFF</b></button>
+ <div class="auto-skills"><button id="mobileMend" aria-pressed="true" aria-label="자동 회복"><span>회복</span><b class="auto-state">ON</b></button><button id="areaAuto" aria-pressed="true" aria-label="자동 필살기"><span>필살기</span><b class="auto-state">ON</b></button></div>
+</div>
 <style>
 #mobileStick,#mobileAuto{display:none}
-body.mobile-battle{--control-size:clamp(70px,22vw,104px);--edge:10px;--safe-bottom:max(10px,env(safe-area-inset-bottom));--safe-left:max(var(--edge),env(safe-area-inset-left));--safe-right:max(var(--edge),env(safe-area-inset-right));--hud-center:calc(var(--control-size) + max(var(--safe-left),var(--safe-right)) + 6px)}
+/* Two-thumb HUD: artwork is unobstructed, and mobile-only controls never alter PC layout. */
+body.mobile-battle{
+ --control-size:clamp(76px,23vw,114px);
+ --edge:12px;
+ --safe-bottom:max(12px,calc(env(safe-area-inset-bottom) + 6px));
+ --safe-left:max(var(--edge),calc(env(safe-area-inset-left) + 7px));
+ --safe-right:max(var(--edge),calc(env(safe-area-inset-right) + 7px));
+ --hud-center:calc(var(--control-size) + max(var(--safe-left),var(--safe-right)) + 8px);
+}
 body.mobile-battle>footer,body.mobile-battle>#guide{display:none!important}
 body.mobile-battle>nav{left:var(--safe-left);top:max(8px,env(safe-area-inset-top));z-index:4;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 170px)}
 body.mobile-battle>nav article.waypoint{padding:6px 10px;gap:2px;min-width:0;max-width:100%;border-radius:8px;font-size:12px}
 body.mobile-battle>nav .waypoint>img{width:100%;opacity:.35;mask-image:linear-gradient(90deg,transparent,black)}
 body.mobile-battle>nav article small{font-size:10px;gap:7px;white-space:nowrap}
-body.mobile-battle>nav article b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile-battle>nav article b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mobile-battle>nav .waypoint .district{display:none}
-body.mobile-battle>aside{top:max(8px,env(safe-area-inset-top));right:var(--safe-right);gap:5px;z-index:4}
+body.mobile-battle>aside{top:max(8px,env(safe-area-inset-top));right:var(--safe-right);gap:6px;z-index:4}
 body.mobile-battle>aside button{min-width:44px;min-height:44px;height:44px;padding:0 8px;font-size:12px;border-radius:9px}
 body.mobile-battle>aside #fieldBagBtn{font-size:0}
 body.mobile-battle>aside #fieldBagBtn::after{content:"가방";font-size:12px}
@@ -204,35 +215,69 @@ body.mobile-battle>aside #battleMusic:not([hidden]){display:flex;align-items:cen
 body.mobile-battle>aside #battleMusic[aria-pressed="false"]{background:#142d2bea;border-color:#a39f85;color:#d2cfbd}
 #battleMusic[aria-pressed="false"] span{opacity:.75;text-decoration:line-through}
 #battleMusic:focus-visible{outline:2px solid #fff0b5;outline-offset:2px}
-body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 52px);width:min(88vw,430px);max-width:calc(100% - 28px);padding:6px 10px 2px;border-radius:9px;z-index:3}
+body.mobile-battle>#chief{left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 52px);width:min(88vw,430px);max-width:calc(100% - 28px);padding:6px 10px 2px;border-radius:9px;z-index:3}
 body.mobile-battle>#chief b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mobile-battle>#chief header{gap:6px;margin-bottom:4px}
 body.mobile-battle>#chief em,body.mobile-battle>#chief strong{display:block;font-size:10px;white-space:nowrap}
 body.mobile-battle>#chief .meter{height:17px;line-height:15px;font-size:11px}
 body.mobile-battle>#chief #routeHint{font-size:11px;top:calc(100% + 4px);padding:4px 8px;border-radius:8px;max-width:90vw}
 body.mobile-battle>#chief #bossIntro{top:calc(100% + 28px)}
-body.mobile-battle>#vitals{position:fixed;bottom:var(--safe-bottom);left:50%;width:calc(100% - var(--hud-center) - var(--hud-center));max-width:420px;min-width:0;padding:4px 5px;gap:3px;display:flex;flex-direction:column;border-radius:8px;box-shadow:0 2px 8px #001d1ca0;z-index:2}
+body.mobile-battle>#vitals{position:fixed;bottom:var(--safe-bottom);left:50%;width:calc(100% - var(--hud-center) - var(--hud-center));max-width:430px;min-width:0;padding:4px 5px;gap:3px;display:flex;flex-direction:column;border-radius:8px;box-shadow:0 2px 8px #001d1ca0;z-index:2}
 body.mobile-battle>#vitals:before,body.mobile-battle>#vitals:after{display:none}
-body.mobile-battle>#vitals .meter{width:100%;flex:none;height:17px;line-height:15px;font-size:10px}
+body.mobile-battle>#vitals .meter{width:100%;flex:none;height:17px;line-height:15px;font-size:11px}
 body.mobile-battle>#skills{right:var(--safe-right);bottom:var(--safe-bottom);z-index:5;display:block}
 body.mobile-battle>#skills button:not([data-k="KeyD"]){display:none!important}
-body.mobile-battle>#skills [data-k="KeyD"]{width:var(--control-size);height:var(--control-size);border:2px solid #ffe2a5;box-shadow:0 0 0 3px #12382fc9,0 4px 12px #001b1b88,inset 0 0 0 2px #946b38;background:radial-gradient(circle at 50% 30%,#6aa77c,#175341 56%,#0a332e 88%);touch-action:none}
-body.mobile-battle>#skills [data-k="KeyD"] i{inset:11% 19% 25%;filter:drop-shadow(0 2px 3px #001f23)}
+body.mobile-battle>#skills [data-k="KeyD"]{
+ width:var(--control-size);height:var(--control-size);border:2px solid #ffe2a5;
+ box-shadow:0 0 0 3px #12382fc9,0 4px 12px #001b1b88,inset 0 0 0 2px #946b38;
+ background:radial-gradient(circle at 50% 30%,#6aa77c,#175341 56%,#0a332e 88%);touch-action:none;
+ -webkit-tap-highlight-color:transparent
+}
+body.mobile-battle>#skills [data-k="KeyD"].held{transform:scale(.94);filter:brightness(1.16)}
+body.mobile-battle>#skills [data-k="KeyD"] i{inset:8% 16% 24%;filter:drop-shadow(0 2px 3px #001f23)}
 body.mobile-battle>#skills [data-k="KeyD"] b{width:auto;min-width:0;bottom:9px;left:0;right:0;border:none;background:none;box-shadow:none;font-size:0;text-shadow:0 1px 4px #000}
 body.mobile-battle>#skills [data-k="KeyD"] b::after{content:"공격";font-size:14px}
-body.mobile-battle>#skills [data-k="KeyD"] em{font-size:20px}
-body.mobile-battle>#mobileStick{position:fixed;left:var(--safe-left);bottom:var(--safe-bottom);display:grid;place-items:center;width:var(--control-size);height:var(--control-size);z-index:5;touch-action:none;cursor:grab}
-#mobileStick .stick-ring{position:relative;width:100%;height:100%;border:2px solid #c6ddc5;border-radius:50%;background:radial-gradient(circle,#184838b3 45%,#092c25d9 85%);box-shadow:0 0 0 3px #10332f78,inset 0 0 0 2px #a8c09766,0 4px 12px #001c1b66}
-#mobileStick .stick-ring i{position:absolute;top:50%;left:50%;width:45%;height:45%;border:1px solid #e6d6a4;border-radius:50%;background:radial-gradient(circle at 40% 30%,#e6e9ac,#8cae79 40%,#3f7157 95%);box-shadow:0 3px 7px #071c18ba;transform:translate(-50%,-50%);pointer-events:none}
-#mobileStick .stick-dir{position:absolute;color:#e5edd2;font:bold 18px/1 system-ui;opacity:.8;pointer-events:none}
-#mobileStick .up{top:1px;left:50%;transform:translateX(-50%)}#mobileStick .down{bottom:3px;left:50%;transform:translateX(-50%)}#mobileStick .left{left:4px;top:50%;transform:translateY(-50%)}#mobileStick .right{right:4px;top:50%;transform:translateY(-50%)}
-body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:calc(100% - var(--hud-center) - var(--hud-center));max-width:420px;z-index:5}
-#mobileAuto button{min-width:0;min-height:44px;padding:4px 1px;border-radius:8px;font-size:10px;line-height:1.25;background:#142d2bea;border:1px solid #b8b392;color:#ede6cc}
-#mobileAuto button::after{content:"OFF";display:block;font-size:10px;color:#e4dfc7}
-#mobileAuto button[aria-pressed="true"]{background:#176c49f5;border-color:#9aeabc;color:#fff}
-#mobileAuto button[aria-pressed="true"]::after{content:"ON";color:#b9ffcf}
-@media(orientation:landscape){body.mobile-battle{--control-size:clamp(70px,24dvh,106px);--edge:12px}body.mobile-battle>#chief{top:max(8px,env(safe-area-inset-top));width:min(42vw,440px);max-width:calc(100% - 380px)}body.mobile-battle>nav{max-width:27vw}body.mobile-battle>aside{max-width:none}body.mobile-battle>#vitals{flex-direction:row;padding:5px 8px;gap:6px}body.mobile-battle>#vitals .meter{flex:1;width:auto;height:20px;line-height:18px;font-size:12px}body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + 37px);max-width:290px}#mobileAuto button{font-size:11px}}
-@media(orientation:landscape) and (max-width:600px){body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 50px);width:60vw;max-width:90vw}}
+body.mobile-battle>#skills [data-k="KeyD"] em{display:none}
+body.mobile-battle>#mobileStick{position:fixed;left:var(--safe-left);bottom:var(--safe-bottom);display:grid;place-items:center;width:var(--control-size);height:var(--control-size);z-index:5;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#mobileStick .stick-ring{position:relative;width:100%;height:100%;border:2px solid #d8c98a;border-radius:50%;background:radial-gradient(circle,#18483899 43%,#092c25d9 86%);box-shadow:0 0 0 3px #10332fa8,inset 0 0 0 2px #b9c9a655,0 4px 12px #001c1b66;pointer-events:none}
+#mobileStick .stick-ring i{position:absolute;top:50%;left:50%;width:45%;height:45%;border:1px solid #e6d6a4;border-radius:50%;background:radial-gradient(circle at 40% 30%,#f2f0c1,#97be8c 40%,#3f7157 95%);box-shadow:0 3px 7px #071c18ba;transform:translate(-50%,-50%);pointer-events:none}
+#mobileStick .stick-dir{position:absolute;color:#f9eed2;font:bold 19px/1 system-ui;opacity:.86;pointer-events:none}
+#mobileStick .up{top:2px;left:50%;transform:translateX(-50%)}#mobileStick .down{bottom:4px;left:50%;transform:translateX(-50%)}#mobileStick .left{left:4px;top:50%;transform:translateY(-50%)}#mobileStick .right{right:4px;top:50%;transform:translateY(-50%)}
+body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 48px);display:flex;flex-direction:column;gap:4px;width:calc(100% - var(--hud-center) - var(--hud-center));max-width:430px;z-index:5}
+#mobileAuto button{min-width:0;min-height:44px;padding:4px 5px;border-radius:9px;font-size:11px;line-height:1.15;background:#142d2bea;border:1px solid #b8b392;color:#ede6cc;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#mobileAuto .auto-state{font-size:10px;color:#e4dfc7}
+#mobileAuto button[aria-pressed="true"]{background:linear-gradient(#285b44,#0c422f);border-color:#9aeabc;color:#fff}
+#mobileAuto button[aria-pressed="true"] .auto-state{color:#b9ffcf}
+#mobileAuto #huntAuto{font-size:12px;background:linear-gradient(#334c3d,#173229);border-color:#d6b56e}
+#mobileAuto #huntAuto[aria-pressed="true"]{background:linear-gradient(#4f8c4f,#145438);border-color:#ffe29b;box-shadow:0 0 10px #a6eab436,inset 0 0 0 1px #f7e7a74d}
+#mobileAuto .hunt-icon{color:#f7dc94;font-size:16px}
+#mobileAuto .auto-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#mobileAuto .auto-skills button{flex-direction:column;gap:2px;padding:4px 1px}
+#mobileAuto .auto-skills .auto-state{font-variant-numeric:tabular-nums}
+@media(orientation:landscape){
+ body.mobile-battle{--control-size:clamp(82px,28dvh,122px);--edge:14px}
+ body.mobile-battle>#chief{top:max(8px,env(safe-area-inset-top));width:min(42vw,440px);max-width:calc(100% - 380px)}
+ body.mobile-battle>nav{max-width:27vw}
+ body.mobile-battle>aside{max-width:none}
+ body.mobile-battle>#vitals{flex-direction:row;padding:5px 8px;gap:6px}
+ body.mobile-battle>#vitals .meter{flex:1;width:auto;height:20px;line-height:18px;font-size:12px}
+ body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + 37px);display:grid;grid-template-columns:1.15fr 1fr;max-width:430px;gap:5px}
+ #mobileAuto .auto-skills button{flex-direction:column}
+}
+@media(orientation:landscape) and (max-width:650px){
+ body.mobile-battle{--control-size:82px;--edge:9px}
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 50px);width:60vw;max-width:90vw}
+ body.mobile-battle>#mobileAuto{grid-template-columns:1.15fr 1fr;gap:4px}
+ #mobileAuto .auto-skills button{font-size:10px;gap:2px}
+}
+@media(orientation:portrait) and (max-width:360px){
+ body.mobile-battle{--control-size:76px;--edge:9px}
+ #mobileAuto #huntAuto{font-size:11px;gap:3px}
+ #mobileAuto .hunt-icon{display:none}
+ body.mobile-battle>nav article.waypoint{padding-inline:5px}
+ body.mobile-battle>nav article small{font-size:9px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){body.mobile-battle #vitals .meter i{transition:none}}
 </style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
@@ -298,7 +343,7 @@ const maxHP=stat('hp',100000)||100,bookAtk=stat('bookAtk',999),atk=stat('atk',99
 let ready=false
 function resize(){
  const w=Math.max(1,canvas.clientWidth||innerWidth),h=Math.max(1,canvas.clientHeight||innerHeight)
- mobileBattle=matchMedia('(pointer:coarse)').matches||w<=850
+ mobileBattle=matchMedia('(pointer:coarse)').matches||/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1)||w<=850
  const landscape=w>=h
  document.body.classList.toggle('mobile-battle',mobileBattle)
  // The map, combat ranges and physics keep their original world units.
@@ -471,18 +516,18 @@ function showAdventureClear(lost=false){
 function finish(msg){
  if(endless)return
  if(paused)return
- paused=true;keys.clear();restJoy()
+ paused=true;releaseControls()
  msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
  if(askingExit||linked&&paused)return
- keys.clear();restJoy()
+ releaseControls()
  const exit=()=>{if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
  if(paused)return exit()
  askingExit=true
- window.dumiAskExit(ok=>{askingExit=false;last=performance.now();keys.clear();if(ok)exit()})
+ window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()})
  if(linked&&!endless){
   const footer=document.querySelector('#dumiExit footer')
   if(footer){const note=document.createElement('p');note.style.cssText='font-size:14px;color:#ffdb8a;margin:12px 0';note.textContent='지금 나가면 이번 모험에서 얻은 BP와 소환서는 저장되지 않아요.';footer.before(note)}
@@ -589,7 +634,7 @@ const reachSteps=[165,180,200,220,245,260,280,300,325,345,365,385,420]
 const stepLv=heroLv<5?(heroLv-1)/4:heroLv/5,idxLv=Math.floor(stepLv)
 const reach=reachSteps[idxLv]+((reachSteps[idxLv+1]||420)-reachSteps[idxLv])*(stepLv-idxLv)
 const interval=.38-.01*stepLv-.01*Math.max(0,stepLv-11)
-const area=[250,350,480,650][form],costF=20+form*5,costE=heroLv>=30?25:30
+const area=[250,350,480,650][form],costF=20+form*5,costE=heroLv>=30?25:30,HEAL_COOLDOWN=6
 let emblem=null,fAt=0,eAt=0,regenEnd=0,shield=0,shieldEnd=0,casts=[]
 const slots=Array.from(document.querySelectorAll('#skills button[data-k]'))
 slots.forEach((b,j)=>{
@@ -602,7 +647,7 @@ slots.forEach((b,j)=>{
 function skillHud(){
  slots.forEach((b,j)=>{
   const wait=Math.max(0,([p.next,fAt,eAt][j]||0)-t)
-  const duration=[interval,5-form*.5,12-form][j]
+  const duration=[interval,5-form*.5,HEAL_COOLDOWN][j]
   const low=!wait&&mp<[0,costF,costE][j]
   const angle=Math.min(360,Math.ceil(wait/duration*360))
   if(b._angle!==angle){b._angle=angle;b.style.setProperty('--left',angle+'deg')}
@@ -613,6 +658,12 @@ function skillHud(){
   }
   b.classList.toggle('wait',wait>0)
   b.classList.toggle('low',low)
+  if(mobileBattle&&j){
+   const status=j===1?areaAuto:mobileMend,enabled=j===1?autoArea:autoMend
+   const label=!enabled?'OFF':wait?Math.ceil(wait)+'초':low?'MP↓':'ON'
+   const node=status.querySelector('.auto-state')
+   if(node.textContent!==label)node.textContent=label
+  }
  })
 }
 function eligible(e){return e.hp>0&&(e!==finalBoss||mid.hp<=0)}
@@ -638,14 +689,22 @@ function castArea(){
 const autoBtn=$('#mendAuto'),danger=$('#danger')
 let autoMend=mobileBattle,autoArea=true,autoHunt=false,lastRight=-Infinity,rushHits=new Set()
 const mobileMend=$('#mobileMend'),areaAuto=$('#areaAuto'),huntAuto=$('#huntAuto')
-try{const saved=localStorage.getItem('dumi.autoMend');if(saved!==null)autoMend=saved==='1';autoArea=localStorage.getItem('dumi.autoArea')!=='0'}catch{}
-function syncAuto(){
- mobileMend.setAttribute('aria-pressed',String(autoMend))
- areaAuto.setAttribute('aria-pressed',String(autoArea))
- huntAuto.setAttribute('aria-pressed',String(autoHunt))
+const readAuto=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:value==='1'}catch{return fallback}}
+const saveAuto=(key,value)=>{try{localStorage.setItem(key,value?'1':'0')}catch{}}
+const healKey=()=>mobileBattle?'dumi.mobileAutoMend':'dumi.autoMend'
+autoMend=readAuto(healKey(),mobileBattle);autoArea=readAuto('dumi.mobileAutoArea',true)
+function setAuto(button,enabled,label){
+ button.setAttribute('aria-pressed',String(enabled));button.querySelector('.auto-state').textContent=enabled?'ON':'OFF'
+ button.setAttribute('aria-label',label+' '+(enabled?'켜짐':'꺼짐'))
 }
-areaAuto.onclick=()=>{autoArea=!autoArea;syncAuto();try{localStorage.setItem('dumi.autoArea',autoArea?'1':'0')}catch{}}
-huntAuto.onclick=()=>{autoHunt=!autoHunt;syncAuto()}
+function syncAuto(){
+ setAuto(mobileMend,autoMend,'자동 회복')
+ setAuto(areaAuto,autoArea,'자동 필살기')
+ setAuto(huntAuto,autoHunt,'자동 사냥')
+ huntAuto.title=autoHunt?'자동 사냥 중 · 조이스틱으로 직접 이동할 수 있어요':'가까운 몬스터를 찾아 이동하고 공격해요'
+}
+areaAuto.onclick=()=>{autoArea=!autoArea;syncAuto();saveAuto('dumi.mobileAutoArea',autoArea)}
+huntAuto.onclick=()=>{autoHunt=!autoHunt;huntTarget=null;huntDirection=0;huntCheckAt=0;syncAuto();huntAuto.blur()}
 mobileMend.onclick=()=>autoBtn.click()
 function syncMend(){
  autoBtn.setAttribute('aria-pressed',String(autoMend))
@@ -653,13 +712,17 @@ function syncMend(){
 }
 syncMend()
 autoBtn.onclick=()=>{
- autoMend=!autoMend;syncMend()
- try{localStorage.setItem('dumi.autoMend',autoMend?'1':'0')}catch{}
- autoBtn.blur()
+ autoMend=!autoMend;syncMend();saveAuto(healKey(),autoMend);autoBtn.blur()
 }
+let previousMobile=mobileBattle
+window.addEventListener('resize',()=>{
+ if(previousMobile===mobileBattle)return
+ previousMobile=mobileBattle
+ autoHunt=false;autoMend=readAuto(healKey(),mobileBattle);syncMend()
+})
 function mend(){
  if(t<eAt||p.hp>=maxHP||!spend(costE))return
- emblem={at:t,x:p.x,y:p.y,slot:2};eAt=t+12-form
+ emblem={at:t,x:p.x,y:p.y,slot:2};eAt=t+HEAL_COOLDOWN
  const gain=Math.min(maxHP-p.hp,Math.ceil(maxHP*[.25,.30,.4,.5][form]))
  p.hp+=gain
  if(form===1)regenEnd=t+3
@@ -727,15 +790,32 @@ function press(k){
  if((k==='Space'||k==='ArrowUp')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||!ready||paused)return;parent.DumiBag?.open(endless?0:earned)}
+window.openFieldBag=()=>{if(!linked||!ready||paused||askingExit)return;releaseControls();parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked
 $('#fieldBagBtn').onclick=window.openFieldBag
-onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();lastRight=-Infinity}
+onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
+const attackButton=$('#skills [data-k="KeyD"]')
+let attackPointer=null
+function restAttack(){
+ const id=attackPointer;attackPointer=null;attackButton.classList.remove('held')
+ if(id!==null&&attackButton.hasPointerCapture(id))attackButton.releasePointerCapture(id)
+}
 for(let b of document.querySelectorAll('[data-k]')){
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.k)}
- const release=()=>keys.delete(b.dataset.k)
+ b.onpointerdown=e=>{
+  if(!ready||paused||askingExit||e.button!==0)return
+  e.preventDefault()
+  if(b===attackButton&&mobileBattle){
+   if(attackPointer!==null||p.hp<=0)return
+   attackPointer=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('held')
+   if(!(p.still>t)&&!p.diving)p.buffer=t+.16
+   return
+  }
+  b.setPointerCapture(e.pointerId);press(b.dataset.k)
+ }
+ const release=e=>{if(b===attackButton&&e.pointerId===attackPointer)restAttack();else if(!mobileBattle||b!==attackButton)keys.delete(b.dataset.k)}
  b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release
 }
+function releaseControls(){keys.clear();p.buffer=0;restJoy();restAttack()}
 const joy=$('#mobileStick'),thumb=joy.querySelector('.stick-ring i')
 let joyPointer=null,joyX=0,joyY=0
 function restJoy(){
@@ -757,39 +837,43 @@ function steer(e){
  }
  joyY=vertical
 }
-joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null)return;e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)}
+joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||e.button!==0)return;e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)}
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
-window.addEventListener('blur',restJoy)
-window.addEventListener('resize',restJoy)
-document.addEventListener('visibilitychange',restJoy)
+window.addEventListener('resize',releaseControls)
+document.addEventListener('visibilitychange',releaseControls)
 // Only auto-hunt when explicitly enabled; use original combat and movement rules.
 let huntTarget=null,huntCheckAt=0,huntJumpAt=0,huntDirection=0
 function huntTick(){
- if(!mobileBattle||!autoHunt||!ready||paused||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
- if(t>=huntCheckAt||!huntTarget||!eligible(huntTarget)){
-  huntCheckAt=t+.25
+ if(!mobileBattle||!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
+ // During the mid-boss gate, enemies beyond the gate are unreachable.
+ const gate=mid.hp>0?2890:L-32
+ const reachable=e=>eligible(e)&&e.x<=gate+10
+ if(t>=huntCheckAt||!huntTarget||!reachable(huntTarget)){
+  huntCheckAt=t+.22
   let best=Infinity;huntTarget=null
   for(const e of foes){
-   if(!eligible(e))continue
-   const score=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2.7
+   if(!reachable(e))continue
+   const score=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2.8+(e.i>=5?18:0)
    if(score<best){best=score;huntTarget=e}
   }
  }
  const e=huntTarget
  if(!e)return 0
  const dx=e.x-p.x,dy=e.y-p.y
- if(dy<-100){
-  const landing=clamp(p.x,e.f[0]+40,e.f[1]-40)
-  if(p.floor&&Math.abs(p.x-landing)<110&&t>=huntJumpAt&&p.jumps<2){
-   huntJumpAt=t+.45;p.v=-865;p.jumps++;p.floor=null
-  }else if(!p.floor&&p.v>50&&p.jumps<2&&t>=huntJumpAt&&Math.abs(dx)<230){
-   huntJumpAt=t+.55;p.v=-865;p.jumps++;p.floor=null
+ if(dy<-85){
+  // Aim at the target platform rather than blindly chasing the sprite.
+  const landing=clamp(e.x,e.f[0]+30,Math.min(gate,e.f[1]-30))
+  const edge=clamp(p.x,e.f[0]+30,Math.min(gate,e.f[1]-30))
+  if(p.floor&&Math.abs(p.x-edge)<100&&t>=huntJumpAt&&p.jumps<2){
+   huntJumpAt=t+.32;p.v=-865;p.jumps++;p.floor=null
+  }else if(!p.floor&&p.v>=-50&&p.jumps<2&&t>=huntJumpAt&&Math.abs(p.x-edge)<120){
+   huntJumpAt=t+.35;p.v=-865;p.jumps++;p.floor=null
   }
-  return Math.abs(p.x-landing)>20?Math.sign(landing-p.x):Math.abs(dx)>48?Math.sign(dx):0
+  return Math.abs(p.x-edge)>25?Math.sign(edge-p.x):Math.abs(p.x-landing)>Math.max(35,reach*.48)?Math.sign(landing-p.x):0
  }
- if(dy>115&&p.floor&&p.floor!==floors[0]&&t>=huntJumpAt){huntJumpAt=t+.5;dropPlatform()}
- return Math.abs(dx)>Math.max(55,reach*.65)?Math.sign(dx):0
+ if(dy>90&&p.floor&&p.floor!==floors[0]&&t>=huntJumpAt){huntJumpAt=t+.45;dropPlatform()}
+ return Math.abs(dx)>Math.max(45,reach*.63)?Math.sign(dx):0
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -1756,8 +1840,8 @@ function step(dt){
  if(endless&&!fieldStep(dt))return
  if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.25&&!clearTitle)showAdventureClear();if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
- if(autoMend&&p.hp>0&&p.hp<=maxHP*.5&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
- if(mobileBattle&&autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+(autoMend?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
+ if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
+ if(mobileBattle&&autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+(autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
  huntDirection=huntTick()
  const dx=p.rush>t?1:p.still>t?0:(joyPointer!==null?joyX:(+has('Right')-has('Left'))||huntDirection);if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
@@ -1788,7 +1872,7 @@ function step(dt){
  cam=clamp(cam+(p.x-W*lead-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>eligible(e)&&Math.abs(e.x-p.x)<reach+(e.i>=5?39:0)&&Math.abs(p.y-e.y)<110
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
- if(!p.diving&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||(mobileBattle&&autoHunt&&near&&joyPointer===null))){
+ if(p.hp>0&&!p.diving&&!(p.still>t)&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||attackPointer!==null||(mobileBattle&&autoHunt&&near&&joyPointer===null&&!has('Left')&&!has('Right')))){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+interval;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  p.facing=p.dir;fx.push([p.x,p.y-30,t,p.dir,p.combo])
  const candidates=foes.filter(e=>inRange(e)&&(e.x-p.x)*p.dir>=-36).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
@@ -1972,6 +2056,7 @@ if(zone)names[8]=zone.boss
 if(zone?.mid)names[5]=zone.mid.name
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
+const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.32,Math.max(heroWidth,58*H/Math.max(1,canvas.clientHeight))):heroWidth
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 if(routeId===0)Object.assign(widths,{2:52,3:62,4:62,5:150,8:268})
 if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
@@ -2056,8 +2141,8 @@ function displayWidth(i){
  if(!mobileBattle)return base
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
  if(i>=5)return Math.min(base,W*.82,H*.57*ratio)
- const minWidth=53*H/Math.max(1,canvas.clientHeight)
- return Math.min(Math.max(base*1.13,minWidth),base*1.55,W*.45)
+ const minWidth=64*H/Math.max(1,canvas.clientHeight)
+ return Math.min(Math.max(base*1.21,minWidth),base*1.8,W*.42)
 }
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
@@ -2255,7 +2340,7 @@ function hero(){
   c.strokeStyle=trail;c.lineWidth=4;c.beginPath();c.arc(-5,0,44,-1.1,1.1);c.stroke();c.restore()
  }
  const dash=t<p.dash
- if(p.floor)shade(p.x,p.y,heroWidth,0)
+ if(p.floor)shade(p.x,p.y,heroDisplayWidth(),0)
  c.save();c.translate(p.x,p.y)
  
  if(!reduced){
@@ -2269,7 +2354,7 @@ function hero(){
   const recoil=Math.sin(Math.PI*hurt)*(1-hurt)**2
   c.translate(-dir*11*recoil,-5*recoil);c.rotate(-dir*.12*recoil)
  }
- sprite(1,0,1,heroWidth,dir);c.restore()
+ sprite(1,0,1,heroDisplayWidth(),dir);c.restore()
 }
 function effect([x,y,start,v,n,offset,critical]){
  const z=clamp((t-start)/.43,0,1)
@@ -2625,7 +2710,7 @@ let frameErrors=0,blocked=false
 function frame(now){
  if(paused||blocked)return
  try{
-  if(askingExit||document.hidden||(mobileBattle&&linked&&parent.DumiBag?.active)){last=now;return}
+  if(askingExit||document.hidden||(mobileBattle&&linked&&parent.DumiBag?.active)){releaseControls();last=now;return}
   if(now-last<15)return
   let dt=Math.min(.06,(now-last)/1000);last=now
   while(dt>0&&!paused){let d=Math.min(.012,dt);step(d);dt-=d}
