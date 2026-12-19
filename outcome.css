@@ -52,10 +52,10 @@ html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout
  width:min(840px,96vw)!important;height:auto!important;gap:12px;
  & .result-scroll{gap:10px;scrollbar-color:#6b957e #0a2923;padding:0 3px 0 0}
  & .victory-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(122px,20dvh,180px);padding:12px 20px!important;gap:24px;
-  border:1px solid #caad68!important;border-radius:10px!important;background:linear-gradient(90deg,#06251dcf,#0c3425a6),url(assets/forest.png) center 43%/cover!important}
+  border:1px solid #caad68!important;border-radius:10px!important;background:linear-gradient(90deg,#06251dcf,#0c3425a6),var(--result-landscape,url('v2/forest.webp?v=sideview1')) center 43%/cover!important}
  & .victory-scene{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;opacity:.5;z-index:-2;margin:0!important}
  & .victory-halo{display:block!important;position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08292344,#041e1bba 75%)!important}
- & .defeat-hero{background:linear-gradient(90deg,#102f3dd9,#081e28ba),url(assets/forest.png) center/cover!important;border-color:#638679!important}
+ & .defeat-hero{background:linear-gradient(90deg,#102f3dd9,#081e28ba),var(--result-landscape,url('v2/forest.webp?v=sideview1')) center/cover!important;border-color:#638679!important}
  & .victory-character{width:clamp(82px,15dvh,138px)!important;height:clamp(80px,15dvh,138px)!important;filter:drop-shadow(0 6px 6px #061812aa)!important}
  & .victory-heading h1{color:var(--cream)!important;font-size:clamp(21px,2.3vw,29px)!important;text-shadow:0 2px 4px #001911!important;margin:6px 0!important}
  & .victory-heading span{color:var(--gold)!important;font-size:14px!important}

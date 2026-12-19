@@ -350,6 +350,8 @@ body.mobile-battle #vitals .meter i{transition:none}
 <script>
 (function(){
  const box=document.getElementById('loading'),embedded=parent!==window&&new URLSearchParams(location.search).has('run');
+ window.__dumiForestBuild='sideview1';
+ window.__dumiForestRoute=Number(new URLSearchParams(location.search).get('stage')??0);
  let phase='forest-shell';
  function signal(next){
   phase=next;window.__dumiForestStage=next;
@@ -417,7 +419,9 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
-const routeId=Number(params.get('stage')),eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
+const routeId=Number(params.get('stage')??0);
+if(!Number.isInteger(routeId)||routeId<0||routeId>30||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
+const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
 const ancient={
  9:{name:'구름의 왕국',bg:'sky-court',hp:4670,units:['듀클라우','듀에어린','듀레오','듀그리엘','듀엘'],colors:['#fffcdc','#8be8fc','#4169b2'],skills:fieldSkills[9]},
  10:{name:'별빛의 성역',bg:'starlight',hp:5448,units:['듀엘피','듀오르빗','듀루체','듀아스트라','더듀미'],colors:['#fff6ff','#be93ff','#532e84'],skills:fieldSkills[10]},
@@ -461,6 +465,7 @@ grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레�
 grade.dataset.run=difficulty
 levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
+art[0].src=new URL(art[0].src,location.href).href+'?v=sideview1';
 const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
 if(!endless){
  const district=document.createElement('div'),view=document.createElement('img')
@@ -475,7 +480,7 @@ if(!endless){
 }
 
 const stoneDeck=celestial&&routeId!==11&&routeId!==17
-let terrain=new Image;terrain.src=stoneDeck?'astral/terrace.webp':'ledge.webp'
+let terrain=new Image;terrain.src=(stoneDeck?'astral/terrace.webp':'ledge.webp')+'?v=sideview1'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||'../assets/guardians/forest0.webp'
  if(!celestial&&!lava&&!frost&&!sea)im.fallback=fallback;const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
@@ -2899,7 +2904,7 @@ async function prepare(img){
   if(img.complete){img.naturalWidth?loaded():failed()}
  });
  for(let attempt=0;attempt<2;attempt++){
-  if(attempt){original.searchParams.set('retry',Date.now());img.src=img.fallback||original.href}
+  if(attempt){original.searchParams.set('retry',Date.now());img.src=img.strictStageAsset?original.href:(img.fallback||original.href)}
   try{await waitImage();return}catch{}
  }
  throw Error('forest asset '+img.src)
@@ -2914,8 +2919,10 @@ async function startField(){
  box.innerHTML='<div><svg class="crest" viewBox="0 0 80 80" fill="none" stroke="#ebc677" stroke-width="2"><circle cx="40" cy="40" r="29"/><path d="M40 2L49 31 78 40 49 49 40 78 31 49 2 40 31 31Z" fill="#ffdf8c"/><path d="M40 24L51 40 40 56 29 40Z" fill="#124639"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 38v4m6-4v4"/></svg><div class="track"><i></i></div><small>모험을 준비하고 있어요</small></div>'
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)))
  const required=[art[0],terrain,art[1],...[2,3,4,5,8].map(i=>art[i])];let finished=0;
- const fallbackArt=['forest.webp',stoneDeck?'astral/terrace.webp':'ledge.webp','../assets/dumi/forest0.webp','grove/2.webp','grove/3.webp','grove/4.webp','grove/5.webp','grove/8.webp'];
- required.forEach((img,i)=>{if(img&&!img.fallback)img.fallback=fallbackArt[i]});
+ // Maps and platforms retry their exact current-stage asset, not a different forest.
+ art[0].strictStageAsset=true;terrain.strictStageAsset=true;
+ const fallbackArt=[null,stoneDeck?'astral/terrace.webp':'ledge.webp','../assets/dumi/forest0.webp','grove/2.webp','grove/3.webp','grove/4.webp','grove/5.webp','grove/8.webp'];
+ required.forEach((img,i)=>{if(img&&!img.strictStageAsset&&!img.fallback&&fallbackArt[i])img.fallback=fallbackArt[i]});
  for(const img of required)if(img)img.fetchPriority='high' 
  const progress=()=>{const track=box.querySelector('.track i'),caption=box.querySelector('small');if(track){track.style.animation='none';track.style.width=100*finished/required.length+'%'}if(caption)caption.textContent='모험을 준비하고 있어요 · '+finished+'/'+required.length};
  progress();

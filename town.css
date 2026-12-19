@@ -6,7 +6,7 @@ html body #dialog #townOpen{display:block!important;width:auto!important;height:
 #townMap strong{font-size:1.2em;margin-right:auto}
 #townMap em{font-style:normal;color:#ffda83}
 #townMap button{cursor:pointer;background:#155c44;color:#fff5ce;font:inherit;font-weight:800;border:1px solid #e2c377;border-radius:9px;padding:0;min-height:40px;min-width:40px;touch-action:manipulation}
-#townMap section{position:relative;isolation:isolate;overflow:hidden;background:#407954 url('assets/forest.png') center/cover;border-radius:12px}
+#townMap section{position:relative;isolation:isolate;overflow:hidden;background:#407954 url('assets/village/canopy-hd.webp?v=sideview1') center/cover;border-radius:12px}
 #townMap section:before{content:'';position:absolute;inset:0;background:linear-gradient(var(--time,#032d250f),var(--tint,#4f790829));z-index:-1}
 #townMap [data-light="밤"]{--time:#0c1558cb}
 #townMap [data-light="노을"]{--time:#d258218c}

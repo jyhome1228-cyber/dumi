@@ -3,7 +3,7 @@
 :is(#trainingDungeon,#townWallet) :is(header,footer,article){display:flex;align-items:center;justify-content:space-between;gap:9px}
 :is(#trainingDungeon,#townWallet) button,#townMap #walletOpen{min-width:40px;min-height:40px;font:inherit;color:#fff7da;background:linear-gradient(#227853,#104c38);border:1px solid #ecd187;border-radius:9px;padding:6px 10px;cursor:pointer;touch-action:none}
 #trainingDungeon{user-select:none;touch-action:none}
-#trainingDungeon section{position:relative;height:min(61vw,66dvh);min-height:min(365px,54dvh);background:radial-gradient(ellipse,#aec97855,#174b3288),url('assets/forest.png') center/cover,#689347;border-radius:10px;overflow:hidden;margin:8px 0;isolation:isolate;touch-action:none}
+#trainingDungeon section{position:relative;height:min(61vw,66dvh);min-height:min(365px,54dvh);background:radial-gradient(ellipse,#aec97855,#174b3288),url('v2/forest.webp?v=sideview1') center/cover,#689347;border-radius:10px;overflow:hidden;margin:8px 0;isolation:isolate;touch-action:none}
 #trainingDungeon :is(.td-guide,.td-call,.td-finish){position:absolute;z-index:900;left:50%;transform:translateX(-50%);text-align:center;color:#fff1bb;background:#072b24ed;border-radius:10px;padding:8px;width:max-content;max-width:94%;pointer-events:none}
 #trainingDungeon .td-guide{top:3%}
 #trainingDungeon small{display:block;font-size:.85em;color:#dcf6e5}

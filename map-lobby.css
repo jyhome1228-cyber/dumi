@@ -9,7 +9,7 @@ html body:has(#game.map-lobby-context #overlay:not(.hidden)) #game{width:100%!im
 html body #overlay.splash:not(.hidden){padding:0!important;background:#234a30!important;backdrop-filter:none!important;align-items:stretch!important}
 html body #overlay.splash #dialog.dialog{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;background:transparent!important;border-radius:0!important;display:block!important}
 html body #overlay.splash #dialog.dialog:before,html body #overlay.splash #dialog.dialog:after{display:none!important}
-html body #dialog .map-lobby{width:100%;height:100%;min-height:0;position:relative;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#577f43 url('assets/forest.png') center/cover no-repeat;isolation:isolate;touch-action:manipulation;outline-offset:-4px}
+html body #dialog .map-lobby{width:100%;height:100%;min-height:0;position:relative;overflow:hidden;border:0;border-radius:0;box-shadow:none;background:#234f34 url('assets/village/canopy-hd.webp?v=sideview1') center/cover no-repeat;isolation:isolate;touch-action:manipulation;outline-offset:-4px}
 html body #dialog .map-lobby::before{position:absolute;content:"";inset:0;height:100%;border:0;background:linear-gradient(90deg,#0b281ca8,transparent 29%,transparent 71%,#0b281ca8),linear-gradient(0deg,#0d291ddb,transparent 29%,transparent 74%,#15382838);z-index:-1;pointer-events:none}
 html body #dialog .map-lobby::after{display:none}
 .lobby-top{position:absolute;top:clamp(14px,2.4vh,27px);left:clamp(13px,3vw,48px);right:clamp(13px,3vw,48px);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;gap:12px;z-index:5;pointer-events:none}
@@ -125,7 +125,7 @@ html body #dialog.whale-panel .duvk-summon-altar{min-height:0!important;padding:
 @media(prefers-reduced-motion:reduce){.lobby-destination{transition:none!important}.lobby-patrol.walking img{animation:none!important}}
 
 /* Keep the map and the same HUD visible when opening a lobby destination. */
-html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash)){background:#577f43 url('assets/forest.png') center/cover no-repeat!important}
+html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash)){background:#234f34 url('assets/village/canopy-hd.webp?v=sideview1') center/cover no-repeat!important}
 html body #game.map-lobby-context:has(#overlay:not(.hidden):not(.splash)) > :not(#overlay){visibility:hidden!important}
 html body #game.map-lobby-context #overlay:not(.splash){background:#102c20a8!important}
 html body #overlay.splash #dialog .lobby-adventure #start{background:linear-gradient(#168449,#0e6539)!important;border:1px solid #d7d19e!important;border-radius:8px!important;border-image:none!important;box-shadow:inset 0 0 0 2px #174b33,0 3px 0 #0e2b21!important;text-shadow:0 1px 2px #0b4728!important}

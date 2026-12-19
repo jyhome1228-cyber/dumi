@@ -27,7 +27,7 @@ html body #game #overlay #dialog.dialog.records-panel:has(#detailClose){
  & .codex-comparison-side{grid-template-rows:auto;align-content:start}
  & :is(.codex-profile-frame,.codex-compare-panel,.codex-effect-panel,.codex-compare-table,.codex-compare-identity,.codex-profile-base>div,.codex-enhance-info,.codex-effect,.codex-switch-note,.codex-switch-notice,.codex-change-summary>span,.codex-change-effects>span){
  background:#0c2c25!important;border:1px solid #436d59!important;border-radius:8px!important;box-shadow:none!important;color:var(--sub)!important}
- & .codex-hero{background:radial-gradient(ellipse at 50% 65%,#55966c88,transparent 63%),linear-gradient(#03271f8c,#0e392cb8),url(assets/forest.png) center/cover!important;border:1px solid #a68c54!important;box-shadow:none!important}
+ & .codex-hero{background:radial-gradient(ellipse at 50% 65%,#55966c88,transparent 63%),linear-gradient(#03271f8c,#0e392cb8),url('assets/village/canopy-hd.webp?v=sideview1') center/cover!important;border:1px solid #a68c54!important;box-shadow:none!important}
  & .codex-hero img{filter:drop-shadow(0 6px 6px #041f1bb3)!important}
  & .codex-hero:before,& .codex-hero:after{opacity:.15}
  & :is(.codex-tag,.codex-profile-status,.codex-effect-status,.codex-delta){background:#1e513e!important;border-color:#628568!important;color:var(--ink)!important}
