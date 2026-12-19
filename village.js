@@ -341,13 +341,25 @@ function mountStreet(world,images,active,party){
  .hero{grid-template-columns:42px minmax(130px,1fr);row-gap:3px;padding:9px 13px;background:linear-gradient(120deg,#092d29f5,#154b37ef);border:1px solid #dfc67f;box-shadow:0 3px 9px #05271d55,inset 0 0 0 3px #092d2980}
  .hero img{grid-row:1/5;width:42px;height:46px}.hero b,.hero small{display:flex;justify-content:space-between;align-items:center;line-height:1.25}.hero b span{color:#ffe39b;font-size:12px}.hero small{color:#b6ffdb;font-size:11px}.hero i{height:6px;background:#061f1b;border-radius:8px;overflow:hidden}.hero u{display:block;height:100%;background:linear-gradient(90deg,#42dc9e,#dbff85);border-radius:inherit}.hero em{font-weight:600;line-height:1.4;font-style:normal;font-size:11px;color:#f8eac0}
  @media(max-width:790px),(max-height:450px){.hero{grid-template-columns:30px 110px;gap:2px 6px;padding:6px 8px}.hero img{width:30px;height:36px}}
- @media(max-width:375px){.hero{grid-template-columns:110px}}
+
+ header .hero{--size:62px;grid-template-columns:var(--size) 148px;gap:4px 12px;padding:10px 15px 10px 11px;border-radius:14px;border-color:#f4d696;background:linear-gradient(117deg,#21594bfa,#092e29fa 60%,#113f35fa);box-shadow:0 3px 12px #03191577,inset 0 0 0 3px #082d28,inset 0 0 0 4px #ffda872c}
+ .hero .portrait{grid-row:1/5;position:relative;display:grid;place-items:center;height:var(--size);border-radius:50%;background:radial-gradient(#fff4a8,#68b790 46%,#13453c 71%);box-shadow:0 0 0 2px #082c28,0 0 0 3px #ebc67d}
+ .portrait:after{content:"";position:absolute;bottom:-5px;width:8px;height:8px;background:#83ffc1;transform:rotate(45deg);border:2px solid #ffe198;box-shadow:0 0 0 1px #18563d}
+ .hero .portrait img{display:block;grid-row:auto;width:95%;height:calc(var(--size) * .94);filter:drop-shadow(0 2px 2px #092c29aa)}
+ .hero b{font-size:17px;color:#fff6d7}
+ .hero b span{font-size:12px;background:#ffdf92;color:#273d2a;border-radius:9px;padding:1px 7px}
+ .hero i{height:8px;box-shadow:0 0 0 1px #83b79d55}
+ .hero u{box-shadow:inset 0 2px #ffffff55,0 0 7px #73ffd891}
+ .hero em{color:#ebdbb6}
+ .hero em:after{content:"›";float:right;color:#ffe198}
+ @media(max-width:790px),(max-height:450px){header .hero{--size:40px;grid-template-columns:var(--size) 110px;gap:2px 9px;padding:6px 9px}.hero b{font-size:13px}.hero b span,.hero small,.hero em{font-size:10px}.hero i{height:6px}}
+ @media(max-width:340px){header .hero{grid-template-columns:110px}.hero .portrait{display:none}}
  </style>
  <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
- <header><button class="hero" data-open="dialogCollection"><img src="${images[1]}" alt=""><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
+ <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'">'+emblem(i)+label+'</button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위로 점프, 아래로 내려가기" role="group"><span>⌃<br>‹　　 ›<br>⌄</span><i></i></div></div>
  </div>`;

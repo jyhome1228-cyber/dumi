@@ -144,7 +144,29 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
 </style>
-<div id="chief" hidden><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
+<style>
+#chief{--gem:#63ffcc;width:min(52vw,760px);box-sizing:border-box;padding:10px 23px 6px;background:linear-gradient(115deg,#082421fa,#164c41fa,#082421fa);border:2px solid #eac37a;outline:1px solid #362c23;border-radius:12px;box-shadow:0 5px 15px #001a2380,inset 0 0 0 3px #091f24,inset 0 0 0 4px #ffe18a44}
+#chief.final{--gem:#ff8667;background:linear-gradient(115deg,#201a2d,#492538f7,#201a2d)}
+#chief:before,#chief:after{top:50%;border-color:#ffdf91;background:linear-gradient(135deg,white,var(--gem) 48%,#19253e);box-shadow:0 0 0 2px #36291d,0 0 10px var(--gem)}
+#chief b{font-size:20px}#chief em{color:#ffdf97;font-size:14px}#chief strong{color:#fff1cc;font-size:14px}
+#chief .meter{height:25px;line-height:23px;font-size:15px;border:1px solid #f6d698;border-radius:6px;background:#190f19;box-shadow:0 0 0 2px #08191b}
+#chief i{background:linear-gradient(#ffdb9e,#fe7660 32%,#d62c41 65%,#ff5841);box-shadow:inset -2px 0 #ffedbc}
+#chief .meter span{text-shadow:0 1px 3px #200409,0 0 4px #300514;font-variant-numeric:tabular-nums}
+#bossIntro{position:absolute;top:calc(100% + 44px);left:50%;width:min(96vw,620px);padding:14px 0;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#081822ba 30% 70%,transparent);text-shadow:0 2px 7px #000;animation:bossArrival 1.95s both}
+#bossIntro small{display:flex;align-items:center;justify-content:center;gap:12px;color:#ffde8c;letter-spacing:.17em;font-size:clamp(12px,1.8vmin,16px)}
+#bossIntro small:before,#bossIntro small:after{content:"";width:18%;height:1px;background:linear-gradient(90deg,transparent,#ffe199)}
+#bossIntro small:after{transform:rotate(180deg)}
+#bossIntro div{font-size:clamp(23px,5vmin,42px);line-height:1.3;margin-top:4px;letter-spacing:-.04em;color:#fff9e7}
+@keyframes bossArrival{0%{opacity:0;translate:0 8px}16%,75%{opacity:1;translate:0}100%{opacity:0;translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){#bossIntro{animation:none}}
+@media(max-width:850px),(max-height:510px){
+ #chief{width:44%;padding:6px 11px 3px}#chief b{font-size:14px}#chief em,#chief strong{font-size:11px}#chief .meter{height:19px;line-height:17px;font-size:12px}
+ #bossIntro{padding:6px 0;top:calc(100% + 36px)}
+}
+@media(max-width:700px) and (min-height:511px){#chief{width:86%}}
+@media(max-height:510px) and (max-width:740px){#chief{width:36%}}
+</style>
+<div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
@@ -2314,6 +2336,19 @@ function meter(id,prefix){
 const health=meter('#health','HP　'),mana=meter('#mana','MP　'),bossLife=meter('#chief','')
 const moveLabel=$('#chief strong'),trail=$('#chief .trail'),charge=$('#chief .charge')
 const routeHint=$('#routeHint')
+const bossIntro=$('#bossIntro'),announcedBosses=new Set()
+let introTimeout
+function announceBoss(e,role){
+ if(endless||!ready||paused||announcedBosses.has(e))return
+ announcedBosses.add(e)
+ clearTimeout(introTimeout)
+ bossIntro.hidden=true
+ bossIntro.querySelector('small').textContent=role
+ bossIntro.querySelector('div').textContent=names[e.i]
+ void bossIntro.offsetWidth
+ bossIntro.hidden=false
+ introTimeout=setTimeout(()=>{bossIntro.hidden=true},1950)
+}
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
  if(routeHint.hidden===locked)routeHint.hidden=!locked
@@ -2324,10 +2359,12 @@ function updateHud(){
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss
  const active=e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
- if(!active){if(!chief.hidden)chief.hidden=true;return}
+ if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=e===mid?'중간 보스':'최종 보스'
- if(title.textContent!==names[e.i]){
+ announceBoss(e,role)
+ chief.classList.toggle('final',e===finalBoss)
+ if(title.textContent!==names[e.i]||chief.querySelector('em').textContent!==role){
   title.textContent=names[e.i];chief.querySelector('em').textContent=role
  }
  const move=(lava&&e===finalBoss?heat(e)+'/3 단계 · ':'')+(skill?skill+'　':e.enraged?'분노　':'')+Math.ceil(e.hp/e.max*100)+'%'
