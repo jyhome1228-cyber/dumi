@@ -346,12 +346,40 @@ body.mobile-battle #vitals .meter i{transition:none}
 
 </style>
 <section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
+<script>
+(function(){
+ const box=document.getElementById('loading'),embedded=parent!==window&&new URLSearchParams(location.search).has('run');
+ let phase='forest-shell';
+ function signal(next){
+  phase=next;window.__dumiForestStage=next;
+  if(!embedded)return;
+  try{if(typeof frameElement?.forestBridge==='function'){frameElement.forestBridge(next,window,location.origin);return}}catch{}
+  try{parent.postMessage(next,location.origin)}catch{}
+ }
+ window.dumiForestSignal=signal;
+ function fail(){
+  if(phase==='forest-ready'||phase==='forest-load-error')return;
+  signal('forest-load-error');
+  if(!box)return;
+  box.className='';
+  box.innerHTML='<div><p>전투 준비 중 오류가 발생했어요.</p><button type="button" data-retry>다시 시도</button>'+(embedded?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';
+  box.querySelector('[data-retry]').onclick=()=>embedded?signal('forest-retry'):location.reload();
+  const exit=box.querySelector('.load-exit');if(exit)exit.onclick=()=>signal('forest-preview-close');
+ }
+ window.addEventListener('error',e=>{if(e.target===window||e.target?.tagName==='SCRIPT')fail()},true);
+ if(box&&embedded){
+  const exit=document.createElement('button');exit.type='button';exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>signal('forest-preview-close');box.append(exit);
+ }
+ signal('forest-shell');
+})();
+</script>
 <script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
 // Reuse the lobby audio mixer: music volume changes do not affect combat SFX.
 (function bindBattleMusic(){
+ try{
  const button=$('#battleMusic');
  if(!linked||!parent.DumiAudio)return;
  const volume=parent.document.getElementById('settingsMusic');
@@ -384,6 +412,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
  volume.addEventListener('input',sync);
  // The frame is removed on exit; do not retain it through a parent listener.
  window.addEventListener('pagehide',()=>volume.removeEventListener('input',sync),{once:true});
+ }catch(error){console.warn('Battle music unavailable',error)}
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
@@ -587,12 +616,12 @@ function finish(msg){
  paused=true;releaseControls()
  msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
- if(linked){parent.postMessage('forest-end',location.origin);return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
+ if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
  if(askingExit||linked&&paused)return
  releaseControls()
- const exit=()=>{if(parent===window)location.replace('../');else parent.postMessage('forest-preview-close',location.origin)}
+ const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
  if(paused)return exit()
  askingExit=true
  window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()})
@@ -2856,29 +2885,32 @@ async function prepare(img){
 let fieldStarting=false;
 async function startField(){
  const box=$('#loading');if(!box||fieldStarting||ready)return;fieldStarting=true;box.className='';
- if(linked)parent.postMessage('forest-boot',location.origin);
+ window.dumiForestSignal('forest-boot');
  const started=performance.now()
  const mapTints=['225336','596327','195582','80521c','85332e','362968','43647e','07515f','812a18','34628e','523278','75355e','80512b','454e89','174b61','551534','802518','504328','26455f','655880','423074','10635c','385467','09544e','275573','123349','165867','58377b','85531c','853652','415c36']
  box.style.setProperty('--mapTint','#'+(endless?'385e39':mapTints[routeId]||'254838'))
  box.innerHTML='<div><svg class="crest" viewBox="0 0 80 80" fill="none" stroke="#ebc677" stroke-width="2"><circle cx="40" cy="40" r="29"/><path d="M40 2L49 31 78 40 49 49 40 78 31 49 2 40 31 31Z" fill="#ffdf8c"/><path d="M40 24L51 40 40 56 29 40Z" fill="#124639"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M37 38v4m6-4v4"/></svg><div class="track"><i></i></div><small>모험을 준비하고 있어요</small></div>'
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,Math.max(0,ms)))
  const required=[art[0],terrain,art[1],...[2,3,4,5,8].map(i=>art[i])];let finished=0;
+ const fallbackArt=['forest.webp',stoneDeck?'astral/terrace.webp':'ledge.webp','../assets/dumi/forest0.webp','grove/2.webp','grove/3.webp','grove/4.webp','grove/5.webp','grove/8.webp'];
+ required.forEach((img,i)=>{if(img&&!img.fallback)img.fallback=fallbackArt[i]});
  for(const img of required)if(img)img.fetchPriority='high' 
  const progress=()=>{const track=box.querySelector('.track i'),caption=box.querySelector('small');if(track){track.style.animation='none';track.style.width=100*finished/required.length+'%'}if(caption)caption.textContent='모험을 준비하고 있어요 · '+finished+'/'+required.length};
  progress();
- if(linked){const exit=document.createElement('button');exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>parent.postMessage('forest-preview-close',location.origin);box.append(exit)}
+ if(linked){const exit=document.createElement('button');exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>window.dumiForestSignal('forest-preview-close');box.append(exit)}
  const effects=[...(window.MonsterArt?.sheets||[]),...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[])];
  // Effect sheets already begin loading from their Image src; only retry them after the required assets settle.
  try{const results=await Promise.allSettled(required.map(async img=>{await prepare(img);finished++;progress()}));const fail=results.find(r=>r.status==='rejected');if(fail)throw fail.reason}
  catch(error){
   console.warn('Forest image load',error);fieldStarting=false;
-  if(linked)parent.postMessage('forest-load-error',location.origin);
+  window.dumiForestSignal('forest-load-error');
   box.innerHTML='<div><p>전투 이미지를 불러오지 못했어요.</p><button type="button">다시 시도</button>'+(linked?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';
-  box.querySelector('button').onclick=startField;
-  if(linked)box.querySelector('.load-exit').onclick=()=>parent.postMessage('forest-preview-close',location.origin);
+  box.querySelector('button').onclick=()=>linked?window.dumiForestSignal('forest-retry'):startField();
+  if(linked)box.querySelector('.load-exit').onclick=()=>window.dumiForestSignal('forest-preview-close');
   return
  }
  void Promise.allSettled(effects.map(prepare));
+ try{
  if(stoneDeck&&routeId!==10){
   // Shift the stone and crystal hues once, preserving gold trim and ivory highlights.
   const deck=document.createElement('canvas')
@@ -2916,6 +2948,7 @@ async function startField(){
   zoneBG=document.createElement('canvas');zoneBG.width=art[0].naturalWidth;zoneBG.height=art[0].naturalHeight
   const ctx=zoneBG.getContext('2d');ctx.filter='hue-rotate('+zone.hue+'deg)';ctx.drawImage(art[0],0,0)
  }
+ }catch(error){console.warn('Optional terrain tint skipped',error)}
  await wait((mobileBattle?120:350)-(performance.now()-started))
  const region=stageRealm
  const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
@@ -2929,7 +2962,7 @@ async function startField(){
  await wait(mobileBattle?320:800)
  window.removeEventListener('resize',paintIntro)
  releaseControls()
- ready=true;fieldStarting=false;box.remove();if(linked)parent.postMessage('forest-ready',location.origin);last=performance.now();requestAnimationFrame(frame)
+ ready=true;fieldStarting=false;box.remove();window.dumiForestSignal('forest-ready');last=performance.now();requestAnimationFrame(frame)
 }
-startField().catch(error=>{console.error('Forest setup',error);fieldStarting=false;const box=$('#loading');if(!box)return;box.className='';box.innerHTML='<div><p>전투 준비 중 오류가 발생했어요.</p><button type="button">다시 시도</button>'+(linked?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';box.querySelector('button').onclick=()=>location.reload();if(linked){parent.postMessage('forest-load-error',location.origin);box.querySelector('.load-exit').onclick=()=>parent.postMessage('forest-preview-close',location.origin)}})
+startField().catch(error=>{console.error('Forest setup',error);fieldStarting=false;const box=$('#loading');if(!box)return;box.className='';box.innerHTML='<div><p>전투 준비 중 오류가 발생했어요.</p><button type="button">다시 시도</button>'+(linked?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';box.querySelector('button').onclick=()=>linked?window.dumiForestSignal('forest-retry'):location.reload();window.dumiForestSignal('forest-load-error');if(linked)box.querySelector('.load-exit').onclick=()=>window.dumiForestSignal('forest-preview-close')})
 </script></html>
