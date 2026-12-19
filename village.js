@@ -807,6 +807,9 @@ const forestAlbum=(()=>{
  const sets=Object.values(routes).filter(team=>new Set(team).size===3)
  const setCount=(team,r)=>team.filter(m=>r.mobAlbum?.[m.id]?.owned).length
  const setAttack=r=>sets.filter(team=>setCount(team,r)===3).length
+ const duplicateMonsterBP=1000,maxMonsterBP=100000000;
+ function rewardDuplicateMonster(copy){const before=Math.max(0,Math.min(maxMonsterBP,Number(copy.bp)||0));copy.bp=Math.min(maxMonsterBP,before+duplicateMonsterBP);return copy.bp-before}
+ const duplicateNote=amount=>amount===duplicateMonsterBP?'중복 소환 · +1,000 BP 지급':amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급 (보유 한도 1억 BP)':'중복 소환 · BP 보유 한도 도달';
  function setInfo(m,pic){
   const team=sets.find(group=>group.includes(m))
   if(!team)return ''
@@ -821,7 +824,7 @@ const forestAlbum=(()=>{
   d.onclose=()=>d.remove()
   let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,choice=-1,msg='',busy=false,scroll=0,result=null
   const pic=m=>'<img alt="" src="'+m.art+'">'
-  const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.exchange?'교환 완료!':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
+  const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.win&&result.duplicate?(result.reward>0?'+'+result.reward.toLocaleString('ko-KR')+' BP 획득!':'중복 소환'):result.exchange?'교환 완료!':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
   const seal=()=>result?`<span class="summon-seal ${result.win?'success':'failure'}" aria-hidden="true">${result.win?'✓':'×'}</span>`:'';
   const altarState=()=>busy?'casting':result?(result.win?'summon-won':'summon-lost'):'';
   function act(){
@@ -836,17 +839,18 @@ const forestAlbum=(()=>{
     if(choice)copy.forestItems={...records.forestItems,[choice+14]:balance(choice)-1}
     else copy.whaleTickets=balance(0)-1
    }
-   const previous=setAttack(records),duplicate=a.owned,win=exchange||Math.random()<.30
+   const previous=setAttack(records),duplicate=a.owned,win=exchange||Math.random()<.30;
+   let reward=0;
    if(win){
-    if(a.owned){copy.soulPieces=(Number(records.soulPieces)||0)+1}
+    if(a.owned)reward=rewardDuplicateMonster(copy)
     else a.owned=true
    }
    copy.mobAlbum={...records.mobAlbum,[selected.id]:a}
    if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요.';return render()}
-   Object.assign(records,copy);busy=true;render()
+   Object.assign(records,copy);if(win&&duplicate){const counter=document.getElementById('bpCount');if(counter)counter.textContent=records.bp.toLocaleString('ko-KR')}busy=true;render()
    setTimeout(()=>{
     busy=false;if(!d.open)return
-    result={win,exchange,detail:!win?'소환서 1장 소모 · 획득한 몬스터 없음':duplicate?'중복 소환 · 영혼 조각 +1':'몬스터 도감 등록 완료',set:setAttack(records)>previous}
+    result={win,exchange,duplicate,reward,detail:!win?'소환서 1장 소모 · 획득한 몬스터 없음':duplicate?duplicateNote(reward):'몬스터 도감 등록 완료',set:setAttack(records)>previous}
     render()
     if(win)window.DumiAudio?.play(duplicate||exchange?'gift-pick':'gift-fever')
    },window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:760)
@@ -1019,7 +1023,7 @@ button:disabled{opacity:.6}option{background:#143934}
     <h2>${m?.name||'전용 소환서'}</h2>
     <div class="area">${g?'노멀 이상 클리어 시<br>합류 3% · 전리품 2% · 미획득 95%':m?(common?tickets[choice]:m.name+' 소환서')+' · '+count+'장 보유':'몬스터를 처치하고 소환서를 주워 주세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
-    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'성공 시 영혼 조각 1개 획득':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
+    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
@@ -1096,15 +1100,13 @@ button:disabled{opacity:.6}option{background:#143934}
   }
   if(roll<2400){
    const m=pool[Math.floor(random()*pool.length)],a={tries:0,pieces:0,...copy.mobAlbum?.[m.id]}
-   const scroll=roll>=400,dup=a.owned
+   const scroll=roll>=400,dup=a.owned;let reward=0;
    if(scroll)a.tries=Number(a.tries)+1
-   else if(dup){
-    if(copy.soulPieces>=999999)return null
-    copy.soulPieces=(Number(copy.soulPieces)||0)+1
-   }else a.owned=true
+   else if(dup)reward=rewardDuplicateMonster(copy)
+   else a.owned=true
    copy.mobAlbum={...copy.mobAlbum,[m.id]:a}
    return scroll?['소환서',m.name+' 소환서',m.art,'소환대에서 사용 가능 · 1장',true]:
-    ['일반 몬스터',m.name,m.art,dup?'중복 · 영혼 조각 +1':'몬스터 도감에 등록했어요',true]
+    ['일반 몬스터',m.name,m.art,dup?duplicateNote(reward):'몬스터 도감에 등록했어요',true]
   }
   if(roll<7400){
    const [min,count]=roll<7300?[100,900]:roll<7395?[1000,2000]:[3000,7001]
@@ -1193,7 +1195,7 @@ button:disabled{opacity:.6}option{background:#143934}
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
   <footer><button>뽑기 · 1,000 BP</button></footer><p role="status"></p>
-  <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 몬스터는 영혼 조각 1개로 지급합니다.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
+  <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 영혼 조각 1개를 지급합니다.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
