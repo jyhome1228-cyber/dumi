@@ -181,7 +181,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
-<div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
+<div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 또는 대각선 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
 <div id="mobileAuto" aria-label="자동 전투 설정">
  <button id="huntAuto" aria-pressed="false" aria-label="자동 사냥"><span class="hunt-icon" aria-hidden="true">✦</span> 자동 사냥 <b class="auto-state">OFF</b></button>
  <div class="auto-skills"><button id="mobileMend" aria-pressed="true" aria-label="자동 회복"><span>회복</span><b class="auto-state">ON</b></button><button id="areaAuto" aria-pressed="true" aria-label="자동 필살기"><span>필살기</span><b class="auto-state">ON</b></button></div>
@@ -236,7 +236,8 @@ body.mobile-battle>#skills [data-k="KeyD"]{
 body.mobile-battle>#skills [data-k="KeyD"].held{transform:scale(.94);filter:brightness(1.16)}
 body.mobile-battle>#skills [data-k="KeyD"] i{inset:8% 16% 24%;filter:drop-shadow(0 2px 3px #001f23)}
 body.mobile-battle>#skills [data-k="KeyD"] b{width:auto;min-width:0;bottom:9px;left:0;right:0;border:none;background:none;box-shadow:none;font-size:0;text-shadow:0 1px 4px #000}
-body.mobile-battle>#skills [data-k="KeyD"] b::after{content:"공격";font-size:14px}
+body.mobile-battle>#skills [data-k="KeyD"] b::after{content:"공격";font-size:15px;font-weight:800}
+body.mobile-battle>#skills [data-k="KeyD"]:focus-visible{outline:2px solid #fff0b5;outline-offset:2px}
 body.mobile-battle>#skills [data-k="KeyD"] em{display:none}
 body.mobile-battle>#mobileStick{position:fixed;left:var(--safe-left);bottom:var(--safe-bottom);display:grid;place-items:center;width:var(--control-size);height:var(--control-size);z-index:5;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 #mobileStick .stick-ring{position:relative;width:100%;height:100%;border:2px solid #d8c98a;border-radius:50%;background:radial-gradient(circle,#18483899 43%,#092c25d9 86%);box-shadow:0 0 0 3px #10332fa8,inset 0 0 0 2px #b9c9a655,0 4px 12px #001c1b66;pointer-events:none}
@@ -254,6 +255,8 @@ body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%
 #mobileAuto .auto-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #mobileAuto .auto-skills button{flex-direction:column;gap:2px;padding:4px 1px}
 #mobileAuto .auto-skills .auto-state{font-variant-numeric:tabular-nums}
+#mobileStick[data-up] .up,#mobileStick[data-down] .down,#mobileStick[data-left] .left,#mobileStick[data-right] .right{color:#baffd4;text-shadow:0 0 6px #71f7bb}
+#mobileAuto button:focus-visible{outline:2px solid #ffe5a0;outline-offset:1px}
 @media(orientation:landscape){
  body.mobile-battle{--control-size:clamp(82px,28dvh,122px);--edge:14px}
  body.mobile-battle>#chief{top:max(8px,env(safe-area-inset-top));width:min(42vw,440px);max-width:calc(100% - 380px)}
@@ -276,6 +279,11 @@ body.mobile-battle>#mobileAuto{position:fixed;left:50%;transform:translateX(-50%
  #mobileAuto .hunt-icon{display:none}
  body.mobile-battle>nav article.waypoint{padding-inline:5px}
  body.mobile-battle>nav article small{font-size:9px;gap:3px}
+}
+@media(orientation:portrait) and (max-width:440px){
+ body.mobile-battle>#mobileAuto{bottom:calc(var(--safe-bottom) + var(--control-size) + 9px);width:min(244px,calc(100% - var(--safe-left) - var(--safe-right)));display:grid;grid-template-columns:1.08fr 1fr;gap:4px}
+ #mobileAuto button{min-width:44px;min-height:44px;padding:4px 2px}
+ body.mobile-battle>#vitals{padding:4px 3px}
 }
 @media(prefers-reduced-motion:reduce){body.mobile-battle #vitals .meter i{transition:none}}
 </style>
@@ -802,8 +810,8 @@ function restAttack(){
 }
 for(let b of document.querySelectorAll('[data-k]')){
  b.onpointerdown=e=>{
-  if(!ready||paused||askingExit||e.button!==0)return
-  e.preventDefault()
+  if(!ready||paused||askingExit||(e.pointerType==="mouse"&&e.button!==0))return
+  e.preventDefault();e.stopPropagation()
   if(b===attackButton&&mobileBattle){
    if(attackPointer!==null||p.hp<=0)return
    attackPointer=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('held')
@@ -820,6 +828,7 @@ const joy=$('#mobileStick'),thumb=joy.querySelector('.stick-ring i')
 let joyPointer=null,joyX=0,joyY=0
 function restJoy(){
  const id=joyPointer;joyPointer=null;joyX=joyY=0;thumb.style.transform='translate(-50%,-50%)'
+ for(const k of ['up','down','left','right'])delete joy.dataset[k]
  if(id!==null&&joy.hasPointerCapture(id))joy.releasePointerCapture(id)
 }
 function steer(e){
@@ -828,16 +837,18 @@ function steer(e){
  let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
  const m=Math.max(r,Math.hypot(x,y));x/=m;y/=m
  thumb.style.transform='translate(-50%,-50%) translate('+x*r+'px,'+y*r+'px)'
- joyX=Math.abs(x)>.23?Math.sign(x):0
- const vertical=Math.abs(y)>.57&&Math.abs(y)>Math.abs(x)*.8?Math.sign(y):0
+ // Independent axes allow left/right movement and jump on the same gesture.
+ joyX=Math.abs(x)>.17?Math.sign(x):0
+ const vertical=y<-.43?-1:y>.52?1:joyY<0&&y<-.22?-1:joyY>0&&y>.25?1:0
  if(vertical!==joyY&&vertical!==0&&ready&&!paused&&!askingExit&&!(p.still>t)&&!p.diving){
   if(vertical<0){keys.delete('ArrowUp');press('ArrowUp');keys.delete('ArrowUp')}
   else if(p.floor&&p.floor!==floors[0])dropPlatform()
   else if(!p.floor)castDown()
  }
  joyY=vertical
+ for(const [k,on] of [['left',joyX<0],['right',joyX>0],['up',joyY<0],['down',joyY>0]]){if(on)joy.dataset[k]='';else delete joy.dataset[k]}
 }
-joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||e.button!==0)return;e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)}
+joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)}
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
 window.addEventListener('resize',releaseControls)
