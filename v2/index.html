@@ -126,6 +126,16 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #adventureClear .title{position:relative;animation:clearRise .38s ease-out both}
 #adventureClear h1{text-shadow:0 3px 10px #170f09,0 0 28px #ffcf6459}
 body:has(#adventureClear)>:not(canvas,#adventureClear,script,style){visibility:hidden!important}
+body:has(#adventureClear.lost)>canvas{animation:drainColor .44s cubic-bezier(.22,.7,.3,1) both}
+@keyframes drainColor{from{filter:grayscale(0) brightness(1)}to{filter:grayscale(1) brightness(.77)}}
+#adventureClear.lost{background:radial-gradient(ellipse,#12131a1f,#040710ad);animation-duration:.45s}
+#adventureClear.lost .title{animation:clearRise .38s .42s ease-out both}
+#adventureClear.lost .title b{color:#edcf99}
+#adventureClear.lost h1{color:#fffbf1;text-shadow:0 3px 12px #000}
+@media(prefers-reduced-motion:reduce){
+ body:has(#adventureClear.lost)>canvas{animation:none;filter:grayscale(1) brightness(.77)}
+ #adventureClear.lost .title{animation:none}
+}
 @keyframes clearRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes clearVeil{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#adventureClear,#adventureClear .title{animation:none}}
@@ -344,7 +354,7 @@ function paintDrops(){
 }
 window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,won:finalBoss.hp<=0&&paused})
 let clearTitle=null
-function showAdventureClear(){
+function showAdventureClear(lost=false){
  if(clearTitle||endless)return
  const box=document.createElement('div')
  box.id='adventureClear'
@@ -352,6 +362,10 @@ function showAdventureClear(){
  box.innerHTML='<div class="title"><b></b><h1>모험 성공!</h1><span></span></div>'
  box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
  box.querySelector('span').textContent=mapLabel+' · '+grade.textContent
+ if(lost){
+  box.className='lost'
+  box.querySelector('h1').textContent='모험 실패'
+ }
  document.body.append(box)
  clearTitle=box
 }
