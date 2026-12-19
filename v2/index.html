@@ -2199,7 +2199,8 @@ zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
 const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.55,Math.max(heroWidth,64*H/Math.max(1,canvas.clientHeight))):heroWidth
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
-if(routeId===0)Object.assign(widths,{2:52,3:62,4:62,5:150,8:268})
+// Starter mobs use the same visual scale as neighboring forest stages; keep boss art unchanged.
+ if(routeId===0)Object.assign(widths,{2:76,3:100,4:104,5:150,8:268})
 if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
 else if(celestial&&routeId!==17)Object.assign(widths,{2:90,3:98,4:117,5:215,8:320})
