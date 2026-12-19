@@ -1,7 +1,9 @@
 (function(root){
  const KEY='dumi-adventure-records-v1';
  const num=(n,max=100000000)=>Number.isFinite(Number(n))?Math.max(0,Math.min(max,Math.floor(Number(n)))):0;
- function stageAvailable(records,n){return Number.isInteger(n)&&n>=0&&n<=30&&(n>=6||n<=num(records.clearedStages,20)+1)}
+ const regionLevels=Object.freeze([0,0,5,5,10,15,20,30,35,40,45,50]);
+ function stageRequirement(n){return regionLevels[Math.max(0,Math.ceil(n/5)-1)]??Infinity}
+ function stageAvailable(records,n){return journey(records).level>=stageRequirement(n)&& Number.isInteger(n)&&n>=0&&n<=30&&(n>=6||n<=num(records.clearedStages,20)+1)}
  function stageCleared(records,n){return n===0?!!(records.stageTimes?.[0]||records.heroStageTimes?.[0]||records.easyStageTimes?.[0]||records.legendStageTimes?.[0]):n>=1&&n<=30&&(n<=num(records.clearedStages,20)||!!records.stageTimes?.[n]||!!records.heroStageTimes?.[n]||!!records.easyStageTimes?.[n]||!!records.legendStageTimes?.[n])}
  function clearedCount(records){return Array.from({length:30},(_,i)=>i+1).filter(n=>stageCleared(records,n)).length}
  const empty=()=>({version:1,pendingCrystals:0,lastHiddenBoss:null,discovered:[0],highest:1,runs:[],totalRuns:0,clears:0,bestTime:0,bestKills:0,bestDrops:0,bestClear:0,clearedStages:0,selectedStage:0,selectedDifficulty:"normal",stageTimes:{},heroStageTimes:{},easyStageTimes:{},legendStageTimes:{},relics:{},bp:0,enhancements:{},fieldBag:{},fieldSeen:{},gearOwned:{},gearSlots:{},whaleTickets:0,whaleShards:0,whaleTrials:0,whaleOwned:0,dragonOwned:0,dragonTrials:0,theWhaleOwned:0,theDragonOwned:0,equippedDuvk:"",duvkPaint:{},dailyClaimDate:"",onlineDay:"",onlineSeconds:0,onlineClaims:0,onlineClaimDate:"",bossDefeats:{}});
@@ -122,5 +124,5 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={journey,clearXP,advance,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)
