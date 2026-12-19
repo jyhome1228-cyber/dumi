@@ -3,7 +3,7 @@ const DumiHub=(()=>{
  const groups=[
   ['모험',['chooseStage','freeField','dialogRecords','lobbyTutorial','dialogHelp']],
   ['동료와 성장',['hubBoss','squadOpen','dialogCollection','heroStatsOpen']],
-  ['장비와 재화',['openGear','openItems','openMarket','lobbyGift','townOpen','hubLife','hubWallet']]
+  ['장비와 재화',['openGear','openItems','lobbyGift','townOpen','hubLife','hubWallet']]
  ];
  const labels={chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
  // Keep the selected hunt local to the current play session, outside the save economy.

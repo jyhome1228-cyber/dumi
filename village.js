@@ -249,6 +249,7 @@ const VillageMissions=(()=>{
  }
  function state(r,now){
   const q=r.villageMissions??={index:0,active:false,count:0}
+  if(!q.stageGoals){if(q.index%2&&q.active)q.count=Number(q.count>=10+5*Math.floor(q.index/20));q.stageGoals=true}
   for(const [i,key] of period(now).entries()){
    const k=i?'week':'day'
    if(q[k]?.key!==key)q[k]={key,wins:0,kills:0,claimed:0}
@@ -260,11 +261,11 @@ const VillageMissions=(()=>{
   if(q.index<Math.min(60,level)*2){
    const lv=1+Math.floor(q.index/2),stage=(lv-1)%30+1,[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
-   const goal=second?10+5*Math.floor((lv-1)/10):lv>30?2:1
+   const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:lv>30?2:1
    const known=!second&&lv<=30&&DumiRecords.stageCleared(r,stage)
    rows.push({id:'story:'+q.index,owner,stage,tag:'Lv.'+lv+' · '+(second+1)+'/2 · '+names[owner],
-    title:second?'주변 정찰 · 몬스터 '+goal+'마리 처치':'STAGE '+stage+' · '+map+' '+goal+'회 완료',
-    hint:second?'모든 던전에서 처치 수가 누적돼요.':lv>30?'다시 찾은 '+map+'에서 수호자의 흔적을 조사해요.':line,
+    difficulty,title:(difficulty?'특수 의뢰 · ':'')+'STAGE '+stage+' · '+map+(difficulty?(difficulty==='hero'?' 히어로':' 레전드')+' 1회 도전':' '+goal+'회 클리어'),
+    hint:difficulty?'승리 또는 패배 시 인정돼요. 중도 이탈은 제외돼요.':second?'수락 후 이 던전을 한 번 더 클리어하세요.':line,
     goal,count:known?goal:q.count,active:q.active,bp:second?150:stage%5?300:1000})
   }
   for(const k of ['day','week']){
@@ -280,7 +281,7 @@ const VillageMissions=(()=>{
   const q=state(r,now),wins=Number(result==='cleared'),kills=Math.max(0,Math.floor(s.kills||0))
   for(const p of [q.day,q.week]){p.wins+=wins;p.kills+=kills}
   const row=list(r,now)[0]
-  if(q.active&&row.stage)q.count=Math.min(row.goal,q.count+(q.index%2?kills:row.stage===Number(s.mapStage)?wins:0))
+  if(q.active&&row.stage===Number(s.mapStage)&&(!row.difficulty||row.difficulty===s.difficulty))q.count=Math.min(row.goal,q.count+(row.difficulty?1:wins))
  }
  function act(r,id,storage,now){
   const row=list(r,now).find(x=>x.id===id)
@@ -302,7 +303,7 @@ function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
  const root=host.attachShadow({mode:'open'});
- const doors=[[.106,'거래소','openMarket'],[.284,'스탯','stats'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
+ const doors=[[.106,'의뢰 게시판','missions'],[.284,'스탯','stats'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
  const hero=DumiRecords.journey(records);
  const xp=hero.level===60?100:parseFloat(hero.pct),nextJob=[20,40,60][hero.form];
  const emblems=[
@@ -432,7 +433,7 @@ function mountStreet(world,images,active,party){
   actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
  }).catch(()=>{sprite.src=images[1]});
  const locals=[
-  [.181,'상인','듀베리','오늘 아침에 딴 열매야. 거래소에 또 뭐가 들어왔는지 볼래?','거래소','openMarket'],
+  [.181,'배달부','듀베리','오늘은 어느 던전으로 갈까? 의뢰를 확인해 봐.','던전 탐험','chooseStage'],
   [.317,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
   [.454,'탐험가','듀로','지도에 다음 길을 표시해 뒀어. 어느 숲부터 가 볼까?','던전 탐험','chooseStage'],
   [.672,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses']
@@ -579,6 +580,7 @@ function mountStreet(world,images,active,party){
   function open(id){
    if(!can())return
    stop()
+   if(id==='missions')return board()
    if(id==='bag')return window.DumiBag.open()
    if(id==='jobs')return openRecords('collection')
    if(id==='bosses'||id==='stats')return openRecords(id)
@@ -603,10 +605,12 @@ function mountStreet(world,images,active,party){
   });
   const journal=document.createElement('button')
   journal.className='questTab'
-  root.append(journal)
+  const travel=document.createElement('button');travel.className='questTab';travel.style.marginTop='44px';travel.textContent='퀘스트 하러 가기';travel.hidden=true;root.append(journal,travel)
+  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" fill="#009761" stroke="#123829" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" fill="#7affaf"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" fill="#ebfff1"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function mark(){
    const rows=VillageMissions.list(records),first=rows[0],pending=DumiRecords.journey(records).level*2-records.villageMissions.index
+   travel.hidden=!(first.stage&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
    journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     el.querySelector('.questLamp')?.remove()
@@ -629,11 +633,11 @@ function mountStreet(world,images,active,party){
     rows.map((x,i)=>{
      const done=x.count>=x.goal
      return (x.id.startsWith('day')&&x.bit===1?'<h3>데일리 · 매일 0시 갱신</h3>':x.id.startsWith('week')&&x.bit===1?'<h3>위클리 · 월요일 0시 갱신</h3>':'')+
-      '<article><div>'+(x.stage?'<small>'+x.tag+'</small>':'')+'<b>'+x.title+'</b>'+(x.hint?'<small>'+x.hint+'</small>':'')+'<small>'+Math.min(x.count,x.goal)+' / '+x.goal+'　·　'+x.bp.toLocaleString()+' BP</small></div><button data-row="'+i+'" '+(x.paid||(!x.stage&&!done)?'disabled':'')+'>'+(x.paid?'받음':!x.active?'수락하기':done?'보상 받기':x.stage?'던전 가기':'진행 중')+'</button></article>'
-    }).join('')+'<small>한국 시간 기준 · 모든 난이도 · 자유 사냥 제외</small>'
+      '<article><div>'+(x.stage?'<small>'+x.tag+'</small>':'')+'<b>'+x.title+'</b>'+(x.hint?'<small>'+x.hint+'</small>':'')+'<small>'+Math.min(x.count,x.goal)+' / '+x.goal+'　·　'+x.bp.toLocaleString()+' BP</small></div><button data-row="'+i+'" '+(x.paid||(!x.stage&&!done)?'disabled':'')+'>'+(x.paid?'받음':!x.active?'수락하기':done?'보상 받기':x.stage?'퀘스트 하러 가기':'진행 중')+'</button></article>'
+    }).join('')+'<small>한국 시간 기준 · 일반 의뢰는 모든 난이도 · 자유 사냥 제외</small>'
    body.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
     const x=rows[Number(btn.dataset.row)]
-    if(x.stage&&x.active&&x.count<x.goal){talk.close();openStageBrief(x.stage);return}
+    if(x.stage&&x.active&&x.count<x.goal){return go(x)}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.')
     const ok=VillageMissions.act(records,x.id,gameStorage)
     const bp=document.getElementById('bpCount');if(bp)bp.textContent=records.bp.toLocaleString('ko-KR')
