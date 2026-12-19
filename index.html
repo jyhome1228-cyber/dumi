@@ -1848,7 +1848,7 @@ html body #overlay.overlay #dialog.dialog.records-panel:has(#heroLedger){
 #heroLedger .career-track{text-align:center}
 @media(max-width:520px){#heroLedger .hero-exp img{height:85px}#heroLedger .hero-grid{grid-template-columns:1fr;gap:5px}#heroLedger .hero-cell{grid-template-columns:1fr 1fr 68px;padding:5px 9px}#heroLedger .hero-cell strong{grid-column:2;font-size:20px}#heroLedger .hero-cell button{grid-column:3;grid-row:1}#heroLedger .xp-count{font-size:11px}}
 @media(max-height:490px) and (min-width:521px){#heroLedger .hero-exp img{height:64px}#heroLedger .hero-cell{padding:5px 10px}#dialog #heroLedger .fp-head{margin:6px 0}#dialog #heroLedger .hero-switch{margin-bottom:6px}}
-</style><link rel="stylesheet" href="jade.css?v=bookSticky20"><link rel="stylesheet" href="parchment-atlas.css?v=mobileAtlas2"><style>
+</style><link rel="stylesheet" href="jade.css?v=bookSticky20"><link rel="stylesheet" href="parchment-atlas.css?v=parchmentMobile69"><style>
 html body #overlay #dialog.records-panel:has(#bossForge){box-sizing:border-box;width:min(1120px,96vw)!important;max-width:96%!important;max-height:93dvh!important;overflow:auto!important;scrollbar-width:thin;scrollbar-color:#b8ad76 #10372e}
 #dialog:has(#bossForge) .collection-summary{padding:14px 18px!important;border-radius:10px;display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px;background:#082f28!important}
 #dialog:has(#bossForge) .collection-track{grid-column:1/-1;height:7px!important;margin:0!important;background:#031f1b!important;overflow:hidden;border-radius:5px}
@@ -1964,58 +1964,98 @@ html body #game #overlay #dialog.stage-panel .atlas-head :is(#atlasBack,#closeSt
 html body #game #overlay #dialog.stage-panel .atlas-head :is(#atlasBack,#closeStages)>svg{display:block!important;width:22px!important;height:22px!important;color:inherit!important;pointer-events:none}
 #atlasStartStatus:not([hidden]){display:block;padding:5px 7px;font-size:12px;line-height:1.35;color:#ffe7b2;text-align:center}
 .atlas-detail #atlasStartStatus:not([hidden]){color:#4d301b}
-html body #game #overlay:not(.splash) #dialog.dialog.stage-panel.atlas-compact:has(.atlas){width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;overflow:hidden!important;gap:5px!important;padding:5px 7px 7px!important;border-width:4px!important;border-radius:12px!important;box-shadow:0 2px 9px #071b15!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head{flex:0 0 auto;position:relative!important;top:auto!important;z-index:2;gap:5px!important;margin:0!important;padding:2px 0 5px!important;background:#12382d!important;box-shadow:none!important}
+
+/* One compact atlas: parchment world map, landmark route, and an always-visible entry dock. */
+html body #game #overlay:not(.splash):has(#dialog.stage-panel.atlas-compact){padding:5px!important}
+@layer jade {
+ html body #game #overlay:not(.splash) #dialog.dialog.stage-panel.atlas-compact:has(.atlas){display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;padding:6px 9px 9px!important;margin:0!important;border:1px solid #c6ad73!important;border-radius:12px!important;overflow:hidden!important;scrollbar-gutter:auto!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head :is(#atlasBack,#closeStages){background:transparent!important;border:1px solid #bca66b80!important;border-radius:8px!important;color:#ffe5a1!important;box-shadow:none!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head :is(#atlasBack,#closeStages)>svg{color:#ffe5a1!important}
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact:has(.atlas)::before,html body #game #overlay #dialog.stage-panel.atlas-compact:has(.atlas)::after{display:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head{flex:0 0 auto;display:flex;position:relative!important;top:auto!important;z-index:2;min-width:0;gap:6px!important;margin:0 0 5px!important;padding:0 0 5px!important;background:transparent!important;box-shadow:none!important;border-bottom:1px solid #b9a36b50}
 html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head::before{display:none!important;animation:none!important;content:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head>svg{width:23px!important;height:23px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head h1{white-space:nowrap;font-size:clamp(14px,4vw,19px)!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-progress{flex-direction:column;gap:2px;font-size:10px;white-space:nowrap}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head>svg{width:22px!important;height:22px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head h1{white-space:nowrap;font-size:clamp(15px,4vw,19px)!important;text-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head :is(#atlasBack,#closeStages){width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head :is(#atlasBack,#closeStages)>svg{width:19px!important;height:19px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-progress{flex-direction:column;gap:3px;font-size:10px;white-space:nowrap}
 html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-progress progress{width:58px;height:4px}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas{flex:1 1 0;min-height:0!important;min-width:0;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y}
+html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas{flex:1 1 0;min-width:0;min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:0!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas:has(.region-sheet){overflow:hidden!important;display:flex!important;flex-direction:column!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-split:has(.region-sheet){display:flex!important;flex-direction:column!important;flex:1 1 0;min-height:0!important;height:auto!important;gap:4px!important;background:#e7bb7e url(atlas-paper.webp) center/100% 100%!important;border:1px solid #be9852!important;box-shadow:none!important;overflow:hidden!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet{flex:0 0 auto;min-height:0!important;padding:4px 5px!important;gap:2px}
-html body #game #overlay #dialog.stage-panel.atlas-compact .region-line{margin:0!important;padding:2px 4px!important;font-size:12px!important;min-height:0!important;justify-content:start}
+/* World: crop the exact same illustrated islands as desktop, with no green/purple banner overlays. */
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;aspect-ratio:auto!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;gap:0!important;padding:5px!important;margin:0!important;border:1px solid #bd9558!important;border-radius:8px!important;background:#e7bd82 url(atlas-paper.webp) center/100% 100%!important;box-shadow:none!important;overflow:hidden!important;container-type:normal}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone])::before{display:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:nth-child(n){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;position:relative!important;isolation:isolate;box-sizing:border-box;aspect-ratio:1.10!important;height:auto!important;min-height:112px!important;min-width:0!important;width:100%!important;padding:0 4px 5px!important;margin:0!important;gap:0!important;overflow:hidden!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;mask:none!important;mask-image:none!important;filter:none!important;opacity:1!important;touch-action:manipulation}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]::before{content:"";display:block!important;position:absolute;inset:0 0 10px;z-index:-1;pointer-events:none;background:url(world-isles.webp?v=110) var(--ix) var(--mobile-y)/400% 200% no-repeat!important;mask-image:radial-gradient(ellipse at 50% 48%,#000 48%,#000d 63%,transparent 81%);opacity:1}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:nth-child(n+9)::before{background:url(forest-row.webp) var(--ix) 50%/400% 100% no-repeat!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]::after{content:none!important;display:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .island{position:relative!important;inset:auto!important;transform:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px!important;width:100%!important;max-width:100%;white-space:normal!important;word-break:keep-all;text-align:center!important;color:#35200f!important;font-size:clamp(14px,4.1vw,21px)!important;line-height:1.12!important;font-weight:850;background:linear-gradient(90deg,transparent,#ffe6bacc 18%,#ffe6bacc 82%,transparent)!important;padding:3px 0!important;text-shadow:0 1px 1px #fff4d0!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .island small{display:block!important;order:1;background:none!important;color:#63421d!important;font-size:11px!important;font-weight:650;padding:0!important;line-height:1.2;text-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .stage-range{order:2;display:block;background:none!important;border:0!important;color:#694921!important;padding:0!important;font-size:10px!important;font-weight:800;letter-spacing:0!important;line-height:1.3;text-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:disabled::before{filter:grayscale(.82);opacity:.67}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:disabled .island{color:#63533c!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:focus-visible{outline:2px solid #855825!important;outline-offset:-3px}
+/* The stage route keeps all five/six landmarks visible — full names, no rectangular green selection. */
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-split:has(.region-sheet){display:flex!important;flex-direction:column!important;flex:1 1 0;min-height:0!important;height:auto!important;gap:2px!important;background:#edc68b url(atlas-paper.webp) center/100% 100%!important;border:1px solid #be9852!important;border-radius:8px!important;box-shadow:none!important;overflow:hidden!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet{flex:0 0 auto;min-height:0!important;padding:4px 5px 2px!important;gap:2px}
+html body #game #overlay #dialog.stage-panel.atlas-compact .region-line{display:flex!important;justify-content:center;align-items:center;min-height:0!important;margin:0!important;padding:1px 0 3px!important;background:transparent!important;font-size:12px!important;text-align:center;color:#4b3015!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .region-line b{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;line-height:1.15}
 html body #game #overlay #dialog.stage-panel.atlas-compact .region-line #toWorld{display:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .region-line .stage-range{font-size:9px!important;margin-left:5px}
-html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet .trail{display:flex!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;gap:4px!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x;scroll-snap-type:x proximity;scrollbar-width:thin;padding:1px 0 4px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .region-line .stage-range{font-size:9px!important;margin:0 0 0 2px!important;letter-spacing:0!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet .trail{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;gap:2px 3px!important;overflow:visible!important;touch-action:pan-y;padding:0!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact .trail>svg{display:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map]{flex:0 0 99px!important;min-width:99px!important;width:99px!important;height:66px!important;min-height:66px!important;overflow:hidden!important;container-type:normal;scroll-snap-align:start;gap:1px!important;touch-action:manipulation;background:#ffebbd88!important;border:1px solid #986d3e55!important;border-radius:5px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] .landmark{height:36px!important;max-width:78px!important;translate:none!important;transform:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] b{display:block!important;white-space:normal!important;text-align:center;width:100%!important;padding:1px 2px!important;line-height:1.1!important;font-size:10px!important;background:none!important;box-shadow:none!important;text-shadow:none!important;border:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true]{background:#164d3b!important;border-color:#be9852!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true] b{color:#fff2c4!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail{flex:1 1 0;min-height:0!important;margin:0 5px 5px!important;padding:6px!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior:contain;outline:none!important;box-shadow:none!important;border:1px solid #b58247!important;background:#ffe8ba!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail .atlas-scene{height:clamp(125px,25dvh,220px)!important;min-height:0!important;margin:-5px -5px 2px!important;mask-image:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene strong{font-size:17px!important;margin:2px 0!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene small{font-size:10px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene span{font-size:10px!important;line-height:1.25}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map]{display:flex!important;flex-direction:column;justify-content:center!important;align-items:center!important;grid-column:auto!important;grid-row:auto!important;flex:none!important;box-sizing:border-box;min-width:0!important;width:100%!important;height:68px!important;min-height:68px!important;overflow:visible!important;container-type:normal;gap:1px!important;margin:0!important;padding:2px 1px!important;touch-action:manipulation;background:none!important;border:1px solid transparent!important;border-radius:6px!important;box-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] .landmark{display:block!important;flex:0 0 37px!important;width:60px!important;height:37px!important;max-width:95%!important;translate:none!important;transform:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] b{display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:center;gap:2px!important;box-sizing:border-box;white-space:normal!important;word-break:keep-all!important;text-align:center;width:100%!important;max-width:100%!important;min-height:22px!important;padding:0 1px!important;line-height:1.12!important;font-size:11px!important;background:none!important;color:#4d3015!important;box-shadow:none!important;text-shadow:none!important;border:none!important;overflow:visible!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] b em{color:#397044!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true]{background:none!important;border-color:#9e6a2b!important;box-shadow:inset 0 0 0 1px #ffe7ab!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true] .landmark::before{filter:drop-shadow(0 0 3px #fff1a7)!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true] b{color:#684113!important;background:none!important;text-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map][aria-pressed=true] b em{color:#397044!important}
+/* Scroll only the selected stage's details; the paper is continuous instead of an extra nested frame. */
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail{flex:1 1 0;min-width:0;min-height:0!important;margin:0 4px 4px!important;padding:5px!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior:contain;outline:none!important;box-shadow:none!important;border:1px solid #b5824777!important;border-radius:6px!important;background:#ffedc6!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail .atlas-scene{height:clamp(126px,22dvh,200px)!important;min-height:0!important;margin:-4px -4px 2px!important;mask-image:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail .atlas-scene>div{left:3%!important;bottom:5%!important;max-width:54%!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene strong{font-size:clamp(15px,4vw,18px)!important;line-height:1.15!important;margin:2px 0!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene small{font-size:10px!important;line-height:1.1}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene .stage-seal{font-size:9px!important;padding:2px 6px!important;margin-left:3px!important;box-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene>div span{font-size:10px!important;line-height:1.2;background:none!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene .map-mobs{gap:2px!important;margin-top:2px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene .map-mobs b{width:clamp(24px,8vw,45px)!important;height:clamp(24px,8vw,45px)!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta{margin:3px 0!important;padding:4px 0!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta>div{padding:3px 6px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta :is(small,b,span),html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-best{font-size:12px!important;line-height:1.35}
-html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta img{width:26px!important;height:26px!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar{flex:0 0 auto;min-width:0;position:relative;z-index:3;display:flex;flex-direction:column;gap:5px;background:#12372e;padding:5px 0 0;border-top:1px solid #a99359}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .atlas-level{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:0!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .difficulty-choice{display:flex!important;flex-direction:column;justify-content:center;align-items:center;min-width:0!important;width:100%!important;min-height:44px!important;height:auto!important;margin:0!important;padding:4px 1px!important;border:1px solid #8c8051!important;border-radius:6px!important;background:#1e4739!important;color:#fff0c3!important;box-shadow:none!important;touch-action:manipulation;filter:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .difficulty-choice b{font-size:14px!important;color:inherit!important;line-height:1.1}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .difficulty-choice span{display:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .difficulty-choice[aria-pressed=true]{background:#f5d17b!important;color:#17382c!important;border:1px solid #ffefb8!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .difficulty-choice[aria-pressed=true] b:before{color:#17382c!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-scene .map-mobs b{width:clamp(23px,8vw,40px)!important;height:clamp(23px,8vw,40px)!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta{margin:2px 0!important;padding:3px 0!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta>div{padding:2px 5px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta :is(small,b,span),html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-best{font-size:11px!important;line-height:1.25!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-best{margin:4px 0!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-meta img{width:23px!important;height:23px!important}
+/* Preserve difficulty colors from desktop, but four short buttons in one row. */
+html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar{flex:0 0 auto;min-width:0;position:relative;z-index:3;display:flex;flex-direction:column;gap:5px;background:transparent!important;padding:5px 0 0;border-top:1px solid #a9935980}
+@layer difficulty {
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .atlas-level:has([data-difficulty="easy"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:0!important;container-type:normal}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty]{display:flex!important;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;min-width:0!important;width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;padding:3px 1px!important;border:1px solid #b49a62!important;border-radius:5px!important;background:#ffebbc!important;color:#433019!important;box-shadow:none!important;touch-action:manipulation;filter:none!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty] b{font-size:13px!important;color:var(--base,#4a3019)!important;line-height:1.1}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty] span{display:none!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty][aria-pressed=true]{background:linear-gradient(125deg,var(--active),var(--base))!important;border-color:var(--tint)!important;box-shadow:inset 0 0 0 1px var(--tint)!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty][aria-pressed=true] b{color:#fff8da!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar button.difficulty-choice[data-difficulty][aria-pressed=true] b::before{color:#fff0bd!important}
+}
 html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .atlas-tools{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;gap:5px!important;margin:0!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar .atlas-tools button{min-height:46px!important;height:auto!important;width:100%!important;min-width:0!important;margin:0!important;padding:5px 6px!important;font-size:14px!important;line-height:1.3;touch-action:manipulation;box-shadow:none!important}
-html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar #atlasInfo{background:#1d4b3c!important;color:#fff0c3!important;border:1px solid #8c8051!important;text-shadow:none!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar #atlasInfo{background:transparent!important;color:#fff0c3!important;border:1px solid #a48d56!important;text-shadow:none!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar #atlasGo{background:linear-gradient(#fff0b3,#e6b04b)!important;color:#16372c!important;text-shadow:none!important;border:1px solid #ffe8ad!important}
 html body #game #overlay #dialog.stage-panel.atlas-compact :is(button,.atlas-scene,.landmark){transition:none!important;animation:none!important;backdrop-filter:none!important}
-@media (max-width:355px){html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head>svg{display:none!important}html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-progress progress{width:45px}}
-@media (orientation:landscape) and (max-height:560px){
+@media(max-width:355px){html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head>svg{display:none!important}html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-progress progress{width:45px}html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] b{font-size:10px!important}}
+@media(min-width:650px){html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(orientation:landscape) {
+ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){grid-template-columns:repeat(4,minmax(0,1fr))!important}
  html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-split:has(.region-sheet){flex-direction:row!important}
- html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet{width:34%;overflow:auto!important;touch-action:pan-y}
- html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet .trail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:56px;overflow:visible!important;touch-action:pan-y}
- html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map]{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-width:0!important;height:56px!important;min-height:56px!important}
- html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] .landmark{height:27px!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet{width:36%;overflow:auto!important;touch-action:pan-y}
+ html body #game #overlay #dialog.stage-panel.atlas-compact .region-sheet .trail{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:64px}
  html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-detail{margin:4px!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map]{height:58px!important;min-height:58px!important}
+ html body #game #overlay #dialog.stage-panel.atlas-compact .trail button[data-map] .landmark{height:30px!important;flex-basis:30px!important}
  html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas-actionbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center}
  html body #game #overlay #dialog.stage-panel.atlas-compact #atlasStartStatus{grid-column:1/-1}
 }
@@ -2067,4 +2107,4 @@ html body #dialog.whale-panel .duvk-paint-portrait img.duvk-creature{width:100%;
   try{localStorage.setItem('dumi-boss-mode',value)}catch{}
  };
  return ()=>{};
-})();</script><script src="regions.js?v=reefBalance4"></script><script src="adventure-exit.js?v=compact19"></script><script src="game.js?v=mobilePolish1"></script><script defer src="visit.js?v=84"></script></body></html>
+})();</script><script src="regions.js?v=reefBalance4"></script><script src="adventure-exit.js?v=compact19"></script><script src="game.js?v=parchmentMobile69"></script><script defer src="visit.js?v=84"></script></body></html>

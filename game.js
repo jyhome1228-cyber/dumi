@@ -802,7 +802,7 @@ function stageLockText(n){return DumiRecords.stageRequirement(n)>0?'Lv.'+DumiRec
 function renderStages(world=atlasStage==null,future=false,forest=0){
  const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른'],starts=[0,6,11,16,21,26,31];
  p.classList.remove('crystal-panel');
- p.classList.toggle('atlas-compact',matchMedia('(pointer:coarse), (max-width:760px)').matches);
+ p.classList.toggle('atlas-compact',matchMedia('(pointer:coarse), (max-width:900px) and (orientation:portrait), (max-width:760px)').matches);
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
  const art=n=>'<img class="atlas-landscape" src="'+mapBackdrop(n)+'" alt=""><img class="atlas-guardian" src="'+bossArt(n)+'" alt="'+(newMaps[n]?.boss||DumiExpansion.byStage(n).boss)+'">' ;
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
@@ -826,7 +826,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
   const [kind,name]=r.split(', ')
-  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=6?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
+  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%;--mobile-y:'+(i<4?0:100)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=6?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
  }).join('')
  p.innerHTML=head+'<div class="atlas">'+(world?future?plans:'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
@@ -878,7 +878,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  body.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&!e.target.dataset.fallback){const img=e.target,n=+(img.closest('[data-map]')?.dataset.map??atlasStage);img.dataset.fallback='1';img.src=n>=6?regionScene(n):'assets/forest.png'}},true);
  body.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{if(atlasLaunching)return;atlasStage=+b.dataset.map;body.querySelectorAll('[data-map]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));preview();if(!p.classList.contains('atlas-compact')&&matchMedia('(max-width:720px)').matches)detail.scrollIntoView({block:'nearest'})});
  preview();
- if(p.classList.contains('atlas-compact')){const active=body.querySelector('[data-map][aria-pressed=true]');if(active)active.parentElement.scrollLeft=Math.max(0,active.offsetLeft-active.parentElement.offsetLeft-active.parentElement.clientWidth/3)}
+
 
 }
 function returnMain(next=false){if(abyssRun){finishNativeAbyss(false,'중도 종료');return}const completedGuest=window.DumiSave?.guestTrialUsed()&&(runOpen||mode==='dead'||mode==='cleared');if(runOpen)recordRun('abandoned');if(next&&state.mapStage<30&&DumiRecords.stageCleared(records,state.mapStage)&&DumiRecords.stageAvailable(records,state.mapStage+1)){records.selectedStage=state.mapStage+1;DumiRecords.save(gameStorage,records)}show('ready');if(completedGuest)window.DumiSave.openGuestGate()}
