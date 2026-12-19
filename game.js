@@ -755,7 +755,7 @@ function renderStageBrief(){
 
 let atlasStage=null,atlasRegion=0,atlasLevel='normal';
 function stageLockText(n){return DumiRecords.stageRequirement(n)>0?'Lv.'+DumiRecords.stageRequirement(n)+'부터 입장 가능':'STAGE '+(n-1)+' 클리어 필요'}
-function renderStages(world=atlasStage==null,future=false){
+function renderStages(world=atlasStage==null,future=false,forest=0){
  const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른'],starts=[0,6,11,16,21,26,31];
  p.classList.remove('crystal-panel');
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
@@ -769,8 +769,15 @@ function renderStages(world=atlasStage==null,future=false){
  ['거대나무숲','포르비아','상승 기류를 타고 흔들리는 가지 사이를 건너세요.','하늘다람쥐 포르칸'],
  ['죽은 자의 숲','데모르','꺼지기 전의 혼불을 따라 유령의 습격을 피하세요.','혼불 사슴 모르딘']
  ]
- const plans='<div class="forest-plans">'+upcoming.map(([kind,name,hint,boss],i)=>'<article style="--scene:url('+mapBackdrop([3,16,1,5][i])+')"><small>Lv.'+DumiRecords.regionLevels[i+8]+' · 공개 예정</small><h2>'+kind+' · '+name+'</h2><p>'+hint+'</p><strong>보스 · '+boss+'</strong></article>').join('')+'</div>'
- const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div>'+(world?'<button id="forecast">'+(future?'세계 지도':'신규 지역 4곳')+'</button>':'')+'<button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
+ const paths=[
+ ['반딧불 오솔길','잠든 요정의 샘','은빛 등꽃 터널','물안개 폭포','별연꽃 호수'],
+ ['뿌리에 묻힌 길','이끼 낀 석문','메아리 회랑','봉인의 계단','황금 룬 신전'],
+ ['구름 아래 둥지','바람의 줄기','흔들다리 마을','햇살 전망대','하늘꼭대기 둥지'],
+ ['잊힌 장례길','푸른 불씨 언덕','침묵의 묘지','무너진 예배당','망자의 월문']
+ ]
+ const plans=future?'<div class="new-forests"><nav>'+upcoming.map(([kind,name],i)=>'<button type="button" data-forest="'+i+'" aria-pressed="'+(i===forest)+'">'+name+'<small>Lv.'+DumiRecords.regionLevels[i+8]+'</small></button>').join('')+'</nav><section><div class="forest-view" style="--x:'+(forest%2?99.6:0.4)+'%;--y:'+(forest>1?99.6:0.4)+'%"></div><div class="route"><small>공개 예정　·　Lv.'+DumiRecords.regionLevels[forest+8]+'부터</small><h2>'+upcoming[forest][0]+' · '+upcoming[forest][1]+'</h2><p>'+upcoming[forest][2]+'</p><ol>'+paths[forest].map((title,j)=>'<li><b>'+(41+forest*5+j)+'</b>'+title+(j===4?'<strong>'+upcoming[forest][3]+'</strong>':'')+'</li>').join('')+'</ol></div></section></div>':''
+
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div>'+(world?'<button id="forecast">'+(future?'세계 지도':'새로운 숲 지도')+'</button>':'')+'<button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
  const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
  const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
  const map=lands.map((r,i)=>{
@@ -779,6 +786,7 @@ function renderStages(world=atlasStage==null,future=false){
  }).join('')
  p.innerHTML=head+'<div class="atlas">'+(world?future?plans:'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
+ if(future)p.querySelectorAll('[data-forest]').forEach(btn=>btn.onclick=()=>{renderStages(true,true,+btn.dataset.forest);p.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  if(world)$('forecast').onclick=()=>renderStages(true,!future)
  $('closeStages').onclick=()=>show('ready')
  if(!world)$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}
