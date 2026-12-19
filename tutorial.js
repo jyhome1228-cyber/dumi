@@ -196,7 +196,7 @@ const forestGuide=(()=>{
   function tryOpen(){
    if(records.firstForestQuest==='active'||records.firstForestQuest==='done'||records.firstForestGuideDone||(!records.totalRuns&&!records.runs?.length))return
    if(dismissed||mode!=='ready'||hidden()||document.getElementById('villageGuide'))return
-   if(!window.__dumiTownEntered||window.__dumiTownArriving||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||document.querySelector('dialog[open]:not(#dialog)')){timer=setTimeout(tryOpen,350);return}
+   if(!window.__dumiTownEntered||window.__dumiTownArriving||(typeof hasTownLevelUp==='function'&&hasTownLevelUp())||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||document.querySelector('dialog[open]:not(#dialog)')){timer=setTimeout(tryOpen,350);return}
    open()
   }
   timer=setTimeout(tryOpen,150)

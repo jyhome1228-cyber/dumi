@@ -223,6 +223,21 @@ function mountStreet(world,images,active,party){
  .actor,.shadow{position:absolute;top:80%;left:0;transform:translate(-50%,-100%);padding:0;background:none!important;border:0;outline:none!important;box-shadow:none;aspect-ratio:1}
  .actor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
  .shadow{background:#36231354!important;filter:blur(3px);height:1.8%;border-radius:50%}
+ .actor .town-level-up{position:absolute;inset:0;z-index:5;isolation:isolate;pointer-events:none;overflow:visible;color:#fff8cb}
+ .actor .town-level-up .level-beam{position:absolute;z-index:-1;bottom:0;left:50%;width:175%;height:330%;transform:translateX(-50%);background:linear-gradient(0deg,#f8d36a77,transparent 87%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);filter:drop-shadow(0 0 12px #ffed9a);animation:townBeam 2.35s ease-out both}
+ .actor .town-level-up .level-ring{position:absolute;z-index:-1;bottom:-6%;left:50%;width:174%;height:32%;border:2px solid #fff1aa;border-radius:50%;box-shadow:0 0 13px #ffe78b,inset 0 0 13px #fbde8f;animation:townRing 2.35s ease-out both}
+ .actor .town-level-up .level-caption{position:absolute;bottom:116%;left:50%;width:max-content;max-width:72vw;display:grid;gap:3px;text-align:center;transform:translateX(-50%);animation:townRise 2.35s cubic-bezier(.18,.72,.22,1) both;text-shadow:0 2px 2px #17382b,0 0 12px #684a1b}
+ .level-caption b{font-size:clamp(24px,3.6vw,42px);letter-spacing:-.04em;font-weight:950;color:#ffe3a1;line-height:1.05;-webkit-text-stroke:.6px #835a2b}
+ .level-caption strong{font-size:clamp(15px,2vw,22px);color:#fffdf0;line-height:1.3}
+ .level-caption small{font-size:clamp(11px,1.2vw,14px);color:#fff0b4;font-weight:800}
+ .actor .town-level-up .level-spark{position:absolute;left:50%;bottom:25%;color:#fff0a5;filter:drop-shadow(0 0 5px #fff6c4);font-size:16px;animation:townSpark 1.2s ease-out both;animation-delay:var(--delay)}
+ .actor.level-celebrating img{filter:drop-shadow(0 0 11px #ffe5a0);animation:townHeroGlow 2.3s ease-out both}
+ @keyframes townBeam{0%{opacity:0;scale:.55 .1}18%{opacity:1;scale:1 1}65%{opacity:.7}100%{opacity:0;scale:1.1 1}}
+ @keyframes townRing{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.65)}}
+ @keyframes townRise{0%{opacity:0;transform:translate(-50%,30px) scale(.6)}20%{opacity:1;transform:translate(-50%,-12px) scale(1.08)}34%,75%{opacity:1;transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-45px) scale(.97)}}
+ @keyframes townSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6)}}
+ @keyframes townHeroGlow{0%,100%{filter:none}20%,45%{filter:drop-shadow(0 0 13px #fff0a7) brightness(1.3)}}
+ @media(prefers-reduced-motion:reduce){.actor .town-level-up :is(.level-beam,.level-ring,.level-spark),.actor.level-celebrating img{animation:none!important}.actor .town-level-up .level-caption{animation:none!important}.actor .town-level-up :is(.level-beam,.level-ring,.level-spark){display:none}}
  .actor output{position:absolute;top:-20%;left:50%;transform:translateX(-50%);text-shadow:0 2px 3px #14201c;font-size:20px}
  header,footer,.move{position:absolute;display:flex;gap:7px;align-items:center}
  header{inset:15px 16px auto;justify-content:space-between}header div{display:flex;gap:6px}
@@ -612,6 +627,14 @@ function mountStreet(world,images,active,party){
   }
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
   const can=()=>!arriving&&!window.__dumiTownArriving&&!!window.__dumiTownEntered&&!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
+  let townLevelReadyAt=0;
+  function celebrateLevelUp(j){
+   const fx=document.createElement('span');fx.className='town-level-up';fx.setAttribute('role','status');
+   fx.innerHTML='<i class="level-beam" aria-hidden="true"></i><i class="level-ring" aria-hidden="true"></i><span class="level-caption"><b>'+(j.evolved?'전직 완료!':'LEVEL UP!')+'</b><strong>Lv. '+j.previous+' → '+j.level+'</strong><small>'+(j.evolved?j.name+' · ':'')+'스탯 포인트 +'+(j.level-j.previous)+'</small></span>';
+   for(let i=0;i<12;i++){const spark=document.createElement('i');spark.className='level-spark';spark.setAttribute('aria-hidden','true');spark.textContent='✦';spark.style.cssText='--dx:'+Math.round(Math.cos(i*Math.PI/6)*85)+'px;--dy:'+Math.round(-35-Math.sin(i*Math.PI/6)*90)+'px;--delay:'+(i%4)*.06+'s';fx.append(spark)}
+   actor.append(fx);actor.classList.add('level-celebrating');window.DumiAudio?.play('level');
+   setTimeout(()=>{fx.remove();actor.classList.remove('level-celebrating')},2400);
+  }
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
@@ -801,7 +824,7 @@ function mountStreet(world,images,active,party){
    stop();talk.showModal();talk.scrollTop=0
   }
   function maybeFirstQuest(){
-   if(!active()||document.hidden||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||!can())return
+   if(!active()||document.hidden||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||party.hasLevelUp?.()||!can())return
    if(VillageMissions.ensureFirst(records,gameStorage))mark()
    if(records.firstForestQuest==='done'){
     if(!firstRewardPresented){firstRewardPresented=true;board('',0,'firstForest')}
@@ -867,6 +890,10 @@ function mountStreet(world,images,active,party){
    const dt=Math.min(.05,(now-last)/1000);last=now;
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
    if(!window.__dumiTownEntered)enterTown();if(!can())stop();
+   if(can()&&!document.hidden&&party.hasLevelUp?.()){
+    townLevelReadyAt ||= now+350;
+    if(now>=townLevelReadyAt){const levelUp=party.takeLevelUp?.();if(levelUp)celebrateLevelUp(levelUp)}
+   }else townLevelReadyAt=0;
    if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1000;mark();maybeFirstQuest()}
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*.176;
