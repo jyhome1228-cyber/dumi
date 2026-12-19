@@ -1214,15 +1214,15 @@ function thunderFight(e,dist){
    mark(boar?'dive':'lightning',e.to,boar?96:78,boar?65:584)
   }else if(boar)mark('sound',e.x,48,62)
   else{
-   const dir=p.x>5500?-1:1
-   const start=clamp(p.x,5030,L-30)
+   const dir=p.x>(e.f[0]+e.f[1])/2?-1:1
+   const start=clamp(p.x,e.f[0]+30,e.f[1]-30)
    if(e.skill===1){
     for(let i=0;i<4;i++)mark('lightning',start+dir*i*140,48,584,i*.28,i+1)
    }else{
-    const center=clamp(p.x,5120,L-120)
+    const center=clamp(p.x,e.f[0]+120,e.f[1]-120)
     for(let i=-3;i<=3;i++){
      const x=center+i*155
-     if(x>=arena[0]-50&&x<=L+50)mark('lightning',x,49,584)
+     if(x>=e.f[0]-50&&x<=e.f[1]+50)mark('lightning',x,49,584)
     }
    }
   }
@@ -1322,7 +1322,7 @@ function desertFight(e,dist){
   e.next=t+(e.enraged?2.85:3.4)
   e.slam=t+(fox?1:e.skill?1.16:1.87)
   if(fox&&!e.skill){
-   e.to=clamp(p.x,2280,2840)
+   e.to=clamp(p.x,e.f[0]+60,e.f[1]-60)
    hazards.push({e,kind:'clock',x:e.to,r:86,h:92,start:t,at:e.slam,end:e.slam+.22})
   }else if(fox){
    for(const v of [-315,315])hazards.push({e,kind:'sand',x:e.x,r:40,h:96,v,at:e.slam,end:e.slam+1.75})
@@ -1366,7 +1366,7 @@ function mushroomFight(e,dist){
   const mark=(kind,x,r,h,delay,duration)=>hazards.push({e,kind,x,r,h,at:e.slam+delay,end:e.slam+delay+duration})
   if(snail)mark('slime',p.x,95,36,0,1.8)
   else if(!e.skill){
-   const offset=p.x<5500?195:-195
+   const offset=p.x<(e.f[0]+e.f[1])/2?195:-195
    mark('spore',p.x,86,133,0,.31)
    mark('illusion',p.x+offset,86,133,0,.31)
    mark('illusion',p.x-offset,86,133,0,.31)
@@ -1405,7 +1405,7 @@ function ancientFight(e,dist){
   }else if(chief&&routeId===17&&e.skill===1){
    e.guard=t+2.1;fx.push([e.x,360,t,'땅울림으로 방어 파괴'])
   }else if(chief&&((routeId===16&&e.skill===0)||(routeId===17&&e.skill===2))){
-   for(let i=-2;i<=2;i++)mark(routeId===16?'beam':'star',clamp(p.x+i*155,5000,L),46,routeId===16?480:80,Math.abs(i)*.15)
+   for(let i=-2;i<=2;i++)mark(routeId===16?'beam':'star',clamp(p.x+i*155,e.f[0],e.f[1]),46,routeId===16?480:80,Math.abs(i)*.15)
   }else{
    mark('sound',e.x,45,63)
    if(chief)mark('sound',e.x,45,63,.76)
@@ -1433,9 +1433,9 @@ function altarFight(e,dist){
    e.from=e.x;e.to=clamp(p.x,e.f[0]+65,e.f[1]-65);mark('dive',e.to,96,95)
   }else if(lion||e.skill===2)mark('sound',e.x,48,62)
   else if(e.skill===1){
-   for(let k=-2;k<=2;k++)mark('beam',clamp(p.x+k*165,arena[0],L),48,260,Math.abs(k)*.13)
+   for(let k=-2;k<=2;k++)mark('beam',clamp(p.x+k*165,e.f[0],e.f[1]),48,260,Math.abs(k)*.13)
   }else{
-   const safe=clamp(p.x+(p.x<e.x?-135:135),arena[0]+92,L-92)
+   const safe=clamp(p.x+(p.x<e.x?-135:135),e.f[0]+92,e.f[1]-92)
    fx.push([p.x,365,t,'청록색 원 안으로!'])
    mark('sanctuary',safe,89,600)
   }
@@ -1463,7 +1463,7 @@ function moonFight(e,dist){
   e.title=(bat?['초음파','공중 급강하']:fieldSkills[5])[e.skill]
   e.next=t+(e.enraged?2.05:2.55);e.slam=t+.92
   const mark=(kind,x,r,h,delay=0)=>hazards.push({e,kind,x,r,h,at:e.slam+delay,end:e.slam+delay+.27})
-  if(bat&&e.skill){e.from=e.x;e.to=clamp(p.x,2260,2860);mark('dive',e.to,85,65)}
+  if(bat&&e.skill){e.from=e.x;e.to=clamp(p.x,e.f[0]+40,e.f[1]-40);mark('dive',e.to,85,65)}
   else if(bat)mark('sound',e.x,48,65)
   else if(e.skill===2)mark('eclipse',e.x,205,145)
   else for(let k=-1;k<=1;k++)mark(e.skill?'star':'beam',clamp(p.x+k*165,50,L-50),54,e.skill?72:133,(k+1)*(e.skill?.22:.08))
@@ -1528,9 +1528,9 @@ function goldFight(e,dist){
   e.slam=t+.92;e.next=t+(e.enraged?1.9:2.35)
   const mark=(x,kind,delay,life)=>hazards.push({e,x,kind,at:e.slam+delay,end:e.slam+delay+life})
   if(!e.skill)for(let k=-1;k<=1;k++)mark(clamp(p.x+155*k,50,L-50),owl?'leaf':'fire',.16*(k+1),.42)
-  else if(owl){e.origin=e.x;e.to=clamp(p.x,2260,2860);mark(e.to,'slam',0,.24)}
+  else if(owl){e.origin=e.x;e.to=clamp(p.x,e.f[0]+40,e.f[1]-40);mark(e.to,'slam',0,.24)}
   else if(e.skill===1)mark(p.x,'spin',0,1.4)
-  else{e.origin=e.x;e.to=clamp(e.x+(e.x<5250?1:e.x>5750?-1:Math.sign(dist||1))*420,5040,L-50);e.next=t+3.05}
+  else{e.origin=e.x;e.to=clamp(e.x+Math.sign(dist||1)*420,e.f[0]+40,e.f[1]-50);e.next=t+3.05}
  }
  if(!e.slam)return
  if(owl&&e.skill===1){
@@ -1712,7 +1712,7 @@ function canyonFight(e,dist){
     for(let j=-3;j<=3;j++)fireMark(e,p.x+j*128,52,60,.92+.2*Math.abs(j),.32,'rift')
    }
   }else if(moth&&e.skill===1){
-   e.from=e.x;e.to=clamp(p.x,2260,2860);fireMark(e,e.to,91,52,.92,.26,'rock')
+   e.from=e.x;e.to=clamp(p.x,e.f[0]+40,e.f[1]-40);fireMark(e,e.to,91,52,.92,.26,'rock')
   }else if(e.skill===2){
    for(let j=0;j<7;j++)fireMark(e,e.x+(Math.sign(dist)||1)*j*104,54,52,.92+.12*j,.24,'rift')
   }else{
@@ -1847,7 +1847,7 @@ function waterFight(e,dist){
     mark('drop',clamp(p.x-(Math.sign(dist)||1)*190,60,L-60),.6,.29)
    }
   }else if(bunny&&e.skill===1){
-   e.origin=e.x;e.to=clamp(p.x,2260,2860);mark('splash',e.to,0,.28)
+   e.origin=e.x;e.to=clamp(p.x,e.f[0]+40,e.f[1]-40);mark('splash',e.to,0,.28)
   }else if(!bunny&&!e.skill)mark('wave',e.x,0,1.6,Math.sign(dist)||-1)
   else if(e.skill===2)mark('eddy',p.x,0,1.55)
   else for(let k=-1;k<=1;k++)mark(bunny?'drop':'jet',clamp(p.x+160*k,40,L-40),.12*(k+1),bunny?.25:.52)
@@ -2021,7 +2021,7 @@ function growthFight(e,dist,dt){
   e.skill=(e.turn||0)%3;e.turn=(e.turn||0)+1
   e.next=t+(e.enraged?1.65:2.05)
   e.slam=t+.83;e.face=Math.sign(dist)||1;e.origin=e.x
-  const edge=e.f[e.face>0?1:0]-e.face*50
+  const edge=clamp(e.x+e.face*480,e.f[0]+50,e.f[1]-50)
   e.to=edge
   const dash=bee?e.skill===2:e.skill===1
   e.lunge=dash
