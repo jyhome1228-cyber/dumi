@@ -370,6 +370,10 @@ function leave(){
  if(paused)return exit()
  askingExit=true
  window.dumiAskExit(ok=>{askingExit=false;last=performance.now();keys.clear();if(ok)exit()})
+ if(linked&&!endless){
+  const footer=document.querySelector('#dumiExit footer')
+  if(footer){const note=document.createElement('p');note.style.cssText='font-size:14px;color:#ffdb8a;margin:12px 0';note.textContent='지금 나가면 이번 모험에서 얻은 BP와 소환서는 저장되지 않아요.';footer.before(note)}
+ }
 }
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 

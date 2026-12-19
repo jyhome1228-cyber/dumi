@@ -56,7 +56,7 @@ function normalize(r,now=new Date()){
  return r.progression;
 }
 function grant(r,bp){r.bp=num(num(r.bp)+bp)}
-function welcome(r){const p=normalize(r);if(p.welcome)return false;p.welcome=true;grant(r,300);return true}
+function welcome(r){const p=normalize(r);if(p.welcome)return false;p.welcome=true;grant(r,2000);return true}
 function record(r,s,result,now=new Date()){const p=normalize(r,now);if(result==='abandoned')return;const bosses=num(s.bossKills),kills=Math.max(0,num(s.kills)-bosses),items=num(s.count);for(const [key,n] of Object.entries({kills,items,bosses})){p.daily[key]=num(p.daily[key]+n);p.total[key]=num(p.total[key]+n)}// Record before records.finish; normalize will reconcile lifetime counts.
 p.weekly.kills=num(p.weekly.kills+kills);
  p.weekly.bosses=num(p.weekly.bosses+bosses);

@@ -333,7 +333,7 @@ function mountStreet(world,images,active,party){
  button:hover,button:focus-visible,.near{color:#fff4bf;background:linear-gradient(#0e995f,#07583c);outline:2px solid #ffe39c;outline-offset:1px}
  .view,.scene,.sky,.shade{position:absolute;inset:0;overflow:hidden}
  .view{background:#234f34}.scene{inset:auto;top:0;left:0;will-change:transform}
- .sky{width:100%;height:100%;pointer-events:none}
+ .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:contrast(1.035)}@media(min-width:1024px){.sky{filter:url(#townDetail) contrast(1.025)}}
  .shade{pointer-events:none;background:linear-gradient(#04261e4a,transparent 17%,transparent 81%,#04281ed9)}
  .door{position:absolute;top:49%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
  .door:after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#f6da8a}
@@ -424,7 +424,7 @@ function mountStreet(world,images,active,party){
  @media(max-width:790px),(max-height:450px){header .hero{--size:40px;grid-template-columns:var(--size) 110px;gap:2px 9px;padding:6px 9px}.hero b{font-size:13px}.hero b span,.hero small,.hero em{font-size:10px}.hero i{height:6px}}
  @media(max-width:340px){header .hero{grid-template-columns:110px}.hero .portrait{display:none}}
  </style>
- <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
+ <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><svg width="0" height="0" aria-hidden="true"><filter id="townDetail" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 12 -1 0 -1 0" divisor="8" edgeMode="duplicate"/></filter></svg><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
@@ -511,6 +511,33 @@ function mountStreet(world,images,active,party){
  root.append(localStyle,talk);
  talk.querySelector('.bye').onclick=()=>talk.close();
  talk.onkeydown=e=>e.stopPropagation();
+ const arrival=document.createElement('div')
+ arrival.className='arrival'
+ arrival.innerHTML='<div role="status"><span>✦</span><h2>듀미의 숲속 마을</h2><i></i><small>마을을 불러오는 중…</small></div>'
+ const arrivalStyle=document.createElement('style')
+ arrivalStyle.textContent=`
+ .arrival{position:absolute;inset:0;z-index:9999;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse,#155642cf,#031a17fc 80%);color:#fff3cb;transition:opacity .55s;pointer-events:auto}
+ .arrival span{font-size:25px;color:#ffe095;text-shadow:0 0 22px #ffd359}
+ .arrival h2{font:900 clamp(25px,3vw,46px) Pretendard,sans-serif;letter-spacing:-.035em;margin:12px 0 24px;text-shadow:0 3px 15px #00150f}
+ .arrival i{display:block;width:min(64vw,310px);margin:auto;height:5px;background:#021f19;border:1px solid #bba369;border-radius:9px;overflow:hidden}
+ .arrival i:before{content:'';display:block;height:100%;background:linear-gradient(90deg,#42dcaf,#fff3ad);transform-origin:left;animation:townLoad 1.65s ease-out forwards}
+ .arrival small{display:block;margin-top:12px;color:#c6eadb;font-weight:700}
+ @keyframes townLoad{from{transform:scaleX(.03)}to{transform:scaleX(1)}}
+ @media(prefers-reduced-motion:reduce){.arrival{transition:none}.arrival i:before{animation:none}}
+ `
+ let arriving=false
+ function enterTown(){
+  if(window.__dumiTownEntered||!active()||!host.clientWidth||!host.clientHeight||document.hidden||document.querySelector('dialog[open]:not(#dialog)'))return
+  window.__dumiTownEntered=true
+  arriving=true
+  root.append(arrivalStyle,arrival)
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const ready=Promise.allSettled([...root.querySelectorAll('img')].map(img=>img.decode?.()))
+  Promise.all([new Promise(r=>setTimeout(r,reduced?350:1700)),Promise.race([ready,new Promise(r=>setTimeout(r,3000))])]).then(()=>{
+   arrival.querySelector('small').textContent='마을에 오신 걸 환영해요!'
+   setTimeout(()=>{arrival.style.opacity='0';setTimeout(()=>{arrival.remove();arriving=false},reduced?0:550)},reduced?0:370)
+  })
+ }
  const bg=q('.sky');
  bg.onload=()=>{
   if(!world.isConnected)return;
@@ -568,7 +595,7 @@ function mountStreet(world,images,active,party){
    if(y>.61){y=.61;vy=Math.min(0,vy)}
   }
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
-  const can=()=>!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
+  const can=()=>!arriving&&!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
@@ -694,7 +721,7 @@ function mountStreet(world,images,active,party){
    if(!host.isConnected){ctrl.abort();return}
    const dt=Math.min(.05,(now-last)/1000);last=now;
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
-   if(!can())stop();
+   if(!window.__dumiTownEntered)enterTown();if(!can())stop();
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*.176;
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
@@ -705,7 +732,7 @@ function mountStreet(world,images,active,party){
    if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
    signs.forEach(b=>b.style.top=Math.max(80-top,H*.545)+'px');
-   scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-cam)+'px,'+top+'px,0)';
+   scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-Math.round(cam))+'px,'+Math.round(top)+'px,0)';
    const size=.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
    shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
@@ -755,6 +782,12 @@ const forestAlbum=(()=>{
  function collect(scroll){
   const m=entries.get(scroll?.id)
   if(!m||!routes[state.mapStage]?.includes(m)||!['forest-run','running'].includes(mode))return '소환서 확인 실패'
+  if(state.pendingForest&&!state.fieldSession){
+   const pending=state.pendingForest.scrolls
+   pending[m.id]=(pending[m.id]||0)+1
+   state.pickedItems[m.id]=(state.pickedItems[m.id]||0)+1
+   return m.name+' 소환서 +1'
+  }
   const a=read(m);a.tries=Number(a.tries)+1
   const copy={...records,mobAlbum:{...records.mobAlbum,[m.id]:a}}
   if(!DumiRecords.save(gameStorage,copy))return '소환서 저장 실패'
@@ -763,7 +796,7 @@ const forestAlbum=(()=>{
   return m.name+' 소환서 +1'
  }
  function inventory(){
-  return pool.filter(m=>read(m).tries>0).map(m=>({name:m.name+' 소환서',n:read(m).tries,i:m.id,hue:m.hue,group:'소환서',desc:'마을 소환대에서 '+m.name+' 소환 · 성공률 30%',got:state.pickedItems?.[m.id]}))
+  const amount=m=>Number(read(m).tries)+(state.pendingForest?.scrolls[m.id]||0);return pool.filter(m=>amount(m)>0).map(m=>({name:m.name+' 소환서',n:amount(m),i:m.id,hue:m.hue,group:'소환서',desc:'마을 소환대에서 '+m.name+' 소환 · 성공률 30%',got:state.pickedItems?.[m.id]}))
  }
  const sets=Object.values(routes).filter(team=>new Set(team).size===3)
  const setCount=(team,r)=>team.filter(m=>r.mobAlbum?.[m.id]?.owned).length

@@ -390,7 +390,22 @@ function ui(){if(mode==='running')dungeonChain(state,state.kills,elapsed);const 
  if(abyssRun)nativeAbyssUI();
  const stunnedNow=playerStunned();if(stunnedNow!==stunControlState){stunControlState=stunnedNow;for(const id of ['attack','ultimateSkill','spirit','healSkill','bagInspect','gearInspect','whaleSkill','mobileRush','mobileDoubleJump','jump','left','right','front','mobileStick'])$(id)?.classList.toggle('stun-locked',stunnedNow)}player.classList.toggle('player-stunned',playerStunned());if(playerStunned())player.dataset.stunSeconds=Math.ceil(state.stunUntil-elapsed)+'초';else delete player.dataset.stunSeconds;
 }
-function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;if(result==='cleared'&&state.difficulty!=='easy')DumiGrowth.drop(records,state.mapStage);DumiProgress.record(records,state,result);VillageMissions.run(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
+function settleForestItems(result){
+ const pending=state.pendingForest
+ delete state.pendingForest
+ if(!pending)return
+ if(result!=='cleared'&&result!=='dead'){state.pickedItems={};return}
+ for(const [id,n] of Object.entries(pending.items)){
+  const bag=records.forestItems??={}
+  bag[id]=(Number(bag[id])||0)+n
+ }
+ for(const [id,n] of Object.entries(pending.scrolls)){
+  const album=records.mobAlbum??={}
+  const row=album[id]??={owned:false,pieces:0}
+  row.tries=(Number(row.tries)||0)+n
+ }
+}
+function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;settleForestItems(result);if(result==='cleared'&&state.difficulty!=='easy')DumiGrowth.drop(records,state.mapStage);DumiProgress.record(records,state,result);VillageMissions.run(records,state,result);const rec=DumiRecords.finish(records,state,result);DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')}
 function openRecords(tab='history'){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
 function closeRecords(){show(recordReturn)}
 async function loadRanking(){const token=++rankRequest,metric=rankingMetric;let result=await (window.DumiSave?.rankings(metric)||Promise.resolve({guest:true}));if(token!==rankRequest||recordTab!=='ranking'||mode!=='records')return;const el=$('rankResults');if(!el)return;if(result.guest){el.textContent='로그인한 모험가만 경쟁 기록을 확인할 수 있어요.';const b=document.createElement('button');b.className='secondary';b.textContent='로그인';b.onclick=()=>window.DumiSave?.openAccount();el.append(b);return}if(result.error){el.textContent=result.error;return}if(!result.rows?.length){el.textContent='아직 랭킹에 등록된 기록이 없어요. 첫 모험을 시작해 보세요!';return}el.textContent='';result.rows.forEach((r,i)=>{const row=document.createElement('div');row.className='rank-row'+(r.me?' mine':'');const place=document.createElement('b'),name=document.createElement('span'),value=document.createElement('strong');place.textContent=String(i+1);name.textContent=r.name+(r.me?' (나)':'');value.textContent=metric==='time'?timeFormat(r.value):metric==='level'?'Lv.'+r.value:metric==='collection'?r.value+'/40':r.value+(metric==='kills'?'마리':'회');row.append(place,name,value);el.append(row)})}
@@ -1084,7 +1099,7 @@ window.addEventListener('beforeunload',e=>{
  if(runOpen){e.preventDefault();e.returnValue=true}
 })
 function launchForest(){
- lastRelicReward=null;state.pickedItems={};
+ lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
  const dlg=document.createElement('dialog'),frame=document.createElement('iframe')
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
@@ -1100,7 +1115,7 @@ function launchForest(){
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- frame.src='v2/index.html?forest=bossF62&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack,clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ frame.src='v2/index.html?forest=townWelcome502&'+new URLSearchParams({stage:forestId,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack,clearBP,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false
@@ -1687,7 +1702,7 @@ const DumiBag=(()=>{
  const titles={15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
  let panel=null,lastFocus,timer
  function collect(i){
-  if(!titles[i])return ''
+  if(!titles[i])return '';if(state.pendingForest){const items=state.pendingForest.items;items[i]=(items[i]||0)+1;state.pickedItems[i]=(state.pickedItems[i]||0)+1;return titles[i]+' +1'}
   const bag=records.forestItems??={}
   bag[i]=(Number(bag[i])||0)+1
   const run=state.pickedItems??={}
@@ -1751,11 +1766,11 @@ const DumiBag=(()=>{
    const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
    find('footer b').textContent=fmt(Math.min(100000000,(records.bp||0)+(state.fieldSession?0:pending)))
    find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
-   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([records.forestItems,scrolls,records.fieldBag])
+   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([state.pendingForest,records.forestItems,scrolls,records.fieldBag])
    if(stamp===key)return
    stamp=key;items=scrolls
    for(const [id,name] of Object.entries(titles)){
-    const i=+id,n=records.forestItems?.[i]||0
+    const i=+id,n=(records.forestItems?.[i]||0)+(state.pendingForest?.items[i]||0)
     if(n>0)items.push({name,n,i,group:'소환서',desc:'마을 소환에서 1장씩 사용',got:live||field?state.pickedItems?.[i]:0})
    }
    for(const o of DumiMarket.bossItems()){
