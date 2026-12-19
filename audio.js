@@ -1,4 +1,43 @@
 /* Dumi Life: licensed, locally bundled composer soundtrack; original procedural sound effects retained. See assets/music/credits.html. */
+/* Mobile hit feedback: native vibration where supported, a short visual cue otherwise. */
+(function(root){
+ 'use strict';
+ const doc=root.document,key='dumi-hit-feedback-v1';
+ let enabled=true,last=-Infinity;
+ try{enabled=root.localStorage.getItem(key)!=='0'}catch{}
+ const mobile=()=>/iPhone|iPad|iPod|Android/i.test(root.navigator?.userAgent||'')||(root.navigator?.maxTouchPoints>0&&!!root.matchMedia?.('(any-pointer:coarse)').matches);
+ const supportsVibration=()=>typeof root.navigator?.vibrate==='function';
+ function sync(){
+  const input=doc?.getElementById('settingsHitFeedback'),caption=doc?.getElementById('settingsHitFeedbackHint');
+  if(input)input.checked=enabled;
+  if(caption)caption.textContent=!mobile()?'모바일 전투에서만 적용':supportsVibration()?'체력이 감소할 때 짧게 진동':'진동 미지원 · 짧은 피격 테두리 효과로 대체';
+ }
+ function setEnabled(value){
+  enabled=!!value;
+  try{root.localStorage.setItem(key,enabled?'1':'0')}catch{}
+  if(!enabled&&mobile()&&supportsVibration())try{root.navigator.vibrate(0)}catch{}
+  sync()
+ }
+ function hit(target){
+  if(!enabled||!mobile()||doc?.hidden)return false;
+  const now=root.performance.now();
+  if(now-last<200)return false;
+  last=now;
+  if(supportsVibration()){
+   try{if(root.navigator.vibrate(18))return true}catch{}
+  }
+  // iOS Safari has no general vibration API. Do not synthesize switch interactions.
+  // Keep the optional fallback non-moving and subtle, separate from the low-HP warning.
+  try{target?.animate?.([{opacity:.46},{opacity:0}],{duration:115,easing:'ease-out'})}catch{}
+  return false
+ }
+ const input=doc?.getElementById('settingsHitFeedback');
+ input?.addEventListener('change',()=>setEnabled(input.checked));
+ doc?.addEventListener('dumi-settings-open',sync);
+ root.addEventListener?.('storage',event=>{if(event.key===key){enabled=event.newValue!=='0';sync()}});
+ root.DumiHitFeedback={hit,setEnabled,enabled:()=>enabled,supportsVibration};
+ sync();
+})(window);
 (function(root){
 'use strict';
 const doc=root.document, key='dumi-audio-muted-v1';

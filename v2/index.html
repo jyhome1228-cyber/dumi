@@ -147,10 +147,11 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 @media(prefers-reduced-motion:reduce){#loading .crest,:is(#loading,#adventureClear) .title{animation:none}#loading.reveal:before{display:none}}
 #danger{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse closest-side,transparent 67%,#ff142510 87%,#e5001538 115%,#ac001955),linear-gradient(90deg,#eb001a70,transparent 9% 91%,#eb001a70),linear-gradient(#eb001a66,transparent 12% 88%,#eb001a66);opacity:0;transition:opacity .25s}
 #danger.low{opacity:.74}#danger.urgent{opacity:1}
+#hitFeedback{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 15px 4px #ee8772}
 #skills #mendAuto{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;height:32px;padding:0 10px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:bold 12px system-ui;border:1px solid #ddc486}
 #skills #mendAuto:before,#skills #mendAuto:after{display:none}
 #skills #mendAuto[aria-pressed=true]{background:#076344;border-color:#91ffd3;color:#caffdf}
-</style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="loading" role="status"><div><small>모험을 준비하고 있어요…</small></div></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
+</style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="hitFeedback" aria-hidden="true"></div><div id="loading" role="status"><div><small>모험을 준비하고 있어요…</small></div></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
 </style>
@@ -1919,9 +1920,12 @@ function gardenFX(){
 }
 
 function receiveHit(amount){
+ const before=p.hp;
  p.hurtAt=t
  const block=Math.min(shield,amount);shield-=block
  p.hp=Math.max(0,p.hp-amount+block)
+ // Only real HP loss triggers feedback. Blocking and healing never vibrate.
+ if(p.hp<before&&linked&&mobileBattle)try{parent.DumiHitFeedback?.hit($('#hitFeedback'))}catch{}
 }
 let scorePhase='field';
 function updateScore(){
