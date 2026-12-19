@@ -1,13 +1,13 @@
 /* Shared inventory palette. Layered important declarations supersede older page skins. */
 @layer jade {
 :root{--jade-shell:linear-gradient(145deg,#174f42,#082922);--jade-tile:linear-gradient(#28564d,#143934);--jade-gold:#ffdf91;--jade-honey:radial-gradient(ellipse at 50% 0%,#fffad18a,transparent 68%),linear-gradient(180deg,#fff4bf 0%,#ffdf81 41%,#f8c553 58%,#eaa53b 100%);--jade-bevel:inset 0 1px #fffde2,inset 0 -2px #ce852e,inset 0 0 0 2px #fff2a870,0 3px 0 #744717,0 5px 9px #021c195c;--jade-ink:#fff6d5;--jade-muted:#beded5}
-:is(#overlay:not(.splash) #dialog:not(.hc-play),#accountDialog,#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){
+:is(#overlay:not(.splash) #dialog:not(.hc-play),#accountDialog:not(.forest-entry),#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){
  background:var(--jade-shell)!important;color:var(--jade-ink)!important;border:2px solid #b69b5b!important;border-image:none!important;border-radius:18px!important;box-shadow:inset 0 0 0 2px #ffdc9044,0 12px 35px #02191366!important;scrollbar-color:#bfa467 #10362e;letter-spacing:-.03em;
 }
 #overlay:not(.splash) #dialog:not(.hc-play){padding:clamp(12px,1.6vw,25px)!important}
-:is(#accountDialog,#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){padding:clamp(12px,2vw,20px)!important}
-:is(#accountDialog,#gameSettings,#forestAlbum)::backdrop{background:#011d194d!important}
-:is(#gameSettings,#accountDialog,#overlay:not(.splash) #dialog) {
+:is(#accountDialog:not(.forest-entry),#gameSettings,#forestAlbum,#squadEditor,#dumiExit,#dumiDecision){padding:clamp(12px,2vw,20px)!important}
+:is(#accountDialog:not(.forest-entry),#gameSettings,#forestAlbum)::backdrop{background:#011d194d!important}
+:is(#gameSettings,#accountDialog:not(.forest-entry),#overlay:not(.splash) #dialog) {
  & :is(.record-head,.settings-head,.account-fixed-head,.pause-heading,.victory-heading,.hc-head){background:transparent!important;border-image:none!important;box-shadow:none!important;border-color:#ffdf9133!important;color:var(--jade-ink)!important}
  & :is(h1,#settingsTitle,#accountTitle,.record-head h1){background:none!important;border:none!important;box-shadow:none!important;color:#ffe6a1!important;text-shadow:none!important;font-weight:850!important;letter-spacing:-.04em!important;padding:0!important}
  & :is(.record-head h1,#settingsTitle,#accountTitle,.pause-heading h1,.victory-heading h1):before{content:'◆'!important;color:#69eac4!important;font-size:.75em;margin-right:.6em;position:static!important;background:none!important}
@@ -29,7 +29,7 @@
  & button:enabled:hover{filter:brightness(1.12)}
  & button:focus-visible{outline:2px solid #6aebc5!important;outline-offset:-3px}
 }
-:is(#gameSettings,#accountDialog){
+:is(#gameSettings,#accountDialog:not(.forest-entry)){
  & :is(label,span,p,small,strong,div,output,footer){color:#deefe6!important;text-shadow:none!important;border-color:#517164!important}
  & :is(.settings-footer,form,.account-fixed-head,.settings-head,.account-profile-actions){background:#103c33!important}
  & :is(input:not([type=range],[type=checkbox]),select,button:not(#settingsClose,#accountClose,#settingsDone)){background:#0a2827!important;color:#fff3cb!important;border:1px solid #648579!important;border-radius:9px!important;box-shadow:none!important;clip-path:none!important}
@@ -41,8 +41,8 @@
 }
 @layer jade{
 #overlay:not(.splash) #dialog:has(> :is(.record-head,.enhance-top),.brief-head){padding-top:0!important}
-#overlay #dialog :is(.record-head,.brief-head,.enhance-top)::before,#accountDialog .account-fixed-head::before{background:#14473c!important}
-#overlay #dialog :is(.brief-head,.enhance-top),#gameSettings output,#gameSettings #settingsTrackList,#gameSettings #settingsTrackToggle,#accountDialog .account-trial-notice,#accountDialog .account-save-note{background:#10362e!important;color:#ffe6a1!important}
+#overlay #dialog :is(.record-head,.brief-head,.enhance-top)::before,#accountDialog:not(.forest-entry) .account-fixed-head::before{background:#14473c!important}
+#overlay #dialog :is(.brief-head,.enhance-top),#gameSettings output,#gameSettings #settingsTrackList,#gameSettings #settingsTrackToggle,#accountDialog:not(.forest-entry) .account-trial-notice,#accountDialog:not(.forest-entry) .account-save-note{background:#10362e!important;color:#ffe6a1!important}
 #overlay #dialog :is(.brief-head,.enhance-top) :is(span,b,small){color:#d6ece2!important}
 #overlay #dialog .hero-switch #closeRecords{background:#ffffff16!important;color:#ffe6a1!important}
 #overlay #dialog .atlas-head svg{color:#69eac4!important}
@@ -54,8 +54,8 @@
 @media(max-width:540px){#overlay:not(.splash) #dialog:not(.hc-play){padding-inline:9px!important}#gameSettings .settings-body{padding:4px!important}}
 }
 @layer jade{
-#accountDialog .account-fixed-head:before,#overlay #dialog.progress-panel .record-head:before{inset:-2px -8px 0!important}
-#accountDialog .account-fixed-head,#overlay #dialog.progress-panel .record-head{background:#14473c!important}
+#accountDialog:not(.forest-entry) .account-fixed-head:before,#overlay #dialog.progress-panel .record-head:before{inset:-2px -8px 0!important}
+#accountDialog:not(.forest-entry) .account-fixed-head,#overlay #dialog.progress-panel .record-head{background:#14473c!important}
 #overlay #dialog :is(.record-head h1,.pause-heading h1):before{font-size:14px!important;width:auto!important;height:auto!important}
 }
 
