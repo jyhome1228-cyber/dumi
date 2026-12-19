@@ -677,15 +677,19 @@ function mountStreet(world,images,active,party){
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');body.className='questBody';talk.append(body)}
    body.innerHTML=`
-    <nav aria-label="대화 상대">${locals.map((l,i)=>'<button data-npc="'+i+'" aria-pressed="'+(owner===i)+'">'+l[2]+(rows.some(v=>v.owner===i&&ready(v))?' ✓':rows[0].stage!=null&&rows[0].owner===i?' ◆':'')+'</button>').join('')}</nav>
+    <nav class="npc-tabs" aria-label="대화 상대">${locals.map((l,i)=>{
+      const owned=rows.filter(v=>v.owner===i),claim=owned.some(ready),paid=owned.length&&owned.every(v=>v.paid);
+      const status=claim?'보상 받기':paid?'완료':owned.some(v=>!v.active)?'새 의뢰':'진행 중';
+      return '<button data-npc="'+i+'" data-quest-state="'+(claim?'ready':paid?'paid':'progress')+'" aria-pressed="'+(owner===i)+'"><span>'+l[2]+'</span><small>'+status+'</small></button>'
+     }).join('')}</nav>
     <div class="story"><img src="assets/village/npc${owner}.webp" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     ${!receipt&&tasks.length>1?'<nav aria-label="대화 주제">'+tasks.map((v,i)=>'<button data-topic="'+i+'" aria-pressed="'+(x===v)+'">'+label(v)+(v.paid?' · 완료':ready(v)?' · 보상 받기':'')+'</button>').join('')+'</nav>':''}
     <div class="objective" aria-live="polite">
-     <small>${receipt?'보상 수령 완료':story?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small>
-     <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)}/${x.goal}</span></div>
+     <div class="quest-meta"><small>${story?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small><span class="quest-status" data-ready="${done}">${receipt||x.paid?'완료':done?'보상 수령 가능':!x.active?'수락 대기':'진행 중'}</span></div>
+     <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
      <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
      ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도'):'자동 진행 · 자유 사냥 제외')+'</small>'}
-     ${x.paid&&!receipt?'':'<output>'+reward+'</output>'}
+     ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
     <footer><button data-service ${!story&&!done&&!x.paid&&!receipt&&service==='chooseStage'?'hidden':''}>${action}</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`

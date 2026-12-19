@@ -949,7 +949,7 @@ function runLootSummary(){
  const list=document.createElement('section')
  list.className='runLoot'
  list.innerHTML='<strong>획득 전리품</strong>'
- if(!rows.length)list.append(state.difficulty==='easy'?'이지 난이도에서는 BP와 경험치만 획득해요.':'이번 모험에서 획득한 전리품이 없어요.')
+ if(!rows.length)return ''
  for(const o of rows){
   const chip=document.createElement('span'),icon=document.createElement(o.art?'img':'i')
   if(o.art)icon.src=o.art
@@ -989,7 +989,12 @@ function renderVictory(sec){
  panel.classList.add('victory-panel');panel.style.setProperty('--victory-light',palette[0]);panel.style.setProperty('--victory-ink',palette[1]);panel.style.setProperty('--victory-paper',palette[2]);
  const art=newMaps[n]?newMaps[n].art:n===6?'v2/frost/8.webp':raid?bossArt(n):jobSprites[DumiRecords.journey(records).form];
  const scene='<img class="victory-scene" src="'+resultLandscape(n)+'" alt="">';
- return {summary:levelNotice(state.journeyReward)+'<div class="victory-hero winHero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>모험 성공! · '+mapLabel(n)+' · '+difficultyName(state.difficulty)+'</span><h1>'+map.name+'</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'숲의 수호자 격파':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+clock(sec)+'</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div><div class="victory-best">최고 기록 <b>'+clock(stageRecords(state.difficulty)?.[n]||sec)+'</b></div>',reward:(state.difficulty!=='easy'?DumiGuardians.reward(records,n):''),unlock:(DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':n<5?'<p class="stage-unlock">STAGE '+(n+1)+' · '+mapConfig(n+1).name+' 도전 가능!</p>':'')};
+ const j=state.journeyReward,exp=j?Math.max(0,j.gain||0):0;
+ const xpLabel=j?.previous===60?'MAX':'+'+(100*exp/DumiRecords.stepXP).toFixed(2)+'%';
+ const next=n<30&&DumiRecords.stageAvailable(records,n+1)&&!window.DumiSave?.guestTrialUsed()?n+1:null;
+ const best=stageRecords(state.difficulty)?.[n]||sec;
+
+ return {summary:levelNotice(state.journeyReward)+'<div class="victory-hero winHero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>모험 성공! · '+mapLabel(n)+' · '+difficultyName(state.difficulty)+'</span><h1>'+map.name+'</h1><b>'+(raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'숲의 수호자 격파':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+clock(sec)+'</b><small>최고 '+clock(best)+'</small></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div><div class="result-exp"><span>획득 경험치</span><b>'+xpLabel+'</b><small>'+exp.toLocaleString('ko-KR')+' EXP</small></div></div>',reward:(state.difficulty!=='easy'?DumiGuardians.reward(records,n):''),next,unlock:DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':''};
 }
 function renderMapLobby(c){c=journeyHero(c);
 
@@ -1060,10 +1065,12 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
  });
 }
 function renderResultLayout(result,nav){
-
-
- const rewards=(result.reward||'')+journeyReport(state.journeyReward)+renderRareLoot();
- return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(mode==='cleared'?runLootSummary():'')+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상'+(mode==='cleared'&&state.difficulty!=='normal'?' <span class="hero-reward-tag">'+difficultyName(state.difficulty)+(state.difficulty==='easy'?' · BP 감소':' ×2')+'</span>':'')+'</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions"><button class="primary" id="mainMenu">메인으로</button><button class="secondary" id="restart">다시 도전</button></div><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></div>';
+ const won=mode==='cleared',next=won&&result.next!=null;
+ const rewards=(result.reward||'')+(won?runLootSummary():journeyReport(state.journeyReward))+renderRareLoot();
+ const main=next?'<button class="secondary" id="mainMenu">마을로</button>':'<button class="primary" id="mainMenu">메인으로</button>';
+ const retry='<button class="secondary" id="restart">다시 도전</button>';
+ const advance=next?'<button class="primary" id="resultNextStage" data-stage="'+result.next+'"><span>다음 스테이지</span><small>'+mapConfig(result.next).name+'</small></button>':'';
+ return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="획득 보상"><h2>획득 보상</h2>'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions'+(next?' has-next':'')+'">'+main+retry+advance+'</div><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></div>';
 }
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){
@@ -1127,6 +1134,11 @@ if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)ret
  else if(name==='cleared'){let sec=Math.max(1,Math.floor(elapsed));if(!bestClear||sec<bestClear){bestClear=sec;try{gameStorage.setItem('dumi-clear-best',bestClear)}catch{}}result=renderVictory(sec)}
  else{const panel=$('dialog');panel.classList.add('victory-panel');panel.style.setProperty('--victory-light','#b5c6a3');panel.style.setProperty('--victory-ink','#24503a');panel.style.setProperty('--victory-paper','#fff6e8');result={summary:levelNotice(state.journeyReward)+'<div class="victory-hero defeat-hero"><img class="victory-character" src="'+jobSprites[DumiRecords.journey(records).form]+'" alt=""><div class="victory-heading"><span>'+mapConfig(state.mapStage).name+' · '+(difficultyName(state.difficulty))+'</span><h1>모험 결과</h1><b>Lv.'+DumiRecords.journey(records).level+' · '+DumiRecords.journey(records).name+'</b></div></div><div class="victory-stats defeat-stats"><div><span>생존 시간</span><b>'+Math.floor(state.time)+'초</b></div><div><span>수집</span><b>'+state.count+'개</b></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div></div>'};}
  const nav='<button class="secondary dialog-records" id="dialogRecords">모험 기록실</button><button class="secondary dialog-records" id="dialogCollection">스탯</button><button class="secondary dialog-records" id="dialogHelp">게임 방법</button>';if(result){html=renderResultLayout(result,nav);if(name==='dead'&&!fieldDefeat)showFailureTitle();else if(name==='cleared')window.DumiAudio?.play('adventure-win')}else if(name!=='ready')html+=nav;$('dialog').innerHTML=html;if(name==='ready')mountLobby(DumiCollection.byId(records.selected));$('dialog').querySelector('[data-guest-signup]')?.addEventListener('click',()=>window.DumiSave.openGuestGate(true));$('dialog').querySelector('[data-guest-login]')?.addEventListener('click',()=>window.DumiSave.openGuestGate());syncLobbyStart();if(window.DumiSave?.guestTrialUsed()&&$('restart'))$('restart').textContent=runOpen?'체험 종료 후 로그인':'로그인하고 다시 도전';$('dialogRecords').onclick=()=>openRecords();$('dialogCollection').onclick=()=>openRecords(result?'stats':'collection');$('dialogHelp').onclick=openHelp;if($('openGear')&&$('openItems')){$('openGear').onclick=()=>DumiMarket.open('gear');$('openItems').onclick=()=>DumiMarket.open(false)}if($('freeField'))$('freeField').onclick=()=>hasMemberAccess()?openFreeField():window.DumiSave?.openGuestGate();if($('lobbyTutorial'))$('lobbyTutorial').onclick=()=>openTutorial(true);if($('lobbyGift'))$('lobbyGift').onclick=()=>hasMemberAccess()?openGift():window.DumiSave?.openGuestGate();updateMemberLocks();if($('chooseCharacter'))$('chooseCharacter').onclick=()=>openRecords('collection');if($('heroStatsOpen'))$('heroStatsOpen').onclick=()=>openRecords('stats');if($('chooseStage'))$('chooseStage').onclick=()=>show('stages');if($('mainMenu'))$('mainMenu').onclick=()=>runOpen?askAdventureExit():returnMain(name==='cleared');if($('start'))$('start').onclick=()=>{if(window.DumiSave?.isRestoring?.()||window.DumiSave?.isBusy())return;if(!window.DumiSave?.isSignedIn()&&window.DumiSave?.guestTrialUsed())window.DumiSave.openGuestGate();else openStageBrief(records.selectedStage,'ready')};if($('restart'))$('restart').onclick=reset;if($('resume'))$('resume').onclick=resume;if($('dialogSettings'))$('dialogSettings').onclick=()=>window.DumiAudio?.openSettings();
+ if($('resultNextStage'))$('resultNextStage').onclick=()=>{
+  const n=Number($('resultNextStage').dataset.stage),grade=state.difficulty;
+  if(runOpen||window.DumiSave?.isBusy()||window.DumiSave?.guestTrialUsed()||!DumiRecords.stageAvailable(records,n))return;
+  returnMain(false);openStageBrief(n,'ready',grade)
+ };
  if($('resultBossBook'))$('resultBossBook').onclick=()=>{bossBookFilter='all';openRecords('bosses')};
  if(name==='cleared')DumiGuardians.bind($('dialog'));
  if(result)DumiHub.result($('dialog'),name==='cleared');
@@ -1161,8 +1173,8 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=30&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='forestReady2',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1',FOREST_BUILD]);
+const FOREST_BUILD='forestBalance3',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};

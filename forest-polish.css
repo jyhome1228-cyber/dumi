@@ -1,0 +1,168 @@
+/* Compact forest result + village quest panels; scoped to current side-view UI. */
+@layer forest-polish {
+html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout{
+ width:min(760px,calc(100vw - 24px))!important;max-width:760px!important;
+ max-height:min(100%,calc(100dvh - 24px))!important;height:auto!important;
+ padding:clamp(10px,1.5vw,18px)!important;box-sizing:border-box!important;
+ overflow:hidden!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;
+ border:5px double #c6ad6c!important;border-image:none!important;border-radius:17px!important;
+ background:linear-gradient(150deg,#19483c,#0b2d26 80%)!important;
+}
+html body #game #overlay #dialog.result-layout .result-scroll{
+ flex:1 1 auto!important;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important;min-height:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#789a87 #0d2c26;padding:0 2px 1px 0!important;
+}
+html body #game #overlay #dialog.result-layout .result-scroll::-webkit-scrollbar{width:5px}
+html body #game #overlay #dialog.result-layout .result-scroll::-webkit-scrollbar-thumb{background:#789a87;border-radius:5px}
+html body #game #overlay #dialog.result-layout .result-scroll>.level-notice{
+ display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;
+ gap:4px 12px!important;margin:0!important;padding:7px 12px!important;text-align:left;
+ font-size:15px!important;line-height:1.35;border-radius:7px;
+}
+html body #game #overlay #dialog.result-layout .level-notice small{font-size:12px!important}
+html body #game #overlay #dialog.result-layout .winHero{
+ height:clamp(96px,17dvh,136px)!important;min-height:0!important;
+ padding:9px 15px!important;gap:12px!important;flex:none;
+}
+html body #game #overlay #dialog.result-layout .winHero .victory-character{
+ width:clamp(70px,18%,126px)!important;max-width:32%!important;height:95%!important;flex:none;
+}
+html body #game #overlay #dialog.result-layout .winHero .victory-heading h1::before{content:none!important;display:none!important}
+html body #game #overlay #dialog.result-layout .winHero .victory-heading h1{
+ font-size:clamp(20px,2.7vw,27px)!important;margin:4px 0!important;line-height:1.2!important;
+}
+html body #game #overlay #dialog.result-layout .winHero .victory-heading :is(span,b){
+ font-size:12px!important;letter-spacing:0!important;line-height:1.35!important;
+}
+html body #game #overlay #dialog.result-layout .victory-stats:has(.result-exp){
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ padding:9px 0!important;margin:0!important;gap:0!important;
+}
+html body #game #overlay #dialog.result-layout .victory-stats>div{
+ min-width:0;min-height:49px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px!important;
+}
+html body #game #overlay #dialog.result-layout .victory-stats b{
+ font-size:clamp(15px,2vw,20px)!important;line-height:1.15!important;word-break:keep-all;overflow-wrap:anywhere;
+}
+html body #game #overlay #dialog.result-layout .victory-stats :is(span,small){
+ color:#c3e1d2!important;font-size:11px!important;line-height:1.2!important;
+}
+html body #game #overlay #dialog.result-layout .victory-stats small{opacity:.9}
+html body #game #overlay #dialog.result-layout .result-rewards{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:0!important}
+html body #game #overlay #dialog.result-layout .result-rewards h2{font-size:14px!important;margin:0!important;padding:0!important;text-align:left}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box:not([data-book=true]){
+ display:grid!important;grid-template-columns:84px minmax(0,1fr)!important;gap:8px!important;
+ align-items:center;padding:8px 10px!important;min-width:0!important;min-height:0!important;margin:0!important;
+}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box>img{
+ height:76px!important;width:100%!important;max-height:76px!important;margin:0!important;object-fit:contain!important;
+}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box>div:not(.draw-actions){
+ min-width:0;display:grid;gap:2px;line-height:1.3;
+}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box :is(span,small){font-size:11px!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box b{font-size:15px!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box .material-mini{width:18px!important;height:18px!important;vertical-align:middle}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box progress{height:6px!important;margin:1px 0!important}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box .draw-actions{grid-column:1/-1;display:flex!important;flex-wrap:wrap;gap:6px}
+html body #game #overlay #dialog.result-layout .guardian-reward.bond-box .draw-actions button{flex:1 1 140px;min-height:40px!important}
+html body #game #overlay #dialog.result-layout .runLoot{padding:7px 9px!important;margin:0!important;gap:6px!important;font-size:12px!important;min-width:0}
+html body #game #overlay #dialog.result-layout .runLoot :is(i,img){width:24px!important;height:24px!important}
+html body #game #overlay #dialog.result-layout .runLoot span{padding:3px 6px!important;max-width:100%;overflow-wrap:anywhere}
+html body #game #overlay #dialog.result-layout .result-footer{
+ flex:none;position:relative;z-index:2;padding:8px 0 0!important;gap:6px!important;background:transparent!important;
+}
+html body #game #overlay #dialog.result-layout .victory-actions.has-next{grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.3fr)!important;gap:6px!important}
+html body #game #overlay #dialog.result-layout .result-footer :is(.victory-actions,.victory-nav) button{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:40px!important;
+ height:auto!important;padding:7px 4px!important;white-space:normal!important;font-size:13px!important;line-height:1.25!important;touch-action:manipulation;
+}
+html body #game #overlay #dialog.result-layout .result-footer .victory-nav button{min-height:34px!important;background:#123a30!important;color:#d4e6db!important;border:1px solid #527c69!important;box-shadow:none!important;font-size:12px!important}
+html body #game #overlay #dialog.result-layout .has-next :is(#mainMenu,#restart){background:linear-gradient(#265548,#14382d)!important;color:#fff3d0!important;border:1px solid #6c9580!important;border-image:none!important;box-shadow:none!important}
+html body #game #overlay #dialog.result-layout #resultNextStage{display:flex!important;flex-direction:column;gap:2px;background:linear-gradient(#fff2ba,#f2b543)!important;color:#14392e!important;border:1px solid #f9e4a5!important;border-image:none!important;text-shadow:none!important;font-weight:800}
+html body #game #overlay #dialog.result-layout #resultNextStage small{font-size:11px;color:#3d492a;line-height:1.2}
+html body #game #overlay #dialog.result-layout .hunt-next{padding:7px 10px;margin:0!important}
+/* The old quest width was content-box; global decorated buttons and grid tracks could
+   expand it past the viewport. Constrain every track, then allow vertical scrolling. */
+html body dialog.localTalk.quests[open]{
+ box-sizing:border-box!important;width:min(640px,calc(100vw - 24px))!important;
+ max-width:calc(100vw - 24px)!important;min-width:0!important;
+ max-height:calc(100dvh - 24px)!important;height:auto!important;min-height:0!important;
+ padding:clamp(12px,2.1vw,20px)!important;margin:auto!important;inset:0!important;
+ grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-content:start!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#789a87 #0d2c26;
+ border:4px double #d8bd79!important;border-image:none!important;border-radius:18px!important;
+ background:linear-gradient(140deg,#19483c,#0a3029 80%)!important;box-shadow:0 12px 40px #041e18aa!important;
+}
+html body dialog.localTalk.quests::before,html body dialog.localTalk.quests::after{content:none!important;display:none!important}
+html body dialog.localTalk.quests *{box-sizing:border-box!important;min-width:0;max-width:100%}
+html body dialog.localTalk.quests #localName{padding:0 48px 0 0!important;font-size:20px!important;align-self:center;line-height:1.3}
+html body dialog.localTalk.quests .bye{
+ width:38px!important;height:38px!important;min-height:38px!important;min-width:38px!important;
+ align-self:center;right:0!important;top:0!important;border:1px solid #527d6b!important;border-image:none!important;border-radius:8px!important;
+ background:#0c3029!important;color:#ffedbe!important;box-shadow:none!important;text-shadow:none!important;display:grid!important;place-items:center;
+}
+html body dialog.localTalk.quests .questBody{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%;max-width:100%;font-size:14px;overflow-wrap:anywhere}
+html body dialog.localTalk.quests .questBody nav,html body dialog.localTalk.quests .questBody footer{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;width:100%!important;
+ min-width:0!important;margin:0!important;padding:0!important;position:static!important;
+}
+html body dialog.localTalk.quests .questBody nav.npc-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body dialog.localTalk.quests .questBody button{
+ display:flex!important;align-items:center;justify-content:center;gap:2px;width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:6px 4px!important;min-height:42px!important;height:auto!important;box-shadow:none!important;border-image:none!important;
+ white-space:normal!important;font-size:13px!important;line-height:1.2!important;text-shadow:none!important;touch-action:manipulation;
+}
+html body dialog.localTalk.quests .questBody button[hidden]{display:none!important}
+html body dialog.localTalk.quests .npc-tabs button{flex-direction:column;min-height:46px!important}
+html body dialog.localTalk.quests .npc-tabs button small{font-size:10px!important;color:#b1d2bf!important;font-weight:600;line-height:1.1}
+html body dialog.localTalk.quests .npc-tabs button[data-quest-state=ready] small{color:#ffdf86!important}
+html body dialog.localTalk.quests .npc-tabs button[data-quest-state=paid] small{color:#80d7a7!important}
+html body dialog.localTalk.quests .npc-tabs button[aria-pressed=true]{border-color:#e1c17a!important;background:#245d4c!important;color:#ffe7a5!important}
+html body dialog.localTalk.quests .questBody .story{
+ grid-template-columns:clamp(70px,22%,128px) minmax(0,1fr)!important;gap:12px!important;
+ padding:12px!important;border-radius:10px!important;align-items:center;
+}
+html body dialog.localTalk.quests .questBody .story>img{width:100%!important;height:clamp(80px,16dvh,128px)!important;max-height:128px!important;object-fit:contain;animation:none}
+html body dialog.localTalk.quests .story b{font-size:17px!important}
+html body dialog.localTalk.quests .story p{font-size:14px!important;line-height:1.45!important;margin:4px 0 0!important;word-break:keep-all;overflow-wrap:anywhere}
+html body dialog.localTalk.quests .objective{display:grid;gap:7px!important;padding:11px 12px!important;border:1px solid #496b59;border-radius:10px!important;min-width:0}
+html body dialog.localTalk.quests .quest-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+html body dialog.localTalk.quests .quest-meta small{font-size:11px!important}
+html body dialog.localTalk.quests .quest-status{font-size:11px;color:#bce8ce;background:#1d4a3c;padding:4px 7px;border-radius:5px}
+html body dialog.localTalk.quests .quest-status[data-ready=true]{color:#ffdd82;background:#514626}
+html body dialog.localTalk.quests .objective .line{align-items:flex-start}
+html body dialog.localTalk.quests .objective .line span{font-variant-numeric:tabular-nums;white-space:nowrap}
+html body dialog.localTalk.quests .objective progress{appearance:none;height:7px!important;width:100%!important;border:0!important;background:#28483e;border-radius:5px;overflow:hidden}
+html body dialog.localTalk.quests .objective progress::-webkit-progress-bar{background:#28483e;border-radius:5px}
+html body dialog.localTalk.quests .objective progress::-webkit-progress-value{background:linear-gradient(90deg,#6bb58d,#a0f0c6);border-radius:5px}
+html body dialog.localTalk.quests .objective progress::-moz-progress-bar{background:#9be7be;border-radius:5px}
+html body dialog.localTalk.quests .objective output{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;padding-top:6px;border-top:1px solid #6c9d7d38;font-size:14px!important}
+html body dialog.localTalk.quests .objective output b{color:#ffe0a0;font-size:15px}
+html body dialog.localTalk.quests .questBody footer{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+html body dialog.localTalk.quests .questBody footer:has(button[hidden]){grid-template-columns:minmax(0,1fr)}
+html body dialog.localTalk.quests .questBody .primary{background:linear-gradient(#fff2b5,#f6c35b)!important;color:#143b2c!important;border:1px solid #ffe4a0!important}
+@media(max-width:480px){
+ html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout{width:calc(100vw - 12px)!important;max-height:calc(100dvh - 16px)!important;padding:9px!important;gap:7px!important}
+ html body #game #overlay #dialog.result-layout .victory-stats:has(.result-exp){grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:5px!important;row-gap:6px!important}
+ html body #game #overlay #dialog.result-layout .victory-stats>div:nth-child(3){border-left:0!important}
+ html body #game #overlay #dialog.result-layout .victory-actions.has-next{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body #game #overlay #dialog.result-layout .victory-actions.has-next #resultNextStage{grid-column:1/-1;grid-row:1}
+ html body dialog.localTalk.quests[open]{width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;padding:10px!important;gap:8px!important}
+ html body dialog.localTalk.quests .questBody{gap:8px!important}
+ html body dialog.localTalk.quests .npc-tabs button{font-size:12px!important;padding:5px 2px!important}
+ html body dialog.localTalk.quests .questBody .story{padding:9px!important;gap:8px!important}
+ html body dialog.localTalk.quests .story p{font-size:13px!important}
+}
+@media(max-height:480px){
+ html body #game #overlay #dialog.result-layout .winHero{height:86px!important}
+ html body #game #overlay #dialog.result-layout .result-footer{gap:4px!important;padding-top:5px!important}
+ html body dialog.localTalk.quests[open]{padding:9px!important;gap:6px!important}
+ html body dialog.localTalk.quests .questBody{gap:6px!important}
+ html body dialog.localTalk.quests .questBody .story>img{height:74px!important}
+}
+
+}

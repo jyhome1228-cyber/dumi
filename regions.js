@@ -104,12 +104,36 @@ function fieldBossArt(stage){
 newMaps[21].mobs=['복실핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
 newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
 
-// Final encounters only. The first 6 stages use their existing field scale.
+// Shared dungeon health and damage budget. Grade does not change reward multipliers.
 function forestFinalHP(stage,difficulty,base){
  const n=Number(stage)
- const factor=({easy:.85,normal:1,hero:1.5,legend:1.85})[difficulty]||1
- if(n<6)return Math.round(.8*Math.ceil(255*1.1**n*(factor>=1.5?1.5:1)))
+ const factor=({easy:.70,normal:1,hero:1.65,legend:2.4})[difficulty]||1
+ if(n<6)return Math.round(360*1.1**n*factor)
  const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
  const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
+ // Preserve later normal raid health; high grades now have distinct curves.
  return Math.round(normal*factor)
+}
+function forestMidHP(stage,difficulty){
+ const factor=({easy:.7,normal:1,hero:1.65,legend:2.4})[difficulty]||1
+ return Math.round(210*1.1**stage*factor)
+}
+// A damage budget applies after criticals and is shared by every projectile of a cast.
+// An overlevelled adventurer can clear early easy/normal stages faster; high grades
+// keep their limits even when gear, collection and evolution bonuses accumulate.
+function forestHitFraction(i,grade,skill,level,stage){
+ const rules=({
+  easy:{mob:[.82,.70,.60],area:.95,mid:.12,final:.085,bossArea:.19},
+  normal:{mob:[.50,.40,.34],area:.72,mid:.075,final:.05,bossArea:.10},
+  hero:{mob:[.28,.23,.19],area:.47,mid:.04,final:.024,bossArea:.054},
+  legend:{mob:[.17,.145,.11],area:.32,mid:.025,final:.014,bossArea:.034}
+ })[grade]||{mob:[.50,.40,.34],area:.72,mid:.075,final:.05,bossArea:.10}
+ const reference=stage<6?5+stage:Math.min(50,5*Math.ceil(stage/5))
+ const growth=grade==='easy'||grade==='normal'?1+Math.min(1.5,Math.max(0,level-reference-5)/16):1
+ const fraction=i>=5?(skill?rules.bossArea:i===5?rules.mid:rules.final):skill?rules.area:rules.mob[i-2]||rules.mob[0]
+ return Math.min(1,fraction*growth)
+}
+function forestHitCap(max,i,grade,skill,level,stage,hits=1){
+ const budget=max*forestHitFraction(i,grade,skill,level,stage);
+ return Math.max(1,hits===1?Math.ceil(budget):Math.floor(budget/Math.max(1,hits)))
 }

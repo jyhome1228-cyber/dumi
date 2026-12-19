@@ -375,7 +375,7 @@ body.mobile-battle>#rewardFeed{left:var(--safe-left);bottom:calc(var(--safe-bott
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='forestReady2',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1',revision]);
+ const revision='forestBalance3',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -404,7 +404,7 @@ body.mobile-battle>#rewardFeed{left:var(--safe-left);bottom:calc(var(--safe-bott
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=forestBalance3"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -517,11 +517,16 @@ for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],receivedDamage=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 // Dungeon mobs use independent HP curves; hero and legend must not share a multiplier.
 function dungeonMobHP(i,stageScale,grade){
- const tier=[30,44,60][i-2]||30;
- const multiplier=({easy:.85,normal:1,hero:1.6,legend:2.4})[grade]||1;
+ const n=Math.max(0,Math.round(Math.log(stageScale)/Math.log(1.1)));
+ // Early normal targets are 2–3 well-aimed basic attacks at Lv.5; retain
+ // the heavier upper-stage curve so even evolved characters have a challenge.
+ const blend=Math.min(1,Math.max(0,(n-5)/5));
+ const low=[26,30,34][i-2]||26,high=[30,44,60][i-2]||30;
+ const tier=low+(high-low)*blend;
+ const multiplier=({easy:.75,normal:1,hero:1.8,legend:2.8})[grade]||1;
  return Math.max(1,Math.round(tier*stageScale*multiplier))
 }
-function spawn(x,f,i){const scale=mapScale*(power>=2?1.5:1);const hp=i===8?(stat("bossHP",99999)||forestFinalHP(routeId,difficulty)):i===5?Math.ceil(120*scale):dungeonMobHP(i,mapScale,difficulty);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=i===8?(stat("bossHP",99999)||forestFinalHP(routeId,difficulty)):i===5?forestMidHP(routeId,difficulty):dungeonMobHP(i,mapScale,difficulty);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=moon?[a+265,a+962,407]:sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=moon?[a+728,a+1238,225]:sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];if(zone){b[2]+=((routeId+j)%5-2)*9;d[2]+=((routeId*3+j)%5-2)*11}floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
@@ -701,11 +706,11 @@ function castDown(){
 }
 // One budget per target and cast, shared by all hits including criticals.
 const bossRules=({
- easy:{ratio:3.7,f:.18,d:1,scale:1},
- normal:{ratio:3.5,f:.14,d:1,scale:1},
- hero:{ratio:3,f:.09,d:.04,scale:.85},
- legend:{ratio:2.75,f:.06,d:.025,scale:.7}
-})[difficulty]||{ratio:3.5,f:.14,d:1,scale:1}
+ easy:{ratio:3.7,f:.19,d:1,scale:1},
+ normal:{ratio:3.5,f:.10,d:1,scale:1},
+ hero:{ratio:3,f:.054,d:.04,scale:.85},
+ legend:{ratio:2.75,f:.034,d:.025,scale:.7}
+})[difficulty]||{ratio:3.5,f:.10,d:1,scale:1}
 // Budget each volley as a whole so extra projectiles cannot multiply every perk.
 function finalHit(e,raw,scaled){
  const legend=difficulty==='legend', hits=scaled?[1,2,4,6][form]:form+1;
@@ -730,13 +735,18 @@ function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
  return dungeonIncomingDamage(points,difficulty,def,source?.i>=5)
 }
-function hitFoe(e,base,scaled=false,cap=Infinity){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
- base=Math.round(base);if(e.i>=5){base=Math.max(1,Math.round(base*bossRules.scale));cap=Math.min(cap,Math.floor(e.max*(scaled?bossRules.f:bossRules.d)))}
- if(e.i===8&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
- const critical=Math.random()<.2,damage=Math.min(e.hp,cap,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
+ base=Math.round(base);
+ if(e.i>=5)base=Math.max(1,Math.round(base*bossRules.scale));
+ if(!endless)cap=Math.min(cap,forestHitCap(e.max,e.i,difficulty,scaled,heroLv,routeId,volleyHits));
+ // Late raid compression remains in place; early hero/legend use the new fixed
+ // cast budget instead of the former tiny per-hit compression.
+ if(e.i===8&&routeId>=6&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
+ const critical=Math.random()<.2,raw=(critical?2:1)*(e.guard>t?Math.ceil(base*.3):base);
+ const damage=Math.min(e.hp,cap,endless?Math.min(raw,(critical?2:1)*Math.floor(e.max*.65)):raw)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62,t,String(damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
@@ -838,8 +848,8 @@ function castArea(){
  for(const e of targets){
   if(form===1&&e.i<5)e.bound=t+1
   const total=volley*(e.i>=5?bossRules.ratio:finisherRatio)
-  const limit=e.i>=5?Math.floor(e.max*bossRules.f):Infinity
-  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:e.i>=5?Math.floor(limit*(j+1)/hits)-Math.floor(limit*j/hits):Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
+  const limit=endless?Infinity:Math.floor(e.max*forestHitFraction(e.i,difficulty,true,heroLv,routeId))
+  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:Number.isFinite(limit)?Math.max(1,Math.floor(limit*(j+1)/hits)-Math.floor(limit*j/hits)):Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
  }
 }
 const autoBtn=$('#mendAuto'),danger=$('#danger')
@@ -893,7 +903,7 @@ function skillTick(dt){
   const q=casts[j]
   if(t<q.end)continue
   casts.splice(j,1)
-  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap)
+  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap,q.slot===1?[1,2,4,6][form]:form+1)
  }
 }
 let lastSkillHud=-Infinity
@@ -2062,7 +2072,7 @@ function step(dt){
  const selected=candidates.length?candidates.slice(0,form===2?4:1):[null]
  for(const e of selected)for(let j=0;j<=form;j++){
   const at=t+.05*j
-  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,cap:e&&e.i>=5&&bossRules.d<1?Math.floor(e.max*bossRules.d/(form+1)):Infinity,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power:basicPower})
+  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,cap:Infinity,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power:basicPower})
  }
  }
  for(let e of foes){

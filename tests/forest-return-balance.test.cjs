@@ -40,7 +40,7 @@ console.log('PASS: viewport return, delayed resize, battle and zoom guards');
 const balanceCode=field.slice(field.indexOf('function dungeonMobHP('),field.indexOf('function spawn(x,f,i)'));
 const balance=vm.runInNewContext(balanceCode+'\ndungeonMobHP');
 const grades=['easy','normal','hero','legend'];
-assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[26,37,51],[30,44,60],[48,70,96],[72,106,144]]);
+assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[20,23,26],[26,30,34],[47,54,61],[73,84,95]]);
 for(let stage=0;stage<=30;stage++){
  const scale=1.1**stage;
  for(const i of [2,3,4]){
@@ -54,6 +54,35 @@ for(let stage=0;stage<=30;stage++){
  }
 }
 console.log('PASS: 31 stage curves, 3 tiers, 4 distinct difficulty levels');
+// Verify actual shared HP and after-critical budgets, including overlevelled builds.
+const regional=fs.readFileSync('regions.js','utf8');
+const curves=vm.runInNewContext(regional+'\n;({forestFinalHP,forestMidHP,forestHitFraction,forestHitCap})');
+const {forestFinalHP:finalHP,forestMidHP:midHP,forestHitCap:hitCap}=curves;
+const stage=2,lv=5,scale=1.1**stage;
+const hp=[2,3,4].map(i=>balance(i,scale,'normal'));
+// Level 5 with four attack points; criticals and collection bonuses never bypass the ceiling.
+assert.deepEqual(hp.map((n,i)=>Math.ceil(n/Math.min(14,hitCap(n,i+2,'normal',false,lv,stage)))),[3,3,3]);
+assert.deepEqual(hp.map((n,i)=>Math.ceil(n/hitCap(n,i+2,'normal',false,lv,stage))),[2,3,3]);
+assert(hp.every((n,i)=>hitCap(n,i+2,'normal',true,lv,stage)<n),'F cannot one-shot normal mobs');
+for(let n=0;n<=30;n++){
+ const mid=grades.map(g=>midHP(n,g)),final=grades.map(g=>finalHP(n,g));
+ assert(mid.every((v,i)=>!i||v>mid[i-1]),'mid boss grades must differ');
+ assert(final.every((v,i)=>!i||v>final[i-1]),'final boss grades must differ');
+}
+const boss=finalHP(stage,'normal');
+assert(Math.ceil(boss/hitCap(boss,8,'normal',false,lv,stage))>=19,'final boss requires approximately 20 basic volleys even with stacked attack');
+assert(Math.ceil(boss/hitCap(boss,8,'normal',true,lv,stage))>=10,'F has a distinct full-cast ceiling');
+for(const grade of ['hero','legend']){
+ for(const hits of [1,2,4,6]){
+  const h=finalHP(stage,grade),budget=hitCap(h,8,grade,true,60,stage,hits);
+  assert(budget*hits<=Math.ceil(h*curves.forestHitFraction(8,grade,true,60,stage)));
+ }
+ assert.equal(hitCap(boss,8,grade,false,5,stage),hitCap(boss,8,grade,false,60,stage),'hard grades do not lose their caps when overlevelled');
+}
+assert(hitCap(boss,8,'normal',false,30,stage)>hitCap(boss,8,'normal',false,lv,stage),'normal retains meaningful growth');
+assert(field.includes('const damage=Math.min(e.hp,cap,'),'critical damage is subject to the final cap');
+console.log('PASS: Lv.5 stage 2 mobs, boss cast budgets, all 31 boss curves and evolved builds');
+
 
  
 // Low difficulty still has real contact damage even with very high defense.
