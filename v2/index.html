@@ -376,7 +376,7 @@ body.mobile-battle #vitals .meter i{transition:none}
 <script src="../adventure-exit.js?v=compact19"></script><script src="../monster-art.js?v=paintOnly104"></script><script src="../regions.js?v=reefBalance4"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
-const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run')
+const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
 // Reuse the lobby audio mixer: music volume changes do not affect combat SFX.
 (function bindBattleMusic(){
  try{
