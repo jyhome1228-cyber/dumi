@@ -789,7 +789,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
   const [kind,name]=r.split(', ')
-  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i===6||i===7?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=6?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
+  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=6?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
  }).join('')
  p.innerHTML=head+'<div class="atlas">'+(world?future?plans:'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
@@ -799,7 +799,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  if(!world)$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;
-  if(+b.dataset.zone>=8){renderStages(true,true,+b.dataset.zone-8);p.scrollTop=0;return}
+  if(+b.dataset.zone>=6)return;
   atlasRegion=+b.dataset.zone;
   if(atlasRegion<6){const lo=starts[atlasRegion],hi=starts[atlasRegion+1],current=records.selectedStage;
   atlasStage=current>=lo&&current<hi?current:Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>allowed(n)&&!cleared(n))??lo}
