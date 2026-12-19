@@ -442,7 +442,7 @@ function mountStreet(world,images,active,party){
  talk.innerHTML='<img alt=""><strong id="localName"></strong><p></p><button class="bye" aria-label="닫기">×</button><button class="visit"></button>';
  const localStyle=document.createElement('style');
  localStyle.textContent=`
- .scene .local{position:absolute;top:77.9%;transform:translate(-50%,-100%);width:clamp(46px,3.45%,104px);height:clamp(46px,10.4%,108px);padding:0;background:none;border:0;box-shadow:none;z-index:1;touch-action:manipulation;overflow:visible}
+ .scene .local{outline:none!important;-webkit-tap-highlight-color:transparent;position:absolute;top:77.9%;transform:translate(-50%,-100%);width:clamp(46px,3.45%,104px);height:clamp(46px,10.4%,108px);padding:0;background:none;border:0;box-shadow:none;z-index:1;touch-action:manipulation;overflow:visible}
  .local img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:center bottom;filter:drop-shadow(0 3px 2px #10281a85);animation:localBreath 3.4s ease-in-out var(--delay) infinite;pointer-events:none}
  .local span{position:absolute;top:103%;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #cda968;border-radius:12px;color:#fff2c8;background:#082e2bf2;font:bold clamp(11px,1vw,14px)/1.4 system-ui;padding:1px 8px}
  .local:is(:hover,:focus-visible) span{color:#382412;background:#ffe59a}
