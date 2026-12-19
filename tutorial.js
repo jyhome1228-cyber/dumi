@@ -23,7 +23,7 @@ const forestGuide=(()=>{
   main{background:linear-gradient(120deg,#fff6d9,#f8e4b7);color:#173d32;border-radius:12px;padding:15px}section img{width:64px;height:62px;object-fit:contain}h2{font-size:clamp(18px,4.7vw,23px);line-height:1.25;margin:0}small{color:#766134;font-size:12px}p{margin:0;padding:9px 0;border-top:1px solid #a480483d}p:last-child{padding-bottom:0}section{margin-bottom:10px}b{font-weight:850;color:#006046}footer{margin-top:14px}.gold{flex:1}output{display:block;font-size:12px;color:#ffd89a;margin:4px 0}output:empty{display:none}
   @media(max-width:410px),(max-height:520px){article{font-size:14px;padding:12px}main{padding:11px}section img{width:46px;height:46px}nav{margin:8px 0;gap:3px}nav button{font-size:11px}p{padding:7px 0}footer{margin-top:9px}}
   @media(max-height:480px) and (min-width:640px){article{padding:8px}header .guide-actions button{min-height:44px}section img{display:none}section{margin:0}h2{font-size:17px}small{display:none}p{padding:4px}main{padding:7px}nav{margin:4px 0}button{min-height:34px}.end{margin:0}}
-  main{padding:10px;overflow:hidden}
+  main{padding:10px;overflow:hidden}.quest-colors{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;padding:8px 2px 2px;grid-column:1/-1}.quest-colors b{width:100%}.quest-colors i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:6px}
   .scene{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(#062e3252,#092c2470),url(v2/forest.webp) center 66%/cover,#17534a}
   canvas{display:block;width:100%;aspect-ratio:600/220}
   .track{height:4px;background:#092922}.track i{display:block;background:#ffda76;height:100%;transform-origin:left}
@@ -162,6 +162,9 @@ const forestGuide=(()=>{
    const [topic,title,...tips]=pages[i]
    cancelAnimationFrame(frame);playing=false;elapsed=0;step=-1
    q('main').innerHTML='<div class="controls"><h2>'+title+'</h2><button class="play">재생</button><button class="restart">처음부터</button></div><div class="scene"><canvas width="1200" height="440" aria-label="'+topic+' 시범"></canvas><div class="track"><i></i></div></div><div class="cue"><b></b><span></span></div><details><summary>'+(i===5?'소환·뽑기 확률 보기':'자세히 보기')+'</summary>'+tips.map(t=>'<p>'+t+'</p>').join('')+'</details>'
+   if(i===0){
+    const legend=document.createElement('div');legend.className='quest-colors';legend.innerHTML='<b>퀘스트 표시</b><span><i style="background:#168951"></i>초록 · 새 퀘스트</span><span><i style="background:#737d77"></i>회색 · 진행 중</span><span><i style="background:#dca02b"></i>금색 · 보상 받기</span>';q('main').append(legend)
+   }
    ctx=q('canvas').getContext('2d');ctx.scale(2,2)
    play=q('.play');bar=q('.track i');caption=q('.cue span');keycap=q('.cue b')
    play.onclick=toggle

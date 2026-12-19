@@ -711,7 +711,7 @@ function updateDrops(){
   if(t-o.pull<(reduced?.09:.32))return true
   pickupFlash(o)
   if(o.i<5)return false
-  const saved=linked?o.scroll?parent.forestAlbum.collect(o.scroll):parent.DumiBag?.collect(o.i):''
+  const saved=linked&&o.scroll?parent.forestAlbum.collect(o.scroll):''
   let msg
   if(o.i===5){p.hp=maxHP;msg='HP 회복'}
   else if(o.i===6){mp=maxMP;msg='MP 회복'}
@@ -830,7 +830,21 @@ function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
  return dungeonIncomingDamage(points,difficulty,def,source?.i>=5)
 }
-function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
+function alertBoss(e){
+ if(e.i!==5&&e.i!==8||e.hp<=0||e.aggro)return;
+ e.aggro=true;
+ // Preserve stage gates but allow an engaged boss to pursue across the accessible ground.
+ e.f=[0,e===mid?2920:L,584];
+}
+function bossChase(e,target,dt){
+ const dist=target-e.x,stop=65;
+ if(Math.abs(dist)<=stop)return 0;
+ e.dir=Math.sign(dist);
+ const speed=(e.i===5?178:156)*(e.enraged?1.18:1);
+ return e.dir*Math.min(Math.abs(dist)-stop,speed*dt);
+}
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
+ alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
@@ -1251,13 +1265,13 @@ function frontierFight(e,dist){
  e.next=at+(e.enraged?1.65:2.35)
  const mark=(kind,x,r,h,delay=0,v=0,duration=.28)=>hazards.push({e,kind,x,r,h,at:at+delay,end:at+delay+duration,v})
  if(e.skill===2){
-  const center=clamp(p.x,5100,L-100),sign=center>e.start?-1:1
+  const center=clamp(p.x,e.f[0]+100,e.f[1]-100),sign=center>e.start?-1:1
   if(sky){
-   const x=clamp(center+sign*120,5100,L-100)
+   const x=clamp(center+sign*120,e.f[0]+100,e.f[1]-100)
    mark('sanctuary',x,96,600,0,sign*78,1.35)
 
   }else{
-   mark('sanctuary',clamp(center+sign*128,5100,L-100),88,600)
+   mark('sanctuary',clamp(center+sign*128,e.f[0]+100,e.f[1]-100),88,600)
    if(star)mark('sanctuary',center,86,600,1.45)
   }
  }else if(!e.skill&&(!chief||routeId!==15)){
@@ -1292,7 +1306,7 @@ function mirrorFight(e,dist){
  e.slam=t+(collapse?1.8:1.1)
  e.next=e.slam+(e.enraged?1.55:2.2)
  if(collapse){
-  hazards.push({e,kind:'sanctuary',x:clamp(p.x+Math.sign(dist||1)*145,e.start-380,e.start+220),r:85,h:600,at:e.slam,end:e.slam+.28})
+  hazards.push({e,kind:'sanctuary',x:clamp(p.x+Math.sign(dist||1)*145,e.f[0]+45,e.f[1]-45),r:85,h:600,at:e.slam,end:e.slam+.28})
  }else{
   for(const k of [-1,0,1]){
    const at=e.slam+(clone?0:(k+1)*.27)
@@ -2188,7 +2202,7 @@ function step(dt){
  if(!thunderTemple&&!lava&&(routeId===13?e.i===3:routeId===12?e.i===2:e.i===4)&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
- if(close)e.dir=Math.sign(dist)||e.dir
+ if(close||boss&&e.aggro)e.dir=Math.sign(dist)||e.dir
  else if(Math.abs(e.x-e.start)>65||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
  }
  let speed=whaleGarden&&e.i===3?.72:bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
@@ -2214,7 +2228,10 @@ function step(dt){
    }
   }
  if(sunset)speed=e.i===3?1.18:e.i===4?.7:e.i===2?1+.32*Math.sin(t*4+e.start):1
- if(!(e.bound>t)&&!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
+ if(boss&&e.aggro){
+  // Hit flashes must not permanently stun-lock pursuit; attack windups still stop movement.
+  if(!(e.bound>t)&&!e.slam&&!(e.guard>t)&&!(e.impact>t))e.x=clamp(e.x+bossChase(e,p.x,dt),e.f[0]+30,e.f[1]-30)
+ }else if(!(e.bound>t)&&!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
  e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:sunset?665*Math.sin(Math.PI*clamp((e.rush-t)/.41,0,1)):425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
  e.travel=(e.travel||0)+Math.abs(e.x-prevX);e.moving=Math.min(1,Math.abs(e.x-prevX)/(dt*55||1))
  let slam=false
@@ -2262,7 +2279,7 @@ function step(dt){
   }
  }else{
   e.slam=t+.92;e.launchX=e.x;e.face=Math.sign(p.x-e.x)||e.dir
-  e.targets=e===mid?[e.skill===1?clamp(p.x,2250,2870):p.x]:e.skill===0?[p.x-230,p.x,p.x+230]:[e.x-154,e.x,e.x+154]
+  e.targets=e===mid?[e.skill===1?clamp(p.x,e.f[0]+45,e.f[1]-45):p.x]:e.skill===0?[p.x-230,p.x,p.x+230]:[e.x-154,e.x,e.x+154]
  }
  }
  if(e===mid&&e.skill===1&&e.slam){

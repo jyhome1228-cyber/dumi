@@ -445,10 +445,7 @@ function settleForestItems(result){
  delete state.pendingForest
  if(!pending)return
  if(result!=='cleared'&&result!=='dead'){state.pickedItems={};return}
- for(const [id,n] of Object.entries(pending.items)){
-  const bag=records.forestItems??={}
-  bag[id]=(Number(bag[id])||0)+n
- }
+ // Retired generic scroll pickups are no longer credited.
  for(const [id,n] of Object.entries(pending.scrolls)){
   const album=records.mobAlbum??={}
   const row=album[id]??={owned:false,pieces:0}
@@ -1713,10 +1710,10 @@ let missionOnly=false;
 function missionReady(){
  return ['missions','weekly'].some(tab=>DumiProgress.entries(records,tab).some(x=>x.ready))
 }
-function openMissions(){
+function openMissions(preferredTab){
  if(giftBusy||runOpen)return;
  missionOnly=true;
- progressTab=DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records,'missions').some(x=>x.ready)?'weekly':'missions';
+ progressTab=['missions','weekly'].includes(preferredTab)?preferredTab:DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records,'missions').some(x=>x.ready)?'weekly':'missions';
  progressNotice='';show('progress')
 }
 function closeProgress(){if(!giftBusy)show(missionOnly?'ready':'gift')}
@@ -1912,17 +1909,10 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
 
 ;
 const DumiBag=(()=>{
- const titles={15:'새잎 소환서',16:'푸른 고래 소환서',17:'검은 고래 소환서',18:'해골 소환서',19:'왕관 소환서'}
+ // Legacy generic scrolls are intentionally excluded from the live bag.
+ const titles={}
  let panel=null,lastFocus,timer
- function collect(i){
-  if(!titles[i])return '';if(state.pendingForest){const items=state.pendingForest.items;items[i]=(items[i]||0)+1;state.pickedItems[i]=(state.pickedItems[i]||0)+1;return titles[i]+' +1'}
-  const bag=records.forestItems??={}
-  bag[i]=(Number(bag[i])||0)+1
-  const run=state.pickedItems??={}
-  run[i]=(run[i]||0)+1
-  if(!DumiRecords.save(gameStorage,records))return '저장 실패 · 보관함 확인'
-  return titles[i]+' +1'
- }
+ function collect(){return ''}
  function close(){
   if(!panel)return
   clearInterval(timer);panel.close?.();panel.remove();panel=null;lastFocus?.focus?.()
@@ -1979,17 +1969,19 @@ const DumiBag=(()=>{
    const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
    find('footer b').textContent=fmt(Math.min(100000000,(records.bp||0)+(state.fieldSession?0:pending)))
    find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
-   const scrolls=window.forestAlbum?.inventory()||[];const key=JSON.stringify([state.pendingForest,records.forestItems,scrolls,records.fieldBag])
+   const scrolls=window.forestAlbum?.inventory()||[]
+   const trophies=DumiMarket.bossItems().filter(o=>o.boss>=6&&o.boss<=20)
+   // These ordinary drops are still issued by current mission rewards.
+   const rewards=DumiMarket.items.filter(o=>/^drop\d\d$/.test(o.id)&&(o.id==='drop01'||[3,4,5,6].includes((Number(o.id.slice(4))-1)%6+1)))
+   const pieces=Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)
+   const key=JSON.stringify([scrolls,records.fieldBag,pieces.map(g=>[g.id,g.pieces])])
    if(stamp===key)return
-   stamp=key;items=scrolls
-   for(const [id,name] of Object.entries(titles)){
-    const i=+id,n=(records.forestItems?.[i]||0)+(state.pendingForest?.items[i]||0)
-    if(n>0)items.push({name,n,i,group:'소환서',desc:'마을 소환에서 1장씩 사용',got:live||field?state.pickedItems?.[i]:0})
-   }
-   for(const o of DumiMarket.bossItems()){
+   stamp=key;items=[...scrolls]
+   for(const o of [...trophies,...rewards]){
     const n=records.fieldBag?.[o.id]||0
-    if(n>0)items.push({name:o.name,n,i:o.id,group:'전리품',desc:o.source+' · 장비 재료',art:o.art})
+    if(n>0)items.push({name:o.name,n,i:o.id,group:'전리품',desc:o.boss?o.source+' · 전리품':'모험 보상 아이템',art:o.art})
    }
+   for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.art})
    tab(current)
   }
   function tab(group){
