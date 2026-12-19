@@ -39,3 +39,30 @@ html body #game #overlay #dialog.stage-panel .isles button[data-zone]:nth-child(
 #dialog.stage-panel .atlas-tools #atlasGo:disabled{border-radius:10px!important;border:1px solid #517164!important;background:#23433c!important;color:#c6dbcf!important;clip-path:none!important}
 #dialog.stage-panel .atlas-head{border-color:#ffdf9138!important}
 }
+
+/* Align the desaturated layer with the shared 4 by 2 world illustration. */
+#game #dialog .isles button[data-zone][data-preview]{filter:none}
+#game #dialog .isles button[data-zone][data-preview]::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url(world-isles.webp?v=110) var(--ix) 0/400% 200% no-repeat;
+ filter:grayscale(1);mask-image:radial-gradient(ellipse 47% 38% at var(--x,50%) calc(var(--y,73%) - 18%),#000 66%,transparent 100%);
+}
+#game #dialog .isles button[data-preview]:nth-child(n+5)::before{background-position-y:100%}
+#game #dialog .isles [data-preview] .stage-range{background:#343735;color:#fff}
+#game #dialog .trail [data-preview] .landmark,
+#game #dialog .atlas-detail[data-preview] .atlas-scene{filter:grayscale(1)}
+#game #dialog .atlas-detail[data-preview] #atlasGo:disabled{opacity:1;cursor:not-allowed;background:#494d4a;color:#fff;border-color:#686861}
+@media(min-width:691px),(orientation:landscape){
+ html body #game #overlay #dialog.stage-panel .isles button[data-preview]{overflow:visible!important}
+ #game #dialog .isles button[data-preview]:nth-child(n+5)::before{
+  top:-20%;background-size:400% 166.66667%;
+  mask-image:radial-gradient(ellipse 46% 32% at var(--x,50%) calc(var(--y,50%) * .83333 + 1%),#000 68%,transparent 100%);
+ }
+}
+@media(max-width:690px) and (orientation:portrait){
+ #game #dialog .isles button[data-zone][data-preview]::before{mask-image:none}
+}
+#game #dialog .isles button[data-zone][data-preview]:nth-child(n+9)::before{
+ inset:0;background:url(forest-row.webp) var(--ix) center/400% 100% no-repeat;
+ mask-image:radial-gradient(ellipse 50% 43% at 50% 43%,#000 70%,transparent);
+}
