@@ -360,6 +360,33 @@ function mountStreet(world,images,active,party){
   sprite.alt=hero.name;
   actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
  }).catch(()=>{sprite.src=images[1]});
+ const locals=[
+  [.181,'상인','듀베리','오늘 아침에 딴 열매야. 거래소에 또 뭐가 들어왔는지 볼래?','거래소','openMarket'],
+  [.317,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
+  [.454,'탐험가','듀로','지도에 다음 길을 표시해 뒀어. 어느 숲부터 가 볼까?','던전 탐험','chooseStage'],
+  [.672,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses']
+ ];
+ const talk=document.createElement('dialog');
+ talk.className='localTalk';talk.setAttribute('aria-labelledby','localName');
+ talk.innerHTML='<img alt=""><strong id="localName"></strong><p></p><button class="bye" aria-label="닫기">×</button><button class="visit"></button>';
+ const localStyle=document.createElement('style');
+ localStyle.textContent=`
+ .scene .local{position:absolute;top:77.9%;transform:translate(-50%,-100%);width:clamp(46px,3.45%,104px);height:clamp(46px,10.4%,108px);padding:0;background:none;border:0;box-shadow:none;z-index:1;touch-action:manipulation;overflow:visible}
+ .local img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:center bottom;filter:drop-shadow(0 3px 2px #10281a85);animation:localBreath 3.4s ease-in-out var(--delay) infinite;pointer-events:none}
+ .local span{position:absolute;top:103%;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #cda968;border-radius:12px;color:#fff2c8;background:#082e2bf2;font:bold clamp(11px,1vw,14px)/1.4 system-ui;padding:1px 8px}
+ .local:is(:hover,:focus-visible) span{color:#382412;background:#ffe59a}
+ @keyframes localBreath{50%{transform:scale(.987,1.027)}}
+ @media(prefers-reduced-motion:reduce){.local img{animation:none}}
+ .localTalk{position:fixed;inset:0;margin:auto;width:min(390px,92vw);max-height:90dvh;border:2px solid #e4c37e;border-radius:18px;background:linear-gradient(145deg,#1b5343,#062c29);box-shadow:inset 0 0 0 4px #0d352c,inset 0 0 0 5px #9b8755;color:#fff5dc;padding:24px;display:none;grid-template-columns:27% 1fr;gap:10px 16px;align-items:center;text-align:left;letter-spacing:-.03em}
+ .localTalk[open]{display:grid}.localTalk::backdrop{background:#021b1aa8}
+ .localTalk img{width:100%;grid-row:1/3}.localTalk strong{color:#ffe192;font-size:18px;padding-right:30px}
+ .localTalk p{font:500 15px/1.55 system-ui;margin:0;word-break:keep-all}
+ .localTalk .bye{position:absolute;top:9px;right:9px;width:44px;height:44px;background:none;border:none;box-shadow:none;font-size:23px;padding:0}
+ .localTalk .visit{grid-column:1/-1;background:linear-gradient(#fff2b3,#f3b945);color:#273521;min-height:44px;margin-top:6px;text-shadow:none}
+ `;
+ root.append(localStyle,talk);
+ talk.querySelector('.bye').onclick=()=>talk.close();
+ talk.onkeydown=e=>e.stopPropagation();
  const bg=q('.sky');
  bg.onload=()=>{
   if(!world.isConnected)return;
@@ -417,7 +444,7 @@ function mountStreet(world,images,active,party){
    if(y>.61){y=.61;vy=Math.min(0,vy)}
   }
   let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
-  const can=()=>active()&&!document.querySelector('dialog[open]:not(#dialog)');
+  const can=()=>!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
@@ -445,6 +472,21 @@ function mountStreet(world,images,active,party){
    if(id==='draw'||id==='album')return forestAlbum.open(id==='draw')
    document.getElementById(id)?.click()
   }
+  locals.forEach(([u,role,name,line,action,id],i)=>{
+   const el=document.createElement('button');
+   el.className='local';el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
+   el.setAttribute('aria-label',role+' '+name+'와 대화');
+   el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+name+'</span>';
+   if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
+   el.onclick=()=>{
+    if(!can())return;
+    stop();talk.querySelector('img').src=el.querySelector('img').src;
+    talk.querySelector('strong').textContent=role+' '+name;talk.querySelector('p').textContent=line;
+    const visit=talk.querySelector('.visit');visit.textContent=action;
+    visit.onclick=()=>{talk.close();open(id)};talk.showModal()
+   };
+   scene.insertBefore(el,shade)
+  });
   function interact(){if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')}
   function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
   world.addEventListener('villagejump',jump,opt);q('.fieldJump').onclick=jump;
