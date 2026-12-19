@@ -185,6 +185,19 @@ const VillageMissions=(()=>{
  return {run,list,act,indicator,ensureFirst}
 })()
 
+// Only actionable tasks are shown, not general affordability or automatic evolution.
+function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
+ const stats=DumiStats.points(r).left;
+ const guardians=Array.from({length:31},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
+ const exchange=guardians.filter(g=>g.pieces>=g.need).length;
+ const bossActions=guardians.filter(g=>g.pieces>=g.need||g.attempts>0||g.owned&&g.level<10&&g.pieces>0).length;
+ return {
+  stats:{n:stats,description:'배분할 스탯 포인트'},
+  draw:{n:album.scrolls+exchange,description:'소환할 수 있는 몬스터 및 보스'},
+  bosses:{n:bossActions,description:'수집 또는 성장 가능한 보스'},
+  album:{n:album.exchanges,description:'재료로 교환 가능한 몬스터'}
+ };
+}
 function mountStreet(world,images,active,party){
  const host=document.createElement('div');
  host.style.cssText='display:block!important;position:absolute!important;inset:0!important;z-index:100!important;width:100%!important;height:100%!important;pointer-events:auto!important;overflow:hidden!important';
@@ -361,13 +374,18 @@ function mountStreet(world,images,active,party){
  }
   :host(:not([data-touch-controls])) .view> :is(.move,.fieldJump){display:none!important}
  @media(max-width:850px){:host(:not([data-touch-controls])) .view>footer{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:680px}}
+
+ .view>footer button[data-open]{position:relative;overflow:visible}
+ .view>footer .menu-notice{position:absolute;z-index:2;top:4px;right:4px;width:19px;height:19px;border-radius:50%;background:#e36b48;border:1px solid #ffe5b0;color:#fffaf0;box-shadow:0 1px 4px #08261990;display:grid;place-items:center;font:800 10px/1 system-ui;letter-spacing:-.06em;pointer-events:none;text-shadow:none;font-variant-numeric:tabular-nums}
+ .view>footer .menu-notice[hidden]{display:none!important}
+ @media(pointer:coarse),(max-width:850px){.view>footer .menu-notice{top:2px;right:2px;width:16px;height:16px;font-size:9px}}
  </style>
  <div class="view"><button type="button" class="fieldJump" aria-label="점프, 다시 누르면 이단 점프" style="z-index:4"><span aria-hidden="true">↑</span>점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="townOpen">마을 지도</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
- <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'">'+emblem(i)+label+'</button>').join('')}</footer>
+ <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'" data-menu-label="'+label+'">'+emblem(i)+label+'<span class="menu-notice" aria-hidden="true" hidden></span></button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위 또는 대각선 위로 점프, 아래로 내려가기" role="group"><span class="dirUp">⌃</span><span class="dirLeft">‹</span><span class="dirRight">›</span><span class="dirDown">⌄</span><i></i></div></div>
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
@@ -692,7 +710,18 @@ function mountStreet(world,images,active,party){
   const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,firstTask,travel);root.append(questActions)
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.stage===0){if(talk.open)talk.close();return startFirstForest()}if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
+  function refreshMenuNotices(){
+   const counts=townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
+   root.querySelectorAll('.view>footer button[data-open]').forEach(button=>{
+    const badge=button.querySelector('.menu-notice'),action=counts[button.dataset.open],n=Math.max(0,Math.floor(action?.n||0));
+    const text=n>99?'99+':String(n),label=button.dataset.menuLabel+(n?' · '+action.description+' '+n+'개':'');
+    if(badge.hidden!==(n===0))badge.hidden=n===0;
+    if(badge.textContent!==text)badge.textContent=text;
+    if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.title=label}
+   })
+  }
   function mark(){
+   refreshMenuNotices();
    const rows=VillageMissions.list(records),first=rows[0],pending=rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length
    const starter=first.id==='firstForest',done=starter&&first.count>=first.goal;
    firstTask.hidden=!starter
@@ -997,6 +1026,9 @@ const forestAlbum=(()=>{
   records.mobAlbum=copy.mobAlbum
   const run=state.pickedItems??={};run[m.id]=(run[m.id]||0)+1
   return m.name+' 소환서 +1'
+ }
+ function actionCounts(){
+  return {scrolls:pool.filter(m=>read(m).tries>0).length,exchanges:pool.filter(m=>read(m).pieces>=20).length}
  }
  function inventory(){
   const amount=m=>Number(read(m).tries)+(state.pendingForest?.scrolls[m.id]||0);return pool.filter(m=>amount(m)>0).map(m=>({name:m.name+' 소환서',n:amount(m),i:m.id,hue:m.hue,group:'소환서',desc:'마을 소환대에서 '+m.name+' 소환 · 성공률 30%',got:state.pickedItems?.[m.id]}))
@@ -1469,7 +1501,7 @@ button:disabled{opacity:.6}option{background:#143934}
   d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;pendingPublish?.();pendingPublish=null;d.remove()}
   sync();document.body.append(d);d.showModal()
  }
- return {open,source,collect,inventory,luckyDraw,setAttack}
+ return {open,source,collect,inventory,actionCounts,luckyDraw,setAttack}
 })()
 window.forestAlbum=forestAlbum
 
