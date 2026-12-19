@@ -336,7 +336,7 @@ function mountStreet(world,images,active,party){
  button:hover,button:focus-visible,.near{color:#fff4bf;background:linear-gradient(#0e995f,#07583c);outline:2px solid #ffe39c;outline-offset:1px}
  .view,.scene,.sky,.shade{position:absolute;inset:0;overflow:hidden}
  .view{background:#234f34}.scene{inset:auto;top:0;left:0;will-change:transform}
- .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:contrast(1.035)}@media(min-width:1024px){.sky{filter:url(#townDetail) contrast(1.025)}}
+ .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:none}
  .shade{pointer-events:none;background:linear-gradient(#04261e4a,transparent 17%,transparent 81%,#04281ed9)}
  .door{position:absolute;top:49%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
  .door:after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#f6da8a}
@@ -427,7 +427,7 @@ function mountStreet(world,images,active,party){
  @media(max-width:790px),(max-height:450px){header .hero{--size:40px;grid-template-columns:var(--size) 110px;gap:2px 9px;padding:6px 9px}.hero b{font-size:13px}.hero b span,.hero small,.hero em{font-size:10px}.hero i{height:6px}}
  @media(max-width:340px){header .hero{grid-template-columns:110px}.hero .portrait{display:none}}
  </style>
- <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><svg width="0" height="0" aria-hidden="true"><filter id="townDetail" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 12 -1 0 -1 0" divisor="8" edgeMode="duplicate"/></filter></svg><img class="sky" alt=""><div class="light"></div>
+ <div class="view"><button class="fieldJump" style="z-index:4">점프</button><div class="scene"><img class="sky" alt=""><div class="light"></div>
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
@@ -809,8 +809,11 @@ function mountStreet(world,images,active,party){
   }
   frame(last)
  };
- bg.onerror=()=>mountVillage(world,images,active,party,true);
- bg.src='assets/village/canopy.webp';
+ bg.onerror=()=>{
+  bg.onerror=()=>mountVillage(world,images,active,party,true);
+  bg.src='assets/village/canopy.webp';
+ };
+ bg.src='assets/village/canopy-hd.webp';
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
