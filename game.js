@@ -804,7 +804,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  ]
  const plans=future?'<div class="new-forests"><nav>'+upcoming.map(([kind,name],i)=>'<button type="button" data-forest="'+i+'" aria-pressed="'+(i===forest)+'">'+name+'<small>Lv.'+DumiRecords.regionLevels[i+8]+'</small></button>').join('')+'</nav><section><div class="forest-view" style="--x:'+(forest%2?99.6:0.4)+'%;--y:'+(forest>1?99.6:0.4)+'%"></div><div class="route"><small>공개 예정　·　Lv.'+DumiRecords.regionLevels[forest+8]+'부터</small><h2>'+upcoming[forest][0]+' · '+upcoming[forest][1]+'</h2><p>'+upcoming[forest][2]+'</p><ol>'+paths[forest].map((title,j)=>'<li><b>'+(41+forest*5+j)+'</b>'+title+(j===4?'<strong>'+upcoming[forest][3]+'</strong>':'')+'</li>').join('')+'</ol></div></section></div>':''
 
- const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div>'+(future?'<button id="forecast">‹ 세계 지도</button>':'')+'<button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div>'+(future?'<button id="forecast">‹ 세계 지도</button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기" title="세계 지도로 뒤로가기">←</button>')+'<button class="record-close" id="closeStages" aria-label="닫기">×</button></div>';
  const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
  const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
@@ -816,7 +816,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  if(future)p.querySelectorAll('[data-forest]').forEach(btn=>btn.onclick=()=>{renderStages(true,true,+btn.dataset.forest);p.querySelector('[aria-pressed=true]').focus({preventScroll:true})})
  if(future)$('forecast').onclick=()=>{renderStages(true);const zone=p.querySelector('[data-zone="'+(8+forest)+'"]');zone.focus({preventScroll:true});zone.scrollIntoView({block:'nearest'})}
  $('closeStages').onclick=()=>show('ready')
- if(!world)$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}
+ if(!world)$('atlasBack').onclick=$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;p.querySelector('[data-zone="'+atlasRegion+'"]').focus({preventScroll:true})}
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;
   if(+b.dataset.zone>=6)return;
