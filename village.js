@@ -967,7 +967,7 @@ button:disabled{opacity:.6}option{background:#143934}
 .album .tabs{background:#072a25;border:1px solid #608574;padding:4px}
 .album .tabs button{color:#e2f4e8;background:linear-gradient(#27574e,#163e38);border:1px solid #477167;word-break:keep-all}
 .album .tabs button[aria-pressed=true],.album #act:enabled,.album header #book{background:linear-gradient(#fff5bb,#ffdb79 53%,#ecae40);color:#17392e;border:1px solid #ffe49c;box-shadow:inset 0 1px #fffbd3,0 2px 4px #001c1880}
-.album header button:not(#book){height:36px;min-height:36px;width:36px;flex:none;border-image:none;border-radius:9px}
+.album header button[aria-label="닫기"]{display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;padding:0;border:1px solid #bda66d;border-image:none;border-radius:8px;background:#10352e;color:#ffedbd;font:650 26px/1 system-ui;box-shadow:inset 0 1px #f6dea326;touch-action:manipulation}.album header button[aria-label="닫기"]:hover{background:#29584b;border-color:#ffe1a1;filter:none}.album header button[aria-label="닫기"]:focus-visible{outline:2px solid #ffe1a1;outline-offset:3px}
 .album section{background:radial-gradient(ellipse at 50% 36%,#215b4d,#092c29 65%)}
 .album .altar img{width:82%;height:78%}
 .album .tray nav button{position:relative}
