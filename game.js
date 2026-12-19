@@ -1844,7 +1844,7 @@ const DumiBag=(()=>{
   const combat=!!frame||mode==='running'
   const d=panel=document.createElement(combat?'div':'dialog')
   d.id='dyumiBag';d.setAttribute('aria-label','아이템 보관함')
-  d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(390px,94vw);max-height:94dvh;border:2px solid #c7ab64;border-radius:19px;background:#113532;color:#fff5da;box-shadow:0 15px 56px #001e2977;overflow:auto;touch-action:pan-y'
+  d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(390px,94vw);max-height:94dvh;border:2px solid #c7ab64;border-radius:19px;background:linear-gradient(145deg,#174f42,#082922);color:#fff5da;box-shadow:0 15px 56px #001e2977;overflow:auto;touch-action:pan-y'
   if(combat){
    d.setAttribute('role','region')
    d.style.cssText+=';z-index:2147483646;inset:clamp(54px,20vh,150px) auto auto 12px;margin:0;width:min(310px,56vw);max-height:55dvh;pointer-events:auto'
@@ -1870,7 +1870,7 @@ const DumiBag=(()=>{
   .note{margin-top:10px;font-size:12px;line-height:1.6;min-height:40px}strong{display:block;font-size:14px}
   footer{padding:12px 16px;color:#c3e7d8}footer b{color:#ffdd84;font-size:17px}
   @media(max-height:490px){.grid{max-height:29dvh;grid-template-columns:repeat(6,1fr)}header,footer{padding:5px 12px}article{padding:7px 10px}.note{margin-top:4px}nav{padding-bottom:4px}}
-  main{background:linear-gradient(145deg,#174f42,#082922);box-shadow:inset 0 0 0 2px #ffdc9044;border-radius:16px;padding:5px}
+  main{background:transparent;box-shadow:none;padding:5px}
   header{color:#ffe6a1}header:before{content:'◆';color:#69eac4;margin-right:6px}header button{margin-left:auto}
   article{background:#0a2827;color:#fff6d5;border:1px solid #ad985c;border-radius:12px}
   .grid>*{background:linear-gradient(#28564d,#143934);border-color:#517164}
