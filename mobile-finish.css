@@ -1,0 +1,156 @@
+/* Mobile finish: one header rhythm, thumb-safe lobby and a bounded scrollable atlas. */
+@layer mobile-finish {
+html body:has(#game.map-lobby-context #overlay:not(.hidden)){
+ --lobby-header:70px!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header{
+ box-sizing:border-box!important;height:var(--lobby-header)!important;min-height:var(--lobby-header)!important;
+ padding:4px max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left))!important;
+ background:#14382e!important;border-bottom:1px solid #779b8055!important;gap:8px!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand{
+ min-width:0!important;height:58px!important;flex:none!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand-logo{
+ width:150px!important;height:58px!important;max-width:none!important;object-fit:contain!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right{
+ align-items:center!important;gap:6px!important;min-width:0!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right :is(.life-hud,.bp-hud,#soundMute,#audioToggle,#accountOpen,#guestExitOpen):not([hidden]){
+ height:40px!important;min-height:40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding:0 9px!important;gap:5px!important;border:1px solid #8a9e76!important;border-image:none!important;border-radius:7px!important;
+ background:#12382f!important;box-shadow:none!important;text-shadow:none!important;clip-path:none!important;
+ color:#f7ecd0!important;white-space:nowrap!important;line-height:1!important;flex-shrink:0!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right .bp-hud{
+ border-color:#b6a06a!important;background:#0d2c25!important;color:#eacb82!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right :is(#soundMute,#audioToggle,#accountOpen,#guestExitOpen)::before,
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right :is(#soundMute,#audioToggle,#accountOpen,#guestExitOpen)::after{
+ content:none!important;display:none!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header #audioToggle b{
+ display:grid!important;place-items:center!important;font-size:0!important;line-height:1!important;
+ color:#e3d3a4!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header #audioToggle svg{
+ display:block!important;width:18px!important;height:18px!important;flex:none!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .best-stat{
+ font-size:12px!important;gap:4px!important;color:#b8d0be!important;font-weight:600!important;
+}
+html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .best-stat b{color:#f6f0dc!important}
+@media (max-width:760px) and (orientation:portrait){
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)){
+  --lobby-header:calc(98px + env(safe-area-inset-top,0px))!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header{
+  flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;
+  padding:max(3px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand{height:46px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand-logo{width:130px!important;height:46px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right{
+  flex:0 0 42px!important;max-width:100%!important;width:100%!important;gap:4px!important;
+  overflow:auto hidden!important;justify-content:safe center!important;scrollbar-width:none!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right :is(.life-hud,.bp-hud,#soundMute,#audioToggle,#accountOpen,#guestExitOpen):not([hidden]){
+  padding:0 6px!important;height:38px!important;min-height:38px!important;font-size:11px!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right #soundMute{min-width:38px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right #audioToggle{min-width:44px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right #accountOpen{
+  max-width:74px!important;display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right .best-stat{
+  flex-direction:column!important;justify-content:center!important;line-height:1.1!important;gap:2px!important;font-size:10px!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right #bpCount{font-size:16px!important}
+
+}
+@media (orientation:landscape) and (max-height:550px){
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)){
+  --lobby-header:52px!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header{
+  flex-direction:row!important;gap:8px!important;padding:2px max(8px,env(safe-area-inset-right)) 2px max(8px,env(safe-area-inset-left))!important;
+ }
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand{height:45px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .brand-logo{width:112px!important;height:45px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden)) > header .header-right{
+  flex:0 1 auto!important;width:auto!important;justify-content:flex-start!important;overflow:auto hidden!important;gap:4px!important;
+ }
+}
+@media (max-width:360px) and (orientation:portrait){
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right{gap:3px!important;justify-content:safe center!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right :is(.life-hud,.bp-hud,#audioToggle,#accountOpen,#guestExitOpen):not([hidden]){padding:0 4px!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header #audioToggle span{display:none!important}
+ html body:has(#game.map-lobby-context #overlay:not(.hidden))>header #audioToggle{min-width:38px!important}
+}
+
+/* Match the actual visual viewport on Safari for the lobby AND its dungeon overlay. */
+html:has(body.touch-device #game.map-lobby-context #overlay:not(.hidden)){overflow:hidden!important}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden)){
+ height:var(--dumi-visible-height,100dvh)!important;min-height:0!important;overflow:hidden!important;
+}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>main.wrap{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ margin:0!important;padding:0!important;width:100%!important;
+ height:calc(var(--dumi-visible-height,100dvh) - var(--dumi-lobby-head,var(--lobby-header)))!important;
+ min-height:0!important;max-height:none!important;overflow:hidden!important;
+}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>main.wrap>#game{
+ height:100%!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;
+}
+html body #game:has(#dialog.stage-panel.atlas-compact),html body #game #overlay:has(#dialog.stage-panel.atlas-compact),
+html body #game #overlay #dialog.stage-panel.atlas-compact{
+ touch-action:pan-y!important;
+}
+html body #game #overlay:not(.splash):has(#dialog.stage-panel.atlas-compact){
+ padding:6px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact:has(.atlas){
+ width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;
+ border:1px solid #c6ad73!important;border-image:none!important;border-radius:10px!important;box-shadow:none!important;
+ padding:8px!important;gap:0!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head{
+ flex:0 0 auto!important;min-height:44px!important;gap:7px!important;margin:0 0 6px!important;padding:0 0 5px!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head h1{
+ font-size:clamp(15px,4vw,18px)!important;line-height:1.15!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas-head .atlas-progress{margin-left:auto!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact>.atlas:has(.isles){
+ display:block!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important;
+ touch-action:pan-y!important;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#bca66b #153b31;
+ -webkit-overflow-scrolling:touch;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){
+ box-sizing:border-box!important;padding:3px!important;align-items:stretch!important;
+ grid-template-rows:none!important;grid-auto-rows:clamp(104px,24vw,148px)!important;gap:0!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]:nth-child(n){
+ box-sizing:border-box!important;aspect-ratio:auto!important;height:100%!important;min-height:0!important;
+ padding:0 3px 3px!important;touch-action:pan-y!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone]::before{inset:0 0 5px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .island{
+ font-size:clamp(13px,3.8vw,19px)!important;line-height:1.1!important;padding:3px 0!important;gap:1px!important;
+}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .island small{font-size:11px!important}
+html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[data-zone] .stage-range{font-size:10px!important}
+@media (orientation:portrait) and (max-width:650px){
+ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  /* The first six playable regions fit on typical phones; future regions remain scrollable. */
+  grid-auto-rows:clamp(100px,calc((var(--dumi-visible-height,100dvh) - var(--dumi-lobby-head,var(--lobby-header,98px)) - 90px - env(safe-area-inset-bottom,0px))/3),160px)!important;
+ }
+}
+@media (orientation:landscape){
+ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles:has([data-zone]){
+  grid-auto-rows:clamp(100px,38dvh,155px)!important;
+ }
+}
+}

@@ -461,6 +461,56 @@ function mountStreet(world,images,active,party){
 @media(max-height:510px){.welcomeBody{gap:8px}.welcomeBody .welcomeHero{grid-template-columns:64px 1fr}.localTalk .welcomeHero img{height:64px}.welcomeBody .startGift{padding:4px 0}}
 @media(max-width:500px),(max-height:510px){.localTalk.quests{padding:13px;gap:6px}.questBody{gap:7px;font-size:14px}.questBody .story,.questBody .objective{padding:10px}.questBody .story p{font-size:14px}.questBody button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.localTalk.quests *{animation:none!important}}
+
+/* Mobile finishing: real street (shadow DOM), not the hidden legacy lobby. */
+@media(pointer:coarse),(max-width:850px){
+ .view{--edge:max(9px,env(safe-area-inset-left,0px));--right:max(9px,env(safe-area-inset-right,0px));
+  --bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(74px,20vw,94px);--jump:clamp(50px,14vw,66px);--menu-height:101px;
+ }
+ .view>header{box-sizing:border-box;inset:8px var(--right) auto var(--edge);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:7px;align-items:center}
+ .view>header .hero{--size:34px;grid-template-columns:var(--size) minmax(0,1fr);width:100%;max-width:190px;min-width:0;min-height:64px;gap:2px 6px;padding:6px 8px;border-radius:9px;border-color:#b2c39b;box-shadow:0 2px 7px #04271d66}
+ .view>header .hero .portrait{display:grid;height:var(--size);box-shadow:0 0 0 1px #284c3c,0 0 0 2px #c8b77e}
+ .view>header .hero .portrait:after{display:none}
+ .view>header .hero b{font-size:12px;min-width:0;gap:3px}
+ .view>header .hero b span{font-size:10px;padding:1px 4px}
+ .view>header .hero :is(small,em){font-size:10px;line-height:1.2}
+ .view>header .hero i{height:5px;box-shadow:none}
+ .view>header>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0;width:100%}
+ .view>header>div button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;height:44px;padding:4px 3px;gap:2px;border-radius:7px;border-color:#87a995;box-shadow:none;font-size:11px;line-height:1.2;white-space:normal;word-break:keep-all}
+ .view>header>div button[data-open="chooseStage"]{display:none}
+ .view>header>div button[data-open="start"]{background:linear-gradient(#287353,#14513c);border-color:#e3cb88;color:#fff7d7}
+ .questActions{top:80px;left:max(9px,env(safe-area-inset-left,0px));right:max(9px,env(safe-area-inset-right,0px));max-width:none;transform:none;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+ .questActions .questTab{min-height:44px;padding:5px 10px;font-size:11px;border-radius:7px;border-color:#9eb496;background:#173e32e8;box-shadow:none;touch-action:manipulation}
+ .questActions .firstTask:not([hidden]){max-width:min(210px,70%);min-width:0;gap:1px;padding:5px 8px;border-radius:7px}
+ .questActions .firstTask strong{font-size:11px}
+ .questActions .firstTask :is(small,span){font-size:10px}
+ .view>footer{padding:4px;gap:3px;border:1px solid #bda96f;border-radius:9px;box-shadow:0 2px 8px #062b2366}
+ .view>footer button:nth-child(n){min-height:44px;height:44px;border-radius:6px;border:1px solid #73938655;background:#174437b8;box-shadow:none;gap:3px;font-weight:700;font-size:clamp(10px,2.75vw,12px)}
+ .view>footer button svg{width:18px;height:18px;stroke:#e8d8a4;stroke-width:1.65;filter:none}
+ .view>footer button[data-open="chooseStage"]{border-color:#c4ad72;background:#245741}
+ .view .stick{width:var(--stick);border-color:#d1c391;box-shadow:0 2px 6px #082b2266}
+ .view .stick span{font-size:19px}
+ .view>.fieldJump{width:var(--jump);height:var(--jump);bottom:calc(var(--bottom) + var(--menu-height) + 8px + (var(--stick) - var(--jump))/2);font-size:11px;min-height:44px;border-width:1.5px;box-shadow:0 2px 6px #082b2266}
+ .view>.fieldJump span{font-size:21px}
+}
+@media(pointer:coarse) and (orientation:landscape),(max-width:850px) and (orientation:landscape){
+ .view{--stick:clamp(70px,21dvh,90px);--jump:clamp(48px,15dvh,62px)}
+ .view>header{grid-template-columns:minmax(0,170px) minmax(0,170px);justify-content:space-between}
+ .view>header .hero{min-height:60px}
+ .questActions{top:76px}
+ .view>.fieldJump{bottom:calc(var(--bottom) + (var(--stick) - var(--jump))/2)}
+}
+@media(pointer:coarse) and (orientation:landscape) and (min-width:720px),(max-width:850px) and (orientation:landscape) and (min-width:720px){
+ .questActions{top:12px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 370px);justify-content:center;flex-wrap:wrap}
+ .questActions .firstTask:not([hidden]){max-width:100%}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .view>header .hero{--size:28px;padding:5px 6px;gap:2px 4px}
+ .view>header .hero b{font-size:11px}
+ .view>header .hero b span{font-size:9px}
+ .view>header>div button{font-size:10px}
+}
+
  `;
  root.append(localStyle,talk);
  talk.querySelector('.bye').onclick=()=>talk.close();

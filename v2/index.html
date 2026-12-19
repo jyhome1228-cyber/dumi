@@ -362,6 +362,94 @@ body.mobile-battle>#rewardFeed{left:var(--safe-left);bottom:calc(var(--safe-bott
 @media(prefers-reduced-motion:reduce){#rewardFeed>div{animation:rewardFeedOut .01s linear 2.8s both}}
 </style>
 <div id="rewardFeed" aria-hidden="true"></div>
+<style id="mobile-battle-finish">
+/* Mobile HUD finishing pass. Shared row metrics keep rewards, HP/MP, automation
+   and controls separate even when Safari changes its visible viewport. */
+body.mobile-battle{
+ --control-size:clamp(76px,20.5vw,104px);
+ --edge:10px;
+ --safe-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px));
+ --safe-left:max(var(--edge),calc(env(safe-area-inset-left,0px) + 5px));
+ --safe-right:max(var(--edge),calc(env(safe-area-inset-right,0px) + 5px));
+ --hud-gap:7px;--auto-height:44px;--vital-height:30px;
+ --hud-center:calc(var(--control-size) + max(var(--safe-left),var(--safe-right)) + 10px);
+ --vital-bottom:var(--safe-bottom);
+ --auto-bottom:calc(var(--vital-bottom) + var(--vital-height) + var(--hud-gap));
+ --feed-bottom:calc(var(--auto-bottom) + var(--auto-height) + var(--hud-gap));
+}
+body.mobile-battle>nav{left:var(--safe-left);top:max(8px,env(safe-area-inset-top,0px));max-width:calc(100% - var(--safe-left) - var(--safe-right) - 150px)}
+body.mobile-battle>nav article.waypoint{min-height:44px;padding:5px 7px;gap:2px;border-radius:7px;border-color:#d0bf86;box-shadow:0 2px 5px #062a2166}
+body.mobile-battle>nav .waypoint small{gap:4px;justify-content:flex-start;font-size:10px;letter-spacing:.045em}
+body.mobile-battle>nav .waypoint b{font-size:13px;line-height:1.18}
+body.mobile-battle>aside{right:var(--safe-right);top:max(8px,env(safe-area-inset-top,0px));gap:5px}
+body.mobile-battle>aside button{box-sizing:border-box;min-width:44px;width:auto;min-height:44px;height:44px;padding:0 6px;border-radius:7px;border-color:#96ad93;background:#12392eea;box-shadow:0 2px 5px #062a2166;font-size:12px}
+body.mobile-battle>aside #battleMusic:not([hidden]){min-width:44px;padding:0 5px;gap:3px}
+body.mobile-battle>aside #battleMusic span{font-size:15px}
+body.mobile-battle>aside #battleMusic b{font-size:10px}
+body.mobile-battle>aside #exit{border-color:#c2ad75}
+body.mobile-battle>#vitals{
+ bottom:var(--vital-bottom);height:var(--vital-height);width:calc(100% - var(--hud-center) - var(--hud-center));max-width:460px;
+ flex-direction:row;gap:5px;padding:4px 5px;border-radius:7px;border-color:#c7b37a;
+ background:#103a30eb;box-shadow:0 2px 6px #03271d75;z-index:3;
+}
+body.mobile-battle>#vitals .meter{box-sizing:border-box;flex:1;width:auto;min-width:0;height:20px;line-height:18px;font-size:11px;font-weight:800;border-radius:10px;white-space:nowrap}
+body.mobile-battle>#vitals .meter span{z-index:1}
+body.mobile-battle>#mobileAuto{
+ bottom:var(--auto-bottom);height:var(--auto-height);width:calc(100% - var(--hud-center) - var(--hud-center));max-width:460px;
+ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:5px;align-items:stretch;
+}
+body.mobile-battle>#mobileAuto button{
+ box-sizing:border-box;min-height:44px;height:44px;border-radius:7px;gap:3px;padding:2px 3px;
+ font-size:11px;font-weight:700;line-height:1.15;box-shadow:0 2px 4px #082b2260;
+}
+body.mobile-battle>#mobileAuto .auto-skills{gap:5px;min-width:0}
+body.mobile-battle>#mobileAuto .auto-skills button{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px 4px}
+body.mobile-battle>#mobileAuto :is(#huntAuto,#mobileMend,#areaAuto)[aria-pressed=false]{background:#183a31ed;border-color:#9caa8c}
+body.mobile-battle>#mobileAuto :is(#huntAuto,#mobileMend,#areaAuto)[aria-pressed=true]{background:#205743f5;border-color:#aed9b0}
+body.mobile-battle>#mobileAuto .auto-state{font-size:10px;font-variant-numeric:tabular-nums}
+body.mobile-battle>#skills [data-k="KeyD"]{width:var(--control-size);height:var(--control-size);border:2px solid #e4d6a1;box-shadow:0 0 0 2px #153d318f,0 3px 8px #082b2260}
+body.mobile-battle>#skills [data-k="KeyD"] b{bottom:7px}
+body.mobile-battle>#skills [data-k="KeyD"] b::after{font-size:13px}
+body.mobile-battle>#mobileJump{--jump-size:clamp(48px,13.8vw,64px);border-width:1.5px}
+body.mobile-battle>#mobileJump span{font-size:21px}
+body.mobile-battle>#mobileJump b{font-size:11px}
+body.mobile-battle>#mobileStick .stick-ring{border-color:#c8c497;box-shadow:0 0 0 2px #153d3199,0 3px 8px #082b2260}
+body.mobile-battle>#rewardFeed{
+ left:var(--safe-left);bottom:var(--feed-bottom);z-index:3;gap:2px;max-width:calc(100% - var(--safe-left) - var(--safe-right));
+ font:750 11px/1.35 system-ui,sans-serif;text-shadow:0 1px 3px #001b18,0 0 5px #001b18;
+}
+body.mobile-battle>#rewardFeed>div{padding:2px 6px;background:#0b2c25cc;border-radius:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
+@media(orientation:portrait){
+ body.mobile-battle{
+  --auto-bottom:calc(var(--safe-bottom) + var(--control-size) + var(--hud-gap));
+  --vital-bottom:calc(var(--auto-bottom) + var(--auto-height) + var(--hud-gap));
+  --feed-bottom:calc(var(--vital-bottom) + var(--vital-height) + var(--hud-gap) + 3px);
+ }
+ body.mobile-battle>#vitals,body.mobile-battle>#mobileAuto{width:min(460px,calc(100% - var(--safe-left) - var(--safe-right)))}
+ body.mobile-battle>#mobileJump{right:calc(var(--safe-right) + var(--control-size) + 8px);bottom:calc(var(--safe-bottom) + (var(--control-size) - var(--jump-size))/2)}
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top,0px)) + 52px)}
+}
+@media(orientation:landscape){
+ body.mobile-battle{--control-size:clamp(70px,22dvh,100px);--edge:10px}
+ body.mobile-battle>nav{max-width:28vw}
+ body.mobile-battle>#mobileJump{--jump-size:clamp(44px,14dvh,58px);bottom:calc(var(--safe-bottom) + var(--control-size) + 8px)}
+ body.mobile-battle>#rewardFeed{left:50%;transform:translateX(-50%);max-width:calc(100% - var(--hud-center) - var(--hud-center));align-items:center}
+}
+@media(orientation:portrait) and (max-width:360px){
+ body.mobile-battle{--edge:7px;--control-size:76px}
+ body.mobile-battle>nav{max-width:calc(100% - var(--safe-left) - var(--safe-right) - 146px)}
+ body.mobile-battle>aside{gap:3px}
+ body.mobile-battle>nav .waypoint b{font-size:12px}
+ body.mobile-battle>nav .waypoint small{font-size:9px}
+ body.mobile-battle>#mobileAuto button{font-size:10px}
+}
+@media(orientation:landscape) and (max-width:660px){
+ body.mobile-battle{--control-size:70px;--edge:8px}
+ body.mobile-battle>#mobileAuto .auto-skills button{flex-direction:column;gap:1px}
+}
+
+</style>
 <style>
 #forestProtectionNotice{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;width:max-content;max-width:90vw;color:#f5ffdf;text-shadow:0 2px 5px #052a1b,0 0 17px #1b8154;animation:forestProtectNotice 2.2s ease both}
 #forestProtectionNotice b{display:block;font:900 clamp(24px,3.3vw,42px)/1.2 system-ui;letter-spacing:-.035em;color:#fff4bc}
