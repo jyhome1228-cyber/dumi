@@ -10,7 +10,26 @@
  function clearedCount(records){return Array.from({length:30},(_,i)=>i+1).filter(n=>stageCleared(records,n)).length}
  const empty=()=>({version:1,pendingCrystals:0,lastHiddenBoss:null,discovered:[0],highest:1,runs:[],totalRuns:0,clears:0,bestTime:0,bestKills:0,bestDrops:0,bestClear:0,clearedStages:0,selectedStage:0,selectedDifficulty:"normal",stageTimes:{},heroStageTimes:{},easyStageTimes:{},legendStageTimes:{},relics:{},bp:0,enhancements:{},fieldBag:{},fieldSeen:{},gearOwned:{},gearSlots:{},whaleTickets:0,whaleShards:0,whaleTrials:0,whaleOwned:0,dragonOwned:0,dragonTrials:0,theWhaleOwned:0,theDragonOwned:0,equippedDuvk:"",duvkPaint:{},dailyClaimDate:"",onlineDay:"",onlineSeconds:0,onlineClaims:0,onlineClaimDate:"",bossDefeats:{}});
  function read(storage){let v=empty();try{let raw=JSON.parse(storage.getItem(KEY)||'null');if(raw&&raw.version===1){Object.assign(v,raw);v.discovered=[...new Set([0,...(Array.isArray(raw.discovered)?raw.discovered.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[])])];v.runs=Array.isArray(raw.runs)?raw.runs.filter(r=>r&&typeof r==='object'&&typeof r.date==='string'&&Number.isFinite(Date.parse(r.date))&&['cleared','dead','abandoned'].includes(r.result)).slice(0,30).map(r=>({...r,level:Math.max(1,num(r.level,12)),time:num(r.time),kills:num(r.kills),count:num(r.count),mapStage:num(r.mapStage??1,30)})):[];for(const k of ['totalRuns','clears','bestTime','bestKills','bestDrops','bestClear'])v[k]=num(v[k]);v.highest=Math.max(1,num(v.highest,12));v.clearedStages=raw.clearedStages==null?(v.clears>0?1:0):num(raw.clearedStages,20);v.selectedStage=normalizeStageSelection(v,raw.selectedStage??(v.clears>0?Math.min(20,v.clearedStages+1):0));v.bp=raw.bp==null?num(v.runs.reduce((sum,r)=>sum+r.kills,0)):num(raw.bp);v.enhancements=Object.create(null);for(const [id,lv] of Object.entries(raw.enhancements||{})){if(/^[a-z0-9-]{1,40}$/.test(id))v.enhancements[id]=num(lv,10)}v.relics={};for(let n=6;n<=24;n++)v.relics[n]=relicTotal(raw,n);delete v.equippedRelic;v.stageTimes={};for(let st=0;st<=30;st++){let t=num(raw.stageTimes?.[st]);if(t&&(st>=6||st<=v.clearedStages))v.stageTimes[st]=t}if(v.clearedStages&&!v.stageTimes[1]&&!raw.heroStageTimes?.[1]&&!raw.easyStageTimes?.[1]&&!raw.legendStageTimes?.[1]&&v.bestClear)v.stageTimes[1]=v.bestClear;}const easyTimes={};for(let n=0;n<=30;n++){const t=num(v.easyStageTimes?.[n]);if(t)easyTimes[n]=t}v.easyStageTimes=easyTimes;const legendTimes={};for(let n=0;n<=30;n++){const t=num(v.legendStageTimes?.[n]);if(t)legendTimes[n]=t}v.legendStageTimes=legendTimes;v.selectedDifficulty=v.selectedDifficulty==="easy"?"easy":v.selectedDifficulty==="legend"?"legend":v.selectedDifficulty==="hero"?"hero":"normal";const heroTimes={};for(let n=0;n<=30;n++){const t=num(v.heroStageTimes?.[n]);if(t)heroTimes[n]=t}v.heroStageTimes=heroTimes;v.pendingCrystals=num(v.pendingCrystals,999999);v.lastHiddenBoss=typeof v.lastHiddenBoss==='string'?v.lastHiddenBoss:null;migrateBag(v);v.dailyClaimDate=typeof v.dailyClaimDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.dailyClaimDate)?v.dailyClaimDate:"";for(const k of ["whaleTickets","whaleShards","whaleTrials","whaleOwned","dragonOwned","dragonTrials","theDragonOwned"])v[k]=num(v[k]);normalizeDuvk(v);normalizeOnline(v);normalizeBosses(v);v.bestDrops=Math.max(v.bestDrops,num(storage.getItem('dumi-drops-best')));let old=num(storage.getItem('dumi-clear-best'));if(old)v.bestClear=v.bestClear?Math.min(v.bestClear,old):old;}catch{}return v}
- function save(storage,records){try{syncRelics(records);storage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
+ // Save the outcome exactly once, but keep the live record unchanged until the reveal.
+ // An incidental autosave must not overwrite the already-persisted outcome.
+ let pendingReward=null;
+ function rewardPending(){return !!pendingReward}
+ function save(storage,records){if(pendingReward?.storage===storage)return false;try{syncRelics(records);storage.setItem(KEY,JSON.stringify(records));return true}catch{return false}}
+ function stageReward(storage,owner,next){
+  if(pendingReward)return null;
+  let snapshot;
+  try{snapshot=JSON.parse(JSON.stringify(next))}catch{return null}
+  if(!save(storage,snapshot))return null;
+  const changes=Object.fromEntries(Object.entries(snapshot).filter(([k,v])=>JSON.stringify(owner[k])!==JSON.stringify(v)));
+  const transaction={storage};pendingReward=transaction;
+  return function publish(){
+   if(pendingReward!==transaction)return false;
+   Object.assign(owner,changes);pendingReward=null;
+   const counter=root.document?.getElementById('bpCount');
+   if(counter)counter.textContent=Number(owner.bp||0).toLocaleString('ko-KR');
+   return true
+  }
+ }
  function discover(records,level,index){let changed=level>records.highest||!records.discovered.includes(index);records.highest=Math.max(level,records.highest);for(let i=0;i<=index;i++)if(!records.discovered.includes(i))records.discovered.push(i);return changed}
  const rewardMultiplier=s=>["hero","legend"].includes(s?.difficulty)?2:1;
  const bossBP=stage=>stage>=16&&stage<=30?800:stage>=11&&stage<=15?500:300;
@@ -152,5 +171,5 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)

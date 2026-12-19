@@ -879,12 +879,14 @@ const forestAlbum=(()=>{
   const d=document.createElement('dialog');d.id='forestAlbum'
   d.style.cssText='position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(680px,96vw);max-height:94dvh;padding:0;border:clamp(14px,3vw,24px) solid transparent;border-image:var(--dumi-frame) 68 fill stretch;border-radius:0;background:transparent;color:#13422e;overflow:auto;overscroll-behavior:contain;filter:drop-shadow(0 8px 12px #062b2066)'
   document.body.append(d);const root=d.appendChild(document.createElement('div')).attachShadow({mode:'open'})
-  d.onclose=()=>d.remove()
+  let pendingPublish=null
+  d.onclose=()=>{pendingPublish?.();pendingPublish=null;d.remove()}
+  d.oncancel=e=>{if(busy)e.preventDefault()}
   let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,choice=-1,msg='',busy=false,scroll=0,result=null
   const pic=m=>'<img alt="" src="'+m.art+'">'
   const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.win&&result.duplicate?(result.reward>0?'+'+result.reward.toLocaleString('ko-KR')+' BP 획득!':'중복 소환'):result.exchange?'교환 완료!':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
   const seal=()=>result?`<span class="summon-seal ${result.win?'success':'failure'}" aria-hidden="true">${result.win?'✓':'×'}</span>`:'';
-  const altarState=()=>busy?'casting':result?(result.win?'summon-won':'summon-lost'):'';
+  const altarState=()=>result?(result.win?'summon-won':'summon-lost'):busy?'casting':'';
   function act(){
    if(!selected||busy||!d.open)return
    result=null;msg='';
@@ -904,14 +906,19 @@ const forestAlbum=(()=>{
     else a.owned=true
    }
    copy.mobAlbum={...records.mobAlbum,[selected.id]:a}
-   if(!DumiRecords.save(gameStorage,copy)){msg='저장 실패 · 소모되지 않았어요.';return render()}
-   Object.assign(records,copy);if(win&&duplicate){const counter=document.getElementById('bpCount');if(counter)counter.textContent=records.bp.toLocaleString('ko-KR')}busy=true;render()
+   pendingPublish=DumiRecords.stageReward(gameStorage,records,copy)
+   if(!pendingPublish){msg='저장 실패 · 소모되지 않았어요.';return render()}
+   busy=true;render()
+   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
    setTimeout(()=>{
-    busy=false;if(!d.open)return
-    result={win,exchange,duplicate,reward,detail:!win?'소환서 1장 소모 · 획득한 몬스터 없음':duplicate?duplicateNote(reward):'몬스터 도감 등록 완료',set:setAttack(records)>previous}
+    if(!d.open){pendingPublish?.();pendingPublish=null;return}
+    result={win,exchange,duplicate,reward,detail:!win?'소환서 1장 소모 · 획득한 몬스터 없음':duplicate?duplicateNote(reward):'몬스터 도감 등록 완료',set:setAttack(copy)>previous}
     render()
     if(win)window.DumiAudio?.play(duplicate||exchange?'gift-pick':'gift-fever')
-   },window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:760)
+    setTimeout(()=>{
+     pendingPublish?.();pendingPublish=null;busy=false;if(d.open)render()
+    },reduced?120:650)
+   },reduced?100:760)
   }
   function render(){
    const gallery=!draw
@@ -1101,9 +1108,10 @@ button:disabled{opacity:.6}option{background:#143934}
     main.querySelector('#act').onclick=g?()=>{
      if(!main.isConnected||!d.open||busy||window.DumiSave?.isBusy()){msg='잠시 후 다시 시도해 주세요.';return render()}
      const copy=DumiGrowth.exchangeMaterials(records,g.id)
-     if(!copy||!DumiRecords.save(gameStorage,copy)){msg='소환하지 못했어요. 전리품은 그대로예요.';return render()}
-     Object.assign(records,copy);busy=true;render()
-     DumiGuardians.reveal(DumiGuardians.info(records,g.id),()=>{busy=false;msg='';result=null;scroll=0;render()})
+     const publish=copy&&DumiRecords.stageReward(gameStorage,records,copy)
+     if(!publish){msg='소환하지 못했어요. 전리품은 그대로예요.';return render()}
+     busy=true;render()
+     DumiGuardians.reveal(DumiGuardians.info(copy,g.id),()=>{busy=false;msg='';result=null;scroll=0;if(d.open)render()},publish,copy)
     }:()=>{scroll=tray.scrollTop;act()}
     return
    }
@@ -1124,7 +1132,7 @@ button:disabled{opacity:.6}option{background:#143934}
     ${result?outcome():`<output role="status">${busy?'교환 중…':msg}</output>`}
     ${'<button id="act">'+(exchange?'재료 20개 교환':'소환대 열기')+'</button>'}
     </section></div>`
-    main.querySelector('header button').onclick=()=>d.close()
+    main.querySelector('header button').onclick=()=>{if(!busy)d.close()}
     if(busy){main.querySelectorAll('.spread button').forEach(b=>b.disabled=true);return}
     const nav=main.querySelector('nav')
     nav.scrollTop=bookScroll
@@ -1258,7 +1266,7 @@ button:disabled{opacity:.6}option{background:#143934}
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
   figure.replaceChildren(images[0])
-  let busy=false,timer,finish
+  let busy=false,timer,finish,pendingPublish
   function sparks(count){
    box.querySelectorAll('i').forEach(el=>el.remove())
    if(reduce)return
@@ -1280,11 +1288,10 @@ button:disabled{opacity:.6}option{background:#143934}
    busy=true;sync();msg.textContent=''
    const copy={...records,bp:records.bp-1000}
    const prize=rollPrize(copy,Math.random)
-   if(!prize||!DumiRecords.save(gameStorage,copy)){
+   pendingPublish=prize&&DumiRecords.stageReward(gameStorage,records,copy)
+   if(!pendingPublish){
     busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'영혼 조각 보관함이 가득 찼어요';return
    }
-   Object.assign(records,copy)
-   const counter=document.getElementById('bpCount');if(counter)counter.textContent=records.bp.toLocaleString('ko-KR')
    const [kind,name,art,note,win]=prize
    const tier=({'보스':'boss','일반 몬스터':'mob','소환서':'scroll','꽝':'empty'})[kind]||(win?'jackpot':'coin')
    const rare=tier==='boss'||tier==='mob'
@@ -1312,13 +1319,14 @@ button:disabled{opacity:.6}option{background:#143934}
     sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
     play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
     sync();btn.textContent='한 번 더 · 1,000 BP';btn.disabled=true
-    timer=setTimeout(()=>{busy=false;if(d.open)sync()},rare&&!reduce?1000:500)
+    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:rare?1000:600)
    }
    if(reduce){finish();return}
    btn.disabled=false;play('prism-open');timer=setTimeout(finish,1150)
   }
-  q('header button').onclick=()=>d.close()
-  d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;d.remove()}
+  q('header button').onclick=()=>{if(busy){finish?.();return}d.close()}
+  d.oncancel=e=>{if(busy){e.preventDefault();finish?.()}}
+  d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;pendingPublish?.();pendingPublish=null;d.remove()}
   sync();document.body.append(d);d.showModal()
  }
  return {open,source,collect,inventory,luckyDraw,setAttack}

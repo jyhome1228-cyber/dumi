@@ -113,7 +113,9 @@ const DumiMarket=(()=>{
   const success=Math.random()<rates[lv]/100;
   const next=success?lv+1:Math.max(0,lv-(Math.random()<.3?2:1));
   r.bp-=fee(o,lv);r.gearRanks={...records.gearRanks,[o.id]:next};
-  return commit(r)?{success,next}:false
+  if(runOpen||mode!=='ready'||window.DumiSave?.isBusy()||!Number.isSafeInteger(r.bp)||r.bp<0||r.bp>100000000)return false;
+  const publish=DumiRecords.stageReward(gameStorage,records,r);
+  return publish?{success,next,publish}:false
  }
  // Basic gear carries its rank into advanced gear, so both share a rate.
  const fee=(o,lv)=>Math.round([100,140,180,230,290,360,440,540,670,820][lv]*[1,1,1.2,1.4,1.65,2][o.tier]/10)*10;
@@ -148,7 +150,7 @@ const DumiMarket=(()=>{
     change(3,to);detail.scrollTop=0;foot.textContent=label+' 완료 · '+fmt(price)+' BP 사용'
    }).disabled=short>0
   }
-  function forgeFlash(o,character,lv,next,success){
+  function forgeFlash(o,character,lv,next,success,publish){
    const flash=document.createElement('button');
    flash.className='forgeFlash charging';
    flash.innerHTML='<span class="forgeCard"><b role="status">강화 중…</b>'+
@@ -160,8 +162,10 @@ const DumiMarket=(()=>{
    controls.forEach(el=>el.inert=true);
    box.append(flash);flash.focus({preventScroll:true});
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   let timer;
+   let timer,settle,applied=false,revealed=false;
+   function apply(){if(applied)return;applied=true;publish();if(box.open){draw();foot.textContent=(success?'강화 성공':'강화 실패')+' · '+o.name+' +'+lv+' → +'+next;flash.onclick=dismiss}}
    function reveal(){
+    if(revealed)return;revealed=true;
     clearTimeout(timer);
     if(!box.open)return dismiss();
     flash.className='forgeFlash '+(success?'won':'lost');
@@ -170,14 +174,16 @@ const DumiMarket=(()=>{
     flash.querySelector('.forgeStat').textContent=o.stat+' +'+stat(o,lv)+' → +'+stat(o,next);
     foot.textContent=(success?'강화 성공':'강화 실패')+' · '+o.name+' +'+lv+' → +'+next+' · '+o.stat+' +'+stat(o,next);
     window.DumiAudio?.play(success?'forge-win':'forge-loss');
-    flash.onclick=dismiss;
+    flash.onclick=()=>{};
+    settle=setTimeout(apply,reduced?120:650);
     timer=setTimeout(dismiss,2400);
    }
    function dismiss(){
-    clearTimeout(timer);flash.remove();
+    clearTimeout(timer);clearTimeout(settle);box.removeEventListener('close',dismiss);apply();flash.remove();
     controls.forEach(el=>el.inert=false);
     if(box.open)tabs[tab].focus({preventScroll:true})
    }
+   box.addEventListener('close',dismiss,{once:true});
    if(reduced)reveal();
    else{
     flash.onclick=reveal;
@@ -283,9 +289,9 @@ const DumiMarket=(()=>{
     if(raising){
      const outcome=upgrade(o,lv,lines);
      if(!outcome){result(false);return}
-     const {success,next}=outcome;
-     result(true,o.name+' 강화 중…');
-     forgeFlash(o,character,lv,next,success);
+     const {success,next,publish}=outcome;
+     foot.textContent=o.name+' 강화 중…';
+     forgeFlash(o,character,lv,next,success,publish);
     }
     else crafted(lines)
    });

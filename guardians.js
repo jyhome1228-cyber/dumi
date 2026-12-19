@@ -92,10 +92,10 @@ const DumiGuardians=(()=>{
  function reward(r,id,hidden=false){
   const g=info(r,id);return g?.rank?bondPanel(g,hidden):''
  }
- function reveal(g,refresh){
+ function reveal(g,refresh,publish=()=>{},next=records){
   const d=document.createElement('dialog'),kind=g.outcome;
   const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
-  const note=kind==='duplicate'?'영혼 조각 · 보유 '+records.soulPieces+'개':
+  const note=kind==='duplicate'?'영혼 조각 · 보유 '+next.soulPieces+'개':
    !item&&!miss?perk(g.id,g.level)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
    miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
@@ -104,14 +104,16 @@ const DumiGuardians=(()=>{
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
    <div class="seal"></div><img alt="" src="${g.art||'assets/crystal.webp'}">
-   ${item?'<svg viewBox="0 0 100 100">'+icon+'</svg>':''}
-   ${Array.from({length:miss?6:12},(_,i)=>'<i style="--angle:'+i*(miss?60:30)+'deg;--reach:'+(i%2?36:47)+'%"></i>').join('')}
+   ${Array.from({length:12},(_,i)=>'<i style="--angle:'+i*30+'deg;--reach:'+(i%2?36:47)+'%"></i>').join('')}
    </div><div class="draw-text" aria-live="polite"><strong>수집 시도 중…</strong><p></p></div><button autofocus>바로 보기</button>`;
   const button=d.querySelector('button');
-  let timer;
+  let timer,settle,applied=false;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function apply(){if(applied)return;applied=true;publish();button.disabled=false}
   function finish(){
    if(!d.open||d.dataset.result)return;
    clearTimeout(timer);
+   if(item)d.querySelector('.draw-light').insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 100">'+icon+'</svg>');
    d.dataset.result=kind;
    d.querySelector('strong').textContent=miss?'아쉽게 놓쳤어요':resultText(g);
    d.querySelector('p').textContent=note;
@@ -121,13 +123,15 @@ const DumiGuardians=(()=>{
     bar.innerHTML='<span><b style="--amount:'+g.pieces/g.need+';--start:'+(g.pieces-Number(!miss))/g.need+'"></b></span>'+g.material+' '+g.pieces+' / '+g.need;
     d.querySelector('.draw-text').append(bar)
    }
-   button.textContent='확인';
+   button.textContent='확인';button.disabled=true;
+   settle=setTimeout(apply,reduced?120:650);
    window.DumiAudio?.play(miss?'forge-loss':kind==='piece'?'gift-pick':kind==='duplicate'?'gift-chain':'forge-win')
   }
-  button.onclick=()=>d.dataset.result?d.close():finish();
-  d.onclose=()=>{clearTimeout(timer);d.remove();refresh()};
+  button.onclick=()=>{if(!d.dataset.result)finish();else if(applied)d.close()};
+  d.oncancel=e=>{if(!applied){e.preventDefault();finish()}};
+  d.onclose=()=>{clearTimeout(timer);clearTimeout(settle);apply();d.remove();refresh()};
   document.body.append(d);d.showModal();
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+  if(reduced)finish();
   else{timer=setTimeout(finish,420);window.DumiAudio?.play('gift-block')}
  }
  function bindBonds(panel){
@@ -137,11 +141,11 @@ const DumiGuardians=(()=>{
     if(document.querySelector('.guardian-draw[open]')||!btn.isConnected||btn.disabled||owner!==records||records.guardianRosterV2?.[id]!==entry||runOpen||window.DumiSave?.isBusy())return;
     btn.disabled=true;
     const copy=btn.dataset.exchange==='true'?DumiGrowth.exchangeMaterials(records,id):DumiGrowth.befriend(records,id,Math.random());
-    if(!copy||!DumiRecords.save(gameStorage,copy)){
+    const publish=copy&&DumiRecords.stageReward(gameStorage,records,copy);
+    if(!publish){
      btn.disabled=false;box.querySelector('small').textContent='저장하지 못했어요. 다시 시도해 주세요.';return
     }
-    Object.assign(records,copy);
-    const g=info(records,id),book=box.dataset.book==='true',hidden=box.dataset.hidden==='true';
+    const g=info(copy,id),book=box.dataset.book==='true',hidden=box.dataset.hidden==='true';
     const sheet=box.closest('.boss-sheet');
     reveal(g,()=>{
      if(!box.isConnected||owner!==records)return;
@@ -157,7 +161,7 @@ const DumiGuardians=(()=>{
      }else if(hidden)bindBonds(panel);else bind(panel);
      const next=(sheet||panel).querySelector(`[data-bond="${id}"]`);
      next?.focus({preventScroll:true})
-    });
+    },publish,copy);
    }
   })
  }
