@@ -56,7 +56,7 @@ const DumiStats=(()=>{
   const n=Math.floor(state.mp);
   setText($('manaValue'),n+'/'+state.maxMp);
   $('manaFill').style.width=n/state.maxMp*100+'%';
-  for(const [id,cost,end,duration] of [['ultimateSkill',40,ultimateAt,ULTIMATE_COOLDOWN],['spirit',30,spiritCooldown,24],['healSkill',20,healAt,20],['mobileRush',10,rushReadyAt,RUSH_COOLDOWN]]){
+  for(const [id,cost,end,duration] of [['ultimateSkill',40,ultimateAt,ULTIMATE_COOLDOWN],['spirit',30,spiritCooldown,24],['healSkill',20,healAt,6],['mobileRush',10,rushReadyAt,RUSH_COOLDOWN]]){
    const el=$(id);if(el)mark(el,cost,end,duration)
   }
  }
