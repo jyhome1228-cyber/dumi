@@ -387,6 +387,30 @@ function mountStreet(world,images,active,party){
  .local img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:center bottom;filter:drop-shadow(0 3px 2px #10281a85);animation:localBreath 3.4s ease-in-out var(--delay) infinite;pointer-events:none}
  .local span{position:absolute;top:103%;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #cda968;border-radius:12px;color:#fff2c8;background:#082e2bf2;font:bold clamp(11px,1vw,14px)/1.4 system-ui;padding:1px 8px}
  .local:is(:hover,:focus-visible) span{color:#382412;background:#ffe59a}
+ @media(prefers-reduced-motion:no-preference){
+ .local[data-job="0"] img{animation:berryRock 3.6s ease-in-out infinite}
+ .local[data-job="1"] img{animation:herbFloat 3.1s ease-in-out infinite}
+ .local[data-job="2"] img{animation:scoutLook 4.6s ease-in-out infinite}
+ .local[data-job="3"] img{animation:moonDrift 4.2s ease-in-out infinite}
+ .local[data-job]:is(:hover,:focus-visible) img{animation:localHello .62s ease-out both}
+ .local:after{content:"";pointer-events:none;position:absolute;width:13%;aspect-ratio:1;left:var(--px);bottom:var(--py);background:#ffec93;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:localSpark 3.6s var(--delay) infinite}
+ .local[data-job="0"]{--px:17%;--py:24%}
+ .local[data-job="1"]{--px:68%;--py:17%}
+ .local[data-job="1"]:after{background:#aaffbf;clip-path:none;border-radius:90% 0;width:10%;animation:herbLeaf 3.1s infinite}
+ .local[data-job="2"]{--px:26%;--py:10%}
+ .local[data-job="3"]{--px:81%;--py:75%}
+ .local[data-job="3"]:after{background:#fff8d1;animation-duration:2.1s}
+ .localTalk[open] img{transform-origin:50% 95%;animation:localHello .62s ease-out,localBreath 2.8s .62s ease-in-out infinite}
+ .localTalk[open] p{animation:localSpeak .32s ease-out}
+ @keyframes berryRock{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) scale(.99,1.035)}}
+ @keyframes herbFloat{50%{transform:translateY(-5%) rotate(-2deg)}}
+ @keyframes scoutLook{0%,55%,100%{transform:none}65%,78%{transform:translateX(4%) rotate(6deg)}87%{transform:rotate(-3deg)}}
+ @keyframes moonDrift{50%{transform:translateY(-9%) rotate(3deg)}}
+ @keyframes localHello{20%{transform:scale(1.06,.9)}52%{transform:translateY(-15%) rotate(-5deg)}80%{transform:scale(1.04,.96)}100%{transform:rotate(3deg)}}
+ @keyframes localSpark{0%,48%,100%{opacity:0;transform:scale(0)}65%{opacity:1;transform:scale(1.25) rotate(90deg)}88%{opacity:0;transform:translateY(-110%) rotate(160deg)}}
+ @keyframes herbLeaf{0%,28%,100%{opacity:0;transform:scale(.2)}45%{opacity:1}90%{opacity:0;transform:translate(170%,-380%) rotate(85deg)}}
+ @keyframes localSpeak{from{opacity:0;transform:translateY(5px)}}
+ }
  @keyframes localBreath{50%{transform:scale(.987,1.027)}}
  @media(prefers-reduced-motion:reduce){.local img{animation:none}}
  .localTalk{position:fixed;inset:0;margin:auto;width:min(390px,92vw);max-height:90dvh;border:2px solid #e4c37e;border-radius:18px;background:linear-gradient(145deg,#1b5343,#062c29);box-shadow:inset 0 0 0 4px #0d352c,inset 0 0 0 5px #9b8755;color:#fff5dc;padding:24px;display:none;grid-template-columns:27% 1fr;gap:10px 16px;align-items:center;text-align:left;letter-spacing:-.03em}
@@ -486,7 +510,7 @@ function mountStreet(world,images,active,party){
   }
   locals.forEach(([u,role,name,line,action,id],i)=>{
    const el=document.createElement('button');
-   el.className='local';el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
+   el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.setAttribute('aria-label',role+' '+name+'와 대화');
    el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+name+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
