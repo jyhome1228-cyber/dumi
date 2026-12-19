@@ -273,8 +273,12 @@ const VillageMissions=(()=>{
   for(const k of ['day','week']){
    const weekly=k==='week',p=q[k]
    for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치']]){
-    rows.push({id:k+p.key+bit,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat],active:true,paid:!!(p.claimed&bit)})
+    rows.push({id:k+p.key+bit,owner:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat],active:true,paid:!!(p.claimed&bit)})
    }
+  }
+  for(const x of rows){
+   const pct=x.p?(x.id.startsWith('week')?15:5):x.difficulty?15:10
+   x.xp=Math.min(DumiRecords.stepXP*pct/100,59*DumiRecords.stepXP-DumiRecords.journey(r).total)
   }
   return rows
  }
@@ -289,21 +293,20 @@ const VillageMissions=(()=>{
  function act(r,id,storage,now){
   const row=list(r,now).find(x=>x.id===id)
   if(!row||row.paid)return false
-  const q=r.villageMissions,old=JSON.stringify(q),bp=r.bp
-  if(id==='firstForest'){
-   if(r.firstForestQuest!=='done')return false
-   r.firstForestQuest='claimed';r.bp+=row.bp
-   if(DumiRecords.save(storage,r))return true
-   r.firstForestQuest='done';r.bp=bp;return false
-  }
+  const copy={...r,villageMissions:JSON.parse(JSON.stringify(r.villageMissions))}
+  const q=copy.villageMissions
   if(!row.active)q.active=true
-  else if(row.count>=row.goal){
-   if(row.p)row.p.claimed|=row.bit
+  else{
+   if(row.count<row.goal)return false
+   if(id==='firstForest')copy.firstForestQuest='claimed'
+   else if(row.p)q[id.startsWith('week')?'week':'day'].claimed|=row.bit
    else {q.index++;q.active=false;q.count=0}
-   r.bp+=row.bp
-  }else return false
-  if(DumiRecords.save(storage,r))return true
-  r.villageMissions=JSON.parse(old);r.bp=bp;return false
+   copy.bp+=row.bp
+   copy.journeyXP=DumiRecords.journey(r).total+row.xp
+  }
+  if(!DumiRecords.save(storage,copy))return false
+  Object.assign(r,copy)
+  return true
  }
  return {run,list,act}
 })()
@@ -487,16 +490,6 @@ function mountStreet(world,images,active,party){
 .questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
 .questTab{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;white-space:nowrap;min-height:40px}
 .localTalk .questLink{grid-column:1/-1}
-.localTalk.quests{width:min(490px,94vw);padding:18px;grid-template-columns:1fr;overflow:auto}
-.localTalk.quests>:is(img,p,.visit,.questLink){display:none}
-.localTalk.quests .bye{position:sticky;grid-row:1;grid-column:1;justify-self:end;top:0;background:#10372f;border-radius:50%}
-.quests strong{grid-row:1;grid-column:1}
-.questBody{font:14px/1.45 system-ui;text-align:left}
-.questBody article{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px;background:#071f1daa;border-radius:10px;margin-bottom:6px}
-.questBody h3,.questBody output{font-size:14px;color:#ffe097;margin:10px 0}
-.questBody small{display:block;color:#b7e1ce;font-size:12px}
-.questBody button{flex:none;min-height:40px;padding:7px 10px;background:#ffdf91;color:#153630}
-.questBody button:disabled{color:#b0cabe;background:#21463c;border-color:#486759}
 @media(max-width:600px){.questTab{top:22%;font-size:12px;padding:6px 10px}}
 
  @keyframes localBreath{50%{transform:scale(.987,1.027)}}
@@ -507,6 +500,28 @@ function mountStreet(world,images,active,party){
  .localTalk p{font:500 15px/1.55 system-ui;margin:0;word-break:keep-all}
  .localTalk .bye{position:absolute;top:9px;right:9px;width:44px;height:44px;background:none;border:none;box-shadow:none;font-size:23px;padding:0}
  .localTalk .visit{grid-column:1/-1;background:linear-gradient(#fff2b3,#f3b945);color:#273521;min-height:44px;margin-top:6px;text-shadow:none}
+
+.localTalk.quests{width:min(610px,95vw);padding:20px;grid-template-columns:1fr;gap:12px;overflow:auto;background:linear-gradient(145deg,#194f43,#082925 82%);border-radius:22px}
+.localTalk.quests>:is(img,p,.visit,.questLink){display:none}
+.localTalk.quests .bye{position:sticky;grid-area:1/1;justify-self:end;top:0;right:0;background:#0a302b;z-index:4;border-radius:12px;width:36px;height:36px;min-height:36px}
+.quests #localName{grid-area:1/1;padding-left:5px;color:#ffe5a4;font-size:19px}
+.questBody{display:grid;gap:12px;min-width:0;font:600 15px/1.5 system-ui;word-break:keep-all}
+.questBody nav,.questBody footer{display:flex;position:static;transform:none;inset:auto;gap:6px;background:none;border:0;padding:0;width:100%;box-shadow:none;flex-wrap:wrap}
+.questBody button{flex:1;padding:9px 4px;font:bold 14px system-ui;min-height:42px;border:1px solid #537e70;background:#103e35;color:#ecf7ec;box-shadow:none;text-shadow:none;white-space:normal}
+.questBody button[aria-pressed=true]{color:#ffe49a;border-color:#ffd980;background:#216451}
+.questBody .primary{background:linear-gradient(#fff1b4,#ffc657);color:#15382e;border-color:#fff0ab;flex:1.55}
+.questBody .story{display:grid;grid-template-columns:28% 1fr;align-items:center;gap:12px;padding:14px;background:radial-gradient(circle at 12% 54%,#418463,transparent 32%),#0a302a;border-radius:16px;border:1px solid #598671}
+.localTalk .story img{grid-row:auto;width:100%;height:clamp(85px,19vh,152px);object-fit:contain;filter:drop-shadow(0 5px 4px #001e18aa)}
+.questBody .story b{font-size:18px;color:#ffdf8b}
+.questBody .story p{margin-top:6px;color:#fff8e0}
+.questBody .objective{background:#071f1e99;padding:14px;border-radius:12px;display:grid;gap:6px}
+.questBody small{color:#acd8c6;font-size:12px}
+.questBody .line{display:flex;justify-content:space-between;gap:8px}
+.questBody progress{width:100%;height:7px;accent-color:#70edba}
+.questBody output{color:#ffdf91;font-weight:800}
+.questBody .note{color:#95f4c9}
+@media(max-width:500px),(max-height:510px){.localTalk.quests{padding:13px;gap:6px}.questBody{gap:7px;font-size:14px}.questBody .story,.questBody .objective{padding:10px}.questBody .story p{font-size:14px}.questBody button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.localTalk.quests *{animation:none!important}}
  `;
  root.append(localStyle,talk);
  talk.querySelector('.bye').onclick=()=>talk.close();
@@ -632,10 +647,7 @@ function mountStreet(world,images,active,party){
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=()=>{
     if(!can())return;
-    stop();const current=VillageMissions.list(records)[0];link.textContent=current.owner===i?current.tag+' · '+(current.active?(current.count>=current.goal?'보상 받기':'진행 중'):'의뢰 받기'):'미션 보기';talk.querySelector('img').src=el.querySelector('img').src;
-    talk.querySelector('strong').textContent=role+' '+name;talk.querySelector('p').textContent=line;
-    const visit=talk.querySelector('.visit');visit.textContent=action;
-    visit.onclick=()=>{talk.close();open(id)};talk.showModal()
+    stop();board('',i)
    };
    scene.insertBefore(el,shade)
   });
@@ -650,41 +662,94 @@ function mountStreet(world,images,active,party){
    journal.textContent='미션'+(pending>0?' · '+pending:'')+(rows.some(x=>!x.paid&&x.active&&x.count>=x.goal)?' ✓':'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     el.querySelector('.questLamp')?.remove()
-    if(first.owner!==i)return
-    const lamp=document.createElement('i'),done=first.active&&first.count>=first.goal
-    lamp.className='questLamp'+(first.active&&!done?' dim':'')
+    const owned=rows.filter(x=>x.owner===i&&!x.paid)
+    const task=owned.find(x=>x.active&&x.count>=x.goal)||owned[0]
+    if(!task)return
+    const lamp=document.createElement('i'),done=task.active&&task.count>=task.goal
+    lamp.className='questLamp'+(task.active&&!done?' dim':'')
     lamp.innerHTML=crystal+(done?'✓':'')
-    lamp.title=done?'보상 받기':first.active?'진행 중':'새 의뢰'
+    lamp.title=done?'보상 받기':task.active?'진행 중':'새 의뢰'
     el.append(lamp)
    })
   }
-  function board(message=''){
+  function syncQuestHero(){
+   const old=hero.form
+   Object.assign(hero,DumiRecords.journey(records))
+   q('.hero b').innerHTML=hero.name+' <span>Lv.'+hero.level+'</span>'
+   q('.hero strong').textContent=hero.pct
+   q('.hero u').style.width=(hero.level===60?100:parseFloat(hero.pct))+'%'
+   q('.hero em').textContent=hero.level===60?'최고 레벨 · 전직 완료':'다음 전직 · Lv.'+[20,40,60][hero.form]
+   if(old!==hero.form){
+    sprite.alt=hero.name;actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
+    streetPortrait(hero.form).then(url=>{jobArt=true;sprite.src=q('.hero img').src=url}).catch(()=>{sprite.src=q('.hero img').src=DumiCollection.image(hero.form,1)})
+   }
+   const bp=document.getElementById('bpCount');if(bp)bp.textContent=records.bp.toLocaleString('ko-KR')
+   mark()
+  }
+  function board(message='',who=null,id=null,receipt=null){
    const rows=VillageMissions.list(records)
+   const ready=x=>!x.paid&&x.active&&x.count>=x.goal
+   const owner=who??(rows.find(ready)||rows[0]).owner
+   const [_,role,name,line,action,service]=locals[owner]
+   const tasks=rows.filter(x=>x.owner===owner)
+   const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks[0]
+   const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
+   const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
+   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')
+   const map=story?mapConfig(x.stage).name:''
+   const goal=story?x.title:x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+   const request=[
+    '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
+    '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
+    '이번 주에는 숲길 지도를 완성하려고 해. 던전을 열두 번 돌고 돌아와 줘.',
+    '몬스터의 흔적을 기록하고 있어. 이번 주에 250마리를 물리치면 연구에 큰 도움이 될 거야.'
+   ][owner]
+   const speech=receipt?'고마워! 덕분에 마을에 큰 도움이 됐어. 약속한 보상을 챙겨 뒀어.':
+    x.paid?'이번 부탁은 이미 마쳤어. 다음에 또 만나자!':
+    done?'무사히 돌아왔구나! 부탁한 일을 다 해냈네. 보상을 받아 줘.':
+    !story?request:x.stage===0?'초보자의 숲에서 첫 모험을 해 봐. 쓰러져도 괜찮아. 끝까지 도전하고 돌아와 줘.':
+    x.difficulty?map+'에 '+(x.difficulty==='hero'?'히어로':'레전드')+' 난이도로 도전해 볼래? 승패와 관계없이 끝까지 싸우면 돼.':
+    !x.active&&x.count>=x.goal?map+'에 벌써 다녀왔구나! 의뢰를 수락하면 바로 보상을 줄게.':
+    [map+'에 전할 소식이 있어. 길을 막고 있는 보스를 물리쳐 줄래?',map+'에 약초를 구하러 가야 해. 보스를 물리쳐 길을 열어 줄래?',map+'의 길을 조사하고 있어. 보스를 쓰러뜨린 뒤 내게 돌아와 줘.',map+'의 수호자를 기록하려고 해. 전투를 마치고 이야기를 들려줄래?'][owner]
    talk.classList.add('quests')
-   talk.querySelector('#localName').textContent='마을 의뢰와 미션'
+   talk.querySelector('#localName').textContent='마을 의뢰'
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');body.className='questBody';talk.append(body)}
-   body.innerHTML='<output role="status">'+message+'</output>'+
-    (rows[0].stage!=null?'':'<p>현재 레벨의 의뢰를 모두 마쳤어요.</p>')+
-    rows.map((x,i)=>{
-     const done=x.count>=x.goal
-     return (x.id.startsWith('day')&&x.bit===1?'<h3>데일리 · 매일 0시 갱신</h3>':x.id.startsWith('week')&&x.bit===1?'<h3>위클리 · 월요일 0시 갱신</h3>':'')+
-      '<article><div>'+(x.stage!=null?'<small>'+x.tag+'</small>':'')+'<b>'+x.title+'</b>'+(x.hint?'<small>'+x.hint+'</small>':'')+'<small>'+Math.min(x.count,x.goal)+' / '+x.goal+'　·　'+x.bp.toLocaleString()+' BP</small></div><button data-row="'+i+'" '+(x.paid||(x.stage==null&&!done)?'disabled':'')+'>'+(x.paid?'받음':!x.active?'수락하기':done?'보상 받기':x.stage!=null?'퀘스트 하러 가기':'진행 중')+'</button></article>'
-    }).join('')+'<small>한국 시간 기준 · 일반 의뢰는 모든 난이도 · 자유 사냥 제외</small>'
-   body.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-    const x=rows[Number(btn.dataset.row)]
-    if(x.stage===0&&x.count<x.goal){talk.close();startFirstForest();return}
-    if(x.stage&&x.active&&x.count<x.goal){return go(x)}
-    if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.')
-    const ok=VillageMissions.act(records,x.id,gameStorage)
-    const bp=document.getElementById('bpCount');if(bp)bp.textContent=records.bp.toLocaleString('ko-KR')
-    mark();board(ok?(x.active?x.bp.toLocaleString()+' BP를 받았어요.':'의뢰를 수락했어요.'):'목록을 새로 확인해 주세요.')
-   })
+   body.innerHTML=`
+    <nav aria-label="대화 상대">${locals.map((l,i)=>'<button data-npc="'+i+'" aria-pressed="'+(owner===i)+'">'+l[2]+(rows.some(v=>v.owner===i&&ready(v))?' ✓':rows[0].stage!=null&&rows[0].owner===i?' ◆':'')+'</button>').join('')}</nav>
+    <div class="story"><img src="assets/village/npc${owner}.webp" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
+    ${!receipt&&tasks.length>1?'<nav aria-label="대화 주제">'+tasks.map((v,i)=>'<button data-topic="'+i+'" aria-pressed="'+(x===v)+'">'+label(v)+(v.paid?' · 완료':ready(v)?' · 보상 받기':'')+'</button>').join('')+'</nav>':''}
+    <div class="objective" aria-live="polite">
+     <small>${receipt?'보상 수령 완료':story?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small>
+     <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)}/${x.goal}</span></div>
+     <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
+     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도'):'자동 진행 · 자유 사냥 제외')+'</small>'}
+     ${x.paid&&!receipt?'':'<output>'+reward+'</output>'}
+     ${message?'<div class="note">'+message+'</div>':''}
+    </div>
+    <footer><button data-service ${!story&&!done&&!x.paid&&!receipt&&service==='chooseStage'?'hidden':''}>${action}</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?'퀘스트 하러 가기':'던전 선택하기'}</button></footer>`
+   body.querySelectorAll('[data-npc]').forEach(b=>b.onclick=()=>board('',+b.dataset.npc))
+   body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
+   body.querySelector('[data-service]').onclick=()=>{talk.close();open(service)}
+   const next=body.querySelector('[data-next]')
+   next.onclick=()=>{
+    if(!next.isConnected||!talk.open)return
+    if(receipt||x.paid){talk.close();return}
+    if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
+    if(x.active&&!done){if(story)return go(x);talk.close();open('chooseStage');return}
+    const fresh=VillageMissions.list(records).find(v=>v.id===x.id)
+    if(!fresh||fresh.active!==x.active||fresh.paid||fresh.xp!==x.xp)return board('의뢰 정보가 바뀌었어요.',owner)
+    if(!VillageMissions.act(records,x.id,gameStorage))return board('저장하지 못했어요. 다시 시도해 주세요.',owner,x.id)
+    const lv=hero.level
+    syncQuestHero()
+    if(!x.active)return board('의뢰를 수락했어요.',owner,x.id)
+    window.DumiAudio?.play(hero.level>lv?'level':'gift-pick')
+    board((hero.level>lv?'레벨 업! ':'')+hero.name+' Lv.'+hero.level+' · '+hero.pct,owner,x.id,{task:x})
+   }
    if(!talk.open){stop();talk.showModal()}
+   talk.scrollTop=0
   }
   journal.onclick=()=>{if(can())board()}
-  const link=document.createElement('button')
-  link.className='questLink';talk.append(link);link.onclick=()=>board()
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
   function interact(){
