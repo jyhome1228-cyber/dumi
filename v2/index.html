@@ -391,11 +391,19 @@ function castDown(){
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
 }
-function hitFoe(e,base,scaled=false){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
+// One budget per target and cast, shared by all hits including criticals.
+const bossRules=({
+ easy:{ratio:4,f:.22,d:1,scale:1},
+ normal:{ratio:3.5,f:.14,d:1,scale:1},
+ hero:{ratio:3,f:.09,d:.04,scale:.85},
+ legend:{ratio:2.75,f:.06,d:.025,scale:.7}
+})[difficulty]||{ratio:3.5,f:.14,d:1,scale:1}
+function hitFoe(e,base,scaled=false,cap=Infinity){if(e.hp<=0)return;if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
- base=Math.round(base);const critical=Math.random()<.2,damage=Math.min(e.hp,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
+ base=Math.round(base);if(e.i>=5){base=Math.max(1,Math.round(base*bossRules.scale));cap=Math.min(cap,Math.floor(e.max*(scaled?bossRules.f:bossRules.d)))}
+ const critical=Math.random()<.2,damage=Math.min(e.hp,cap,(critical?2:1)*Math.min(Math.floor(e.max*(e.i>=5?.32:(lava||sea||frost)?.6:bloom?1:.65)),e.guard>t?Math.ceil(base*.3):base))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-widths[e.i]*.62,t,String(damage),p.dir,e.i>=5?0.09*widths[e.i]:widths[e.i]*.49+30,critical])
  if(routeId===16&&e===finalBoss){
@@ -480,7 +488,7 @@ function castArea(){
  if(t<fAt||!spend(costF))return
  emblem={at:t,x:p.x,y:p.y,slot:1};fAt=t+5-form*.5
  const hits=[1,2,4,6][form],x=p.x,y=p.y
- const total=Math.round(basicPower+atk+bookAtk)*(form+1)*finisherRatio
+ const volley=Math.round(basicPower+atk+bookAtk)*(form+1)
  burstAt=t
  if(linked)parent.DumiAudio?.play('leaf-burst')
  const targets=foes.filter(e=>eligible(e)&&Math.hypot(e.x-x,e.y-y)<=area).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,[3,5,8,12][form])
@@ -488,7 +496,9 @@ function castArea(){
  fx.push([x,y-119,t,skillNames[1]])
  for(const e of targets){
   if(form===1&&e.i<5)e.bound=t+1
-  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
+  const total=volley*(e.i>=5?bossRules.ratio:finisherRatio)
+  const limit=e.i>=5?Math.floor(e.max*bossRules.f):Infinity
+  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:e.i>=5?Math.floor(limit*(j+1)/hits)-Math.floor(limit*j/hits):Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
  }
 }
 const autoBtn=$('#mendAuto'),danger=$('#danger')
@@ -521,7 +531,7 @@ function skillTick(dt){
   const q=casts[j]
   if(t<q.end)continue
   casts.splice(j,1)
-  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1)
+  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap)
  }
 }
 function paintSkills(){
@@ -1578,7 +1588,7 @@ function step(dt){
  const selected=candidates.length?candidates.slice(0,form===2?4:1):[null]
  for(const e of selected)for(let j=0;j<=form;j++){
   const at=t+.05*j
-  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power:basicPower})
+  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,cap:e&&e.i>=5&&bossRules.d<1?Math.floor(e.max*bossRules.d/(form+1)):Infinity,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power:basicPower})
  }
  }
  for(let e of foes){
