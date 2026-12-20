@@ -36,7 +36,8 @@ function startNativeRaid(kind,difficulty='normal'){
  const points=kind==='duel'?[[.08,.13,.20],[.28,.28,.13],[.50,.17,.18],[.72,.28,.13],[.90,.13,.20]]:kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
- boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();grove=openGrove(true);
+ boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();
+ if(kind==='duel'){game.classList.remove('in-grove','in-wreck');document.querySelectorAll('.glade,.glade-status').forEach(el=>el.remove());grove=null;}else grove=openGrove(true);
  if(kind==='duel'){const pre=new Image();pre.src=raidArt('duel-map');regionShown=-1;raidRegion();const sky=$('regionSky');sky.hidden=false;sky.style.backgroundImage='url("'+raidArt('duel-map')+'")';sky.style.backgroundSize='cover';sky.style.backgroundPosition='center';sky.style.zIndex='0';game.style.backgroundImage='none';game.style.backgroundColor='#092f32';game.classList.add('raid-duel');}
  resume(true);
 }
