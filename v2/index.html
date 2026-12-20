@@ -483,7 +483,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='dugnesFXPerf3',requested=params.get('forest'),compatible=new Set(['signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='regionalArt1',requested=params.get('forest'),compatible=new Set(['dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -512,7 +512,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons2"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regions.js?v=dugnesSceneryHD2"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons2"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -566,6 +566,7 @@ const huntOnly=linked&&!endless&&params.get('hunt')==='1'
 const routeId=Number(params.get('stage')??0);
 if(!Number.isInteger(routeId)||routeId<0||routeId>35||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35;let zoneBG;if(zone)params.set('stage',String(zone.base))
+const regionalFX=window.DumiRegionalFX?.forStage(routeId);
 const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const ancient={
@@ -2207,8 +2208,8 @@ function gardenWater(o){
  }
  c.restore()
 }
-const tideSheet=new Image()
-tideSheet.src='../assets/tide-pearl.webp'
+const tideSheet=(sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?new Image():null;
+if(tideSheet)tideSheet.src='../assets/tide-pearl.webp'
 function waterFX(){
 
  for(const o of hazards){
@@ -2219,10 +2220,11 @@ function waterFX(){
   const q=clamp(1+age/.9,0,1),r=k==='eddy'?100:62
   c.save();c.translate(o.x,o.y)
   function stamp(i,x,y,w,alpha=1,rotation=0){
+   if(regionalFX?.stamp(c,regionalFX.resolve(o.e.i,i===0?'bolt':k,o.e.skill),x,y,w,w,alpha,i===0&&k==='bolt'?rotation+Math.PI/2:i===0&&k==='drop'?Math.PI/2:rotation))return;
    c.save();c.translate(x,y);c.rotate(rotation);c.globalAlpha*=clamp(alpha,0,1)
    if(tideSheet.complete&&tideSheet.naturalWidth)c.drawImage(tideSheet,384*(i%2)+1,384*(i>>1)+1,382,382,-w/2,-w/2,w,w);c.restore()
   }
-  if(dusk&&age>=0)c.filter="hue-rotate(165deg) saturate(1.5)"
+  if(dusk&&age>=0&&!regionalFX?.ready())c.filter="hue-rotate(165deg) saturate(1.5)"
   if(k==='bolt'){
    if(age>=0)stamp(0,0,0,46,1,Math.atan2(o.vy,o.vx)-Math.PI/2)
   }else if(age<0){
@@ -2256,7 +2258,7 @@ function waterFX(){
     const size=(k==='jet'?151:92)*rise
     stamp(2,0,-size*.42,size,fade)
    }
-   if(!reduced)for(let n=0;n<10;n++){
+   if(!reduced&&renderTier>0)for(let n=0;n<2;n++){
     const f=(age*2.6+n*.37)%1,side=n%2?1:-1
     const dx=side*(10+f*r*.91),dy=-4*f*(1-f)*(14+n*3+(k==='jet'?72:0))
     stamp(0,dx,dy,9+n%4*2,fade*(1-f*f),side*(1-f)*2.9)
@@ -3057,17 +3059,17 @@ function creature(e){
  if(e.wind>t)label("!",e.x,y-h-27)
  if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
- for(let x=start+d*25;d*(stop-x)>0;x+=d*65)window.MonsterArt?.shot(c,1,x,563,d>0?0:Math.PI,33,.9)}
+ for(let x=start+d*25;d*(stop-x)>0;x+=d*65)regionalShot(window.MonsterArt,e,"rush",1,x,563,d>0?0:Math.PI,33,.9)}
  // Machine attacks are telegraphed by their own hazard renderer, not legacy target arrays.
  if(!machine&&!bloom&&e.slam&&Array.isArray(e.targets)){
   if(e.skill===0&&e===mid){
-   for(let n=0;n<3;n++){const x=e.x+e.face*(45+n*38);window.MonsterArt?.shot(c,1,x,510,e.face<0?Math.PI:0,36,.78)}
+   for(let n=0;n<3;n++){const x=e.x+e.face*(45+n*38);regionalShot(window.MonsterArt,e,"rush",1,x,510,e.face<0?Math.PI:0,36,.78)}
   }
   if(e!==mid||e.skill!==0)for(let x of e.targets){
    warn(x,93,wind)
    if(e.i===8&&e.skill===0){
     const v=216+340*wind*wind
-    window.MonsterArt?.shot(c,0,x,v,Math.PI/2,routeId===0?41:69)
+    regionalShot(window.MonsterArt,e,"fall",0,x,v,Math.PI/2,routeId===0?41:69)
    }else label('!',x,545)
   }
  }
@@ -3192,9 +3194,15 @@ function effect([x,y,start,v,n,offset,critical]){
  c.restore()
 }
 const bars=[]
+function regionalShot(art,e,kind,id,x,y,angle,w,alpha=1){
+ if(!regionalFX?.shot(c,regionalFX.resolve(e.i,kind,e.skill),x,y,angle,w,alpha))art?.shot(c,id,x,y,angle,w,alpha)
+}
+function regionalRise(art,e,kind,id,x,y,w,h,age,left){
+ if(!regionalFX?.rise(c,regionalFX.resolve(e.i,kind,e.skill),x,y,w,h,age,left,reduced))art?.rise(c,id,x,y,w,h,age,left,reduced)
+}
 function paintedAttacks(){
  const artFX=window.MonsterArt
- if(!artFX?.ready?.())return
+ if(!artFX?.ready?.()&&!regionalFX?.ready())return
  for(const e of foes){
   if(e.hp<=0||e.x<cam-200||e.x>cam+W+200)continue
   const w=displayWidth(e.i),id=artFX.theme(routeId,e.i),y=e.y-(e.lift||0)
@@ -3204,14 +3212,17 @@ function paintedAttacks(){
    if(t-e.contactFX<.23)machineStamp(0,e.x+e.dir*w*.34,y-24,44,42,1-(t-e.contactFX)/.23);
    continue
   }
-  if(until>t&&!(sea||dew))artFX.gather(c,id,e.x,y-w*.39,routeId===0?Math.min(w,106):w,clamp(1-(until-t)/.95,0,1),reduced?0:t,e.i>=5)
-  else if(e.rush>t)artFX.shot(c,id,e.x+e.dir*w*.39,y-w*.32,e.dir<0?Math.PI:0,w*.82)
-  if(t-e.contactFX<.23)artFX.shot(c,id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
-  if(t-e.bloomAt<.46)artFX.rise(c,0,e.x,y,180,114,t-e.bloomAt,e.bloomAt+.46-t,reduced)
+  if(until>t&&!(sea||dew)){
+   const charge=clamp(1-(until-t)/.95,0,1),size=routeId===0?Math.min(w,84):Math.min(w*.64,126);
+   if(!regionalFX?.stamp(c,regionalFX.resolve(e.i,e.guard>t?'guard':'charge',e.skill),e.x,y-w*.39,size,size,.45+.35*charge))artFX.gather(c,id,e.x,y-w*.39,w,charge,reduced?0:t,e.i>=5)
+  }
+  else if(e.rush>t)regionalShot(artFX,e,"rush",id,e.x+e.dir*w*.39,y-w*.32,e.dir<0?Math.PI:0,w*.82)
+  if(t-e.contactFX<.23)regionalShot(artFX,e,"contact",id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
+  if(t-e.bloomAt<.46)regionalRise(artFX,e,"root",0,e.x,y,180,114,t-e.bloomAt,e.bloomAt+.46-t)
   if(routeId===0&&e.impact>t&&e.targets&&!(e===mid&&e.skill===0)){
    for(const [i,x] of e.targets.entries()){
     c.save();c.translate(x,584);if(i%2)c.scale(-1,1)
-    artFX.rise(c,id,0,0,110,i===1?93:71+i*4,t-e.impact+.35,e.impact-t,reduced);c.restore()
+    regionalRise(artFX,e,"fall",id,0,0,110,i===1?93:71+i*4,t-e.impact+.35,e.impact-t);c.restore()
    }
   }
  }
@@ -3242,6 +3253,7 @@ function sigil(x,y,r,q,id,safe=false){
  c.restore()
 }
 function spellColumn(o,x,y,r,h,id,age){
+ if(regionalFX?.column(c,regionalFX.resolve(o.e.i,o.kind,o.e.skill),x,y,r*2,h,age,o.end-t))return;
  const col=spellColors[id],bolt=o.kind==='lightning'
  const g=c.createLinearGradient(x-r,0,x+r,0)
  ;[col+'00',col+'a0','#fff8e5ed',col+'a0',col+'00'].forEach((s,n)=>g.addColorStop(n/4,s))
@@ -3272,25 +3284,27 @@ function fieldSpells(art){
    if(k==='hole'){
     if(age<0){sigil(x,y,r,q,id);sigil(x,y,270,q,id)}
     c.save();c.translate(x,y-57);c.rotate(reduced?0:t*3)
-    art.shot(c,id,0,0,0,age<0?75:172)
-    oval(0,0,age<0?14:40,age<0?14:40,'#0c0727')
+    regionalShot(art,o.e,k,id,0,0,0,age<0?75:172)
+    if(!regionalFX?.ready())oval(0,0,age<0?14:40,age<0?14:40,'#0c0727')
     c.restore();continue
    }
-   if(k==='reverse'&&age>=0)spellColumn(o,x,y,r,320,id,age)
+   if(k==='reverse'&&age>=0){spellColumn(o,x,y,r,320,id,age);continue}
   }
   if(o.shot||k==='bolt'){
    if(age<0||o.y==null)continue
    const vx=o.vx??o.v??(o.to-o.start),vy=o.vy??(o.shot?-(k==='nut'?88:8)*Math.PI*Math.cos(Math.PI*age/(o.end-o.at)):0)
    const a=Math.atan2(vy,vx),py=o.y-(o.shot||o.vx!=null?0:30)
-   if(!reduced)for(let n=1;n<=3;n++)art.shot(c,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29/n)
-   art.shot(c,id,x,py,a,o.e.i>=5?63:51);continue
+   if(!reduced&&renderTier>0)for(let n=1;n<=1;n++)regionalShot(art,o.e,k,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29/n)
+   regionalShot(art,o.e,k,id,x,py,a,o.e.i>=5?63:51);continue
   }
   if(k==='sanctuary'){if(o.at-t>1.8)continue;
    if(routeId===10&&hazards.some(v=>v.e===o.e&&v.kind===k&&v.at<o.at&&v.end>t))continue;
    c.save();c.fillStyle=age<0?'#6b123c55':'#ff792777'
    c.fillRect(cam,0,Math.max(0,x-r-cam),584);c.fillRect(x+r,0,Math.max(0,cam+W-x-r),584)
    const g=c.createLinearGradient(0,260,0,584);g.addColorStop(0,'#54ffc300');g.addColorStop(1,'#44ffc3ac');c.fillStyle=g;c.fillRect(x-r,260,r*2,324)
-   sigil(x,584,r,q,id,true);label(routeId===10?'안전 지대 · '+(hazards.some(v=>v.e===o.e&&v.kind===k&&v.at>o.at)?'1/2':'2/2'):'안전 지대',x,475);c.restore();continue
+   sigil(x,584,r,q,id,true);
+   if(age>=0&&regionalFX?.ready()){const effect=regionalFX.resolve(o.e.i,k,o.e.skill);for(let j=0;j<6;j++){const px=cam+(j+.5)*W/6;if(Math.abs(px-x)>r+30)regionalFX.rise(c,effect,px,584,Math.min(180,W/6),165,age,left,reduced)}}
+   label(routeId===10?'안전 지대 · '+(hazards.some(v=>v.e===o.e&&v.kind===k&&v.at>o.at)?'1/2':'2/2'):'안전 지대',x,475);c.restore();continue
   }
   if(k==='illusion'){c.save();c.globalAlpha=.38;sprite(8,x,y-35,127);c.restore();continue}
   if(age<0){
@@ -3299,14 +3313,14 @@ function fieldSpells(art){
     const light=c.createLinearGradient(x-r,0,x+r,0)
     light.addColorStop(0,'#ff78c455');light.addColorStop(.5,'#e3adff11');light.addColorStop(1,'#ff78c455')
     c.fillStyle=light;c.fillRect(x-r,0,2*r,y)
-    art.shot(c,id,x,y-110-245*(1-q),Math.PI/2,48+18*q,.96)
+    regionalShot(art,o.e,k,id,x,y-110-245*(1-q),Math.PI/2,48+18*q,.96)
     c.restore()
    }
    if(q<=0&&!lava&&age< -1.2)continue
    sigil(x,y,r,q,id)
    if(['star','leaf','feather','pollen','honey','fall','spore'].includes(k)){
     const dx=k==='star'?95*(1-q):0
-    art.shot(c,id,x+dx,y-30-271*(1-q*q),Math.PI/2+(k==='star'?.22:0),70,.96)
+    regionalShot(art,o.e,k,id,x+dx,y-30-271*(1-q*q),Math.PI/2+(k==='star'?.22:0),70,.96)
    }
    if(k==='clock')label(o.stop?'시간 정지':String(o.number||'!'),x,y-61)
    if(k==='lightning'&&o.order)label(String(o.order),x,y-72)
@@ -3315,16 +3329,16 @@ function fieldSpells(art){
    continue
   }
   const h=k==='root'?rootHeight(o):o.h??(['sweep','slam','honey','pollen'].includes(k)?49:107)
-  if(k==='beam'||k==='lightning'){spellColumn(o,x,y,r,h,id,age)}
-  const height=Math.min(h*1.13,r*2.45,186),n=Math.min(5,Math.max(1,Math.round(2*r/Math.max(38,height))))
+  if(k==='beam'||k==='lightning'){spellColumn(o,x,y,r,h,id,age);continue}
+  const height=Math.min(h*1.13,r*2.45,186),n=Math.min(regionalFX?.ready()?3:5,Math.max(1,Math.round(2*r/Math.max(38,height))))
   const size=Math.min(2*r/n*1.2,height*1.28)
   for(let i=0;i<n;i++){
    const px=x+(i-(n-1)/2)*(2*r/n)
-   art.rise(c,id,px,y,size,Math.min(height,size*1.25),age,left,reduced)
+   regionalRise(art,o.e,k,id,px,y,size,Math.min(height,size*1.25),age,left)
   }
-  if(!reduced&&age<.36)for(let i=0;i<6;i++){
+  if(!reduced&&renderTier>0&&age<.36)for(let i=0;i<2;i++){
    const u=age/.36,dx=(i%2?1:-1)*r*u*(.6+i*.09)
-   art.shot(c,id,x+dx,y-9-4*u*(1-u)*Math.min(110,h)*(.5+i*.1),i*1.7+u*4,17+i*2,(1-u)*.92)
+   regionalShot(art,o.e,k,id,x+dx,y-9-4*u*(1-u)*Math.min(110,h)*(.5+i*.1),i*1.7+u*4,17+i*2,(1-u)*.92)
   }
  }
 }
@@ -3471,7 +3485,7 @@ function draw(){bars.length=0;plates.length=0
  else fieldSpells(window.MonsterArt)
  for(const o of sparks)renderPulse(o)
  paintedAttacks()
- for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
+ for(const o of spores)regionalShot(window.MonsterArt,o.e,"spore",0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
  drawMonsterNames();hero();paintAlly();paintSkills();paintUltimate();paintDrops()
@@ -3637,7 +3651,7 @@ async function startField(){
  const progress=()=>{const track=box.querySelector('.track i'),caption=box.querySelector('small');if(track){track.style.animation='none';track.style.width=100*finished/required.length+'%'}if(caption)caption.textContent='모험을 준비하고 있어요 · '+finished+'/'+required.length};
  progress();
  if(linked){const exit=document.createElement('button');exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>window.dumiForestSignal('forest-preview-close');box.append(exit)}
- const effects=[...(window.MonsterArt?.sheets||[]),...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[])];
+ const effects=[...(regionalFX?[regionalFX.image]:[]),...(window.MonsterArt?.sheets||[]),...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[])];
  // Effect sheets already begin loading from their Image src; only retry them after the required assets settle.
  try{const results=await Promise.allSettled(required.map(async img=>{await prepare(img);finished++;progress()}));const fail=results.find(r=>r.status==='rejected');if(fail)throw fail.reason}
  catch(error){
