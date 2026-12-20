@@ -997,15 +997,21 @@ const bossRules=({
 // Separate combat pressure from BP rewards. Easy keeps its existing 0.5x reward.
 function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
- // Scale late dungeon mobs only. Keep field, hidden encounters and boss mechanics independent.
  const kind=source?.i??2
- if(!visit&&!source?.visit&&kind>=2&&kind<=4&&routeId>10){
-  const progress=Math.min(1,(routeId-10)/30)
-  const missing=Math.max(0,DumiRecords.stageRequirement(routeId)-heroLv)
-  const gap=Math.min(12,missing)*.03
-  points*=(1+.90*progress)*(1+gap)
- }
- return forestIncomingDamage(points,difficulty,def,routeId,kind,maxHP)
+ if(visit||source?.visit||routeId<=10)return forestIncomingDamage(points,difficulty,def,routeId,kind,maxHP)
+ const progress=Math.min(1,(routeId-10)/30)
+ const missing=Math.min(12,Math.max(0,DumiRecords.stageRequirement(routeId)-heroLv))
+ const boss=kind>=5,final=kind===8
+ // Preserve the mob curve. Boss pressure rises more slowly from a stronger base.
+ const stageBonus=final?.26:boss?.18:.90
+ const gapBonus=final?.025:boss?.02:.03
+ const adjusted=points*(1+stageBonus*progress)*(1+gapBonus*missing)
+ const hit=forestIncomingDamage(adjusted,difficulty,def,routeId,kind)
+ // Ease very large hits toward distinct survival limits after defense.
+ const limit=maxHP*(({easy:.43,normal:.50,hero:.65,legend:.80})[difficulty]||.50)*(final?1:boss?.85:.69)
+ const band=limit*.14,start=limit-band
+ if(hit<=start)return hit
+ return Math.max(1,Math.min(Math.floor(limit),Math.round(start+band*(hit-start)/(band+hit-start))))
 }
 function alertBoss(e){
  if(e.i!==5&&e.i!==8||e.hp<=0||e.aggro)return;
