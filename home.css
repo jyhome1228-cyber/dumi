@@ -190,3 +190,6 @@ main{flex:1;min-width:0}
  .catalog-copy{padding:12px}
  .catalog-copy h3{font-size:17px}
 }
+
+/* Search-friendly beginner questions */
+.game-faq{display:grid;gap:0;margin-top:20px}.game-faq article{padding:20px 0;border-top:1px solid #d6ded0}.game-faq article:last-child{padding-bottom:0}.game-faq h3{font-size:18px;margin-bottom:7px}.game-faq a{color:#315d43;text-decoration:underline;text-underline-offset:3px;font-weight:650}@media(max-width:760px){.game-faq h3{font-size:16px}.game-faq article{padding:16px 0}}
