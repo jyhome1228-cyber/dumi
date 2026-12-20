@@ -690,6 +690,13 @@ function logBattleReward(bp,kills){
  setTimeout(()=>row.remove(),3200)
 }
 let earned=0,haste=0,dry=0
+const treasure=linked?parent.DumiTreasure:null
+const gemImages=treasure?.art.map(src=>{const im=new Image();im.src=src;return im})
+function rareDrop(e){
+ if(!treasure||(!endless&&difficulty==='easy'))return
+ const gem=treasure.roll()
+ if(gem!=null)loot.push({gem,i:17,x:e.x,y:e.y,dx:clamp(e.x+(e.x>L-150?-132:132),36,L-36)-e.x,at:t,size:54,lift:e.lift||0})
+}
 const impact=linked&&!endless?parent.DumiImpact:null,found={},ally=impact?.companion()
 let exitButton,asked=0,allyImage,beam,allyAt=0
 if(ally){allyImage=new Image();allyImage.src=new URL(ally.art,parent.document.baseURI).href}
@@ -703,7 +710,7 @@ function afterBattle(){
  b.type='button';b.textContent='던전 종료하기'
  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:105;background:linear-gradient(#fff1ae,#efb648);color:#19382c;font:bold clamp(13px,2vw,17px) system-ui;border:2px solid #fff1ba;border-radius:12px;padding:11px 21px;white-space:nowrap;box-shadow:0 4px 18px #04182480;touch-action:manipulation'
  b.onclick=()=>{
-  const n=loot.filter(o=>o.prize!=null||o.scroll).length
+  const n=loot.filter(o=>o.gem!=null||o.prize!=null||o.scroll).length
   if(n&&performance.now()>=asked){
    asked=performance.now()+4200;b.textContent='남은 전리품 '+n+'개 · 그래도 종료'
    setTimeout(()=>{if(performance.now()>=asked)b.textContent='던전 종료하기'},4250);return
@@ -743,7 +750,7 @@ function drawPrize(o,x,y){
  c.restore()
 }
 
-function scatter(e){
+function scatter(e){ rareDrop(e);
  const boss=e.i>=5,coinRoll=(boss?200:50)+Math.floor(Math.random()*(boss?301:51))
  const bp=Math.floor(coinRoll*(power>=2?2:power))+(e===finalBoss?stat('clearBP',1600):0)
  earned+=bp
@@ -772,13 +779,18 @@ function updateDrops(){
  loot=loot.filter(o=>{
   const age=t-o.at
   if(o.pull==null){
-   if(age>24&&o.prize==null&&(!o.scroll||endless))return false
+   if(age>24&&(endless||o.gem==null)&&o.prize==null&&(!o.scroll||endless))return false
    if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>113)return true
    o.pull=t
   }
   if(t-o.pull<(reduced?.09:.32))return true
   pickupFlash(o)
   if(o.i<5)return false
+  if(o.gem!=null){
+   const label=treasure.take(o.gem)
+   if(!label){o.pull=null;o.at=t;fx.push([p.x,p.y-100,t,'BP 한도 또는 저장 상태 확인']);return true}
+   coins++;fx.push([p.x,p.y-110,t,label]);pulse(p.x,p.y-36,96,'#ffe275');return false
+  }
   if(o.prize!=null){
    const k=o.prize;found[k]=(found[k]||0)+1;coins++
    const label=k?'듐임팩터의 도안 '+k+'%':impact.material(routeId)||'수호자 조각'
@@ -812,7 +824,7 @@ function paintDrops(){
   }
   c.shadowColor=o.i<5?'#ffbe32':'#e6fdff';c.shadowBlur=10
   if(o.scroll){c.save();c.filter='hue-rotate('+o.scroll.hue+'deg) saturate(1.65)'}
-  if(o.prize!=null)drawPrize(o,x,y);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
+  if(o.gem!=null){c.shadowColor='#ffdf70';c.shadowBlur=18;if(gemImages[o.gem].naturalWidth)c.drawImage(gemImages[o.gem],x-s/2,y-s,s,s)}else if(o.prize!=null)drawPrize(o,x,y);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
   else sprite(6,x,y,s)
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
@@ -952,7 +964,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){i
  if(endless){
   const prize=frameElement.fieldKill(!!e.golden,t)
   if(!prize){e.hp=1;fx.push([e.x,e.y-60,t,'저장 실패']);return}
-  e.slot=prize.slot;earned+=prize.bp;rewardBP=prize.bp;freeCrystals=prize.crystals
+  rareDrop(e);e.slot=prize.slot;earned+=prize.bp;rewardBP=prize.bp;freeCrystals=prize.crystals
   fx.push([e.x,e.y-70,t,'+'+prize.bp+' BP'+(e.golden?' · 수정체 +1':'')])
  }else rewardBP=scatter(e)
  logBattleReward(rewardBP,count+1)

@@ -27,9 +27,8 @@ function rewards(period,long){
  }
  const bp=long?800+200*roll(3):200+50*roll(3);
  const tier=long?(roll(100)<15?4:3):(roll(100)<25?2:1);
- // Five sets of six field items. Exclude boss trophies and equipment.
- const itemId='drop'+String(roll(5)*6+tier+2).padStart(2,'0');
- const deck=[{bp},{bp:long?500:100},{bp:long?300:0,itemId,quantity:tier===1?2:1}];
+ roll(5); // Preserve seeded shuffle
+ const deck=[{bp},{bp:long?500:100},{bp:long?600:150}];
  for(let i=2;i>0;i--){const j=roll(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  return deck
 }

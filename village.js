@@ -159,7 +159,7 @@ const VillageMissions=(()=>{
    if(id==='firstForest'){
     copy.firstForestQuest='claimed'
     copy.fieldBag={...r.fieldBag};copy.fieldSeen={...r.fieldSeen}
-    DumiRecords.addItem(copy,'drop01',1)
+    DumiRecords.addItem(copy,'rareGem1',1)
     if(!DumiGrowth.read(r,'0',Number(r.forestWins?.[0])||0).owned){
      copy.guardianRosterV2={...r.guardianRosterV2,'0':{...r.guardianRosterV2?.[0],wild:false,summoned:true,xp:0,bond:0,awake:false}}
     }
@@ -799,7 +799,7 @@ function mountStreet(world,images,active,party){
    const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks[0]
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
-   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 생명의 핏방울 1개 · 듀포레온':'')
+   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 숲빛 페리도트 1개 · 듀포레온':'')
    const map=story?mapConfig(x.stage).name:''
    const goal=story?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
    const request=[
@@ -865,7 +865,7 @@ function mountStreet(world,images,active,party){
    const body=talk.querySelector('.questBody')||document.createElement('section')
    body.className='questBody welcomeBody';if(!body.isConnected)talk.append(body)
    const guest=!window.DumiSave?.isSignedIn()
-   body.innerHTML='<div class="welcomeHero"><img src="v2/grove/8.webp" alt="듀포레온"><div><b>듀포레온 · 수집 완료!</b><p>초보자의 숲 수호자가 보스 도감에 등록되었어요. 수집 효과도 적용돼요.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>획득한 보상</small><b>+'+task.bp.toLocaleString()+' BP</b><p>EXP +'+Number((task.xp*100/DumiRecords.stepXP).toFixed(3))+'%</p></div></div><div class="startGift"><img src="assets/drops/drop01.png" alt=""><div><small>아이템 획득 · 보관함에 추가</small><b>생명의 핏방울 × 1</b></div></div><p class="welcomeHint">'+(guest?'회원가입하면 지금까지의 레벨, BP, 아이템과 듀포레온을 계정에 저장해 다른 기기에서도 이어서 모험할 수 있어요.':'새로운 숲에 도전하고 더 많은 수호자를 모아 보세요.')+'</p><footer><button data-later>계속 모험하기</button>'+(guest?'<button class="primary" data-signup>회원가입하고 저장하기</button>':'')+'</footer>'
+   body.innerHTML='<div class="welcomeHero"><img src="v2/grove/8.webp" alt="듀포레온"><div><b>듀포레온 · 수집 완료!</b><p>초보자의 숲 수호자가 보스 도감에 등록되었어요. 수집 효과도 적용돼요.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>획득한 보상</small><b>+'+task.bp.toLocaleString()+' BP</b><p>EXP +'+Number((task.xp*100/DumiRecords.stepXP).toFixed(3))+'%</p></div></div><div class="startGift"><img src="' +window.DumiTreasure.art[1]+'" alt=""><div><small>아이템 획득 · 보관함에 추가</small><b>숲빛 페리도트 × 1</b></div></div><p class="welcomeHint">'+(guest?'회원가입하면 지금까지의 레벨, BP, 아이템과 듀포레온을 계정에 저장해 다른 기기에서도 이어서 모험할 수 있어요.':'새로운 숲에 도전하고 더 많은 수호자를 모아 보세요.')+'</p><footer><button data-later>계속 모험하기</button>'+(guest?'<button class="primary" data-signup>회원가입하고 저장하기</button>':'')+'</footer>'
    body.querySelector('[data-later]').onclick=()=>talk.close()
    body.querySelector('[data-signup]')?.addEventListener('click',()=>{talk.close();window.DumiSave?.openGuestGate(true)})
    if(!talk.open){stop();talk.showModal()}talk.scrollTop=0

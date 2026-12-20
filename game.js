@@ -1016,7 +1016,7 @@ function levelNotice(j){
 }
 function runLootSummary(){
  const rows=window.forestAlbum?.inventory().filter(o=>o.got)||[]
- for(const [id,name] of Object.entries(DumiBag.titles)){
+ for(const [id,got] of Object.entries(state.treasures||{}))rows.push({name:window.DumiTreasure.names[id],art:window.DumiTreasure.art[id],got});for(const [id,name] of Object.entries(DumiBag.titles)){
   const got=state.pickedItems?.[id]
   if(got)rows.push({name,i:+id,got})
  }
@@ -1254,7 +1254,7 @@ const FOREST_BUILD='signatureArts1',FOREST_PROTOCOL='sideview-v1';
 const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
- lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
+ lastRelicReward=null;state.treasures={};state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
  const touchFrame=touchDevice||matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
  const dlg=document.createElement('dialog');let frame=document.createElement('iframe')
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;z-index:2147483000;overflow:hidden;box-sizing:border-box'
@@ -1276,7 +1276,7 @@ function launchForest(){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1971,7 +1971,37 @@ document.addEventListener('dumi-settings-open',()=>{if(mode==='running')show('pa
 function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:baseMapConfig(n)}
 
 ;
-const DumiBag=(()=>{
+;window.DumiTreasure=(()=>{
+ const names=['동전주머니','숲빛 페리도트','파도 사파이어','별빛 자수정','노을 루비','새벽 다이아몬드']
+ const prices=[0,500,1000,2000,3500,5000]
+ const art=['#ffb324','#57ef9d','#39bcff','#ba79ff','#ff5269','#bafaff'].map((color,i)=>{
+ const x=[0,18,9,28,18,11][i]
+ const body=i?'<path d="M32 3 L'+(58-x/2)+' 16 59 38 32 61 5 38 '+(6+x/2)+' 16Z" fill="url(#j)" stroke="#142240" stroke-width="3"/><path fill="#fff" opacity=".72" d="M32 3 21 24 5 38 '+(6+x/2)+' 16Z M21 24 44 24 32 3Z"/><path fill="#1b1149" opacity=".46" d="M5 38 21 24 32 61Z M44 24 59 38 32 61Z"/><path fill="'+color+'" d="M21 24 44 24 47 37 32 50 17 37Z"/><path fill="white" d="M21 11 23 22 33 24 23 26 21 36 19 26 9 24 19 22Z"/>':'<path fill="url(#j)" stroke="#582515" stroke-width="3" d="M22 19 14 5 31 8 48 4 41 19C73 49 53 60 32 60S-9 50 22 19Z"/><path stroke="#8a3420" stroke-width="7" stroke-linecap="round" d="M21 18H43"/><circle cx="32" cy="40" r="13" fill="#ffe875" stroke="#9e5114" stroke-width="3"/><path fill="#cf7515" d="M32 29 40 40 32 51 24 40Z"/>'
+ return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64"><defs><linearGradient id="j" x2=".4" y2="1"><stop stop-color="white"/><stop offset=".48" stop-color="'+color+'"/><stop offset="1" stop-color="'+(i?'#31235a':'#a53b0c')+'"/></linearGradient></defs>'+body+'</svg>')
+ })
+ function roll(r=Math.random()){return r<.001?0:r<.003?1:r<.0045?2:r<.0054?3:r<.00585?4:r<.006?5:null}
+ function credit(i,n,bp){
+  const id='rareGem'+i,old=records.fieldBag?.[id]||0
+  if(!Number.isSafeInteger(old)||old+n<0||old+n>999999||(records.bp||0)+bp>1e8)return false
+  const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},bp:(records.bp||0)+bp}
+  if(i)copy.fieldBag[id]=old+n
+  if(!DumiRecords.save(gameStorage,copy))return false
+  Object.assign(records,copy)
+  const el=document.getElementById('bpCount');if(el)el.textContent=copy.bp.toLocaleString('ko-KR')
+  return true
+ }
+ function take(i){
+  if(!Number.isInteger(i)||!names[i])return
+  const bp=i?0:5000+Math.floor(Math.random()*5001)
+  if(!credit(i,i?1:0,bp))return
+  const log=state.treasures??={}
+  log[i]=(log[i]||0)+1
+  return names[i]+(i?' +1':' +'+bp.toLocaleString('ko-KR')+' BP')
+ }
+ function sell(i,n){return !!prices[i]&&Number.isSafeInteger(n)&&n>0&&credit(i,-n,n*prices[i])}
+ return {roll,take,sell,names,prices,art}
+})()
+;const DumiBag=(()=>{
  // Legacy generic scrolls are intentionally excluded from the live bag.
  const titles={}
  let panel=null,lastFocus,timer
@@ -2034,15 +2064,18 @@ const DumiBag=(()=>{
    find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
    const scrolls=window.forestAlbum?.inventory()||[]
    const trophies=DumiMarket.bossItems().filter(o=>o.boss>=6&&o.boss<=20)
-   // These ordinary drops are still issued by current mission rewards.
-   const rewards=DumiMarket.items.filter(o=>/^drop\d\d$/.test(o.id)&&(o.id==='drop01'||[3,4,5,6].includes((Number(o.id.slice(4))-1)%6+1)))
+   const treasure=window.DumiTreasure
    const pieces=Array.from({length:36},(_,id)=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)
    const key=JSON.stringify([scrolls,records.fieldBag,pieces.map(g=>[g.id,g.pieces])])
    if(stamp===key)return
    stamp=key;items=[...scrolls]
-   for(const o of [...trophies,...rewards]){
+   for(const o of trophies){
     const n=records.fieldBag?.[o.id]||0
     if(n>0)items.push({name:o.name,n,i:o.id,group:'전리품',desc:o.boss?o.source+' · 전리품':'모험 보상 아이템',art:o.art})
+   }
+   for(let j=1;j<=5;j++){
+    const i='rareGem'+j,n=records.fieldBag?.[i]||0
+    if(n>0)items.push({i,n,gem:j,group:'보석',name:treasure.names[j],art:treasure.art[j],desc:'개당 '+fmt(treasure.prices[j])+' BP'})
    }
    for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.art})
    tab(current)
@@ -2065,12 +2098,27 @@ const DumiBag=(()=>{
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
+     if(o.gem){
+      const row=document.createElement('div');row.style.cssText='display:flex;gap:5px;margin-top:6px'
+      for(const count of o.n>1?[1,o.n]:[1]){
+       const btn=document.createElement('button'),value=window.DumiTreasure.prices[o.gem]*count
+       btn.style.cssText='background:#ffdf8c;color:#153931;flex:1;font-weight:bold'
+       btn.textContent=(count===1?'1개':'전부')+' · '+fmt(value)+' BP로 교환'
+       btn.onclick=()=>{
+        if(!btn.isConnected)return
+        if(!window.DumiTreasure.sell(o.gem,count)){btn.textContent='BP 한도 또는 저장 상태 확인';return}
+        sync();find('section').textContent=o.name+' · +'+fmt(value)+' BP'
+       }
+       row.append(btn)
+      }
+      note.append(row)
+     }
     }
    }
    ;(grid.querySelector('[data-item="'+selected+'"]')||grid.firstChild)?.click()
    while(grid.children.length<(combat?10:15))grid.append(document.createElement('div'))
   }
-  for(const name of ['전체','전리품','소환서']){
+  for(const name of ['전체','전리품','보석','소환서']){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(name);find('nav').append(b)
   }
   sync();if(combat){timer=setInterval(sync,200);frame?.focus()}else{d.oncancel=e=>{e.preventDefault();close()};d.showModal()}
