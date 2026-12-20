@@ -31,3 +31,7 @@
 #game .raid-boss-duel.duel-part-crown-broken img{filter:brightness(.92) saturate(.82)}
 #game .raid-boss-duel.duel-part-leftHand-broken img{filter:brightness(.96)}
 #game .raid-boss-duel.duel-part-rightHand-broken img{filter:brightness(.96)}
+
+#game.raid-duel .stone-platform{height:clamp(16px,3.4vh,26px);background:linear-gradient(#718d78,#425e51);border:2px solid #b7b184;border-radius:5px;box-shadow:0 5px 0 #173b35,0 7px 12px #00231f88;overflow:visible}
+#game.raid-duel .stone-platform:before{content:'';position:absolute;left:-3px;right:-3px;top:-5px;height:6px;border-radius:4px;background:linear-gradient(90deg,#d5d09b,#78aa83,#d5d09b);box-shadow:0 0 12px #64e4d1aa}
+#game.raid-duel .stone-platform i{background:linear-gradient(#a7c89a 0 22%,#6f8d72 23% 55%,#405b4e 56%);border-right:1px solid #3a5b4d;box-shadow:inset 0 2px #d6e6ae}
