@@ -27,7 +27,8 @@ const DumiHub=(()=>{
   const pinned=target();
   panel.querySelectorAll('[data-hunt]').forEach(box=>{
    const id=box.dataset.hunt,g=DumiGuardians.info(records,id);
-   const goal=g.owned?[1,3,7].find(n=>g.wins<n):g.wins+1;
+   if(!Number.isInteger(+id)){box.replaceChildren();return}
+   const goal=g.wins+1;
    const active=pinned?.id===id;
    box.innerHTML='<button class="secondary" data-go>도전 정보</button>'+
     (goal?'<button class="secondary" data-pin aria-pressed="'+active+'">'+(active?'✓ 목표 해제':'목표 설정')+'</button>':'');
@@ -50,19 +51,17 @@ const DumiHub=(()=>{
    panel.querySelector('.result-scroll')?.append(card);return
   }
   if(won&&state.hunting)return; // The footer already leads to this map's unlocked boss route.
-  const n=state.mapStage,g=n>=6&&n<=20?DumiGuardians.info(records,n):null;
+  const n=state.mapStage,g=DumiGuardians.info(records,n);
   const pinned=target();
   let title,detail,label,action;
   if(!won){
    const levels=['easy','normal','hero','legend'],lower=levels[levels.indexOf(state.difficulty)-1];
    title='다시 도전하기 전에';
-   detail=newMaps[n]?.tip||(n>=16?stageStories[n]?.[2]||'공격 예고를 보고 피하세요.':n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 수호자는 전투 중 소환할 수 있어요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.');
+   detail=newMaps[n]?.tip||(n>=16?stageStories[n]?.[2]||'공격 예고를 보고 피하세요.':n>=6?'보스의 공격 예고를 보고 이동하세요. 수집한 보스의 궁극기를 장착하고 사용해 보세요.':'위험할 땐 점프한 뒤 내려찍기로 주변 적을 정리하세요.');
    label=lower?difficultyName(lower)+'로 준비':'스탯';
    action=()=>{if(lower)openStageBrief(n,'ready',lower);else{returnMain();$('heroStatsOpen')?.click()}};
   }else if(panel.querySelector(".guardian-reward")&&!g?.hatched){
    return;
-  }else if(g?.egg){
-   title=g.name+'의 알';detail='무료로 부화한 뒤 전투 중 소환할 수 있어요.';label='부화하기';action=()=>DumiGrowth.open(g.id);
   }else if(pinned){
    title=pinned.name+' 격파 · '+pinned.wins+' / '+pinned.goal;detail='목표 달성까지 '+(pinned.goal-pinned.wins)+'회 남았어요.';label='도전 정보';action=()=>route(pinned.id);
   }else if(newMaps[n+1]){title=mapConfig(n+1).name;detail=newMaps[n+1].tip;label="다음 던전";action=()=>route(n+1)
@@ -82,29 +81,30 @@ const DumiHub=(()=>{
  }
  function goals(){
 
-  const pets=[...Array.from({length:21},(_,i)=>i),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id));
-  const egg=pets.find(g=>g.egg),found=pets.filter(g=>g.owned).length;
+  const pets=Array.from({length:41},(_,id)=>DumiGuardians.info(records,id));
+  const found=pets.filter(g=>g.owned).length;
   const entries=[];
-  const ready=pets.find(g=>g.attempts||g.pieces>=g.need);
-  if(ready)entries.push([ready.name+(ready.pieces>=ready.need?' · 교환하기':' · 수집 시도하기'),ready.material+' '+ready.pieces+' / '+ready.need,()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  const ready=pets.find(g=>!g.owned&&(g.attempts||g.pieces>=g.need));
+  const upgrade=pets.find(g=>g.owned&&g.level<10&&g.pieces>0);
+  if(ready)entries.push([ready.name+(ready.pieces>=ready.need?' · 교환하기':' · 획득 기회 사용'),ready.material+' '+ready.pieces+' / '+ready.need,()=>{bossBookFilter='bond';openRecords('bosses')}]);
+  if(upgrade)entries.push([upgrade.name+' · 강화 가능',upgrade.material+' '+upgrade.pieces+'개',()=>{bossBookFilter='known';openRecords('bosses')}]);
   const chosen=target();
-  if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'격파 보너스 상승',()=>route(chosen.id)]);
+  if(chosen)entries.push([chosen.name+' · '+chosen.wins+'/'+chosen.goal+'회',!chosen.owned?'수호자 수집하기':'추가 격파 목표',()=>route(chosen.id)]);
 
-  if(egg)entries.push([egg.name+' 부화','수호자 편성',()=>DumiGrowth.open(egg.id)]);
   if(!records.tutorialSeen&&!records.totalRuns)entries.push(['초보자의 숲','모험 안내',()=>openTutorial(true)]);
   if(records.lifeDust>=5)entries.push(['가루로 250 BP 교환','마을 재화함',openTownWallet]);
-  const stage=pets.find(g=>!g.owned&&Number(g.id));
+  const stage=pets.find(g=>!g.owned&&DumiRecords.stageAvailable(records,+g.id));
   const forest=[0,1,2,3,4,5].find(i=>(i!==0||!records.clearedStages)&&!DumiRecords.stageCleared(records,i)&&DumiRecords.stageAvailable(records,i));
   if(!found&&forest!=null)entries.push([mapConfig(forest).name+' 클리어',forest===5?'첫 수호자 도전':mapConfig(forest+1).name+' 도전',()=>openStageBrief(forest,'ready',records.selectedDifficulty)]);
   if(stage)entries.push([stage.name+' 격파','수호자 수집하기',()=>openStageBrief(+stage.id,'ready',records.selectedDifficulty)]);
-  entries.push(['수호자 육성','각성 도전',()=>openRecords('bosses')]);
+  entries.push(['보스 도감','궁극기 장착 · 보스 강화',()=>openRecords('bosses')]);
   return {entries,found}
  }
  function menu(world){
   if($('hubMenu'))return;
   const d=document.createElement('dialog');d.id='hubMenu';d.setAttribute('aria-label','전체 메뉴');
   const p=DumiTown.progress(records);
-  d.innerHTML='<header><b>전체 메뉴</b><span>모험 성장 '+p.count+'/46 · 수호자 '+goals().found+'/25</span><button aria-label="닫기">×</button></header>'+
+  d.innerHTML='<header><b>전체 메뉴</b><span>모험 성장 '+p.count+'/46 · 수호자 '+goals().found+'/41</span><button aria-label="닫기">×</button></header>'+
    groups.map(([name,ids])=>'<section><h2>'+name+'</h2><div>'+ids.map(id=>{
     const el=$(id),icon=el.querySelector('.lobby-destination-art')?.innerHTML||'✦';
     return '<button data-link="'+id+'"><i aria-hidden="true">'+icon+'</i><b>'+(labels[id]||el.querySelector('b').textContent)+'</b>'+(el.classList.contains('member-locked')?'<small>로그인</small>':'')+'</button>'
@@ -137,12 +137,12 @@ const DumiHub=(()=>{
   const goal=document.createElement('button');goal.id='hubGoal';slot.append(goal);
   const refresh=()=>{
    const {entries,found}=goals(),[current]=entries;
-   goal.innerHTML='<small>현재 목표 <em>수호자 '+found+'/25</em></small><b>'+current[0]+'</b><span>다음 · '+(current[1])+'</span>';
+   goal.innerHTML='<small>현재 목표 <em>수호자 '+found+'/41</em></small><b>'+current[0]+'</b><span>다음 · '+(current[1])+'</span>';
    goal.onclick=current[2];
    const status={ready:missionReady()};
    life.classList.toggle('hub-ready',!!status.ready);
    life.setAttribute('aria-label',status.ready?'미션 · 보상 받기':'미션');
-   $('hubBoss').classList.toggle('hub-ready',Object.entries(records.guardianRosterV2||{}).some(([id,g])=>g?.egg||g?.attempts||g?.pieces>=DumiGrowth.need(id)));
+   $('hubBoss').classList.toggle('hub-ready',Object.entries(records.guardianRosterV2||{}).some(([id,g])=>g?.attempts||g?.pieces>=DumiGrowth.need(id)||DumiGuardians.info(records,id)?.owned&&DumiGuardians.info(records,id).level<10&&g?.pieces>0));
   };
   refresh();
   const timer=setInterval(()=>{if(!world.isConnected)return clearInterval(timer);if(!!missionReady()!==life.classList.contains('hub-ready'))refresh()},5000);

@@ -425,7 +425,7 @@ const DumiGuardians=(()=>{
   }
  }
  function drawBoss(r,random){
-  const ids=Array.from(catalog.keys()),id=ids[Math.floor(random()*ids.length)];
+  const ids=Array.from(catalog.keys()).filter(id=>Number.isInteger(+id)),id=ids[Math.floor(random()*ids.length)];
   const g=info(r,id);
   if(g.hatched){
    DumiGrowth.duplicateBP(r);

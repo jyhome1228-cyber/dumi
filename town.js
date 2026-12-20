@@ -2,15 +2,15 @@
 const DumiTown=(()=>{
  const places=[
   [1,'오두막','듀미 성장','dialogCollection'],
-  [3,'열매 농장','열매 먹이기','feed'],
-  [5,'부화장','알 부화하기','egg'],
+  [3,'숲의 보관소','아이템 보기','openItems'],
+  [5,'소환의 제단','보스 도감','boss'],
   [8,'원석 광산','아이템 보기','openItems'],
-  [10,'대장간','장비 관리','openGear'],
-  [15,'훈련장','전투 편성','squadOpen'],
+  [10,'대장간','스탯 확인','heroStatsOpen'],
+  [15,'훈련장','궁극기 장착','boss'],
   [20,'정령의 샘','아이템 보기','openItems'],
   [25,'시간의 문','던전 탐험','chooseStage'],
-  [30,'수호자의 신전','수호자 육성','boss'],
-  [40,'세계수','스탯','heroStatsOpen'],
+  [30,'수호자의 신전','보스 강화','boss'],
+  [40,'듀엘의 고목','스탯','heroStatsOpen'],
   [46,'전설의 숲','모험 기록실','dialogRecords']
  ];
  function progress(r){
@@ -53,8 +53,6 @@ const DumiTown=(()=>{
  function open(images){
   if(mode!=='ready'||document.getElementById('townMap'))return;
   const {level,label,next,count}=progress(records);
-  const pets=[...Array.from({length:15},(_,i)=>i+6),'abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g.owned);
-  const friends=pets.filter(g=>g.hatched),egg=pets.find(g=>!g.hatched);
   const d=document.createElement('dialog');d.id='townMap';d.setAttribute('aria-label','듀미 마을 재건');
   const scene=sky();
   const walkers=[images[1]];
@@ -69,17 +67,15 @@ const DumiTown=(()=>{
   function select(i){
    d.querySelectorAll('[data-site]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
    const [n,name,action,dest]=places[i],locked=i>=level;
-   const pet=dest==='egg'?egg:dest==='feed'?friends.find(g=>g.level<29):null;
-   const detail=locked?'모험을 '+(n-count)+'회 더 클리어하면 열려요':dest==='egg'?'부화 대기 중인 알 '+(pets.length-friends.length)+'개':dest==='feed'?'성장 열매 '+(records.growthFruit||0)+'개 보유':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'회':'모든 시설을 완성했어요!';
+   const detail=locked?'모험을 '+(n-count)+'회 더 클리어하면 열려요':next?'다음 시설 · '+next[1]+'까지 '+(next[0]-count)+'회':'모든 시설을 완성했어요!';
    d.querySelector('footer div').innerHTML='<b>'+name+'</b><small>'+detail+'</small>';
-   const book=['boss','egg','feed'].includes(dest)&&!pet;
-   go.textContent=locked?'듀미 성장':book?'보스 도감':action;
+   const book=dest==='boss';
+   go.textContent=locked?'듀미 성장':action;
    go.onclick=()=>{
 
     d.close();
     if(locked)return openRecords('collection');
     if(book)return openRecords('bosses');
-    if(pet)return DumiGrowth.open(pet.id);
     document.getElementById(dest)?.click()
    }
   }
@@ -98,9 +94,11 @@ function openTownWallet(){
  document.body.append(d);
  function draw(msg=''){
   const eggs=Object.values(records.guardianRosterV2||{}).filter(g=>g?.egg).length;
-  const rows=[['BP',records.bp,'장비 구매와 강화'],['생명구슬',records.lifeOrbs,'모험 중 부활'],['수호자의 알',eggs,'보스 도감에서 무료 부화'],['영혼 조각',records.soulPieces,'수호자 각성'],['성장 열매',records.growthFruit,'수호자 경험치'],['생명의 가루',records.lifeDust,'5개로 250 BP']];
+  const rows=[['BP',records.bp,'뽑기와 강화 등 모험에 사용'],['생명구슬',records.lifeOrbs,'모험 중 부활']];
+  for(const [name,n] of [['수호자의 알',eggs],['영혼 조각',records.soulPieces],['성장 열매',records.growthFruit]])if(Number(n)>0)rows.push([name,n,'이전 버전 보유 기록 · 현재 사용하지 않음']);
+  if(Number(records.lifeDust)>0)rows.push(['생명의 가루',records.lifeDust,'5개로 250 BP 교환']);
   d.innerHTML='<header>마을 재화함<button data-back aria-label="닫기">×</button></header>'+rows.map(([name,n,desc])=>'<article><b>'+name+'</b><small>'+desc+'</small><strong>'+(Number(n)||0).toLocaleString('ko-KR')+'</strong></article>').join('')+
-  '<div role="status">'+msg+'</div><button data-dust '+(records.lifeDust>=5?'':'disabled')+'>생명의 가루 5개로 250 BP 받기</button>'
+  '<div role="status">'+msg+'</div>'+(records.lifeDust>=5?'<button data-dust>생명의 가루 5개로 250 BP 받기</button>':'')
  }
  d.onclick=e=>{
   if(e.target.hasAttribute('data-back'))return d.close();

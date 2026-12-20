@@ -333,12 +333,13 @@ const VillageMissions=(()=>{
 // Only actionable tasks are shown, not general affordability or automatic evolution.
 function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
  const stats=DumiStats.points(r).left;
- const guardians=Array.from({length:36},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
+ const guardians=Array.from({length:41},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
  const exchange=guardians.filter(g=>g.pieces>=g.need).length;
+ 
  return {
   stats:{n:stats,description:'배분할 스탯 포인트'},
   draw:{n:album.scrolls+exchange,description:'소환할 수 있는 몬스터 및 보스'},
-  bosses:{n:exchange,description:'전리품 교환 가능한 보스'},
+  bosses:{n:guardians.filter(g=>g.pieces>=g.need||g.owned&&g.level<10&&g.pieces>0||!g.owned&&g.attempts>0).length,description:'획득 또는 강화 가능한 보스'},
   album:{n:album.exchanges,description:'재료로 교환 가능한 몬스터'}
  };
 }
@@ -1576,7 +1577,7 @@ button:disabled{opacity:.6}option{background:#143934}
 </style><main></main>`
    if(draw){
     const main=root.querySelector('main')
-    const bosses=bossTab?Array.from({length:36},(_,id)=>DumiGuardians.info(records,id)).filter(Boolean).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
+    const bosses=bossTab?Array.from({length:41},(_,id)=>DumiGuardians.info(records,id)).filter(Boolean).concat(['abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
     const rows=bossTab?bosses:list
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
@@ -1588,10 +1589,10 @@ button:disabled{opacity:.6}option{background:#143934}
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${altarState()}">${m?pic(m):'✦'}${seal()}</div>
     <h2>${m?.name||'소환할 몬스터 선택'}</h2>
-    <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
+    <div class="area">${g?(g.owned?'보유 보스의 전리품은 강화 또는 BP 교환에 사용해요.':'전리품을 모아 확정 소환할 수 있어요.'):m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
     ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 보스는 50,000 BP로 자동 교환':''):a.owned?'중복 소환 성공 시 '+duplicateMonsterBP.toLocaleString('ko-KR')+' BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
-    <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
+    <button id="act" ${ready?'':'disabled'}>${g?ready?(g.owned?'50,000 BP 교환':'100% 확정 소환'):'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
      main.querySelectorAll('[data-hue]').forEach(el=>{lootIcon(el,15);el.style.backgroundImage='url('+battleDropArt+')';el.style.filter='hue-rotate('+el.dataset.hue+'deg)'})
