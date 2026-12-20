@@ -21,14 +21,5 @@
  d.querySelector("#raidCardNotice").textContent=notice;notice=""}
  function draw(n){const r=rec();if(!r||busy)return;const cost=1000*n;if(Number(r.bp||0)<cost){notice="BP가 부족해요. 모험을 통해 BP를 모아주세요.";render();return}const items=list();if(!items.length){notice="카드 데이터를 불러오지 못했어요.";render();return}busy=true;const next=JSON.parse(JSON.stringify(r));next.raidCards??={};next.bp-=cost;const pulled=[];for(let i=0;i<n;i++){const roll=Math.random()*100;let sum=0,grade=grades.find(x=>(sum+=x.weight,roll<sum))?.id||"R";let pool=items.filter(g=>g.rarity===grade);if(!pool.length)pool=items;const g=pool[Math.floor(Math.random()*pool.length)];next.raidCards[g.id]=qty(next,g.id)+1;pulled.push(g)}if(window.DumiRecords.save(store(),next)){Object.assign(r,next);const bp=document.getElementById("bpCount");if(bp)bp.textContent=fmt(next.bp);notice=n+"장 획득! "+pulled.map(g=>g.name).join(" · ");selected=pulled[pulled.length-1].id;tab="collection"}else notice="저장에 실패했어요. 다시 시도해 주세요.";busy=false;render()}
  function open(){if(!rec()||!guardianAPI()||!window.DumiRecords){notice="게임 기록을 불러오는 중이에요.";return}selected="";tab="collection";render();ensure().showModal()}
- function mount(){
- const luck=document.querySelector('footer > button[data-open="luck"]');if(!luck)return;
- let b=document.getElementById('hubRaidCards');
- if(b&&b.parentElement===luck.parentElement)return;
- if(b)b.remove();
- b=document.createElement('button');b.id='hubRaidCards';b.type='button';b.setAttribute('data-menu-label','레이드 카드');b.setAttribute('aria-label','레이드 카드');b.title='레이드 카드';
- b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3H19V19H6Z M3 6V22H16 M12.5 6L15.5 11L12.5 16L9.5 11Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>레이드 카드';
- b.onclick=open;luck.insertAdjacentElement('afterend',b)
- }
- const observer=new MutationObserver(mount);observer.observe(document.body,{childList:true,subtree:true});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();window.DumiRaidCards={open,render};
+ window.DumiRaidCards={open,render};
 })();
