@@ -1149,6 +1149,62 @@ const forestAlbum=(()=>{
   d.oncancel=e=>{if(busy)e.preventDefault()}
   let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,msg='',busy=false,scroll=0,result=null
   const pic=m=>'<img alt="" src="'+m.art+'">'
+  let viewSets=true,subset=0,setScroll=0
+  function travel(team,output){
+   const n=Number(Object.keys(routes).find(k=>routes[k]===team))
+   if(window.DumiSave?.isBusy()||mode==='running'||mode==='forest-run'){output.textContent='저장이나 전투가 끝난 뒤 이동해 주세요.';return}
+   if(!DumiRecords.stageAvailable(records,n)||!currentFieldStage(n)){output.textContent=setNames.get(team)+' · '+stageLockText(n);return}
+   d.close();openRouteAtlas(n,'normal',true)
+  }
+  function setGallery(main){
+   const done=setAttack(records)
+   main.className='album'
+   main.innerHTML=`<style>
+   .setbar,.sethead,.setrow>div{display:flex;align-items:center;gap:6px}
+   .sethead{justify-content:space-between;flex-wrap:wrap}
+   .setbar{flex-wrap:wrap;margin:6px 0}
+   .sethead button,.setbar button,.setrow button{font:inherit;color:#fff4d4;background:#163e36;border:1px solid #507f70;border-radius:9px;padding:7px 11px;cursor:pointer;min-height:38px}
+   .setbar button[aria-pressed=true],.sethead button:first-of-type{color:#14352b;background:linear-gradient(#ffedab,#edbd61)}
+   .setbar span{font-size:13px;color:#ffda86}
+   .setrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-content:start;gap:10px;overflow:auto;min-height:0;padding:2px 5px 6px 0;touch-action:pan-y}
+   .setrow{padding:10px;border:1px solid #527c69;border-radius:12px;background:#0c302b;color:#fff1ca}
+   .setrow.done{background:linear-gradient(125deg,#20543e,#0e362d);border-color:#91c68a}
+   .setrow>div{justify-content:space-between;margin-bottom:7px;font-size:14px}
+   .setrow em{font:700 12px system-ui;color:#ffda89}
+   .setrow.done em{color:#99f9c2}
+   .setrow>div:last-child{margin:0;align-items:stretch}
+   .setrow button{width:32%;padding:4px 1px;font-size:12px;line-height:1.45;display:grid;justify-items:center;align-content:start;gap:3px;overflow-wrap:anywhere}
+   .setrow button.missing{border-color:#eabe69;background:#202f2d}
+   .setrow button:hover{box-shadow:inset 0 0 0 2px #ffdf96}
+   .setrow img{width:100%;height:clamp(46px,9vh,84px);object-fit:contain}
+   .setrow .missing img{filter:grayscale(.88);opacity:.76}
+   .setrow small{font-size:11px;color:#9ceec1}
+   .setrow .missing small{color:#ffe39e}
+   .sethead strong{font-size:17px;color:#ffdf95}
+   @media(max-width:640px),(max-height:500px){.setbar button,.sethead button{padding:4px 7px;min-height:32px;font-size:12px}.sethead strong{font-size:14px}.setbar span{font-size:11px}}
+   </style><div><div class="sethead"><strong>던전 세트 ${done}/${sets.length} · 공격력 +${done}</strong><button>몬스터 목록</button><button aria-label="닫기">×</button></div><div class="setbar"><button>전체</button><button>미완성 ${sets.length-done}</button><button>완성 ${done}</button><span role="status">미수집 몬스터를 누르면 사냥 던전으로 이동해요.</span></div></div><div class="setrows"></div>`
+   main.querySelector('.sethead button').onclick=()=>{viewSets=false;render()}
+   main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
+   const rows=main.querySelector('.setrows')
+   main.querySelectorAll('.setbar button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===subset);b.onclick=()=>{subset=i;setScroll=0;setGallery(main)}})
+   for(const team of sets){
+    const n=setCount(team,records)
+    if(subset===1&&n===3||subset===2&&n!==3)continue
+    const row=document.createElement('div');row.className='setrow'+(n===3?' done':'')
+    row.innerHTML='<div><b></b><em>'+(n===3?'✓ 완성 · 공격력 +1':n+'/3 · '+(3-n)+'종 부족')+'</em></div><div></div>'
+    row.querySelector('b').textContent=setNames.get(team)
+    for(const m of team){
+     const owned=read(m).owned,b=document.createElement('button')
+     b.className=owned?'collected':'missing'
+     b.innerHTML=pic(m)+'<b>'+m.name+'</b><small>'+(owned?'✓ 수집':'미수집 · 이동')+'</small>'
+     b.onclick=()=>{if(!owned)return travel(team,main.querySelector('[role=status]'));setScroll=rows.scrollTop;selected=m;viewSets=false;filter=0;result=null;render()}
+     row.lastChild.append(b)
+    }
+    rows.append(row)
+   }
+   if(!rows.children.length)rows.textContent=subset===2?'아직 완성한 세트가 없어요.':'모든 던전 세트를 완성했어요!'
+   rows.scrollTop=setScroll
+  }
   const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.win&&result.duplicate?(result.reward>0?'+'+result.reward.toLocaleString('ko-KR')+' BP 획득!':'중복 소환'):result.exchange?'교환 완료!':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
   const seal=()=>result?`<span class="summon-seal ${result.win?'success':'failure'}" aria-hidden="true">${result.win?'✓':'×'}</span>`:'';
   const altarState=()=>result?(result.win?'summon-won':'summon-lost'):busy?'casting':'';
@@ -1386,12 +1442,13 @@ button:disabled{opacity:.6}option{background:#143934}
     return
    }
    if(gallery){
+    if(viewSets)return setGallery(root.querySelector("main"))
     const filters=['전체','수집','미수집','소환서 보유']
     const groups=[pool,pool.filter(m=>read(m).owned),pool.filter(m=>!read(m).owned),pool.filter(m=>read(m).tries>0)]
     const shown=groups[filter]
     const main=root.querySelector('main')
     main.className='album'
-    main.innerHTML=`<header><strong>몬스터 도감</strong><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
+    main.innerHTML=`<header><button id="showSets" style="width:auto;padding:0 10px;font-size:14px">‹ 던전 세트</button><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${filters.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+' '+groups[i].length+'</button>').join('')}</div>
     <nav aria-label="몬스터 목록">${shown.map(m=>{const r=read(m);return '<button class="'+(r.owned?'owned':'hidden')+'" aria-pressed="'+(m===selected)+'">'+pic(m)+m.name+'<small>'+(r.tries?'소환서 '+r.tries+'장':r.owned?'수집 완료':'미수집')+'</small></button>'}).join('')||'<p>해당하는 몬스터가 없어요.</p>'}</nav></div>
     <section aria-live="polite"><span class="serial">No. ${String(pool.indexOf(selected)+1).padStart(3,'0')}</span>
@@ -1402,7 +1459,8 @@ button:disabled{opacity:.6}option{background:#143934}
     ${result?outcome():`<output role="status">${busy?'교환 중…':msg}</output>`}
     ${'<button id="act">'+(exchange?'재료 20개 교환':'소환대 열기')+'</button>'}
     </section></div>`
-    main.querySelector('header button').onclick=()=>{if(!busy)d.close()}
+    main.querySelector('#showSets').onclick=()=>{if(!busy){viewSets=true;render()}}
+    main.querySelector('header button:last-child').onclick=()=>{if(!busy)d.close()}
     if(busy){main.querySelectorAll('.spread button').forEach(b=>b.disabled=true);return}
     const nav=main.querySelector('nav')
     nav.scrollTop=bookScroll
@@ -1414,7 +1472,9 @@ button:disabled{opacity:.6}option{background:#143934}
      root.querySelector('nav [aria-pressed=true]')?.focus({preventScroll:true})
     })
     main.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{
-     selected=pool[Number(btn.dataset.member)];filter=0;msg='';result=null;render()
+     const member=pool[Number(btn.dataset.member)]
+     if(!read(member).owned)return travel(sets.find(g=>g.includes(selected)&&g.includes(member)),main.querySelector('output'))
+     selected=member;filter=0;msg='';result=null;render()
      root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
     })
     const action=main.querySelector('#act')

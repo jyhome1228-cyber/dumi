@@ -740,7 +740,8 @@ let briefDifficulty='normal';
 // A hunt clear opens this map's boss route at every difficulty; old boss times stay intact.
 function huntCleared(r,n){return ['easy','normal','hero','legend'].some(d=>Number(r.huntTimes?.[n+'-'+d])>0)}
 function bossRouteLocked(r,n,route='boss'){return route==='boss'&&window.DumiSave?.developerDungeonAccess?.()!==true&&!huntCleared(r,n)}
-function openRouteAtlas(n,difficulty=records.selectedDifficulty){
+let albumHuntStage=null;function openRouteAtlas(n,difficulty=records.selectedDifficulty,fromAlbum=false){
+ albumHuntStage=fromAlbum?n:null;
  atlasStage=n;atlasRegion=n<6?0:n<11?1:n<16?2:n<21?3:n<26?4:n<31?5:6;atlasLevel=difficulty||'normal';show('stages')
 }
 function openStageBrief(n,from='ready',difficulty=records.selectedDifficulty){
@@ -930,7 +931,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  body.firstChild.prepend(p.querySelector('.region-line'))
  const detail=body.querySelector('.atlas-detail'),actions=document.createElement('div');
  actions.className='atlas-actionbar';
- let route=huntCleared(records,atlasStage)?'boss':'hunt';function preview(){
+ let route=albumHuntStage===atlasStage?'hunt':huntCleared(records,atlasStage)?'boss':'hunt';albumHuntStage=null;function preview(){
   const n=atlasStage,raid=n>=6,boss=newMaps[n]||(raid?DumiExpansion.byStage(n):null),loot=raid?relicDefs[n]:null,mult=DumiRecords.rewardMultiplier({difficulty:atlasLevel}),hero=mult===2,can=allowed(n),best=(stageRecords(atlasLevel))?.[n];
   const changed=detail.dataset.stage!==String(n)||!detail.querySelector('.atlas-facts');
   detail.dataset.stage=n;
