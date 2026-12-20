@@ -247,7 +247,7 @@ const regionColors={6:['blue','cyan','white'],7:['cyan','blue','green'],8:['red'
 const relicDefs=Object.fromEntries(['빙결 결정', '심해 산호', '화산의 핵', '천공의 깃털', '별빛 문장', '환각의 조각', '시간의 조각', '거울의 조각', '중력의 조각', '태초의 조각', '불멸의 깃털', '대지의 갑각', '야수의 송곳니', '천공의 날개', '뇌명의 결정', '에메랄드 동력핵', '거인의 심장', '변종 액체 결정'].map((name,i)=>[i+6,{name}]));
 Object.assign(regionColors,{"16": ["red", "orange", "yellow"], "17": ["green", "orange", "yellow"], "18": ["white", "black", "cyan"], "19": ["white", "blue", "cyan"], "20": ["yellow", "blue", "white"]});
 function relicArt(n){return rewardIcon(n)}
-function bossVisualSize(b,w,h,base){const im=b.el.firstElementChild,ratio=im.naturalWidth&&im.naturalHeight?im.naturalHeight/im.naturalWidth:1;const width=.96*Math.min(base*1.8,w*.56,h*.54/ratio);b.el.style.width=width+'px';b.el.style.setProperty('--boss-lift',((b.z||0)*h)+'px');b.el.style.setProperty('--boss-foot-pad',Math.max(0,Math.round(width*ratio*(b.stageConfig?.id>=11&&b.stageConfig?.id<=15?.012:0)))+'px');return width}
+function bossVisualSize(b,w,h,base){const im=b.el.firstElementChild,ratio=im.naturalWidth&&im.naturalHeight?im.naturalHeight/im.naturalWidth:1;const width=.8*.96*Math.min((base/.8)*1.8,w*.56,h*.54/ratio);b.el.style.width=width+'px';b.el.style.setProperty('--boss-lift',((b.z||0)*h)+'px');b.el.style.setProperty('--boss-foot-pad',Math.max(0,Math.round(width*ratio*(b.stageConfig?.id>=11&&b.stageConfig?.id<=15?.012:0)))+'px');return width}
 // Use the battle layers separately so a cover crop never cuts through a boss.
 function mapBackdrop(n){
  if(newMaps[n])return newMaps[n].bg
