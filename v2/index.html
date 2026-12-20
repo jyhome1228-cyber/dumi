@@ -4014,11 +4014,12 @@ function drawMonsterNames(){
   const rank=e.visit?(e.visit===3?2:0):e.i===8?2:e.i===5?1:0
   const name=e.visit?visitorNames[e.visit]:names[e.i]
   if(!name||e.x<cam||e.x>cam+W)continue
-  const size=(rank?14:12)*unit,h=(rank?25:21)*unit
+  const compactBoss=mobileBattle&&W>H&&e.visit===3
+  const size=(compactBoss?12:rank?14:12)*unit,h=(compactBoss?18:rank?25:21)*unit
   c.font='800 '+size+'px Pretendard,system-ui,sans-serif'
   const w=Math.ceil(c.measureText(name).width)+(rank?38:19)*unit
   let x=clamp(e.x,cam+w/2+3,cam+W-w/2-3)
-  let y=foot+5*unit
+  let y=foot+(compactBoss?2:5)*unit
   if(mobileBattle&&e.visit&&(foot-camY<10||foot-camY>H||e.x<cam+12||e.x>cam+W-12))continue
   const intersects=b=>b&&x+w/2>cam+b.l-3&&x-w/2<cam+b.r+3&&y+h>camY+b.t-3&&y<camY+b.b+3
   for(let lane=0;lane<=occupied.length;lane++){
@@ -4033,7 +4034,9 @@ function drawMonsterNames(){
    else y=hit.y+hit.h+3
   }
   if(mobileBattle){x=clamp(x,cam+w/2+3,cam+W-w/2-3);y=clamp(y,camY+3,camY+H-h-3)}
-  if(mobileBattle&&e.visit&&hudRects.slice(1).some(intersects))continue
+  // Keep hidden-stage labels attached to feet. During a jump, omit a label
+  // for frames where the controls would push it onto the actor or its neighbor.
+  if(mobileBattle&&e.visit&&(y<foot||Math.abs(x-e.x)>w*.65||hudRects.slice(1).some(intersects)))continue
    if(intersects(hudRects[0]))guideUntil=t+.55
   occupied.push({x,y,w,h})
   const ink=['#fffbee','#9bffeb','#ffe292'][rank]
