@@ -792,10 +792,10 @@ function targetDuration(n,level){
 }
 function difficultyName(k){return k==='easy'?'이지':k==='legend'?'레전드':k==='hero'?'히어로':'노멀'}
 function stageRecords(k){return k==='easy'?records.easyStageTimes:k==='legend'?records.legendStageTimes:k==='hero'?records.heroStageTimes:records.stageTimes}
-// Always reserve the same two lines for experience and the selected difficulty's record.
-function atlasRecordSummary(xp,best){
- const record=Number(best)>0?Math.floor(best/60)+'분 '+Math.floor(best%60)+'초':'아직 기록 없음';
- return '<div class="atlas-records"><div class="atlas-best">'+xp+'</div><div class="atlas-best">최단 기록 '+record+'</div></div>';
+// Reserve identical goal, reward and selected difficulty record slots for both routes.
+function atlasRecordSummary(xp,best,goal,info=false){
+ const record=Number(best)>0?Math.floor(best/60)+'분 '+String(Math.floor(best%60)).padStart(2,'0')+'초':'아직 기록 없음';
+ return '<div class="atlas-records"><div class="atlas-goal"><div class="atlas-stat-label">클리어 목표'+(info?'<button type="button" id="atlasInfo">상세 정보 ›</button>':'')+'</div><strong>'+goal+'</strong></div><div class="atlas-time"><div class="atlas-stat-label">최단 기록</div><strong>'+record+'</strong></div><div class="atlas-reward"><small>주요 보상</small><b>'+xp+'</b></div></div>';
 }
 function difficultyChoices(current,raid=false){
  const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · 보상 2배':'적 공격 2배 · 보상 2배',legend:'적 공격력 4배 · 보상 2배'};
@@ -919,41 +919,45 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   const changed=detail.dataset.stage!==String(n)||!detail.querySelector('.atlas-facts');
   detail.dataset.stage=n;
   detail.toggleAttribute('data-preview',!can);
-  if(changed){detail.innerHTML='<div class="atlas-scene">'+(n<6?forestPair(n):n===9?skyPortrait(false):n===10?starPortrait(false):art(n))+'<div><small>'+mapLabel(n)+' <i class="stage-seal'+(cleared(n)?' done':'')+'">' +(cleared(n)?'✓ 클리어':'클리어 전')+'</i>'+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/'+(k+1):n===8?'v2/lava/'+(k+1):n===7?'v2/sea/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp)">'+'</b>').join('')+'</section></div></div><div class="atlas-facts"></div>';detail.scrollTop=0;}
+  if(changed){detail.innerHTML='<div class="route-choice" role="group" aria-label="던전 선택"></div><div class="atlas-scene">'+(n<6?forestPair(n):n===9?skyPortrait(false):n===10?starPortrait(false):art(n))+'<div><small>'+mapLabel(n)+' <i class="stage-seal'+(cleared(n)?' done':'')+'">' +(cleared(n)?'✓ 클리어':'클리어 전')+'</i>'+'</small><strong>'+mapConfig(n).name+'</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/'+(k+1):n===8?'v2/lava/'+(k+1):n===7?'v2/sea/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp)">'+'</b>').join('')+'</section></div></div><div class="atlas-facts"></div>';detail.scrollTop=0;}
   const hunting=route==='hunt',key=n+'-'+atlasLevel,huntBest=records.huntTimes?.[key]
   const bossName=DumiGuardians.info(records,n).name
   const facts=detail.querySelector('.atlas-facts'),scene=detail.querySelector('.atlas-scene')
   if(!scene.dataset.original)scene.dataset.original=scene.innerHTML
-  scene.innerHTML=scene.dataset.original
+  if(scene.dataset.route!==route){
+  scene.dataset.route=route;scene.innerHTML=scene.dataset.original
   if(hunting){
    const copy=scene.querySelector('.map-mobs').parentElement
    const mobs=copy.querySelector('.map-mobs').cloneNode(true)
-   copy.querySelector('span').textContent='숲길을 따라 일반 몬스터 20마리를 처치하세요. 중간 보스와 최종 보스는 등장하지 않아요.'
-   copy.querySelector('small').textContent=mapLabel(n)+' · 던전 1'
+   copy.querySelector('span').textContent='일반 몬스터만 등장하는 사냥터예요. 경험치와 전리품을 모아 성장하세요.'
    copy.querySelector('.map-mobs').remove()
    scene.replaceChildren(copy)
    const bg=document.createElement('img');bg.className='atlas-landscape';bg.src=resultLandscape(n);bg.alt='';scene.prepend(bg)
    mobs.classList.add('hunt-pack');scene.append(mobs)
   }
+  }
+  const huntDone=['easy','normal','hero','legend'].some(d=>!!records.huntTimes?.[n+'-'+d]),bossDone=cleared(n)
+  const seal=scene.querySelector('.stage-seal'),hasClear=hunting?huntDone:bossDone
+  seal.classList.toggle('done',hasClear);seal.textContent=hasClear?'✓ 클리어':'클리어 전'
   const value=DumiRecords.clearXP(records,n,atlasLevel)
-  const xp=hunting?'처치 BP · '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*20/50).toLocaleString('ko-KR')+' EXP'):xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
-  facts.innerHTML='<div class="route-choice" role="group" aria-label="던전 선택">'+
-    [['hunt','던전 1','몬스터 사냥','일반 몬스터 20마리',huntBest],['boss','던전 2','보스 도전',bossName+' 격파',best]].map(([id,no,title,hint,time])=>
-    '<button type="button" data-route="'+id+'" aria-pressed="'+(route===id)+'"><small>'+no+(time?' · 완료':'')+'</small><strong>'+title+'</strong><span>'+hint+'</span></button>').join('')+'</div>'+
-    atlasRecordSummary(xp,hunting?huntBest:best)
-  facts.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
+  const xp=hunting?'처치 경험치 '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*20/50).toLocaleString('ko-KR')+' EXP')+' · BP':xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
+  const tabs=detail.querySelector('.route-choice')
+  tabs.innerHTML=[['hunt','던전 1','몬스터 사냥',huntDone],['boss','던전 2','보스 도전',bossDone]].map(([id,no,title,time])=>
+    '<button type="button" data-route="'+id+'" aria-pressed="'+(route===id)+'"><small>'+no+'</small><strong>'+title+'</strong><i class="route-done" aria-label="'+(time?'클리어 완료':'미클리어')+'" '+(time?'':'data-empty')+'>✓</i></button>').join('')
+  facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 20마리 처치':bossName+' 격파',!hunting&&!newMaps[n])
+  tabs.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
    if(atlasLaunching||route===b.dataset.route)return
-   route=b.dataset.route;preview();facts.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+   route=b.dataset.route;preview();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
   })
   if(changed||!actions.firstChild){
-   actions.innerHTML='<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="secondary" id="atlasInfo" '+(newMaps[n]?'disabled aria-label="상세 정보 준비 중"':'')+'>상세 정보</button><button class="primary" id="atlasGo"></button></div><div id="atlasStartStatus" role="status" hidden></div>';
+   actions.innerHTML='<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="primary" id="atlasGo"></button></div><div id="atlasStartStatus" role="status" hidden></div>';
    actions.querySelectorAll('[data-difficulty]').forEach(b=>{b.title=b.querySelector('span').textContent;b.onclick=()=>{if(atlasLaunching)return;atlasLevel=b.dataset.difficulty;preview()}});
    (p.classList.contains('atlas-compact')?p:detail).append(actions);
   }
   actions.querySelectorAll('[data-difficulty]').forEach(b=>{const selected=b.dataset.difficulty===atlasLevel;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});
-  const go=$('atlasGo');$('atlasInfo').hidden=hunting||!!newMaps[n];go.disabled=!can;go.textContent=can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
+  const go=$('atlasGo');go.disabled=!can;go.textContent=can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
   $('atlasStartStatus').hidden=true;
-  $('atlasInfo').onclick=()=>openStageBrief(n,'stages');
+  const info=$('atlasInfo');if(info)info.onclick=()=>openStageBrief(n,'stages');
   go.onclick=()=>{if(!can||mode!=='stages')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n,go,route)};
  }
  body.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&!e.target.dataset.fallback){const img=e.target,n=+(img.closest('[data-map]')?.dataset.map??atlasStage);img.dataset.fallback='1';img.src=n>=6?regionScene(n):'assets/forest.png'}},true);
