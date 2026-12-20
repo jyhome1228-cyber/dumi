@@ -43,6 +43,7 @@ function duelPartsUI(a){
  ui=document.createElement('div');ui.id='duelRaidParts';ui.className='duel-raid-parts';
  ui.innerHTML='<header>수호자의 봉인 부위</header><div class="duel-part-grid"></div><div class="duel-core-state">외부 봉인을 파괴하면 핵이 노출됩니다.</div>';
  game.append(ui);a.partUI=ui;
+ if(boss?.el){const marks={crown:[50,14],leftHand:[14,59],rightHand:[86,59],leftRing:[24,13],rightRing:[76,13]};for(const [id,[left,top]] of Object.entries(marks)){const mark=document.createElement('span');mark.className='duel-part-break-mark';mark.dataset.part=id;mark.textContent='✕';mark.style.left=left+'%';mark.style.top=top+'%';boss.el.append(mark)}}
  const labels={crown:'왕관',leftHand:'왼손',rightHand:'오른손',leftRing:'왼쪽 유적 링',rightRing:'오른쪽 유적 링',core:'중앙 코어'};
  for(const id of [...a.partOrder,'core']){
   const b=document.createElement('div');b.className='duel-part';b.dataset.part=id;
@@ -55,7 +56,7 @@ function duelSyncParts(a){
  for(const [id,hp] of Object.entries(a.parts)){
   const el=a.partUI.querySelector('[data-part="'+id+'"]');if(!el)continue;
   const max=a.partMax?.[id]||1;
-  el.classList.toggle('broken',hp<=0);if(boss?.el)boss.el.classList.toggle('duel-part-'+id+'-broken',hp<=0);el.querySelector('i').style.width=Math.max(0,hp/max*100)+'%';el.querySelector('small').textContent=hp<=0?'파괴 완료':Math.ceil(hp).toLocaleString('ko-KR')
+  el.classList.toggle('broken',hp<=0);if(boss?.el){boss.el.classList.toggle('duel-part-'+id+'-broken',hp<=0);const mark=boss.el.querySelector('.duel-part-break-mark[data-part="'+id+'"]');if(mark)mark.hidden=hp>0}el.querySelector('i').style.width=Math.max(0,hp/max*100)+'%';el.querySelector('small').textContent=hp<=0?'파괴 완료':Math.ceil(hp).toLocaleString('ko-KR')
  }
  const exposed=a.partOrder.every(id=>a.parts[id]<=0);a.coreExposed=exposed;
  a.partUI.querySelector('.duel-core-state').textContent=exposed?'✦ 중앙 코어 노출! 코어를 공격하세요.':'외부 봉인을 파괴하면 핵이 노출됩니다.'
