@@ -22,7 +22,7 @@ window.DumiImpact=(()=>{
  }
  function list(){
   const a=window.forestAlbum.ownedMobs().map(m=>({key:'mob:'+m.id,name:m.name,art:m.art}))
-  for(let n=0;n<=30;n++){
+  for(let n=0;n<=35;n++){
    const g=DumiGuardians.info(records,n)
    if(g?.owned)a.push({key:'boss:'+n,boss:true,name:g.name,art:g.art})
   }
@@ -58,7 +58,7 @@ window.DumiImpact=(()=>{
   #impactForge output{display:block;text-align:center;color:#ffdc82;min-height:24px}
   #impactForge small{color:#beded4;font-size:13px}
   @media(max-width:710px){#impactForge .layout{grid-template-columns:1fr}#impactForge .ring{width:108px}#impactForge img{width:95px;height:88px}#impactForge .plans{grid-template-columns:repeat(3,1fr)}}
-  </style><header><b style="font-size:21px">듐임펙터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>도안과 BP는 시도할 때마다 소모돼요. 실패해도 강화 단계는 유지돼요. 같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</small>`
+  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>도안과 BP는 시도할 때마다 소모돼요. 실패해도 강화 단계는 유지돼요. 같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</small>`
   const el=q=>d.querySelector(q)
   function save(delta){
    if(window.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,{...records,...delta}))return false

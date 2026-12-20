@@ -130,7 +130,7 @@ const VillageMissions=(()=>{
   }
   for(const k of ['day','week']){
    const weekly=k==='week',p=q[k]
-   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?900:200,'듐임펙터 강화 시도']]){
+   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?900:200,'듐임팩터 강화 시도']]){
     rows.push({id:k+p.key+bit,owner:bit===4?3:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat]||0,active:true,paid:!!(p.claimed&bit)})
    }
   }
@@ -188,13 +188,12 @@ const VillageMissions=(()=>{
 // Only actionable tasks are shown, not general affordability or automatic evolution.
 function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
  const stats=DumiStats.points(r).left;
- const guardians=Array.from({length:31},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
+ const guardians=Array.from({length:36},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
  const exchange=guardians.filter(g=>g.pieces>=g.need).length;
- const bossActions=guardians.filter(g=>g.pieces>=g.need||g.attempts>0||g.owned&&g.level<10&&g.pieces>0).length;
  return {
   stats:{n:stats,description:'배분할 스탯 포인트'},
   draw:{n:album.scrolls+exchange,description:'소환할 수 있는 몬스터 및 보스'},
-  bosses:{n:bossActions,description:'수집 또는 성장 가능한 보스'},
+  bosses:{n:exchange,description:'전리품 교환 가능한 보스'},
   album:{n:album.exchanges,description:'재료로 교환 가능한 몬스터'}
  };
 }
@@ -220,8 +219,9 @@ function mountStreet(world,images,active,party){
  'M12 7Q7 3 2 5V20Q7 18 12 22Q17 18 22 20V5Q17 3 12 7V22 M5 10L9 11 M5 14L9 15 M15 11L19 10 M15 15L19 14'
  ];
  emblems.push('M3 10H21V21H3Z M2 6H22V10H2Z M12 6V21 M12 6C1 6 7 -3 12 6C17 -3 23 6 12 6')
+ emblems.splice(6,0,'M12 2L20 8 17 17 12 22 7 17 4 8Z M4 8H20 M12 2L9 8 12 22 15 8Z M2 17H5 M19 17H22')
  function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
- const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['album','몬스터 도감'],['luck','뽑기']];
+ const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기']];
  root.innerHTML=`<style>
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
  *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}
@@ -285,7 +285,7 @@ function mountStreet(world,images,active,party){
  @media(max-width:790px),(max-height:450px){footer{top:64px}header button{padding:6px 8px}.hero{padding:4px 7px;grid-template-columns:32px auto}.hero img{width:32px;height:32px}}
  @media(max-width:600px){header div{flex-direction:column}footer{top:141px}header div button{min-width:82px}.move{left:9px}.hero{font-size:12px}}
  @media(max-width:375px){.hero img{display:none}.hero{grid-template-columns:auto}.jump{right:116px;width:46px;height:46px}.enter{min-width:100px;height:48px}}
- footer{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(8,auto);gap:2px;padding:4px}
+ footer{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(9,auto);gap:2px;padding:4px}
  footer button:nth-child(n){display:block;white-space:nowrap;min-height:42px;padding:6px clamp(8px,1.1vw,18px)}
  footer button:hover{background:#246750}
  @media(max-width:800px){footer{left:auto;right:9px;transform:none}footer button:nth-child(n){padding:4px 7px}}
@@ -303,10 +303,10 @@ function mountStreet(world,images,active,party){
  footer button svg{width:24px;height:24px;fill:#48dba62e;stroke:#ffe398;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #052420);pointer-events:none}
  footer button:is(:hover,:focus-visible,:active){background:linear-gradient(#398963,#12604c);box-shadow:inset 0 0 0 1px #ffe1a0;outline:none}
  footer button:hover svg{stroke:#b2ffe0;transform:translateY(-1px)}
- @media(max-width:900px){footer{right:14px;left:auto;transform:none;width:min(560px,calc(100% - 136px));grid-template-columns:repeat(8,1fr)}footer button:nth-child(n){width:auto;font-size:12px;min-height:48px}footer button svg{width:19px;height:19px}.fieldJump{bottom:84px}}
+ @media(max-width:900px){footer{right:14px;left:auto;transform:none;width:min(560px,calc(100% - 136px));grid-template-columns:repeat(9,1fr)}footer button:nth-child(n){width:auto;font-size:12px;min-height:48px}footer button svg{width:19px;height:19px}.fieldJump{bottom:84px}}
  @media(max-width:620px){footer{width:calc(100% - 112px);grid-template-columns:repeat(3,1fr);bottom:8px}footer button:nth-child(n){font-size:11px;min-height:44px;padding:2px;gap:2px}.fieldJump{bottom:121px}}
  @media(max-height:470px) and (min-width:621px){footer button:nth-child(n){min-height:40px;padding:2px;gap:2px;font-size:11px}footer button svg{width:17px;height:17px}}
- @media(max-width:620px){footer{grid-template-columns:repeat(4,1fr);width:calc(100% - 106px)}footer button:first-child{grid-row:auto}footer button:nth-child(n){font-size:clamp(9px,2.75vw,12px);letter-spacing:-.055em}}
+ @media(max-width:620px){footer{grid-template-columns:repeat(3,1fr);width:calc(100% - 106px)}footer button:first-child{grid-row:auto}footer button:nth-child(n){font-size:clamp(9px,2.75vw,12px);letter-spacing:-.055em}}
  @media(min-width:621px) and (max-width:740px){footer button:nth-child(n){font-size:11px;letter-spacing:-.06em}}
 
  footer{border:2px solid #b69b5b;background:var(--jade-shell);box-shadow:inset 0 0 0 2px #ffdc9044,0 5px 15px #01251e55;border-radius:16px}
@@ -342,7 +342,7 @@ function mountStreet(world,images,active,party){
  .stick[data-up] .dirUp,.stick[data-down] .dirDown,.stick[data-left] .dirLeft,.stick[data-right] .dirRight{color:#a6ffcb;text-shadow:0 0 6px #60ffbb}
  .fieldJump span{display:none}
  @media(pointer:coarse),(max-width:850px){
-  .view{--edge: max(10px,env(safe-area-inset-left,0px));--right:max(10px,env(safe-area-inset-right,0px));--bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(80px,22vw,104px);--menu-height:100px}
+  .view{--edge: max(10px,env(safe-area-inset-left,0px));--right:max(10px,env(safe-area-inset-right,0px));--bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(80px,22vw,104px);--menu-height:148px}
   .view>header{inset:8px var(--right) auto var(--edge);gap:8px;z-index:5}
   .view>header .hero{--size:40px;grid-template-columns:var(--size) minmax(0,1fr);width:min(190px,57%);min-width:0;gap:2px 7px;padding:7px 9px;min-height:70px}
   .view>header .hero b{font-size:13px;gap:4px}
@@ -350,7 +350,7 @@ function mountStreet(world,images,active,party){
   .view>header>div{gap:4px;flex-shrink:0}
   .view>header>div button{min-height:44px;padding:6px 10px;min-width:84px;font-size:12px;touch-action:manipulation}
   .view>header>div button:last-child{background:linear-gradient(#287353,#14513c);border-color:#d5bd80;color:#fff7d7}
-  .view>footer{left:var(--edge);right:var(--right);bottom:var(--bottom);width:auto;transform:none;top:auto;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:3px;z-index:5;border-radius:12px}
+  .view>footer{left:var(--edge);right:var(--right);bottom:var(--bottom);width:auto;transform:none;top:auto;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;z-index:5;border-radius:12px}
   .view>footer:before,.view>footer:after{display:none}
   .view>footer button:nth-child(n){width:100%;min-height:44px;height:44px;padding:3px 1px;gap:2px;font-size:clamp(10px,2.8vw,12px);border-radius:7px;letter-spacing:-.045em;touch-action:manipulation}
   .view>footer button svg{width:18px;height:18px;flex:none}
@@ -366,15 +366,16 @@ function mountStreet(world,images,active,party){
   .view>header .hero{width:178px}
   .view>header>div{flex-direction:row}
   .view>header>div button{min-width:74px}
-  .view>footer{left:calc(var(--edge) + var(--stick) + 10px);right:calc(var(--right) + var(--stick) + 10px);grid-template-columns:repeat(4,minmax(0,1fr))}
+  .view>footer{left:calc(var(--edge) + var(--stick) + 10px);right:calc(var(--right) + var(--stick) + 10px);grid-template-columns:repeat(3,minmax(0,1fr))}
   .view>.move,.view>.fieldJump{bottom:var(--bottom)}
  }
  @media(pointer:coarse) and (orientation:landscape) and (min-width:900px){
-  .view>footer{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .view>footer{grid-template-columns:repeat(9,minmax(0,1fr))}
  }
   :host(:not([data-touch-controls])) .view> :is(.move,.fieldJump){display:none!important}
  @media(max-width:850px){:host(:not([data-touch-controls])) .view>footer{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:680px}}
 
+ @media(max-width:900px){.view>footer button[data-open]:nth-child(n){min-width:0;padding-inline:1px;font-size:clamp(9px,1.5vw,12px)}}
  .view>footer button[data-open]{position:relative;overflow:visible}
  .view>footer .menu-notice{position:absolute;z-index:2;top:4px;right:4px;width:19px;height:19px;border-radius:50%;background:#e36b48;border:1px solid #ffe5b0;color:#fffaf0;box-shadow:0 1px 4px #08261990;display:grid;place-items:center;font:800 10px/1 system-ui;letter-spacing:-.06em;pointer-events:none;text-shadow:none;font-variant-numeric:tabular-nums}
  .view>footer .menu-notice[hidden]{display:none!important}
@@ -509,7 +510,7 @@ function mountStreet(world,images,active,party){
 /* Mobile finishing: real street (shadow DOM), not the hidden legacy lobby. */
 @media(pointer:coarse),(max-width:850px){
  .view{--edge:max(9px,env(safe-area-inset-left,0px));--right:max(9px,env(safe-area-inset-right,0px));
-  --bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(74px,20vw,94px);--jump:clamp(50px,14vw,66px);--menu-height:101px;
+  --bottom:max(8px,env(safe-area-inset-bottom,0px));--stick:clamp(74px,20vw,94px);--jump:clamp(50px,14vw,66px);--menu-height:148px;
  }
  .view>header{box-sizing:border-box;inset:8px var(--right) auto var(--edge);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:7px;align-items:center}
  .view>header .hero{--size:34px;grid-template-columns:var(--size) minmax(0,1fr);width:100%;max-width:190px;min-width:0;min-height:64px;gap:2px 6px;padding:6px 8px;border-radius:9px;border-color:#b2c39b;box-shadow:0 2px 7px #04271d66}
@@ -686,6 +687,7 @@ function mountStreet(world,images,active,party){
    if(id==='bag')return window.DumiBag.open()
    if(id==='jobs')return openRecords('collection')
    if(id==='bosses'||id==='stats')return openRecords(id)
+   if(id==='impact')return window.DumiImpact.open()
    if(id==='luck')return forestAlbum.luckyDraw()
    if(id==='draw'||id==='album')return forestAlbum.open(id==='draw')
    document.getElementById(id)?.click()
@@ -763,7 +765,7 @@ function mountStreet(world,images,active,party){
   }
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
-  const questGoal=x=>x.stage!=null?x.title:x.bit===4?'듐임펙터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+  const questGoal=x=>x.stage!=null?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
   let missionFilter='all'
   function missionBoard(){
    const rows=VillageMissions.list(records)
@@ -776,7 +778,7 @@ function mountStreet(world,images,active,party){
    const visible=rows.filter(matches)
    const accountGroups=['missions','weekly'].map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
    const groups=[['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
-   body.innerHTML='<button data-forge>✦ 듐임펙터 · 몬스터 강화</button><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
+   body.innerHTML='<button data-forge>✦ 듐임팩터 · 몬스터 강화</button><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
     return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="assets/village/npc'+x.owner+'.webp" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+locals[x.owner][2]+' · '+x.bp.toLocaleString()+' BP</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
    }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">해당하는 미션이 없어요.</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
@@ -799,7 +801,7 @@ function mountStreet(world,images,active,party){
    const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
    const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 생명의 핏방울 1개 · 듀포레온':'')
    const map=story?mapConfig(x.stage).name:''
-   const goal=story?x.title:x.bit===4?'듐임펙터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+   const goal=story?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
    const request=[
     '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
     '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
@@ -830,7 +832,7 @@ function mountStreet(world,images,active,party){
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer>${owner===3?'<button data-forge>듐임펙터</button>':''}<button data-service>전체 미션</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
+    <footer>${owner===3?'<button data-forge>듐임팩터</button>':''}<button data-service>전체 미션</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    if(owner===3)body.querySelector('[data-forge]').onclick=()=>{talk.close();window.DumiImpact.open()}
@@ -1250,7 +1252,7 @@ button:disabled{opacity:.6}option{background:#143934}
 </style><main></main>`
    if(draw){
     const main=root.querySelector('main')
-    const bosses=bossTab?Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
+    const bosses=bossTab?Array.from({length:36},(_,id)=>DumiGuardians.info(records,id)).filter(Boolean).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
     const rows=bossTab?bosses:list
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
@@ -1431,10 +1433,25 @@ button:disabled{opacity:.6}option{background:#143934}
    main[data-tier=boss] i{animation-duration:1.65s}
    @keyframes arrival{0%{transform:scale(.36);filter:brightness(0)}30%{transform:scale(.94);filter:brightness(.12)}53%{transform:scale(1.12);filter:brightness(1.65)}100%{transform:scale(1);filter:brightness(1)}}
   }
+  footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  footer button{padding:6px 2px;font-size:clamp(12px,3.6vw,15px);min-width:0}
+  footer button:first-child{background:linear-gradient(#327460,#17493f);color:#fff6d2;border-color:#8bb8a8}
+  .batch[hidden],main figure[hidden]{display:none!important}
+  .batch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 6px}
+  .batch>div{padding:10px 5px;display:flex;align-items:center;flex-direction:column;gap:4px;border:1px solid #78988c77;border-radius:11px;background:#082820e6;color:#b7d7cd;font-size:12px;overflow-wrap:anywhere;word-break:keep-all}
+  .batch .won{border-color:#c6b574;color:#ffe791}
+  .batch [data-kind="보스"]{background:linear-gradient(#895323,#382816);box-shadow:inset 0 0 24px #ffdb6c70;border-color:#ffe6a9}
+  .batch [data-kind="일반 몬스터"]{background:linear-gradient(#53356d,#282442);border-color:#e2b0ff}
+  .batch img{width:100%;height:86px;object-fit:contain;filter:drop-shadow(0 4px 4px #0005)}
+  .batch span:nth-child(3){font-size:15px;color:#fff6dc}
+  .batch span:last-child{font-size:11px;color:#bdd9d3}
+  @media(prefers-reduced-motion:no-preference){.batch>div{animation:deal .32s backwards ease-out}@keyframes deal{from{opacity:0;transform:translateY(12px) scale(.9)}}}
+  @media(max-width:640px),(max-height:480px){.batch{grid-template-columns:1fr;gap:4px}.batch>div{display:grid;grid-template-columns:46px 1fr;text-align:left;gap:0 7px;padding:4px 7px}.batch img{height:44px;grid-row:1/4}.batch span:nth-child(3){font-size:13px}.batch span{font-size:10px}.multi>strong,.multi>small{display:none}}
+  @media(max-height:480px) and (min-width:600px){.batch{grid-template-columns:repeat(5,minmax(0,1fr))}.batch>div{display:flex;text-align:center}}
   </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
-  <footer><button>뽑기 · 1,000 BP</button></footer><p role="status"></p>
+  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button></footer><p role="status"></p>
   <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 영혼 조각 1개를 지급합니다.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1450,18 +1467,42 @@ button:disabled{opacity:.6}option{background:#143934}
     box.append(s)
    }
   }
+  const five=q('footer button:last-child')
+  const batch=document.createElement('div')
+  batch.className='batch';batch.hidden=true;box.append(batch)
+  function revealBatch(prizes){
+   batch.replaceChildren()
+   for(const [i,[kind,name,art,note,win]] of prizes.entries()){
+    const card=document.createElement('div'),pic=new Image(),label=document.createElement('span'),title=document.createElement('span'),desc=document.createElement('span')
+    const fallback=images[kind==='꽝'?2:kind==='소환서'?3:1].src
+    pic.alt='';pic.onerror=()=>{pic.onerror=null;pic.src=fallback};pic.src=art||fallback
+    label.textContent=kind==='BP'&&win?'대박!':kind;title.textContent=name;desc.textContent=note
+    card.dataset.kind=kind;card.className=win?'won':'';card.style.animationDelay=(i*95)+'ms'
+    card.append(pic,label,title,desc);batch.append(card)
+    q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
+   }
+   figure.hidden=true;batch.hidden=false;box.classList.add('multi')
+   d.style.width='min(780px,94vw)'
+   q('b').textContent='5회 뽑기 결과'
+   const count=prizes.filter(p=>p[0]!=='꽝').length
+   q('strong').textContent=count?'보상 '+count+'개 획득':'다음 기회에!'
+   q('small').textContent='5회 · 5,000 BP 사용'
+  }
   function sync(){
    q('header span').textContent=(records.bp||0).toLocaleString('ko-KR')+' BP'
-   btn.disabled=busy||!(records.bp>=1000)
+   btn.disabled=busy||!(records.bp>=1000);five.disabled=busy||!(records.bp>=5000)
    if(!busy&&btn.disabled)msg.textContent='BP가 부족해요'
   }
-  btn.onclick=()=>{
+  btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5)
+  function drawCount(n){
    if(!d.open)return;if(busy){finish?.();return}
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
-   if(!Number.isSafeInteger(records.bp)||records.bp<1000)return sync()
+   if(!Number.isSafeInteger(records.bp)||records.bp<1000*n)return sync()
    busy=true;sync();msg.textContent=''
-   const copy={...records,bp:records.bp-1000}
-   const prize=rollPrize(copy,Math.random)
+   const copy={...records,bp:records.bp-1000*n}
+   const prizes=Array.from({length:n},()=>rollPrize(copy,Math.random))
+   const rank=([kind,,, ,win])=>kind==='보스'?5:kind==='일반 몬스터'?4:kind==='BP'&&win?3:kind==='소환서'?2:kind==='BP'?1:0
+   const prize=prizes.every(Boolean)&&prizes.reduce((a,b)=>rank(a)>=rank(b)?a:b)
    pendingPublish=prize&&DumiRecords.stageReward(gameStorage,records,copy)
    if(!pendingPublish){
     busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'영혼 조각 보관함이 가득 찼어요';return
@@ -1473,8 +1514,8 @@ button:disabled{opacity:.6}option{background:#143934}
    if(art)portrait.src=art
    const play=k=>window.DumiAudio?.play(k)
    box.className='opening';delete box.dataset.tier
-   figure.replaceChildren(images[0]);q('aside .hit')?.classList.remove('hit')
-   q('b').textContent='숲의 선물';q('strong').textContent='보물상자를 여는 중';q('small').textContent='1,000 BP 사용'
+   d.style.width='min(450px,94vw)';batch.hidden=true;figure.hidden=false;figure.replaceChildren(images[0]);q('aside').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'))
+   q('b').textContent='숲의 선물';q('strong').textContent='보물상자를 여는 중';q('small').textContent=n===5?'5,000 BP 사용':'1,000 BP 사용'
    btn.textContent='결과 바로 보기';sparks(19)
    finish=()=>{
     if(!finish)return
@@ -1490,10 +1531,11 @@ button:disabled{opacity:.6}option{background:#143934}
     q('strong').textContent=tier==='empty'?'이번에는 꽝이에요':name
     q('small').textContent=note
     q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
+    if(n===5)revealBatch(prizes)
     sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
     play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
-    sync();btn.textContent='한 번 더 · 1,000 BP';btn.disabled=true
-    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:rare?1000:600)
+    sync();btn.textContent='1회 · 1,000 BP';btn.disabled=true
+    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:rare?1000:n===5?800:600)
    }
    if(reduce){finish();return}
    btn.disabled=false;play('prism-open');timer=setTimeout(finish,1150)
