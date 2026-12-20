@@ -515,7 +515,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='hiddenGroveDark1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2',revision]);
+ const revision='hiddenRaidMotion2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -1074,7 +1074,7 @@ function battleSound(kind,e=null,extra={}){
   parent.DumiAudio?.combat?.(kind,{stage:routeId,index:e?.visit?(e.visit===3?8:e.visit+1):e?.i,variant:e?.visit?(elderVisit?'elder':'winter'):'',form,volume,attackVariant:e?.skill??e?.turn??0,...extra});
  }catch{}
 }
-function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hitIndex=0){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hitIndex=0){if(e.hp<=0||e===finalBoss&&mid.hp>0||e.visit===3&&sanctuary&&t<(e.born??-10)+1.5)return;
  alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
@@ -1086,10 +1086,10 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  // Clamp only HP loss. Armor, guards and grade apply before the critical roll.
  const raw=normal*mult
  const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65)):raw
- const limit=sanctuary&&e.visit===3?e.hp-Math.round(e.max*thresholds[sealIndex(e)]):e.hp
+ const limit=e.hp
  const damage=Math.min(limit,resolved)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(sanctuary&&e.visit===3&&e.hp>0){const tier=Math.min(4,Math.floor((1-e.hp/e.max)*5+1e-8));if(tier>(e.breakTier||0)){e.breakTier=tier;e.breakAt=t;visitNotice('수호자의 갑주 파손 · '+Math.round(e.hp/e.max*100)+'%',1.4);pulse(e.x,e.y-visitorWidth(3)*.5,95,'#8cf5d9');}}if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -1221,7 +1221,7 @@ function skillHud(){
  })
 }
 // Only the giant has a tall body. All coordinates are in world units.
-function giant(e){return e.visit===3&&elderVisit&&!sanctuary}
+function giant(e){return e.visit===3}
 function giantBounds(e){
  const w=visitorWidth(3),im=visitArt[3],h=w*im.height/im.width
  return {half:w*.43,top:e.y-h*.88,bottom:e.y}
@@ -1238,11 +1238,11 @@ function canStrike(e,width,height){
 }
 function ultimateTargets(u){
  const list=foes.filter(eligible)
- if(!visit||!elderVisit||sanctuary)return DumiUltimates.select(u,list,p.x,p.y)
+ if(!visit)return DumiUltimates.select(u,list,p.x,p.y)
  return list.filter(e=>targetDistance(e,p.x,p.y)<=u.range)
   .sort((a,b)=>(u.targets<=2?Number(giant(b))-Number(giant(a)):0)||targetDistance(a,p.x,p.y)-targetDistance(b,p.x,p.y)).slice(0,u.targets)
 }
-function eligible(e){return e.hp>0&&(e!==finalBoss||mid.hp<=0)}
+function eligible(e){return e.hp>0&&!(sanctuary&&e.visit===3&&t<(e.born??-10)+1.5)&&(e!==finalBoss||mid.hp<=0)}
 const basicHits=[1,1,2,3][form]
 const basicPower=[10,7,6,5.5][form],finisherRatio=[4,4.5,5,6][form]
 let burstAt=-1
@@ -1442,9 +1442,9 @@ let huntSince=0,huntBest=Infinity,huntHP=0,huntFront=0
 const huntDelay=new WeakMap()
 function huntTick(){
  if(!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
- const gate=mid.hp>0?2890:L-32, sweep=!visit&&!endless
+ const gate=visit?visit.right:mid.hp>0?2890:L-32, sweep=!visit&&!endless
  if(sweep)huntFront=Math.max(huntFront,p.x)
- const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||Math.abs(e.x-visit.origin)<=(sanctuary?670:500))
+ const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||e.x>=visit.left-10)
  const pending=o=>o.i>=5&&o.pull==null&&!o.pickupFailed&&o.x+o.dx<=gate+105
  const distance=(x,y)=>Math.abs(x-p.x)+Math.abs(y-p.y)*1.45
  const isDrop=o=>o&&o.hp==null
@@ -2591,9 +2591,7 @@ function updateScore(){if(huntOnly)return;
 
 // One event per dungeon. The parent retains its selection across frame retries.
 const sanctuary=frameElement?.visitKind==='duel',officialRaid=sanctuary&&!frameElement.raidPreview
-const seals=['왕관','왼손','오른손','왼쪽 고리','오른쪽 고리','핵']
-const thresholds=[.88,.70,.52,.37,.22,0]
-const sealIndex=e=>thresholds.findIndex(v=>e.hp>Math.round(e.max*v))
+
 const elderVisit=sanctuary||frameElement?.visitKind==='elder'
 const visitTitle=sanctuary?'듀엘의 수호자':elderVisit?'듀골리앗':'산타듀엘'
 const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
@@ -2601,6 +2599,7 @@ const VISIT_MOB_TOTAL=30,VISIT_WAVE_SIZE=6,VISIT_SECONDS=sanctuary?1200:180
 const snowArt={}
 let visitAssetsLoaded=false
 
+const snowFrames=new Map();function snowFrame(im,x,y,w,h,dw,dh){const key=[x,y,w,h,dw,dh].join(':');if(!snowFrames.has(key)){const cv=document.createElement('canvas');cv.width=dw*2;cv.height=dh*2;cv.getContext('2d').drawImage(im,x,y,w,h,0,0,cv.width,cv.height);snowFrames.set(key,cv)}return snowFrames.get(key)}
 function winterAttack(e){
  const atlas=snowArt.fx
  if(!atlas||!e.snowCast)return
@@ -2610,7 +2609,7 @@ function winterAttack(e){
  c.globalAlpha=clamp((1.35-u)/.35,0,1)
  if(q.ice){
   const n=u<.58?0:u<.95?1:2
-  c.drawImage(atlas,[0,480,962][n],503,[460,463,574][n],480,q.x-77,q.y-131,154,135)
+  c.drawImage(snowFrame(atlas,[0,480,962][n],503,[460,463,574][n],480,154,135),q.x-77,q.y-131,154,135)
  }else{
   const a=clamp(u,0,1),n=a<.4?0:a<.82?1:2
   const size=74+42*a
@@ -2653,7 +2652,7 @@ function spawnVisitWave(w){
   foes.push({visit:k,x:spawnX,start:spawnX,y:deck[2],f:deck,i:k===4?4:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
  }
  w.spawned+=n;w.wave++;w.nextWave=Infinity;
- if(w.wave>1)visitNotice((sanctuary?'수호 파편체':elderVisit?'숲의 정령':'눈꽃 정령')+' 등장 · '+w.wave+'/5',1.7);
+ if(w.wave>1)visitNotice((sanctuary?'수호 파편체':elderVisit?'숲의 정령':'눈꽃 정령')+' 등장',1.7);
 }
 let visitConsumed=false
 function readyForVisit(){
@@ -2704,7 +2703,7 @@ function groveFloor(f){
    c.beginPath();c.moveTo(8,3);c.quadraticCurveTo(120,-2,231,3);c.quadraticCurveTo(240,8,236,24);
    c.lineTo(229,43);c.quadraticCurveTo(221,61,208,69);c.lineTo(190,82);c.quadraticCurveTo(165,91,141,89);
    c.lineTo(121,100);c.lineTo(98,91);c.quadraticCurveTo(68,91,51,77);c.lineTo(31,72);c.quadraticCurveTo(12,60,8,39);c.quadraticCurveTo(0,19,8,3);c.closePath();c.clip()
-   c.imageSmoothingQuality='high';c.drawImage(im,0,374,240,105,0,0,240,105);c.restore()
+   c.imageSmoothingQuality='medium';c.drawImage(im,0,374,240,105,0,0,240,105);c.restore()
   }
   return
  }
@@ -2737,54 +2736,50 @@ function groveFloor(f){
  }
  c.restore()
 }
-function groveCast(e){
- const phase=e.hp<=e.max*.5
- const wave=(e.turn||0)%2===1
- e.turn=(e.turn||0)+1
- const delay=phase?.72:.96
- const side=p.x<e.x?-1:1
- const xs=wave?[e.x]:[p.x,p.x-188,p.x+188]
- e.wind=t+delay
- visit.spell={wave,xs,at:t+delay,start:t,speed:phase?500:420,side}
- visitNotice(sanctuary?(wave?'대지 공명 · 점프하세요':'수정 기둥 · 붉은 영역을 피하세요'):wave?'대지의 파동 · 점프로 피하세요':'가시뿌리 · 붉은 틈을 피하세요',delay)
+function visitActors(){return [p,...(visit?.party||[])].filter(a=>a.hp>0)}
+function visitTarget(e){return visitActors().sort((a,b)=>Math.hypot(e.x-a.x,e.y-a.y)-Math.hypot(e.x-b.x,e.y-b.y))[0]||p}
+function visitHitActor(a,e,points){
+ if(a===p){if(p.hit>t||p.dash>t)return;receiveHit(visitIncoming(e,points));p.hit=Math.max(p.hit,t+.68)}
+ else if(a.hp>0&&!(a.hit>t)){a.hp=Math.max(0,a.hp-visitIncoming(e,points));a.hit=t+.72;if(!a.hp){if(a.jump){a.y=584;a.f=floors[0]}a.jump=null;a.fire=-Infinity;visitNotice(a.name+' 대원 전투 불능',1.5)}}
 }
-// Unlike the former non-lethal event, elder attacks can defeat the player.
+function groveCast(e){
+ const phase=e.hp<=e.max*.5,target=visitTarget(e)
+ const turn=(e.turn||0)%3;e.turn=(e.turn||0)+1
+ const wave=turn===1,slam=turn===2,delay=phase?.65:.90
+ const xs=wave?[e.x]:slam?[target.x]:[target.x,target.x-188,target.x+188]
+ const y=wave?584:target.y
+ e.wind=t+delay
+ visit.spell={wave,slam,xs,y,at:t+delay,start:t,speed:phase?550:460,hit:new Set()}
+ visitNotice(wave?'대지의 파동 · 점프로 피하세요':slam?'거인의 강타 · 착지 영역을 피하세요':sanctuary?'수정 기둥 · 붉은 영역을 피하세요':'가시뿌리 · 붉은 영역을 피하세요',delay)
+}
 function visitIncoming(e,points){
- const raw=incomingFrom(e,points);
- if(!elderVisit)return raw;
- const boss=e.visit===3,grade=({easy:.8,normal:1,hero:1.25,legend:1.5})[difficulty]||1;
- const floor=Math.ceil(maxHP*(boss?.13:.055)*grade),limit=Math.max(floor,Math.ceil(maxHP*(boss?.36:.16)));
- return Math.min(limit,Math.max(floor,Math.round(raw*(boss?1.75:1.5))));
+ const raw=incomingFrom(e,points),boss=e.visit===3,grade=({easy:.8,normal:1,hero:1.25,legend:1.5})[difficulty]||1
+ const floor=Math.ceil(maxHP*(boss?.16:.065)*grade),limit=Math.max(floor,Math.ceil(maxHP*(boss?.39:.17)))
+ return Math.min(limit,Math.max(floor,Math.round(raw*(boss?1.95:1.5))))
 }
 function groveTick(w){
  const s=w.spell;if(!s)return
- const age=t-s.at
- if(age<0)return
- if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?1.12:1.65)}
+ const age=t-s.at;if(age<0)return
+ if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?.9:1.35)}
  if(age>(s.wave?2.5:.55)){w.spell=null;return}
- const dx=Math.abs(p.x-s.xs[0])
- const inside=s.wave?Math.abs(dx-age*s.speed)<48&&p.y>532:s.xs.some(x=>Math.abs(p.x-x)<60)&&p.y>455&&age<.38
- if(inside&&!s.hit&&p.hit<t&&p.dash<t){
-  s.hit=true;receiveHit(visitIncoming(w.boss,s.wave?13:11));p.hit=Math.max(p.hit,t+.68)
+ for(const a of visitActors()){
+  const inside=s.wave?Math.abs(Math.abs(a.x-s.xs[0])-age*s.speed)<55&&a.y>532:s.xs.some(x=>Math.abs(a.x-x)<(s.slam?125:68))&&Math.abs(a.y-s.y)<95&&age<.38
+  if(inside&&!s.hit.has(a)){s.hit.add(a);visitHitActor(a,w.boss,s.slam?18:s.wave?13:11)}
  }
 }
 function grovePaint(){
  const s=visit?.spell;if(!s)return
- const age=t-s.at,q=clamp((t-s.start)/(s.at-s.start),0,1)
+ const age=t-s.at,q=clamp((t-s.start)/(s.at-s.start),0,1),y=s.y
  c.save()
- if(age<0){for(const x of s.xs)sigil(x,584,s.wave?100:60,q,0)}
+ if(age<0){for(const x of s.xs)sigil(x,y,s.slam?125:s.wave?100:68,q,0)}
  else for(const x of s.wave?[s.xs[0]-age*s.speed,s.xs[0]+age*s.speed]:s.xs){
-  if(sanctuary){const h=s.wave?88:188;c.drawImage(visitArt[s.wave?6:5],x-68,584-h,136,h);continue}
-  const h=s.wave?55:138
-  oval(x,580,51,9,'#f2973866')
-  if(!window.MonsterArt?.rise(c,0,x,584,122,h,age,s.wave?2.5-age:.55-age,reduced)){
-   for(const j of [-1,0,1]){
-    const a=x+26*j,g=c.createLinearGradient(a-16,0,a+16,0)
-    g.addColorStop(0,'#361e16');g.addColorStop(.5,'#e4ac57');g.addColorStop(1,'#583a17')
-    c.fillStyle=g;c.beginPath();c.moveTo(a-16,584);c.quadraticCurveTo(a+15,545,a+j*13,584-h);c.lineTo(a+16,584);c.fill()
-   }
+  if(sanctuary){const h=s.wave?88:188;c.drawImage(visitArt[s.wave?6:5],x-68,y-h,136,h);continue}
+  const h=s.wave?55:s.slam?90:138
+  oval(x,y-4,s.slam?100:51,9,'#f2973866')
+  if(!window.MonsterArt?.rise(c,0,x,y,s.slam?190:122,h,age,s.wave?2.5-age:.55-age,reduced)){
+   for(const j of [-1,0,1]){const a=x+26*j,g=c.createLinearGradient(a-16,0,a+16,0);g.addColorStop(0,'#361e16');g.addColorStop(.5,'#e4ac57');g.addColorStop(1,'#583a17');c.fillStyle=g;c.beginPath();c.moveTo(a-16,y);c.quadraticCurveTo(a+15,y-39,a+j*13,y-h);c.lineTo(a+16,y);c.fill()}
   }
-  for(let j=0;j<6;j++)oval(x+Math.sin(j*8+age*7)*47,580-h*((j*.36+age*1.3)%1),5,2,j%2?'#fcdf77':'#aeec51')
+  if(!reduced)for(let j=0;j<6;j++)oval(x+Math.sin(j*8+age*7)*47,y-4-h*((j*.36+age*1.3)%1),5,2,j%2?'#fcdf77':'#aeec51')
  }
  c.restore()
 }
@@ -2868,17 +2863,17 @@ function presentVisitResult(won,bp){
  paused=true;releaseControls();stopHunt();chief.hidden=true;bossIntro.hidden=true;
  if(won)parent.DumiAudio?.play('level');
  const overlay=document.createElement('div'),boss=visit?.boss;
- const duration=Math.max(0,Math.floor(t-(visit?.start??t)));
+ const duration=Math.max(0,Math.floor(t-(visit?.start??t)));const previewBP=practiceVisit&&won&&!sanctuary?3000+Math.floor(Math.random()*7001):0;
  overlay.className='hidden-result '+(elderVisit?'elder-result':'winter-result');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','히든 이벤트 결과');
  overlay.innerHTML=`<style>
  .hidden-result{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:12px;background:#061a20cc;box-sizing:border-box;font-family:Pretendard,system-ui,sans-serif;overflow:auto}
- .hidden-result *{box-sizing:border-box}.hidden-result .hr-card{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:2px solid #d8bd7c;border-radius:18px;background:#10382f;color:#ffefcb;padding:16px;box-shadow:0 16px 54px #0008;animation:hr-in .35s ease-out both}
+ .hidden-result *{box-sizing:border-box}.hidden-result .hr-card{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;border:2px solid #d8bd7c;border-radius:18px;background:#10382f;color:#ffefcb;padding:16px;outline:none;box-shadow:inset 0 0 0 4px #10382f,inset 0 0 0 5px #a88d58,0 16px 54px #0008;animation:hr-in .35s ease-out both}
  .hidden-result .hr-art{height:clamp(120px,29dvh,225px);position:relative;overflow:hidden;border:1px solid #c6aa73;border-radius:12px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#62ad78aa,transparent 70%),linear-gradient(135deg,#0d2922,#235a3d)}
  .elder-result .hr-art{background:radial-gradient(ellipse at 50% 80%,#3d705b88,transparent 70%),linear-gradient(135deg,#091d1a,#183c2e)}
  .winter-result .hr-art{background:radial-gradient(ellipse at 50% 80%,#85ccf099,transparent 65%),linear-gradient(135deg,#112e47,#214f75)}
  .hidden-result .hr-art:before{content:"";width:65%;height:24%;border:1px solid #f3df9c99;border-radius:50%;position:absolute;bottom:7%;background:radial-gradient(ellipse,#fff6b34a,transparent 70%);box-shadow:0 0 24px #e8d57c50}
- .hidden-result .hr-art img{position:relative;width:70%;height:88%;object-fit:contain;filter:drop-shadow(0 8px 13px #001f2580);animation:hr-rise .5s .08s ease-out both}
+ .hidden-result .hr-art img{position:absolute;inset:6% 15%;width:70%;height:88%;max-height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 8px 13px #001f2580);animation:hr-rise .5s .08s ease-out both}
 .elder-result .hr-art img{filter:brightness(.77) saturate(.86) drop-shadow(0 8px 13px #001f2580)}
  .hidden-result .hr-eyebrow{color:#bcdecf;font-size:12px;font-weight:700;text-align:center;margin:3px 0 5px}.hidden-result h2{font-size:clamp(19px,3.5vw,24px);text-align:center;margin:0 0 13px;color:#ffe5a1;letter-spacing:-.035em}
  .hidden-result .hr-stats{display:grid;grid-template-columns:repeat(3,1fr);background:#092b26;border:1px solid #76988a66;border-radius:9px;margin:12px 0;overflow:hidden}
@@ -2886,10 +2881,10 @@ function presentVisitResult(won,bp){
  .hidden-result small{display:block;font-size:11px;color:#bdD9d0}.hidden-result .hr-stats b{display:block;margin-top:4px;font-size:15px;color:#ffedc2;font-variant-numeric:tabular-nums}
  .hidden-result .hr-reward{padding:12px;background:linear-gradient(110deg,#1c5040,#10352e);border:1px solid #b7a270;border-radius:10px;display:flex;align-items:center;gap:10px}.hidden-result .hr-coin{width:38px;height:38px;flex:none;display:grid;place-items:center;background:linear-gradient(#ffeaa1,#dca34b);border:2px solid #fff0be;color:#72491b;border-radius:50%;font-weight:900;font-size:12px;box-shadow:inset 0 0 0 2px #c68c39}
  .hidden-result .hr-reward strong{font-size:20px;color:#ffe3a0}.hidden-result .hr-note{font-size:11px;color:#bdd9d0;margin:8px 0 0;text-align:center}
- .hidden-result button{display:block;width:100%;min-height:44px;margin-top:13px;border:1px solid #fff0b6;border-radius:9px;background:linear-gradient(#fff0bf,#e9b34b);color:#16392f;font:800 15px Pretendard,system-ui;box-shadow:0 2px 0 #9f7039;cursor:pointer}.hidden-result button:focus-visible{outline:2px solid #a8eed5;outline-offset:3px}
+ .hidden-result button{display:block;width:100%;min-height:44px;margin-top:13px;border:1px solid #fff0b6;border-radius:9px;background:linear-gradient(#fff2bc 0%,#f8d67c 55%,#e8ad45 100%);color:#16392f;font:800 15px Pretendard,system-ui;box-shadow:0 2px 0 #9f7039;cursor:pointer}.hidden-result button:focus-visible{outline:2px solid #a8eed5;outline-offset:3px}
  @keyframes hr-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes hr-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
  @media(prefers-reduced-motion:reduce){.hidden-result *{animation:none!important}}@media(max-height:480px) and (orientation:landscape){.hidden-result .hr-card{width:min(660px,100%);display:grid;grid-template-columns:42% 1fr;gap:0 12px}.hidden-result .hr-art{grid-row:1 / span 6;height:100%;min-height:160px}.hidden-result .hr-eyebrow,.hidden-result h2,.hidden-result .hr-stats,.hidden-result .hr-reward,.hidden-result .hr-note,.hidden-result button{grid-column:2}.hidden-result .hr-stats{margin:4px 0 8px}.hidden-result button{margin-top:8px}}
- </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?visitTitle+' 격파!':'도전 종료'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'정식 이벤트 격파 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(elderVisit?'10,000 BP':'3,000~10,000 BP'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
+ </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?visitTitle+' 격파!':'도전 종료'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
  if(sanctuary){
   overlay.querySelector('.hr-eyebrow').textContent=officialRaid?'듀엘의 성역':'듀엘의 성역 · 연습'
   overlay.querySelector('.hr-reward small').textContent='획득 보상'
@@ -2911,21 +2906,20 @@ function visitTick(){
   if(!readyForVisit())return
   visitConsumed=true
   if(!practiceVisit)groveTransition();const saved=foes.splice(0)
-  groveHD=true;winterHD=false;pendingRenderResize=true
+  groveHD=elderVisit;winterHD=!elderVisit;pendingRenderResize=true
   visit={saved,start:t,end:t+VISIT_SECONDS,loot,origin:p.x,spawned:0,killed:0,wave:0,nextWave:Infinity}
   {
    visit.returnPoint={x:p.x,y:p.y,floor:p.floor,dir:p.dir}
    visit.entry={hp:p.hp,mp,cam,camY,autoHunt}
    visit.decks=floors.splice(1)
-   const edge=mid.hp>0&&!huntOnly?2890:L-32
-   const center=practiceVisit?1500:clamp(p.x+135,680,edge-680)
-   visit.origin=center;visit.center=center
+   const half=sanctuary?660:1050;const center=clamp(practiceVisit?1500:p.x+135,half+32,L-half-32)
+   visit.origin=center;visit.center=center;visit.left=center-half;visit.right=center+half
    if(sanctuary){
     for(const [x,y,width] of [[.126,.394,.246],[.361,.514,.112],[.277,.600,.147],[.690,.514,.110],[.779,.600,.125],[.883,.394,.232]]){
      const left=center+(x-.5-width/2)*1344
      floors.push([left,left+width*1344,584+(y-.739)*756])
     }
-    visit.party=[-355,-240,25].map((offset,i)=>({x:center+offset,y:584,next:t+2+i*.3,dir:1}))
+    visit.party=[-355,-240,25].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i],interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],name:['수호','돌격','지원'][i]}))
    }else if(!elderVisit){
     floors.push([center-660,center-474,286],[center+474,center+660,286],
                 [center-408,center-178,435],[center+178,center+408,435])
@@ -2935,7 +2929,7 @@ function visitTick(){
   loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
   const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1) // Fixed at each level, independent of attack gear and collections
   visit.power=damage*(1+.35*form)
-  const x=visit.center+160,hp=sanctuary?Math.max(4800,Math.ceil(visit.power*560)):3*Math.ceil(damage*(elderVisit?5:1)*(23+heroLv*.24)*(1+.35*form));
+  const x=visit.center+160,hp=sanctuary?Math.max(4800,Math.ceil(visit.power*560)):6*Math.ceil(damage*(elderVisit?5:1)*(23+heroLv*.24)*(1+.35*form));
   visit.boss={visit:3,x,start:x,y:584,f:p.floor,i:4,hp,max:hp,dir:-1,hit:0,next:t+3.36};
   if(!sanctuary)foes.push(visit.boss);spawnVisitWave(visit)
   hiddenLocation(visit,true)
@@ -2948,43 +2942,25 @@ function visitTick(){
  const w=visit
  if(sanctuary){
   if(w.killed===30&&!w.awake){
-   w.awake=true;w.boss.next=t+3;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2)
+   w.awake=true;w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
   }
   const targets=foes.filter(e=>e.hp>0)
   const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
   w.party.forEach((a,i)=>{
-   if(!targets.length)return
-   const e=targets[(i*2+1)%targets.length],dx=e.x-a.x
-   a.dir=Math.sign(dx)||a.dir
-   const deck=e.f||floors[0],goal=clamp(e.x-[-120,105,190][i],deck[0]+24,deck[1]-24)
-   if(!a.jump&&deck!==floors[0]&&Math.abs(goal-a.x)<200&&a.y!==deck[2]){
-    a.jump={from:a.y,to:deck[2],start:t,x:a.x,end:goal}
-   }
-   if(a.jump){
-    const j=a.jump,q=clamp((t-j.start)/.75,0,1)
-    a.x=j.x+(j.end-j.x)*q;a.y=j.from+(j.to-j.from)*q-340*q*(1-q)
-    if(q===1)a.jump=null
-   }else{
-    a.x+=clamp(goal-a.x,-dt*155,dt*155)
-    if(deck===floors[0]||a.x<deck[0]||a.x>deck[1])a.y=Math.min(584,a.y+dt*450)
-   }
-   if(!a.jump){
-    const f=a.y===584?floors[0]:deck
-    let desired=a.x
-    for(const other of [p,...w.party.slice(0,i),...targets]){
-     const gap=desired-other.x
-     if(Math.abs(a.y-other.y)>42||Math.abs(gap)>=72)continue
-     const side=Math.sign(gap)||1
-     const candidate=other.x+side*72
-     desired=candidate<f[0]+22||candidate>f[1]-22?other.x-side*72:candidate
-    }
-    a.x=clamp(a.x+clamp(desired-a.x,-dt*270,dt*270),Math.max(w.center-640,f[0]+20),Math.min(w.center+640,f[1]-20))
-   }
-   if(t>=a.next&&Math.abs(dx)<275&&e.hp>1){
-    a.next=t+1.65;a.fire=t;a.tx=e.x;a.ty=e.y-32
-    hitFoe(e,Math.ceil(w.power*.55),true)
+   if(!a.hp||!targets.length)return
+   const e=targets.filter(eligible).sort((u,v)=>targetDistance(u,a.x,a.y)-targetDistance(v,a.x,a.y))[0];if(!e)return
+   const deck=e.f||floors[0],dx=e.x-a.x;a.dir=Math.sign(dx)||a.dir
+   let goal=clamp(e.x-(Math.sign(dx)||1)*(giant(e)?giantBounds(e).half*.65+35:60+i*17),deck[0]+20,deck[1]-20)
+   const s=w.spell
+   if(s&&a.seenSpell!==s){a.seenSpell=s;a.evade=Math.random()<a.dodge;a.evadeDir=a.x<w.boss.x?-1:1}
+   if(s&&a.evade&&t<s.at+.25){goal=clamp(a.x+a.evadeDir*260,w.left+20,w.right-20)}
+   visitNavigate(a,goal,deck,dt,a.speed)
+   if(!a.jump&&t>=a.next&&targetDistance(e,a.x,a.y)<145&&!(s&&a.evade&&t<s.at)){
+    a.next=t+a.interval;a.fire=t;a.tx=e.x;a.ty=giant(e)?clamp(a.y-32,giantBounds(e).top,e.y-26):e.y-32
+    hitFoe(e,Math.ceil(w.power*a.power*(.85+Math.random()*.3)),true)
    }
   })
+
  }
  if(elderVisit&&w.boss.hp>0&&t<w.end)groveTick(w)
  if(!p.hp){finish("숲에서 잠시 쉬어가요");return}
@@ -3038,78 +3014,59 @@ function touchGiant(e){
  e.contactFX=t;battleSound('enemy',e)
  receiveHit(visitIncoming(e,9));p.hit=t+.95
 }
+function visitNavigate(a,goal,deck,dt,speed){
+ const w=visit;deck=deck||floors[0];goal=clamp(goal,w.left+20,w.right-20)
+ if(a.jump){const j=a.jump,q=clamp((t-j.start)/j.time,0,1);a.x=j.x+(j.end-j.x)*q;a.y=j.from+(j.to-j.from)*q-240*q*(1-q);if(q===1){a.jump=null;a.f=j.deck}return}
+ const f=a.f||floors[0]
+ if(f!==deck){
+  const land=clamp(goal,deck[0]+22,deck[1]-22)
+  if(Math.abs(land-a.x)<285){a.jump={x:a.x,end:land,from:a.y,to:deck[2],start:t,time:.65+Math.abs(a.y-deck[2])/900,deck};return}
+  goal=clamp(land,f[0]+22,f[1]-22)
+  if(f!==floors[0]&&Math.abs(a.x-goal)<20){a.jump={x:a.x,end:clamp(a.x+Math.sign(land-a.x)*85,w.left+20,w.right-20),from:a.y,to:584,start:t,time:.6,deck:floors[0]};return}
+ }
+ a.x=clamp(a.x+clamp(goal-a.x,-dt*speed,dt*speed),Math.max(w.left+20,f[0]+12),Math.min(w.right-20,f[1]-12))
+}
 function visitMove(e,dt){
- const k=e.visit,d=p.x-e.x
+ const k=e.visit,target=visitTarget(e),d=target.x-e.x
  e.dir=Math.sign(d)||e.dir
- if(elderVisit&&k===3){
+ if(k===3){
   e.y=584
-  if(!e.wind){
-   const dist=Math.abs(d),stop=sanctuary?Math.min(148,reach-10):giantBounds(e).half+heroDisplayWidth()*.32+18
-   const direction=dist<stop?Math.sign(-d||1):Math.sign(d)
-   e.x=clamp(e.x+direction*Math.min(Math.abs(dist-stop),dt*138),visit.center-440,visit.center+440)
-   if(t>=e.next&&!visit.spell)groveCast(e)
+  if(sanctuary){const b=giantBounds(e);for(const a of visit.party)if(a.hp&&a.y>=b.top&&a.y<=b.bottom+20&&Math.abs(a.x-e.x)<b.half*.72)visitHitActor(a,e,7)}
+  const stop=giantBounds(e).half*.40+35
+  if(Math.abs(d)>stop)e.x=clamp(e.x+e.dir*Math.min(Math.abs(d)-stop,dt*(e.wind?70:185)),visit.left+50,visit.right-50)
+  if(elderVisit){if(t>=e.next&&!visit.spell&&!e.wind)groveCast(e);return}
+ }else{
+  const deck=target.floor||target.f||floors[0],goal=clamp(target.x-(Math.sign(d)||1)*42,deck[0]+22,deck[1]-22)
+  if(!e.wind)visitNavigate(e,goal,deck,dt,e.rush>t?285:174)
+  if(!e.jump&&!e.wind)for(const other of foes){
+   if(other===e||other.hp<=0||other.visit===3||other.jump||other.f!==e.f)continue
+   const gap=e.x-other.x;if(Math.abs(gap)<48)e.x=clamp(e.x+Math.sign(gap||e.start-other.start||1)*Math.min(48-Math.abs(gap),dt*95),Math.max(visit.left+20,e.f[0]+12),Math.min(visit.right-20,e.f[1]-12))
   }
-  return
  }
- if(sanctuary&&e.f!==floors[0]&&!e.falling){
-  if(Math.abs(d)<64&&Math.abs(p.y-e.y)<55)e.dir=-e.dir
-  e.x=clamp(e.x+e.dir*dt*52,e.f[0]+25,e.f[1]-25)
-  if(t>=e.next&&Math.abs(d)<290&&Math.abs(p.y-e.y)>80){
-   e.f=floors[0];e.falling=1
-  }else return
- }
- if(e.falling){
-  e.falling+=dt*1400;e.y=Math.min(584,e.y+e.falling*dt)
-  if(e.y<584)return
-  e.falling=0
- }
- if(elderVisit&&k===2&&!e.wind&&Math.abs(d)<80)e.x+=Math.sign(e.x-p.x||1)*dt*100
- if(!elderVisit)e.y=584
- if(e.rush>t)e.x+=e.charge*470*dt
- else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
- e.x=clamp(e.x,visit.center-470,visit.center+470)
- if(k!==3){
-  if(!e.wind&&!(e.rush>t)&&Math.abs(p.y-e.y)<55&&Math.abs(d)<66){
-   e.x-=Math.sign(d||e.dir)*Math.min(66-Math.abs(d),dt*225)
-  }
-  for(const other of foes){
-   if(other===e||other.hp<=0||other.visit===3||Math.abs(other.y-e.y)>50)continue
-   const gap=e.x-other.x
-   if(Math.abs(gap)<79)e.x+=Math.sign(gap||e.start-other.start||1)*Math.min(79-Math.abs(gap),dt*240)
-  }
-  e.x=clamp(e.x,visit.center-485,visit.center+485)
- }
- if(t>=e.next&&!e.wind&&Math.abs(d)<450){
-  e.wind=t+(elderVisit?.78:.95);e.tx=p.x;e.ty=p.y;e.charge=e.dir
+ if(t>=e.next&&!e.wind&&!e.jump&&Math.abs(d)<(k===3?580:190)&& (k===3||Math.abs(target.y-e.y)<85)){
+  e.wind=t+(k===3?.76:.65);e.tx=target.x;e.ty=target.y;e.charge=e.dir
   if(!elderVisit&&k===3){
-   e.ice=!e.ice
-   e.snowCast={start:t,ice:e.ice,x:e.tx,y:e.ty,from:e.x,top:e.y-72}
-   visitNotice(e.ice?'빙결의 종소리 · 붉은 영역을 피하세요':'눈꽃 추적탄 · 옆으로 피하세요',.95)
+   e.ice=!e.ice;e.snowCast={start:t,ice:e.ice,x:e.tx,y:e.ty,from:e.x,top:e.y-72}
+   visitNotice(e.ice?'빙결의 종소리 · 붉은 영역을 피하세요':'눈꽃 추적탄 · 옆으로 피하세요',.76)
   }
  }
  if(e.wind&&t>=e.wind){
-  e.wind=0;e.next=t+(elderVisit?3.05:k===3?3.1:4.2);battleSound('enemy',e)
-  if(k===(elderVisit?2:1))e.rush=t+.4
-  else{
-   const r=k===3?(elderVisit?154:98):62
-   pulse(e.tx,e.ty-12,r,elderVisit?'#a6ff58':'#c1f6ff');if(elderVisit&&k===3){burstAt=t;parent.DumiAudio?.play('leaf-burst')}
-   if(Math.abs(p.x-e.tx)<r&&Math.abs(p.y-e.ty)<70&&p.hit<t&&p.dash<t){
-    receiveHit(visitIncoming(e,k===3?6:3));p.hit=Math.max(p.hit,t+(elderVisit?.68:.9))
-   }
-  }
+  e.wind=0;e.next=t+(k===3?1.55:2.4);battleSound('enemy',e)
+  const radius=k===3?124:64
+  pulse(e.tx,e.ty-12,radius,elderVisit?'#a6ff58':'#c1f6ff')
+  if(k===(elderVisit?2:1))e.rush=t+.35
+  for(const a of visitActors())if(Math.abs(a.x-e.tx)<radius&&Math.abs(a.y-e.ty)<85)visitHitActor(a,e,k===3?12:4)
  }
- if(e.rush>t&&Math.abs(e.x-p.x)<(elderVisit?35:44)&&Math.abs(e.y-p.y)<65&&p.hit<t&&p.dash<t){
-  receiveHit(visitIncoming(e,3));p.hit=Math.max(p.hit,t+(elderVisit?.68:.9))
- }
+ if(e.rush>t)for(const a of visitActors())if(Math.abs(e.x-a.x)<45&&Math.abs(e.y-a.y)<65)visitHitActor(a,e,3)
 }
 function snowViewScale(){return Math.max(W/1672,H*(mobileBattle?mobileFootRatio():.81)/747)}
 function visitBackground(){
  if(!visit&&!visitFade)return
  if(!visitArt)return
  if((sanctuary||!elderVisit)&&visit){
-  const x=visit.center-672-cam,y=584-(sanctuary ? .739 : .794)*756-camY
+  let x=visit.center-672-cam;const y=584-(sanctuary ? .739 : .794)*756-camY
   c.fillStyle='#092831';c.fillRect(0,0,W,H)
-  const map=visitArt[0]
+  const source=visitArt[0];if(!hiddenSurface||hiddenSurface.src!==source||hiddenSurface.key!==canvas.width+'x'+canvas.height){hiddenSurface={src:source,key:canvas.width+'x'+canvas.height,layer:cachedMachineSurface(source,0,0,source.width,source.height,1344,756)}}const map=hiddenSurface.layer
   const paintMap=()=>{
    c.drawImage(map,x,y,1344,756)
    if(y>0){
@@ -3118,11 +3075,9 @@ function visitBackground(){
    }
    if(y+756<H){c.save();c.translate(0,2*(y+756));c.scale(1,-1);c.drawImage(map,x,y,1344,756);c.restore()}
   }
-  paintMap()
-  // Extend only scenery beyond the playable edges on wide screens.
-  for(const edge of [x,x+1344]){
-   if(edge<=0||edge>=W)continue
-   c.save();c.translate(edge*2,0);c.scale(-1,1);paintMap();c.restore()
+  const base=x
+  for(let n=Math.floor(-base/1344);base+n*1344<W;n++){
+   x=base+n*1344;c.save();if(Math.abs(n)%2){c.translate(2*x+1344,0);c.scale(-1,1)}paintMap();c.restore()
   }
   return
  }
@@ -3180,7 +3135,7 @@ function groveSprite(im,w,h){
  grovePaintCache.set(im,cv)
  return cv
 }
-function visitorWidth(k){return k===3?Math.min(320,H*.46,W*.52):elderVisit?86*.8:Math.min(69,W*.22)}
+function visitorWidth(k){return k===3?sanctuary?Math.min(540,H*.74,Math.max(380,W*.68)):Math.min(390,H*.60,Math.max(260,W*.58)):elderVisit?86*.8:Math.min(69,W*.22)}
 function visitDraw(e){
  if(!e.hp||hiddenScene&&(hiddenScene.win||hiddenScene.age<1.65))return
  const k=e.visit,im=visitArt[k],w=visitorWidth(k),h=w*im.height/im.width
@@ -3196,7 +3151,16 @@ function visitDraw(e){
   c.globalAlpha=appear;c.scale(.84+.16*appear-breath*.45,.84+.16*appear+breath)
  }
  c.scale(-e.dir,1);c.globalAlpha*=e.hit>t?.65:1
- c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore()
+ const art=groveSprite(im,w,h),spell=visit.spell
+ if(k===3&&elderVisit&&!sanctuary&&spell?.slam&&!reduced){
+  const q=clamp((t-spell.start)/(spell.at-spell.start),0,1),age=t-spell.at,angle=age<0?-q*.78:age<.14?-.78*(1-age/.14):0
+  // Art is a single painted sprite: articulate the outer arm using a masked section.
+  const arm=()=>{c.moveTo(-w*.5,-h*.58);c.lineTo(-w*.26,-h*.64);c.lineTo(-w*.13,-h*.21);c.lineTo(-w*.24,-h*.02);c.lineTo(-w*.5,-h*.02);c.closePath()}
+  c.save();c.beginPath();c.rect(-w/2,-h,w,h);arm();c.clip('evenodd');c.drawImage(art,-w/2,-h,w,h);c.restore()
+  c.save();c.translate(-w*.27,-h*.55);c.rotate(angle);c.translate(w*.27,h*.55);c.beginPath();arm();c.clip();c.drawImage(art,-w/2,-h,w,h);c.restore()
+ }else{if(k===3&&e.wind&&!reduced)c.rotate(Math.sin(t*12)*.018);c.drawImage(art,-w/2,-h,w,h)}
+ c.restore()
+ if(sanctuary&&k===3&&e.breakAt!=null&&t-e.breakAt<.7&&!reduced){const u=(t-e.breakAt)/.7;c.save();c.globalAlpha=1-u;for(let j=0;j<12;j++){const a=j*2.399,rr=45+u*135;c.save();c.translate(e.x+Math.cos(a)*rr,e.y-h*.55+Math.sin(a)*rr+u*u*70);c.rotate(a+u*2);c.fillStyle=j%2?'#9fe9dc':'#c4a66f';c.fillRect(-5,-7,10,14);c.restore()}c.restore()}
  if(hiddenScene||(!reduced&&e.born!=null&&t-e.born<.35))return
  plates.push([e,e.y])
  if(k!==3){
@@ -3222,7 +3186,7 @@ function followField(dt,snap=false){
  const target=p.x-W*lead
  cam=clamp(snap?target:cam+(target-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  if(visit&&(sanctuary||!elderVisit)){
-  const half=Math.max(W/2,672)
+  const half=Math.max(W/2,(visit.right-visit.left)/2+120)
   cam=clamp(cam,visit.center-half,visit.center+half-W)
  }
 }
@@ -3249,7 +3213,7 @@ function step(dt){
  if(autoHunt&&ultimate&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=ultimateAt&&mp>=ultimate.cost+(autoMend&&p.hp<maxHP*.8?costE:0)&&ultimateTargets(ultimate).length)castUltimate()
  huntDirection=huntTick()
  const dx=p.rush>t?1:p.still>t?0:(joyPointer!==null?joyX:(+has('Right')-has('Left'))||huntDirection);if(dx)p.dir=dx
- p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
+ p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,visit?visit.left:32,visit?visit.right:mid.hp>0?2890:L-32)
  if(p.rush>t){
   for(const e of foes){
    if(!eligible(e)||rushHits.has(e)||(giant(e)?!canStrike(e,43,75):Math.abs(e.x-p.x)>(e.i>=5?68:43)||Math.abs(e.y-(e.lift||0)-p.y)>75))continue
@@ -3274,7 +3238,7 @@ function step(dt){
    for(const e of foes)if(e.hp>0&&(giant(e)?canStrike(e,238,82):Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82)){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
- if((sanctuary||!elderVisit)&&visit)p.x=clamp(p.x,visit.center-565,visit.center+565);else if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
+ if(visit)p.x=clamp(p.x,visit.left,visit.right)
  followField(dt)
  const inRange=e=>eligible(e)&&canStrike(e,reach+(e.i>=5?39:0),110)
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
@@ -4148,7 +4112,7 @@ function draw(){bars.length=0;plates.length=0
   hiddenSurface=null;visitArt=null;visitFade=0;groveHD=false;winterHD=false;resize()
  }
  c.imageSmoothingEnabled=true;
- c.imageSmoothingQuality=groveHD?(!elderVisit&&visit?"high":"medium"):winterHD?(renderTier===0?'medium':'high'):machine||moss&&renderTier>0?'high':renderTier===0||renderTier===1?'low':'medium'
+ c.imageSmoothingQuality=groveHD?(!elderVisit&&visit?"high":"medium"):winterHD?'medium':machine||moss&&renderTier>0?'high':renderTier===0||renderTier===1?'low':'medium'
  if(!visit||(!visit.revealed&&(hiddenScene?.age||0)<.8)){
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
@@ -4232,9 +4196,9 @@ function draw(){bars.length=0;plates.length=0
  if(sanctuary&&visit&&!hiddenScene)for(const a of visit.party){
   const width=heroDisplayWidth()
   c.save()
-  if(Math.abs(a.x-p.x)<width&&Math.abs(a.y-p.y)<width)c.globalAlpha=.48
+  if(!a.hp){c.filter='grayscale(1)';c.globalAlpha=.55}else if(Math.abs(a.x-p.x)<width&&Math.abs(a.y-p.y)<width)c.globalAlpha=.65
   if(!a.jump)shade(a.x,a.y,width,0)
-  sprite(1,a.x,a.y,width,a.dir);c.restore()
+  sprite(1,a.x,a.y,width,a.dir);c.restore();c.save();c.fillStyle='#112822';c.fillRect(a.x-23,a.y-width-10,46,5);c.fillStyle=a.hp?'#81d5a7':'#838b87';c.fillRect(a.x-23,a.y-width-10,46*a.hp/a.max,5);c.textAlign='center';c.font='700 10px Pretendard,system-ui';c.fillStyle='#f5e5b8';c.fillText(a.hp?a.name:'전투 불능',a.x,a.y+12);c.restore()
   if(t-a.fire<.38){
    const q=(t-a.fire)/.38
    c.drawImage(visitArt[6],a.x+(a.tx-a.x)*q-26,a.y-32+(a.ty-a.y+32)*q-26,52,52)
@@ -4290,7 +4254,7 @@ function raidClock(seconds){
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'봉인 '+sealIndex(visit.boss)+' / 5 · '+seals[sealIndex(visit.boss)]+' 공격':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
