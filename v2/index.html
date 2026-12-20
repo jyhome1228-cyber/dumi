@@ -888,7 +888,13 @@ function paintDrops(){
 function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
 function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
 let clearedAt=null
-window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(visit?.saved||foes),won:!visit&&allFoesDefeated(foes,endless)&&paused})
+function dungeonComplete(){
+ return !endless&&!visit&&(clearedAt!==null||(huntOnly?allFoesDefeated(foes):finalBoss.hp<=0))
+}
+function markDungeonClear(){
+ if(clearedAt===null&&dungeonComplete())clearedAt=t
+}
+window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(visit?.saved||foes),won:dungeonComplete()&&paused})
 let clearTitle=null
 function showAdventureClear(lost=false){
  if(clearTitle||endless)return
@@ -897,7 +903,7 @@ function showAdventureClear(lost=false){
  box.setAttribute('role','status')
  box.innerHTML='<div class="title"><b></b><h1>모험 성공!</h1><span></span></div>'
  box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
- box.querySelector('span').textContent=mapLabel+' · '+grade.textContent
+ box.querySelector('span').textContent=!lost&&!huntOnly&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
  if(lost){
   box.className='lost'
   box.querySelector('h1').textContent='모험 실패'
@@ -909,12 +915,12 @@ function finish(msg){
  if(endless)return
  if(paused)return
  paused=true;releaseControls()
- msg=allFoesDefeated(foes,endless)?'모험 성공':'모험 실패'
+ msg=dungeonComplete()?'모험 성공':'모험 실패'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
- if(clearedAt!==null){exitButton?.click();return}
+ if(clearedAt!==null){if(!exitButton)afterBattle();exitButton?.click();return}
  if(askingExit||linked&&paused)return
  releaseControls()
  const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
@@ -1002,14 +1008,20 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  }
  base=Math.max(1,Math.round(base*(endless?1:1-forestEnemyArmor(routeId,e.i,difficulty))));
  if(e.i>=5)base=Math.max(1,Math.round(base*bossRules.scale));
- if(!endless&&!signature)cap=Math.min(cap,forestHitCap(e.max,e.i,difficulty,scaled,heroLv,routeId,volleyHits));
+ if(!endless&&!signature&&(e.i>=5||e.visit))cap=Math.min(cap,forestHitCap(e.max,e.i,difficulty,scaled,heroLv,routeId,volleyHits));
  // Late raid compression remains in place; early hero/legend use the new fixed
  // cast budget instead of the former tiny per-hit compression.
  if(!signature&&e.i===8&&routeId>=6&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
- const critical=Math.random()<.2,raw=(critical?2:1)*(e.guard>t?Math.ceil(base*.3):base);
- const damage=Math.min(e.hp,endless?Math.min(cap,raw,(critical?2:1)*Math.floor(e.max*.65)):signature?Math.min(cap,raw):overBudget(raw,cap,e.i>=5))
+ const critical=Math.random()<.2,mult=critical?2:1
+ const normal=e.guard>t?Math.ceil(base*.3):base
+ // Keep free-field and timed event rules. Dungeon criticals double the resolved hit.
+ const raw=normal*mult
+ const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65))
+  :e.visit?(signature?Math.min(cap,raw):overBudget(raw,cap,e.i>=5))
+  :e.i<5?raw:mult*(signature?Math.min(cap,normal):overBudget(normal,cap,true))
+ const damage=Math.min(e.hp,resolved)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62-hitIndex*23,t,String(damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62-hitIndex*23,t,String(!endless&&!e.visit&&e.i<5?resolved:damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -1029,7 +1041,8 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  }else rewardBP=scatter(e)
  logBattleReward(rewardBP,count+1)
  if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
- e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ markDungeonClear()
+ e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='클리어 · 남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -1084,7 +1097,8 @@ function castUltimate(){
  battleSound('ultimate',null,{theme:u.theme,id:u.id});
  const delays=DumiUltimates.delays(u);
  for(const e of targets){
-  const budget=DumiUltimates.damage(u,{max:e.max,boss:e.i>=5,difficulty,attack:basicPower+atk+bookAtk,form});
+  const mobPower=Math.max(1,Math.round((basicPower+atk+bookAtk)*(form+1)*u.mult))
+  const budget=!endless&&!e.visit&&e.i<5?{raw:mobPower,cap:mobPower}:DumiUltimates.damage(u,{max:e.max,boss:e.i>=5,difficulty,attack:basicPower+atk+bookAtk,form});
   const caps=DumiUltimates.slices(budget.cap,u.hits),raw=DumiUltimates.slices(budget.raw,u.hits);
   for(let j=0;j<u.hits;j++)if(caps[j]>0&&raw[j]>0)ultimateQueue.push({e,at:t+delays[j],raw:raw[j],cap:caps[j],freeze:j===0?u.freeze:0});
  }
@@ -1155,7 +1169,7 @@ function castArea(){
  for(const e of targets){
   if(form===1&&e.i<5)e.bound=t+1
   const total=volley*(e.i>=5?bossRules.ratio:finisherRatio)
-  const limit=endless?Infinity:Math.floor(e.max*forestHitFraction(e.i,difficulty,true,heroLv,routeId))
+  const limit=endless||(!e.visit&&e.i<5)?Infinity:Math.floor(e.max*forestHitFraction(e.i,difficulty,true,heroLv,routeId))
   for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:Number.isFinite(limit)?Math.max(1,Math.floor(limit*(j+1)/hits)-Math.floor(limit*j/hits)):Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
  }
 }
@@ -2469,7 +2483,7 @@ function summonGrovePair(){
  if(!visit.spell)visitNotice('숲의 정령을 소환합니다',1.5)
 }
 function readyForVisit(){
- if(!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
+ if(clearedAt!==null||!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
  if(huntOnly)return count>=3
  // Wait out combat, including a mid-boss pulled before the third kill.
  if(mid.hp>0)return count>=3&&!mid.aggro&&mid.hp===mid.max&&p.x<2190
@@ -2802,7 +2816,8 @@ function step(dt){
  skillTick(dt)
  t+=dt
  if(endless&&!fieldStep(dt))return
- if(!visit&&allFoesDefeated(foes,endless)){if(clearedAt===null)clearedAt=t;if(t-clearedAt>=.25&&!exitButton)afterBattle()}
+ markDungeonClear()
+ if(clearedAt!==null&&t-clearedAt>=.25&&!exitButton)afterBattle()
  aid()
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
@@ -3821,7 +3836,7 @@ function announceBoss(e,role){
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'남은 몬스터 '+remaining+'마리를 모두 처치하세요.':''
+ const hint=locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
