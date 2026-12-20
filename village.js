@@ -138,7 +138,7 @@ function mountHiddenEventBoard(root,signal){
   panel.querySelector('button').onclick=()=>panel.close()
   const raidButton=panel.querySelector('#duelRaidTest')
   raidButton.disabled=!(window.DumiRaids?.duel?.ready===true&&typeof window.startNativeRaid==='function')
-  if(!raidButton.disabled){raidButton.textContent='듀엘의 수호자 던전 입장';raidButton.onclick=()=>{panel.close();window.startNativeRaid('duel','legend')}}
+  if(!raidButton.disabled){raidButton.textContent='듀엘의 수호자 던전 입장';raidButton.onclick=()=>{panel.close();window.DumiChallenge?.open('duel')}}
 
   if(!panel.open){document.body.append(panel);panel.showModal()}
  }
