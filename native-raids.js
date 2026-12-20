@@ -27,13 +27,13 @@ function raidFitArt(key,r,h,w,H){
  return {r:px/(2*w),h:px/ratio/H};
 }
 function startNativeRaid(kind,difficulty='normal'){
- if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;show('ready');const c=DumiCollection.byId(records.selected);
+ if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;clearBoss();clearNativeAbyssObjects();$('enemies').innerHTML='';$('stageHazards').innerHTML='';$('bossNotice').hidden=true;$('bossHud').hidden=true;document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove());show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty,abyssMode:true,mapStage:kind==='duel'?30:7,level:kind==='machine'?1:c.level||1,enhance:0};state.hp=stateHpCap(state);
  abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:kind==='duel'?1.2:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='duel'?[[.08,.13,.20],[.28,.28,.13],[.50,.17,.18],[.72,.28,.13],[.90,.13,.20]]:kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
- game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');if(kind==='duel'){const pre=new Image();pre.src=raidArt('duel-map');}
+ game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');if(kind==='duel'){const pre=new Image();pre.src=raidArt('duel-map');raidRegion();}
  boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();grove=openGrove(true);
  resume(true);
 }
@@ -276,7 +276,7 @@ function bossStompPush(){
  const t=Math.min(1,Math.max(0,(elapsed-q.start)/(q.end-q.start)));x=q.from+(q.to-q.from)*(1-(1-t)**3);target=null;if(t>=1)b.stompPush=null;return true;
 }
 function updateNativeRaid(dt,w,h,prevFoot,slammed){
- const a=abyssRun;if(!a)return;if(a.musicAt&&elapsed>=a.musicAt){a.musicAt=0;window.DumiAudio?.setChallenge(a.kind+'-boss')}if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
+ const a=abyssRun;if(!a)return;if(a.kind==='duel'&&regionShown!=='raid-duel')raidRegion();if(a.musicAt&&elapsed>=a.musicAt){a.musicAt=0;window.DumiAudio?.setChallenge(a.kind+'-boss')}if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
  if(a.machineTransitionUntil){if(elapsed<a.machineTransitionUntil)return;a.machineTransitionUntil=0;game.classList.remove('encounter-transition','boss-active','encounter-final');window.DumiAudio?.setChallenge('machine')}
  updateNativeAbyssDrops(a,dt,w,h);
  if(a.kind==='duel'){duelTickParty(a,dt,w,h);if(!boss&&a.kills>=8){clearNativeAbyssObjects();raidSpawnBoss('duel',78000)}else if(!boss&&elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+2.2}}
@@ -302,3 +302,5 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  raidShots(dt,w,h)
 }
 function raidUI(){const a=abyssRun;const reversed=a.kind==='machine'&&elapsed<a.reverseUntil,warn=a.kind==='machine'&&elapsed<a.reverseWarnUntil,chapter=$('chapter');if(reversed||warn)chapter.classList.add('raid-malfunction');else chapter.classList.remove('raid-malfunction');setText(chapter,reversed?'⚠ 오작동 · 좌우 반전 '+Math.ceil(a.reverseUntil-elapsed)+'초':warn?'⚠ 오작동 예고 · 좌우 반전':'히든 챌린지 · '+RAID[a.kind].map);setText($('goal'),a.machineTransitionUntil?'동력핵 붕괴 · 다음 보스 준비':boss?boss.c.name+'을 물리치세요':a.kind==='machine'?'Lv.'+[5,8,10][a.completed]+'까지 성장하세요':a.kind==='duel'?(!boss?'수호 파편체 처치 '+a.kills+' / 8':'듀엘의 수호자 부위 파괴 · 코어 공략'):'액체 듀미 처치 '+a.kills+' / '+RAID.liquid.killGoal);$('count').previousElementSibling.textContent='도전 점수';setText($('count'),Math.max(0,Math.floor(a.score)));$('kills').previousElementSibling.textContent='처치';$('attack').disabled=mode!=='running'||playerStunned();setText($('skillLabel'),doomLabel());setText($('passive'),(a.revived?'소생 사용 완료':'소생 1회 보유')+' · '+(a.kind==='machine'?'Lv.'+state.level:RAID[a.kind].name));$('doubleJumpStatus').hidden=false;if(machineMount()){updateWhaleUI();if(a.machineTransitionUntil||playerStunned())$('whaleSkill').disabled=true}else{$('whaleSkill').disabled=mode!=='running'||playerStunned()||elapsed<attackAt;const blueAim=a.kind==='liquid'&&!boss;setText($('whaleLabel'),blueAim?'푸른 변종 우선':grove?'보스 조준':'↑ 위로 공격');$('whaleSkill').classList.add('raid-up-skill');$('whaleSkill').title=blueAim?'푸른 변종 우선 조준 · U':grove?'보스 우선 조준 · U':'위로 공격 · U · 듐과 재사용 시간 공유'}$('bagInspect').disabled=true;}
+
+window.startNativeRaid=startNativeRaid;
