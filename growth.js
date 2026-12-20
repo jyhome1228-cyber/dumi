@@ -37,7 +37,7 @@ const DumiGrowth=(()=>{
   const copy={...r,guardianRosterV2:{...r.guardianRosterV2,[id]:entry}};
   if(win){
    if(g.owned)entry.duplicateBP=duplicateBP(copy);
-   else Object.assign(entry,{wild:false,xp:0,bond:0,awake:false})
+   else Object.assign(entry,{wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false})
   }
   return copy
  }
