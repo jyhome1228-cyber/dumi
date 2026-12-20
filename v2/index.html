@@ -180,13 +180,13 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
-<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 범위 공격</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
+<div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 보스 궁극기</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 또는 대각선 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
 <button id="mobileJump" type="button" data-k="KeyZ" aria-label="점프, 공중에서 다시 눌러 이단 점프"><span aria-hidden="true">↑</span><b>점프</b></button>
 <div id="mobileAuto" aria-label="자동 전투 설정">
  <button id="huntAuto" aria-pressed="false" aria-label="자동 사냥"><span class="hunt-icon" aria-hidden="true">✦</span> 자동 사냥 <b class="auto-state">OFF</b></button>
- <div class="auto-skills"><button id="mobileMend" aria-pressed="true" aria-label="자동 회복"><span>회복</span><b class="auto-state">ON</b></button><button id="areaAuto" aria-pressed="true" aria-label="자동 필살기"><span>필살기</span><b class="auto-state">ON</b></button></div>
+ <div class="auto-skills"><button id="mobileMend" aria-pressed="true" aria-label="자동 회복"><span>회복</span><b class="auto-state">ON</b></button><button id="areaAuto" aria-pressed="true" aria-label="자동 범위 공격"><span>범위 공격</span><b class="auto-state">ON</b></button></div>
 </div>
 <style>
 #mobileStick,#mobileAuto,#mobileJump{display:none}
@@ -457,13 +457,21 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
 @keyframes forestProtectNotice{0%{opacity:0;transform:translate(-50%,-37%) scale(.9)}12%,72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 @media(prefers-reduced-motion:reduce){#forestProtectionNotice{animation:none}}
 </style>
-<section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
+<style>
+#skills .ultimate-slot{border-color:#f5d08e!important;background:radial-gradient(circle at 50% 40%,#6f5b38,#153b31 75%)}
+#skills .ultimate-slot.unarmed i{display:grid;place-items:center;color:#e8dca2;font-size:28px;opacity:.45}
+#skills .ultimate-slot.unarmed em{font-size:10px}
+body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{display:block!important;position:absolute;right:0;bottom:calc(var(--control-size) + 8px);width:clamp(48px,11vw,62px);height:clamp(48px,11vw,62px)}
+body.mobile-battle>#skills .ultimate-slot b{font-size:0;width:auto;left:2px;right:2px;bottom:-4px;border-radius:5px}
+body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:10px}
+@media(orientation:portrait){body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{bottom:calc(var(--feed-bottom) - var(--safe-bottom) + 25px)}}
+</style><section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='impact801',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1',revision]);
+ const revision='bossUltimate2',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -983,22 +991,62 @@ const reach=reachSteps[idxLv]+((reachSteps[idxLv+1]||420)-reachSteps[idxLv])*(st
 const interval=.38-.01*stepLv-.01*Math.max(0,stepLv-11)
 const area=[250,350,480,650][form],costF=20+form*5,costE=heroLv>=30?25:30,HEAL_COOLDOWN=6
 let emblem=null,fAt=0,eAt=0,regenEnd=0,shield=0,shieldEnd=0,casts=[]
+let ultimate=null,ultimateAt=0,ultimateFx=null;
+try{
+ const candidate=JSON.parse(params.get('ultimate')||'null');
+ if(candidate&&['strike','heal','ice','burst','chain'].includes(candidate.type)&&typeof candidate.name==='string'&&Number.isFinite(candidate.mult)&&candidate.mult>=1&&candidate.mult<=15&&candidate.targets>=1&&candidate.targets<=8&&candidate.range>=200&&candidate.range<=750&&candidate.cooldown>=20&&candidate.cooldown<=40&&candidate.cost===35)ultimate=candidate
+}catch{}
+const ultimateArt=new Image();
+if(ultimate&&typeof ultimate.art==='string'&&/^(?:assets|v2)\/[a-zA-Z0-9_./-]+\.webp$/.test(ultimate.art))ultimateArt.src='../'+ultimate.art;
+function castUltimate(){
+ if(!ultimate){fx.push([p.x,p.y-83,t,'도감에서 궁극기를 장착하세요']);return}
+ if(t<ultimateAt||paused||allFoesDefeated(foes,endless))return
+ const u=ultimate;
+ const targets=foes.filter(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=u.range).sort((a,b)=>u.type==='strike'?(Number(b.i>=5)-Number(a.i>=5)||Math.abs(a.x-p.x)-Math.abs(b.x-p.x)):Math.abs(a.x-p.x)-Math.abs(b.x-p.x)).slice(0,u.targets);
+ if(!targets.length&&!(u.type==='heal'&&p.hp<maxHP)){fx.push([p.x,p.y-83,t,'범위 안에 적이 없어요']);return}
+ if(!spend(u.cost))return;
+ ultimateAt=t+u.cooldown;
+ const color=/^#[0-9a-f]{3,8}$/i.test(u.color)?u.color:'#ffe3a0';
+ ultimateFx={at:t,x:p.x,y:p.y,color,type:u.type,targets:targets.map(e=>({x:e.x,y:e.y-35})),radius:Math.min(330,u.range*.55)};
+ fx.push([p.x,p.y-125,t,u.name+'!']);
+ if(linked)parent.DumiAudio?.play('gift-fever');
+ const raw=Math.round((basicPower+atk+bookAtk)*(form+1)*u.mult);
+ for(const e of targets){
+  pulse(e.x,e.y-35,85,color,'leaf')
+  if(u.type==='ice'&&e.i<5)e.bound=Math.max(e.bound||0,t+2);
+  hitFoe(e,raw,true,Infinity,1);
+ }
+ if(u.type==='heal'){const gain=Math.min(maxHP-p.hp,Math.ceil(maxHP*.25));p.hp+=gain;fx.push([p.x,p.y-75,t,'HP +'+gain])}
+}
+function paintUltimate(){
+ if(!ultimateFx)return;
+ const o=ultimateFx,a=(t-o.at)/1.05;if(a>=1){ultimateFx=null;return}
+ c.save();c.globalAlpha=Math.min(1,(1-a)*2);c.strokeStyle=o.color;c.lineWidth=4;
+ const radius=o.radius*(.15+.85*Math.min(1,a*2));
+ c.beginPath();c.ellipse(o.x,o.y-20,radius,radius*.35,0,0,Math.PI*2);c.stroke();
+ if(o.type==='chain'||o.type==='strike'){let x=o.x,y=o.y-90;for(const q of o.targets){c.beginPath();c.moveTo(x,y);c.lineTo((x+q.x)/2+12,(y+q.y)/2-32);c.lineTo(q.x,q.y);c.stroke();x=q.x;y=q.y}}
+ for(const q of o.targets){c.beginPath();const r=24+50*a;c.arc(q.x,q.y,r,0,Math.PI*2);c.stroke()}
+ if(ultimateArt.naturalWidth){const h=142+(a*20),w=h*ultimateArt.naturalWidth/ultimateArt.naturalHeight;c.globalAlpha=Math.sin(Math.PI*a)*.9;c.drawImage(ultimateArt,o.x-w/2,o.y-h-62,w,h)}
+ c.restore()
+}
+
 const slots=Array.from(document.querySelectorAll('#skills button[data-k]'))
 slots.forEach((b,j)=>{
  const art=document.createElement('i');b.prepend(art)
  art.style.backgroundImage='url('+skillSheet.src+')'
  art.style.backgroundPosition=(j*50)+'% '+form*100/3+'%'
  b.title=skillNames[j]+(j?' · MP '+(j===1?costF:costE):' · '+Math.round(reach)+'px')
+ if(j===1){b.classList.add('ultimate-slot');b.title=ultimate?ultimate.name+' · MP '+ultimate.cost+' · '+ultimate.cooldown+'초':'보스 궁극기 미장착';if(ultimate&&ultimateArt.src){art.style.backgroundImage='url('+ultimateArt.src+')';art.style.backgroundSize='contain';art.style.backgroundPosition='center'}else{art.style.backgroundImage='none';art.textContent='✦';b.classList.add('unarmed')}}
  b.setAttribute('aria-label',b.title)
 })
 function skillHud(){
  slots.forEach((b,j)=>{
-  const wait=Math.max(0,([p.next,fAt,eAt][j]||0)-t)
-  const duration=[interval,5-form*.5,HEAL_COOLDOWN][j]
-  const low=!wait&&mp<[0,costF,costE][j]
+  const wait=Math.max(0,([p.next,ultimateAt,eAt][j]||0)-t)
+  const duration=[interval,ultimate?.cooldown||30,HEAL_COOLDOWN][j]
+  const low=!wait&&mp<[0,ultimate?.cost||0,costE][j]
   const angle=Math.min(360,Math.ceil(wait/duration*360))
   if(b._angle!==angle){b._angle=angle;b.style.setProperty('--left',angle+'deg')}
-  const value=wait?(wait<1?(Math.ceil(wait*10)/10).toFixed(1):String(Math.ceil(wait))):low?'MP 부족':''
+  const value=j===1&&!ultimate?'미장착':wait?(wait<1?(Math.ceil(wait*10)/10).toFixed(1):String(Math.ceil(wait))):low?'MP 부족':''
   if(b.lastChild.textContent!==value){
    b.lastChild.textContent=value
    b.setAttribute('aria-label',b.title+(wait?' · '+value+'초 남음':low?' · MP 부족':''))
@@ -1007,7 +1055,7 @@ function skillHud(){
   b.classList.toggle('low',low)
   if(mobileBattle&&j){
    const status=j===1?areaAuto:mobileMend,enabled=j===1?autoArea:autoMend
-   const label=!enabled?'OFF':wait?Math.ceil(wait)+'초':low?'MP↓':'ON'
+   const autoWait=j===1?Math.max(0,fAt-t):wait,autoLow=j===1?mp<costF:low;const label=!enabled?'OFF':autoWait?Math.ceil(autoWait)+'초':autoLow?'MP↓':'ON'
    const node=status.querySelector('.auto-state')
    if(node.textContent!==label)node.textContent=label
   }
@@ -1046,7 +1094,7 @@ function setAuto(button,enabled,label){
 }
 function syncAuto(){
  setAuto(mobileMend,autoMend,'자동 회복')
- setAuto(areaAuto,autoArea,'자동 필살기')
+ setAuto(areaAuto,autoArea,'자동 범위 공격')
  setAuto(huntAuto,autoHunt,'자동 사냥')
  huntAuto.title=autoHunt?'자동 사냥 중 · 조이스틱으로 직접 이동할 수 있어요':'가까운 몬스터를 찾아 이동하고 공격해요'
 }
@@ -1123,7 +1171,7 @@ function press(k){
   }else lastRight=now
  }else if(k==='ArrowLeft')lastRight=-Infinity
  if(k==='KeyD'){p.buffer=t+.16;return}
- if(k==='KeyF')return castArea()
+ if(k==='KeyF')return castUltimate()
  if(k==='KeyE')return mend()
  if(k==='KeyS'){downAt=-1;castDown();return}
  if(k==='ArrowDown'){
@@ -2217,7 +2265,7 @@ function step(dt){
  aid()
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
- if(mobileBattle&&autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+(autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
+ if(autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+Math.max(ultimate&&t>=ultimateAt?ultimate.cost:0,autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
  huntDirection=huntTick()
  const dx=p.rush>t?1:p.still>t?0:(joyPointer!==null?joyX:(+has('Right')-has('Left'))||huntDirection);if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
@@ -3066,7 +3114,7 @@ function draw(){bars.length=0;plates.length=0
  for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
- drawMonsterNames();hero();paintAlly();paintSkills();paintDrops()
+ drawMonsterNames();hero();paintAlly();paintSkills();paintUltimate();paintDrops()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0

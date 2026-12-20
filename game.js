@@ -532,7 +532,7 @@ function renderBossBook(){
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
     <small>${c.region}</small>
-    <span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
+    <span class="tile-ultimate">${g.owned?'궁극기 · '+g.skill:'고유 궁극기 · '+g.skill}</span><span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
     <small>${g.owned?'효과 ×'+DumiGrowth.multiplier(g.level)+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
@@ -554,7 +554,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>전리품 1개로 레벨업 · Lv.5 수집 효과 ×2 · Lv.10 ×4</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details><summary>수집 방법과 확률</summary>던전에서는 도감 공격 +5, 방어 +1까지 그대로 적용돼요. 초과분은 난이도가 높을수록 적게 반영되며, 연속 공격은 타격 수에 따라 공격 보너스가 조정돼요.<br>노멀 이상 클리어 시 즉시 합류 3% · 전리품 1개 2% · 미획득 95%<br>같은 보스의 전리품 5~10개로 확정 소환해요. 중복 시 영혼 조각 1개를 받아요.</details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집한 보스의 힘을 궁극기로 사용하세요</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 시 영혼 조각 1개</span></div><div><b>수집과 성장</b><span>전리품 1개로 레벨업 · Lv.5 수집 효과 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelector('#bossForge').disabled=runOpen;
  panel.querySelector('#bossForge').onclick=()=>{
   window.forestAlbum.open('boss')
@@ -844,7 +844,7 @@ function renderStageBrief(){
      <p>${story[3]} · ${'일반 적 '+DumiRecords.bossPayout(50,briefDifficulty)+'~'+DumiRecords.bossPayout(100,briefDifficulty)+' BP · 보스 '+DumiRecords.bossPayout(200,briefDifficulty)+'~'+DumiRecords.bossPayout(500,briefDifficulty)+' BP'}</p>
      ${raid?`<p>${controls}</p><p>${c.attacks.map(a=>a.name+(a.ultimate?' (필살기 2배 피해)':'')).join(' · ')}</p>${briefDifficulty==='easy'?'':`<b>${r.name} · 드롭 확률 20%</b><p>장비 조합 및 강화 시 소모됩니다.</p>`}`:`<p>${n>1?story[2]+' ':''}${controls}</p>`}
     </details>
-    <details data-guide="keys"><summary>${raid?'이동과 스킬 조작':'스킬 단축키'}</summary>${raid?'<p>'+controls+'</p>':''}<p>D 일반 공격 · F 범위 공격 · T 무적 · E 회복 · I 아이템 · Q 장비 확인</p></details>
+    <details data-guide="keys"><summary>${raid?'이동과 스킬 조작':'스킬 단축키'}</summary>${raid?'<p>'+controls+'</p>':''}<p>D 일반 공격 · F 보스 궁극기 · 범위 공격 자동 · T 무적 · E 회복 · I 아이템 · Q 장비 확인</p></details>
    </div>
   </div>
   <div class="departure-bottom">
@@ -1073,7 +1073,7 @@ function renderMapLobby(c){c=journeyHero(c);
  '<img class="lobby-house" src="assets/house.png" alt="" aria-hidden="true">'+
  '<div class="lobby-patrol" id="lobbyPatrol"><span class="lobby-patrol-name">'+c.name+'</span><img id="lobbySprite" draggable="false" role="button" tabindex="0" aria-label="내 듀미 톡톡 · 1 BP 획득, 1% 확률로 10 BP" title="톡톡! +1 BP · 1% 확률로 +10 BP" src="'+src(c.stage,5,false,c.color)+'" alt="'+c.name+'"><i></i></div>'+
  '<nav class="lobby-destinations lobby-left" aria-label="성장 및 수집">'+destination('freeField','자유 필드','','assets/vector/light.svg',true)+destination('heroStatsOpen','스탯','',jobSprites[c.stage]||src(0,1))+destination('openGear','장비',DumiMarket.art(DumiMarket.gear[4]))+destination('openItems','아이템','','assets/drops/drop11.png')+destination('dialogCollection','전직 안내','',src(c.stage,1,false,c.color))+destination('dialogRecords','모험 기록실','▤')+'</nav>'+
- '<nav class="lobby-destinations lobby-right" aria-label="동반자 및 도움말">'+destination('squadOpen','전투 편성','','assets/vector/light.svg')+destination('lobbyGift','선물함','🎁','',true)+destination('dialogHelp','게임 방법','?')+destination('lobbyTutorial','튜토리얼','','assets/vector/xp.svg')+'</nav>'+
+ '<nav class="lobby-destinations lobby-right" aria-label="동반자 및 도움말">'+destination('lobbyGift','선물함','🎁','',true)+destination('dialogHelp','게임 방법','?')+destination('lobbyTutorial','튜토리얼','','assets/vector/xp.svg')+'</nav>'+
  '<div class="lobby-footer"><div class="lobby-adventure"><div class="map-switch"><span class="map-hint" aria-hidden="true">여기서 맵을 골라요!</span><button type="button" class="map-arrow" data-step="-1" aria-label="이전 맵"></button><button class="stage-picker secondary" id="chooseStage" title="던전 선택" aria-live="polite">'+villageMapCard(records.selectedStage)+'</button><button type="button" class="map-arrow" data-step="1" aria-label="다음 맵"></button></div><button class="primary" id="start">모험 시작</button></div></div></section>';
 }
 function villageMapCard(n){
@@ -1104,7 +1104,7 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
  if(!world)return;
  refreshLobbyViewport();
  world.querySelectorAll('.map-arrow').forEach(b=>b.onclick=()=>cycleVillageMap(Number(b.dataset.step)));
- $('squadOpen').onclick=DumiSquad.open;
+
  const card=$('chooseStage');
  const hint=world.querySelector('.map-hint');
  if(mapHintSeen)hint.remove();
@@ -1242,8 +1242,8 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=30&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='impact801',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701',FOREST_BUILD]);
+const FOREST_BUILD='bossUltimate2',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
@@ -1265,7 +1265,7 @@ function launchForest(){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1616,7 +1616,7 @@ function renderHelp(){
  const fullSection=(title,body)=>'<section class="help122-card help125-full"><h2>'+title+'</h2>'+body+'</section>';
  const elite=DumiCollection.all.find(c=>c.hidden);
  const tabs=[
- ['controls','조작 방법',()=>section('이동',keys([['← →','좌우 이동',''],['↑ / Z','점프',''],['Space','공중 점프',''],['↓ + Space','아래층 이동',''],['Shift','돌진',''],['S','내려찍기','']]))+section('전투',keys([['D','일반 공격',''],['F','범위 공격',''],['E','회복',''],['I','보관함','']]))],
+ ['controls','조작 방법',()=>section('이동',keys([['← →','좌우 이동',''],['↑ / Z','점프',''],['Space','공중 점프',''],['↓ + Space','아래층 이동',''],['Shift','돌진',''],['S','내려찍기','']]))+section('전투',keys([['D','일반 공격',''],['F','보스 궁극기',''],['E','회복',''],['I','보관함','']]))],
  ['skills','스킬',()=>section('던전 전직 스킬 · D / F / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 월드 트리 · 이터널 블룸']]))],
  ['combat','마을 의뢰',()=>section('의뢰 게시판',list([['첫 모험','초보자의 숲에서 한 번 모험하고 마을에서 보상을 받으세요.'],['던전 의뢰','의뢰를 수락한 뒤 퀘스트 하러 가기를 눌러 지정된 던전을 클리어하세요.'],['특수 의뢰','지정된 던전과 난이도에서 승리하거나 쓰러지면 인정됩니다. 중간에 나가면 다시 도전하세요.']]))],
  ['items','아이템 · 수집',()=>section('모험 보상',list([['보관함','I를 눌러 이번 모험에서 모은 아이템을 확인하세요.'],['수호자','보스 도감에서 수호자별 수집 현황을 확인하세요.'],['조합','모은 재료와 BP로 장비를 만들고 강화하세요.']]))],

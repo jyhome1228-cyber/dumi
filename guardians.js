@@ -17,7 +17,10 @@ const DumiGuardians=(()=>{
  ]);
  // One permanent player bonus per distinct guardian, including legacy eggs.
  for(let n=21;n<=30;n++){
-  catalog.set(String(n),n<=25?['해류 파동','burst']:['시간 결빙','ice'])
+  catalog.set(String(n),[
+   ['산호의 격랑','burst'],['해무의 장막','heal'],['심해 닻 강타','strike'],['빙해 폭풍','ice'],['심연의 맹습','chain'],
+   ['시간의 잎새','heal'],['역행의 파동','burst'],['기억의 번개','chain'],['영원의 뿌리','ice'],['시간의 심판','strike']
+  ][n-21])
   materials[n]=['산호 진주','해무 방울','항구의 닻','빙해 결정','심연 비늘','시간 잎','시곗바늘','기억 결정','영원의 씨앗','시간의 핵'][n-21]
  }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
@@ -53,23 +56,40 @@ const DumiGuardians=(()=>{
   return {...growth,id,material:materials[id],name:+id<6?["듀포레온","듀실바론","듀미르엘","듀아우렐","듀아리아","듀루나리스"][+id]:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
    art:fieldBossArt(id)||(id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp')}
  }
+ // Reuse the saved summonBoss slot; collection bonuses are independent of equipment.
  function current(r){
-  return info(r,DumiSquad.slots(r)[0])
+  const g=info(r,r.summonBoss);
+  return g?.owned?g:null
  }
- function progress(g){
-  return g.rank===3?'격파 보너스 최대':g.rank?'격파 보너스까지 '+((g.rank===1?3:7)-g.wins)+'회':'클리어 시 자동 추첨'
+ function ultimate(g){
+  if(!g)return null;
+  const type=g.type,base={strike:[1,620,9,28],heal:[3,410,5,25],ice:[5,570,6,30],burst:[8,640,7,32],chain:[6,690,6.5,29]}[type];
+  if(!base)return null;
+  const [targets,range,mult,cooldown]=base,level=Math.max(1,Math.min(10,g.level||1));
+  // Each boss has its own reach, potency and cadence within its combat archetype.
+  const traits=[
+   [0,0,0],[45,.5,2],[15,.3,-2],[40,.1,1],[30,1.2,3],[60,.2,2],
+   [35,.5,1],[60,.3,2],[85,1,4],[55,.2,-1],[20,.4,3],[20,.5,-1],
+   [60,.2,2],[45,.7,1],[70,.8,4],[100,1.4,4],[70,.6,4],[10,.9,3],
+   [40,.7,0],[85,.4,1],[55,1,4],[80,.4,3],[25,.7,-2],[30,1.5,2],
+   [55,.8,3],[25,1.2,5],[95,.1,0],[50,.9,2],[30,1.3,3],[75,.6,5],[110,1.6,6]
+  ][Number(g.id)]||[45,.5,2];
+  return {id:g.id,name:g.skill,boss:g.name,type,color:g.color,art:g.art,targets,range:Math.min(750,range+traits[0]),mult:mult*(1+(level-1)*.045)+traits[1],cooldown:cooldown+traits[2],cost:35,heal:type==='heal'?.25:0,freeze:type==='ice'?2:0}
+ }
+ function description(u){
+  return {strike:'가까운 보스 또는 적 한 마리에게 강력한 집중 공격',heal:'주변 3마리 공격 및 최대 체력 25% 회복',ice:'최대 5마리 공격 · 일반 몬스터 2초 빙결',burst:'주변 최대 8마리에게 광역 공격',chain:'최대 6마리에게 연쇄 공격'}[u.type]
  }
  function action(r,g){
   if(!g.owned)return '';
-  
-  return '<small>전투 중 소환 가능</small>'
+  return '<small>도감에서 고유 궁극기 장착 가능</small>'
  }
  function card(r,id){
-  const g=info(r,id);
-  return '<div class="guardian-card"><strong>'+DumiSquad.element(id)+' · '+g.skill+(g.rank?' · 격파 '+g.rank+'단계':'')+'</strong><span>'+(g.level<10?'레벨 10부터 사용 · ':'')+g.desc+'</span><small>'+progress(g)+'</small>'+(g.rank?action(r,g):'')+'</div>'
+  const g=info(r,id),u=ultimate(g),equipped=current(r)?.id===g.id;
+  return '<div class="guardian-card ultimate-card"><small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'장착 중':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
  }
  function header(r){
-  return '<div class="guardian-banner"><b>소환 대기 · '+(info(r,DumiSquad.slots(r)[0])?.name||'미편성')+'</b><button class="primary" data-squad>전투 편성</button></div>'
+  const g=current(r);
+  return '<div class="guardian-banner ultimate-banner">'+(g?'<img src="'+g.art+'" alt=""><div><small>장착한 궁극기 · F</small><b>'+g.skill+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
@@ -183,7 +203,15 @@ const DumiGuardians=(()=>{
    sheet.querySelector('.bond-box [role=status]').textContent='Lv.'+g.level+' 달성 · '+perk(id,g.level)
    bind(sheet)
   })
-  panel.querySelectorAll('[data-squad]').forEach(b=>{b.disabled=runOpen;b.onclick=()=>{DumiSquad.open();document.getElementById('squadEditor')?.addEventListener('close',()=>{if(mode==='records'&&recordTab==='bosses')renderBossBook()},{once:true})}});
+  panel.querySelectorAll('[data-equip-ultimate]').forEach(b=>{b.disabled=runOpen||b.getAttribute('aria-pressed')==='true';b.onclick=()=>{
+   const g=info(records,b.dataset.equipUltimate),sheet=b.closest('.boss-sheet');
+   if(!g?.owned||runOpen||window.DumiSave?.isBusy())return;
+   const copy={...records,summonBoss:g.id};
+   if(!DumiRecords.save(gameStorage,copy)){b.textContent='저장 실패 · 다시 시도';return}
+   Object.assign(records,copy);window.DumiAudio?.play('gift-pick');
+   if(sheet){sheet.dataset.changed='yes';sheet.querySelector('.guardian-card').outerHTML=card(records,g.id);bind(sheet)}
+  }});
+  panel.querySelectorAll('[data-owned-ultimates]').forEach(b=>b.onclick=()=>{bossBookFilter='known';renderBossBook()});
 
  }
  function summon({root,opts,me,node,paint,targets,dist,land,strike,calm}){
@@ -396,5 +424,5 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   r.theDragonOwned--;return true
  }
- return {reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,ultimate,description,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

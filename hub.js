@@ -2,7 +2,7 @@
 const DumiHub=(()=>{
  const groups=[
   ['모험',['chooseStage','freeField','dialogRecords','lobbyTutorial','dialogHelp']],
-  ['동료와 성장',['hubBoss','squadOpen','dialogCollection','heroStatsOpen']],
+  ['동료와 성장',['hubBoss','dialogCollection','heroStatsOpen']],
   ['장비와 재화',['openGear','openItems','lobbyGift','townOpen','hubLife','hubWallet']]
  ];
  const labels={chooseStage:'던전 탐험',townOpen:'마을 지도',hubLife:'미션',hubWallet:'재화함',hubBoss:'보스 도감'};
@@ -126,8 +126,7 @@ const DumiHub=(()=>{
   };
   function bosses(){bossBookFilter='all';openRecords('bosses')}
   add(left,'hubBoss','보스 도감','<img alt="" src="assets/vector/light.svg">',bosses);
-  left.append($('squadOpen'),$('heroStatsOpen'));
-  $('squadOpen').querySelector('img').src=DumiCollection.image(DumiRecords.journey(records).form,1);
+  left.append($('heroStatsOpen'));
 
   const life=add(right,'hubLife','미션','<img alt="" src="assets/house.png">',()=>openMissions());
   right.append($('lobbyGift'));
