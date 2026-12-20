@@ -864,8 +864,9 @@ function updateDrops(){
  loot=loot.filter(o=>{
   const age=t-o.at
   if(o.pull==null){
+   if(o.pickupFailed&&autoHunt)return true
    if(age>24&&(endless||o.gem==null)&&o.prize==null&&(!o.scroll||endless))return false
-   if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>113)return true
+   if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>(autoHunt&&o.gem!=null?145:113))return true
    o.pull=t
   }
   if(t-o.pull<(reduced?.09:.32))return true
@@ -873,12 +874,12 @@ function updateDrops(){
   if(o.i<5)return false
   if(o.gem!=null){
    const label=treasure.take(o.gem)
-   if(!label){o.pull=null;o.at=t;fx.push([p.x,p.y-100,t,'BP 한도 또는 저장 상태 확인']);return true}
+   if(!label){o.pull=null;o.pickupFailed=true;o.at=t;fx.push([p.x,p.y-100,t,'BP 한도 또는 저장 상태 확인']);return true}
    coins++;lootNotice(o,label);pulse(p.x,p.y-36,96,'#ffe275');return false
   }
   if(o.prize!=null){
    const k=o.prize;
-   if(typeof impact.take==='function'&&!impact.take(k,routeId)){o.pull=null;o.at=t;fx.push([p.x,p.y-60,t,'저장 실패 · 다시 주워 주세요']);return true}
+   if(typeof impact.take==='function'&&!impact.take(k,routeId)){o.pull=null;o.pickupFailed=true;o.at=t;fx.push([p.x,p.y-60,t,'저장 실패 · 다시 주워 주세요']);return true}
    found[k]=(found[k]||0)+1;coins++
    const label=k?'듐임팩터의 도안 '+k+'%':impact.material(routeId)||'수호자 조각'
    lootNotice(o,label+' +1')
@@ -1218,12 +1219,12 @@ function syncAuto(){
  setAuto(areaAuto,autoArea,'자동 범위 공격')
  setAuto(huntAuto,autoHunt,'자동 사냥')
  setAuto(huntDesktop,autoHunt,'자동 사냥')
- huntDesktop.title=huntAuto.title=autoHunt?'자동 사냥 중 · 이동 또는 기본 공격 시 해제':'가까운 몬스터를 찾아 이동하고 공격해요'
+ huntDesktop.title=huntAuto.title=autoHunt?'자동 사냥 중 · 이동 또는 기본 공격 시 해제':'놓친 몬스터와 아이템도 찾아가요'
 }
 areaAuto.onclick=()=>{autoArea=!autoArea;syncAuto();saveAuto('dumi.mobileAutoArea',autoArea)}
 function setHunt(enabled){
  if(enabled&&(!ready||paused||askingExit||p.hp<=0||hiddenScene))return
- autoHunt=!!enabled;huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;syncAuto()
+ autoHunt=!!enabled;huntFront=p.x;huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;syncAuto()
 }
 function stopHunt(){if(autoHunt)setHunt(false)}
 for(const button of [huntDesktop,huntAuto])button.onclick=()=>{setHunt(!autoHunt);button.blur()}
@@ -1376,37 +1377,71 @@ window.addEventListener('resize',()=>{const portrait=innerHeight>innerWidth;if(p
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHunt();releaseControls()})
 // Only auto-hunt when explicitly enabled; use original combat and movement rules.
 let huntTarget=null,huntCheckAt=0,huntJumpAt=0,huntDirection=0
+let huntSince=0,huntBest=Infinity,huntHP=0,huntFront=0
+const huntDelay=new WeakMap()
 function huntTick(){
  if(!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
- // During the mid-boss gate, enemies beyond the gate are unreachable.
- const gate=mid.hp>0?2890:L-32
+ const gate=mid.hp>0?2890:L-32, sweep=!visit&&!endless
+ if(sweep)huntFront=Math.max(huntFront,p.x)
  const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||Math.abs(e.x-visit.origin)<=500)
- if(t>=huntCheckAt||!huntTarget||!reachable(huntTarget)){
-  huntCheckAt=t+.22
-  let best=Infinity;huntTarget=null
-  for(const e of foes){
-   if(!reachable(e))continue
-   const score=Math.abs(e.x-p.x)+Math.abs(e.y-p.y)*2.8+(e.i>=5?18:0)
-   if(score<best){best=score;huntTarget=e}
+ const pending=o=>o.i>=5&&o.pull==null&&!o.pickupFailed&&o.x+o.dx<=gate+105
+ const distance=(x,y)=>Math.abs(x-p.x)+Math.abs(y-p.y)*1.45
+ const isDrop=o=>o&&o.hp==null
+ const valid=huntTarget&&(isDrop(huntTarget)?pending(huntTarget)&&loot.includes(huntTarget):reachable(huntTarget))
+ if(t>=huntCheckAt||(huntTarget&&!valid)){
+  huntCheckAt=t+.16
+  let choice=null,best=Infinity,waiting=false
+  const offer=(obj,score)=>{
+   if((huntDelay.get(obj)||0)>t){waiting=true;return}
+   if(obj===huntTarget)score-=180
+   if(score<best){best=score;choice=obj}
   }
- }
- let e=huntTarget,picking=false
- // When the last enemy falls, walk to unclaimed valuable loot with the same pickup radius.
- if(!e&&!visit){
-  let nearest=Infinity
-  for(const o of loot){
-   if(o.pull!=null||!(o.prize!=null||o.gem!=null||o.scroll))continue
-   const x=clamp(o.x+(o.dx||0),32,gate),score=Math.abs(x-p.x)+2*Math.abs(o.y-p.y)
-   if(score>=nearest)continue
-   const f=floors.find(f=>x>=f[0]&&x<=f[1]&&Math.abs(f[2]-o.y)<35)||floors[0]
-   nearest=score;e={x,y:o.y,f};picking=true
+  for(const enemy of foes){
+   if(!reachable(enemy))continue
+   const d=distance(enemy.x,enemy.y)
+   if(!sweep){offer(enemy,Math.abs(enemy.x-p.x)+Math.abs(enemy.y-p.y)*2.8+(enemy.i>=5?18:0));continue}
+   // Sweep each stretch before advancing. Don't leave a live boss fight to cross the map.
+   const behind=enemy.x<huntFront-75
+   const engaged=enemy.i>=5&&enemy.aggro&&d<650
+   offer(enemy,d+(engaged?-1100:enemy.i>=5?9000:behind?-820:0))
   }
+  if(!visit)for(const o of loot){
+   if(!pending(o))continue
+   const x=o.x+o.dx,d=distance(x,o.y)
+   const rare=o.prize!=null||o.gem!=null||o.scroll
+   if(endless&&d>480&&choice)continue
+   offer(o,d-(rare?1350:850)-(sweep&&x<huntFront?400:0))
+  }
+  if(choice!==huntTarget){
+   huntTarget=choice;huntSince=t;huntBest=Infinity;huntHP=choice?.hp
+  }
+  if(!choice&&!waiting&&sweep&&clearedAt!==null&&!loot.some(o=>o.pull!=null||o.i<5))stopHunt()
  }
- if(!e){if(!endless&&!visit&&clearedAt!==null&&!loot.some(o=>o.pull!=null))stopHunt();return 0}
+ if(!huntTarget)return 0
+ const picking=isDrop(huntTarget),target=huntTarget
+ let e=target
+ if(picking){
+  const x=target.x+target.dx,y=target.y
+  if(Math.hypot(x-p.x,y-p.y)<=(target.gem!=null?145:113))return 0
+  // Dropped items may land just past the ledge. Approach via the nearest safe edge.
+  let f=floors[0],gap=Infinity
+  for(const deck of floors){
+   if(deck[0]>gate||Math.abs(deck[2]-y)>35)continue
+   const delta=Math.abs(x-clamp(x,deck[0],deck[1]))
+   if(delta<gap){gap=delta;f=deck}
+  }
+  e={x:clamp(x,f[0]+5,Math.min(gate,f[1]-5)),y,f}
+ }
+ const remaining=distance(e.x,e.y)
+ if(remaining<huntBest-22||target.hp!==huntHP){
+  huntSince=t;huntHP=target.hp;huntBest=Math.min(huntBest,remaining)
+ }else if(t-huntSince>3.5){
+  huntDelay.set(target,t+3);huntTarget=null;huntCheckAt=0;return 0
+ }
  const dx=e.x-p.x,dy=e.y-p.y
  if(dy<-85){
   // Aim at the target platform rather than blindly chasing the sprite.
-  const landing=clamp(e.x,e.f[0]+30,Math.min(gate,e.f[1]-30))
+  const landing=clamp(e.x,e.f[0]+20,Math.min(gate,e.f[1]-20))
   const edge=clamp(p.x,e.f[0]+30,Math.min(gate,e.f[1]-30))
   if(p.floor&&Math.abs(p.x-edge)<100&&t>=huntJumpAt&&p.jumps<2){
    huntJumpAt=t+.32;p.v=-865;p.jumps++;p.floor=null
