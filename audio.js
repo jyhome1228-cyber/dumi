@@ -143,7 +143,21 @@ const stageBoss=stageMusic.map(()=> 'km-7');
 const sceneMusic={lobby:'km-0',mid:'battle',danger:'mechanical',forest:'forest',journey:'laugo',catch:'waltz',boss:'km-7',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
 const decoded=new Map(),loading=new Map(),failedAt=new Map();
 let currentSong=null,requestedSong='',requestToken=0,victoryPrefetched=false;
+function winterCarol(){
+ const rate=22050,beat=.29,buf=ctx.createBuffer(1,Math.round(rate*beat*64),rate),out=buf.getChannelData(0)
+ const notes=[76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0,77,77,77,77,77,76,76,76,76,74,74,76,74,0,79,0,76,76,76,0,76,76,76,0,76,79,72,74,76,0,0,0,77,77,77,77,77,76,76,76,79,79,77,74,72,0,0,0]
+ function chime(at,n,gain){
+  const w=2*Math.PI*440*2**((n-69)/12)/rate,start=Math.round(at*beat*rate)
+  for(let j=0;j<rate;j++){
+   const a=j*w
+   out[(start+j)%out.length]+=gain*Math.min(1,j/90)*Math.exp(-6*j/rate)*(Math.sin(a)+.27*Math.sin(a*2)+.12*Math.sin(a*3.01))
+  }
+ }
+ notes.forEach((n,i)=>{if(n)chime(i,n,.21);if(!(i%2))chime(i,[48,48,53,55,48,48,53,55][i>>3]+(i%4?7:0),.13)})
+ return buf
+}
 function composerSong(scene){
+ if(scene==='winter')return 'winter';
  const match=/^map-(\d+)(-boss)?$/.exec(scene);
  if(match)return (match[2]?stageBoss:stageMusic)[Number(match[1])]||'forest';
  return sceneMusic[scene]||'battle';
@@ -155,6 +169,7 @@ function remember(id,buffer){
 }
 function getRecording(id){
  if(decoded.has(id))return Promise.resolve(remember(id,decoded.get(id)));
+ if(id==='winter')return Promise.resolve(remember(id,winterCarol()));
  if(loading.has(id))return loading.get(id);
  const pending=root.fetch('assets/music/'+encodeURIComponent(id)+'.mp3').then(r=>{if(!r.ok)throw Error('Audio HTTP '+r.status);return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{failedAt.delete(id);return remember(id,buffer)}).catch(error=>{failedAt.set(id,Date.now());throw error}).finally(()=>loading.delete(id));
  loading.set(id,pending);return pending;
