@@ -416,7 +416,7 @@ const dugnesPlan = {
 
 const dugnesFolders=['scrap','steam','assembly','clock','heart'];
 dugnesPlan.maps.forEach((m,i)=>{
- newMaps[m.stage]={...m,base:0,bg:'v2/'+dugnesFolders[i]+'/bg.webp',hue:0,hp:7600+i*650,tint:['#aa986b','#d29a5c','#8ab9ba','#d7bc76','#ee694b'][i],tip:m.bossAttack,machine:true};
+ newMaps[m.stage]={...m,base:0,bg:'v2/'+dugnesFolders[i]+'/bg-hd.webp',deckTop:[0.7676,0.7812,0.7646,0.7461,0.7256][i],deckFront:[0.8301,0.8545,0.8457,0.832,0.8018][i],hue:0,hp:7600+i*650,tint:['#aa986b','#d29a5c','#8ab9ba','#d7bc76','#ee694b'][i],tip:m.bossAttack,machine:true};
  fieldSkills[m.stage]=m.bossAttack.split(' · ');
  m.routes[0].goal=37;
 });
