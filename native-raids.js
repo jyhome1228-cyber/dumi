@@ -62,6 +62,8 @@ function duelTerrain(a){
  if(factor!==old){z*=factor/old;for(const c of [...a.crabs,...(a.party||[])])c.z*=factor/old}
  drawPlatforms();
 }
+function duelSkinVitals(a){a.vitalSkins=[['hpbar','linear-gradient(90deg,#904f4b,#c38370)'],['manaFill','linear-gradient(90deg,#306e77,#7baea9)']].map(([id,color])=>{const el=$(id),value=el.style.getPropertyValue('background'),priority=el.style.getPropertyPriority('background');el.style.setProperty('background',color,'important');return {id,value,priority}})}
+function duelRestoreVitals(a){for(const {id,value,priority} of a.vitalSkins||[]){const el=$(id);if(value)el.style.setProperty('background',value,priority);else el.style.removeProperty('background')}}
 function duelClock(seconds){const n=Math.max(0,Math.ceil(seconds));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function startNativeRaid(kind,difficulty='normal'){
  if(kind==='duel'&&!window.DumiRaidLaunchConfirmed){show('raidIntro');return}
@@ -79,7 +81,7 @@ function startNativeRaid(kind,difficulty='normal'){
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
  boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();
  if(kind==='duel'){game.classList.remove('in-grove','in-wreck');document.querySelectorAll('.glade,.glade-status').forEach(el=>el.remove());grove=null;}else grove=openGrove(true);
- if(kind==='duel'){document.body.classList.add('duel-sanctuary-run');preloadDuelArt();regionShown=-1;raidRegion();raidMapBadge();duelTerrain(abyssRun);}
+ if(kind==='duel'){document.body.classList.add('duel-sanctuary-run');preloadDuelArt();regionShown=-1;raidRegion();raidMapBadge();duelTerrain(abyssRun);duelSkinVitals(abyssRun);}
  resume(true);if(kind==='duel'){duelTerrain(abyssRun);renderSceneFirstFrame();}
 }
 
@@ -168,7 +170,7 @@ function duelCleanup(a){a?.party?.forEach(p=>p.el.remove());a?.partUI?.remove();
 function raidMapBadge(){
  document.getElementById('raidMapBadge')?.remove();
  const el=document.createElement('div');el.id='raidMapBadge';el.className='raid-map-badge';
- el.innerHTML='<div class="duel-hud-heading"><small>듀엘의 성역 · 레전드</small><b>듀엘의 수호자</b></div><div class="duel-hud-objective"><span>성역의 파편체 처치</span><strong>0 / 30</strong><div class="duel-progress"><i></i></div></div><div class="duel-hud-timing"><small>남은 시간</small><b>20:00</b></div><button type="button" class="duel-pause-button" aria-label="일시정지">Ⅱ</button>';
+ el.innerHTML='<div class="duel-hud-heading"><small>듀엘의 성역 · '+(abyssRun.preview?'연습 입장':'레전드')+'</small><b>듀엘의 수호자</b></div><div class="duel-hud-objective"><span>성역의 파편체 처치</span><strong>0 / 30</strong><div class="duel-progress"><i></i></div></div><div class="duel-hud-timing"><small>남은 시간</small><b>20:00</b></div><button type="button" class="duel-pause-button" aria-label="일시정지">Ⅱ</button>';
  el.querySelector('button').onclick=()=>{if(mode==='running')show('paused')};
  game.append(el);abyssRun.mapBadge=el;
  const intro=document.createElement('div');intro.className='duel-sanctuary-intro';intro.innerHTML='<small>듀엘의 성역</small><strong>수호자의 봉인</strong><span>파편체를 물리치고 중앙 제단을 개방하세요</span>';game.append(intro);setTimeout(()=>intro.remove(),3200);
@@ -386,7 +388,7 @@ function updateNativeRaid(dt,w,h,prevFoot,slammed){
  const a=abyssRun;if(!a)return;if(a.kind==='duel'){duelTerrain(a);if(elapsed>=DUEL_LIMIT){finishNativeAbyss(false,'제한 시간 종료');return}if(regionShown!=='raid-duel')raidRegion();}if(a.musicAt&&elapsed>=a.musicAt){a.musicAt=0;window.DumiAudio?.setChallenge(a.kind+'-boss')}if(bossNoticeUntil&&elapsed>=bossNoticeUntil){$('bossNotice').hidden=true;bossNoticeUntil=0}
  if(a.machineTransitionUntil){if(elapsed<a.machineTransitionUntil)return;a.machineTransitionUntil=0;game.classList.remove('encounter-transition','boss-active','encounter-final');window.DumiAudio?.setChallenge('machine')}
  updateNativeAbyssDrops(a,dt,w,h);
- if(a.kind==='duel'&&a.mapBadge){const hud=a.mapBadge;setText(hud.querySelector('.duel-hud-objective span'),boss?'수호자의 봉인 파괴':'성역의 파편체 처치');setText(hud.querySelector('.duel-hud-objective strong'),boss?(a.partOrder.filter(id=>a.parts[id]<=0).length+' / 5'):(a.kills+' / 30'));hud.querySelector('.duel-progress i').style.width=(boss?a.partOrder.filter(id=>a.parts[id]<=0).length/5:a.kills/30)*100+'%';setText(hud.querySelector('.duel-hud-timing b'),duelClock(DUEL_LIMIT-elapsed));setText($('level'),a.preview?'연습 입장':'레이드 파티')} ;
+ if(a.kind==='duel'&&a.mapBadge){const hud=a.mapBadge;setText(hud.querySelector('.duel-hud-objective span'),boss?'수호자의 봉인 파괴':'성역의 파편체 처치');setText(hud.querySelector('.duel-hud-objective strong'),boss?(a.partOrder.filter(id=>a.parts[id]<=0).length+' / 5'):(a.kills+' / 30'));hud.querySelector('.duel-progress i').style.width=(boss?a.partOrder.filter(id=>a.parts[id]<=0).length/5:a.kills/30)*100+'%';setText(hud.querySelector('.duel-hud-timing b'),duelClock(DUEL_LIMIT-elapsed));setText($('level'),a.preview?'연습 입장':'레이드 파티');setText($('hp'),Math.ceil(state.hp)+' / '+Math.ceil(stateHpCap(state)))} ;
  if(a.kind==='duel'){duelTickParty(a,dt,w,h);if(!boss&&a.kills>=30&&(a.spawned||0)>=30){clearNativeAbyssObjects();raidSpawnBoss('duel',78000*3)}else if(!boss&&elapsed>=a.crabAt&&(a.spawned||0)<30){for(let j=0;j<2;j++)raidSpawnMinion(a.spawned||0);a.crabAt=elapsed+2.2}}
  if(a.kind==='machine'){const levels=[5,8,10],ids=['gear','armor','machine'];if(!boss&&state.level>=levels[a.completed]){for(let i=a.crabs.length;i<8;i++)raidSpawnMinion(i);raidSpawnBoss(ids[a.completed],a.completed<2?200:800);a.crabAt=elapsed+4}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+3.5}raidTickMalfunction(a,boss)}
  if(a.kind==='liquid'&&!boss){if(a.kills>=RAID.liquid.killGoal){clearNativeAbyssObjects();raidSpawnBoss('liquid',300)}else if(elapsed>=a.crabAt){raidSpawnMinion(a.kills);raidSpawnMinion(a.kills+1);a.crabAt=elapsed+5}}

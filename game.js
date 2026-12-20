@@ -1970,7 +1970,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
   setTimeout(()=>{if(abyssRun===a)finishNativeAbyss(true,reason,true)},2350);return;
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
- if(a.kind==='duel'){$('duelPauseDialog')?.remove();duelCleanup(a);document.getElementById('raidMapBadge')?.remove();game.querySelectorAll('.duel-sanctuary-intro,.duel-ai-hit-fx').forEach(el=>el.remove());game.style.removeProperty('--duel-map-height');game.style.removeProperty('--duel-floor-bottom');ground=a.originalGround??.857;document.body.classList.remove('duel-sanctuary-run');$('dialog').classList.remove('duel-pause-panel');const bar=$('bossBar');bar.style.removeProperty('width');bar.style.removeProperty('--left');}
+ if(a.kind==='duel'){$('duelPauseDialog')?.remove();duelRestoreVitals(a);duelCleanup(a);document.getElementById('raidMapBadge')?.remove();game.querySelectorAll('.duel-sanctuary-intro,.duel-ai-hit-fx').forEach(el=>el.remove());game.style.removeProperty('--duel-map-height');game.style.removeProperty('--duel-floor-bottom');ground=a.originalGround??.857;document.body.classList.remove('duel-sanctuary-run');$('dialog').classList.remove('duel-pause-panel');const bar=$('bossBar');bar.style.removeProperty('width');bar.style.removeProperty('--left');}
  if(a.kind==='duel'&&!a.preview){
   records.fieldBag??={};records.fieldSeen??={};
   const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
