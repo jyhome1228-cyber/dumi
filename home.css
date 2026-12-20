@@ -147,3 +147,46 @@ main{flex:1;min-width:0}
 @media(max-width:390px){.guide-strip .wrap{flex-direction:column;align-items:flex-start}.control-columns .keys{grid-template-columns:1fr;gap:5px}.control-columns .keys dd{margin-bottom:10px}.nav .brand{width:90px}.nav-actions{gap:5px}}
 @media(max-width:760px){.nav .links:not(.open){display:none}.nav .links a{display:flex!important}}
 @media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
+
+/* Mobile accessibility pass: make every navigation option visible and controls easier to read. */
+.menu-toggle:focus-visible,.catalog-tools input:focus-visible{outline:2px solid #ccad66;outline-offset:3px}
+@media(max-width:760px){
+  .nav .play,.menu-toggle{min-height:44px}
+  .menu-toggle{width:44px;height:44px}
+  .menu-toggle span{transition:transform .18s,opacity .18s}
+  .menu-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .menu-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .nav .links.open{max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 12px 24px #0b261f30}
+  .nav .links a{min-height:48px;align-items:center}
+  .subpage .region-nav,.guide-side nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;white-space:normal;overflow:visible;padding:16px 0;border-bottom:1px solid #d6ded0}
+  .subpage .region-nav a,.guide-side nav a{display:flex;align-items:center;min-height:44px;margin:0;padding:9px 11px;border:1px solid #d1dbcc;border-radius:4px;line-height:1.45;word-break:keep-all;background:#fff;color:#345541}
+  .subpage .region-nav a:hover,.guide-side nav a:hover,.guide-side nav a.active{background:#e4eddf;border-color:#88a488}
+  .guide-side nav{padding-top:0;margin-bottom:28px}
+  .control-columns article:first-child{order:2}
+  .control-columns article:last-child{order:1}
+  .control-columns .keys{grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:12px 10px}
+  .control-columns .keys dd{margin:0;line-height:1.5;word-break:keep-all}
+  .keys kbd{white-space:normal;word-break:keep-all}
+  .evo-details p,.evo-skills,.catalog-copy p,.catalog-copy a{font-size:13px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+  .evo-details p{min-height:42px}
+  .evo-skills{min-height:50px}
+  .catalog-copy span,.region-copy span{font-size:12px}
+  .catalog-copy a{min-height:44px;display:inline-flex;align-items:center}
+  .catalog-copy h3{word-break:keep-all;overflow-wrap:anywhere}
+  .footer-nav{gap:2px}
+  .footer-nav a{min-height:42px;display:flex;align-items:center}
+  .footer-nav h2{margin-bottom:10px}
+  .foot .wrap.footer-bottom a{min-height:44px;display:flex;align-items:center}
+  .foot .wrap.footer-bottom{padding:9px 0}
+  .catalog-tools input{font-size:16px}
+  .guide-block .outline{min-height:44px}
+}
+@media(max-width:359px){
+ .nav .brand{width:84px}
+ .nav .play{padding:0 10px}
+ .control-columns .keys{grid-template-columns:minmax(70px,auto) minmax(0,1fr)}
+ .subpage .region-nav a,.guide-side nav a{padding:8px;font-size:12px}
+ .catalog-copy{padding:12px}
+ .catalog-copy h3{font-size:17px}
+}

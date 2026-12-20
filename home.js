@@ -38,3 +38,9 @@ function activeGuide(){
  guideLinks.forEach(link=>{link.classList.toggle("active",link===active);if(link===active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current")});
 }
 if(guideLinks.length){activeGuide();window.addEventListener("scroll",activeGuide,{passive:true})}
+
+/* Close the mobile menu when tapping outside it or switching to desktop. */
+document.addEventListener("pointerdown",event=>{
+ if(menu?.getAttribute("aria-expanded")==="true"&&!event.target.closest(".site-header"))setMenu(false);
+});
+window.matchMedia("(min-width:761px)").addEventListener("change",event=>{if(event.matches)setMenu(false)});
