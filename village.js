@@ -1537,6 +1537,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    @keyframes rareRise{0%{opacity:0;transform:translateY(22%) scale(.5);filter:brightness(0)}25%{opacity:1;filter:brightness(.1)}43%{filter:brightness(2.3) drop-shadow(0 0 16px white);transform:scale(1.13)}80%{transform:scale(.98)}}
   }
   @media(max-height:500px){main.spotlight figure{margin:3px 0;height:90px}}
+  main:is([data-tier=mob],[data-tier=boss]) figure img,
+  .batch>div:is([data-kind="보스"],[data-kind="일반 몬스터"]) img{scale:.8;transform-origin:center}
+  main[data-tier=boss]{--glow:#ff8a24;background:radial-gradient(ellipse,#ffad48,#c44b0d 41%,#762608 70%,#301207);border-color:#ff9b43;text-shadow:0 2px 4px #551800}
+  main[data-tier=boss] figure:after{background:repeating-conic-gradient(#ff8b23b0 0deg,transparent 5deg 15deg)}
+  .batch>div[data-kind="보스"]{--edge:#ff9a42;background:radial-gradient(ellipse at top,#c4520e,#501d09 80%);box-shadow:inset 0 0 20px #ff730052,0 0 9px #ff72003d}
+  .batch>div[data-kind="보스"] img{filter:drop-shadow(0 3px 4px #321003aa) drop-shadow(0 0 7px #ff8a27)}
+  .batch>div[data-kind="보스"] span:nth-child(2){color:#ffd397}
   </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
