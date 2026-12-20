@@ -553,8 +553,8 @@ function renderBossBook(){
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
-    <div class="folio-layout"><div class="folio-art"><div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
-    <div class="boss-preview"></div><div class="folio-origin"><strong>${name}</strong>${c.region} · ${DumiSquad.element(g.id)}</div></div><div class="folio-info">
+    <div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
+    <div class="folio-layout"><div class="folio-art"><div class="boss-preview"></div><div class="folio-origin"><strong>${name}</strong>${c.region} · ${DumiSquad.element(g.id)}</div></div><div class="folio-info">
     <div class="folio-perk"><span>${g.owned?'수집 완료 · 적용 중':'수집하면'}</span><b>${DumiGuardians.perk(c.id,g.level)}</b></div>
     <div class="folio-story"><b>공격 패턴</b><small>${c.wins}회 격파</small><p>${newMaps[c.id]?.tip||(+c.id<6?fieldSkills[c.id].join(' · '):guardianTales[c.id]||'')}</p></div>
     
@@ -573,7 +573,7 @@ function renderBossBook(){
  const focused=['ready','upgrade','bond'].includes(selected[0]);
  const shownActions=all.filter(selected[2]);
  const actionSummary=actionable.length?'<div class="boss-action-summary" role="status"><b>지금 가능한 활동 '+actionable.length+'종</b><span>강화 '+upgradeCount+'종 · 획득 '+acquireCount+'종</span><button type="button" data-show-actions>확인하기</button></div>':'';
- const actionGrid=focused&&shownActions.length?'<div class="boss-book-grid boss-book-action-grid">'+shownActions.map(entry).join('')+'</div>':'';
+ const actionGrid=focused&&shownActions.length?'<section class="boss-book-group"><div class="boss-book-grid boss-book-action-grid">'+shownActions.map(entry).join('')+'</div></section>':'';
  panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집한 보스의 힘을 궁극기로 사용하세요</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+actionSummary+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 보스는 50,000 BP로 자동 교환</span></div><div><b>보스 강화</b><span>전리품 1개로 강화 · 매 레벨 수집 능력치 및 궁극기 상승 · Lv.5 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(focused?actionGrid:group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))+group('낡은 기계의 숲, 듀그네스',all.slice(31,36))+group('이끼의 숲, 테어토르',all.slice(36,41))+group('이전 획득 보스',all.slice(41))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  const notice=panel.querySelector('[data-show-actions]');if(notice){notice.hidden=selected[0]==='ready';notice.onclick=()=>{bossBookFilter='ready';renderBossBook();panel.scrollTop=0}}
  const forge=panel.querySelector('#bossForge')
@@ -596,10 +596,11 @@ function renderBossBook(){
    const scene=scenery(id);
    const preview=sheet.querySelector('.boss-preview');
    if(scene)preview.style.backgroundImage='linear-gradient(90deg,#04192099,#102b291a,#04192099),url("'+scene+'")';
-   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+   if(!sheet.open)sheet.showModal();
+   const content=sheet.querySelector('.folio-layout');content.scrollTop=0;
    if(focused&&tile.closest('.boss-book-card')?.dataset.bookAction&&!runOpen){
     const actionButton=sheet.querySelector('[data-level-boss]:not(:disabled),[data-bond]:not(:disabled)');
-    if(actionButton){actionButton.focus({preventScroll:true});actionButton.scrollIntoView({block:'nearest',behavior:'instant'})}
+    if(actionButton){actionButton.focus({preventScroll:true});content.scrollTop=Math.max(0,actionButton.getBoundingClientRect().bottom-content.getBoundingClientRect().bottom+14)}
    }
    const note=sheet.querySelector('.pin-note');
    if(note)note.textContent='';

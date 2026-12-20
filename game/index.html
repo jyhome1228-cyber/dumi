@@ -1,4 +1,32 @@
-<!doctype html><html lang="ko"><head><base href="/"><style>@layer finale;
+<!doctype html><html lang="ko"><head><base href="/"><style id="boss-book-actions">
+@layer boss-actions {
+ dialog.boss-sheet[open]{
+  position:fixed!important;inset:0!important;margin:auto!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+  width:min(820px,96vw)!important;max-width:96vw!important;height:fit-content!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important;padding:10px 12px 14px!important;transform:none!important;pointer-events:auto!important
+ }
+ .boss-sheet>.boss-sheet-head{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex:none!important;padding:0 0 8px 4px!important;margin:0!important;background:none!important}
+ .boss-sheet>.boss-sheet-head button[data-dismiss]{position:static!important;transform:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;flex:none!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;color:#fff1ca!important;background:#0a2d28!important;border:1px solid #c4ab75!important;border-radius:50%!important;font:700 24px/1 system-ui,sans-serif!important;cursor:pointer!important}
+ .boss-sheet>.folio-layout{flex:0 1 auto!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin;touch-action:pan-y;align-items:stretch!important}
+ .boss-sheet .folio-art{justify-content:flex-end!important}
+ .boss-sheet .folio-info{align-content:start!important}
+ .boss-sheet .folio-story,.boss-sheet .folio-perk{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+ .boss-sheet .folio-story p{flex-basis:100%!important;margin:0!important;line-height:1.55!important}
+ .boss-sheet button{touch-action:manipulation}
+ .boss-sheet button:focus-visible{outline:2px solid #fff5c8!important;outline-offset:-4px!important}
+ @media(max-height:480px) and (min-width:540px){.boss-sheet>.folio-layout{grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr)!important}}
+
+ .boss-sheet .folio-info :is(.ultimate-card,.bond-box[data-book]){box-sizing:border-box!important;width:100%!important;padding-inline:14px!important;border-width:1px!important}
+ .boss-sheet .folio-info :is(button[data-equip-ultimate],button[data-level-boss],button[data-bond]){
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:44px!important;height:auto!important;
+  padding:9px 8px!important;margin:0!important;font-family:inherit!important;font-size:15px!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1.35!important;word-break:keep-all!important;white-space:normal!important;
+  border-radius:8px!important;border:1px solid #d6b56e!important;color:#19392c!important;background:linear-gradient(#fff2bc,#f7be52)!important;box-shadow:inset 0 1px #fff7!important;opacity:1!important
+ }
+ .boss-sheet .folio-info :is(button[data-equip-ultimate],button[data-level-boss],button[data-bond]):disabled{background:#21443d!important;color:#c1d6cc!important;border-color:#54796d!important;box-shadow:none!important}
+ .boss-sheet .folio-info button[data-equip-ultimate][aria-pressed=true]{background:#215243!important;color:#d5ffde!important;border-color:#82b28d!important}
+}
+</style>
+<style>@layer finale;
 @layer duel-type {
  :is(.duel-raid-brief,#duelPauseDialog,.duel-sanctuary-result,.duel-pause-panel),:is(.duel-raid-brief,#duelPauseDialog,.duel-sanctuary-result,.duel-pause-panel) *{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important}
 }</style><style id="fortune-close-skin">
@@ -2920,5 +2948,5 @@ html body #dialog.whale-panel .duvk-paint-portrait img.duvk-creature{width:100%;
   try{localStorage.setItem('dumi-boss-mode',value)}catch{}
  };
  return ()=>{};
-})();</script><link rel="stylesheet" href="forest-polish.css?v=forestBalance3"><script src="regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script src="adventure-exit.js?v=exitPolish1"></script><script src="impact.js?v=artPicker803-itemBag1-forgeResult1"></script><link rel="stylesheet" href="raid-cards.css?v=folio7"><link rel="stylesheet" href="/guardian-folio.css?v=folio7"><script src="/guardian-folio.js?v=folio7"></script><script src="raid-cards.js?v=folio7"></script><link rel="stylesheet" href="dungeon-clear.css?v=raidMission3-korean1"><script src="game.js?v=partySkills2-bossActionNotice1-questClick1"></script><script defer src="visit.js?v=84"></script></body></html>
+})();</script><link rel="stylesheet" href="forest-polish.css?v=forestBalance3"><script src="regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script src="adventure-exit.js?v=exitPolish1"></script><script src="impact.js?v=artPicker803-itemBag1-forgeResult1"></script><link rel="stylesheet" href="raid-cards.css?v=folio7"><link rel="stylesheet" href="/guardian-folio.css?v=folio7"><script src="/guardian-folio.js?v=folio7"></script><script src="raid-cards.js?v=folio7"></script><link rel="stylesheet" href="dungeon-clear.css?v=raidMission3-korean1"><script src="game.js?v=bookSheet3-partySkills2-bossActionNotice1-questClick1"></script><script defer src="visit.js?v=84"></script></body></html>
 
