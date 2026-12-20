@@ -1725,7 +1725,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
   <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw">고급 소환 · 50,000 BP</button></footer><p role="status"></p>
-  <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
+  <details><summary>상세 확률과 중복 보상</summary><p>일반 뽑기 BP 보상<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>고급 뽑기 · 50,000 BP<br>듀엘 수호의 원석 1% · 보스 10% · 일반 몬스터 20% · 소환서 30% · BP 34% · 희귀 보석 5%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 20,000 BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
