@@ -35,3 +35,10 @@
 #game.raid-duel .stone-platform{height:clamp(16px,3.4vh,26px);background:linear-gradient(#718d78,#425e51);border:2px solid #b7b184;border-radius:5px;box-shadow:0 5px 0 #173b35,0 7px 12px #00231f88;overflow:visible}
 #game.raid-duel .stone-platform:before{content:'';position:absolute;left:-3px;right:-3px;top:-5px;height:6px;border-radius:4px;background:linear-gradient(90deg,#d5d09b,#78aa83,#d5d09b);box-shadow:0 0 12px #64e4d1aa}
 #game.raid-duel .stone-platform i{background:linear-gradient(#a7c89a 0 22%,#6f8d72 23% 55%,#405b4e 56%);border-right:1px solid #3a5b4d;box-shadow:inset 0 2px #d6e6ae}
+
+#game.raid-duel .boss-hud{top:clamp(98px,16%,138px);width:min(720px,82%);padding:12px 18px;border-width:3px;box-shadow:0 5px 0 #102d2a,0 0 24px #50ddcc44}
+#game.raid-duel .boss-track{height:20px;border:2px solid #d8c78e;border-radius:5px;background:#071e1d}
+#game.raid-duel .boss-hud header{font-size:16px;margin-bottom:8px}
+#game.raid-duel .boss-hud small{font-size:12px}
+#game.raid-duel .duel-raid-parts{top:10px;width:min(650px,88%)}
+@media(max-width:650px){#game.raid-duel .boss-hud{top:110px;width:94%;padding:7px 9px}#game.raid-duel .boss-track{height:14px}#game.raid-duel .boss-hud header{font-size:11px}#game.raid-duel .duel-raid-parts{top:5px;width:98%}}
