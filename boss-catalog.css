@@ -1,0 +1,62 @@
+/* The public bestiary has its own forest palette; other pages remain unchanged. */
+.boss-catalog-page{--catalog-bg:#0c2923;--catalog-surface:#123b30;--catalog-line:#b4b88342;--catalog-gold:#e6cb8e;background:var(--catalog-bg);color:#f5f1df;color-scheme:dark}
+.boss-catalog-page #content{background:radial-gradient(ellipse at 50% 0,#27544055,transparent 36%),linear-gradient(180deg,#102e26,#0a251f)}
+.boss-catalog-page .page-hero{min-height:330px;background-position:center 46%;border-bottom:1px solid #d5c18440}
+.boss-catalog-page .page-hero:before{background:linear-gradient(90deg,#071f19f5,#092a20a0 48%,#092a2033 88%),linear-gradient(0deg,#0e3027b5,transparent 54%)}
+.boss-catalog-page .page-hero h1{color:#fff3d7}
+.boss-catalog-page .page-hero p{color:#e5ecdb}
+.boss-catalog-page .region-nav{padding:24px 0 20px;gap:8px;border-bottom:1px solid #b4b88338;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.boss-catalog-page .region-nav a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 12px;border:1px solid #76948665;border-radius:5px;background:#173e32;color:#e2e8d7;font-size:14px;line-height:1.5;word-break:keep-all;text-align:center;transition:background .2s,border-color .2s;color-scheme:dark}
+.boss-catalog-page .region-nav a:hover,.boss-catalog-page .region-nav a:focus-visible{background:#265641;color:#ffe1a3;border-color:#d0b575}
+.boss-catalog-page .catalog-tools{padding:24px 0 0;gap:12px}
+.boss-catalog-page .catalog-tools label{color:#e9d6ac;font-size:15px}
+.boss-catalog-page .catalog-tools input{background:#08251e;color:#f5f1df;border:1px solid #78998580;border-radius:5px}
+.boss-catalog-page .catalog-tools input::placeholder{color:#a9c1b0}
+.boss-catalog-page .catalog-tools span{color:#bbcfbc}
+.boss-catalog-page .catalog{padding:28px 0 74px}
+.boss-catalog-page .catalog-group{padding:25px 24px 28px;margin:0 0 22px;border:1px solid var(--catalog-line);border-radius:8px;background:linear-gradient(142deg,#224b3c70,#102d26b0 58%,#0b2721);scroll-margin-top:22px}
+.boss-catalog-page .catalog-head{padding:1px 0 18px;margin-bottom:18px;align-items:end;border-bottom:1px solid #ccb77d38}
+.boss-catalog-page .catalog-head>div p{color:var(--catalog-gold);font-size:13px;font-weight:700;margin:0 0 4px}
+.boss-catalog-page .catalog-head h2{color:#f6efdb;font-size:clamp(23px,2vw,29px);font-weight:800;line-height:1.25;letter-spacing:-.045em}
+.boss-catalog-page .catalog-head>p{color:#c0d2c2;font-size:13px;line-height:1.6;word-break:keep-all}
+.boss-catalog-page .boss-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch}
+.boss-catalog-page #region-0 .boss-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.boss-catalog-page .boss-card{display:flex;flex-direction:column;background:linear-gradient(160deg,#204c3e,#14382e 70%);border:1px solid #82a48b55;border-radius:6px;color:#f4f0df;box-shadow:0 5px 12px #051b1733;min-width:0;transition:transform .22s ease,border-color .22s,box-shadow .22s}
+.boss-catalog-page .boss-card[hidden]{display:none}
+.boss-catalog-page .boss-card:hover,.boss-catalog-page .boss-card:focus-visible{border-color:#d7bb7d;box-shadow:0 10px 24px #031b1870;transform:translateY(-3px)}
+.boss-catalog-page .boss-card:focus-visible{outline:2px solid #e4cc92;outline-offset:3px}
+.boss-catalog-page .boss-image{aspect-ratio:1.13;background-position:center;border-bottom:1px solid #a4a2794d;overflow:hidden}
+.boss-catalog-page .boss-image:before{background:linear-gradient(180deg,#061e1b26,#061f1c60 73%,#092c2599)}
+.boss-catalog-page .boss-image img{position:absolute;inset:7% 7% 5%;width:86%;height:88%;object-fit:contain;filter:drop-shadow(0 8px 10px #0516129e);transition:transform .35s ease}
+.boss-catalog-page .boss-card:hover img{transform:scale(1.045)}
+.boss-catalog-page .catalog-copy{position:relative;flex:1;padding:15px 14px 17px;min-height:120px;display:flex;flex-direction:column;gap:5px}
+.boss-catalog-page .catalog-copy span{color:#b8d4bf;font-size:12px;font-weight:650;line-height:1.4}
+.boss-catalog-page .catalog-copy h3{color:#fff2cf;font-size:19px;font-weight:800;margin:0;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.045em;padding-right:14px}
+.boss-catalog-page .boss-card[role=button] .catalog-copy h3:after{content:"";position:absolute;right:15px;top:42px;width:6px;height:6px;border-top:1.5px solid #d9c18a;border-right:1.5px solid #d9c18a;transform:rotate(45deg)}
+.boss-catalog-page .catalog-copy p{color:#c9d9cd;font-size:12px;margin:0;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.boss-catalog-page .guide-strip{border-top:1px solid #c6ad6f40}
+@media(max-width:1150px){
+ .boss-catalog-page .boss-grid,.boss-catalog-page #region-0 .boss-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .boss-catalog-page .boss-image{aspect-ratio:1.35}
+ .boss-catalog-page .catalog-copy{min-height:108px}
+}
+@media(max-width:720px){
+ .boss-catalog-page .page-hero{min-height:240px}
+ .boss-catalog-page .region-nav{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0;gap:6px}
+ .boss-catalog-page .region-nav a{font-size:12px;padding:8px 5px;min-height:44px}
+ .boss-catalog-page .catalog-tools{padding:17px 0 0}
+ .boss-catalog-page .catalog-tools input{width:100%;min-height:44px}
+ .boss-catalog-page .catalog{padding:18px 0 42px}
+ .boss-catalog-page .catalog-group{padding:16px 12px;margin-bottom:14px}
+ .boss-catalog-page .catalog-head{display:flex;align-items:flex-start;flex-direction:column;gap:7px;margin-bottom:12px;padding-bottom:12px}
+ .boss-catalog-page .catalog-head h2{font-size:23px}
+ .boss-catalog-page .catalog-head>p{font-size:12px}
+ .boss-catalog-page .boss-grid,.boss-catalog-page #region-0 .boss-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .boss-catalog-page .boss-image{aspect-ratio:1.04}
+ .boss-catalog-page .catalog-copy{padding:10px 9px 13px;gap:4px;min-height:104px}
+ .boss-catalog-page .catalog-copy span{font-size:11px}
+ .boss-catalog-page .catalog-copy h3{font-size:16px;padding-right:9px}
+ .boss-catalog-page .boss-card[role=button] .catalog-copy h3:after{right:10px;top:33px;width:5px;height:5px}
+ .boss-catalog-page .catalog-copy p{font-size:11px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){.boss-catalog-page .boss-card,.boss-catalog-page .boss-image img{transition:none}.boss-catalog-page .boss-card:hover,.boss-catalog-page .boss-card:focus-visible{transform:none}}
