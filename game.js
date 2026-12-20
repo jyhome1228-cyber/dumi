@@ -2031,6 +2031,8 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
   const wrap=document.createElement('div');d.append(wrap)
   const sh=wrap.attachShadow({mode:'open'})
   sh.innerHTML=`<style>
+${document.getElementById('fortune-close-skin')?.textContent || ''}
+
   *{box-sizing:border-box;touch-action:pan-y}main{font:600 13px system-ui,sans-serif;letter-spacing:-.03em;text-align:left}
   header,nav,footer,section{display:flex;align-items:center;justify-content:space-between;gap:5px}
   header{padding:12px 16px 8px;font-size:18px}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:9px;padding:9px 6px}
