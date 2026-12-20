@@ -2481,7 +2481,14 @@ function summonGrovePair(){
  for(let j=foes.length-1;j>=0;j--)if(!foes[j].hp&&foes[j]!==b)foes.splice(j,1)
  if(foes.length>3)return
  for(let k=1;k<=2;k++){
-  const x=clamp(p.x+(k===1?-1:1)*218,visit.center-470,visit.center+470)
+  const target=p.x+(k===1?-1:1)*218
+  let x=visit.center,best=-Infinity
+  for(let pos=visit.center-450;pos<=visit.center+450;pos+=30){
+   let gap=Math.abs(pos-p.x)-92
+   for(const other of foes)gap=Math.min(gap,Math.abs(pos-other.x)-(other===b?210:98))
+   const score=Math.min(0,gap)*1000-Math.abs(pos-target)
+   if(score>best){best=score;x=pos}
+  }
   const hp=Math.ceil(visit.power*(k+2))
   foes.push({visit:k,x,start:x,y:b.y,f:b.f,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.6+k*.4,born:t})
   pulse(x,b.y-32,74,'#acff6a')
@@ -2612,7 +2619,7 @@ function hiddenLocation(w,enter){
  }else{
   levelTag.firstChild.nodeValue=w.site[0];mapTag.textContent=w.site[1]
   if(area)area.textContent=w.site[2]
-  if(photo&&w.site[3])photo.src=w.site[3]
+  if(photo){if(w.site[3])photo.src=w.site[3];else photo.removeAttribute('src')}
  }
  chief.hidden=true;bossIntro.hidden=true;clearTimeout(introTimeout);hudRects=null
 }
@@ -2702,7 +2709,8 @@ function visitTick(){
  if(elderVisit&&w.boss.hp>0&&t<w.end&&t>=w.summonAt){summonGrovePair();w.summonAt=t+(w.boss.hp<w.boss.max*.35?7:11)}
  if(!w.boss.hp||t>=w.end||Date.now()>=visitEnd){
   if(!w.rewardShown){
-   if(!w.boss.hp&&Date.now()<visitEnd){
+   if(!w.boss.hp&&Date.now()<visitEnd&&!w.rewardRequested){
+    w.rewardRequested=true
     w.spell=null
     const bp=frameElement.visitGift()
     parent.DumiAudio?.play('level')
@@ -2743,7 +2751,7 @@ function visitMove(e,dt){
  if(!elderVisit)e.y+=clamp(p.y-e.y,-260*dt,260*dt)
  if(e.rush>t)e.x+=e.charge*470*dt
  else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
- e.x=clamp(e.x,40,L-40)
+ e.x=clamp(e.x,visit.center-470,visit.center+470)
  if(t>=e.next&&!e.wind&&Math.abs(d)<450){
   e.wind=t+.95;e.tx=p.x;e.ty=p.y;e.charge=e.dir
   if(!elderVisit&&k===3){
@@ -2769,8 +2777,15 @@ function visitMove(e,dt){
 }
 function visitBackground(){
  if(!visit&&!visitFade)return
- if(!visit&&visitFade<=t){hiddenSurface=null;visitArt=null;visitFade=0;if(groveHD){groveHD=false;resize()};return}
  if(!visitArt)return
+ if(hiddenScene&&!hiddenScene.win){
+  const k=Math.floor(hiddenScene.age/.45)
+  if(k>=1&&k<=3&&hiddenScene.warmed!==k){
+   const sprite=visitArt[k],width=visitorWidth(k)
+   groveSprite(sprite,width,width*sprite.height/sprite.width)
+   hiddenScene.warmed=k
+  }
+ }
  c.save()
  c.globalAlpha=reduced?1:clamp(visit?(visit.revealed?1:(t+(hiddenScene?.age||0)-visit.start)/.8):(visitFade-t)/.85,0,1)
  const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.025:1),h=w*im.height/im.width
@@ -2812,9 +2827,10 @@ function groveSprite(im,w,h){
  ctx.drawImage(im,0,0,x,y);grovePaintCache.set(im,cv)
  return cv
 }
+function visitorWidth(k){return k===3?(elderVisit?Math.min(326,H*.43,W*.49):Math.min(232,W*.42)):86}
 function visitDraw(e){
  if(!e.hp||hiddenScene&&(hiddenScene.win||hiddenScene.age<2.35))return
- const k=e.visit,im=visitArt[k],w=k===3?(elderVisit?Math.min(326,H*.43,W*.49):Math.min(232,W*.42)):86,h=w*im.height/im.width
+ const k=e.visit,im=visitArt[k],w=visitorWidth(k),h=w*im.height/im.width
  if(e.wind&&!(elderVisit&&k===3)){
   oval(e.tx,e.ty-6,k===3?(elderVisit?154:98):k===(elderVisit?1:2)?62:48,13,'#db2638ab')
   if(!elderVisit&&k===2)c.drawImage(im,e.tx-21,e.ty-46-165*(e.wind-t),42,42)
@@ -2828,7 +2844,7 @@ function visitDraw(e){
  }
  c.scale(-e.dir,1);c.globalAlpha*=e.hit>t?.65:1
  c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore()
- if(hiddenScene)return
+ if(hiddenScene||(!reduced&&e.born!=null&&t-e.born<.35))return
  plates.push([e,e.y])
  if(k!==3){
   let top=e.y-h-14
@@ -3744,6 +3760,10 @@ function mobileFootRatio(){
 window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
 let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
+ // Changing the backing size clears the canvas. Restore density before painting the field.
+ if(!visit&&visitFade&&visitFade<=t){
+  hiddenSurface=null;visitArt=null;visitFade=0;groveHD=false;resize()
+ }
  c.imageSmoothingEnabled=true;
  c.imageSmoothingQuality=groveHD?"medium":machine||moss&&renderTier>0?'high':renderTier===0||renderTier===1?'low':'medium'
  if(!visit||(!visit.revealed&&(hiddenScene?.age||0)<.8)){
