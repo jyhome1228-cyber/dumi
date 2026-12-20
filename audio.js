@@ -334,6 +334,21 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'mid-fall':tone(45,t,.4,.15,'triangle',sfx);seq([76,69],.07,.09);break;
  case 'gift-pick':seq([72,79,84],.065,.065);break;
  case 'gift-crit':tone(81,t,.085,.048,'triangle',sfx);break;
+ case 'tally-rise':
+  for(const n of [48,55,64,71])tone(n,t,.85,.04,'triangle',sfx,1300);
+  tone(84,t+.09,.62,.032,'sine',sfx);break;
+ case 'tally-fall':
+  for(const n of [38,45,53])tone(n,t,1.1,.052,'triangle',sfx,550);
+  tone(69,t+.08,.72,.038,'sine',sfx);break;
+ case 'fall-count-0':case 'fall-count-1':case 'fall-count-2':case 'fall-count-3':case 'fall-count-4':case 'fall-count-5':
+  tone([74,72,69,65,64,62][Number(k.slice(-1))],t,.24,.031,'sine',sfx);break;
+ case 'tally-loot':
+  tone(84,t,.14,.038,'triangle',sfx);tone(91,t+.04,.25,.029,'sine',sfx);break;
+ case 'tally-done':
+  for(const n of [60,67,76,84])tone(n,t,.88,.038,'sine',sfx);
+  tone(91,t+.08,.72,.026,'sine',sfx);break;
+ case 'tally-settle':
+  for(const n of [50,57,65])tone(n,t,.76,.037,'sine',sfx);break;
  case 'result-count-0':case 'result-count-1':case 'result-count-2':case 'result-count-3':case 'result-count-4':case 'result-count-5':{
   const n=[67,72,76,79,83,88][Number(k.slice(-1))];
   tone(n,t,.115,.045,'triangle',sfx);tone(n+12,t+.025,.09,.018,'sine',sfx);break;

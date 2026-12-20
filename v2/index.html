@@ -133,6 +133,12 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 :is(#loading,#adventureClear).elder-title .title b{font-size:clamp(11px,1.9vmin,14px)}
 :is(#loading,#adventureClear).elder-title .title span{font-size:clamp(12px,2.2vmin,16px)}
 #adventureClear .title{position:relative;animation:clearRise .38s ease-out both}
+#adventureClear>i{position:absolute;width:4px;height:4px;transform:rotate(45deg);background:#ffdf91;box-shadow:0 0 10px gold;animation:emberRise 1.12s ease-out both}
+#adventureClear.lost>i{background:#ef9f84;box-shadow:0 0 10px #f55;animation-direction:reverse}
+@keyframes emberRise{0%{opacity:0;translate:0 22px}30%{opacity:1}100%{opacity:0;translate:0 -92px}}
+#adventureClear .title h1{font-family:Georgia,serif;font-size:clamp(23px,min(8vw,9vmin),76px);color:#ffdf92;letter-spacing:.035em}
+#adventureClear.lost .title h1{color:#ffb1a6;text-shadow:0 0 32px #bd342a}
+#adventureClear.lost .title b{color:#f2c5b6}
 #adventureClear h1{text-shadow:0 3px 10px #170f09,0 0 28px #ffcf6459}
 body:has(#adventureClear)>:not(canvas,#adventureClear,script,style){visibility:hidden!important}
 body:has(#adventureClear.lost)>canvas{animation:drainColor .44s cubic-bezier(.22,.7,.3,1) both}
@@ -953,12 +959,12 @@ function paintDrops(){
 // Both finite routes end only when every live enemy (including summons) is defeated.
 function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
 function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
-let clearedAt=null
+let clearSlowUntil=0,clearedAt=null
 function dungeonComplete(){
  return !endless&&!visit&&(clearedAt!==null||(huntOnly?allFoesDefeated(foes):finalBoss.hp<=0))
 }
 function markDungeonClear(){
- if(clearedAt===null&&dungeonComplete())clearedAt=t
+ if(clearedAt===null&&dungeonComplete()){clearedAt=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)clearSlowUntil=performance.now()+430}
 }
 window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(visit?.saved||foes),won:dungeonComplete()&&paused})
 let clearTitle=null
@@ -967,12 +973,18 @@ function showAdventureClear(lost=false){
  const box=document.createElement('div')
  box.id='adventureClear'
  box.setAttribute('role','status')
- box.innerHTML='<div class="title"><b></b><h1>모험 성공!</h1><span></span></div>'
+ box.innerHTML='<div class="title"><b></b><h1>DUNGEON CLEAR</h1><span></span></div>'
  box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
  box.querySelector('span').textContent=!lost&&!huntOnly&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
  if(lost){
   box.className='lost'
-  box.querySelector('h1').textContent='모험 실패'
+  box.querySelector('h1').textContent='DEFEAT';box.querySelector('span').textContent=mapLabel+' · 모험 실패'
+ }
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(let i=0;i<22;i++){
+   const dot=document.createElement('i');dot.style.cssText='left:'+(6+(i*37)%89)+'%;top:'+(28+(i*13)%53)+'%;animation-delay:'+(i%7)*.07+'s';
+   box.append(dot)
+  }
  }
  document.body.append(box)
  clearTitle=box
@@ -4423,7 +4435,7 @@ function frame(now){
  try{
   if(askingExit||document.hidden){releaseControls();last=now;simDebt=0;nextPaint=now;return}
   const started=performance.now(),elapsed=Math.max(0,Math.min(.10,(now-last)/1000));last=now;
-  simDebt=Math.min(.10,simDebt+elapsed);
+  simDebt=Math.min(.10,simDebt+elapsed*(now<clearSlowUntil?.39:1));
   while(simDebt>=.012&&!paused){step(.012);simDebt-=.012}
   if(paused)return
   if(now+1>=nextPaint){

@@ -1,96 +1,106 @@
-/* Clear celebration: isolated from defeat, other result dialogs and combat. */
-@layer jade {
-html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout.clear-presentation{
- --clear-gold:#ffe1a0;--clear-soft:#b2d5c7;
- background:linear-gradient(155deg,#153e33,#071e1c 82%)!important;
- border:1px solid #d5b46c!important;border-radius:18px!important;
- box-shadow:0 0 0 3px #0b2824,0 0 0 4px #806c45,0 24px 70px #03120caa!important;
- width:min(850px,96vw)!important;padding:clamp(12px,2vw,22px)!important;gap:12px!important;
-}
-html body #game #overlay #dialog.clear-presentation .result-scroll{gap:12px!important;padding:0 2px 0 0!important}
-html body #game #overlay #dialog.clear-presentation .winHero{
- position:relative!important;display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;
- height:clamp(174px,29dvh,238px)!important;min-height:0!important;flex-shrink:0!important;gap:12px!important;
- padding:16px 5% 20px!important;border:1px solid #bda266!important;border-radius:10px!important;
- background:#103b34!important;isolation:isolate;overflow:hidden;
-}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-scene{opacity:.84!important;object-position:center 44%!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-halo{background:radial-gradient(ellipse at 77% 50%,#e8df8a3b,transparent 40%),linear-gradient(90deg,#071e1ce8 5%,#082923b8 47%,#12362d22 90%)!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-character{width:35%!important;height:96%!important;max-height:none!important;flex:none!important;object-fit:contain!important;filter:drop-shadow(0 8px 10px #011b18be) drop-shadow(0 0 18px #ffeab443)!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading{min-width:0!important;flex:1!important;text-align:left!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>span{font-size:12px!important;letter-spacing:.06em!important;color:#d8e8d9!important;font-weight:700!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{
- width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:linear-gradient(180deg,#fff8de 16%,#ffe19b 56%,#edb85a 100%)!important;
- background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
- font-size:clamp(30px,5vw,58px)!important;font-weight:950!important;line-height:1.12!important;
- letter-spacing:-.055em!important;filter:drop-shadow(0 2px 2px #071b15a8)!important;text-shadow:none!important;white-space:normal!important;
-}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1::before,
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1::after{content:none!important;display:none!important}
-html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{margin:5px 0 0!important;padding:0!important;color:#f4f8e8!important;font-size:clamp(16px,2.4vw,25px)!important;font-weight:820!important;line-height:1.3!important}
-html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>b{font-size:12px!important;color:#c2decf!important;line-height:1.35!important}
-html body #game #overlay #dialog.clear-presentation .clear-skip{
- position:absolute!important;right:8px!important;bottom:8px!important;width:auto!important;height:auto!important;min-height:32px!important;
- padding:5px 9px!important;margin:0!important;border:1px solid #b7c5a26b!important;border-radius:5px!important;
- color:#e6f3e5!important;background:#09251edb!important;box-shadow:none!important;font-size:11px!important;font-weight:650!important;
- cursor:pointer;z-index:4;touch-action:manipulation;
-}
-html body #game #overlay #dialog.clear-presentation .clear-skip[hidden]{display:none!important}
-html body #game #overlay #dialog.clear-presentation .victory-stats{
- display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1.35fr!important;
- gap:7px!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;
- font-variant-numeric:tabular-nums!important;
-}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div{
- min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
- gap:6px!important;padding:12px 5px!important;margin:0!important;border:1px solid #50786673!important;border-radius:7px!important;
- background:#0b2a24!important;min-height:94px!important;text-align:center!important;
-}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp){
- background:linear-gradient(145deg,#22483a,#102e25)!important;border-color:#bfa66c85!important;
-}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div>span{font-size:12px!important;font-weight:700!important;color:#bfd9cc!important;white-space:normal!important}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div>b{font-size:clamp(19px,2.5vw,29px)!important;color:#f8f0d4!important;line-height:1.13!important;white-space:nowrap!important;letter-spacing:-.045em!important;text-shadow:none!important}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp)>b{font-size:clamp(22px,3.1vw,36px)!important;color:#ffe19a!important}
-html body #game #overlay #dialog.clear-presentation .victory-stats>div>small{font-size:11px!important;line-height:1.25!important;color:#a5c7b5!important;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
-html body #game #overlay #dialog.clear-presentation .runLoot{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;background:#0b2924!important;border:1px solid #56756380!important;padding:10px!important;border-radius:8px!important;margin:0!important}
-html body #game #overlay #dialog.clear-presentation .runLoot>strong{flex-basis:100%;font-size:12px!important;color:#f6dca1!important;margin:0!important}
-html body #game #overlay #dialog.clear-presentation .runLoot>span{min-height:36px!important;background:#1c473a!important;border:1px solid #77936d55!important;padding:6px 8px!important;gap:7px!important;color:#f6efd2!important}
-html body #game #overlay #dialog.clear-presentation .result-footer{border-top:1px solid #b39b6650!important;padding-top:10px!important;gap:5px!important}
-html body #game #overlay #dialog.clear-presentation.clear-counting .result-rewards,
-html body #game #overlay #dialog.clear-presentation.clear-counting .level-notice{visibility:hidden!important}
-html body #game #overlay #dialog.clear-presentation .result-more summary{color:#c4d9cc!important}
+@layer finale{
+#game #overlay:has(.run-finale):not(.hidden){display:grid!important;place-items:center!important;box-sizing:border-box!important;inset:0!important;padding:10px!important;background:linear-gradient(#0319188c,#021412cc),var(--result-landscape) center/cover!important;overflow:hidden!important}
+#dialog.run-finale{
+ --gold:#ffdc91!important;--tone:#8bf2bf!important;--deep:#0b2522!important;--edge:#cfab68!important;--pad:clamp(16px,3vw,32px)!important;
+ position:relative!important;inset:auto!important;margin:auto!important;width:min(850px,95vw)!important;max-width:100%!important;height:auto!important;max-height:min(94dvh,calc(100dvh - 24px))!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:hidden!important;padding:0!important;background:linear-gradient(130deg,#13372f,var(--deep) 50%,#081c1c)!important;border:1px solid var(--edge)!important;border-image:none!important;border-radius:17px!important;box-shadow:0 24px 100px #000a,0 0 0 4px #061718aa!important;color:#fff9e3!important;text-align:left!important;line-height:1.35!important;font-family:Pretendard,system-ui,sans-serif!important;letter-spacing:-.025em!important;isolation:isolate!important;gap:0!important}
+#dialog.run-finale.run-lost{--gold:#ffbeaa!important;--tone:#ffbba1!important;--deep:#251c23!important;--edge:#b27c66!important;background:linear-gradient(125deg,#352327,#211d22 65%,#20181e)!important}
+#dialog.run-finale:before,#dialog.run-finale:after{display:none!important}
+#dialog.run-finale *{box-sizing:border-box!important}
+#dialog.run-finale .result-scroll{flex:1 1 auto!important;display:block!important;overflow:auto!important;overscroll-behavior:contain!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;scrollbar-width:thin!important;scrollbar-color:#927e52 transparent!important;outline:none!important}
+#dialog.run-finale .fn-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;align-items:center!important;min-height:clamp(212px,32vh,288px)!important;border-bottom:1px solid #eac77f77!important;padding:20px var(--pad)!important;background:#072521!important}
+#dialog.run-finale .fn-scene{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:-3!important;opacity:.84!important;max-width:none!important}
+#dialog.run-finale .fn-hero:before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,#061c1dfa,#062124bd 35%,transparent 78%),linear-gradient(0deg,var(--deep),transparent 43%)!important;z-index:-2!important}
+#dialog.run-finale .fn-portrait{position:absolute!important;top:0!important;bottom:0!important;right:0!important;width:53%!important;background:radial-gradient(ellipse closest-side,#fffef6 25%,#f9ecd9ee 76%,#f7ebc99c 100%)!important;mask-image:linear-gradient(90deg,transparent,#000 19%),linear-gradient(0deg,transparent,#000 14%)!important;mask-composite:intersect!important;isolation:isolate!important;z-index:-1!important}
+#dialog.run-finale .fn-portrait img{position:absolute!important;width:100%!important;height:98%!important;max-width:none!important;max-height:none!important;inset:1% 0!important;object-fit:contain!important;mix-blend-mode:multiply!important}
+#dialog.run-lost .fn-portrait{filter:grayscale(.84) sepia(.18) brightness(.81)!important}
+#dialog.run-lost .fn-scene{filter:grayscale(1)!important}
+#dialog.run-lost .fn-hero:before{background:linear-gradient(90deg,#1a1319,#4a2426bd 43%,#35161533),linear-gradient(0deg,#241a21,transparent)!important}
+#dialog.run-finale .fn-text{display:grid!important;justify-items:start!important;gap:5px!important;text-shadow:0 2px 10px #000a!important}
+#dialog.run-finale .fn-stage{color:#fff5df!important;font-size:12px!important;font-weight:750!important;letter-spacing:.09em!important}
+#dialog.run-finale .fn-text h1{margin:4px 0 6px!important;padding:0!important;background:none!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;font:700 clamp(20px,3vw,34px)/1.18 Georgia,serif!important;letter-spacing:.01em!important;text-shadow:0 2px 16px #281504!important;display:block!important}
+#dialog.run-finale .fn-text h1:after{display:block!important;content:""!important;height:1px!important;margin-top:12px!important;background:linear-gradient(90deg,var(--edge),#ffe7ac80,transparent)!important}
+#dialog.run-finale .fn-map{color:#fff8e6!important;font-size:clamp(20px,2.25vw,26px)!important;font-weight:850!important;letter-spacing:-.04em!important}
+#dialog.run-finale .fn-boss{color:#f4ead7!important;font-size:14px!important;font-weight:600!important}
+#dialog.run-finale .fn-skip:not([hidden]){display:block!important;position:absolute!important;right:10px!important;top:10px!important;margin:0!important;padding:6px 12px!important;min-height:32px!important;height:auto!important;width:auto!important;background:#071912d9!important;color:#fff1cb!important;font-size:12px!important;border:1px solid #fee2a180!important;border-radius:18px!important}
+#dialog.run-finale .fn-skip[hidden]{display:none!important}
+#dialog.run-finale .fn-body{padding:20px var(--pad) 10px!important;font-variant-numeric:tabular-nums!important}
+#dialog.run-finale .fn-score{display:grid!important;grid-template-columns:1fr 1fr!important;text-align:center!important}
+#dialog.run-finale .fn-score>div{display:grid!important;place-items:center!important;align-content:center!important;gap:3px!important;color:#e7ede4!important;font-size:13px!important;font-weight:600!important}
+#dialog.run-finale .fn-score>div+div{border-left:1px solid #efd49a3b!important}
+#dialog.run-finale .fn-score b{font-size:clamp(24px,3vw,34px)!important;line-height:1.16!important;color:var(--tone)!important;font-weight:850!important;letter-spacing:-.035em!important}
+#dialog.run-finale .fn-score>div+div b{color:#ffda88!important}
+#dialog.run-finale .fn-score>div+div span:before{content:""!important;display:inline-block!important;width:20px!important;height:20px!important;background:url(/assets/rewards/29.webp) center/contain no-repeat!important;vertical-align:-4px!important;margin-right:5px!important}
+#dialog.run-finale .fn-score small{font-size:12px!important;color:#cedbd4!important}
+#dialog.run-finale .fn-level{display:flex!important;align-items:center!important;gap:13px!important;font-weight:750!important;font-size:13px!important;margin:16px 0!important;color:#fff4d1!important}
+#dialog.run-finale .fn-track{flex:1!important;padding:2px!important;height:12px!important;border:1px solid #ecd49860!important;border-radius:10px!important;background:#010d0dad!important}
+#dialog.run-finale .fn-track i{display:block!important;border-radius:8px!important;height:100%!important;background:linear-gradient(90deg,#379b88,var(--tone))!important;box-shadow:0 0 10px #94ffd143!important}
+#dialog.run-lost .fn-track i{background:linear-gradient(90deg,#a0564d,var(--tone))!important}
+#dialog.run-finale .fn-log{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:6px 24px!important;font-size:13px!important;color:#c6d3cb!important}
+#dialog.run-finale .fn-log strong{margin-left:5px!important;color:#fff6d8!important}
+#dialog.run-finale :is(.result-rewards,.hunt-next,.level-notice){margin:8px var(--pad)!important;width:auto!important;max-width:none!important;flex:none!important}
+#dialog.run-finale .result-rewards{display:grid!important;gap:8px!important;padding:0!important;background:none!important;border:0!important}
+#dialog.run-finale .runLoot{display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;gap:8px!important;justify-content:center!important;background:none!important;border:0!important;border-top:1px solid #d2ae634d!important;border-radius:0!important;padding:12px 0 5px!important;margin:0!important}
+#dialog.run-finale .runLoot>strong{flex:0 0 100%!important;font-size:13px!important;color:var(--gold)!important;text-align:center!important;margin:0 0 3px!important}
+#dialog.run-finale .runLoot>span{display:flex!important;gap:5px!important;align-items:center!important;flex-direction:column!important;justify-content:center!important;text-align:center!important;min-width:110px!important;max-width:100%!important;font-size:12px!important;color:#f3ecd8!important;line-height:1.4!important;font-weight:650!important;background:none!important;border:none!important;padding:0!important;white-space:normal!important;height:auto!important}
+#dialog.run-finale .runLoot>span>:is(img,i){display:block!important;object-fit:contain!important;margin:auto!important;width:50px!important;height:50px!important;min-width:50px!important;max-width:50px!important;max-height:50px!important;border:1px solid #dbbb77!important;border-radius:10px!important;box-shadow:inset 0 0 14px #f3be4e35,0 2px 6px #0003!important}
+#dialog.run-finale .runLoot>span>img{padding:5px!important;background:radial-gradient(#604c2b,#251e14)!important}
+#dialog.run-finale .fn-actions{flex:none!important;display:flex!important;gap:10px!important;align-items:stretch!important;padding:15px var(--pad) 19px!important;margin-top:6px!important;border-top:1px solid #eed39340!important;background:#020c0c38!important}
+#dialog.run-finale .fn-actions button{flex:1!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;min-width:0!important;width:auto!important;min-height:52px!important;height:auto!important;padding:8px!important;border:1px solid #bcd3bc60!important;border-radius:8px!important;background:#ffffff09!important;color:#fff8df!important;font-size:15px!important;font-weight:750!important;text-shadow:none!important;box-shadow:none!important;cursor:pointer!important;line-height:1.3!important;word-break:keep-all!important}
+#dialog.run-finale .fn-actions button:last-child{flex:1.5!important;background:linear-gradient(172deg,#ffe8ad,#dcae56)!important;color:#222e24!important;border-color:#ffe4a0!important}
+#dialog.run-finale .fn-actions button small{color:inherit!important;font-size:12px!important;font-weight:600!important}
+#dialog.run-finale .fn-actions button:hover{filter:brightness(1.13)!important}
+#dialog.run-finale .fn-wait{opacity:0!important}
+#dialog.run-finale .fn-drop{animation:fnPop .3s ease-out both!important}
+#dialog.run-finale.fn-rolling .fn-portrait img{animation:fnArt .7s ease-out both!important}
+@keyframes fnArt{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+@keyframes fnPop{from{opacity:0;transform:translateY(8px) scale(.91)}to{opacity:1;transform:none}}
 @media(max-width:600px){
- html body #game #overlay:not(.splash) #dialog.dialog.result-layout.clear-presentation{width:calc(100vw - 18px)!important;padding:10px!important;gap:8px!important}
- html body #game #overlay #dialog.clear-presentation .result-scroll{gap:8px!important}
- html body #game #overlay #dialog.clear-presentation .winHero{height:clamp(124px,23dvh,162px)!important;padding:10px!important;gap:5px!important}
- html body #game #overlay #dialog.clear-presentation .winHero .victory-character{width:31%!important;height:88%!important}
- html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{font-size:clamp(26px,7.3vw,39px)!important}
- html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>span,html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>b{font-size:10px!important}
- html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{font-size:15px!important;margin-top:3px!important}
- html body #game #overlay #dialog.clear-presentation .victory-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
- html body #game #overlay #dialog.clear-presentation .victory-stats>div{min-height:69px!important;padding:6px 4px!important;gap:3px!important}
- html body #game #overlay #dialog.clear-presentation .victory-stats>div>b{font-size:21px!important}
- html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp)>b{font-size:25px!important}
- html body #game #overlay #dialog.clear-presentation .clear-skip{min-height:40px!important;bottom:5px!important;right:5px!important;font-size:10px!important}
+ #dialog.run-finale{--pad:13px!important;border-radius:12px!important}
+ #dialog.run-finale .fn-hero{min-height:186px!important;padding:18px 12px!important}
+ #dialog.run-finale .fn-portrait{width:55%!important;right:-2%!important}
+ #dialog.run-finale .fn-text{max-width:55%!important}
+ #dialog.run-finale .fn-text h1{font-size:clamp(18px,5vw,23px)!important;max-width:7em!important}
+ #dialog.run-finale .fn-map{font-size:17px!important;word-break:keep-all!important}
+ #dialog.run-finale .fn-boss,#dialog.run-finale .fn-stage{font-size:11px!important}
+ #dialog.run-finale .fn-skip:not([hidden]){font-size:11px!important;padding:4px 9px!important;top:6px!important;right:6px!important}
+ #dialog.run-finale .fn-score b{font-size:23px!important}
+ #dialog.run-finale .fn-log{font-size:12px!important;gap:5px 12px!important}
+ #dialog.run-finale .runLoot>span{min-width:0!important;flex:0 0 30%!important;font-size:11px!important;word-break:keep-all!important}
+ #dialog.run-finale .fn-actions{gap:6px!important;padding:10px!important}
+ #dialog.run-finale .fn-actions button{font-size:13px!important;padding:5px!important;min-height:48px!important}
+ #dialog.run-finale .fn-actions button small{font-size:10px!important}
 }
-@media(max-height:500px) and (min-width:601px){
- html body #game #overlay #dialog.clear-presentation .winHero{height:122px!important;padding:8px 4%!important}
- html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{font-size:32px!important}
- html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{font-size:17px!important;margin:0!important}
- html body #game #overlay #dialog.clear-presentation .victory-stats>div{min-height:63px!important;padding:5px!important;gap:3px!important}
- html body #game #overlay #dialog.clear-presentation .result-scroll{gap:6px!important}
+@media(max-height:530px) and (min-width:601px){
+ #dialog.run-finale{--pad:15px!important;width:min(850px,96vw)!important}
+ #dialog.run-finale .result-scroll{display:grid!important;grid-template-columns:44% 56%!important;grid-auto-rows:max-content!important;gap:0!important}
+ #dialog.run-finale .fn-hero{grid-column:1!important;grid-row:1/9!important;position:sticky!important;top:0!important;height:calc(94dvh - 73px)!important;min-height:185px!important;align-items:flex-end!important;padding:12px 15px!important}
+ #dialog.run-finale .fn-portrait{width:100%!important;height:72%!important;mask-image:linear-gradient(to top,transparent,#000 17%)!important}
+ #dialog.run-finale .fn-text{gap:1px!important}
+ #dialog.run-finale .fn-text h1{font-size:19px!important;margin:1px 0!important}
+ #dialog.run-finale .fn-text h1:after{display:none!important}
+ #dialog.run-finale .fn-map{font-size:16px!important}
+ #dialog.run-finale .fn-stage,#dialog.run-finale .fn-boss{font-size:11px!important}
+ #dialog.run-finale .result-scroll>:not(.fn-hero){grid-column:2!important}
+ #dialog.run-finale .fn-body{padding:12px 12px 4px!important}
+ #dialog.run-finale .fn-log{font-size:11px!important;gap:4px 10px!important}
+ #dialog.run-finale .fn-level{margin:9px 0!important}
+ #dialog.run-finale .fn-score b{font-size:22px!important}
+ #dialog.run-finale .fn-actions{padding:7px 12px!important;margin-top:0!important}
+ #dialog.run-finale .fn-actions button{min-height:44px!important;padding:3px!important;font-size:14px!important}
+ #dialog.run-finale .runLoot{padding:5px 0!important;gap:4px!important}
+ #dialog.run-finale .runLoot>span{min-width:0!important;flex:0 0 30%!important;font-size:11px!important;word-break:keep-all!important}
 }
 }
-@media(prefers-reduced-motion:no-preference){
- #dialog.clear-presentation.clear-counting .winHero .victory-heading{animation:clear-heading-in .45s cubic-bezier(.2,.7,.2,1) both}
- #dialog.clear-presentation.clear-counting .winHero .victory-character{animation:clear-art-in .65s cubic-bezier(.2,.7,.2,1) both}
- #dialog.clear-presentation.clear-counting .victory-stats>div{animation:clear-tile-in .4s .2s both}
- #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(2){animation-delay:.3s}
- #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(3){animation-delay:.42s}
- #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(4){animation-delay:.54s}
- #dialog.clear-presentation.clear-revealed .result-rewards,#dialog.clear-presentation.clear-revealed .level-notice{animation:clear-tile-in .32s ease-out both}
- @keyframes clear-heading-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
- @keyframes clear-art-in{from{opacity:0;transform:translateY(8px) scale(.89)}to{opacity:1;transform:none}}
- @keyframes clear-tile-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@layer finale{
+#dialog.run-finale .fn-portrait.fn-painted{background:radial-gradient(ellipse,#ffe6a852,transparent 71%)!important;mask:none!important}
+#dialog.run-finale .fn-painted img{display:none!important}
+#dialog.run-finale .fn-painted canvas{display:block!important;position:absolute!important;inset:3% 0!important;width:100%!important;height:94%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;filter:drop-shadow(0 6px 7px #020a0a96)!important;pointer-events:none!important;transform:none!important}
+#dialog.run-finale.fn-rolling .fn-painted canvas{animation:fnArt .55s ease-out both!important}
+#dialog.run-finale .fn-stage:before{display:inline-block!important;content:""!important;width:9px!important;height:9px!important;transform:rotate(45deg)!important;background:linear-gradient(130deg,#ffedb8,var(--edge))!important;border:1px solid var(--gold)!important;margin-right:10px!important}
+#dialog.run-finale .fn-text h1{background:linear-gradient(180deg,#fff8db 12%,var(--gold) 46%,var(--edge) 85%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 3px #0007)!important}
+#dialog.run-finale .fn-text h1:after{height:7px!important;background:linear-gradient(45deg,transparent 25%,var(--gold) 26% 74%,transparent 75%) center/7px 7px no-repeat,linear-gradient(90deg,var(--edge),var(--gold),transparent) center/100% 1px no-repeat!important}
+#dialog.run-finale .fn-hero:after{content:""!important;position:absolute!important;pointer-events:none!important;inset:0!important;box-shadow:inset 0 0 40px #041a1a73!important;z-index:-1!important}
+#dialog.run-finale .fn-actions button:last-child:hover{filter:brightness(1.08)!important}
+#dialog.run-lost .fn-actions button:last-child{background:linear-gradient(155deg,#ffdcc3,#d8967b)!important;border-color:#ffceb0!important}
+#dialog.run-finale .fn-actions button:active{transform:translateY(1px)!important}
 }
