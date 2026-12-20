@@ -463,7 +463,7 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='fullClear1',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701',revision]);
+ const revision='impact801',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -682,10 +682,67 @@ function logBattleReward(bp,kills){
  setTimeout(()=>row.remove(),3200)
 }
 let earned=0,haste=0,dry=0
+const impact=linked&&!endless?parent.DumiImpact:null,found={},ally=impact?.companion()
+let exitButton,asked=0,allyImage,beam,allyAt=0
+if(ally){allyImage=new Image();allyImage.src=new URL(ally.art,parent.document.baseURI).href}
+function afterBattle(){
+ if(exitButton||endless)return
+ showAdventureClear()
+ if(linked){parent.DumiAudio?.setMode('cleared');parent.DumiAudio?.play('adventure-win')}
+ clearTitle.style.pointerEvents='none'
+ setTimeout(()=>clearTitle.remove(),1550)
+ const b=exitButton=document.createElement('button')
+ b.type='button';b.textContent='던전 종료하기'
+ b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:105;background:linear-gradient(#fff1ae,#efb648);color:#19382c;font:bold clamp(13px,2vw,17px) system-ui;border:2px solid #fff1ba;border-radius:12px;padding:11px 21px;white-space:nowrap;box-shadow:0 4px 18px #04182480;touch-action:manipulation'
+ b.onclick=()=>{
+  const n=loot.filter(o=>o.prize!=null||o.scroll).length
+  if(n&&performance.now()>=asked){
+   asked=performance.now()+4200;b.textContent='남은 전리품 '+n+'개 · 그래도 종료'
+   setTimeout(()=>{if(performance.now()>=asked)b.textContent='던전 종료하기'},4250);return
+  }
+  b.disabled=true;finish()
+ }
+ document.body.append(b)
+}
+function paintAlly(){
+ if(!ally||t%25>=ally.duration||!allyImage.naturalWidth)return
+ const x=p.x-58*p.dir,y=p.y-64+4*Math.sin(t*4),w=65*allyImage.naturalWidth/allyImage.naturalHeight
+ c.save()
+ c.shadowColor=ally.lv>=10?'#ffce54':ally.lv>=7?'#cc91ff':'#7affd3';c.shadowBlur=ally.lv>=3?18:0
+ c.drawImage(allyImage,x-w/2,y-33,w,65)
+ if(ally.lv>=7)for(let i=0;i<6;i++){const a=t*2+i*Math.PI/3;c.fillStyle=c.shadowColor;c.fillRect(x+42*Math.cos(a),y+32*Math.sin(a),3,3)}
+ if(beam&&t-beam.at<.22){c.strokeStyle=c.shadowColor;c.lineWidth=ally.lv===10?6:3;c.beginPath();c.moveTo(x,y);c.lineTo(beam.x,beam.y);c.stroke()}
+ c.restore()
+}
+function aid(){
+ if(!ally||t%25>=ally.duration||t<allyAt)return
+ const dist=e=>Math.hypot(e.x-p.x,e.y-p.y)
+ const enemy=foes.filter(e=>eligible(e)&&dist(e)<420).sort((a,b)=>dist(a)-dist(b))[0]
+ if(!enemy)return
+ allyAt=t+1.6;beam={at:t,x:enemy.x,y:enemy.y-40}
+ hitFoe(enemy,(ally.boss?16:12)*ally.scale,true)
+}
+function drawPrize(o,x,y){
+ const color=o.prize?impact.colors[impact.rates.indexOf(o.prize)]:'#dac4ff'
+ c.save();c.translate(x,y-22);c.shadowColor=color;c.shadowBlur=12
+ const g=c.createLinearGradient(0,-96,0,10);g.addColorStop(0,'transparent');g.addColorStop(1,color)
+ c.fillStyle=g;c.globalAlpha*=.55;c.fillRect(-13,-96,26,107);c.globalAlpha=1
+ c.fillStyle='#142d39';c.strokeStyle=color;c.lineWidth=3;c.beginPath()
+ if(o.prize)c.rect(-23,-17,46,34)
+ else{c.moveTo(0,-24);c.lineTo(16,-3);c.lineTo(0,20);c.lineTo(-16,-3);c.closePath()}
+ c.fill();c.stroke();if(o.prize){c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-25,-17);c.lineTo(25,-17);c.moveTo(-25,17);c.lineTo(25,17);c.stroke()}c.fillStyle=color;c.font='900 15px system-ui';c.textAlign='center';c.fillText(o.prize?o.prize+'%':'✦',0,5)
+ if(o.prize===90)for(let j=0;j<5;j++)c.fillText('✦',Math.cos(j*5+t)*29,-(t*40+j*16)%80)
+ c.restore()
+}
+
 function scatter(e){
  const boss=e.i>=5,coinRoll=(boss?200:50)+Math.floor(Math.random()*(boss?301:51))
  const bp=Math.floor(coinRoll*(power>=2?2:power))+(e===finalBoss?stat('clearBP',1600):0)
  earned+=bp
+ if(impact&&difficulty!=='easy'){
+  const prizes=impact.roll(e===finalBoss,e===mid)
+  prizes.forEach((prize,j)=>loot.push({prize,i:16,x:e.x,y:e.y,dx:clamp(e.x+(j?87:-87),36,L-36)-e.x,at:t,size:46,lift:e.lift||0}))
+ }
  const size=52 // Same loot footprint for every enemy tier.
  const scroll=linked&&!boss?parent.forestAlbum?.source(routeId,e.i):null
  const add=(i,dx)=>loot.push({i,scroll:i===15?scroll:null,bp,x:e.x,y:e.y,at:t,dx,size,lift:e.lift||0})
@@ -707,13 +764,20 @@ function updateDrops(){
  loot=loot.filter(o=>{
   const age=t-o.at
   if(o.pull==null){
-   if(age>24)return false
+   if(age>24&&o.prize==null&&(!o.scroll||endless))return false
    if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>113)return true
    o.pull=t
   }
   if(t-o.pull<(reduced?.09:.32))return true
   pickupFlash(o)
   if(o.i<5)return false
+  if(o.prize!=null){
+   const k=o.prize;found[k]=(found[k]||0)+1;coins++
+   const label=k?'듐임펙터의 도안 '+k+'%':impact.material(routeId)||'수호자 조각'
+   fx.push([p.x,p.y-100,t,label+' +1'])
+   if(k===90){parent.DumiAudio?.play('mid-fall');pulse(p.x,p.y-42,105,'#ffd66e')}
+   return false
+  }
   const saved=linked&&o.scroll?parent.forestAlbum.collect(o.scroll):''
   let msg
   if(o.i===5){p.hp=maxHP;msg='HP 회복'}
@@ -740,7 +804,7 @@ function paintDrops(){
   }
   c.shadowColor=o.i<5?'#ffbe32':'#e6fdff';c.shadowBlur=10
   if(o.scroll){c.save();c.filter='hue-rotate('+o.scroll.hue+'deg) saturate(1.65)'}
-  if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
+  if(o.prize!=null)drawPrize(o,x,y);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
   else sprite(6,x,y,s)
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
@@ -753,7 +817,7 @@ function paintDrops(){
 function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
 function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
 let clearedAt=null
-window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(foes),won:allFoesDefeated(foes,endless)&&paused})
+window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(foes),won:allFoesDefeated(foes,endless)&&paused})
 let clearTitle=null
 function showAdventureClear(lost=false){
  if(clearTitle||endless)return
@@ -779,6 +843,7 @@ function finish(msg){
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
+ if(clearedAt!==null){exitButton?.click();return}
  if(askingExit||linked&&paused)return
  releaseControls()
  const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
@@ -2113,6 +2178,7 @@ function protectFromDefeat(){
  return true
 }
 function receiveHit(amount){
+ if(clearedAt!==null)return
  if(p.hp<=0||t<forestProtectionUntil)return
  const before=p.hp;
  p.hurtAt=t
@@ -2147,13 +2213,8 @@ function step(dt){
  skillTick(dt)
  t+=dt;mp=Math.min(maxMP,mp+(endless?4:3.2)*dt)
  if(endless&&!fieldStep(dt))return
- if(allFoesDefeated(foes,endless)){
-  if(clearedAt===null)clearedAt=t;
-  updateDrops();fx=fx.filter(o=>t-o[2]<.43);
-  if(t-clearedAt>=.25&&!clearTitle)showAdventureClear();
-  if(t-clearedAt>=2.1)finish('모든 몬스터 격파');
-  return
- }
+ if(allFoesDefeated(foes,endless)){if(clearedAt===null)clearedAt=t;if(t-clearedAt>=.25&&!exitButton)afterBattle()}
+ aid()
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
  if(mobileBattle&&autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+(autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
@@ -3005,7 +3066,7 @@ function draw(){bars.length=0;plates.length=0
  for(const o of spores)window.MonsterArt.shot(c,0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
- drawMonsterNames();hero();paintSkills();paintDrops()
+ drawMonsterNames();hero();paintAlly();paintSkills();paintDrops()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0

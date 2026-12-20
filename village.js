@@ -130,8 +130,8 @@ const VillageMissions=(()=>{
   }
   for(const k of ['day','week']){
    const weekly=k==='week',p=q[k]
-   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치']]){
-    rows.push({id:k+p.key+bit,owner:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat],active:true,paid:!!(p.claimed&bit)})
+   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?900:200,'듐임펙터 강화 시도']]){
+    rows.push({id:k+p.key+bit,owner:bit===4?3:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat]||0,active:true,paid:!!(p.claimed&bit)})
    }
   }
   for(const x of rows){
@@ -763,7 +763,7 @@ function mountStreet(world,images,active,party){
   }
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
-  const questGoal=x=>x.stage!=null?x.title:x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+  const questGoal=x=>x.stage!=null?x.title:x.bit===4?'듐임펙터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
   let missionFilter='all'
   function missionBoard(){
    const rows=VillageMissions.list(records)
@@ -771,12 +771,12 @@ function mountStreet(world,images,active,party){
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody missionBody'
-   const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
+   body.onclick=e=>{if(e.target.matches('[data-forge]')){talk.close();window.DumiImpact.open()}};const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
    const matches=x=>missionFilter==='all'||missionFilter==='new'&&questState(x)==='new'||missionFilter==='active'&&questState(x)==='progress'||missionFilter==='claim'&&questState(x)==='complete'||missionFilter==='paid'&&x.paid
    const visible=rows.filter(matches)
    const accountGroups=['missions','weekly'].map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
    const groups=[['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
-   body.innerHTML='<nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
+   body.innerHTML='<button data-forge>✦ 듐임펙터 · 몬스터 강화</button><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
     return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="assets/village/npc'+x.owner+'.webp" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+locals[x.owner][2]+' · '+x.bp.toLocaleString()+' BP</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
    }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">해당하는 미션이 없어요.</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
@@ -789,6 +789,7 @@ function mountStreet(world,images,active,party){
   }
   function board(message='',who=null,id=null,receipt=null){
    const rows=VillageMissions.list(records)
+   const oldBody=talk.querySelector('.questBody');if(oldBody)oldBody.onclick=null
    const ready=x=>!x.paid&&x.active&&x.count>=x.goal
    const owner=who??(rows.find(ready)||rows[0]).owner
    const [_,role,name,line,action,service]=locals[owner]
@@ -798,7 +799,7 @@ function mountStreet(world,images,active,party){
    const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
    const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 생명의 핏방울 1개 · 듀포레온':'')
    const map=story?mapConfig(x.stage).name:''
-   const goal=story?x.title:x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+   const goal=story?x.title:x.bit===4?'듐임펙터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
    const request=[
     '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
     '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
@@ -808,7 +809,7 @@ function mountStreet(world,images,active,party){
    const speech=receipt?'고마워! 덕분에 마을에 큰 도움이 됐어. 약속한 보상을 챙겨 뒀어.':
     x.paid?'이번 부탁은 이미 마쳤어. 다음에 또 만나자!':
     done?'무사히 돌아왔구나! 부탁한 일을 다 해냈네. 보상을 받아 줘.':
-    !story?request:x.stage===0?'어서 와, 듀미! 초보자의 숲에서 첫 모험을 시작해 보자. 쓰러져도 괜찮아. 끝까지 도전하고 돌아와 줘.':
+    x.bit===4?'도안을 골라 수집한 몬스터를 강화해 봐. 실패해도 도전으로 인정할게!':!story?request:x.stage===0?'어서 와, 듀미! 초보자의 숲에서 첫 모험을 시작해 보자. 쓰러져도 괜찮아. 끝까지 도전하고 돌아와 줘.':
     x.difficulty?map+'에 '+(x.difficulty==='hero'?'히어로':'레전드')+' 난이도로 도전해 볼래? 승패와 관계없이 끝까지 싸우면 돼.':
     !x.active&&x.count>=x.goal?map+'에 벌써 다녀왔구나! 의뢰를 수락하면 바로 보상을 줄게.':
     [map+'에 전할 소식이 있어. 길을 막고 있는 보스를 물리쳐 줄래?',map+'에 약초를 구하러 가야 해. 보스를 물리쳐 길을 열어 줄래?',map+'의 길을 조사하고 있어. 보스를 쓰러뜨린 뒤 내게 돌아와 줘.',map+'의 수호자를 기록하려고 해. 전투를 마치고 이야기를 들려줄래?'][owner]
@@ -829,9 +830,10 @@ function mountStreet(world,images,active,party){
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer><button data-service>전체 미션</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
+    <footer>${owner===3?'<button data-forge>듐임펙터</button>':''}<button data-service>전체 미션</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
+   if(owner===3)body.querySelector('[data-forge]').onclick=()=>{talk.close();window.DumiImpact.open()}
    body.querySelector('[data-service]').onclick=()=>missionBoard()
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
@@ -1501,7 +1503,7 @@ button:disabled{opacity:.6}option{background:#143934}
   d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;pendingPublish?.();pendingPublish=null;d.remove()}
   sync();document.body.append(d);d.showModal()
  }
- return {open,source,collect,inventory,actionCounts,luckyDraw,setAttack}
+ return {open,source,collect,inventory,actionCounts,luckyDraw,setAttack,ownedMobs:()=>pool.filter(m=>read(m).owned)}
 })()
 window.forestAlbum=forestAlbum
 
