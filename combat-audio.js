@@ -13,7 +13,7 @@ const DumiCombatSfx=(()=>{
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  function profile(stage,index,variant=''){
   stage=clamp(Math.floor(Number(stage)||0),0,35);index=clamp(Math.floor(Number(index)||2),2,8);
-  const element=variant==='winter'?'ice':variant==='elder'?'leaf':themes[stage];
+  const element=variant==='sanctuary'?(index>=5?'core':index===2?'star':index===3?'stone':'gold'):variant==='winter'?'ice':variant==='elder'?'leaf':themes[stage];
   const boss=index>=5, rank=boss?(index===8?0:1):index-2;
   const [scale,wave,formant,noise]=timbres[element];
   // Stable, different pitch and articulation for all 36 x 5 monster identities.
@@ -94,3 +94,4 @@ const DumiCombatSfx=(()=>{
  return {profile,create,themes}
 })();
 if(typeof module!=='undefined')module.exports=DumiCombatSfx;
+

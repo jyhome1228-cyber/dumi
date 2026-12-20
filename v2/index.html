@@ -515,7 +515,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='duelPolish2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1',revision]);
+ const revision='duelDailySacred1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -1071,7 +1071,7 @@ function battleSound(kind,e=null,extra={}){
  try{
   const volume=e?Math.max(.18,1-Math.abs(e.x-p.x)/Math.max(700,W*.9)):1;
   if(e&&Math.abs(e.x-p.x)>Math.max(750,W))return;
-  parent.DumiAudio?.combat?.(kind,{stage:routeId,index:e?.visit?(e.visit===3?8:e.visit+1):e?.i,variant:e?.visit?(elderVisit?'elder':'winter'):'',form,volume,attackVariant:e?.skill??e?.turn??0,...extra});
+  parent.DumiAudio?.combat?.(kind,{stage:routeId,index:e?.visit?(e.visit===3?8:e.visit+1):e?.i,variant:e?.visit?(sanctuary?'sanctuary':elderVisit?'elder':'winter'):'',form,volume,attackVariant:e?.skill??e?.turn??0,...extra});
  }catch{}
 }
 function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hitIndex=0){if(e.hp<=0||e===finalBoss&&mid.hp>0||e.visit===3&&sanctuary&&t<(e.born??-10)+1.5)return;
@@ -1091,7 +1091,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  const limit=e.hp
  const damage=Math.min(limit,resolved)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(sanctuary&&e.visit===3&&e.hp>0){const tier=Math.min(4,Math.floor((1-e.hp/e.max)*5+1e-8));if(tier>(e.breakTier||0)){e.breakTier=tier;e.breakAt=t;visitNotice('수호자의 갑주 파손 · '+Math.round(e.hp/e.max*100)+'%',1.4);pulse(e.x,e.y-visitorWidth(3)*.5,95,'#8cf5d9');}}if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(sanctuary&&e.visit===3&&e.hp>0){const tier=Math.min(4,Math.floor((1-e.hp/e.max)*5+1e-8));if(tier>(e.breakTier||0)){e.breakTier=tier;e.breakAt=t;parent.DumiAudio?.play('duel-armor');visitNotice('수호자의 갑주 파손 · '+Math.round(e.hp/e.max*100)+'%',1.4);pulse(e.x,e.y-visitorWidth(3)*.5,95,'#8cf5d9');}}if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -2804,7 +2804,7 @@ function groveCast(e){
  const xs=wave?[e.x]:slam?[target.x]:[target.x,target.x-188,target.x+188]
  const y=wave?584:target.y
  e.wind=t+delay
- visit.spell={wave,slam,xs,y,at:t+delay,start:t,speed:phase?550:460,hit:new Set()}
+ visit.spell={wave,slam,xs,y,at:t+delay,start:t,speed:phase?550:460,hit:new Set()};if(sanctuary)parent.DumiAudio?.play('duel-warning')
  visitNotice(wave?'대지의 파동 · 점프로 피하세요':slam?'거인의 강타 · 착지 영역을 피하세요':sanctuary?'수정 기둥 · 붉은 영역을 피하세요':'가시뿌리 · 붉은 영역을 피하세요',delay)
 }
 function visitIncoming(e,points){
@@ -2817,7 +2817,7 @@ function visitIncoming(e,points){
 function groveTick(w){
  const s=w.spell;if(!s)return
  const age=t-s.at;if(age<0)return
- if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?.9:1.35)*(sanctuary?duelDifficulty().tempo:1)}
+ if(!s.live){s.live=true;burstAt=t;if(sanctuary)parent.DumiAudio?.play(s.wave?'duel-wave':s.slam?'duel-smash':'duel-pillar');else{battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst')}w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?.9:1.35)*(sanctuary?duelDifficulty().tempo:1)}
  if(age>(s.wave?2.5:.55)){w.spell=null;return}
  for(const a of visitActors()){
   const inside=s.wave?Math.abs(Math.abs(a.x-s.xs[0])-age*s.speed)<55&&a.y>532:s.xs.some(x=>Math.abs(a.x-x)<(s.slam?125:68))&&Math.abs(a.y-s.y)<95&&age<.38
@@ -2933,7 +2933,7 @@ function finishPractice(won){
 function presentVisitResult(won,bp){
  if(paused)return;
  paused=true;releaseControls();stopHunt();chief.hidden=true;bossIntro.hidden=true;
- if(won)parent.DumiAudio?.play('level');
+ if(sanctuary){parent.DumiAudio?.setEncounter?.(won?'duel-victory':'duel-defeat');parent.DumiAudio?.play(won?'duel-clear':'duel-fail')}else if(won)parent.DumiAudio?.play('level');
  const overlay=document.createElement('div'),boss=visit?.boss;
  const duration=Math.max(0,Math.floor(t-(visit?.start??t)));const previewBP=practiceVisit&&won&&!sanctuary?3000+Math.floor(Math.random()*7001):0;
  overlay.className='hidden-result '+(elderVisit?'elder-result':'winter-result');
@@ -3023,13 +3023,13 @@ function visitTick(){
   camY=584-H*(mobileBattle?mobileFootRatio():.81)
   cam=clamp((visit.boss.x+p.x)/2-W*.5,0,Math.max(0,L-W))
   if(practiceVisit)visit.revealed=true;else hiddenBeat(false)
-  parent.DumiAudio?.play(elderVisit?'leaf-burst':'pickup');parent.DumiAudio?.setPhase?.(elderVisit?'boss':'winter')
+  if(sanctuary){parent.DumiAudio?.setEncounter?.('duel');parent.DumiAudio?.play('duel-enter')}else{parent.DumiAudio?.play(elderVisit?'leaf-burst':'pickup');parent.DumiAudio?.setPhase?.(elderVisit?'boss':'winter')}
   return
  }
  const w=visit
  if(sanctuary){
   if(w.killed===30&&!w.awake){
-   w.awake=true;w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
+   w.awake=true;parent.DumiAudio?.setEncounter?.('duel-boss');parent.DumiAudio?.play('duel-awaken');w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
   }
   const targets=foes.filter(e=>e.hp>0)
   const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
@@ -3060,7 +3060,7 @@ function visitTick(){
    visitNavigate(a,goal,deck,dt,a.speed)
    if(!a.jump&&t>=a.next&&targetDistance(e,a.x,a.y)<145&&!avoiding){
     a.dir=Math.sign(e.x-a.x)||a.dir;a.next=t+a.interval*(.87+Math.random()*.25);a.fire=t;a.tx=e.x;a.ty=giant(e)?clamp(a.y-32,giantBounds(e).top,e.y-26):e.y-32
-    hitFoe(e,Math.ceil(w.power*a.power*(.85+Math.random()*.3)),true)
+    battleSound('attack',null,{volume:.34});hitFoe(e,Math.ceil(w.power*a.power*(.85+Math.random()*.3)),true)
    }
   })
 

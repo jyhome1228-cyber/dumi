@@ -137,6 +137,7 @@ const realmFor=n=>Math.max(0,Math.min(7,n===0?0:Math.ceil(n/5)-1));
 function automaticScene(){
  if(challenge)return challenge;
  if(mainMode==='running'||mainMode==='paused'){
+  if(['duel','duel-boss','duel-victory','duel-defeat'].includes(encounter))return encounter;
   if(phase==='winter')return 'winter';
   if(phase==='mid'||phase==='boss'||phase==='danger')return 'map-'+mapStage+'-'+phase;
   return boss?'map-'+mapStage+'-boss':encounter==='ship'?'ship':'map-'+mapStage;
@@ -161,7 +162,7 @@ const realmMusic=[
  {mid:'mechanical',boss:'towers',danger:'knight'},
  {mid:'road',boss:'km-4',danger:'km-4'}
 ];
-const sceneMusic={lobby:'km-0','lobby-1':'km-0','lobby-2':'village-2',duel:'knight','duel-boss':'dark',mid:'battle',danger:'mechanical',forest:'forest',journey:'laugo',catch:'waltz',boss:'km-7',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
+const sceneMusic={lobby:'km-0','lobby-1':'km-0','lobby-2':'village-2',duel:'moss-39','duel-boss':'km-7','duel-victory':'sky','duel-defeat':'km-5',mid:'battle',danger:'mechanical',forest:'forest',journey:'laugo',catch:'waltz',boss:'km-7',abyss:'melancholy','abyss-boss':'dark',machine:'mechanical','machine-boss':'towers','machine-final':'knight',ship:'towers',giant:'road','giant-boss':'battle',liquid:'paradise','liquid-boss':'dark'};
 const decoded=new Map(),loading=new Map(),failedAt=new Map();
 let currentSong=null,requestedSong='',requestToken=0,victoryPrefetched=false;
 function winterCarol(){
@@ -315,7 +316,16 @@ function arrivalCue(final,t){
  // Reduce BGM briefly so the entrance cue remains audible on small mobile speakers.
  if(effectsLevel>0){const now=ctx.currentTime;musicDuck.gain.cancelScheduledValues(now);musicDuck.gain.setTargetAtTime(.55,now,.045);musicDuck.gain.setTargetAtTime(1,now+1.15,.26);}
 }
-function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
+function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;if(effectsLevel&&['duel-awaken','duel-smash','duel-armor','duel-clear'].includes(k)&&musicDuck){const g=musicDuck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.68,t,.035);g.setTargetAtTime(1,t+.55,.22)}const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
+ case 'duel-enter':tone(43,t,1.2,.085,'sine',sfx);[67,74,79,83].forEach((n,i)=>tone(n,t+i*.13,.78,.06,'sine',sfx));break;
+ case 'duel-awaken':tone(36,t,1.35,.17,'triangle',sfx,700);[48,55,60,67].forEach((n,i)=>tone(n,t+i*.12,1.05,.075,'sine',sfx));tone(84,t+.54,1.2,.068,'sine',sfx);break;
+ case 'duel-warning':tone(72,t,.26,.07,'sine',sfx);tone(79,t+.16,.32,.07,'sine',sfx);break;
+ case 'duel-pillar':tone(40,t,.32,.14,'triangle',sfx);[76,83,88].forEach((n,i)=>tone(n,t+i*.045,.38,.075,'sine',sfx));break;
+ case 'duel-wave':tone(36,t,.58,.18,'triangle',sfx,520);tone(48,t+.10,.48,.11,'sine',sfx);tone(55,t+.20,.36,.04,'triangle',sfx);break;
+ case 'duel-smash':tone(28,t,.48,.19,'triangle',sfx,600);tone(37,t+.035,.35,.12,'triangle',sfx,900);tone(65,t+.05,.20,.06,'sine',sfx);break;
+ case 'duel-armor':tone(40,t,.30,.14,'triangle',sfx);[84,79,76,72].forEach((n,i)=>tone(n,t+i*.053,.40,.065,'triangle',sfx,3000));break;
+ case 'duel-clear':for(const [i,n] of [60,67,72,76,79,84].entries()){tone(n,t+i*.105,1.1,.075,'sine',sfx);tone(n-12,t+i*.105,.75,.035,'triangle',sfx)}break;
+ case 'duel-fail':tone(48,t,.95,.075,'sine',sfx);[67,64,60].forEach((n,i)=>tone(n,t+i*.18,.65,.055,'sine',sfx));break;
  case 'leaf-burst':
   tone(42,t,.3,.17,'triangle',sfx);seq([67,74,79],.075,.045);break
  case 'boss-fall':
@@ -419,3 +429,4 @@ if(doc){
  root.DumiAudio={play,combat,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle',musicState};
  publishState();
 })(window);
+

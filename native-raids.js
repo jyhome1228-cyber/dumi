@@ -67,7 +67,7 @@ function duelRestoreVitals(a){for(const {id,value,priority} of a.vitalSkins||[])
 function duelClock(seconds){const n=Math.max(0,Math.ceil(seconds));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function startNativeRaid(kind,difficulty='normal'){
  if(kind==='duel'&&!window.DumiRaidLaunchConfirmed){show('raidIntro');return}
- if(kind==='duel'&&!window.DumiRaidTicketAuthorized){popup('입장권 사용 확인이 필요합니다.','#ffe5a0');return}
+ if(kind==='duel'&&!window.DumiRaidTicketAuthorized){popup('레이드 입장 확인이 필요합니다.','#ffe5a0');return}
  const duelPreview=kind==='duel'&&!!window.DumiRaidPreviewMode;
  if(kind==='duel'){window.DumiRaidTicketAuthorized=false;window.DumiRaidLaunchConfirmed=false;window.DumiRaidPendingStart=false;window.DumiRaidPreviewMode=false;return launchSanctuary(duelPreview)}
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;clearBoss();clearNativeAbyssObjects();$('enemies').innerHTML='';$('stageHazards').innerHTML='';$('bossNotice').hidden=true;$('bossHud').hidden=true;document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove());const c=DumiCollection.byId(records.selected);
