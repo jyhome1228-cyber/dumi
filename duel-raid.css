@@ -276,3 +276,13 @@ html body.duel-sanctuary-run #battleReadout .vital-pair .line:after,html body.du
 #game.raid-duel #duelPauseDialog button:before,#game.raid-duel #duelPauseDialog button:after{display:none!important;content:none!important}
 .duel-exit-note{margin:0;color:#bfcec4;font-size:13px;line-height:1.5}
 body.duel-sanctuary-run:has(#duelPauseDialog) #controlDock{visibility:hidden}
+/* Original hand-painted crystal skill artwork replaces the generic UI-like circles. */
+#game.raid-duel .duel-ai-hit-fx{width:44px;height:44px;border:0;box-shadow:none;border-radius:0;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 0 6px #66d9cd)}
+#game.raid-duel .duel-ultimate-art{position:absolute;transform:translateX(-50%);width:min(43vw,60dvh);height:min(35vw,46dvh);pointer-events:none;z-index:20;animation:duelUltimateFade 1.05s ease-out both}
+#game.raid-duel .duel-ultimate-art>img{position:absolute;left:50%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 9px #85e6d4aa);transform-origin:50% 100%}
+#game.raid-duel .duel-ultimate-art .fx-ring{bottom:-14%;height:48%;transform:translateX(-50%) scale(1.15,.68);opacity:.83;animation:duelRingExpand 1.05s ease-out both}
+#game.raid-duel .duel-ultimate-art .fx-crystalburst{bottom:0;transform:translateX(-50%);animation:duelCrystalRise 1.05s cubic-bezier(.14,.65,.26,1) both}
+@keyframes duelUltimateFade{0%,100%{opacity:0}13%,62%{opacity:1}}
+@keyframes duelRingExpand{from{scale:.4}to{scale:1.3}}
+@keyframes duelCrystalRise{0%{scale:.5 .1;opacity:0}25%,75%{scale:1 1;opacity:1}100%{scale:1.07 1.11;opacity:0}}
+@media(prefers-reduced-motion:reduce){#game.raid-duel .duel-ultimate-art>img{animation:none!important}}

@@ -116,7 +116,7 @@ function duelDamage(a,amount){
  const core=Math.min(amount,a.parts.core);a.parts.core-=core;boss.hp=Math.max(0,boss.hp-core);duelSyncParts(a);return core
 }
 function duelPartyHitFx(target){
- const fx=document.createElement('i');fx.className='duel-ai-hit-fx';
+ const fx=document.createElement('i');fx.className='duel-ai-hit-fx';fx.style.backgroundImage='url('+duelArt('fx-crystalburst')+')';
  fx.style.left=(target.x*100)+'%';fx.style.bottom=((1-ground+(target.z||0)+.055)*100)+'%';
  game.append(fx);setTimeout(()=>fx.remove(),420);
 }
@@ -349,8 +349,14 @@ function raidUltimate(){
  const a=abyssRun;if(!a||mode!=='running'||state.hp<=0||playerStunned()||elapsed<ultimateAt||a.clearPending||a.transitionAt)return false;
  const victims=a.crabs.filter(c=>Math.abs(c.x-x)<=.35&&Math.abs((c.z||0)-z)<=.48).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,ULTIMATE_TARGET_LIMIT),b=boss&&boss.x>=-.08&&boss.x<=1.08?boss:null;
  if(!b&&!victims.length){popup('공격 범위에 적이 없어요.','#fff0bd');return false}
- ultimateAt=elapsed+ULTIMATE_COOLDOWN;const fx=document.createElement('div');fx.className='ultimate-fx';fx.style.left=x*100+'%';fx.style.top=(ground-z-player.offsetHeight/game.clientHeight*.5)*100+'%';fx.innerHTML='<i></i><i></i><i></i><em></em>'+Array.from({length:12},(_,i)=>'<u style="--ray:'+i*30+'deg"></u>').join('')+'<strong>듐 이펙트!</strong>';game.append(fx);setTimeout(()=>fx.remove(),1050);
- for(const c of victims){if(a.kind)raidMinionHit(c,c.hp);else{const i=a.crabs.indexOf(c);if(i>=0){c.el.remove();a.crabs.splice(i,1);state.kills++}}}if(b&&boss===b)nativeAbyssDamage(ULTIMATE_DAMAGE);popup('듐 이펙트'+(victims.length?' · '+victims.length+'마리 처치':'')+(b?' · 보스 50 피해':'')+'!','#fff2ae');ui();return true;
+ ultimateAt=elapsed+ULTIMATE_COOLDOWN;
+ const fx=document.createElement('div');fx.style.left=x*100+'%';
+ if(a.kind==='duel'){
+  fx.className='duel-ultimate-art';fx.style.bottom=(1-ground+z)*100+'%';
+  for(const key of ['fx-ring','fx-crystalburst']){const im=new Image();im.src=duelArt(key);im.alt='';im.className=key;fx.append(im)}
+ }else{fx.className='ultimate-fx';fx.style.top=(ground-z-player.offsetHeight/game.clientHeight*.5)*100+'%';fx.innerHTML='<i></i><i></i><i></i><em></em>'+Array.from({length:12},(_,i)=>'<u style="--ray:'+i*30+'deg"></u>').join('')+'<strong>듐 이펙트!</strong>'}
+ game.append(fx);setTimeout(()=>fx.remove(),1050);
+ for(const c of victims){if(a.kind)raidMinionHit(c,c.hp);else{const i=a.crabs.indexOf(c);if(i>=0){c.el.remove();a.crabs.splice(i,1);state.kills++}}}if(b&&boss===b)nativeAbyssDamage(ULTIMATE_DAMAGE);if(a.kind!=='duel')popup('듐 이펙트'+(victims.length?' · '+victims.length+'마리 처치':'')+(b?' · 보스 50 피해':'')+'!','#fff2ae');ui();return true;
 }
 // All bosses share one head/ground-slam gate. Only a safe ground landing outside the body re-arms it.
 function raidUpdateStompLock(b,w,playerX,isGrounded,pw,bw,floorZ=0,now=Infinity){
