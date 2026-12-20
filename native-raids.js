@@ -29,12 +29,15 @@ function raidFitArt(key,r,h,w,H){
 function startNativeRaid(kind,difficulty='normal'){
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;clearBoss();clearNativeAbyssObjects();$('enemies').innerHTML='';$('stageHazards').innerHTML='';$('bossNotice').hidden=true;$('bossHud').hidden=true;document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove());show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty,abyssMode:true,mapStage:kind==='duel'?30:7,level:kind==='machine'?1:c.level||1,enhance:0};state.hp=stateHpCap(state);
+ // Isolate raid from the previous story dungeon: never allow its stage boss or hidden-boss plan to spawn here.
+ journey=false;stageBossWon=true;bossPlan=null;stageBossWonAt=0;shipAt=shipStart=null;journeyPending=0;journeyNextSpawn=Infinity;
  abyssRun={kind,difficulty:state.difficulty,phase:1,score:0,bossDamage:0,damageTaken:0,crabs:[],hazards:[],drops:[],nextDrop:1.4,revived:false,nextSkill:3,skill:0,crabAt:kind==='duel'?1.2:5,stompAt:0,transitionAt:0,completed:0,kills:0,originalPlatforms:platforms.map(p=>({...p})),nextUltimateAt:26,reverseUntil:0,reverseWarnUntil:0,nextMalfunctionAt:Infinity,liquidSpawnCount:0,liquidMutantMisses:0};
  if(typeof resetRareField==='function')resetRareField(true);resetSpirit();cam=0;runOpen=true;x=.22;z=vy=0;grounded=true;airJumpUsed=false;attackDirection=1;facing=dir=0;healAt=attackAt=0;elapsed=0;immuneUntil=1.3;regionShown=-1;
  const points=kind==='duel'?[[.08,.13,.20],[.28,.28,.13],[.50,.17,.18],[.72,.28,.13],[.90,.13,.20]]:kind==='machine'?[[.16,.12,.15],[.35,.24,.13],[.55,.35,.13],[.77,.14,.16],[.87,.30,.12]]:[];
  platforms.splice(0,platforms.length,...points.map(([x,z,w],i)=>({x,z,w,baseX:x,dx:0,amp:i%2?.026:.008,rate:.8+i*.06,sign:i%2?-1:1})));drawPlatforms();
- game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');if(kind==='duel'){const pre=new Image();pre.src=raidArt('duel-map');raidRegion();}
+ game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
  boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();grove=openGrove(true);
+ if(kind==='duel'){const pre=new Image();pre.src=raidArt('duel-map');regionShown=-1;raidRegion();game.style.backgroundImage='none';game.style.backgroundColor='#092f32';}
  resume(true);
 }
 
