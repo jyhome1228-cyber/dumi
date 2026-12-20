@@ -141,12 +141,12 @@ const VillageMissions=(()=>{
   return rows
  }
  function run(r,s,result,now){
-  if(!['cleared','dead'].includes(result)||s.fieldSession||!(s.mapStage>=0&&s.mapStage<=30))return
+  if(!['cleared','dead','hunt'].includes(result)||s.fieldSession||!(s.mapStage>=0&&s.mapStage<=30))return
   const q=state(r,now),wins=Number(result==='cleared'),kills=Math.max(0,Math.floor(s.kills||0))
   for(const p of [q.day,q.week]){p.wins+=wins;p.kills+=kills}
   if(r.firstForestQuest==='active'&&Number(s.mapStage)===0)r.firstForestQuest='done';
   const row=list(r,now)[0]
-  if(q.active&&row.id.startsWith('story:')&&row.stage===Number(s.mapStage)&&(!row.difficulty||row.difficulty===s.difficulty))q.count=Math.min(row.goal,q.count+(row.difficulty?1:wins))
+  if(!s.hunting&&q.active&&row.id.startsWith('story:')&&row.stage===Number(s.mapStage)&&(!row.difficulty||row.difficulty===s.difficulty))q.count=Math.min(row.goal,q.count+(row.difficulty?1:wins))
  }
  function act(r,id,storage,now){
   const row=list(r,now).find(x=>x.id===id)

@@ -463,7 +463,7 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='mobileAudio2',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3',revision]);
+ const revision='routes701',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -542,6 +542,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
+const huntOnly=linked&&!endless&&params.get('hunt')==='1',huntGoal=20
 const routeId=Number(params.get('stage')??0);
 if(!Number.isInteger(routeId)||routeId<0||routeId>30||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
@@ -586,7 +587,7 @@ levelTag.textContent='STAGE '+String(routeId).padStart(2,'0')
 const grade=document.createElement('strong')
 grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[difficulty]||'노멀'
 grade.dataset.run=difficulty
-levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
+levelTag.append(grade);mapTag.textContent=huntOnly?'사냥 0 / '+huntGoal:mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 art[0].src=new URL(art[0].src,location.href).href+'?v=sideview1';
 const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
@@ -630,8 +631,8 @@ for(let j=0;j<4;j++){
  spawn(a+(routeId===10&&j===0?495:360),floors[0],3);spawn(a+(routeId===10&&j===0?665:590),floors[0],2);spawn(a+815,floors[0],4)
  if(j!==1)spawn(a+1080,floors[0],bloom?4:3)
 }
-const arena=[5000,L,584];spawn(2630,[2220,2900,584],5);const mid=foes.at(-1)
-spawn(5560,arena,8);const finalBoss=foes.at(-1);let spores=[]
+const arena=[5000,L,584];if(!huntOnly)spawn(2630,[2220,2900,584],5);const mid=huntOnly?{hp:0,x:-9999}:foes.at(-1)
+if(!huntOnly)spawn(5560,arena,8);const finalBoss=huntOnly?{hp:1,max:1,x:-9999}:foes.at(-1);let spores=[]
 let reviveAt=0,healFree=0,freeCrystals=0
 if(endless){
  document.title='듀미 · 자유 필드'
@@ -843,7 +844,7 @@ function bossChase(e,target,dt){
  const speed=(e.i===5?178:156)*(e.enraged?1.18:1);
  return e.dir*Math.min(Math.abs(dist)-stop,speed*dt);
 }
-function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(huntOnly&&count>=huntGoal||e.hp<=0||e===finalBoss&&mid.hp>0)return;
  alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
@@ -876,7 +877,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0||e===f
  }else rewardBP=scatter(e)
  logBattleReward(rewardBP,count+1)
  if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
- e.fell=t;if(e.summoned)retiring.add(e);count++;if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly){mapTag.textContent='사냥 '+count+' / '+huntGoal;if(count>=huntGoal){finalBoss.hp=0;finalBoss.fell=t}}if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -2118,7 +2119,7 @@ function receiveHit(amount){
  if(p.hp<=0)protectFromDefeat()
 }
 let scorePhase='field';
-function updateScore(){
+function updateScore(){if(huntOnly)return;
  if(!linked||endless)return
  let next=scorePhase
  if(mid.hp>0){if(p.x>=2190||mid.hp<mid.max)next='mid'}
@@ -3035,7 +3036,7 @@ function updateHud(){
  if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss
- const active=e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=e===mid?'중간 보스':'최종 보스'
