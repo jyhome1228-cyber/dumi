@@ -137,3 +137,88 @@ function forestHitCap(max,i,grade,skill,level,stage,hits=1){
  const budget=max*forestHitFraction(i,grade,skill,level,stage);
  return Math.max(1,hits===1?Math.ceil(budget):Math.floor(budget/Math.max(1,hits)))
 }
+
+// Future region content: keep out of newMaps until every live route is validated.
+const dugnesPlan = {
+  "name": "듀그네스",
+  "subtitle": "낡은 기계의 숲",
+  "status": "planned",
+  "level": 20,
+  "maps": [
+    {
+      "name": "고철의 숲",
+      "stage": 31,
+      "level": 20,
+      "boss": "듀기어",
+      "status": "planned",
+      "mobs": [
+        {
+          "name": "고철듀미",
+          "src": "v2/scrap/2",
+          "fly": "v2/scrap/2",
+          "attack": "몸통 박치기"
+        },
+        {
+          "name": "볼트듀미",
+          "src": "v2/scrap/3",
+          "fly": "v2/scrap/3",
+          "attack": "점프 내려찍기"
+        },
+        {
+          "name": "기어듀미",
+          "src": "v2/scrap/4",
+          "fly": "v2/scrap/4",
+          "attack": "회전 돌진"
+        }
+      ],
+      "mid": {
+        "name": "듀스크랩",
+        "src": "v2/scrap/5",
+        "fly": "v2/scrap/5",
+        "attack": "집게팔 내려찍기 · 고철 투척"
+      },
+      "art": "v2/scrap/8.webp",
+      "bossAttack": "양팔 강타 · 톱니바퀴 발사 · 동력 폭주",
+      "routes": [
+        {
+          "id": "hunt",
+          "name": "몬스터 사냥",
+          "goal": 20
+        },
+        {
+          "id": "boss",
+          "name": "보스 도전",
+          "boss": "듀기어"
+        }
+      ]
+    },
+    {
+      "name": "증기의 공장",
+      "stage": 32,
+      "level": 22,
+      "boss": "듀포지",
+      "status": "planned"
+    },
+    {
+      "name": "잊혀진 조립소",
+      "stage": 33,
+      "level": 24,
+      "boss": "듀메가톤",
+      "status": "planned"
+    },
+    {
+      "name": "멈춰버린 시계탑",
+      "stage": 34,
+      "level": 26,
+      "boss": "듀크로노스",
+      "status": "planned"
+    },
+    {
+      "name": "기계듐의 심장",
+      "stage": 35,
+      "level": 28,
+      "boss": "듀그네스",
+      "status": "planned"
+    }
+  ]
+};
