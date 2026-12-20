@@ -223,6 +223,8 @@ function mountStreet(world,images,active,party){
  function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
  const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기']];
  root.innerHTML=`<style>
+${document.getElementById('fortune-close-skin')?.textContent || ''}
+
  :host{font:700 15px Pretendard,system-ui,sans-serif;color:#fff6d4;letter-spacing:-.03em;touch-action:none;user-select:none}
  *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}
  button:hover,button:focus-visible,.near{color:#fff4bf;background:linear-gradient(#0e995f,#07583c);outline:2px solid #ffe39c;outline-offset:1px}
@@ -1102,7 +1104,9 @@ const forestAlbum=(()=>{
    const title=draw?'소환대':'몬스터 도감'
    const exchange=!draw&&a?.pieces>=20
    d.setAttribute('aria-label',title)
-   root.innerHTML=`<style>*{box-sizing:border-box}
+   root.innerHTML=`<style>
+${document.getElementById('fortune-close-skin')?.textContent || ''}
+*{box-sizing:border-box}
 main{padding:0 8px 6px;text-align:center;font:600 14px/1.45 Pretendard,system-ui;color:#164431;letter-spacing:-.03em}
 header{display:flex;align-items:center;gap:8px;justify-content:space-between}
 header strong{width:min(46%,190px);height:58px;display:grid;place-items:center;padding-top:10px;font-size:19px;background:var(--dumi-plaque) center/100% 100% no-repeat}
@@ -1365,6 +1369,8 @@ button:disabled{opacity:.6}option{background:#143934}
   d.append(root);const ui=root.attachShadow({mode:'open'})
   d.style.cssText='width:min(450px,94vw);max-width:94vw;max-height:92dvh;overflow:auto;padding:0;border:2px solid #dab971;border-radius:20px;background:linear-gradient(145deg,#185344,#082b26);color:#fff6d4;box-shadow:0 20px 70px #001a18aa;touch-action:pan-y'
   ui.innerHTML=`<style>
+${document.getElementById('fortune-close-skin')?.textContent || ''}
+
   *{box-sizing:border-box}section{font:700 15px/1.45 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;text-align:center;padding:17px;background:transparent;color:#fff7dd}
   header,aside{display:flex;justify-content:space-between;align-items:center;gap:6px}header{font-size:20px;color:#ffe6a4}button{cursor:pointer;font:inherit;color:inherit;border-radius:10px;border:1px solid #bfa36c;background:#12382e;min-height:40px}header button{width:40px}header span{margin-left:auto;font-size:14px}
   main{isolation:isolate;position:relative;overflow:hidden;margin:14px 0 10px;padding:12px 4px;border:1px solid #608678;border-radius:14px;background:radial-gradient(ellipse at 50% 39%,#429779,#103e36 57%,#082923)}
