@@ -932,7 +932,6 @@ function openGrove(wreck=false){
   }
   const scroll=e.scrollTier?window.forestAlbum?.source(state.mapStage,e.scrollTier+1):null;
   const specialDrop=(id,chance)=>{if(!state.fieldSession||e.big||wreck||floorLoot.length>=16||Math.random()>=chance)return;const item=window.DumiMarket?.items?.find(o=>o.id===id);if(!item)return;const q=entity('glade-item instant-pickup',e.u,e.v,52,item.art);fitDrop(q,e);q.loot=item;q.expires=elapsed+24;q.readyAt=elapsed+.22;q.el.title=item.name;q.el.animate?.([{translate:'0 0'},{translate:'0 -42px'},{translate:'0 0'}],{duration:420});floorLoot.push(q)};
-  specialDrop('duel-guardian-ticket',.05);
   specialDrop('duel-guardian-ore',.002);
   const r=Math.random(),i=r<.08?5:r<.16?6:r<.21?13:r<.255&&scroll?15:-1;
   if(i<0||floorLoot.length>=16)return;
