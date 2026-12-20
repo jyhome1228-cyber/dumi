@@ -2100,11 +2100,11 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
 ;const DumiBag=(()=>{
  // Legacy generic scrolls are intentionally excluded from the live bag.
  const titles={}
- let panel=null,lastFocus,timer
+ let panel=null,lastFocus,timer,saleDismiss=null
  function collect(){return ''}
  function close(){
   if(!panel)return
-  clearInterval(timer);panel.close?.();panel.remove();panel=null;lastFocus?.focus?.()
+  clearInterval(timer);saleDismiss?.(false);panel.close?.();panel.remove();panel=null;lastFocus?.focus?.()
  }
  function open(extra=0){
   if(panel){close();return}
@@ -2120,7 +2120,7 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
    d.setAttribute('role','region')
    d.style.cssText+=';z-index:2147483646;inset:clamp(54px,20vh,150px) auto auto 12px;margin:0;width:min(310px,56vw);max-height:55dvh;pointer-events:auto'
    d.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();e.stopPropagation()}
-   d.onclick=()=>frame?.focus()
+   d.onclick=()=>{if(!saleDismiss)frame?.focus()}
   }
   ;(frame?.parentElement||document.body).append(d)
 
@@ -2151,9 +2151,56 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .grid{max-height:25dvh}.note{color:#b6dfd3}strong{color:#ffdf91}
   footer{padding:8px;font-size:11px;flex-wrap:wrap}footer b{font-size:15px}
   @media(max-height:520px){header,nav,article,footer{padding:3px 6px}section{display:none}.grid{max-height:14vh}.note{min-height:0;margin:2px;font-size:10px}strong{font-size:11px}button{padding:4px}}
-  </style><main><header>아이템 보관함<button aria-label="닫기">×</button></header><nav></nav><article><section></section><div class="grid"></div><div class="note"></div></article><footer>보유 BP <b></b><span></span></footer></main>`
+  /* Shared fortune-panel action treatment. */
+  main nav{margin:3px 6px 10px;padding:4px;background:#0a2c27;border:1px solid #52786b;border-radius:11px}
+  main nav button{color:#bad7c9;border:1px solid transparent;border-radius:8px}
+  main nav button.on{color:#ffe7a8;background:linear-gradient(#387767,#225447);border:1px solid #8eb5a4;box-shadow:inset 0 1px #bbdcc73d}
+  .bag-actions{display:flex;gap:6px;margin-top:8px}
+  .bag-actions button,.sale-ok{flex:1;min-height:40px;padding:7px 8px;font:800 12px/1.25 Pretendard,system-ui,sans-serif;border:1px solid #ffe5a2;border-radius:10px;color:#16382d;background:linear-gradient(#fff6c5,#ffdc75 52%,#eaaa40);box-shadow:inset 0 -2px #b97b32,0 2px #805632;touch-action:manipulation}
+  .bag-actions button.secondary{background:linear-gradient(#367766,#24564a 50%,#143b32);border-color:#8ab3a3;color:#fff2c7;box-shadow:inset 0 -2px #527e6d,0 2px #805632}
+  .bag-actions button:active,.sale-ok:active{filter:brightness(.93)}
+  .bag-actions button:focus-visible,.sale-ok:focus-visible{outline:2px solid #b1ffdf;outline-offset:2px}
+  .sale-pop{position:fixed;inset:0;margin:auto;width:min(318px,88vw);max-width:88vw;max-height:94dvh;box-sizing:border-box;overflow:auto;border:2px solid #c7ab64;border-radius:17px;background:linear-gradient(145deg,#195345,#0b3029);color:#fff5da;padding:17px;text-align:center;font:650 13px/1.4 Pretendard,system-ui,sans-serif;box-shadow:0 15px 45px #001c1c99;overscroll-behavior:contain}
+  .sale-pop:not([open]){display:none!important}
+  .sale-pop::backdrop{background:#041e1abf}
+  .sale-pop[open]{animation:sale-enter .22s ease-out both}
+  .sale-pop h2{color:#ffe6a1;font-size:21px;letter-spacing:-.035em;margin:0 0 12px;font-weight:850}
+  .sale-item{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;padding:10px;background:#0a2c28;border:1px solid #688b76;border-radius:11px;text-align:left}
+  .sale-item img{width:52px;height:52px;margin:0;object-fit:contain;filter:drop-shadow(0 3px 3px #001c18)}
+  .sale-item strong{font-size:14px;color:#fff1c9;overflow-wrap:anywhere}
+  .sale-item span{font-size:11px;color:#bedacf}
+  .sale-bp{padding:12px 0;margin-top:5px;color:#c3e3d5;font-size:12px}
+  .sale-bp b{display:block;font-size:26px;color:#ffdf8b;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
+  .sale-balance{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #77968866;padding:9px 0 12px;color:#c2dbcf;font-size:12px}
+  .sale-balance b{color:#ffe5a1;font-variant-numeric:tabular-nums}
+  .sale-ok{width:100%;font-size:14px}
+  @keyframes sale-enter{from{opacity:0;transform:scale(.97) translateY(5px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.sale-pop[open]{animation:none}}
+  @media(max-height:430px){.sale-pop{padding:10px}.sale-pop h2{font-size:17px;margin-bottom:7px}.sale-item{padding:5px;grid-template-columns:40px 1fr}.sale-item img{width:40px;height:40px}.sale-bp{padding:6px 0}.sale-bp b{font-size:22px}.sale-balance{padding:6px 0}.sale-ok{min-height:35px}}
+  </style><main><header>아이템 보관함<button aria-label="닫기">×</button></header><nav></nav><article><section></section><div class="grid"></div><div class="note"></div></article><footer>보유 BP <b></b><span></span></footer></main><dialog class="sale-pop" aria-modal="true" aria-labelledby="saleHeading"><h2 id="saleHeading">판매되었습니다.</h2><div class="sale-item"><img alt=""><div><strong></strong><span></span></div></div><div class="sale-bp">획득 BP<b></b></div><div class="sale-balance">보유 BP<b></b></div><button type="button" class="sale-ok">확인</button></dialog>`
   const find=s=>sh.querySelector(s),fmt=n=>n.toLocaleString('ko-KR')
   find('header button').onclick=close
+  const salePop=find('.sale-pop');
+  function showSale(o,quantity,bp){
+   if(saleDismiss)return;
+   const icon=salePop.querySelector('img');icon.src=o.art||'/assets/item-art/gem-0.webp';
+   salePop.querySelector('.sale-item strong').textContent=o.name;
+   salePop.querySelector('.sale-item span').textContent=fmt(quantity)+'개 판매';
+   salePop.querySelector('.sale-bp b').textContent='+'+fmt(bp)+' BP';
+   salePop.querySelector('.sale-balance b').textContent=fmt(records.bp||0)+' BP';
+   const entry=sh.activeElement;
+   saleDismiss=(restore=true)=>{
+    if(salePop.open){try{salePop.close()}catch{salePop.removeAttribute('open')}}
+    find('main').inert=false;saleDismiss=null;
+    if(restore)(entry?.isConnected?entry:find('.grid button')||find('header button'))?.focus({preventScroll:true})
+   };
+   salePop.querySelector('.sale-ok').onclick=()=>saleDismiss?.();
+   salePop.oncancel=e=>{e.preventDefault();e.stopPropagation();saleDismiss?.()};
+   find('main').inert=true;
+   try{salePop.showModal()}catch{salePop.setAttribute('open','')}
+   salePop.querySelector('.sale-ok').focus({preventScroll:true});
+   window.DumiAudio?.play('pickup');
+  }
   let items=[],current='전체',stamp='',selected
   function sync(){
    const pending=field?(frame?.contentWindow?.forestResult?.().bp??extra):live&&!state.fieldSession?(state.mobRolls||[]).reduce((a,b)=>a+b,0):0
@@ -2197,23 +2244,32 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
      if(o.duelRelic){
-      const row=document.createElement('div');row.style.cssText='display:flex;gap:5px;margin-top:6px';
-      const sell=document.createElement('button');sell.textContent='1개 판매 · '+fmt(o.price)+' BP';sell.style.cssText='background:#d8b66d;color:#18382f;flex:1;font-weight:bold';
-      sell.onclick=()=>{if(combat||!o.n)return;const next={...records,fieldBag:{...records.fieldBag},bp:Math.min(100000000,records.bp+o.price)};next.fieldBag[o.i]=Math.max(0,(next.fieldBag[o.i]||0)-1);if(!DumiRecords.save(gameStorage,next)){sell.textContent='저장 실패';return}Object.assign(records,next);sync();find('section').textContent=o.name+' 판매 완료 · +'+fmt(o.price)+' BP'};
-      const use=document.createElement('button');use.textContent='영구 능력치 적용';use.style.cssText='background:#58b99d;color:#102f28;flex:1;font-weight:bold';
+      const row=document.createElement('div');row.className='bag-actions';
+      const sell=document.createElement('button');sell.textContent='1개 판매 · '+fmt(o.price)+' BP';sell.className='';
+      sell.onclick=()=>{
+       if(combat||saleDismiss||!sell.isConnected||!(records.fieldBag?.[o.i]>0))return;
+       const before=Number(records.bp)||0;
+       if(before+o.price>100000000){sell.textContent='BP 보유 한도 초과';return}
+       const next={...records,fieldBag:{...records.fieldBag},bp:before+o.price};
+       next.fieldBag[o.i]--;
+       if(!DumiRecords.save(gameStorage,next)){sell.textContent='저장 실패';return}
+       Object.assign(records,next);const hud=document.getElementById('bpCount');if(hud)hud.textContent=fmt(next.bp);
+       sync();showSale(o,1,o.price);
+      };
+      const use=document.createElement('button');use.textContent='영구 능력치 적용';use.className='secondary';
       use.onclick=()=>{if(combat||!o.n){use.textContent='마을에서만 사용 가능';return}const next={...records,fieldBag:{...records.fieldBag}};next.fieldBag[o.i]=Math.max(0,(next.fieldBag[o.i]||0)-1);if(o.duelRelic==='ore')next.duelOreUsed=(next.duelOreUsed||0)+1;else next.duelSpiritstoneUsed=(next.duelSpiritstoneUsed||0)+1;if(!DumiRecords.save(gameStorage,next)){use.textContent='저장 실패';return}Object.assign(records,next);sync();find('section').textContent=o.name+' 사용 완료 · 영구 능력치 적용'};
       row.append(sell,use);note.append(row)
      }
      if(o.gem){
-      const row=document.createElement('div');row.style.cssText='display:flex;gap:5px;margin-top:6px'
+      const row=document.createElement('div');row.className='bag-actions'
       for(const count of o.n>1?[1,o.n]:[1]){
        const btn=document.createElement('button'),value=window.DumiTreasure.prices[o.gem]*count
-       btn.style.cssText='background:#ffdf8c;color:#153931;flex:1;font-weight:bold'
-       btn.textContent=(count===1?'1개':'전부')+' · '+fmt(value)+' BP로 교환'
+       btn.className=count===1&&o.n>1?'secondary':''
+       btn.textContent=(count===1?'1개':'전부')+' · '+fmt(value)+' BP 판매'
        btn.onclick=()=>{
-        if(!btn.isConnected)return
+        if(!btn.isConnected||saleDismiss)return
         if(!window.DumiTreasure.sell(o.gem,count)){btn.textContent='BP 한도 또는 저장 상태 확인';return}
-        sync();find('section').textContent=o.name+' · +'+fmt(value)+' BP'
+        sync();showSale(o,count,value)
        }
        row.append(btn)
       }
@@ -2233,7 +2289,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return
   if(e.code==='KeyI'||panel&&e.code==='Escape'){
    e.preventDefault();e.stopImmediatePropagation()
-   if(!e.repeat){if(panel)close();else if(mode==='forest-run')document.querySelector('dialog[open] iframe')?.contentWindow?.openFieldBag?.();else open()}
+   if(!e.repeat){if(saleDismiss)saleDismiss();else if(panel)close();else if(mode==='forest-run')document.querySelector('dialog[open] iframe')?.contentWindow?.openFieldBag?.();else open()}
   }else if(panel&&mode!=='running'&&mode!=='forest-run')e.stopImmediatePropagation()
  },true)
  const bp=document.querySelector('.bp-hud')
