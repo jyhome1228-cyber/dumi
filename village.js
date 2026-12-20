@@ -1767,6 +1767,41 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!busy&&btn.disabled)msg.textContent='BP가 부족해요'
   }
   btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5)
+  function drawAdvanced(){
+   if(!d.open||busy)return;
+   if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
+   if(!Number.isSafeInteger(records.bp)||records.bp<50000){msg.textContent='고급 소환에는 50,000 BP가 필요해요.';return sync()}
+   const copy={...records,bp:records.bp-50000,fieldBag:{...(records.fieldBag||{})},fieldSeen:{...(records.fieldSeen||{})},mobAlbum:{...(records.mobAlbum||{})}};
+   const roll=Math.floor(Math.random()*10000);let kind,name,art='',note='';
+   if(roll<100){kind='원석';name='듀엘 수호의 원석';DumiRecords.addItem(copy,'duel-guardian-ore',1);note='초희귀 보상 · 공격력 +10 / 방어력 +5 / 최대 HP +1,500'}
+   else if(roll<1100){
+    kind='보스';const hit=DumiGuardians.drawBoss(copy,Math.random);
+    if(hit==='full'){kind='BP';name='+50,000 BP';copy.bp=Math.min(100000000,copy.bp+50000);note='보유 한도 · BP 대체 보상'}
+    else{const [type,id]=hit.split(':');const g=DumiGuardians.info(copy,id);name=g?.name||'보스 수호자';art=g?.art||'';note=type==='duplicate'?'중복 보상 · BP 지급':'보스 도감 신규 등록'}
+   }
+   else if(roll<3100){
+    kind='일반 몬스터';const mob=pool[Math.floor(Math.random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};name=mob.name;art=mob.art;
+    if(entry.owned)note=duplicateNote(rewardDuplicateMonster(copy));else{entry.owned=true;note='몬스터 도감 신규 등록'}copy.mobAlbum[mob.id]=entry
+   }
+   else if(roll<6100){
+    kind='소환서';const mob=pool[Math.floor(Math.random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};entry.tries++;copy.mobAlbum[mob.id]=entry;name=mob.name+' 소환서';art=mob.art;note='소환대에서 사용할 수 있는 전용 소환서 1장'
+   }
+   else if(roll<9500){
+    kind='BP';const r=Math.random();const amount=r<.75?100+Math.floor(Math.random()*401):r<.96?500+Math.floor(Math.random()*501):1000+Math.floor(Math.random()*4001);
+    copy.bp=Math.min(100000000,copy.bp+amount);name='+'+amount.toLocaleString('ko-KR')+' BP';note='고급 소환 보너스 · 보유 BP에 추가'
+   }
+   else{
+    kind='희귀 보석';const gems=DumiMarket.items.filter(o=>o.tier>=2&&!o.boss);const gem=gems[Math.floor(Math.random()*gems.length)];
+    DumiRecords.addItem(copy,gem.id,1);name=gem.name;art=gem.art;note='희귀 강화 재료 · 아이템 보관함에서 판매 가능'
+   }
+   const publish=DumiRecords.stageReward(gameStorage,records,copy);
+   if(!publish){msg.textContent='저장 실패 · BP를 차감하지 않았어요.';return}
+   busy=true;sync();box.className='revealed premium-result';box.dataset.tier=kind==='원석'||kind==='보스'?'boss':kind==='일반 몬스터'?'mob':'jackpot';figure.hidden=false;batch.hidden=true;figure.replaceChildren();
+   if(art){const im=new Image();im.src=art;im.alt=name;figure.append(im)}
+   else{const mark=document.createElement('span');mark.textContent=kind==='원석'?'✦':kind==='보스'?'♛':kind==='BP'?'BP':'◆';mark.style.cssText='font-size:76px;color:#8ff4e4;text-shadow:0 0 28px #54e9db';figure.append(mark)}
+   q('b').textContent='✦ 고급 소환 결과';q('strong').textContent=name;q('small').textContent=kind+' · '+note;premium.textContent='결과 확인 중…';sparks(kind==='원석'||kind==='보스'?72:32);window.DumiAudio?.play(kind==='원석'||kind==='보스'?'prize-legend':'gift-fever');
+   setTimeout(()=>{publish();busy=false;premium.textContent='고급 소환 · 50,000 BP';sync();q('header span').textContent=records.bp.toLocaleString('ko-KR')+' BP'},950)
+  }
   function drawCount(n){
    if(!d.open)return;if(busy){finish?.();return}
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
