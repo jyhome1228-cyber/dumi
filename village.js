@@ -1226,9 +1226,9 @@ const forestAlbum=(()=>{
   d.prepend(host);d.scrollTop=0
   window.DumiAudio?.play('gift-chain')
  }
- const duplicateMonsterBP=1000,maxMonsterBP=100000000;
+ const duplicateMonsterBP=20000,maxMonsterBP=100000000;
  function rewardDuplicateMonster(copy){const before=Math.max(0,Math.min(maxMonsterBP,Number(copy.bp)||0));copy.bp=Math.min(maxMonsterBP,before+duplicateMonsterBP);return copy.bp-before}
- const duplicateNote=amount=>amount===duplicateMonsterBP?'중복 소환 · +1,000 BP 지급':amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급 (보유 한도 1억 BP)':'중복 소환 · BP 보유 한도 도달';
+ const duplicateNote=amount=>amount===duplicateMonsterBP?'중복 소환 · +20,000 BP 지급':amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급 (보유 한도 1억 BP)':'중복 소환 · BP 보유 한도 도달';
  function setInfo(m,pic){
   const team=sets.find(group=>group.includes(m))
   if(!team)return ''
@@ -1684,7 +1684,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    main[data-tier=boss] i{animation-duration:1.65s}
    @keyframes arrival{0%{transform:scale(.36);filter:brightness(0)}30%{transform:scale(.94);filter:brightness(.12)}53%{transform:scale(1.12);filter:brightness(1.65)}100%{transform:scale(1);filter:brightness(1)}}
   }
-  footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}footer button.premium-draw{grid-column:1/-1;background:linear-gradient(110deg,#6a4c91,#244f61 55%,#8c6530);border:1px solid #e6cb8d;color:#fff0c2;box-shadow:inset 0 0 0 2px #ffffff20,0 0 18px #76dcd733}footer button.premium-draw:disabled{opacity:.45}
   footer button{padding:6px 2px;font-size:clamp(12px,3.6vw,15px);min-width:0}
   footer button:first-child{background:linear-gradient(#327460,#17493f);color:#fff6d2;border-color:#8bb8a8}
   .batch[hidden],main figure[hidden]{display:none!important}
@@ -1724,7 +1724,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
-  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button></footer><p role="status"></p>
+  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw">고급 소환 · 50,000 BP</button></footer><p role="status"></p>
   <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1740,7 +1740,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     box.append(s)
    }
   }
-  const five=q('footer button:last-child')
+  const five=q('footer button:nth-child(2)'),premium=q('footer button.premium-draw')
   const batch=document.createElement('div')
   batch.className='batch';batch.hidden=true;box.append(batch)
   function revealBatch(prizes){
@@ -1763,10 +1763,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   function sync(){
    q('header span').textContent=(records.bp||0).toLocaleString('ko-KR')+' BP'
-   btn.disabled=busy||!(records.bp>=1000);five.disabled=busy||!(records.bp>=5000)
+   btn.disabled=busy||!(records.bp>=1000);five.disabled=busy||!(records.bp>=5000);premium.disabled=busy||!(records.bp>=50000)
    if(!busy&&btn.disabled)msg.textContent='BP가 부족해요'
   }
-  btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5)
+  btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5);premium.onclick=drawAdvanced
   function drawAdvanced(){
    if(!d.open||busy)return;
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
