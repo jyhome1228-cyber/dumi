@@ -63,7 +63,7 @@ function startNativeRaid(kind,difficulty='normal'){
  game.classList.add('abyss-native','raid-native','raid-'+kind);document.body.classList.add('abyss-native-run');
  boss=null;rushReadyAt=0;if(kind==='machine')prepareRideArt();
  if(kind==='duel'){game.classList.remove('in-grove','in-wreck');document.querySelectorAll('.glade,.glade-status').forEach(el=>el.remove());grove=null;}else grove=openGrove(true);
- if(kind==='duel'){preloadDuelArt();regionShown=-1;raidRegion();const sky=$('regionSky');sky.hidden=false;sky.style.backgroundImage='url("'+duelArt('sanctuary-art')+'")';sky.style.backgroundSize='100% 114%';sky.style.backgroundPosition='center top';sky.style.zIndex='0';game.style.backgroundImage='none';game.style.backgroundColor='#092f32';game.classList.add('raid-duel');}
+ if(kind==='duel'){preloadDuelArt();regionShown=-1;raidRegion();game.classList.add('raid-duel');}
  resume(true);
 }
 
@@ -105,7 +105,7 @@ function duelTickParty(a,dt,w,h){
 }
 function duelCleanup(a){a?.party?.forEach(p=>p.el.remove());a?.partUI?.remove();document.getElementById('duelRaidParts')?.remove()}
 
-function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+(a.kind==='duel'?duelArt('sanctuary-art'):raidArt(a.kind+'-map'))+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}
+function raidRegion(){const a=abyssRun;if(regionShown==='raid-'+a.kind)return;regionShown='raid-'+a.kind;const el=$('regionSky');el.hidden=false;el.className='region-sky abyss-sky raid-sky';el.style.backgroundImage='url("'+(a.kind==='duel'?regionScene(30):raidArt(a.kind+'-map'))+'")';el.innerHTML='';el.style.removeProperty('--abyss-dim');el.style.removeProperty('--abyss-descent');}
 function raidSpawnBoss(id,hp){
  const a=abyssRun;hp=raidMaxHP(hp);const names={gear:'듀기어',armor:'듀아머',machine:'듀메카',giant:'듀골리앗',liquid:'변종 액체 듀미',duel:'듀엘의 수호자'};
  const el=document.createElement('div');el.className='hidden-boss abyss-native-boss raid-boss raid-boss-'+id+' abyss-emerging';if(id==='duel'){renderDuelArt(el)}else{const im=document.createElement('img');im.src=raidArt(id);im.alt=names[id];el.append(im)}$('enemies').append(el);
