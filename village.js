@@ -128,15 +128,24 @@ function mountHiddenEventBoard(root,signal){
  const makeRaidNickname=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';let name='';do{name=Array.from({length:7+Math.floor(Math.random()*2)},()=>chars[Math.floor(Math.random()*chars.length)]).join('')}while((window.DumiRaidRecruitNames||[]).includes(name));return name};window.DumiRaidRecruitNames=[makeRaidNickname(),makeRaidNickname(),makeRaidNickname()];const recruit=document.createElement('dialog');recruit.id='bossRaidRecruit';recruit.innerHTML='<h3>듀엘의 수호자</h3><div class="recruit-status">팀원 모집 중...</div><p>레이드에 참가할 듀미를 모으고 있어요.</p><div class="recruit-team">'+[0,1,2,3].map((v)=>'<div class="recruit-member"><img alt="" src="'+(window.DumiCollection?.image?.(0,1,'green')||'assets/dumi/forest0.webp')+'"><b>'+(v===0?'나':window.DumiRaidRecruitNames[v-1])+'</b><div>'+(v===0?'플레이어':'참가 대기')+'</div></div>').join('')+'</div><div class="recruit-progress"><i></i></div>';root.append(recruit)
  let recruitTimers=[];
  function clearRecruitTimers(){recruitTimers.forEach(clearTimeout);recruitTimers=[]}
- raidTrigger.onclick=()=>{
+ const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.innerHTML='<h3>듀엘의 수호자</h3><p class="raid-intro">고대 성역에 잠든 거대한 수호신을 공략하는 최상위 4인 AI 레이드입니다.</p><div class="raid-info-art"><img src="assets/raids/duel.svg" alt="듀엘의 수호자"></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>나 + AI 듀미 3마리</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span>입장권 1장</span></div></div><p>필드에서 일반 몬스터를 처치해 <b>듀엘의 수호자 입장권</b>을 찾아보세요. 입장권은 몬스터 처치 시 5% 확률로 등장합니다.</p><p>왕관·양손·유적 링을 차례로 파괴하면 중앙 코어가 노출됩니다. 파츠별 공격 패턴을 피하고 코어를 공략하세요.</p><p class="raid-ticket-count"></p><button type="button" class="raid-start" data-raid-start>레이드 시작하기</button><button type="button" class="close-raid" data-raid-close>돌아가기</button>';root.append(raidInfo);
+ const ticketId='duel-guardian-ticket';
+ function raidTicketCount(){return Math.max(0,Math.floor(Number(records.fieldBag?.[ticketId])||0))}
+ function updateRaidEntry(){const count=raidTicketCount();raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small><small class="raid-ticket-balance">입장권 '+count+'장 보유</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=count<1;start.textContent=count>0?'레이드 시작하기':'입장권이 필요합니다'}raidInfo.querySelector('.raid-ticket-count').textContent='보유 입장권　'+count+'장'}
+ function beginRecruit(){
   if(recruit.open)return;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent='팀원 모집 중...';
   const members=[...recruit.querySelectorAll('.recruit-member')],bar=recruit.querySelector('.recruit-progress i');
   members.forEach((m,i)=>{m.classList.toggle('active',i===0);m.lastElementChild.textContent=i===0?'참가 완료':'참가 대기'});
   bar.style.width='25%';recruit.showModal();
   for(let i=1;i<4;i++)recruitTimers.push(setTimeout(()=>{members[i].classList.add('active');members[i].lastElementChild.textContent='참가 완료';bar.style.width=((i+1)*25)+'%'},i*650));
   recruitTimers.push(setTimeout(()=>{recruit.querySelector('.recruit-status').textContent='모집 완료!';recruit.querySelector('p').textContent='4명의 듀미가 모두 모였어요. 레이드를 시작합니다.'},2700));
-  recruitTimers.push(setTimeout(()=>{recruit.close();const start=window.startNativeRaid;if(typeof start!=='function'){alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
- };
+  recruitTimers.push(setTimeout(()=>{recruit.close();if(raidTicketCount()<1){alert('입장권이 없어 레이드를 시작할 수 없습니다.');updateRaidEntry();return}const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};copy.fieldBag[ticketId]=raidTicketCount()-1;if(!DumiRecords.save(gameStorage,copy)){alert('입장권을 사용할 수 없어요. 저장 후 다시 시도해 주세요.');updateRaidEntry();return}Object.assign(records,copy);window.DumiRaidTicketAuthorized=true;updateRaidEntry();const start=window.startNativeRaid;if(typeof start!=='function'){window.DumiRaidTicketAuthorized=false;alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
+ }
+ raidTrigger.onclick=()=>{updateRaidEntry();raidInfo.showModal()};
+ raidInfo.querySelector('[data-raid-close]').onclick=()=>raidInfo.close();
+ raidInfo.querySelector('[data-raid-start]').onclick=()=>{if(raidTicketCount()<1){updateRaidEntry();return}raidInfo.close();beginRecruit()};
+ raidInfo.addEventListener('cancel',()=>{});
+ updateRaidEntry();
  recruit.addEventListener('cancel',clearRecruitTimers);
  recruit.addEventListener('close',clearRecruitTimers);
  function refresh(){
@@ -169,6 +178,17 @@ function mountHiddenEventBoard(root,signal){
   #bossRaidInfo p{margin:7px 0;color:#d5eee1}
   #bossRaidInfo button{width:100%;min-height:48px;margin-top:10px;border:1px solid #e2cb8e;border-radius:10px;background:linear-gradient(#2a866f,#125342);color:#fff2c8;font-weight:900}
   #bossRaidInfo button.close-raid{background:#17463e;border-color:#688f80}
+  #bossRaidInfo .raid-intro{font-size:15px;font-weight:800;color:#fff0c3}
+  #bossRaidInfo .raid-info-art{height:155px;margin:12px 0;border:1px solid #6aa99a;border-radius:12px;background:radial-gradient(circle,#277a70,#0b302a);display:grid;place-items:center;overflow:hidden}
+  #bossRaidInfo .raid-info-art img{width:100%;height:100%;object-fit:contain}
+  #bossRaidInfo .raid-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+  #bossRaidInfo .raid-info-grid>div{padding:9px;border:1px solid #527e70;border-radius:8px;background:#082f2a}
+  #bossRaidInfo .raid-info-grid b,#bossRaidInfo .raid-info-grid span{display:block}
+  #bossRaidInfo .raid-info-grid b{font-size:11px;color:#a6d6c6}
+  #bossRaidInfo .raid-info-grid span{font-size:13px;color:#fff0c3;font-weight:850}
+  #bossRaidInfo .raid-ticket-count{padding:10px;background:#092e28;border:1px solid #6eaa91;border-radius:8px;color:#ffe4a1;font-weight:900}
+  #bossRaidInfo button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+  .boss-raid-entry .raid-ticket-balance{color:#ffe5a0;font-weight:900}
   @media(max-width:420px){#hiddenEventInfo{padding:12px}#hiddenEventInfo .ev-card{gap:8px;padding:9px}#hiddenEventInfo .ev-head{font-size:17px}}
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
   <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+

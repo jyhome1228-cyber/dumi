@@ -27,6 +27,8 @@ function raidFitArt(key,r,h,w,H){
  return {r:px/(2*w),h:px/ratio/H};
 }
 function startNativeRaid(kind,difficulty='normal'){
+ if(kind==='duel'&&!window.DumiRaidTicketAuthorized){popup('듀엘의 수호자 입장권이 필요합니다.','#ffe5a0');return}
+ if(kind==='duel')window.DumiRaidTicketAuthorized=false;
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;clearBoss();clearNativeAbyssObjects();$('enemies').innerHTML='';$('stageHazards').innerHTML='';$('bossNotice').hidden=true;$('bossHud').hidden=true;document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove());show('ready');const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty,abyssMode:true,mapStage:kind==='duel'?30:7,level:kind==='machine'?1:c.level||1,enhance:0};state.hp=stateHpCap(state);
  // Isolate raid from the previous story dungeon: never allow its stage boss or hidden-boss plan to spawn here.
