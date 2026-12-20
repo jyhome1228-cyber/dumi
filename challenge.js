@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const W=1280,H=720,G=596,JG=H*.857,JGRAV=H*2.25,JUMP=H*1.04,PLAYER_W=74*root.DumiRules.actorScale,HOUR=3600000, types=['abyss','journey','catch',...Object.keys(root.DumiRaids||{})], A={...(root.DumiChallengeArt||{}),...(root.DumiAbyssArt||{})}, keynames={abyss:'심연의 듀라켄',journey:'듀미의 여행',catch:'보물 뽑기'};
-const raids=root.DumiRaids||{},unitFor=k=>raids[k]?' 점':k==='abyss'?' 피해':' m';for(const [k,v] of Object.entries(raids)){keynames[k]=v.name;A[k+'Banner']='assets/raids/'+k+'-banner-v114.webp'}
+const raids=root.DumiRaids||{},unitFor=k=>raids[k]?' 점':k==='abyss'?' 피해':' m';for(const [k,v] of Object.entries(raids)){keynames[k]=v.name;A[k+'Banner']=k==='duel'?'assets/raids/duel-banner.svg':'assets/raids/'+k+'-banner-v114.webp'}
 A.catchBanner='assets/catch-banner.webp';A.seaLegacy=root.DumiChallengeArt?.sea;A.wreckLegacy=root.DumiChallengeArt?.wreck;
 const limit=k=>k==='journey'?10:k==='catch'?5:2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), integer=(v,max=1e8)=>clamp(Math.floor(Number(v)||0),0,max);
