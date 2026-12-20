@@ -1448,6 +1448,21 @@ button:disabled{opacity:.6}option{background:#143934}
   @media(prefers-reduced-motion:no-preference){.batch>div{animation:deal .32s backwards ease-out}@keyframes deal{from{opacity:0;transform:translateY(12px) scale(.9)}}}
   @media(max-width:640px),(max-height:480px){.batch{grid-template-columns:1fr;gap:4px}.batch>div{display:grid;grid-template-columns:46px 1fr;text-align:left;gap:0 7px;padding:4px 7px}.batch img{height:44px;grid-row:1/4}.batch span:nth-child(3){font-size:13px}.batch span{font-size:10px}.multi>strong,.multi>small{display:none}}
   @media(max-height:480px) and (min-width:600px){.batch{grid-template-columns:repeat(5,minmax(0,1fr))}.batch>div{display:flex;text-align:center}}
+  main.spotlight{border:2px solid var(--glow);box-shadow:inset 0 0 30px #11032388,0 0 17px color-mix(in srgb,var(--glow) 35%,transparent)}
+  main.spotlight figure{height:clamp(94px,31dvh,240px);margin:12px 0;isolation:isolate}
+  main.spotlight figure:before{border:5px double var(--glow);outline:1px dashed #fff8;outline-offset:8px;box-shadow:0 0 28px var(--glow),inset 0 0 24px var(--glow)}
+  main.spotlight figure:after{content:'';position:absolute;z-index:-2;height:190%;aspect-ratio:1;inset:auto;background:repeating-conic-gradient(var(--glow) 0deg,transparent 5deg 15deg);opacity:.55;mask-image:radial-gradient(black 15%,transparent 66%)}
+  main.spotlight>b,main.spotlight>strong,main.spotlight>small{position:relative;z-index:2;text-shadow:0 2px 5px #23092f}
+  main.spotlight>strong{font-size:clamp(19px,5vw,28px)}
+  .batch>div[data-kind="보스"]{--edge:#ffdf79;background:radial-gradient(ellipse at top,#ad6a20,#411532 80%)}
+  .batch>div[data-kind="일반 몬스터"]{--edge:#e0b2ff;background:radial-gradient(ellipse at top,#8449be,#21143e 80%)}
+  .batch>div:is([data-kind="보스"],[data-kind="일반 몬스터"]){border:2px solid var(--edge);box-shadow:inset 0 0 16px color-mix(in srgb,var(--edge) 32%,transparent)}
+  .batch>div[data-kind] span:nth-child(2){color:var(--edge,#ffe793)}
+  @media(prefers-reduced-motion:no-preference){
+   .spotlight figure img{animation:rareRise 1.25s both}
+   @keyframes rareRise{0%{opacity:0;transform:translateY(22%) scale(.5);filter:brightness(0)}25%{opacity:1;filter:brightness(.1)}43%{filter:brightness(2.3) drop-shadow(0 0 16px white);transform:scale(1.13)}80%{transform:scale(.98)}}
+  }
+  @media(max-height:500px){main.spotlight figure{margin:3px 0;height:90px}}
   </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
@@ -1476,7 +1491,7 @@ button:disabled{opacity:.6}option{background:#143934}
     const card=document.createElement('div'),pic=new Image(),label=document.createElement('span'),title=document.createElement('span'),desc=document.createElement('span')
     const fallback=images[kind==='꽝'?2:kind==='소환서'?3:1].src
     pic.alt='';pic.onerror=()=>{pic.onerror=null;pic.src=fallback};pic.src=art||fallback
-    label.textContent=kind==='BP'&&win?'대박!':kind;title.textContent=name;desc.textContent=note
+    label.textContent=kind==='보스'?'✦ 보스 · 1%':kind==='일반 몬스터'?'✧ 몬스터 · 3%':kind==='BP'&&win?'대박!':kind;title.textContent=name;desc.textContent=note
     card.dataset.kind=kind;card.className=win?'won':'';card.style.animationDelay=(i*95)+'ms'
     card.append(pic,label,title,desc);batch.append(card)
     q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
@@ -1520,25 +1535,42 @@ button:disabled{opacity:.6}option{background:#143934}
    finish=()=>{
     if(!finish)return
     finish=null;clearTimeout(timer)
-    box.className='revealed';box.dataset.tier=tier
+    box.className=index&&n===1?'spotlight':'revealed';box.dataset.tier=tier
+    if(!index||n===5){
     const fallback=images[tier==='empty'?2:tier==='scroll'?3:1]
     if(art&&(!portrait.complete||portrait.naturalWidth)){
      portrait.onerror=()=>{if(portrait.isConnected)figure.replaceChildren(fallback)}
      figure.replaceChildren(portrait)
      if(tier==='scroll'){const seal=images[3].cloneNode();seal.className='seal';figure.append(seal)}
     }else figure.replaceChildren(fallback)
-    q('b').textContent=({boss:'보스 등장',mob:'몬스터 등장',coin:'BP 획득',jackpot:'황금 보물상자',scroll:'소환서 획득',empty:'빈 보물상자'})[tier]
+    q('b').textContent=({boss:'✦ 보스 등장 · 1%',mob:'✧ 몬스터 등장 · 3%',coin:'BP 획득',jackpot:'황금 보물상자',scroll:'소환서 획득',empty:'빈 보물상자'})[tier]
     q('strong').textContent=tier==='empty'?'이번에는 꽝이에요':name
     q('small').textContent=note
+    }
     q('aside').children[['보스','일반 몬스터','소환서','BP','꽝'].indexOf(kind)].classList.add('hit')
     if(n===5)revealBatch(prizes)
-    sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
-    play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
+    if(!index)sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
+    if(!index)play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
     sync();btn.textContent='1회 · 1,000 BP';btn.disabled=true
-    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:rare?1000:n===5?800:600)
+    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:index?250:rare?1000:n===5?800:600)
+   }
+   const highlights=prizes.filter(p=>rank(p)>=4)
+   for(const p of highlights)if(p[2])new Image().src=p[2]
+   let index=0
+   function spotlight(){
+    const [type,title,src,detail]=highlights[index++],boss=type==='보스'
+    box.className='spotlight';box.dataset.tier=boss?'boss':'mob'
+    const img=new Image();img.alt=title;img.onerror=()=>{img.onerror=null;img.src=images[1].src};img.src=src||images[1].src
+    figure.replaceChildren(img)
+    q('b').textContent=(boss?'✦ 1% · 보스 등장 ✦':'✧ 3% · 몬스터 등장 ✧')+(highlights.length>1?'  '+index+' / '+highlights.length:'')
+    q('strong').textContent=title;q('small').textContent=detail
+    void box.offsetWidth
+    box.classList.add('revealed');sparks(boss?68:43);play(boss?'prize-legend':'forge-win')
+    d.scrollTop=0
+    timer=setTimeout(index<highlights.length?spotlight:finish,boss?2600:2100)
    }
    if(reduce){finish();return}
-   btn.disabled=false;play('prism-open');timer=setTimeout(finish,1150)
+   btn.disabled=false;play('prism-open');timer=setTimeout(rare?spotlight:finish,1150)
   }
   q('header button').onclick=()=>{if(busy){finish?.();return}d.close()}
   d.oncancel=e=>{if(busy){e.preventDefault();finish?.()}}
