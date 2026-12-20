@@ -92,7 +92,13 @@ nav article small{margin:0;display:flex;justify-content:space-between;color:#ffd
 nav article small span{color:#fff6db}
 nav article>span{font-size:11px;color:#b6e4ce}
 nav #rank{margin:2px 0 0;border-top:1px solid #ffffff26;padding-top:7px}
-nav #xpTrack{margin:0;height:6px}
+nav #xpTrack{margin:0;height:5px}
+nav #rank b{font-size:12px;white-space:nowrap;line-height:1.2}
+nav #rank span{display:block;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums}
+nav #rank{gap:5px}
+@media(max-width:850px),(max-height:510px){nav #rank b{font-size:10px;padding:2px 4px}nav #rank span{font-size:9px}}
+@media(max-width:360px){body.mobile-battle nav #rank{flex-wrap:wrap}body.mobile-battle nav #rank span{margin-left:0}}
+
 #guide kbd{font:inherit;color:#ffe6a0;padding:2px 5px;border-radius:4px;background:#ffffff15;border:1px solid #fff3}
 #guide span{white-space:nowrap;display:inline-block;margin:3px 5px}
 @media(min-width:1061px) and (min-height:511px) and (pointer:fine){#guide{background:#092822ed;border:1px solid #dbca8b66;border-radius:9px;padding:6px 8px;font-size:clamp(11px,.85vw,13px);max-width:85%}}
@@ -182,7 +188,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 </style>
 <div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
-<aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
+<aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="게임 소리 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 보스 궁극기</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button type="button" id="huntDesktop" aria-pressed="false" aria-label="자동 사냥 꺼짐">자동 사냥 <span class="auto-state">OFF</span></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 또는 대각선 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
@@ -213,7 +219,12 @@ body.mobile-battle>aside{top:max(8px,env(safe-area-inset-top));right:var(--safe-
 body.mobile-battle>aside button{min-width:44px;min-height:44px;height:44px;padding:0 8px;font-size:12px;border-radius:9px}
 body.mobile-battle>aside #fieldBagBtn{font-size:0}
 body.mobile-battle>aside #fieldBagBtn::after{content:"가방";font-size:12px}
-#battleMusic{display:none}
+#battleMusic[hidden]{display:none!important}
+#battleMusic:not([hidden]){display:flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(#286456,#103b31);border-color:#c6b37b;color:#fff3cc}
+#battleMusic[aria-pressed="false"]{background:#142d2bea;border-color:#8d947e;color:#d2cfbd}
+#battleMusic b{white-space:nowrap}
+body:not(.mobile-battle) #battleMusic b:before{content:"소리 "}
+body.mobile-battle #battleMusic b{font-size:10px}
 body.mobile-battle>aside #battleMusic:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;min-width:52px;padding:0 6px;background:linear-gradient(#226046,#103b31);border-color:#a3d5a8;color:#f9f6db}
 #battleMusic span{font-size:19px;line-height:1;color:#e9d79e}
 #battleMusic b{font-size:10px;line-height:1}
@@ -515,7 +526,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='duelDailySacred1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2',revision]);
+ const revision='seasonalHUD2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -549,49 +560,26 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
 const practiceVisit=linked&&frameElement?.visitPractice===true;
-// Reuse the lobby audio mixer: music volume changes do not affect combat SFX.
+// One master mute for all game audio, without changing individual mixer levels.
 (function bindBattleMusic(){
  try{
- const button=$('#battleMusic');
- if(!linked||!parent.DumiAudio)return;
- const volume=parent.document.getElementById('settingsMusic');
- if(!volume)return;
- const audio=parent.DumiAudio,volumeKey='dumi-battle-music-volume';
- // Touches in an iframe do not bubble to the parent. Resume its single mixer
- // directly from the battle gesture, preserving one soundtrack across scenes.
- const onGesture=e=>{if(!e.target?.closest?.('#battleMusic'))audio.unlock(e)};
- for(const e of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,onGesture,{capture:true,passive:true});
- let lastVolume=52;
- try{const stored=Number(localStorage.getItem(volumeKey));if(stored>0&&stored<=100)lastVolume=stored}catch{}
- function sync(){
-  const v=Number(volume.value);
-  if(v>0)lastVolume=v;
-  const on=v>0&&!audio.muted();
-  button.setAttribute('aria-pressed',String(on));
-  const status=audio.musicState?.()||(audio.contextState?.()==='running'?'playing':'blocked'),retry=on&&(status==='blocked'||status==='retry');
-  button.title=retry?'배경음악 재생':on?'배경음악 끄기':'배경음악 켜기';
-  button.setAttribute('aria-label',button.title);
-  button.querySelector('b').textContent=retry?'재생':on&&status==='loading'?'…':on?'ON':'OFF';
- }
- button.hidden=false;sync();
- button.addEventListener('click',e=>{
-  const v=Number(volume.value),on=v>0&&!audio.muted(),status=audio.musicState?.()||(audio.contextState?.()==='running'?'playing':'blocked');
-  if(on&&(status==='blocked'||status==='retry')){audio.unlock(e);sync();button.blur();return}
-  if(on){
-   lastVolume=v;try{localStorage.setItem(volumeKey,String(v))}catch{}
-   volume.value=0;
-  }else{
-   if(v===0)volume.value=lastVolume;
-   if(audio.muted())audio.toggle(e);
+  const button=$('#battleMusic');
+  if(!linked||!parent.DumiAudio)return;
+  const audio=parent.DumiAudio;
+  const onGesture=e=>{if(!e.target?.closest?.('#battleMusic'))audio.unlock(e)};
+  for(const e of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(e,onGesture,{capture:true,passive:true});
+  function sync(){
+   const on=!audio.muted();
+   button.setAttribute('aria-pressed',String(on));
+   button.title=on?'게임 소리 끄기':'게임 소리 켜기';
+   button.setAttribute('aria-label',button.title);
+   button.querySelector('b').textContent=on?'ON':'OFF';
   }
-  volume.dispatchEvent(new parent.Event('input',{bubbles:true}));
-  audio.unlock(e);sync();button.blur();
- });
- volume.addEventListener('input',sync);
- parent.document.addEventListener('dumi-audio-state',sync);
- // The frame is removed on exit; do not retain it through parent listeners.
- window.addEventListener('pagehide',()=>{volume.removeEventListener('input',sync);parent.document.removeEventListener('dumi-audio-state',sync)},{once:true});
- }catch(error){console.warn('Battle music unavailable',error)}
+  button.hidden=false;sync();
+  button.addEventListener('click',e=>{audio.toggle(e);sync();button.blur()});
+  parent.document.addEventListener('dumi-audio-state',sync);
+  window.addEventListener('pagehide',()=>parent.document.removeEventListener('dumi-audio-state',sync),{once:true});
+ }catch(error){console.warn('Battle audio unavailable',error)}
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
@@ -683,6 +671,23 @@ if(!endless){
  locationBar.append(district)
 }
 
+const playerRank=document.createElement('div'),playerXP=document.createElement('div');
+playerRank.id='rank';playerRank.innerHTML='<b></b><span></span>';
+playerXP.id='xpTrack';playerXP.setAttribute('role','progressbar');playerXP.setAttribute('aria-label','현재 레벨 경험치');playerXP.setAttribute('aria-valuemin','0');playerXP.setAttribute('aria-valuemax','100');playerXP.innerHTML='<div></div>';
+locationBar.append(playerRank,playerXP);
+let lastRankRead=-Infinity;
+function updatePlayerRank(){
+ if(t-lastRankRead<.25)return;
+ lastRankRead=t;
+ const j=linked?frameElement?.forestProgress?.():null;
+ const level=j?.level??heroLv, pct=level===60?100:Math.max(0,Math.min(100,parseFloat(j?.pct)||0));
+ const label='Lv.'+level, xp=j?'EXP '+(level===60?'MAX':j.pct):'';
+ if(playerRank.firstElementChild.textContent!==label)playerRank.firstElementChild.textContent=label;
+ if(playerRank.lastElementChild.textContent!==xp)playerRank.lastElementChild.textContent=xp;
+ playerXP.hidden=!j;
+ playerXP.firstElementChild.style.width=pct+'%';playerXP.setAttribute('aria-valuenow',String(pct));
+}
+updatePlayerRank();
 const stoneDeck=celestial&&routeId!==11&&routeId!==17
 let terrain=new Image;terrain.src=(stoneDeck?'astral/terrace.webp':'ledge.webp')+'?v=sideview1'
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
@@ -1382,7 +1387,7 @@ function press(k){
  if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit||hiddenScene)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
+window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit||hiddenScene)return;releaseControls();parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked||(practiceVisit&&frameElement?.raidPreview!==false)
 $('#fieldBagBtn').onclick=window.openFieldBag
 onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
@@ -2695,17 +2700,14 @@ function groveTerrain(){
 if(linked&&frameElement?.visitKind)groveDeck.src='ledge.webp?v=sideview1'
 function groveTransition(){
  if(reduced)return
- const snap=document.createElement('canvas')
- snap.width=Math.min(canvas.width,1440);snap.height=Math.round(snap.width*canvas.height/canvas.width)
- snap.getContext('2d').drawImage(canvas,0,0,snap.width,snap.height)
- groveCurtain={snap,at:t}
+ // A tinted fade, never a captured battle frame with baked-in floating damage.
+ groveCurtain={at:t}
 }
 function drawGroveCurtain(){
  if(!groveCurtain)return
  const u=(t+(hiddenScene?.age||0)-groveCurtain.at)/.85
  if(u>=1){groveCurtain=null;return}
- c.save();c.globalAlpha=1-u*u*(3-2*u);c.drawImage(groveCurtain.snap,0,0,W,H)
- c.globalAlpha=.38*Math.sin(Math.PI*u)
+ c.save();c.globalAlpha=.88*(1-u*u*(3-2*u))
  const mist=c.createLinearGradient(0,H,0,0)
  mist.addColorStop(0,'#10382c');mist.addColorStop(.5,elderVisit?'#527964':'#dcf8ff');mist.addColorStop(1,'#25463e')
  c.fillStyle=mist;c.fillRect(0,0,W,H);c.restore()
@@ -2871,8 +2873,20 @@ function hiddenLocation(w,enter){
  }
  chief.hidden=true;bossIntro.hidden=true;clearTimeout(introTimeout);hudRects=null
 }
-function warnSeasonalVisit(){
+function clearSeasonalTransient(){
  releaseControls();
+ fx.length=receivedDamage.length=sparks.length=casts.length=hazards.length=spores.length=ultimateQueue.length=0;
+ ultimateFx=emblem=beam=null;burstAt=-Infinity;
+ rushHits.clear();huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;
+ Object.assign(p,{swing:-Infinity,land:-Infinity,hurtAt:-Infinity,combo:0,dash:0,rush:0,diving:false,drop:0,buffer:0});
+ lastRight=-Infinity;downAt=-1;
+ for(const node of lootFeed.children){clearTimeout(node.expire);node.getAnimations?.().forEach(a=>a.cancel())}
+ lootFeed.replaceChildren();
+ lastBattleHud=-Infinity;
+}
+function warnSeasonalVisit(){
+ clearSeasonalTransient();
+ parent.DumiBag?.close();
  hiddenScene={warning:true,age:0};
  showElderTitle(elderVisit?'숲이 흔들리기 시작합니다…':'어디선가 종소리가 들립니다…',elderVisit?'거대한 기운이 다가오고 있습니다.':'차가운 눈꽃이 흩날리기 시작합니다.',false,'이벤트 출현 예고');
  parent.DumiAudio?.play(elderVisit?'pressure-warning':'gift-block');
@@ -2932,6 +2946,7 @@ function finishPractice(won){
 }
 function presentVisitResult(won,bp){
  if(paused)return;
+ if(linked)parent.DumiBag?.close();
  paused=true;releaseControls();stopHunt();chief.hidden=true;bossIntro.hidden=true;
  if(sanctuary){parent.DumiAudio?.setEncounter?.(won?'duel-victory':'duel-defeat');parent.DumiAudio?.play(won?'duel-clear':'duel-fail')}else if(won)parent.DumiAudio?.play('level');
  const overlay=document.createElement('div'),boss=visit?.boss;
@@ -2990,7 +3005,7 @@ function visitTick(){
   // Announce while still in the original dungeon; stop simulation until the cue ends.
   if(!practiceVisit&&!sanctuary&&!visitWarned){warnSeasonalVisit();return}
   visitConsumed=true
-  if(!practiceVisit)groveTransition();const saved=foes.splice(0)
+  if(!practiceVisit){clearSeasonalTransient();groveTransition()}const saved=foes.splice(0)
   groveHD=elderVisit;winterHD=!elderVisit;pendingRenderResize=true
   visit={saved,start:t,end:t+VISIT_SECONDS,loot,origin:p.x,spawned:0,killed:0,wave:0,nextWave:Infinity}
   {
@@ -3089,7 +3104,7 @@ function visitTick(){
 function returnToDungeon(w,reason){
  if(!w||visit!==w||practiceVisit||sanctuary)return
  const retry=reason!=='complete'
- hiddenScene=null;removeElderTitle();releaseControls()
+ hiddenScene=null;removeElderTitle();clearSeasonalTransient();parent.DumiBag?.close()
  hiddenLocation(w,false)
  if(w.rewardShown)visitUntil=0
  groveTransition()
@@ -3101,11 +3116,10 @@ function returnToDungeon(w,reason){
  }
  cam=w.entry.cam;camY=w.entry.camY
  foes.splice(0,foes.length,...w.saved)
- for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=0}
+ for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=e.slam=0}
  loot=w.loot
  for(const o of loot){o.at+=t-w.start;if(o.pull!=null)o.pull+=t-w.start}
- retiring.clear();rushHits.clear();casts.length=hazards.length=spores.length=ultimateQueue.length=0
- ultimateFx=emblem=null;fx.length=receivedDamage.length=0
+ retiring.clear()
  visit=null;visitFade=t+.85;lastBattleHud=-Infinity
  setHunt(w.entry.autoHunt)
  parent.DumiAudio?.setPhase?.('field');scorePhase='field'
@@ -4358,6 +4372,7 @@ function raidClock(seconds){
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 }
 function updateHud(){
+ updatePlayerRank();
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
  const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
@@ -4406,7 +4421,7 @@ function qaFrame(now,cost){
 function frame(now){
  if(paused||blocked)return
  try{
-  if(askingExit||document.hidden||(linked&&parent.DumiBag?.active)){releaseControls();last=now;simDebt=0;nextPaint=now;return}
+  if(askingExit||document.hidden){releaseControls();last=now;simDebt=0;nextPaint=now;return}
   const started=performance.now(),elapsed=Math.max(0,Math.min(.10,(now-last)/1000));last=now;
   simDebt=Math.min(.10,simDebt+elapsed);
   while(simDebt>=.012&&!paused){step(.012);simDebt-=.012}

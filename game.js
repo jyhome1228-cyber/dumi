@@ -1400,15 +1400,9 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=40&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='duelDailySacred1',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2',FOREST_BUILD]);
+const FOREST_BUILD='seasonalHUD2',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
-window.DumiStartHiddenPractice=function(kind){
- if(!['elder','winter'].includes(kind)||kind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00')||mode!=='ready'||runOpen||atlasLaunching||window.DumiSave?.isBusy())return false;
- state={...initial(),mapStage:0,difficulty:'normal',hunting:true,hiddenPractice:true};
- runOpen=true;guardAdventure();clearInput();
- try{launchForest(kind);return true}catch(error){console.error('Hidden practice',error);runOpen=false;releaseAdventure();show('ready');return false}
-};
 function awardSanctuary(a,clear,score){
  const difficulty=duelRaidGrade(a.difficulty),g=DUEL_RAID_GRADES[difficulty]
  const source=DumiRecords.journey(records),copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},hiddenChallenges:JSON.parse(JSON.stringify(records.hiddenChallenges||{}))}
@@ -1476,6 +1470,7 @@ function launchForest(practiceKind='',preview=false){
    if(free)frame.fieldKill=old.fieldKill;old.remove();
   }
   const current=frame;
+  current.forestProgress=()=>DumiRecords.journey(records);
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
    if(sanctuary){
