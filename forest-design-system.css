@@ -1,0 +1,163 @@
+/* DUMI FOREST — shared in-game visual system
+   Reference: Duel's Guardian entry panel. Preserve each screen's content and mechanics;
+   unify only the visual language, hierarchy, surfaces, controls and responsive behavior. */
+:root{
+  --df-ink:#092923;
+  --df-deep:#0b2c26;
+  --df-panel:#10372f;
+  --df-panel-raised:#164438;
+  --df-panel-soft:#0d3029;
+  --df-line:#527d6d;
+  --df-line-soft:#426858;
+  --df-teal:#79a998;
+  --df-gold:#e3c783;
+  --df-gold-bright:#f5dfa0;
+  --df-text:#f4f2df;
+  --df-muted:#c7dbcf;
+  --df-green:#347c60;
+  --df-green-bright:#438d6d;
+}
+html body #game #overlay:not(.hidden):not(.splash){
+  background-color:#041b17;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout){
+  color:var(--df-text)!important;
+  background:linear-gradient(145deg,#123b32 0%,#0d3029 58%,#092721 100%)!important;
+  border:1px solid var(--df-teal)!important;
+  border-image:none!important;
+  border-radius:15px!important;
+  box-shadow:0 22px 70px #00140fbb,0 0 0 3px #061e19a8!important;
+  font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;
+  letter-spacing:-.025em!important;
+  scrollbar-color:#719786 #0b2b24!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(h1,h2,h3,h4,strong,b){
+  text-wrap:pretty;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(h1,h2){
+  color:#fff4d6;
+  letter-spacing:-.045em;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(p,li,label,dd){
+  color:var(--df-muted);
+  line-height:1.65;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(small,.muted,.subtle){
+  color:#a9c8b9;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.record-head,.panel-head,.modal-head,.raid-cards-head){
+  background:linear-gradient(90deg,#153f34,#10372f)!important;
+  border-bottom:1px solid #bda66c66!important;
+  color:var(--df-text)!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.record-head h1,.record-head h2,.panel-head h1,.panel-head h2,.modal-head h1,.modal-head h2){
+  color:#fff1c9!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.boss-book-card,.progress-card,.guardian-banner,.guardian-reward,.raid-card-lore,.raid-card-summary,.raid-card-group,.progress-summary,.quest-card,.mission-card,.stat-card,.item-card,.gear-card,.equipment-card,.inventory-card,.reward-card,.result-card,.record-card){
+  background:linear-gradient(145deg,#12392f,#0b2d27)!important;
+  border:1px solid var(--df-line-soft)!important;
+  border-radius:9px!important;
+  color:var(--df-text)!important;
+  box-shadow:none!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.boss-book-card.known,.progress-card.ready,.selected,.is-selected,[aria-pressed=true]){
+  border-color:var(--df-gold)!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.boss-book-card h3,.boss-book-card strong,.progress-card h3,.guardian-banner b,.guardian-reward b,.raid-card-lore h3,.stat-card b,.item-card b,.gear-card b,.equipment-card b){
+  color:var(--df-gold-bright)!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.boss-book-art,.raid-card-art,.item-art,.gear-art,.equipment-art){
+  border-color:#668b78!important;
+  background-color:#082820!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) button{
+  min-height:40px;
+  border-radius:8px!important;
+  font-family:inherit!important;
+  font-weight:750!important;
+  letter-spacing:-.025em!important;
+  box-shadow:none;
+  transition:background-color .16s,border-color .16s,filter .16s,transform .16s;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) button:not(:disabled):hover{
+  border-color:var(--df-gold)!important;
+  filter:brightness(1.08);
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) button:focus-visible{
+  outline:2px solid var(--df-gold-bright)!important;
+  outline-offset:2px!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(input,select,textarea){
+  background:#082820!important;
+  color:var(--df-text)!important;
+  border:1px solid var(--df-line)!important;
+  border-radius:7px!important;
+  accent-color:#72bd91;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(input,select,textarea)::placeholder{
+  color:#91b4a2!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.tabs,.tab-list,.filter-tabs){
+  gap:7px!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.tabs,.tab-list,.filter-tabs) button[aria-pressed=true],
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.tabs,.tab-list,.filter-tabs) button.active{
+  background:linear-gradient(145deg,#f3d995,#d4b66f)!important;
+  border-color:#f7e4ad!important;
+  color:#18392d!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.close,.bye,[aria-label="닫기"],[aria-label="기록실 닫기"]){
+  border:1px solid #789887!important;
+  background:#0c3029!important;
+  color:#f8e8b9!important;
+}
+html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.primary,.confirm,.start,.submit,[data-primary=true]){
+  background:linear-gradient(180deg,#438d6d,#2e7055)!important;
+  border:1px solid #a7c9a8!important;
+  color:#fff9e8!important;
+}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog){
+  color:var(--df-text);
+  background:linear-gradient(145deg,#123b32,#0b2c26)!important;
+  border:1px solid var(--df-teal)!important;
+  border-radius:14px!important;
+  box-shadow:0 22px 70px #00140fbb!important;
+  font-family:Pretendard,system-ui,sans-serif!important;
+  letter-spacing:-.025em;
+}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog)::backdrop{
+  background:#031b17c9;
+  backdrop-filter:blur(4px);
+}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog) :is(h1,h2,h3,strong,b){color:#fff1c9}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog) :is(p,small,label){color:var(--df-muted)}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog) button{
+  min-height:40px;border-radius:8px!important;font-family:inherit!important;font-weight:750;
+}
+#raidCardsDialog{
+  border-color:var(--df-teal)!important;
+  background:linear-gradient(145deg,#123b32,#0b2c26)!important;
+  box-shadow:0 22px 70px #00140fbb!important;
+}
+.raid-cards-shell{color:var(--df-text)}
+.raid-cards-head{border-color:#bda66c66!important}
+.raid-card{border-radius:9px!important;box-shadow:none!important}
+.raid-card-frame{border-radius:6px!important}
+.raid-card-lore{background:#0b2d27!important;border-color:var(--df-line)!important}
+@media(max-width:700px){
+  html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout){
+    max-width:calc(100vw - 18px)!important;
+    max-height:calc(100dvh - 18px)!important;
+    border-radius:12px!important;
+  }
+  html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) :is(.boss-book-grid,.raid-card-grid){
+    gap:8px!important;
+  }
+  html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) button,
+  html body dialog[open]:not(#dialog):not(#raidCardsDialog) button{
+    min-height:44px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body #game #overlay #dialog button{transition:none!important}
+}
