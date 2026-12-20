@@ -1,1 +1,141 @@
-(()=>{const atlas="/assets/raid-guardian-atlas.webp";const entries={"1":{index:0,name:"듀포레온",region:"초보자의 숲 · 대지",element:"대지 · 생명",attacks:"세 갈래 내려찍기 · 주변 내려찍기 · 새싹 부르기",ultimate:"고목의 숨결",story:"태초의 숲 가장자리에서 오랜 세월을 견뎌 온 거대한 나무 수호자. 등 위에 자란 꽃나무는 숲의 계절과 기억을 품고 있다. 오래된 뿌리가 대지를 깨우면 숲의 생명력이 다시 흐르기 시작한다.",lore:"잎사귀가 모두 떨어지는 계절에도 듀포레온의 등 위에서는 작은 꽃이 피어난다. 숲의 첫 숨결을 기억하는 존재이자, 새로운 모험가를 가장 먼저 맞이하는 수호자다."},"2":{index:1,name:"듀실바론",region:"성장의 숲 · 대지",element:"대지 · 성장",attacks:"뿌리 솟기 · 숲의 질주 · 생명의 숨결",ultimate:"뿌리 솟기",story:"성장의 숲을 지키는 사슴 형상의 수호자. 가지마다 맺힌 꽃과 열매는 숲의 생명력을 상징한다. 듀실바론은 위협이 다가오면 땅속 깊은 뿌리를 일으켜 침입자를 막아낸다.",lore:"듀실바론의 발굽이 닿은 자리에는 새싹이 돋아난다. 하지만 숲의 균형을 해치는 자에게는 거대한 뿌리의 심판을 내린다."},"3":{index:2,name:"듀미르엘",region:"이슬의 숲 · 물",element:"물 · 치유",attacks:"너울 파도 · 물기둥 · 소용돌이",ultimate:"너울 파도",story:"이슬의 숲과 맑은 샘을 돌보는 물의 수호자. 연꽃과 푸른 꽃잎 사이로 흐르는 물결은 상처를 씻고, 꼬리에 맺힌 파도는 숲의 물길을 지켜낸다.",lore:"샘물이 마르지 않는 한 듀미르엘은 잠들지 않는다. 물방울 하나에도 숲의 기억을 담아, 메마른 땅에 생명을 돌려준다."},"4":{index:3,name:"듀아우렐",region:"황금빛 숲 · 바람",element:"바람 · 황금",attacks:"황금 불꽃 · 낙엽 소용돌이 · 삼중 돌진",ultimate:"황금 낙엽 폭풍",story:"황금빛 숲의 계절을 이끄는 여우 수호자. 은행잎처럼 펼쳐진 꼬리는 가을의 기운을 모으고, 황금빛 잎이 흩날릴 때 숲 전체에 따뜻한 빛이 번진다.",lore:"듀아우렐이 꼬리를 크게 휘두르면 오래된 잎들이 황금빛 궤적을 그리며 춤춘다. 그 빛은 숲의 계절이 바뀌는 신호다."},"5":{index:4,name:"듀아리아",region:"노을의 숲 · 불꽃",element:"불꽃 · 재생",attacks:"화염 깃털비 · 불꽃 폭풍 · 공중 급강하",ultimate:"불사조의 강림",story:"노을의 숲에서 불꽃의 순환을 지키는 불사조. 타오르는 깃털은 파괴가 아닌 재생의 약속이며, 마지막 불씨가 꺼지기 전에 스스로를 다시 일으켜 세운다.",lore:"해가 지고 숲이 어둠에 잠길 때 듀아리아의 깃털 끝에서 첫 불꽃이 피어난다. 그 불꽃은 길을 밝히고, 쓰러진 생명에 다시 숨을 불어넣는다."},"6":{index:5,name:"듀루나리스",region:"달빛의 숲 · 달",element:"달빛 · 별",attacks:"달빛 기둥 · 별똥별 · 월식 폭발",ultimate:"월광의 심판",story:"달빛의 숲 가장 깊은 밤을 지키는 월광의 수호자. 뿔 사이에 떠오른 달은 길 잃은 생명을 인도하고, 보랏빛 갈기는 밤의 별빛을 모아 고요한 장막을 펼친다.",lore:"듀루나리스가 눈을 뜨면 숲 위의 별자리가 천천히 움직인다. 달빛이 닿지 않는 곳에서도 길을 잃지 않도록, 밤의 경계를 지키는 존재다."}};const pos=i=>({0:"0% 0%",1:"50% 0%",2:"100% 0%",3:"0% 100%",4:"50% 100%",5:"100% 100%"})[i];const imgLoaded=new Image();imgLoaded.onload=()=>{document.querySelectorAll(".boss-card[data-boss]").forEach(card=>{const d=entries[card.dataset.boss];if(!d)return;const wrap=card.querySelector(".boss-image"),img=wrap?.querySelector("img");if(!wrap||!img)return;wrap.style.backgroundImage=`url(${atlas})`;wrap.style.backgroundSize="300% 200%";wrap.style.backgroundPosition=pos(d.index);wrap.style.backgroundRepeat="no-repeat";img.style.opacity="0";img.style.position="relative";img.style.zIndex="0";img.style.pointerEvents="none";});};imgLoaded.src=atlas;const dialog=document.createElement("dialog");dialog.className="boss-detail-dialog";dialog.innerHTML='<div class="boss-detail-shell"><div class="boss-detail-art"><button class="boss-detail-close" type="button" aria-label="닫기">×</button><img alt=""></div><div class="boss-detail-copy"><small class="boss-detail-kicker">DUMI FOREST · GUARDIAN ARCHIVE</small><h2></h2><p class="boss-detail-region"></p><p class="boss-detail-story"></p><section class="boss-detail-stats"><h3>속성</h3><p class="boss-detail-element"></p><h3>공격 패턴</h3><p class="boss-detail-attacks"></p><h3>고유 궁극기</h3><p class="boss-detail-ultimate"></p></section><p class="boss-detail-foot"></p></div></div>';document.body.append(dialog);const close=()=>dialog.close();dialog.querySelector(".boss-detail-close").addEventListener("click",close);dialog.addEventListener("click",e=>{if(e.target===dialog)close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dialog.open)close()});document.querySelectorAll('.boss-card[data-boss]').forEach(card=>{const d=entries[card.dataset.boss];if(!d)return;card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-haspopup","dialog");const open=()=>{const old=card.querySelector(".boss-image img")?.getAttribute("src")||"";const img=dialog.querySelector(".boss-detail-art img");img.src=old;img.alt=d.name;img.onload=null;if(imgLoaded.complete&&imgLoaded.naturalWidth){img.src=atlas;img.style.width="300%";img.style.height="200%";img.style.maxWidth="none";img.style.objectFit="fill";img.style.position="absolute";img.style.left=({0:"0",1:"-100%",2:"-200%",3:"0",4:"-100%",5:"-200%"})[d.index];img.style.top=d.index<3?"0":"-100%";const wrap=dialog.querySelector(".boss-detail-art");wrap.style.position="relative";wrap.style.background="#fff";wrap.style.display="block";img.onerror=()=>{img.src=old;img.removeAttribute("style")}}else{img.removeAttribute("style");dialog.querySelector(".boss-detail-art").style.display="block"}dialog.querySelector("h2").textContent=d.name;dialog.querySelector(".boss-detail-region").textContent=d.region;dialog.querySelector(".boss-detail-story").textContent=d.story;dialog.querySelector(".boss-detail-element").textContent=d.element;dialog.querySelector(".boss-detail-attacks").textContent=d.attacks;dialog.querySelector(".boss-detail-ultimate").textContent=d.ultimate;dialog.querySelector(".boss-detail-foot").textContent=d.lore+" · 보스 원화는 레이드 카드와 보스 도감에 공통으로 사용됩니다.";dialog.showModal()};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});})();
+(()=> {
+ const entries={
+  "1": {
+    "index": 0,
+    "name": "듀포레온",
+    "region": "초보자의 숲 · 대지",
+    "element": "대지 · 생명",
+    "attacks": "세 갈래 내려찍기 · 주변 내려찍기 · 새싹 부르기",
+    "ultimate": "세 갈래 내려찍기",
+    "story": "태초의 숲 가장자리에서 오랜 세월을 견뎌 온 거대한 나무 수호자. 등 위에 자란 꽃나무는 숲의 계절과 기억을 품고 있다. 오래된 뿌리가 대지를 깨우면 숲의 생명력이 다시 흐르기 시작한다.",
+    "lore": "잎사귀가 모두 떨어지는 계절에도 듀포레온의 등 위에서는 작은 꽃이 피어난다. 숲의 첫 숨결을 기억하는 존재이자, 새로운 모험가를 가장 먼저 맞이하는 수호자다."
+  },
+  "2": {
+    "index": 1,
+    "name": "듀실바론",
+    "region": "성장의 숲 · 대지",
+    "element": "대지 · 성장",
+    "attacks": "뿌리 솟기 · 숲의 질주 · 생명의 숨결",
+    "ultimate": "뿌리 솟기",
+    "story": "성장의 숲을 지키는 사슴 형상의 수호자. 가지마다 맺힌 꽃과 열매는 숲의 생명력을 상징한다. 듀실바론은 위협이 다가오면 땅속 깊은 뿌리를 일으켜 침입자를 막아낸다.",
+    "lore": "듀실바론의 발굽이 닿은 자리에는 새싹이 돋아난다. 하지만 숲의 균형을 해치는 자에게는 거대한 뿌리의 심판을 내린다."
+  },
+  "3": {
+    "index": 2,
+    "name": "듀미르엘",
+    "region": "이슬의 숲 · 물",
+    "element": "물 · 치유",
+    "attacks": "너울 파도 · 물기둥 · 소용돌이",
+    "ultimate": "너울 파도",
+    "story": "이슬의 숲과 맑은 샘을 돌보는 물의 수호자. 연꽃과 푸른 꽃잎 사이로 흐르는 물결은 상처를 씻고, 꼬리에 맺힌 파도는 숲의 물길을 지켜낸다.",
+    "lore": "샘물이 마르지 않는 한 듀미르엘은 잠들지 않는다. 물방울 하나에도 숲의 기억을 담아, 메마른 땅에 생명을 돌려준다."
+  },
+  "4": {
+    "index": 3,
+    "name": "듀아우렐",
+    "region": "황금빛 숲 · 바람",
+    "element": "바람 · 황금",
+    "attacks": "황금 불꽃 · 낙엽 소용돌이 · 삼중 돌진",
+    "ultimate": "삼중 돌진",
+    "story": "황금빛 숲의 계절을 이끄는 여우 수호자. 은행잎처럼 펼쳐진 꼬리는 가을의 기운을 모으고, 황금빛 잎이 흩날릴 때 숲 전체에 따뜻한 빛이 번진다.",
+    "lore": "듀아우렐이 꼬리를 크게 휘두르면 오래된 잎들이 황금빛 궤적을 그리며 춤춘다. 그 빛은 숲의 계절이 바뀌는 신호다."
+  },
+  "5": {
+    "index": 4,
+    "name": "듀아리아",
+    "region": "노을의 숲 · 불꽃",
+    "element": "불꽃 · 재생",
+    "attacks": "화염 깃털비 · 불꽃 폭풍 · 공중 급강하",
+    "ultimate": "화염 깃털비",
+    "story": "노을의 숲에서 불꽃의 순환을 지키는 불사조. 타오르는 깃털은 파괴가 아닌 재생의 약속이며, 마지막 불씨가 꺼지기 전에 스스로를 다시 일으켜 세운다.",
+    "lore": "해가 지고 숲이 어둠에 잠길 때 듀아리아의 깃털 끝에서 첫 불꽃이 피어난다. 그 불꽃은 길을 밝히고, 쓰러진 생명에 다시 숨을 불어넣는다."
+  },
+  "6": {
+    "index": 5,
+    "name": "듀루나리스",
+    "region": "달빛의 숲 · 달",
+    "element": "달빛 · 별",
+    "attacks": "달빛 기둥 · 별똥별 · 월식 폭발",
+    "ultimate": "월식 폭발",
+    "story": "달빛의 숲 가장 깊은 밤을 지키는 월광의 수호자. 뿔 사이에 떠오른 달은 길 잃은 생명을 인도하고, 보랏빛 갈기는 밤의 별빛을 모아 고요한 장막을 펼친다.",
+    "lore": "듀루나리스가 눈을 뜨면 숲 위의 별자리가 천천히 움직인다. 달빛이 닿지 않는 곳에서도 길을 잃지 않도록, 밤의 경계를 지키는 존재다."
+  },
+  "7": {
+    "index": 6,
+    "name": "듀미엘",
+    "region": "서리의 설산",
+    "element": "얼음 · 대지",
+    "attacks": "빙주 폭발 · 눈보라 · 빙하 돌진",
+    "ultimate": "빙주 폭발",
+    "story": "만년설이 쌓인 산맥을 등에 짊어진 거대한 수호자. 얼음 결정으로 된 발이 대지를 디딜 때마다 빙하가 울리고, 흰 갈기에 깃든 서리가 설산의 고요를 지킨다.",
+    "lore": "폭풍이 걷힌 뒤에도 듀미엘의 숨결이 닿은 곳에는 푸른 얼음 결정이 남는다."
+  },
+  "8": {
+    "index": 7,
+    "name": "듀라켄",
+    "region": "물빛 심해",
+    "element": "물 · 심해",
+    "attacks": "대해일 · 촉수 내려찍기 · 심해 소용돌이",
+    "ultimate": "촉수 내려찍기",
+    "story": "빛이 닿지 않는 심해에서 오랜 세월 잠들어 온 고대 수호자. 산호 뿔과 진주가 바다의 기억을 품고 있으며 거대한 촉수는 해류의 흐름을 조율한다.",
+    "lore": "심해의 균형이 흔들릴 때 푸른 가슴 보석이 밝아지며, 바다는 거대한 소용돌이로 응답한다."
+  },
+  "9": {
+    "index": 8,
+    "name": "듀레인",
+    "region": "불꽃의 협곡",
+    "element": "불꽃 · 대지",
+    "attacks": "용암 분출 · 화산 폭발 · 대지 균열",
+    "ultimate": "화산 폭발",
+    "story": "불꽃의 협곡 깊은 용암에서 태어난 암석 수호자. 검은 현무암 사이로 흐르는 붉은 열기는 대지의 생명력을 품고 있으며, 거대한 불꽃 뿔은 잠든 화산의 힘을 드러낸다.",
+    "lore": "듀레인이 깨어나면 협곡의 땅이 갈라지고 새로운 암석이 태어난다."
+  },
+  "10": {
+    "index": 9,
+    "name": "듀엘",
+    "region": "구름의 왕국",
+    "element": "바람 · 천공",
+    "attacks": "돌풍 · 바람 칼날 · 천공의 폭풍",
+    "ultimate": "바람 칼날",
+    "story": "구름 위 왕국을 수호하는 천공의 신수. 금빛 초승달 뿔과 푸른 보석은 하늘의 질서를 상징하며, 거대한 날개는 구름과 바람을 자유롭게 움직인다.",
+    "lore": "듀엘이 날개를 펼치는 날, 천공을 가로지르는 바람이 왕국의 경계를 지킨다."
+  },
+  "11": {
+    "index": 10,
+    "name": "더듀미",
+    "region": "별빛의 성역",
+    "element": "별빛 · 창조",
+    "attacks": "별빛 파동 · 심판의 광선 · 창세의 폭발",
+    "ultimate": "심판의 광선",
+    "story": "별빛의 성역에서 고대의 별과 마력을 품은 수호자. 자수정 결정의 몸체와 오팔빛 갈기는 우주의 기억을 담고 있으며, 성역을 위협하는 존재 앞에서 별빛의 심판을 내린다.",
+    "lore": "더듀미의 뿔에 모든 별빛이 모일 때 성역의 오래된 창조력이 깨어난다."
+  }
+};
+ const art=i=>'/assets/raid-art/'+i+'.webp';
+ const dialog=document.createElement('dialog');
+ dialog.className='boss-detail-dialog';
+ dialog.setAttribute('aria-labelledby','boss-detail-title');
+ dialog.innerHTML='<div class="boss-detail-shell"><div class="boss-detail-art"><button class="boss-detail-close" type="button" aria-label="닫기">×</button><img alt=""></div><div class="boss-detail-copy"><h2 id="boss-detail-title"></h2><p class="boss-detail-region"></p><p class="boss-detail-story"></p><section class="boss-detail-stats"><h3>속성</h3><p class="boss-detail-element"></p><h3>공격 패턴</h3><p class="boss-detail-attacks"></p><h3>고유 궁극기</h3><p class="boss-detail-ultimate"></p></section><p class="boss-detail-foot"></p></div></div>';
+ document.body.append(dialog);
+ const close=()=>dialog.close();
+ dialog.querySelector('.boss-detail-close').addEventListener('click',close);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
+ document.querySelectorAll('.boss-card[data-boss]').forEach(card=>{
+  const d=entries[card.dataset.boss]; if(!d)return;
+  const wrap=card.querySelector('.boss-image'), thumb=wrap?.querySelector('img');
+  const fallback=thumb?.getAttribute('src')||'';
+  if(thumb){
+   thumb.addEventListener('error',()=>{wrap.classList.remove('raid-illustrated');thumb.src=fallback},{once:true});
+   wrap.classList.add('raid-illustrated');
+   thumb.src=art(d.index);
+  }
+  card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-haspopup','dialog');
+  const open=()=>{
+   const img=dialog.querySelector('.boss-detail-art img');
+   img.onerror=()=>{img.onerror=null;img.src=fallback}; img.alt=d.name; img.src=art(d.index);
+   for(const [selector,value] of Object.entries({'h2':d.name,'.boss-detail-region':d.region,'.boss-detail-story':d.story,'.boss-detail-element':d.element,'.boss-detail-attacks':d.attacks,'.boss-detail-ultimate':d.ultimate,'.boss-detail-foot':d.lore}))dialog.querySelector(selector).textContent=value;
+   if(!dialog.open)dialog.showModal();
+  };
+  card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ });
+})();
