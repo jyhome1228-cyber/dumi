@@ -46,7 +46,7 @@ const settingsKey='dumi-audio-settings-v1';
 try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');/* Music selection resets to automatic on each new game visit. */if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
 function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({music:musicLevel,effects:effectsLevel}))}catch{}}
 function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
-let ctx,master,music,trackBus,sfx,clock,noise,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,resumeAttempt=0,resumePending=false,lastResumeAt=0,hasActivated=false;
+let ctx,master,music,trackBus,sfx,clock,noise,combatMixer,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,resumeAttempt=0,resumePending=false,lastResumeAt=0,hasActivated=false;
 const last={}, voices=new Set();
 const touchAudio=/iPhone|iPad|iPod|Android/i.test(root.navigator?.userAgent||'')||(root.navigator?.maxTouchPoints>0&&!!root.matchMedia?.('(any-pointer:coarse)').matches);
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
@@ -246,6 +246,10 @@ function bootChime(t){
  tone(84,t+.13,.40,.105,'sine',sfx);tone(88,t+.22,.34,.075,'sine',sfx);tone(91,t+.25,.33,.037,'sine',sfx);tone(96,t+.30,.25,.018,'sine',sfx);
 }
 function du(t,high=1){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(490*high,t);o.frequency.exponentialRampToValueAtTime(295*high,t+.13);f.type='bandpass';f.Q.value=2.7;f.frequency.setValueAtTime(1450,t);f.frequency.exponentialRampToValueAtTime(540,t+.10);f2.type='lowpass';f2.frequency.value=1900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.011);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(f2);f2.connect(g);g.connect(sfx);cleanup(o,g,f,f2);o.start(t);o.stop(t+.19);tone(72,t+.009,.12,.035,'sine',sfx)}
+function combat(kind,options){
+ if(muted||!effectsLevel||!ctx||ctx.state!=='running'||doc?.hidden)return false;
+ try{if(!combatMixer&&typeof DumiCombatSfx!=='undefined')combatMixer=DumiCombatSfx.create({ctx,output:sfx,noise,cleanup});return combatMixer?.play(kind,options)||false}catch{return false}
+}
 function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
  case 'leaf-burst':
   tone(42,t,.3,.17,'triangle',sfx);seq([67,74,79],.075,.045);break
@@ -343,6 +347,6 @@ if(doc){
  }
  // Desktop may allow autoplay. Mobile should wait until a genuine user action.
  if(!touchAudio&&bootPending&&!doc?.hidden)unlock();
- root.DumiAudio={play,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle',musicState};
+ root.DumiAudio={play,combat,setMode,setMap,setPhase,setBoss,setChallenge,setEncounter,unlock,toggle,openSettings,muted:()=>muted,scene:()=>desired(),contextState:()=>ctx?.state||'idle',musicState};
  publishState();
 })(window);
