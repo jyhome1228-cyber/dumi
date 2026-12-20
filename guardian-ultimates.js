@@ -38,7 +38,12 @@ const DumiUltimates=(()=>{
  ['화염 분출','steamJet','recoil',5,640,6.0,20,40,3,'','#ffca8d',8],
  ['피스톤 강타','piston','slam',3,640,7.8,20,40,4,'','#9ce5e2',9],
  ['진자 낙하','pendulum','swing',4,680,6.8,20,40,3,'bind','#ffe1a6',12],
- ['붉은 심장 파동','heartPulse','pulse',7,710,6.4,20,45,4,'','#ff7279',4]
+ ['붉은 심장 파동','heartPulse','pulse',7,710,6.4,20,45,4,'','#ff7279',4],
+ ['이끼의 파동','rootRise','rise',6,540,5.0,20,35,3,'bind','#a7c572',0],
+ ['고대 룬 충격','earthquake','slam',7,610,5.9,20,40,3,'','#c8be86',0],
+ ['포자 폭풍','sporeCloud','pulse',7,510,4.8,20,35,4,'','#b7e879',11],
+ ['거인의 뿌리','tripleRoot','slam',5,480,5.6,20,35,3,'bind','#95b96b',0],
+ ['생명의 심장','phoenix','ascend',4,550,4.5,20,40,3,'heal','#78e9ad',0]
  ];
  const hidden={
  abyss:['심해의 소용돌이','deepMaelstrom','orbit',7,710,5.9,20,40,4,'','#76dcff',2],

@@ -27,6 +27,10 @@ const DumiGuardians=(()=>{
   ][n-21])
   materials[n]=['산호 진주','해무 방울','항구의 닻','빙해 결정','심연 비늘','시간 잎','시곗바늘','기억 결정','영원의 씨앗','시간의 핵'][n-21]
  }
+ for(let n=36;n<=40;n++){
+  catalog.set(String(n),[['이끼의 파동','burst'],['고대 룬 충격','strike'],['포자 폭풍','burst'],['거인의 뿌리','ice'],['생명의 심장','heal']][n-36]);
+  materials[n]=['이끼의 결정','고대 룬석','심연 포자','거인의 뿌리 조각','태고의 생명석'][n-36];
+ }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
  function perk(id,level=1){
   const x=DumiGrowth.multiplier(level)

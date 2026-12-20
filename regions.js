@@ -420,3 +420,268 @@ dugnesPlan.maps.forEach((m,i)=>{
  fieldSkills[m.stage]=m.bossAttack.split(' · ');
  m.routes[0].goal=37;
 });
+
+// Teator character preview; shared nature scenery until dedicated landscapes are ready.
+const teatorMaps=[
+ {
+  "stage": 36,
+  "name": "이끼의 정원",
+  "base": 1,
+  "bg": "v2/bloom/forest.webp",
+  "hue": 0,
+  "hp": 10850,
+  "tint": "#a7c572",
+  "tip": "이끼의 파동 · 꽃가루 폭발 · 뿌리 강타",
+  "boss": "듀모스",
+  "art": "v2/teator36/8.webp",
+  "mobs": [
+   {
+    "name": "듀모슬",
+    "attack": "이끼 가루",
+    "src": "v2/teator36/2",
+    "fly": "v2/teator36/2"
+   },
+   {
+    "name": "듀러블",
+    "attack": "갑각 강타",
+    "src": "v2/teator36/3",
+    "fly": "v2/teator36/3"
+   },
+   {
+    "name": "듀쏜",
+    "attack": "뿔 돌진",
+    "src": "v2/teator36/4",
+    "fly": "v2/teator36/4"
+   }
+  ],
+  "mid": {
+   "name": "듀모록",
+   "attack": "이끼 뿔 강타 · 뿌리 파동",
+   "src": "v2/teator36/5",
+   "fly": "v2/teator36/5"
+  },
+  "bossAttack": "이끼의 파동 · 꽃가루 폭발 · 뿌리 강타",
+  "routes": [
+   {
+    "id": "hunt",
+    "name": "몬스터 사냥",
+    "goal": 37
+   },
+   {
+    "id": "boss",
+    "name": "보스 도전",
+    "boss": "듀모스",
+    "requires": "hunt"
+   }
+  ]
+ },
+ {
+  "stage": 37,
+  "name": "잠들어 있는 유적",
+  "base": 1,
+  "bg": "assets/earth-temple.webp",
+  "hue": 0,
+  "hp": 11500,
+  "tint": "#c8be86",
+  "tip": "고대 룬 충격 · 석문 강타 · 유적의 심판",
+  "boss": "듀가르드",
+  "art": "v2/teator37/8.webp",
+  "mobs": [
+   {
+    "name": "듀룬",
+    "attack": "룬 파동",
+    "src": "v2/teator37/2",
+    "fly": "v2/teator37/2"
+   },
+   {
+    "name": "듀아르코",
+    "attack": "바위 강타",
+    "src": "v2/teator37/3",
+    "fly": "v2/teator37/3"
+   },
+   {
+    "name": "듀스텔",
+    "attack": "석창 찌르기",
+    "src": "v2/teator37/4",
+    "fly": "v2/teator37/4"
+   }
+  ],
+  "mid": {
+   "name": "듀케르베르",
+   "attack": "석상 돌진 · 룬 봉인",
+   "src": "v2/teator37/5",
+   "fly": "v2/teator37/5"
+  },
+  "bossAttack": "고대 룬 충격 · 석문 강타 · 유적의 심판",
+  "routes": [
+   {
+    "id": "hunt",
+    "name": "몬스터 사냥",
+    "goal": 37
+   },
+   {
+    "id": "boss",
+    "name": "보스 도전",
+    "boss": "듀가르드",
+    "requires": "hunt"
+   }
+  ]
+ },
+ {
+  "stage": 38,
+  "name": "포자의 심연",
+  "base": 1,
+  "bg": "assets/mushroom.webp",
+  "hue": 0,
+  "hp": 12150,
+  "tint": "#b7e879",
+  "tip": "포자 폭풍 · 균사 파동 · 심연의 확산",
+  "boss": "듀마이코스",
+  "art": "v2/teator38/8.webp",
+  "mobs": [
+   {
+    "name": "듀스포어",
+    "attack": "포자 분출",
+    "src": "v2/teator38/2",
+    "fly": "v2/teator38/2"
+   },
+   {
+    "name": "듀비트",
+    "attack": "갑각 충격",
+    "src": "v2/teator38/3",
+    "fly": "v2/teator38/3"
+   },
+   {
+    "name": "듀마이셀",
+    "attack": "균사 폭발",
+    "src": "v2/teator38/4",
+    "fly": "v2/teator38/4"
+   }
+  ],
+  "mid": {
+   "name": "듀만티스",
+   "attack": "균사 낫 · 포자 비",
+   "src": "v2/teator38/5",
+   "fly": "v2/teator38/5"
+  },
+  "bossAttack": "포자 폭풍 · 균사 파동 · 심연의 확산",
+  "routes": [
+   {
+    "id": "hunt",
+    "name": "몬스터 사냥",
+    "goal": 37
+   },
+   {
+    "id": "boss",
+    "name": "보스 도전",
+    "boss": "듀마이코스",
+    "requires": "hunt"
+   }
+  ]
+ },
+ {
+  "stage": 39,
+  "name": "거인의 뿌리",
+  "base": 1,
+  "bg": "v2/eternal/forest.webp",
+  "hue": 0,
+  "hp": 12800,
+  "tint": "#95b96b",
+  "tip": "거인의 뿌리 · 고목 강타 · 숲의 격진",
+  "boss": "듀트레온",
+  "art": "v2/teator39/8.webp",
+  "mobs": [
+   {
+    "name": "듀루트",
+    "attack": "뿌리 덩굴",
+    "src": "v2/teator39/2",
+    "fly": "v2/teator39/2"
+   },
+   {
+    "name": "듀브람",
+    "attack": "나무껍질 강타",
+    "src": "v2/teator39/3",
+    "fly": "v2/teator39/3"
+   },
+   {
+    "name": "듀로치",
+    "attack": "덩굴 휘감기",
+    "src": "v2/teator39/4",
+    "fly": "v2/teator39/4"
+   }
+  ],
+  "mid": {
+   "name": "듀엘도른",
+   "attack": "엄니 돌진 · 뿌리 강타",
+   "src": "v2/teator39/5",
+   "fly": "v2/teator39/5"
+  },
+  "bossAttack": "거인의 뿌리 · 고목 강타 · 숲의 격진",
+  "routes": [
+   {
+    "id": "hunt",
+    "name": "몬스터 사냥",
+    "goal": 37
+   },
+   {
+    "id": "boss",
+    "name": "보스 도전",
+    "boss": "듀트레온",
+    "requires": "hunt"
+   }
+  ]
+ },
+ {
+  "stage": 40,
+  "name": "태고의 생명석",
+  "base": 1,
+  "bg": "v2/garden/canopy.webp",
+  "hue": 0,
+  "hp": 13450,
+  "tint": "#78e9ad",
+  "tip": "생명의 심장 · 태고의 격진 · 생명석 폭발",
+  "boss": "테라듀모르",
+  "art": "v2/teator40/8.webp",
+  "mobs": [
+   {
+    "name": "듀에메르",
+    "attack": "생명석 파편",
+    "src": "v2/teator40/2",
+    "fly": "v2/teator40/2"
+   },
+   {
+    "name": "듀제이드",
+    "attack": "수정 돌진",
+    "src": "v2/teator40/3",
+    "fly": "v2/teator40/3"
+   },
+   {
+    "name": "듀베르드",
+    "attack": "비취 날개",
+    "src": "v2/teator40/4",
+    "fly": "v2/teator40/4"
+   }
+  ],
+  "mid": {
+   "name": "듀아우리온",
+   "attack": "생명석 급강하 · 비취 파동",
+   "src": "v2/teator40/5",
+   "fly": "v2/teator40/5"
+  },
+  "bossAttack": "생명의 심장 · 태고의 격진 · 생명석 폭발",
+  "routes": [
+   {
+    "id": "hunt",
+    "name": "몬스터 사냥",
+    "goal": 37
+   },
+   {
+    "id": "boss",
+    "name": "보스 도전",
+    "boss": "테라듀모르",
+    "requires": "hunt"
+   }
+  ]
+ }
+];
+teatorMaps.forEach(m=>{newMaps[m.stage]=m;fieldSkills[m.stage]=m.bossAttack.split(" · ")});
