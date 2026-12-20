@@ -18,7 +18,9 @@
  button:is([aria-label="닫기"],[aria-label="기록실 닫기"],[aria-label="이번만 닫기"],#closeStages):not([hidden]):active{background-color:#092b24!important}
  button:is([aria-label="닫기"],[aria-label="기록실 닫기"],[aria-label="이번만 닫기"],#closeStages):not([hidden]):focus-visible{outline:2px solid #ffe6a4!important;outline-offset:-4px!important}
  #dialog .atlas-head #atlasBack{height:40px!important;min-height:40px!important;background:#12382e!important;border:1px solid #bfa36c!important;border-radius:10px!important;color:#ffe6a4!important}
- #impactForge>header{justify-content:flex-start!important;gap:6px}
+ #impactForge>header{justify-content:flex-start!important;align-items:center!important;gap:6px!important;padding:0 0 12px!important;height:auto!important;min-height:0!important;margin:0!important}
+ #impactForge>header>button[aria-label="닫기"]{margin:0!important;position:static!important}
+ #impactForge>header>span{white-space:nowrap;margin-right:0!important}
  #impactForge>header>span{margin-left:auto;color:#ffe6a4;font-size:14px}
  #dialog #heroLedger .hero-switch{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px!important;align-items:center}
  #dialog #heroLedger .hero-switch>button{height:40px!important;min-height:40px!important}
