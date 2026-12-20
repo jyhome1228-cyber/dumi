@@ -151,6 +151,11 @@ let best=0,bestClear=0;try{best=Number(gameStorage.getItem('dumi-drops-best'))||
 const records=DumiCollection.normalize(DumiRecords.read(gameStorage));let runOpen=false,recordReturn='ready',recordTab='history',collectionFilter='all',collectionOwnedOnly=false,lastRescue=null,crystalAt=null,crystalX=null,gradeToken=0;
 records.lifeOrbs=Math.max(0,Math.min(999999,Math.floor(Number(records.lifeOrbs)||0)));
 function seriesAttack(r=records){return Math.max(Number(r.legacyAttack)||0,Math.min(25,Math.floor(DumiCollection.growth(r)/9)*5))}
+// Keep earned growth intact. Only scale the dungeon contribution before Lv.20.
+function dungeonGrowthAttack(r,level){
+ const earned=seriesAttack(r)
+ return Math.round(earned*(.6+.4*Math.min(1,level/20))*10)/10
+}
 function nextCollectionGoal(){const n=DumiCollection.growth(records),atk=seriesAttack();return atk>=25?'성장 공격력 +25 달성':'성장 공격력 +'+atk+' · 다음 단계까지 '+(atk/5*9+9-n)+'회 클리어'}
 function journeyHero(c){
  const j=DumiRecords.journey(records)
@@ -600,8 +605,12 @@ function renderBossBook(){
 function renderMyStatsHTML(){
  const current=runOpen&&recordReturn==='paused',st=current?state:initial();
  const {j,left}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
- const raw=DumiGuardians.bonuses(records),perks=current&&abyssRun?raw:dungeonPerks(raw,st.difficulty,j.level);
- const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:(current&&abyssRun?12:[10,7,6,5.5][j.form])+st.attackBonus+seriesAttack(records)+perks.attack+(window.forestAlbum?.setAttack(records)??0),def:Math.max(0,st.defenseBonus-raw.defense)+perks.defense};
+ const unrestricted=current&&(abyssRun||state.fieldSession)
+ const raw=DumiGuardians.bonuses(records),perks=unrestricted?raw:dungeonPerks(raw,st.difficulty,j.level)
+ const baseAttack=current&&abyssRun?12:[10,7,6,5.5][j.form]
+ const growthAttack=unrestricted?seriesAttack(records):dungeonGrowthAttack(records,j.level)
+ const sets=window.forestAlbum?.setAttack(records)??0
+ const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:baseAttack+st.attackBonus+growthAttack+perks.attack+sets,def:Math.max(0,st.defenseBonus-raw.defense)+perks.defense};
  const marks={hp:['#ff978a','M12 21 3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z'],mp:['#84d6ff','M12 2Q4 11 4 15a8 8 0 1 0 16 0Q20 11 12 2Z'],atk:['#ffda83','M3 19 7 15 5 13 7 11 9 13 18 3 22 2 21 7 11 15 13 17 11 19 9 17 5 21Z'],def:['#94e8ba','M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5Z']}
  return `<section class="hero-sheet">
  <div class="hero-exp">
@@ -614,6 +623,12 @@ function renderMyStatsHTML(){
  <div class="hero-grid">${DumiStats.choices.map(([k,label,unit])=>`<div class="hero-cell">
  <div><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="${marks[k][0]}"><path d="${marks[k][1]}"/></svg>${label}</div>
  <strong>${fmt(values[k])}</strong><button data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+${unit}</button></div>`).join('')}</div>
+ <details style="margin-top:10px;font-size:13px;line-height:1.65;color:#d4efe5;overflow-wrap:anywhere">
+ <summary style="cursor:pointer;color:#ffeaac;font-weight:800">능력치 상세 · ${unrestricted?'현재 전투':({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[st.difficulty]+' 기준'}</summary>
+ <div>공격력 · 기본 ${fmt(baseAttack)} + 레벨·강화·장비 ${fmt(st.attackBonus)} + 누적 성장 ${fmt(growthAttack)} + 보스 도감 ${fmt(perks.attack)} + 몬스터 세트 ${fmt(sets)}</div>
+ <div>방어력 · 레벨·강화·장비 ${fmt(Math.max(0,st.defenseBonus-raw.defense))} + 보스 도감 ${fmt(perks.defense)}</div>
+ <div>체력 · 기본 ${fmt(values.hp-st.hpBonus)} + 성장 ${fmt(st.hpBonus)}　MP · 기본 100 + 성장 ${fmt(st.maxMp-100)}</div>
+ </details>
  </section>`
 }
 function bindLevelPoints(panel){
@@ -1326,7 +1341,7 @@ function launchForest(){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=811&groveFight=811&duelName=1&teatorArt=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=811&duelName=1&teatorArt=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
