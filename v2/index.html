@@ -460,7 +460,18 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
 <style>
 #skills .ultimate-slot{border-color:#f5d08e!important;background:radial-gradient(circle at 50% 40%,#6f5b38,#153b31 75%)}
 #skills .ultimate-slot.unarmed i{opacity:.55}
-.auto-skill-icon{display:inline-block;width:16px;height:16px;flex:none;border-radius:50%;vertical-align:middle}@media(max-width:660px){.auto-skill-icon{display:none}}
+/* Keep skill art and status visible on mobile, including compact phones. */
+.auto-skill-icon{display:block;width:18px;height:18px;flex:none;border-radius:50%;vertical-align:middle}
+body.mobile-battle>#mobileAuto .auto-skills button{
+ display:grid;grid-template-columns:18px minmax(0,auto);grid-template-rows:1fr 1fr;
+ justify-content:center;align-content:center;align-items:center;gap:0 4px;
+}
+body.mobile-battle>#mobileAuto .auto-skills .auto-skill-icon{grid-column:1;grid-row:1/span 2;align-self:center}
+body.mobile-battle>#mobileAuto .auto-skills button>span{grid-column:2;grid-row:1;white-space:nowrap;line-height:1.1}
+body.mobile-battle>#mobileAuto .auto-skills .auto-state{grid-column:2;grid-row:2;white-space:nowrap;line-height:1.1}
+@media(max-width:360px){body.mobile-battle>#mobileAuto .auto-skills button{grid-template-columns:16px minmax(0,auto);gap:0 3px}.auto-skill-icon{width:16px;height:16px}}
+body.mobile-battle>#skills .ultimate-slot em{font-size:18px;line-height:1;text-shadow:0 1px 3px #000,0 0 5px #001325}
+body.mobile-battle>#skills .ultimate-slot.low em,body.mobile-battle>#skills .ultimate-slot.unarmed em{font-size:10px}
 #skills .ultimate-slot.unarmed em{font-size:10px}
 body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{display:block!important;position:absolute;right:0;bottom:calc(var(--control-size) + 8px);width:clamp(48px,11vw,62px);height:clamp(48px,11vw,62px)}
 body.mobile-battle>#skills .ultimate-slot b{font-size:0;width:auto;left:2px;right:2px;bottom:-4px;border-radius:5px}
