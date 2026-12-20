@@ -533,7 +533,7 @@ function renderBossBook(){
     <span class="boss-book-art">${portrait}</span>
     <strong>${name}</strong>
     <small>${c.region}</small>
-    <span class="tile-ultimate">${g.owned?'궁극기 · '+g.skill:'고유 궁극기 · '+g.skill}</span><span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
+    <span class="tile-ultimate">${g.owned?'궁극기 · '+DumiGuardians.ultimate(g).name:'고유 궁극기 · '+DumiGuardians.ultimate(g).name}</span><span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
     <small>${g.owned?'효과 ×'+DumiGrowth.multiplier(g.level)+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
     <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
@@ -1250,8 +1250,8 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=35&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='dugnes1',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2',FOREST_BUILD]);
+const FOREST_BUILD='signatureArts1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};

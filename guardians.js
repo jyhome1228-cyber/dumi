@@ -65,24 +65,8 @@ const DumiGuardians=(()=>{
   const g=info(r,r.summonBoss);
   return g?.owned?g:null
  }
- function ultimate(g){
-  if(!g)return null;
-  const type=g.type,base={strike:[1,620,9,28],heal:[3,410,5,25],ice:[5,570,6,30],burst:[8,640,7,32],chain:[6,690,6.5,29]}[type];
-  if(!base)return null;
-  const [targets,range,mult,cooldown]=base,level=Math.max(1,Math.min(10,g.level||1));
-  // Each boss has its own reach, potency and cadence within its combat archetype.
-  const traits=[
-   [0,0,0],[45,.5,2],[15,.3,-2],[40,.1,1],[30,1.2,3],[60,.2,2],
-   [35,.5,1],[60,.3,2],[85,1,4],[55,.2,-1],[20,.4,3],[20,.5,-1],
-   [60,.2,2],[45,.7,1],[70,.8,4],[100,1.4,4],[70,.6,4],[10,.9,3],
-   [40,.7,0],[85,.4,1],[55,1,4],[80,.4,3],[25,.7,-2],[30,1.5,2],
-   [55,.8,3],[25,1.2,5],[95,.1,0],[50,.9,2],[30,1.3,3],[75,.6,5],[110,1.6,6],[15,.8,1],[40,1,2],[65,1.1,3],[60,.9,4],[100,1.6,5]
-  ][Number(g.id)]||[45,.5,2];
-  return {id:g.id,name:g.skill,boss:g.name,type,color:g.color,art:g.art,targets,range:Math.min(750,range+traits[0]),mult:mult*(1+(level-1)*.045)+traits[1],cooldown:cooldown+traits[2],cost:35,heal:type==='heal'?.25:0,freeze:type==='ice'?2:0}
- }
- function description(u){
-  return {strike:'가까운 보스 또는 적 한 마리에게 강력한 집중 공격',heal:'주변 3마리 공격 및 최대 체력 25% 회복',ice:'최대 5마리 공격 · 일반 몬스터 2초 빙결',burst:'주변 최대 8마리에게 광역 공격',chain:'최대 6마리에게 연쇄 공격'}[u.type]
- }
+ function ultimate(g){return DumiUltimates.build(g)}
+ function description(u){return DumiUltimates.describe(u)}
  function action(r,g){
   if(!g.owned)return '';
   return '<small>도감에서 고유 궁극기 장착 가능</small>'
@@ -93,7 +77,7 @@ const DumiGuardians=(()=>{
  }
  function header(r){
   const g=current(r);
-  return '<div class="guardian-banner ultimate-banner">'+(g?'<img src="'+g.art+'" alt=""><div><small>장착한 궁극기 · F</small><b>'+g.skill+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
+  return '<div class="guardian-banner ultimate-banner">'+(g?'<img src="'+g.art+'" alt=""><div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
