@@ -692,10 +692,38 @@ function logBattleReward(bp,kills){
 let earned=0,haste=0,dry=0
 const treasure=linked?parent.DumiTreasure:null
 const gemImages=treasure?.art.map(src=>{const im=new Image();im.src=src;return im})
+const lootFeed=document.createElement('div')
+lootFeed.id='lootFeed'
+lootFeed.setAttribute('role','status')
+lootFeed.style.cssText='position:fixed;top:clamp(65px,17vh,168px);left:50%;transform:translateX(-50%);z-index:18;pointer-events:none;width:min(94vw,530px);display:grid;gap:4px;text-align:center'
+document.body.append(lootFeed)
+function lootNotice(o,got=''){
+ const gem=o.gem!=null,plan=o.prize>0,big=gem?(o.gem===0||o.gem>=4):o.prize>=70
+ const name=gem?treasure.names[o.gem]:plan?'듐임팩터의 도안 '+o.prize+'%':o.scroll?o.scroll.name+' 소환서':impact.material(routeId)||'수호자 조각'
+ const tint=big?'#ffda75':gem?'#76ffdc':plan?impact.colors[impact.rates.indexOf(o.prize)]:'#d8c2ff'
+ const art=gem?treasure.art[o.gem]:o.scroll?'':impact.icon(o.prize)
+ const row=o.notice||(o.notice=document.createElement('div'))
+ clearTimeout(row.expire)
+ row.style.cssText='display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 0;background:linear-gradient(90deg,transparent,#061b29ed 21%,#061b29ed 79%,transparent);font:800 '+(big?'clamp(17px,2.8vmin,28px)':'clamp(15px,2.3vmin,23px)')+'/1.35 system-ui;color:#fffae6;text-shadow:0 2px 4px #000;letter-spacing:-.04em'
+ row.innerHTML='<img alt=""><div><div style="font-size:.73em"></div><span></span></div>'
+ const img=row.querySelector('img'),tag=row.querySelector(':scope > div > div')
+ if(art){img.src=art;img.style.cssText='width:2em;height:2em;filter:drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
+ tag.style.color=tint
+ tag.textContent=got?'✦ '+(big?'대박! ':'')+'획득 ✦':big?'✦ 대박! 희귀 전리품 등장 ✦':'✦ 전리품 등장 ✦'
+ row.querySelector('span').textContent=got||name
+ lootFeed.prepend(row)
+ while(lootFeed.children.length>2)lootFeed.lastChild.remove()
+ if(!reduced&&row.animate){
+  row.getAnimations().forEach(a=>a.cancel())
+  row.animate([{opacity:0,transform:'translateY(-7px) scale(.92)'},{opacity:1,transform:'scale(1.04)',offset:.1},{transform:'scale(1)',opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],{duration:big?2600:2000,fill:'forwards'})
+ }
+ row.expire=setTimeout(()=>row.remove(),big?2600:2000)
+}
 function rareDrop(e){
  if(!treasure||(!endless&&difficulty==='easy'))return
  const gem=treasure.roll()
  if(gem!=null)loot.push({gem,i:17,x:e.x,y:e.y,dx:clamp(e.x+(e.x>L-150?-132:132),36,L-36)-e.x,at:t,size:54,lift:e.lift||0})
+ if(gem!=null)lootNotice(loot[loot.length-1])
 }
 const impact=linked&&!endless?parent.DumiImpact:null,found={},ally=impact?.companion()
 let exitButton,asked=0,allyImage,beam,allyAt=0
@@ -757,6 +785,7 @@ function scatter(e){ rareDrop(e);
  if(impact&&difficulty!=='easy'){
   const prizes=impact.roll(e===finalBoss,e===mid)
   prizes.forEach((prize,j)=>loot.push({prize,i:16,x:e.x,y:e.y,dx:clamp(e.x+(j?87:-87),36,L-36)-e.x,at:t,size:46,lift:e.lift||0}))
+ for(const drop of loot.slice(loot.length-prizes.length))lootNotice(drop)
  }
  const size=52 // Same loot footprint for every enemy tier.
  const scroll=linked&&!boss?parent.forestAlbum?.source(routeId,e.i):null
@@ -766,6 +795,7 @@ function scatter(e){ rareDrop(e);
  const i=difficulty==='easy'?-1:roll<.12?5:roll<.24?6:roll<.34?13:scroll&&raw<(dry>=3 ? .895 : .385)?15:-1
  add(bp===500?4:bp>=200?3:0,i<0?0:-size*.62)
  if(i>=0)add(i,size*.62)
+ if(i===15&&scroll)lootNotice(loot[loot.length-1])
  dry=roll<.50?0:dry+1
  return bp
 }
@@ -789,12 +819,12 @@ function updateDrops(){
   if(o.gem!=null){
    const label=treasure.take(o.gem)
    if(!label){o.pull=null;o.at=t;fx.push([p.x,p.y-100,t,'BP 한도 또는 저장 상태 확인']);return true}
-   coins++;fx.push([p.x,p.y-110,t,label]);pulse(p.x,p.y-36,96,'#ffe275');return false
+   coins++;lootNotice(o,label);pulse(p.x,p.y-36,96,'#ffe275');return false
   }
   if(o.prize!=null){
    const k=o.prize;found[k]=(found[k]||0)+1;coins++
    const label=k?'듐임팩터의 도안 '+k+'%':impact.material(routeId)||'수호자 조각'
-   fx.push([p.x,p.y-100,t,label+' +1'])
+   lootNotice(o,label+' +1')
    if(k===90){parent.DumiAudio?.play('mid-fall');pulse(p.x,p.y-42,105,'#ffd66e')}
    return false
   }
@@ -804,7 +834,7 @@ function updateDrops(){
   else if(o.i===6){mp=maxMP;msg='MP 회복'}
   else if(o.i===13){haste=t+10;msg='이동속도 ×1.3'}
   else msg=saved||(o.i>=15?'소환서 +1':'전리품 +1')
-  coins++;fx.push([p.x,p.y-115,t,msg]);return false
+  coins++;if(o.scroll&&saved&&!saved.includes('실패'))lootNotice(o,saved);else fx.push([p.x,p.y-115,t,msg]);return false
  })
 }
 function paintDrops(){
