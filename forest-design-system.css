@@ -116,7 +116,7 @@ html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-
   border:1px solid #a7c9a8!important;
   color:#fff9e8!important;
 }
-html body dialog[open]:not(#dialog):not(#raidCardsDialog){
+html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog){
   color:var(--df-text);
   background:linear-gradient(145deg,#123b32,#0b2c26)!important;
   border:1px solid var(--df-teal)!important;
@@ -125,13 +125,13 @@ html body dialog[open]:not(#dialog):not(#raidCardsDialog){
   font-family:Pretendard,system-ui,sans-serif!important;
   letter-spacing:-.025em;
 }
-html body dialog[open]:not(#dialog):not(#raidCardsDialog)::backdrop{
+html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog)::backdrop{
   background:#031b17c9;
   backdrop-filter:blur(4px);
 }
-html body dialog[open]:not(#dialog):not(#raidCardsDialog) :is(h1,h2,h3,strong,b){color:#fff1c9}
-html body dialog[open]:not(#dialog):not(#raidCardsDialog) :is(p,small,label){color:var(--df-muted)}
-html body dialog[open]:not(#dialog):not(#raidCardsDialog) button{
+html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog) :is(h1,h2,h3,strong,b){color:#fff1c9}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog) :is(p,small,label){color:var(--df-muted)}
+html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog) button{
   min-height:40px;border-radius:8px!important;font-family:inherit!important;font-weight:750;
 }
 #raidCardsDialog{
@@ -154,7 +154,7 @@ html body dialog[open]:not(#dialog):not(#raidCardsDialog) button{
     gap:8px!important;
   }
   html body #game #overlay #dialog:not(.run-finale):not(.stage-panel):not(.result-layout) button,
-  html body dialog[open]:not(#dialog):not(#raidCardsDialog) button{
+  html body dialog[open]:not(#dialog):not(#raidCardsDialog):not(#accountDialog) button{
     min-height:44px;
   }
 }
