@@ -2440,12 +2440,12 @@ function summonGrovePair(){
  for(let j=foes.length-1;j>=0;j--)if(!foes[j].hp&&foes[j]!==b)foes.splice(j,1)
  if(foes.length>3)return
  for(let k=1;k<=2;k++){
-  const x=clamp(b.x+(k===1?-1:1)*145,46,L-46)
+  const x=clamp(p.x+(k===1?-1:1)*218,visit.center-470,visit.center+470)
   const hp=Math.ceil(visit.power*(k+2))
   foes.push({visit:k,x,start:x,y:b.y,f:b.f,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.6+k*.4,born:t})
   pulse(x,b.y-32,74,'#acff6a')
  }
- visitNotice('숲의 정령을 소환합니다',1.5)
+ if(!visit.spell)visitNotice('숲의 정령을 소환합니다',1.5)
 }
 function readyForVisit(){
  if(!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
@@ -2454,18 +2454,119 @@ function readyForVisit(){
  if(mid.hp>0)return count>=3&&!mid.aggro&&mid.hp===mid.max&&p.x<2190
  return !(finalBoss.hp>0&&(finalBoss.aggro||finalBoss.hp<finalBoss.max))
 }
+const groveDeck=new Image()
+let groveCurtain=null
+if(linked&&frameElement?.visitKind)groveDeck.src='ledge.webp?v=sideview1'
+function groveTransition(){
+ if(reduced)return
+ const snap=document.createElement('canvas')
+ snap.width=Math.min(canvas.width,1440);snap.height=Math.round(snap.width*canvas.height/canvas.width)
+ snap.getContext('2d').drawImage(canvas,0,0,snap.width,snap.height)
+ groveCurtain={snap,at:t}
+}
+function drawGroveCurtain(){
+ if(!groveCurtain)return
+ const u=(t-groveCurtain.at)/.85
+ if(u>=1){groveCurtain=null;return}
+ c.save();c.globalAlpha=1-u*u*(3-2*u);c.drawImage(groveCurtain.snap,0,0,W,H)
+ c.globalAlpha=.38*Math.sin(Math.PI*u)
+ const mist=c.createLinearGradient(0,H,0,0)
+ mist.addColorStop(0,'#10382c');mist.addColorStop(.5,elderVisit?'#bff393':'#dcf8ff');mist.addColorStop(1,'#25463e')
+ c.fillStyle=mist;c.fillRect(0,0,W,H);c.restore()
+}
+function groveFloor(f){
+ if(!groveDeck.naturalWidth){floor(f);return}
+ const [a,b,y]=f
+ c.save()
+ if(y===584){
+  const shade=c.createLinearGradient(0,y,0,y+160)
+  shade.addColorStop(0,'#18381b00');shade.addColorStop(1,'#071f1eee')
+  c.fillStyle=shade;c.fillRect(cam,y,W,170)
+  for(let x=Math.floor(cam/720)*720;x<cam+W;x+=720){
+   c.save();c.translate(x,y-38)
+   if(x%1440){c.translate(720,0);c.scale(-1,1)}
+   c.drawImage(groveDeck,155,0,1226,385,0,0,721,187);c.restore()
+  }
+ }else{
+  const h=Math.min(126,(b-a)*.27)
+  if(elderVisit)for(let n=0;n<4;n++){
+   const x=a+(b-a)*[.12,.25,.71,.87][n],len=[68,48,56,81][n]
+   c.lineWidth=2.5;c.strokeStyle='#295128';c.beginPath();c.moveTo(x,y+12)
+   for(let j=16;j<len;j+=4)c.lineTo(x+Math.sin(j*.09+n)*4,y+j)
+   c.stroke()
+   for(let j=29;j<len;j+=9){
+    const side=(j%2?1:-1)
+    c.save();c.translate(x+Math.sin(j*.09+n)*4,y+j);c.rotate(side*.65)
+    oval(side*5,0,7,3.4,side>0?'#538a30':'#31622b');oval(side*6,-1,4,1.3,'#b1d951');c.restore()
+   }
+  }
+  c.drawImage(groveDeck,0,410,1536,370,a,y-h*.207,b-a,h)
+ }
+ c.restore()
+}
+function groveCast(e){
+ const phase=e.hp<=e.max*.5
+ const wave=(e.turn||0)%2===1
+ e.turn=(e.turn||0)+1
+ const delay=phase?.88:1.15
+ const side=p.x<e.x?-1:1
+ const xs=wave?[e.x]:[p.x,p.x-188,p.x+188]
+ e.wind=t+delay
+ visit.spell={wave,xs,at:t+delay,start:t,speed:phase?465:375,side}
+ visitNotice(wave?'대지의 파동 · 점프로 피하세요':'가시뿌리 · 붉은 틈을 피하세요',delay)
+}
+function groveTick(w){
+ const s=w.spell;if(!s)return
+ const age=t-s.at
+ if(age<0)return
+ if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?1.75:2.45)}
+ if(age>(s.wave?2.5:.55)){w.spell=null;return}
+ const dx=Math.abs(p.x-s.xs[0])
+ const inside=s.wave?Math.abs(dx-age*s.speed)<48&&p.y>532:s.xs.some(x=>Math.abs(p.x-x)<53)&&p.y>455&&age<.38
+ if(inside&&!s.hit&&p.hit<t&&p.dash<t){
+  s.hit=true;receiveHit(Math.min(Math.max(0,p.hp-1),incomingFrom(w.boss,s.wave?13:11)));p.hit=t+.92
+ }
+}
+function grovePaint(){
+ const s=visit?.spell;if(!s)return
+ const age=t-s.at,q=clamp((t-s.start)/(s.at-s.start),0,1)
+ c.save()
+ if(age<0){for(const x of s.xs)sigil(x,584,s.wave?100:53,q,0)}
+ else for(const x of s.wave?[s.xs[0]-age*s.speed,s.xs[0]+age*s.speed]:s.xs){
+  const h=s.wave?55:138
+  oval(x,580,51,9,'#f2973866')
+  if(!window.MonsterArt?.rise(c,0,x,584,122,h,age,s.wave?2.5-age:.55-age,reduced)){
+   for(const j of [-1,0,1]){
+    const a=x+26*j,g=c.createLinearGradient(a-16,0,a+16,0)
+    g.addColorStop(0,'#361e16');g.addColorStop(.5,'#e4ac57');g.addColorStop(1,'#583a17')
+    c.fillStyle=g;c.beginPath();c.moveTo(a-16,584);c.quadraticCurveTo(a+15,545,a+j*13,584-h);c.lineTo(a+16,584);c.fill()
+   }
+  }
+  for(let j=0;j<6;j++)oval(x+Math.sin(j*8+age*7)*47,580-h*((j*.36+age*1.3)%1),5,2,j%2?'#fcdf77':'#aeec51')
+ }
+ c.restore()
+}
 function visitTick(){
  if(!visit){
   if(!readyForVisit())return
-  const saved=foes.splice(0)
+  groveTransition();const saved=foes.splice(0)
   visit={saved,start:t,end:t+(elderVisit?105:45),loot,origin:p.x,summonAt:t+3}
+  if(elderVisit){
+   visit.returnPoint={x:p.x,y:p.y,floor:p.floor}
+   visit.decks=floors.splice(1)
+   const edge=mid.hp>0&&!huntOnly?2890:L-32
+   const center=clamp(p.x+135,510,edge-510)
+   visit.origin=center;visit.center=center
+   floors.push([center-492,center-222,435],[center+228,center+492,435])
+   p.x=center-145;p.y=584;p.floor=floors[0];p.v=0;p.jumps=0
+  }
   loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
-  const damage=10+0.8*(heroLv-1) // Fixed at each level, independent of attack gear and collections
+  const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1) // Fixed at each level, independent of attack gear and collections
   visit.power=damage*(1+.35*form)
   for(let k=elderVisit?3:1;k<=3;k++){
    const edge=mid.hp>0&&!huntOnly?2890:L-32
    const side=p.x>edge-490?-1:1
-   const x=clamp(p.x+side*(elderVisit?Math.min(W*.28,310):Math.min(W*.19,155)*k),40,edge-10)
+   const x=elderVisit?visit.center+Math.min(148,W*.15):clamp(p.x+side*Math.min(W*.19,155)*k,40,edge-10)
    const hp=Math.ceil(damage*(k===3?(elderVisit?5:1)*(23+heroLv*.24):3+k)*(1+.35*form))
    foes.push({visit:k,x,start:x,y:p.y,f:p.floor,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.5+k*.62})
   }
@@ -2475,12 +2576,18 @@ function visitTick(){
   return
  }
  const w=visit
+ if(elderVisit&&w.boss.hp>0&&t<w.end)groveTick(w)
  if(elderVisit&&w.boss.hp>0&&t<w.end&&t>=w.summonAt){summonGrovePair();w.summonAt=t+(w.boss.hp<w.boss.max*.35?7:11)}
  if(!w.boss.hp||t>=w.end||Date.now()>=visitEnd){
   const won=!w.boss.hp&&Date.now()<visitEnd
   const bp=won?frameElement.visitGift():0
   visitNotice(won?(bp?(elderVisit?'듀골리앗 격파  +':'산타의 선물  +')+bp.toLocaleString()+' BP':'선물을 저장하지 못했어요'):(elderVisit?'듀골리앗이 물러났어요':'산타듀엘이 숲으로 돌아갔어요'),3)
   if(won)parent.DumiAudio?.play('level')
+  groveTransition()
+  if(w.returnPoint){
+   floors.splice(1,floors.length-1,...w.decks)
+   Object.assign(p,w.returnPoint,{v:0,jumps:0,diving:false,rush:0,dash:0})
+  }
   foes.splice(0,foes.length,...w.saved)
   for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=0}
   loot=w.loot;for(const o of loot){o.at+=t-w.start;if(o.pull!=null)o.pull+=t-w.start}
@@ -2492,7 +2599,18 @@ function visitTick(){
 function visitMove(e,dt){
  const k=e.visit,d=p.x-e.x
  e.dir=Math.sign(d)||e.dir
- e.y+=clamp(p.y-e.y,-260*dt,260*dt)
+ if(elderVisit&&k===3){
+  e.y=584
+  if(!e.wind){
+   const dist=Math.abs(d),stop=Math.min(148,reach-10)
+   const direction=dist<stop?Math.sign(-d||1):Math.sign(d)
+   e.x=clamp(e.x+direction*Math.min(Math.abs(dist-stop),dt*138),visit.center-440,visit.center+440)
+   if(t>=e.next&&!visit.spell)groveCast(e)
+  }
+  return
+ }
+ if(elderVisit&&k===2&&!e.wind&&Math.abs(d)<80)e.x+=Math.sign(e.x-p.x||1)*dt*100
+ if(!elderVisit)e.y+=clamp(p.y-e.y,-260*dt,260*dt)
  if(e.rush>t)e.x+=e.charge*470*dt
  else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
  e.x=clamp(e.x,40,L-40)
@@ -2520,8 +2638,13 @@ function visitBackground(){
  if(!visitArt)return
  c.save()
  c.globalAlpha=reduced?1:clamp(visit?(t-visit.start)/.8:(visitFade-t)/.85,0,1)
- const im=visitArt[0],w=Math.max(W,H*im.width/im.height),h=w*im.height/im.width
- c.drawImage(im,(W-w)*.5,(H-h)*.67,w,h)
+ const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.09:1),h=w*im.height/im.width
+ c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.04,W*.04):0),(H-h)*.67,w,h)
+ if(elderVisit){
+  const light=c.createRadialGradient(W*.56,H*.42,0,W*.5,H*.5,Math.max(W,H)*.65)
+  light.addColorStop(0,'#f7ffba19');light.addColorStop(.62,'#0b452729');light.addColorStop(1,'#031e1dd9')
+  c.fillStyle=light;c.fillRect(0,0,W,H)
+ }
  if(elderVisit){
   c.fillStyle='#00884930';c.fillRect(0,0,W,H)
   if(!reduced)for(let j=0;j<(mobileBattle?26:60);j++){
@@ -2536,21 +2659,23 @@ function visitBackground(){
 }
 function visitDraw(e){
  if(!e.hp)return
- const k=e.visit,im=visitArt[k],w=k===3?(elderVisit?Math.min(465,H*.61,W*.72):Math.min(232,W*.42)):86,h=w*im.height/im.width
- if(e.wind){
+ const k=e.visit,im=visitArt[k],w=k===3?(elderVisit?Math.min(326,H*.43,W*.49):Math.min(232,W*.42)):86,h=w*im.height/im.width
+ if(e.wind&&!(elderVisit&&k===3)){
   oval(e.tx,e.ty-6,k===3?(elderVisit?154:98):k===(elderVisit?1:2)?62:48,13,'#db2638ab')
   if(!elderVisit&&k===2)c.drawImage(im,e.tx-21,e.ty-46-165*(e.wind-t),42,42)
  }
- c.save();c.translate(e.x,e.y-5-(reduced?0:5*Math.sin(t*3+k)))
+ oval(e.x,e.y-2,w*.38,7,'#051e1a70')
+ c.save();c.translate(e.x,e.y+(elderVisit?2:-5-(reduced?0:5*Math.sin(t*3+k))))
  if(elderVisit&&!reduced){
   const appear=clamp((t-(e.born??visit.start))/.55,0,1)
   c.scale(.8+.2*appear,appear*(e.wind&&k===3?.92:1))
  }
  c.scale(-e.dir,1);c.globalAlpha=e.hit>t?.65:1
  c.drawImage(im,-w/2,-h,w,h);c.restore()
+ if(elderVisit&&k===3)return
  c.fillStyle='#102934';c.fillRect(e.x-w*.36,e.y-h-20,w*.72,7)
  c.fillStyle='#ffce61';c.fillRect(e.x-w*.36,e.y-h-20,w*.72*e.hp/e.max,7)
- label((elderVisit?['','이끼듀미','우드듀미','듀골리앗']:['','루돌듀미','선물듀미','산타듀엘'])[k],e.x,e.y-h-30)
+ label((elderVisit?['','듀모스','듀브릭','듀골리앗']:['','루돌듀미','선물듀미','산타듀엘'])[k],e.x,e.y-h-30)
 }
 
 const retiring=new Set()
@@ -2600,7 +2725,7 @@ function step(dt){
   }
  }
  if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
- const cameraY=mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
+ const cameraY=elderVisit&&visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
  camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
  const portrait=innerHeight>innerWidth
@@ -3504,10 +3629,10 @@ function draw(){bars.length=0;plates.length=0
   c.translate(0,Math.sin(age*116)*5*(1-age/.18))
  }
 
- for(let f of floors)if(f[1]>cam&&f[0]<cam+W&&f[2]>=camY-180&&f[2]<=camY+H+50){if(!visit)floor(f);else{c.fillStyle=elderVisit?"#315f39":"#7cafcd";c.fillRect(f[0],f[2],f[1]-f[0],15);c.fillStyle=elderVisit?"#a4e359":"#f5fdff";c.fillRect(f[0],f[2]-3,f[1]-f[0],11)}}
+ for(let f of floors)if(f[1]>cam&&f[0]<cam+W&&f[2]>=camY-180&&f[2]<=camY+H+50){if(!visit)floor(f);else groveFloor(f)}
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
  for(let e of foes){
- if(e.visit){visitDraw(e);continue}
+ if(e.visit){visitDraw(e);if(elderVisit&&e===visit.boss)grovePaint();continue}
  if(e.x<cam-200||e.x>cam+W+200)continue
  if(e.hp<=0){
   const z=(t-e.fell)/.38
@@ -3540,17 +3665,18 @@ function draw(){bars.length=0;plates.length=0
  if(visit||t<visitUntil){
   c.save()
   const msg=t<visitUntil?visitMessage:visitTitle+'  ·  '+Math.max(0,Math.ceil(visit.end-t))+'초'
-  const y=H*.23
+  const y=mobileBattle&&W<H?H*.17:Math.max(42,H*.09)
   c.fillStyle=elderVisit?'#063928ef':'#532133e8';c.beginPath();c.roundRect(W/2-158,y-25,316,40,18);c.fill()
-  label(msg,W/2,y+2)
+  c.fillStyle='#fff2b6';c.font='bold 17px system-ui';c.textAlign='center';c.fillText(msg,W/2,y+1,298)
   if(elderVisit&&visit){
    const b=visit.boss,r=b.hp/b.max
-   c.fillStyle='#112f21';c.fillRect(W/2-142,y+16,284,13)
+   c.fillStyle='#112f21';c.beginPath();c.roundRect(W/2-142,y+16,284,13,6);c.fill();c.strokeStyle='#e7c783';c.lineWidth=1;c.stroke()
    c.fillStyle=r>.6?'#96eb55':r>.3?'#ffd25a':'#ff7451';c.fillRect(W/2-140,y+18,280*r,9)
    for(let j=1;j<5;j++){c.fillStyle='#112f21';c.fillRect(W/2-140+j*56,y+18,2,9)}
   }
   c.restore()
  }
+ drawGroveCurtain()
  if(t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
 }
 const chief=$('#chief'),title=$('#chief b')
