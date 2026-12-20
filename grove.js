@@ -247,7 +247,7 @@ function openGrove(wreck=false){
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const fx=createArenaDepth(field,state.mapStage,raid,calm);
  const actorScale=DumiRules.actorScale*.8;
- const bossScale=1.1;
+ const bossScale=1.1*.8;
  const bossClass=/\b(glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen|[a-z]+-lord)\b/;
  function entity(cls,u,v,size,url){
   // Scale the sprite box around its foot anchor, leaving terrain and loot in world units.
