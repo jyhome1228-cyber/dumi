@@ -131,6 +131,17 @@
    if(delta>0){addItem(r,'boss'+i,delta);credited[i]=total}
   }
   r.relicCredited=credited
+  // Old 2.5D trophies are the same guardian material, not a separate item stack.
+  // Transfer the remaining balance exactly once, without resurrecting spent items.
+  const bag={...r.fieldBag},roster={...r.guardianRosterV2};
+  for(let i=6;i<=24;i++){
+   const key='boss'+i,id=i<=20?String(i):['machine','giant','liquid','abyss'][i-21];
+   const n=num(bag[key],999999);if(!n)continue;
+   const row={...roster[id]},owned=num(row.pieces,999999),transfer=Math.min(n,999999-owned);
+   row.pieces=owned+transfer;roster[id]=row;
+   if(transfer===n)delete bag[key];else bag[key]=n-transfer;
+  }
+  r.fieldBag=bag;r.guardianRosterV2=roster;
  }
  function migrateBag(r){
   for(const key of ['fieldBag','fieldSeen','gearOwned','gearSlots'])if(!r[key]||typeof r[key]!=='object'||Array.isArray(r[key]))r[key]={};

@@ -10,19 +10,36 @@ window.DumiImpact=(()=>{
   }
   return out
  }
- function settle(r,s){
-  const loot=s.impactLoot||{},id=s.mapStage
-  if(s.difficulty==='easy'||s.fieldSession)return
-  if(loot[0]){
-   const row=(r.guardianRosterV2??={})[id]??={}
-   row.pieces=(Number(row.pieces)||0)+loot[0]
+ function credit(r,id,rate,n=1){
+  if(!Number.isSafeInteger(n)||n<=0||n>999999||!Number.isInteger(id)||id<0||id>40||!(rate===0||rates.includes(rate)))return false;
+  const next={...r,guardianRosterV2:{...r.guardianRosterV2},impactPlans:{...r.impactPlans}};
+  const row={...next.guardianRosterV2[id]},old=Number(rate?next.impactPlans[rate]:row.pieces)||0;
+  if(old+n>999999)return false;
+  if(rate)next.impactPlans[rate]=old+n;else{row.pieces=old+n;next.guardianRosterV2[id]=row}
+  if(!DumiRecords.save(gameStorage,next))return false;
+  Object.assign(r,next);return true
+ }
+ function take(rate,id){
+  if(mode!=='forest-run'||!runOpen||state.fieldSession||state.difficulty==='easy'||state.mapStage!==Number(id))return false;
+  if(!credit(records,Number(id),Number(rate)))return false;
+  const log=state.impactLoot??={};log[rate]=(log[rate]||0)+1;return true
+ }
+ function settle(r,s,reported={}){
+  if(s.difficulty==='easy'||s.fieldSession)return;
+  const log=s.impactLoot??={};
+  // Compatibility with already-open clients; new clients save every pickup.
+  for(const k of [0,...rates]){
+   const n=Number(reported[k]);if(!Number.isSafeInteger(n)||n<=0||n>999999)continue;
+   const delta=n-(log[k]||0);
+   if(delta>0&&credit(r,Number(s.mapStage),k,delta))log[k]=n;
   }
-  const plans=r.impactPlans??={}
-  for(const k of rates)if(loot[k])plans[k]=(plans[k]||0)+loot[k]
+ }
+ function inventory(r){
+  return rates.filter(k=>Number(r.impactPlans?.[k])>0).map(k=>({i:'impact-plan-'+k,n:Number(r.impactPlans[k]),name:'듐임팩터의 도안 '+k+'%',group:'강화',desc:'듐임팩터 강화 성공률 '+k+'% · 도안 1장 사용',art:icon(k)}));
  }
  function list(){
   const a=window.forestAlbum.ownedMobs().map(m=>({key:'mob:'+m.id,name:m.name,art:m.art}))
-  for(let n=0;n<=35;n++){
+  for(let n=0;n<=40;n++){
    const g=DumiGuardians.info(records,n)
    if(g?.owned)a.push({key:'boss:'+n,boss:true,name:g.name,art:g.art})
   }
@@ -184,10 +201,10 @@ window.DumiImpact=(()=>{
   d.oncancel=e=>{if(busy||picking)e.preventDefault();if(picking)draw()};d.onkeydown=e=>e.stopPropagation();el('header button').onclick=()=>{if(!busy)d.close()};d.onclose=()=>d.remove()
   document.body.append(d);draw();d.showModal()
  }
- function icon(k){
-  const color=k?colors[rates.indexOf(k)]:'#b6a3ff'
-  const path=k?'<path d="M13 8H50L45 55H8Z" fill="#ffeac0"/><path d="M13 9H52M8 55H46" stroke-width="7" stroke-linecap="round"/><path d="M29 17L41 30L29 45L17 30Z"/><path fill="#fff" stroke="none" d="M29 21L31 28L38 30L31 32L29 39L27 32L20 30L27 28Z"/>':'<path d="M32 3L52 28L32 60L12 28Z"/><path d="M32 3L24 28L32 60L40 28Z" fill="#eee5ff"/><path d="M12 28H52"/>'
-  return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="'+color+'" stroke="#3c3454" stroke-width="2">'+path+'</g></svg>')
+ function icon(k,id=state?.mapStage){
+  if(k)return '/assets/item-art/plan-'+k+'.webp';
+  const art=DumiGuardians.materialArt(id);
+  return art?'/'+art:'/assets/item-art/gem-1.webp'
  }
- return {icon,material:id=>DumiGuardians.info(records,id)?.material||"수호자 조각",open,roll,settle,companion,colors,rates,cost}
+ return {icon,inventory,take,material:id=>DumiGuardians.info(records,id)?.material||"수호자 조각",open,roll,settle,companion,colors,rates,cost}
 })()

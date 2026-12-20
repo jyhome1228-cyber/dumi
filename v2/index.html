@@ -731,13 +731,13 @@ function lootNotice(o,got=''){
  const gem=o.gem!=null,plan=o.prize>0,big=gem?(o.gem===0||o.gem>=4):o.prize>=70
  const name=gem?treasure.names[o.gem]:plan?'듐임팩터의 도안 '+o.prize+'%':o.scroll?o.scroll.name+' 소환서':impact.material(routeId)||'수호자 조각'
  const tint=big?'#ffda75':gem?'#76ffdc':plan?impact.colors[impact.rates.indexOf(o.prize)]:'#d8c2ff'
- const art=gem?treasure.art[o.gem]:o.scroll?'':impact.icon(o.prize)
+ const art=gem?treasure.art[o.gem]:o.scroll?'/assets/item-art/scroll.webp':impact.icon(o.prize,routeId)
  const row=o.notice||(o.notice=document.createElement('div'))
  clearTimeout(row.expire)
  row.style.cssText='display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 0;background:linear-gradient(90deg,transparent,#061b29ed 21%,#061b29ed 79%,transparent);font:800 '+(big?'clamp(17px,2.8vmin,28px)':'clamp(15px,2.3vmin,23px)')+'/1.35 system-ui;color:#fffae6;text-shadow:0 2px 4px #000;letter-spacing:-.04em'
  row.innerHTML='<img alt=""><div><div style="font-size:.73em"></div><span></span></div>'
  const img=row.querySelector('img'),tag=row.querySelector(':scope > div > div')
- if(art){img.src=art;img.style.cssText='width:2em;height:2em;filter:drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
+ if(art){img.src=art;img.style.cssText='width:2em;height:2em;filter:'+(o.scroll?'hue-rotate('+o.scroll.hue+'deg) saturate(1.12) ':'')+'drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
  tag.style.color=tint
  tag.textContent=got?'✦ '+(big?'대박! ':'')+'획득 ✦':big?'✦ 대박! 희귀 전리품 등장 ✦':'✦ 전리품 등장 ✦'
  row.querySelector('span').textContent=got||name
@@ -795,11 +795,14 @@ function aid(){
  allyAt=t+1.6;beam={at:t,x:enemy.x,y:enemy.y-40}
  hitFoe(enemy,(ally.boss?16:12)*ally.scale,true)
 }
+const prizeImages=new Map();const scrollDropImage=new Image();scrollDropImage.src='/assets/item-art/scroll.webp';
 function drawPrize(o,x,y){
  const color=o.prize?impact.colors[impact.rates.indexOf(o.prize)]:'#dac4ff'
  c.save();c.translate(x,y-22);c.shadowColor=color;c.shadowBlur=renderTier===0?4:8
  const g=c.createLinearGradient(0,-96,0,10);g.addColorStop(0,'transparent');g.addColorStop(1,color)
  c.fillStyle=g;c.globalAlpha*=.55;c.fillRect(-13,-96,26,107);c.globalAlpha=1
+ const src=impact.icon(o.prize,routeId);let im=prizeImages.get(src);if(!im){im=new Image();im.src=src;prizeImages.set(src,im)}
+ if(im.naturalWidth){c.drawImage(im,-23,-25,46,46);c.restore();return}
  c.fillStyle='#142d39';c.strokeStyle=color;c.lineWidth=3;c.beginPath()
  if(o.prize)c.rect(-23,-17,46,34)
  else{c.moveTo(0,-24);c.lineTo(16,-3);c.lineTo(0,20);c.lineTo(-16,-3);c.closePath()}
@@ -815,7 +818,7 @@ function scatter(e){ rareDrop(e);
  if(impact&&difficulty!=='easy'){
   const prizes=impact.roll(e===finalBoss,e===mid)
   prizes.forEach((prize,j)=>loot.push({prize,i:16,x:e.x,y:e.y,dx:clamp(e.x+(j?87:-87),36,L-36)-e.x,at:t,size:46,lift:e.lift||0}))
- for(const drop of loot.slice(loot.length-prizes.length))lootNotice(drop)
+ if(prizes.length)for(const drop of loot.slice(-prizes.length))lootNotice(drop)
  }
  const size=52 // Same loot footprint for every enemy tier.
  const scroll=linked&&!boss?parent.forestAlbum?.source(routeId,e.i):null
@@ -852,7 +855,9 @@ function updateDrops(){
    coins++;lootNotice(o,label);pulse(p.x,p.y-36,96,'#ffe275');return false
   }
   if(o.prize!=null){
-   const k=o.prize;found[k]=(found[k]||0)+1;coins++
+   const k=o.prize;
+   if(typeof impact.take==='function'&&!impact.take(k,routeId)){o.pull=null;o.at=t;fx.push([p.x,p.y-60,t,'저장 실패 · 다시 주워 주세요']);return true}
+   found[k]=(found[k]||0)+1;coins++
    const label=k?'듐임팩터의 도안 '+k+'%':impact.material(routeId)||'수호자 조각'
    lootNotice(o,label+' +1')
    if(k===90){parent.DumiAudio?.play('mid-fall');pulse(p.x,p.y-42,105,'#ffd66e')}
@@ -885,7 +890,7 @@ function paintDrops(){
   }
   c.shadowColor=o.i<5?'#ffbe32':'#e6fdff';c.shadowBlur=renderTier===0?0:5
   if(o.scroll){c.save();c.filter='hue-rotate('+o.scroll.hue+'deg) saturate(1.65)'}
-  if(o.gem!=null){c.shadowColor='#ffdf70';c.shadowBlur=renderTier===0?5:10;if(gemImages[o.gem].naturalWidth)c.drawImage(gemImages[o.gem],x-s/2,y-s,s,s)}else if(o.prize!=null)drawPrize(o,x,y);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
+  if(o.gem!=null){c.shadowColor='#ffdf70';c.shadowBlur=renderTier===0?5:10;if(gemImages[o.gem].naturalWidth)c.drawImage(gemImages[o.gem],x-s/2,y-s,s,s)}else if(o.prize!=null)drawPrize(o,x,y);else if(o.scroll&&scrollDropImage.naturalWidth)c.drawImage(scrollDropImage,x-s/2,y-s,s,s);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
   else sprite(6,x,y,s)
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
