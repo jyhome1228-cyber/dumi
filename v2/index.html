@@ -2616,7 +2616,7 @@ function spawnVisitWave(w){
  if(w.wave>1)visitNotice((elderVisit?'숲의 정령':'눈꽃 정령')+' 등장 · '+w.wave+'/5',1.7);
 }
 function readyForVisit(){
- if(practiceVisit)return !!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
+ if(practiceVisit)return !!visitAssetsLoaded&&!!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
  if(clearedAt!==null||!visitAssetsLoaded||!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
  if(huntOnly)return count>=3
  // Wait out combat, including a mid-boss pulled before the third kill.
