@@ -1228,7 +1228,7 @@ const forestAlbum=(()=>{
  }
  const duplicateMonsterBP=20000,maxMonsterBP=100000000;
  function rewardDuplicateMonster(copy){const before=Math.max(0,Math.min(maxMonsterBP,Number(copy.bp)||0));copy.bp=Math.min(maxMonsterBP,before+duplicateMonsterBP);return copy.bp-before}
- const duplicateNote=amount=>amount===duplicateMonsterBP?'중복 소환 · +20,000 BP 지급':amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급 (보유 한도 1억 BP)':'중복 소환 · BP 보유 한도 도달';
+ const duplicateNote=amount=>amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급'+(amount<duplicateMonsterBP?' (보유 한도 1억 BP)':''):'중복 소환 · BP 보유 한도 도달';
  function setInfo(m,pic){
   const team=sets.find(group=>group.includes(m))
   if(!team)return ''
@@ -1511,7 +1511,7 @@ button:disabled{opacity:.6}option{background:#143934}
     <h2>${m?.name||'소환할 몬스터 선택'}</h2>
     <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
-    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 보스는 50,000 BP로 자동 교환':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
+    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 보스는 50,000 BP로 자동 교환':''):a.owned?'중복 소환 성공 시 '+duplicateMonsterBP.toLocaleString('ko-KR')+' BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
@@ -1725,7 +1725,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
   <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw">고급 소환 · 50,000 BP</button></footer><p role="status"></p>
-  <details><summary>상세 확률과 중복 보상</summary><p>일반 뽑기 BP 보상<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>고급 뽑기 · 50,000 BP<br>듀엘 수호의 원석 1% · 보스 10% · 일반 몬스터 20% · 소환서 30% · BP 34% · 희귀 보석 5%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 20,000 BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
+  <details><summary>상세 확률과 중복 보상</summary><p>일반 뽑기 BP 보상<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>고급 뽑기 · 50,000 BP<br>듀엘 수호의 원석 1% · 보스 10% · 일반 몬스터 20% · 소환서 30% · BP 34% · 희귀 보석 5%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 ${duplicateMonsterBP.toLocaleString('ko-KR')} BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
