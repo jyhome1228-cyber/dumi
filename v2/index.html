@@ -181,7 +181,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 보스 궁극기</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
-<div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
+<div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button type="button" id="huntDesktop" aria-pressed="false" aria-label="자동 사냥 꺼짐">자동 사냥 <span class="auto-state">OFF</span></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
 <div id="mobileStick" aria-label="이동 조이스틱: 좌우 이동, 위 또는 대각선 위 점프, 아래 하강" role="group"><div class="stick-ring"><span class="stick-dir up">⌃</span><span class="stick-dir down">⌄</span><span class="stick-dir left">‹</span><span class="stick-dir right">›</span><i></i></div></div>
 <button id="mobileJump" type="button" data-k="KeyZ" aria-label="점프, 공중에서 다시 눌러 이단 점프"><span aria-hidden="true">↑</span><b>점프</b></button>
 <div id="mobileAuto" aria-label="자동 전투 설정">
@@ -477,6 +477,16 @@ body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{display:block!imp
 body.mobile-battle>#skills .ultimate-slot b{font-size:0;width:auto;left:2px;right:2px;bottom:-4px;border-radius:5px}
 body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:10px}
 @media(orientation:portrait){body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{bottom:calc(var(--feed-bottom) - var(--safe-bottom) + 25px)}}
+#skills #huntDesktop{position:absolute;right:119px;bottom:calc(100% + 10px);height:32px;width:max-content;min-width:114px;padding:0 9px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:700 12px system-ui;border:1px solid #ddc486;touch-action:manipulation;white-space:nowrap}
+#skills #huntDesktop:before,#skills #huntDesktop:after{display:none}
+#skills #huntDesktop[aria-pressed=true]{background:linear-gradient(#36764c,#12603f);border-color:#bdedae;color:#fff8d7;box-shadow:0 0 0 1px #7acd8340,0 3px 8px #071d17a0}
+#huntDesktop .auto-state{margin-left:4px;font-weight:900;color:#dddbb9}
+#huntDesktop[aria-pressed=true] .auto-state{color:#c7ffcb}
+#skills #huntDesktop:focus-visible{outline:2px solid #fff2ae;outline-offset:2px}
+body.mobile-battle>#mobileAuto{grid-template-columns:minmax(0,2fr) minmax(0,1.15fr)}
+body.mobile-battle>#mobileAuto .auto-skills{grid-column:1;grid-row:1}
+body.mobile-battle>#mobileAuto #huntAuto{grid-column:2;grid-row:1}
+body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gradient(#36764c,#12603f);border-color:#e6d69b}
 </style><section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
@@ -912,6 +922,7 @@ function showAdventureClear(lost=false){
  clearTitle=box
 }
 function finish(msg){
+ stopHunt();
  if(endless)return
  if(paused)return
  paused=true;releaseControls()
@@ -920,6 +931,7 @@ function finish(msg){
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
+ stopHunt();
  if(clearedAt!==null){if(!exitButton)afterBattle();exitButton?.click();return}
  if(askingExit||linked&&paused)return
  releaseControls()
@@ -1150,7 +1162,7 @@ function castArea(){
 }
 const autoBtn=$('#mendAuto'),danger=$('#danger')
 let autoMend=mobileBattle,autoArea=true,autoHunt=false,lastRight=-Infinity,rushHits=new Set()
-const mobileMend=$('#mobileMend'),areaAuto=$('#areaAuto'),huntAuto=$('#huntAuto')
+const mobileMend=$('#mobileMend'),areaAuto=$('#areaAuto'),huntAuto=$('#huntAuto'),huntDesktop=$('#huntDesktop')
 const readAuto=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:value==='1'}catch{return fallback}}
 const saveAuto=(key,value)=>{try{localStorage.setItem(key,value?'1':'0')}catch{}}
 const healKey=()=>mobileBattle?'dumi.mobileAutoMend':'dumi.autoMend'
@@ -1163,10 +1175,17 @@ function syncAuto(){
  setAuto(mobileMend,autoMend,'자동 회복')
  setAuto(areaAuto,autoArea,'자동 범위 공격')
  setAuto(huntAuto,autoHunt,'자동 사냥')
- huntAuto.title=autoHunt?'자동 사냥 중 · 조이스틱으로 직접 이동할 수 있어요':'가까운 몬스터를 찾아 이동하고 공격해요'
+ setAuto(huntDesktop,autoHunt,'자동 사냥')
+ huntDesktop.title=huntAuto.title=autoHunt?'자동 사냥 중 · 이동 또는 기본 공격 시 해제':'가까운 몬스터를 찾아 이동하고 공격해요'
 }
 areaAuto.onclick=()=>{autoArea=!autoArea;syncAuto();saveAuto('dumi.mobileAutoArea',autoArea)}
-huntAuto.onclick=()=>{autoHunt=!autoHunt;huntTarget=null;huntDirection=0;huntCheckAt=0;syncAuto();huntAuto.blur()}
+function setHunt(enabled){
+ if(enabled&&(!ready||paused||askingExit||p.hp<=0||hiddenScene))return
+ autoHunt=!!enabled;huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;syncAuto()
+}
+function stopHunt(){if(autoHunt)setHunt(false)}
+for(const button of [huntDesktop,huntAuto])button.onclick=()=>{setHunt(!autoHunt);button.blur()}
+
 mobileMend.onclick=()=>autoBtn.click()
 function syncMend(){
  autoBtn.setAttribute('aria-pressed',String(autoMend))
@@ -1180,7 +1199,7 @@ let previousMobile=mobileBattle
 window.addEventListener('resize',()=>{
  if(previousMobile===mobileBattle)return
  previousMobile=mobileBattle
- autoHunt=false;autoMend=readAuto(healKey(),mobileBattle);syncMend()
+ stopHunt();autoMend=readAuto(healKey(),mobileBattle);syncMend()
 })
 function mend(){
  if(t<eAt||p.hp>=maxHP||!spend(costE))return
@@ -1227,6 +1246,7 @@ function dropPlatform(){
 function press(k){
  if(hiddenScene)return
  if(k==='Escape')return linked&&parent.DumiBag?.active?parent.DumiBag.close():leave()
+ if(autoHunt&&(/^(Arrow|Shift)/.test(k)||['KeyD','KeyS','KeyZ','Space'].includes(k)))stopHunt()
  if(p.still>t||!ready||paused||askingExit||keys.has(k))return;keys.add(k)
  if(p.diving)return
  if(k==='ArrowRight'){
@@ -1256,7 +1276,7 @@ function press(k){
  if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||!ready||paused||askingExit)return;releaseControls();parent.DumiBag?.open(endless?0:earned)}
+window.openFieldBag=()=>{if(!linked||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked
 $('#fieldBagBtn').onclick=window.openFieldBag
 onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
@@ -1272,7 +1292,7 @@ for(let b of document.querySelectorAll('[data-k]')){
   e.preventDefault();e.stopPropagation()
   if(b===attackButton&&mobileBattle){
    if(attackPointer!==null||p.hp<=0)return
-   attackPointer=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('held')
+   stopHunt();attackPointer=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('held')
    if(!(p.still>t)&&!p.diving)p.buffer=t+.16
    return
   }
@@ -1306,19 +1326,19 @@ function steer(e){
  joyY=vertical
  for(const [k,on] of [['left',joyX<0],['right',joyX>0],['up',joyY<0],['down',joyY>0]]){if(on)joy.dataset[k]='';else delete joy.dataset[k]}
 }
-joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;joyBounds=joy.getBoundingClientRect();joy.setPointerCapture(e.pointerId);steer(e)}
+joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();stopHunt();joyPointer=e.pointerId;joyBounds=joy.getBoundingClientRect();joy.setPointerCapture(e.pointerId);steer(e)}
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
 let inputPortrait=innerHeight>innerWidth
 window.addEventListener('resize',()=>{const portrait=innerHeight>innerWidth;if(portrait!==inputPortrait){inputPortrait=portrait;releaseControls()}})
-document.addEventListener('visibilitychange',releaseControls)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHunt();releaseControls()})
 // Only auto-hunt when explicitly enabled; use original combat and movement rules.
 let huntTarget=null,huntCheckAt=0,huntJumpAt=0,huntDirection=0
 function huntTick(){
- if(!mobileBattle||!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
+ if(!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
  // During the mid-boss gate, enemies beyond the gate are unreachable.
  const gate=mid.hp>0?2890:L-32
- const reachable=e=>eligible(e)&&e.x<=gate+10
+ const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||Math.abs(e.x-visit.origin)<=500)
  if(t>=huntCheckAt||!huntTarget||!reachable(huntTarget)){
   huntCheckAt=t+.22
   let best=Infinity;huntTarget=null
@@ -1328,8 +1348,19 @@ function huntTick(){
    if(score<best){best=score;huntTarget=e}
   }
  }
- const e=huntTarget
- if(!e)return 0
+ let e=huntTarget,picking=false
+ // When the last enemy falls, walk to unclaimed valuable loot with the same pickup radius.
+ if(!e&&!visit){
+  let nearest=Infinity
+  for(const o of loot){
+   if(o.pull!=null||!(o.prize!=null||o.gem!=null||o.scroll))continue
+   const x=clamp(o.x+(o.dx||0),32,gate),score=Math.abs(x-p.x)+2*Math.abs(o.y-p.y)
+   if(score>=nearest)continue
+   const f=floors.find(f=>x>=f[0]&&x<=f[1]&&Math.abs(f[2]-o.y)<35)||floors[0]
+   nearest=score;e={x,y:o.y,f};picking=true
+  }
+ }
+ if(!e){if(!endless&&!visit&&clearedAt!==null&&!loot.some(o=>o.pull!=null))stopHunt();return 0}
  const dx=e.x-p.x,dy=e.y-p.y
  if(dy<-85){
   // Aim at the target platform rather than blindly chasing the sprite.
@@ -1343,7 +1374,7 @@ function huntTick(){
   return Math.abs(p.x-edge)>25?Math.sign(edge-p.x):Math.abs(p.x-landing)>Math.max(35,reach*.48)?Math.sign(landing-p.x):0
  }
  if(dy>90&&p.floor&&p.floor!==floors[0]&&t>=huntJumpAt){huntJumpAt=t+.45;dropPlatform()}
- return Math.abs(dx)>Math.max(45,reach*.63)?Math.sign(dx):0
+ return Math.abs(dx)>(picking?25:Math.max(45,reach*.63))?Math.sign(dx):0
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -2797,6 +2828,7 @@ function step(dt){
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
  if(autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+Math.max(ultimate&&t>=ultimateAt?ultimate.cost:0,autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
+ if(autoHunt&&ultimate&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=ultimateAt&&mp>=ultimate.cost+(autoMend&&p.hp<maxHP*.8?costE:0)&&DumiUltimates.select(ultimate,foes.filter(eligible),p.x,p.y).length)castUltimate()
  huntDirection=huntTick()
  const dx=p.rush>t?1:p.still>t?0:(joyPointer!==null?joyX:(+has('Right')-has('Left'))||huntDirection);if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
@@ -2833,7 +2865,7 @@ function step(dt){
  cam=clamp(cam+(p.x-W*lead-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  const inRange=e=>eligible(e)&&Math.abs(e.x-p.x)<reach+(e.i>=5?39:0)&&Math.abs(p.y-e.y)<110
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
- if(p.hp>0&&!p.diving&&!(p.still>t)&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||attackPointer!==null||(mobileBattle&&autoHunt&&near&&joyPointer===null&&!has('Left')&&!has('Right')))){
+ if(p.hp>0&&!p.diving&&!(p.still>t)&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||attackPointer!==null||(autoHunt&&near&&joyPointer===null&&!has('Left')&&!has('Right')))){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+interval;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  p.facing=p.dir;battleSound('attack');fx.push([p.x,p.y-30,t,p.dir,p.combo])
  const candidates=foes.filter(e=>inRange(e)&&(e.x-p.x)*p.dir>=-36).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
@@ -3843,7 +3875,7 @@ let frameErrors=0,blocked=false,lastPaint=-Infinity,paintCost=0,slowPaints=0,fas
 function frame(now){
  if(paused||blocked)return
  try{
-  if(askingExit||document.hidden||(mobileBattle&&linked&&parent.DumiBag?.active)){releaseControls();last=now;simDebt=0;nextPaint=now;return}
+  if(askingExit||document.hidden||(linked&&parent.DumiBag?.active)){releaseControls();last=now;simDebt=0;nextPaint=now;return}
   const started=performance.now(),elapsed=Math.max(0,Math.min(.10,(now-last)/1000));last=now;
   simDebt=Math.min(.10,simDebt+elapsed);
   while(simDebt>=.012&&!paused){step(.012);simDebt-=.012}
