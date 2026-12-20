@@ -589,6 +589,7 @@ const stat=(key,max)=>Math.min(max,Math.max(0,Number(params.get(key))||0))
 const maxHP=stat('hp',100000)||100,bookAtk=stat('bookAtk',999),atk=stat('atk',999),def=stat('def',999)
 let ready=false,renderTier=1,machineBackdropCache=null;
 const machineDeckCache=new Map();
+let groveHD=false
 function resize(){
  const w=Math.max(1,canvas.clientWidth||innerWidth),h=Math.max(1,canvas.clientHeight||innerHeight)
  mobileBattle=matchMedia('(any-pointer:coarse)').matches||/iPad/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1)||w<=850
@@ -601,7 +602,7 @@ function resize(){
  // Machine artwork: preserve at least CSS-pixel resolution on ordinary displays,
  // with an explicit high-DPI budget. Throttle painting before lowering density.
  const machineBudget=machine?Math.max((mobileBattle?[900000,1500000,2100000]:[2500000,4200000,6300000])[renderTier],Math.min(w*h,mobileBattle?1500000:4200000)):0;
- const scale=machine?Math.min(h*Math.min(devicePixelRatio||1,mobileBattle?2:2.5)/H,Math.sqrt(machineBudget/(W*H)),(mobileBattle?2560:3840)/W,(mobileBattle?1800:2560)/H):mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(budget/(W*H)),1920/W):Math.min(renderTier===0?1.5:2.2,h*(devicePixelRatio||1)/H,Math.sqrt(budget/(W*H)),2560/W)
+ const scale=groveHD?Math.min(h*Math.min(devicePixelRatio||1,mobileBattle?1.7:2)/H,Math.sqrt((mobileBattle?[950000,1450000,1900000]:[1900000,2850000,3700000])[renderTier]/(W*H)),(mobileBattle?2304:3200)/W):machine?Math.min(h*Math.min(devicePixelRatio||1,mobileBattle?2:2.5)/H,Math.sqrt(machineBudget/(W*H)),(mobileBattle?2560:3840)/W,(mobileBattle?1800:2560)/H):mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(budget/(W*H)),1920/W):Math.min(renderTier===0?1.5:2.2,h*(devicePixelRatio||1)/H,Math.sqrt(budget/(W*H)),2560/W)
  const rw=Math.max(1,Math.round(W*scale)),rh=Math.max(1,Math.round(H*scale))
  if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh;machineBackdropCache=null;machineDeckCache.clear()}
  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
@@ -2426,7 +2427,7 @@ const visitTitle=elderVisit?'듀골리앗':'산타듀엘'
 const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
 let visit=null,visitArt=null,visitFade=0,visitMessage='',visitUntil=0
 if(linked&&!endless&&frameElement?.visitGift&&Date.now()<visitEnd&&frameElement.visitKind){
- import(elderVisit?'./elder-grove.mjs':'./winter-spirits.mjs').then(async mod=>{
+ import(elderVisit?'./elder-grove.mjs?v=paint810':'./winter-spirits.mjs').then(async mod=>{
   const images=mod.default.map(src=>{const im=new Image();im.src=src;return im})
   await Promise.all(images.map(im=>im.decode()))
   visitArt=images
@@ -2550,6 +2551,7 @@ function visitTick(){
  if(!visit){
   if(!readyForVisit())return
   groveTransition();const saved=foes.splice(0)
+  if(elderVisit){groveHD=true;resize()}
   visit={saved,start:t,end:t+(elderVisit?105:45),loot,origin:p.x,summonAt:t+3}
   if(elderVisit){
    visit.returnPoint={x:p.x,y:p.y,floor:p.floor}
@@ -2634,19 +2636,19 @@ function visitMove(e,dt){
 }
 function visitBackground(){
  if(!visit&&!visitFade)return
- if(!visit&&visitFade<=t){visitArt=null;visitFade=0;return}
+ if(!visit&&visitFade<=t){visitArt=null;visitFade=0;if(groveHD){groveHD=false;resize()};return}
  if(!visitArt)return
  c.save()
  c.globalAlpha=reduced?1:clamp(visit?(t-visit.start)/.8:(visitFade-t)/.85,0,1)
- const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.09:1),h=w*im.height/im.width
- c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.04,W*.04):0),(H-h)*.67,w,h)
+ const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.025:1),h=w*im.height/im.width
+ c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.012,W*.012):0),(H-h)*.67,w,h)
  if(elderVisit){
   const light=c.createRadialGradient(W*.56,H*.42,0,W*.5,H*.5,Math.max(W,H)*.65)
   light.addColorStop(0,'#f7ffba19');light.addColorStop(.62,'#0b452729');light.addColorStop(1,'#031e1dd9')
   c.fillStyle=light;c.fillRect(0,0,W,H)
  }
  if(elderVisit){
-  c.fillStyle='#00884930';c.fillRect(0,0,W,H)
+  // Preserve the painted amber highlights.
   if(!reduced)for(let j=0;j<(mobileBattle?26:60);j++){
    const a=j+t*.9,x=(j*211+W*12-cam*.12+Math.sin(a)*50)%W,y=(j*97+t*(28+j%42))%H
    c.save();c.translate(x,y);c.rotate(a);oval(0,0,6,2.4,j%2?'#c7fd66cc':'#60d638cf');c.restore()
@@ -2656,6 +2658,18 @@ function visitBackground(){
   oval(x,(j*113+t*(48+j%65))%H,1+j%3,1+j%3,'#ffffffdb')
  }
  c.restore()
+}
+const grovePaintCache=new WeakMap()
+function grovePaint(im,w,h){
+ const x=Math.max(1,Math.round(w*canvas.width/W)),y=Math.max(1,Math.round(h*canvas.height/H))
+ if(x>=im.width)return im
+ let cv=grovePaintCache.get(im)
+ if(cv&&cv.width===x&&cv.height===y)return cv
+ cv=document.createElement('canvas');cv.width=x;cv.height=y
+ const ctx=cv.getContext('2d')
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
+ ctx.drawImage(im,0,0,x,y);grovePaintCache.set(im,cv)
+ return cv
 }
 function visitDraw(e){
  if(!e.hp)return
@@ -2671,7 +2685,7 @@ function visitDraw(e){
   c.scale(.8+.2*appear,appear*(e.wind&&k===3?.92:1))
  }
  c.scale(-e.dir,1);c.globalAlpha=e.hit>t?.65:1
- c.drawImage(im,-w/2,-h,w,h);c.restore()
+ c.drawImage(elderVisit?grovePaint(im,w,h):im,-w/2,-h,w,h);c.restore()
  if(elderVisit&&k===3)return
  c.fillStyle='#102934';c.fillRect(e.x-w*.36,e.y-h-20,w*.72,7)
  c.fillStyle='#ffce61';c.fillRect(e.x-w*.36,e.y-h-20,w*.72*e.hp/e.max,7)
@@ -3578,7 +3592,7 @@ window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
 let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
  c.imageSmoothingEnabled=true;
- c.imageSmoothingQuality=machine?'high':renderTier===0||renderTier===1?'low':'medium'
+ c.imageSmoothingQuality=machine||groveHD?'high':renderTier===0||renderTier===1?'low':'medium'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
  const im=zoneBG||art[0],iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
