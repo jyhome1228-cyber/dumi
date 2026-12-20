@@ -517,7 +517,7 @@ body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gr
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='winterPolish2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='hiddenPractice1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -550,6 +550,7 @@ body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gr
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
+const practiceVisit=linked&&frameElement?.visitPractice===true;
 // Reuse the lobby audio mixer: music volume changes do not affect combat SFX.
 (function bindBattleMusic(){
  try{
@@ -766,7 +767,7 @@ function logBattleReward(bp,kills){
  setTimeout(()=>row.remove(),3200)
 }
 let earned=0,haste=0,dry=0
-const treasure=linked?parent.DumiTreasure:null
+const treasure=linked&&!practiceVisit?parent.DumiTreasure:null
 const gemImages=treasure?.art.map(src=>{const im=new Image();im.src=src;return im})
 const lootFeed=document.createElement('div')
 lootFeed.id='lootFeed'
@@ -977,6 +978,7 @@ function finish(msg){
  stopHunt();
  if(endless)return
  if(paused)return
+ if(practiceVisit){finishPractice(false);return}
  paused=true;releaseControls()
  msg=dungeonComplete()?'모험 성공':'모험 실패'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
@@ -990,7 +992,7 @@ function leave(){
  const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
  if(paused)return exit()
  askingExit=true
- window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()},{rewardWarning:linked&&!endless})
+ window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()},{rewardWarning:linked&&!endless&&!practiceVisit})
 }
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 
@@ -1343,8 +1345,8 @@ function press(k){
  if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
-$('#fieldBagBtn').hidden=!linked
+window.openFieldBag=()=>{if(!linked||practiceVisit||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
+$('#fieldBagBtn').hidden=!linked||practiceVisit
 $('#fieldBagBtn').onclick=window.openFieldBag
 onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
 const attackButton=$('#skills [data-k="KeyD"]')
@@ -2578,17 +2580,20 @@ function winterAttack(e){
  c.restore()
 }
 let visit=null,visitArt=null,visitFade=0,visitMessage='',visitUntil=0
+let visitAssetsReady=Promise.resolve(false)
 if(linked&&!endless&&frameElement?.visitGift&&Date.now()<visitEnd&&frameElement.visitKind){
+ const extras=[];
  if(!elderVisit)for(const key of ['map','fx','gift']){
   const img=new Image()
   img.onload=()=>snowArt[key]=img
   img.src='./santa-'+key+'-01.webp'
+  if(practiceVisit)extras.push(prepare(img).then(()=>{snowArt[key]=img}))
  }
- import(elderVisit?'./elder-grove.mjs?v=paint810':'./winter-spirits.mjs').then(async mod=>{
+ visitAssetsReady=Promise.all([Promise.all(extras),import(elderVisit?'./elder-grove.mjs?v=paint810':'./winter-spirits.mjs').then(async mod=>{
   const images=mod.default.map(src=>{const im=new Image();im.src=src;return im})
   await Promise.all(images.map(im=>im.decode()))
   visitArt=images
- }).catch(()=>{ /* Optional art must never interrupt a dungeon. */ })
+ })]).then(()=>true).catch(()=>false)
 }
 function visitNotice(msg,duration=2){
  visitMessage=msg;visitUntil=t+duration
@@ -2613,6 +2618,7 @@ function summonGrovePair(){
  if(!visit.spell)visitNotice('숲의 정령을 소환합니다',1.5)
 }
 function readyForVisit(){
+ if(practiceVisit)return !!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
  if(clearedAt!==null||!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
  if(huntOnly)return count>=3
  // Wait out combat, including a mid-boss pulled before the third kill.
@@ -2741,7 +2747,7 @@ function hiddenLocation(w,enter){
   w.site=[levelTag.firstChild.nodeValue,mapTag.textContent,area?.textContent,photo?.src]
   levelTag.firstChild.nodeValue='HIDDEN '
   mapTag.textContent=elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'
-  if(area)area.textContent='히든 스테이지'
+  if(area)area.textContent=practiceVisit?'테스트 · 보상 없음':'히든 스테이지'
   if(photo)photo.src=(!elderVisit&&snowArt.map||visitArt[0]).src
  }else{
   levelTag.firstChild.nodeValue=w.site[0];mapTag.textContent=w.site[1]
@@ -2810,6 +2816,16 @@ function paintHidden(){
  c.fillText(reward?(s.bp?'보상 획득 · 원래 던전으로 돌아갑니다':'보상을 받지 못했어요'):visitTitle+(s.win?' 격파':elderVisit?' · 105초':' · 45초'),0,size+9,W*.9)
  c.restore()
 }
+function finishPractice(won){
+ if(paused)return;
+ paused=true;releaseControls();stopHunt();chief.hidden=true;
+ if(won)parent.DumiAudio?.play('level');
+ const overlay=document.createElement('div');
+ overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','히든 이벤트 테스트 결과');
+ overlay.style.cssText='position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:16px;background:#001d1ac9;font-family:Pretendard,system-ui,sans-serif';
+ overlay.innerHTML='<div style="box-sizing:border-box;width:min(380px,100%);padding:22px;border:2px solid #d6b975;border-radius:16px;background:linear-gradient(#184c40,#0c2d27);color:#fff1c9;text-align:center;box-shadow:0 14px 44px #0008"><small style="color:#a7d8bf">히든 이벤트 테스트</small><h2 style="font-size:22px;margin:9px 0">'+(won?'보스 격파 성공':'테스트 종료')+'</h2><p style="font-size:13px;margin:0 0 18px">보상과 기록은 저장되지 않아요.</p><button type="button" style="width:100%;min-height:44px;border:1px solid #f7dfa0;border-radius:9px;background:linear-gradient(#fff0b9,#e6b34e);color:#173c30;font:800 15px Pretendard,system-ui,sans-serif">마을로 돌아가기</button></div>';
+ document.body.append(overlay);const button=overlay.querySelector('button');button.onclick=()=>window.dumiForestSignal('forest-preview-close');button.focus();
+}
 function visitTick(){
  if(hiddenScene)return
  if(!visit){
@@ -2848,6 +2864,7 @@ function visitTick(){
  if(elderVisit&&w.boss.hp>0&&t<w.end)groveTick(w)
  if(elderVisit&&w.boss.hp>0&&t<w.end&&t>=w.summonAt){summonGrovePair();w.summonAt=t+(w.boss.hp<w.boss.max*.35?7:11)}
  if(!w.boss.hp||t>=w.end||Date.now()>=visitEnd){
+  if(practiceVisit){w.spell=null;finishPractice(!w.boss.hp);return}
   if(!w.rewardShown){
    if(!w.boss.hp&&Date.now()<visitEnd&&!w.rewardRequested){
     w.rewardRequested=true
@@ -3005,7 +3022,7 @@ function step(dt){
   rushHits.delete(e);retiring.delete(e)
  }
  visitTick()
- if(hiddenScene)return
+ if(paused||hiddenScene)return
  if(!visit)updateScore()
  skillTick(dt)
  t+=dt
@@ -4165,7 +4182,7 @@ async function startField(){
  if(linked){const exit=document.createElement('button');exit.className='load-exit';exit.textContent='던전으로 돌아가기';exit.onclick=()=>window.dumiForestSignal('forest-preview-close');box.append(exit)}
  const effects=[...(mossSheet?[mossSheet]:[]),...(regionalFX?[regionalFX.image]:[]),...(window.MonsterArt?.sheets||[]),...((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?[tideSheet]:[])];
  // Effect sheets already begin loading from their Image src; only retry them after the required assets settle.
- try{const results=await Promise.allSettled(required.map(async img=>{await prepare(img);finished++;progress()}));const fail=results.find(r=>r.status==='rejected');if(fail)throw fail.reason}
+ try{const results=await Promise.allSettled(required.map(async img=>{await prepare(img);finished++;progress()}));const fail=results.find(r=>r.status==='rejected');if(fail)throw fail.reason;if(practiceVisit&&!(await visitAssetsReady))throw Error('hidden event assets')}
  catch(error){
   console.warn('Forest image load',error);fieldStarting=false;
   window.dumiForestSignal('forest-load-error');
@@ -4219,15 +4236,15 @@ async function startField(){
  const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
- box.querySelector('b').textContent=endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
- box.querySelector('h1').textContent=mapLabel
- box.querySelector('span').textContent=region||''
+ box.querySelector('b').textContent=practiceVisit?'히든 이벤트 테스트':endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
+ box.querySelector('h1').textContent=practiceVisit?(elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'):mapLabel
+ box.querySelector('span').textContent=practiceVisit?'연습 모드 · 보상 없음':region||''
  box.className='reveal'
  window.addEventListener('resize',paintIntro)
  await wait(mobileBattle?320:800)
  window.removeEventListener('resize',paintIntro)
  releaseControls()
- ready=true;fieldStarting=false;box.remove();window.dumiForestSignal('forest-ready');last=performance.now();requestAnimationFrame(frame)
+ ready=true;fieldStarting=false;box.remove();window.dumiForestSignal('forest-ready');if(practiceVisit)visitTick();last=performance.now();requestAnimationFrame(frame)
 }
 startField().catch(error=>{console.error('Forest setup',error);fieldStarting=false;const box=$('#loading');if(!box)return;box.className='';box.innerHTML='<div><p>전투 준비 중 오류가 발생했어요.</p><button type="button">다시 시도</button>'+(linked?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';box.querySelector('button').onclick=()=>linked?window.dumiForestSignal('forest-retry'):location.reload();window.dumiForestSignal('forest-load-error');if(linked)box.querySelector('.load-exit').onclick=()=>window.dumiForestSignal('forest-preview-close')})
 </script></html>

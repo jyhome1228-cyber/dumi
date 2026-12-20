@@ -1315,10 +1315,17 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=40&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='winterPolish2',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3',FOREST_BUILD]);
+const FOREST_BUILD='hiddenPractice1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
-function launchForest(){
+window.DumiStartHiddenPractice=function(kind){
+ if(!['elder','winter'].includes(kind)||kind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00')||mode!=='ready'||runOpen||atlasLaunching||window.DumiSave?.isBusy())return false;
+ state={...initial(),mapStage:0,difficulty:'normal',hunting:true,hiddenPractice:true};
+ runOpen=true;guardAdventure();clearInput();
+ try{launchForest(kind);return true}catch(error){console.error('Hidden practice',error);runOpen=false;releaseAdventure();show('ready');return false}
+};
+function launchForest(practiceKind=''){
+ const practice=practiceKind==='elder'||practiceKind==='winter';
  lastRelicReward=null;state.treasures={};state.impactLoot={};state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
  const touchFrame=touchDevice||matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
  const dlg=document.createElement('dialog');let frame=document.createElement('iframe')
@@ -1326,7 +1333,7 @@ function launchForest(){
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const free=!!state.fieldSession
  const visitRoll=free?1:Math.random()
- const visitKind=visitRoll<.1?'elder':visitRoll<.2&&Date.now()<Date.parse('2027-01-31T00:00:00+09:00')?'winter':''
+ const visitKind=practice?practiceKind:visitRoll<.1?'elder':visitRoll<.2&&Date.now()<Date.parse('2027-01-31T00:00:00+09:00')?'winter':''
  let visitPaid=false
  if(free)frame.fieldKill=(gold,time)=>{
   if(done||!runOpen||mode!=='forest-run'||!state.fieldSession)return
@@ -1339,7 +1346,7 @@ function launchForest(){
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
+ if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
  const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=811&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
@@ -1359,16 +1366,16 @@ function launchForest(){
   const current=frame;
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
-   current.visitKind=visitKind
+   current.visitKind=visitKind;current.visitPractice=practice
    if(visitKind)current.visitGift=()=>{
-    if(visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||visitKind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
+    if(practice||visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||visitKind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
     const before=Number(records.bp)||0,roll=Math.random()
     records.bp=Math.min(100000000,before+(visitKind==='elder'?10000:roll<.15?10000:roll<.40?5000:3000))
     if(!DumiRecords.save(gameStorage,records)){records.bp=before;return 0}
     visitPaid=true
     return records.bp-before
    }
-   if(!free)current.forestKillXP=kills=>{
+   if(!free&&!practice)current.forestKillXP=kills=>{
     if(current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run')return 0;
     return DumiRecords.forestKillXP(records,state.forestXP,kills,gameStorage);
    };
@@ -1404,10 +1411,10 @@ function launchForest(){
  function settle(end){
   if(done)return
   let r;try{r=frame.contentWindow?.forestResult?.()}catch{}
-  if(end&&(!r||(!r.won&&r.hp>0)))return
+  if(end&&!practice&&(!r||(!r.won&&r.hp>0)))return
   done=true;clearLoadWatch();game.classList.remove('forest-battle-active');window.removeEventListener('message',receive)
   window.DumiBag?.close();clearInput()
-  const lost=end&&!free&&!r.won&&typeof frame.contentWindow.showAdventureClear==='function'
+  const lost=end&&!practice&&!free&&!r.won&&typeof frame.contentWindow.showAdventureClear==='function'
   const dismissNow=()=>{if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
   const dismiss=()=>{
    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!dlg.isConnected){dismissNow();return}
@@ -1433,6 +1440,7 @@ function launchForest(){
    frame.contentWindow.showAdventureClear(true)
    setTimeout(()=>{if(dlg.open)window.DumiAudio?.play('lose')},420)
   }else dismiss()
+  if(practice){runOpen=false;state=initial();queueMicrotask(()=>{if(!runOpen)releaseAdventure()});show('ready');return}
   if(free){recordRun('abandoned');show('ready');return}
   if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*DumiRecords.enemyBPRange(forestId,8,state.difficulty)[1]+clearBP)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(r)window.DumiImpact.settle(records,state,r.impactLoot||{});

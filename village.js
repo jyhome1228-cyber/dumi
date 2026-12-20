@@ -186,6 +186,8 @@ function mountHiddenEventBoard(root,signal){
   #hiddenEventInfo small{display:block;font-size:13px;color:#a9ebcd}
   #hiddenEventInfo .ev-card p{font-size:13px;margin:5px 0}
   #hiddenEventInfo strong{color:#ffdf8b;font-size:13px}
+  #hiddenEventInfo .ev-practice{display:block;width:100%;margin-top:10px;min-height:40px;padding:7px 12px;border:1px solid #efd88e;border-radius:9px;background:linear-gradient(#ffedb4,#e3b653);color:#173c30;font:800 13px/1.4 Pretendard,system-ui,sans-serif;cursor:pointer}
+  #hiddenEventInfo .ev-practice:active{filter:brightness(.9)}
   .boss-raid-entry{display:block;width:min(430px,calc(100% - 20px));margin:10px auto 0;padding:13px 16px;border:2px solid #5bcbb9;border-radius:16px;background:linear-gradient(135deg,#0d4039,#082b27);color:#eaffdf;text-align:left;box-shadow:0 8px 22px #00231f55;font:700 14px/1.4 Pretendard,system-ui,sans-serif}
   .boss-raid-entry .raid-entry-title{display:flex;align-items:center;gap:9px;color:#a5f1df;font-size:16px;font-weight:900}
   .boss-raid-entry .raid-entry-title:before{content:'✦';color:#e8d18b;font-size:20px}
@@ -196,9 +198,14 @@ function mountHiddenEventBoard(root,signal){
   @media(max-width:420px){#hiddenEventInfo{padding:12px}#hiddenEventInfo .ev-card{gap:8px;padding:9px}#hiddenEventInfo .ev-head{font-size:17px}}
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
   <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
-  events.map(([name,period,seconds,reward,desc,art])=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong></div></div>').join('')+
-  '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>';
+  events.map(([name,period,seconds,reward,desc,art],i)=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong><button type="button" class="ev-practice" data-event-practice="'+(i===0?'elder':'winter')+'">테스트 입장 →</button></div></div>').join('')+
+  '<p>테스트 입장은 바로 전투가 시작되며 보상과 기록은 저장되지 않아요.</p><p>일반 던전에서는 보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요.</p>';
   panel.querySelector('.ev-head button').onclick=()=>panel.close()
+  panel.querySelectorAll('[data-event-practice]').forEach(btn=>btn.onclick=()=>{
+   const kind=btn.dataset.eventPractice;
+   panel.close();
+   if(!window.DumiStartHiddenPractice?.(kind))alert('테스트 전투를 시작할 수 없어요. 잠시 후 다시 시도해 주세요.');
+  })
 
   if(!panel.open){document.body.append(panel);panel.showModal()}
  }
