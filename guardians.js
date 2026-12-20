@@ -91,7 +91,7 @@ const DumiGuardians=(()=>{
  }
  function card(r,id){
   const g=info(r,id),u=ultimate(g),equipped=current(r)?.id===g.id;
-  return '<div class="guardian-card ultimate-card">'+DumiSkillIcons.markup(g.id)+'<small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'장착 중':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
+  return '<div class="guardian-card ultimate-card">'+DumiSkillIcons.markup(g.id)+'<small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'✓ 장착 중 · F':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
  }
  function header(r){
   const g=current(r);
@@ -106,7 +106,7 @@ const DumiGuardians=(()=>{
   if(book&&g.owned){
    const max=g.level>=10;
    const retry=g.attempts?'<details style="grid-column:1/-1;color:#bddbd0;font-size:12px;line-height:1.5"><summary>이전 획득 기회 '+g.attempts+'회</summary><p>이전 플레이에서 남은 보스 획득 기회예요. 강화와는 별개이며, 중복 획득 시 BP를 받습니다.</p><button type="button" data-bond="'+g.id+'" data-exchange="false">남은 획득 기회 사용</button></details>':'';
-   return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>보스 강화 · Lv.'+g.level+' / 10</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress>'+(max?'<div class="relic-rate">최대 강화 완료 · 수집 효과 ×4</div>':upgradePreview(g)+'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+(g.pieces?'강화하기 · '+g.material+' 1개':'강화 재료 부족 · '+g.material+' 필요')+'</button>')+'<small role="status" aria-live="polite"></small>'+retry+'</div>'
+   return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>보스 강화 · Lv.'+g.level+' / 10</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress>'+(max?'<div class="relic-rate">최대 강화 완료 · 수집 효과 ×4</div>':upgradePreview(g)+'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+(g.pieces?'강화하기 · '+g.material+' 1개':'재료 부족 · '+g.material+' 1개 필요')+'</button>')+'<small role="status" aria-live="polite"></small>'+retry+'</div>'
   }
   if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small><img class="material-mini" src="'+g.materialArt+'" alt="">'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'보스를 획득하면 궁극기와 수집 능력치가 해금돼요. 노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
@@ -193,40 +193,101 @@ const DumiGuardians=(()=>{
    }
   })
  }
+ // Feedback is separate from the underlying sheet so it never shifts the layout.
+ function feedbackStyles(){
+  if(document.getElementById('guardian-action-styles'))return;
+  const style=document.createElement('style');style.id='guardian-action-styles';
+  style.textContent=`
+   body dialog.guardian-action-result{box-sizing:border-box!important;position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;width:min(420px,calc(100vw - 32px))!important;max-width:none!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;height:fit-content!important;padding:22px!important;overflow:auto!important;color:#e7f4eb!important;background:radial-gradient(ellipse at 50% 0%,#31594a,#102f2a 58%,#0a231f)!important;border:1px solid #c9ac70!important;border-radius:16px!important;box-shadow:0 18px 70px #000a,inset 0 0 0 4px #122f28!important;text-align:center!important;font:inherit;overscroll-behavior:contain}
+   body dialog.guardian-action-result::backdrop{background:#020f0dcc!important}
+   body dialog.guardian-action-result[open]{display:grid!important;gap:12px;animation:guardian-result-in .24s ease-out both}
+   .guardian-action-result *{box-sizing:border-box}
+   .guardian-action-result .action-art{position:relative;width:104px;height:104px;margin:auto;display:grid;place-items:center;border:1px solid #d4bc7d;border-radius:50%;background:radial-gradient(circle,#e5bc6b44,#0f3029 70%);box-shadow:0 0 28px #e6bf6333}
+   .guardian-action-result .action-art img{width:90px;height:90px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 8px #ffdc8b55)}
+   .guardian-action-result[data-kind=upgrade] .action-art{animation:guardian-result-glow .7s ease-out both}
+   .guardian-action-result[data-kind=equip] .action-art{width:78px;height:78px;border-radius:14px}
+   .guardian-action-result[data-kind=equip] .action-art :is(img,i){display:block;width:66px;height:66px;border-radius:9px;filter:drop-shadow(0 0 8px #ffdc8b55)}
+   .guardian-action-result h2{margin:0!important;color:#ffe5a4!important;font-size:25px!important;line-height:1.25;font-weight:850;letter-spacing:-.04em}
+   .guardian-action-result p{margin:0!important;line-height:1.5;color:#b9d8cc!important;font-size:14px!important;overflow-wrap:anywhere}
+   .guardian-action-result .action-level{display:flex;align-items:center;justify-content:center;gap:15px;font-size:25px;font-weight:850;color:#ffe6a4;font-variant-numeric:tabular-nums}
+   .guardian-action-result .action-level span:first-child{color:#9dbcb0;font-size:20px}
+   .guardian-action-result .action-level i{font-style:normal;color:#c2a46d;font-size:16px}
+   .guardian-action-result .action-stats{padding:4px 12px;background:#071f1bc9;border:1px solid #638a6b66;border-radius:8px;text-align:left}
+   .guardian-action-result .action-stat{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;font-size:13px;color:#c9e1d6;line-height:1.4}
+   .guardian-action-result .action-stat+.action-stat{border-top:1px solid #658b7433}
+   .guardian-action-result .action-stat b{color:#ffe3a1;text-align:right;font-size:14px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+   .guardian-action-result .action-confirm{width:100%!important;min-height:46px!important;height:auto!important;margin:2px 0 0!important;padding:10px!important;border-radius:8px!important;background:linear-gradient(#ffefbb,#dfb45a)!important;color:#17362a!important;border:1px solid #e0bd76!important;font-size:15px!important;font-weight:850!important;touch-action:manipulation}
+   .guardian-action-result .action-confirm:focus-visible{outline:2px solid white;outline-offset:3px}
+   .guardian-action-result[data-kind=error] h2{color:#ffd4b6!important}
+   body .boss-sheet .guardian-card button[data-equip-ultimate][aria-pressed=true]{background:#214a3d!important;color:#d0f4de!important;opacity:1!important;border:1px solid #709d80!important;box-shadow:none!important;cursor:default!important}
+   body .boss-sheet .bond-box button[data-level-boss]:disabled{background:#193c34!important;color:#a9c5b8!important;border:1px solid #5a7b6d!important;box-shadow:none!important;opacity:1!important;cursor:not-allowed!important}
+   @keyframes guardian-result-in{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+   @keyframes guardian-result-glow{0%{box-shadow:0 0 0 #f5d78b00}45%{box-shadow:0 0 44px #f5d78b99}100%{box-shadow:0 0 28px #e6bf6333}}
+   @media(max-width:480px){body dialog.guardian-action-result{padding:17px!important;gap:10px}.guardian-action-result h2{font-size:22px!important}.guardian-action-result .action-art{width:86px;height:86px}.guardian-action-result .action-art img{width:74px;height:74px}.guardian-action-result .action-stat{font-size:12px}.guardian-action-result .action-stat b{font-size:13px}}
+   @media(prefers-reduced-motion:reduce){body dialog.guardian-action-result[open],.guardian-action-result[data-kind=upgrade] .action-art{animation:none!important}}
+  `;
+  document.head.append(style)
+ }
+ const actionOpen=()=>!!document.querySelector('.guardian-action-result[open],.guardian-draw[open]');
+ function actionResult({kind,title,name,art,skillId,level,rows=[],message,focus}){
+  feedbackStyles();
+  const d=document.createElement('dialog');
+  d.className='guardian-action-result';d.dataset.kind=kind;d.setAttribute('aria-label',title);
+  const add=(tag,cls,value,parent=d)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;parent.append(el);return el};
+  if(skillId!=null){const circle=add('div','action-art'),icon=add('i','',null,circle);icon.setAttribute('aria-hidden','true');DumiSkillIcons.apply(icon,0,1,skillId)}
+  else if(art){const circle=add('div','action-art'),img=add('img','',null,circle);img.alt='';img.src=art;img.onerror=()=>{circle.remove()}}
+  add('h2','',title);
+  if(name)add('p','',name);
+  if(level){const line=add('div','action-level');add('span','','Lv.'+level[0],line);add('i','','→',line);add('b','','Lv.'+level[1],line)}
+  if(rows.length){const block=add('div','action-stats');for(const [label,value] of rows){const row=add('div','action-stat',null,block);add('span','',label,row);add('b','',value,row)}}
+  if(message)add('p','',message);
+  const button=add('button','action-confirm','확인');button.type='button';button.autofocus=true;button.onclick=()=>d.close();
+  d.addEventListener('close',()=>{d.remove();const target=focus?.();if(target?.isConnected)target.focus({preventScroll:true})},{once:true});
+  document.body.append(d);d.showModal();
+ }
  function bind(panel,refresh){
+  feedbackStyles();
   bindBonds(panel);
   panel.querySelectorAll('[data-level-boss]').forEach(b=>b.onclick=()=>{
-   if(!b.isConnected||b.disabled||runOpen)return
-   const id=b.dataset.levelBoss,sheet=b.closest('.boss-sheet'),note=sheet.querySelector('.bond-box [role=status]')
-   if(window.DumiSave?.isBusy()){note.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
-   const before=info(records,id),copy=DumiGrowth.upgrade(records,id)
-   if(!copy)return
-   if(!DumiRecords.save(gameStorage,copy)){note.textContent='저장 실패 · 전리품은 그대로예요.';return}
-   Object.assign(records,copy)
-   const g=info(records,id)
-   sheet.dataset.changed='yes'
-   sheet.querySelector('.folio-perk b').textContent=perk(id,g.level)
-   sheet.querySelector('.guardian-card').outerHTML=card(records,id)
-   sheet.querySelector('.bond-box').outerHTML=bondPanel(g,false,true)
-   const status=sheet.querySelector('.bond-box [role=status]'),delta=DumiGrowth.multiplier(g.level)-DumiGrowth.multiplier(before.level);
-   status.style.cssText='display:block;color:#ffe6a5;font-weight:800;padding:8px;border-radius:6px;background:#25594a;text-align:center';
-   status.textContent='강화 성공! Lv.'+before.level+' → Lv.'+g.level+' · 공격력 +'+fmt(delta)+(defensive.has(id)?' · 방어력 +'+fmt(delta/2):'')+'';
-   window.DumiAudio?.play('forge-win');
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    sheet.querySelector('.boss-preview img')?.animate([{filter:'brightness(1)',transform:'scale(1)'},{filter:'brightness(1.65) drop-shadow(0 0 16px #ffe9a2)',transform:'scale(1.045)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:640,easing:'ease-out'});
-    status.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
-    sheet.querySelector('.folio-perk')?.animate([{boxShadow:'inset 0 0 0 1px #eed699'},{boxShadow:'inset 0 0 24px #ffde8050'},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:750});
-   }
+   if(!b.isConnected||b.disabled||runOpen||actionOpen())return;
+   const id=b.dataset.levelBoss,sheet=b.closest('.boss-sheet');
+   if(!sheet?.open)return;
+   const focus=()=>sheet.querySelector('[data-level-boss]:not(:disabled)')||sheet.querySelector('[data-dismiss]');
+   const fail=message=>actionResult({kind:'error',title:'강화할 수 없어요',message,focus});
+   if(window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()){fail('저장 중이에요. 잠시 후 다시 시도해 주세요.');return}
+   const before=info(records,id),copy=DumiGrowth.upgrade(records,id);
+   if(!copy){fail('강화 재료와 현재 레벨을 확인해 주세요.');return}
+   b.disabled=true;
+   if(!DumiRecords.save(gameStorage,copy)){b.disabled=false;fail('저장에 실패했어요. 재료와 강화 레벨은 그대로예요.');return}
+   Object.assign(records,copy);
+   const g=info(records,id),oldMult=DumiGrowth.multiplier(before.level),newMult=DumiGrowth.multiplier(g.level);
+   const rows=[['공격력','+'+fmt(oldMult)+' → +'+fmt(newMult)]];
+   if(defensive.has(id))rows.push(['방어력','+'+fmt(oldMult/2)+' → +'+fmt(newMult/2)]);
+   rows.push(['궁극기 배율',ultimate(before).mult.toFixed(2)+'× → '+ultimate(g).mult.toFixed(2)+'×']);
+   sheet.dataset.changed='yes';
+   sheet.querySelector('.folio-perk b').textContent=perk(id,g.level);
+   sheet.querySelector('.guardian-card').outerHTML=card(records,id);
+   sheet.querySelector('.bond-box').outerHTML=bondPanel(g,false,true);
    bind(sheet);
-   sheet.querySelector('[data-level-boss]:not(:disabled)')?.focus({preventScroll:true})
-  })
+   window.DumiAudio?.play('forge-win');
+   actionResult({kind:'upgrade',title:g.level>=10?'최대 강화 완료!':'강화 성공!',name:g.name,art:g.art,level:[before.level,g.level],rows,message:g.material+' 1개 사용 · '+g.pieces+'개 남음',focus});
+  });
   panel.querySelectorAll('[data-equip-ultimate]').forEach(b=>{b.disabled=runOpen||b.getAttribute('aria-pressed')==='true';b.onclick=()=>{
+   if(!b.isConnected||b.disabled||runOpen||actionOpen())return;
    const g=info(records,b.dataset.equipUltimate),sheet=b.closest('.boss-sheet');
-   if(!g?.owned||runOpen||window.DumiSave?.isBusy())return;
+   if(!g?.owned||current(records)?.id===g.id)return;
+   const focus=()=>sheet?.querySelector('[data-dismiss]')||b;
+   const fail=message=>actionResult({kind:'error',title:'장착할 수 없어요',message,focus:()=>b});
+   if(window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()){fail('저장 중이에요. 잠시 후 다시 시도해 주세요.');return}
    const copy={...records,summonBoss:g.id};
-   if(!DumiRecords.save(gameStorage,copy)){b.textContent='저장 실패 · 다시 시도';return}
-   Object.assign(records,copy);window.DumiAudio?.play('gift-pick');
+   b.disabled=true;
+   if(!DumiRecords.save(gameStorage,copy)){b.disabled=false;fail('저장에 실패했어요. 기존 장착 상태는 그대로예요.');return}
+   Object.assign(records,copy);
    if(sheet){sheet.dataset.changed='yes';sheet.querySelector('.guardian-card').outerHTML=card(records,g.id);bind(sheet)}
+   else{b.setAttribute('aria-pressed','true');b.textContent='✓ 장착 중 · F'}
+   window.DumiAudio?.play('gift-pick');
+   const u=ultimate(g);
+   actionResult({kind:'equip',title:'궁극기가 장착되었습니다',name:g.name+' · '+u.name,skillId:g.id,rows:[['사용 키','F'],['소모 MP',String(u.cost)],['재사용 대기시간',u.cooldown+'초']],message:'다음 전투에서 사용할 수 있어요.',focus});
   }});
   panel.querySelectorAll('[data-owned-ultimates]').forEach(b=>b.onclick=()=>{bossBookFilter='known';renderBossBook()});
 
