@@ -1,10 +1,10 @@
 // Shared adventure exit confirmation for the lobby and battle iframe.
-window.dumiAskExit=function askExit(done,{rewardWarning=false}={}){
+window.dumiAskExit=function askExit(done,{rewardWarning=false,hiddenStage=false,practice=false}={}){
  if(document.getElementById('dumiExit'))return
  const d=document.createElement('dialog')
  d.id='dumiExit'
  d.setAttribute('aria-labelledby','exitTitle')
- if(rewardWarning)d.setAttribute('aria-describedby','exitNote')
+ if(rewardWarning||hiddenStage)d.setAttribute('aria-describedby','exitNote')
  d.innerHTML=`<style>
  @layer popup-chrome{
  dialog#dumiExit{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:min(390px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;padding:clamp(20px,4vw,28px)!important;text-align:center!important;background:linear-gradient(155deg,#1a5142,#082c28)!important;border:1px solid #cdb575!important;border-radius:16px!important;color:#fff5da!important;box-shadow:0 16px 40px #001d1b80!important;font:600 15px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans KR",system-ui,sans-serif!important;letter-spacing:-.03em!important;word-break:keep-all!important}
@@ -23,7 +23,7 @@ window.dumiAskExit=function askExit(done,{rewardWarning=false}={}){
  @media(max-height:400px){dialog#dumiExit{padding:16px 20px!important}#dumiExit #exitNote{margin-top:8px!important}#dumiExit footer{margin-top:14px!important}}
  @media(max-width:360px){dialog#dumiExit{padding-inline:18px!important}#dumiExit #exitNote{font-size:13px!important}}
  }
- </style><h2 id="exitTitle">모험을 종료할까요?</h2>${rewardWarning?'<p id="exitNote"><span>이번 모험에서 획득한 <b>BP와 소환서</b>는</span><span>저장되지 않아요.</span></p>':''}<footer><button type="button" class="exit-stay" autofocus>계속하기</button><button type="button" class="exit-leave">나가기</button></footer>`
+ </style><h2 id="exitTitle">${hiddenStage?'히든 스테이지를 포기할까요?':'모험을 종료할까요?'}</h2>${hiddenStage?'<p id="exitNote">'+(practice?'테스트를 끝내고 마을로 돌아갑니다.':'히든 보상 없이 진행하던 던전으로 돌아갑니다.')+'</p>':rewardWarning?'<p id="exitNote"><span>이번 모험에서 획득한 <b>BP와 소환서</b>는</span><span>저장되지 않아요.</span></p>':''}<footer><button type="button" class="exit-stay" autofocus>계속하기</button><button type="button" class="exit-leave">${hiddenStage?(practice?"마을로 돌아가기":"던전으로 복귀"):"나가기"}</button></footer>`
  const finish=ok=>{if(!d.open)return;d.close();d.remove();done(ok)}
  d.querySelector('.exit-stay').onclick=()=>finish(false)
  d.querySelector('.exit-leave').onclick=()=>finish(true)

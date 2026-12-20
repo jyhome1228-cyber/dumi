@@ -503,6 +503,12 @@ body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot.unarmed{display:n
  body:not(.mobile-battle)>#guide span{margin:2px}
  body:not(.mobile-battle)>#guide kbd{padding:2px 3px}
 }
+aside #exit.hidden-forfeit{border-color:#e6c681;white-space:nowrap}
+body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;width:86px;white-space:normal;word-break:keep-all;padding-inline:5px}
+@media(max-width:410px){
+ body.mobile-battle:has(#exit.hidden-forfeit)>nav{max-width:calc(100% - var(--safe-left) - var(--safe-right) - 198px)}
+ body.mobile-battle:has(#exit.hidden-forfeit)>aside{gap:3px}
+}
 </style><section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
@@ -538,7 +544,7 @@ body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot.unarmed{display:n
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -967,6 +973,7 @@ function showAdventureClear(lost=false){
  clearTitle=box
 }
 function finish(msg){
+ if(visit&&!sanctuary&&!practiceVisit&&p.hp<=0){returnToDungeon(visit,'defeat');return}
  stopHunt();
  if(endless)return
  if(paused)return
@@ -977,6 +984,18 @@ function finish(msg){
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
+ if(visit&&!sanctuary){
+  if(askingExit||paused)return
+  const stage=visit
+  releaseControls();askingExit=true
+  window.dumiAskExit(ok=>{
+   askingExit=false;last=performance.now();simDebt=0;releaseControls()
+   if(!ok||visit!==stage)return
+   if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}
+   returnToDungeon(stage,'forfeit')
+  },{hiddenStage:true,practice:practiceVisit})
+  return
+ }
  stopHunt();
  if(clearedAt!==null){if(!exitButton)afterBattle();exitButton?.click();return}
  if(askingExit||linked&&paused)return
@@ -1137,7 +1156,7 @@ if(ultimate&&typeof ultimate.art==='string'&&/^(?:assets|v2)\/[a-zA-Z0-9_./-]+\.
 function castUltimate(){
  if(!ultimate){fx.push([p.x,p.y-83,t,'도감에서 궁극기를 장착하세요']);return}
  if(t<ultimateAt||paused||allFoesDefeated(foes,endless))return
- const u=ultimate,targets=DumiUltimates.select(u,foes.filter(eligible),p.x,p.y);
+ const u=ultimate,targets=ultimateTargets(u);
  if(!targets.length&&!(u.heal&&p.hp<maxHP)){fx.push([p.x,p.y-83,t,'범위 안에 적이 없어요']);return}
  if(!spend(u.cost))return;
  ultimateAt=t+u.cooldown;
@@ -1201,6 +1220,28 @@ function skillHud(){
   }
  })
 }
+// Only the giant has a tall body. All coordinates are in world units.
+function giant(e){return e.visit===3&&elderVisit&&!sanctuary}
+function giantBounds(e){
+ const w=visitorWidth(3),im=visitArt[3],h=w*im.height/im.width
+ return {half:w*.43,top:e.y-h*.88,bottom:e.y}
+}
+function targetDistance(e,x,y){
+ if(!giant(e))return Math.hypot(e.x-x,e.y-y)
+ const b=giantBounds(e)
+ return Math.hypot(Math.max(0,Math.abs(e.x-x)-b.half),y-clamp(y,b.top,b.bottom))
+}
+function canStrike(e,width,height){
+ if(!giant(e))return Math.abs(e.x-p.x)<width&&Math.abs(e.y-p.y)<height
+ const b=giantBounds(e)
+ return Math.abs(e.x-p.x)<width+b.half&&p.y>=b.top-42&&p.y-42<=b.bottom
+}
+function ultimateTargets(u){
+ const list=foes.filter(eligible)
+ if(!visit||!elderVisit||sanctuary)return DumiUltimates.select(u,list,p.x,p.y)
+ return list.filter(e=>targetDistance(e,p.x,p.y)<=u.range)
+  .sort((a,b)=>(u.targets<=2?Number(giant(b))-Number(giant(a)):0)||targetDistance(a,p.x,p.y)-targetDistance(b,p.x,p.y)).slice(0,u.targets)
+}
 function eligible(e){return e.hp>0&&(e!==finalBoss||mid.hp<=0)}
 const basicHits=[1,1,2,3][form]
 const basicPower=[10,7,6,5.5][form],finisherRatio=[4,4.5,5,6][form]
@@ -1212,7 +1253,7 @@ function castArea(){
  const volley=Math.round(basicPower+atk+bookAtk)*(form+1)
  burstAt=t
  battleSound('area')
- const targets=foes.filter(e=>eligible(e)&&Math.hypot(e.x-x,e.y-y)<=area).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,[3,5,8,12][form])
+ const targets=foes.filter(e=>eligible(e)&&targetDistance(e,x,y)<=area).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,[3,5,8,12][form])
  pulse(x,y,Math.min(88,area*.5),['#aaffaa','#b5ee66','#88fffe','#ffdf66'][form],'leaf')
  fx.push([x,y-119,t,skillNames[1]])
  for(const e of targets){
@@ -1297,8 +1338,9 @@ function paintSkills(){
  }
  for(const q of casts){
   if(q.slot||q.at>t)continue
-  const a=clamp((t-q.at)/(q.end-q.at),0,1),x=q.x+((q.e?.x??q.to)-q.x)*a,y=q.y+((q.e?q.e.y-40-(q.e.lift||0):q.y)-q.y)*a
-  c.save();c.translate(x,y);c.scale(q.dir,1);c.rotate(.65+Math.atan2((q.e?q.e.y-40-(q.e.lift||0):q.y)-q.y,Math.abs((q.e?.x??q.to)-q.x)));c.drawImage(skillSheet,0,form*96,96,96,-13,-13,26,26);c.restore()
+  const aimY=q.e&&giant(q.e)?clamp(q.y,giantBounds(q.e).top,q.e.y-40):q.e?q.e.y-40-(q.e.lift||0):q.y
+  const a=clamp((t-q.at)/(q.end-q.at),0,1),x=q.x+((q.e?.x??q.to)-q.x)*a,y=q.y+(aimY-q.y)*a
+  c.save();c.translate(x,y);c.scale(q.dir,1);c.rotate(.65+Math.atan2(aimY-q.y,Math.abs((q.e?.x??q.to)-q.x)));c.drawImage(skillSheet,0,form*96,96,96,-13,-13,26,26);c.restore()
  }
 }
 
@@ -1457,7 +1499,7 @@ function huntTick(){
  }else if(t-huntSince>3.5){
   huntDelay.set(target,t+3);huntTarget=null;huntCheckAt=0;return 0
  }
- const dx=e.x-p.x,dy=e.y-p.y
+ const dx=e.x-p.x,dy=giant(e)&&p.y>=giantBounds(e).top-42?0:e.y-p.y
  if(dy<-85){
   // Aim at the target platform rather than blindly chasing the sprite.
   const landing=clamp(e.x,e.f[0]+20,Math.min(gate,e.f[1]-20))
@@ -1470,7 +1512,7 @@ function huntTick(){
   return Math.abs(p.x-edge)>25?Math.sign(edge-p.x):Math.abs(p.x-landing)>Math.max(35,reach*.48)?Math.sign(landing-p.x):0
  }
  if(dy>90&&p.floor&&p.floor!==floors[0]&&t>=huntJumpAt){huntJumpAt=t+.45;dropPlatform()}
- return Math.abs(dx)>(picking?25:Math.max(45,reach*.63))?Math.sign(dx):0
+ return Math.abs(dx)>(picking?25:giant(e)?giantBounds(e).half+Math.max(45,reach*.48):Math.max(45,reach*.63))?Math.sign(dx):0
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -2533,7 +2575,7 @@ function receiveHit(amount){
  if(lost>0){battleSound('hurt');receivedDamage.push({at:t,value:lost});if(receivedDamage.length>5)receivedDamage.shift()}
  // Only real HP loss triggers feedback. Blocking and healing never vibrate.
  if(p.hp<before&&linked&&mobileBattle)try{parent.DumiHitFeedback?.hit($('#hitFeedback'))}catch{}
- if(p.hp<=0)protectFromDefeat()
+ if(p.hp<=0&&(!visit||sanctuary))protectFromDefeat()
 }
 let scorePhase='field';
 function updateScore(){if(huntOnly)return;
@@ -2613,7 +2655,9 @@ function spawnVisitWave(w){
  w.spawned+=n;w.wave++;w.nextWave=Infinity;
  if(w.wave>1)visitNotice((sanctuary?'수호 파편체':elderVisit?'숲의 정령':'눈꽃 정령')+' 등장 · '+w.wave+'/5',1.7);
 }
+let visitConsumed=false
 function readyForVisit(){
+ if(visitConsumed)return false
  if(practiceVisit)return !!visitAssetsLoaded&&!!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
  if(clearedAt!==null||!visitAssetsLoaded||!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
  if(huntOnly)return count>=3
@@ -2707,7 +2751,7 @@ function groveCast(e){
 // Unlike the former non-lethal event, elder attacks can defeat the player.
 function visitIncoming(e,points){
  const raw=incomingFrom(e,points);
- if(!elderVisit)return Math.min(Math.max(0,p.hp-1),raw);
+ if(!elderVisit)return raw;
  const boss=e.visit===3,grade=({easy:.8,normal:1,hero:1.25,legend:1.5})[difficulty]||1;
  const floor=Math.ceil(maxHP*(boss?.13:.055)*grade),limit=Math.max(floor,Math.ceil(maxHP*(boss?.36:.16)));
  return Math.min(limit,Math.max(floor,Math.round(raw*(boss?1.75:1.5))));
@@ -2754,6 +2798,12 @@ function showElderTitle(title,subtitle,lost=false){
 function removeElderTitle(){elderTitle?.remove();elderTitle=null}
 const visitorNames=sanctuary?['','수호 파편체','유적 수호 골렘',visitTitle,'수호 결계체']:elderVisit?['','듀모스','듀브릭',visitTitle]:['','루돌듀미','선물듀미',visitTitle]
 function hiddenLocation(w,enter){
+ if(!sanctuary){
+  const exit=$('#exit')
+  if(enter)w.exitText=exit.textContent
+  exit.textContent=enter?'히든 스테이지 포기':w.exitText
+  exit.classList.toggle('hidden-forfeit',enter)
+ }
  
  const area=locationBar.querySelector('.district'),photo=locationBar.querySelector('img')
  if(enter){
@@ -2859,11 +2909,13 @@ function visitTick(){
  if(hiddenScene)return
  if(!visit){
   if(!readyForVisit())return
+  visitConsumed=true
   if(!practiceVisit)groveTransition();const saved=foes.splice(0)
   groveHD=true;winterHD=false;pendingRenderResize=true
   visit={saved,start:t,end:t+VISIT_SECONDS,loot,origin:p.x,spawned:0,killed:0,wave:0,nextWave:Infinity}
   {
-   visit.returnPoint={x:p.x,y:p.y,floor:p.floor}
+   visit.returnPoint={x:p.x,y:p.y,floor:p.floor,dir:p.dir}
+   visit.entry={hp:p.hp,mp,cam,camY,autoHunt}
    visit.decks=floors.splice(1)
    const edge=mid.hp>0&&!huntOnly?2890:L-32
    const center=practiceVisit?1500:clamp(p.x+135,680,edge-680)
@@ -2952,20 +3004,39 @@ function visitTick(){
    }
    visitNotice(elderVisit?'듀골리앗이 물러났어요':'산타듀엘이 숲으로 돌아갔어요',3)
   }
-  hiddenLocation(w,false)
-  if(w.rewardShown)visitUntil=0
-  groveTransition()
-  if(w.returnPoint){
-   floors.splice(1,floors.length-1,...w.decks)
-   Object.assign(p,w.returnPoint,{v:0,jumps:0,diving:false,rush:0,dash:0})
-  }
-  foes.splice(0,foes.length,...w.saved)
-  for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=0}
-  loot=w.loot;for(const o of loot){o.at+=t-w.start;if(o.pull!=null)o.pull+=t-w.start}
-  casts.length=hazards.length=spores.length=0;huntTarget=null
-  p.hit=t+1.4;visit=null;visitFade=t+.85
-  parent.DumiAudio?.setPhase?.('field');scorePhase='field'
+  returnToDungeon(w,'complete')
  }
+}
+function returnToDungeon(w,reason){
+ if(!w||visit!==w||practiceVisit||sanctuary)return
+ const retry=reason!=='complete'
+ hiddenScene=null;removeElderTitle();releaseControls()
+ hiddenLocation(w,false)
+ if(w.rewardShown)visitUntil=0
+ groveTransition()
+ floors.splice(1,floors.length-1,...w.decks)
+ Object.assign(p,w.returnPoint,{v:0,jumps:0,diving:false,rush:0,dash:0,drop:0,still:0,hit:t+1.4})
+ if(retry){
+  p.hp=w.entry.hp;mp=w.entry.mp
+  visitNotice(reason==='defeat'?'히든 도전 실패 · 던전 복귀':'히든 스테이지 포기 · 던전 복귀',2)
+ }
+ cam=w.entry.cam;camY=w.entry.camY
+ foes.splice(0,foes.length,...w.saved)
+ for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=0}
+ loot=w.loot
+ for(const o of loot){o.at+=t-w.start;if(o.pull!=null)o.pull+=t-w.start}
+ retiring.clear();rushHits.clear();casts.length=hazards.length=spores.length=ultimateQueue.length=0
+ ultimateFx=emblem=null;fx.length=receivedDamage.length=0
+ visit=null;visitFade=t+.85;lastBattleHud=-Infinity
+ setHunt(w.entry.autoHunt)
+ parent.DumiAudio?.setPhase?.('field');scorePhase='field'
+}
+function touchGiant(e){
+ if(!giant(e)||!e.hp||!p.hp||p.hit>t||p.dash>t||p.rush>t||p.diving||t<visit.start+.85)return
+ const b=giantBounds(e),player=heroDisplayWidth()
+ if(p.y<b.top||p.y-player*.8>=b.bottom||Math.abs(p.x-e.x)>b.half+player*.32)return
+ e.contactFX=t;battleSound('enemy',e)
+ receiveHit(visitIncoming(e,9));p.hit=t+.95
 }
 function visitMove(e,dt){
  const k=e.visit,d=p.x-e.x
@@ -2973,7 +3044,7 @@ function visitMove(e,dt){
  if(elderVisit&&k===3){
   e.y=584
   if(!e.wind){
-   const dist=Math.abs(d),stop=Math.min(148,reach-10)
+   const dist=Math.abs(d),stop=sanctuary?Math.min(148,reach-10):giantBounds(e).half+heroDisplayWidth()*.32+18
    const direction=dist<stop?Math.sign(-d||1):Math.sign(d)
    e.x=clamp(e.x+direction*Math.min(Math.abs(dist-stop),dt*138),visit.center-440,visit.center+440)
    if(t>=e.next&&!visit.spell)groveCast(e)
@@ -3174,14 +3245,14 @@ function step(dt){
  aid()
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
- if(autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+Math.max(ultimate&&t>=ultimateAt?ultimate.cost:0,autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
- if(autoHunt&&ultimate&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=ultimateAt&&mp>=ultimate.cost+(autoMend&&p.hp<maxHP*.8?costE:0)&&DumiUltimates.select(ultimate,foes.filter(eligible),p.x,p.y).length)castUltimate()
+ if(autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+Math.max(ultimate&&t>=ultimateAt?ultimate.cost:0,autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&targetDistance(e,p.x,p.y)<=area*.9))castArea()
+ if(autoHunt&&ultimate&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=ultimateAt&&mp>=ultimate.cost+(autoMend&&p.hp<maxHP*.8?costE:0)&&ultimateTargets(ultimate).length)castUltimate()
  huntDirection=huntTick()
  const dx=p.rush>t?1:p.still>t?0:(joyPointer!==null?joyX:(+has('Right')-has('Left'))||huntDirection);if(dx)p.dir=dx
  p.x=clamp(p.x+(t<p.dash?p.dir*1080:dx*(p.slow>t?175:348)*(haste>t?1.3:1))*dt,32,mid.hp>0?2890:L-32)
  if(p.rush>t){
   for(const e of foes){
-   if(!eligible(e)||rushHits.has(e)||Math.abs(e.x-p.x)>(e.i>=5?68:43)||Math.abs(e.y-(e.lift||0)-p.y)>75)continue
+   if(!eligible(e)||rushHits.has(e)||(giant(e)?!canStrike(e,43,75):Math.abs(e.x-p.x)>(e.i>=5?68:43)||Math.abs(e.y-(e.lift||0)-p.y)>75))continue
    rushHits.add(e);hitFoe(e,18)
   }
  }
@@ -3200,12 +3271,12 @@ function step(dt){
   if(p.diving){
    p.diving=false;p.next=t+.26;p.hit=Math.max(p.hit,t+.18)
    battleSound('slam');pulse(p.x,p.y,76,'#7affdc','slam')
-   for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
+   for(const e of foes)if(e.hp>0&&(giant(e)?canStrike(e,238,82):Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82)){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
  if((sanctuary||!elderVisit)&&visit)p.x=clamp(p.x,visit.center-565,visit.center+565);else if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
  followField(dt)
- const inRange=e=>eligible(e)&&Math.abs(e.x-p.x)<reach+(e.i>=5?39:0)&&Math.abs(p.y-e.y)<110
+ const inRange=e=>eligible(e)&&canStrike(e,reach+(e.i>=5?39:0),110)
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
  if(p.hp>0&&!p.diving&&!(p.still>t)&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||attackPointer!==null||(autoHunt&&near&&joyPointer===null&&!has('Left')&&!has('Right')))){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+interval;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
@@ -3223,7 +3294,7 @@ function step(dt){
  }
  for(let e of foes){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
- if(e.visit){visitMove(e,dt);continue}
+ if(e.visit){touchGiant(e);visitMove(e,dt);if(!p.hp)return finish('숲에서 잠시 쉬어가요');continue}
  const prevAttackAt=e.next;
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
