@@ -3,3 +3,80 @@
 
 /* Match the current lobby footer instead of its hidden legacy navigation. */
 #lobbyWorld footer:has(>#hubRaidCards){grid-template-columns:repeat(10,minmax(0,1fr))!important}#hubRaidCards{min-width:0;white-space:nowrap}#hubRaidCards svg{width:24px;height:24px}@media(max-width:720px){#lobbyWorld footer:has(>#hubRaidCards){grid-template-columns:repeat(5,minmax(0,1fr))!important}#hubRaidCards{font-size:10px}}
+#raidCardsDialog{background:radial-gradient(ellipse at 5% 0%,#1a4338,transparent 55%),#091f1c;overflow:hidden;max-height:94dvh}
+#raidCardsDialog *{box-sizing:border-box}
+#raidCardsDialog .raid-cards-shell{display:block;max-height:min(93dvh,900px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#786c45 #09211d}
+#raidCardsDialog .raid-cards-head,#raidCardsDialog .raid-card-group>header,#raidCardsDialog .raid-card-tabs,#raidCardsDialog .rc-story footer{position:static;display:flex;inset:auto;width:100%;max-width:none;height:auto;min-height:0;transform:none;margin:0;padding:0;background:none;box-shadow:none;border:0}
+#raidCardsDialog .raid-cards-head{justify-content:space-between;text-align:left;padding-bottom:15px;border-bottom:1px solid #cfaf7140}
+#raidCardsDialog .raid-card-tabs{margin:14px 0}
+#raidCardsDialog .raid-card-summary{margin-bottom:16px}
+#raidCardsDialog .raid-card-group{padding:0;background:none;border:none;margin:20px 0 28px}
+#raidCardsDialog .raid-card-group>header{padding:0 0 10px;letter-spacing:.08em;font-size:13px;gap:14px}
+.raid-card-group>header:before{content:"";order:1;height:1px;background:linear-gradient(90deg,#b8a87370,transparent);flex:1}
+.raid-card-group>header span{order:2}
+#raidCardsDialog .raid-card-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.raid-card{--foil:#d8c596;--ink:#20473a}
+.raid-card.sr{--foil:#a7dafa;--ink:#143e53}
+.raid-card.ssr{--foil:#dbbafa;--ink:#412e52}
+.raid-card.ur{--foil:#ffda80;--ink:#563324}
+#raidCardsDialog .raid-card{width:100%;height:auto;min-height:0;padding:4px;border:1px solid var(--foil);background:linear-gradient(135deg,var(--ink),#061512 60%,var(--ink));border-radius:10px;cursor:pointer}
+#raidCardsDialog .raid-card-frame{padding:6px;gap:6px;background:linear-gradient(165deg,var(--ink),#0b211e 80%);border-color:color-mix(in srgb,var(--foil) 65%,transparent);grid-template-columns:minmax(0,1fr)}
+#raidCardsDialog .raid-card-top b{color:#fff7df;font-size:clamp(12px,1.12vw,14px);letter-spacing:-.04em}
+#raidCardsDialog .raid-card-top em{color:var(--foil)}
+#raidCardsDialog .raid-card-art{isolation:isolate;position:relative;width:100%;aspect-ratio:1.08;display:grid;place-items:center;background:radial-gradient(ellipse,#fffdf4 32%,#f6efd9 70%,var(--foil));border-color:var(--foil);border-radius:4px}
+#raidCardsDialog .raid-card-art img{position:absolute;inset:0;filter:none;opacity:1;object-fit:contain;mix-blend-mode:multiply}
+#raidCardsDialog .raid-card-art:after{content:"";position:absolute;inset:3px;border:1px solid #96743550;pointer-events:none}
+#raidCardsDialog .raid-card-type{text-align:center;color:var(--foil);font-size:12px}
+#raidCardsDialog .raid-card-stats small,#raidCardsDialog .raid-card-bottom>*{font-size:10px}
+#raidCardsDialog .raid-card-stats b{font-size:13px}
+#raidCardsDialog .unowned .raid-card-bottom b{color:#bfd0c7}
+#raidCardsDialog .owned .raid-card-bottom b{color:var(--foil)}
+.rc-bar{display:flex;gap:12px;align-items:center;font-size:12px;color:#ddcfaa}
+.rc-bar span{flex:1}
+.rc-bar [data-step],.rc-viewer button{border:1px solid #ab9864;background:#133831;color:#ffe5a1;border-radius:7px;width:38px;height:38px;font-size:24px;line-height:1}
+#raidCardsDialog .raid-card-detail{grid-template-columns:minmax(210px,32%) 1fr;align-items:center;gap:4%;padding:12px 2%}
+.rc-piece{text-align:center}
+.rc-piece>small,.rc-story footer{font-size:12px;color:#a7bfb3}
+.rc-piece>small{display:block;margin-top:10px}
+#raidCardsDialog .portrait{cursor:zoom-in;padding:7px}
+#raidCardsDialog .portrait .raid-card-frame{padding:10px;gap:9px}
+#raidCardsDialog .portrait .raid-card-top b,#raidCardsDialog .portrait .raid-card-stats b{font-size:17px}
+.rc-story{color:#dfebde;font-size:14px;line-height:1.7;word-break:keep-all;text-align:left}
+.rc-story>small{letter-spacing:.15em;color:#ebce87;font-weight:bold}
+.rc-story h3{font-size:30px;color:#fff2cd;margin:4px 0 10px;line-height:1.3}
+.rc-place{display:flex;flex-wrap:wrap;gap:6px 22px;color:#abc5ba;font-size:13px}
+.rc-place b{margin-left:6px;color:#f6e4b7}
+.rc-story p{margin:15px 0 10px}
+.rc-story blockquote{margin:0;padding:10px 14px;background:#f2d5980b;border-left:2px solid #c5ac70;color:#e4d4a6;font-size:13px}
+.rc-story dl>div{border-bottom:1px solid #9ebea32e;padding:8px 0;display:grid;grid-template-columns:86px 1fr}
+.rc-story dt,.rc-story dd small{color:#acc9ba}
+.rc-story dd{margin:0;color:#fbebc1;font-weight:650}
+.rc-story dd small{display:inline-block;margin-left:6px;font-weight:400}
+#raidCardsDialog .rc-viewer{position:fixed;margin:auto;inset:0;padding:0;border:1px solid #d4b36a;background:#fffcf2;width:fit-content;max-width:95vw;max-height:94dvh}
+.rc-viewer::backdrop{background:#021610eb}
+.rc-viewer img{display:block;max-height:90dvh;max-width:92vw;object-fit:contain;cursor:zoom-out}
+.rc-viewer button{position:absolute;top:8px;right:8px}
+#raidCardsDialog .raid-card-notice:not(:empty){position:sticky;bottom:0;background:#0e3028;padding:12px;border:1px solid #ad9655;z-index:3}
+@media(max-width:1010px){#raidCardsDialog .raid-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:755px){#raidCardsDialog .raid-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+#raidCardsDialog .raid-card-detail{display:block;padding:0}
+.rc-piece{max-width:260px;margin:auto}
+.rc-story{margin-top:18px}
+#raidCardsDialog .raid-cards-head p,.raid-cards-head>div:first-child>small{display:none}
+#raidCardsDialog .raid-card-summary{gap:6px 10px;padding:9px}
+#raidCardsDialog .raid-card-tabs button{flex:1}
+#raidCardsDialog .raid-card-grid{gap:9px}
+}
+@media(max-width:535px){#raidCardsDialog .raid-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#raidCardsDialog:has(.raid-card-detail) .raid-card-summary{display:none}
+#raidCardsDialog .raid-card-notice:empty{display:none}
+@media(max-height:500px){
+ #raidCardsDialog .raid-cards-head>div:first-child>small,#raidCardsDialog .raid-cards-head p,#raidCardsDialog:has(.raid-card-detail) .raid-card-tabs{display:none}
+ #raidCardsDialog .raid-cards-shell{padding:10px 16px}
+ #raidCardsDialog .raid-cards-head{padding-bottom:5px}
+ #raidCardsDialog .raid-cards-head h2{font-size:18px}
+ #raidCardsDialog .rc-bar{margin-top:6px}
+ #raidCardsDialog .raid-card-detail{align-items:start;padding:0;gap:3%}
+ #raidCardsDialog .rc-story h3{font-size:23px}
+}
