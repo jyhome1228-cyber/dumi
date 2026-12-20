@@ -124,12 +124,22 @@ function mountHiddenEventBoard(root,signal){
   #hiddenEventInfo small{display:block;font-size:13px;color:#a9ebcd}
   #hiddenEventInfo .ev-card p{font-size:13px;margin:5px 0}
   #hiddenEventInfo strong{color:#ffdf8b;font-size:13px}
+  #hiddenEventInfo .duel-test-entry{display:grid;gap:6px;margin-top:14px;padding:13px;border:1px solid #63cfc0;border-radius:12px;background:linear-gradient(130deg,#0d493f,#092d2a)}
+  #hiddenEventInfo .duel-test-entry b{color:#9ff2df}
+  #hiddenEventInfo .duel-test-entry button{width:100%;min-height:46px;border:1px solid #d7c17d;border-radius:10px;background:linear-gradient(#277e68,#125141);color:#fff4cf;font:850 15px Pretendard,system-ui,sans-serif}
+  #hiddenEventInfo .duel-test-entry button:disabled{opacity:.62;filter:saturate(.55);cursor:not-allowed}
+  #hiddenEventInfo .duel-test-entry small{color:#b8d9d0}
   @media(max-width:420px){#hiddenEventInfo{padding:12px}#hiddenEventInfo .ev-card{gap:8px;padding:9px}#hiddenEventInfo .ev-head{font-size:17px}}
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
   <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
   events.map(([name,period,seconds,reward,desc,art])=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong></div></div>').join('')+
-  '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>'
+  '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>'+
+  '<div class="duel-test-entry"><b>듀엘의 수호자 · 4인 AI 레이드</b><small>테스트 입장 버튼은 레이드 전투 구현과 보상 검증이 끝나면 활성화됩니다.</small><button type="button" id="duelRaidTest" disabled>레이드 전투 준비 중</button></div>'
   panel.querySelector('button').onclick=()=>panel.close()
+  const raidButton=panel.querySelector('#duelRaidTest')
+  raidButton.disabled=!(window.DumiRaids?.duel?.ready===true&&typeof window.startNativeRaid==='function')
+  if(!raidButton.disabled){raidButton.textContent='듀엘의 수호자 던전 입장';raidButton.onclick=()=>{panel.close();window.startNativeRaid('duel','legend')}}
+
   if(!panel.open){document.body.append(panel);panel.showModal()}
  }
  refresh()
