@@ -1243,6 +1243,7 @@ function dropPlatform(){
  downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2
 }
 function press(k){
+ if(hiddenScene)return
  if(k==='Escape')return linked&&parent.DumiBag?.active?parent.DumiBag.close():leave()
  if(p.still>t||!ready||paused||askingExit||keys.has(k))return;keys.add(k)
  if(p.diving)return
@@ -2467,7 +2468,7 @@ function groveTransition(){
 }
 function drawGroveCurtain(){
  if(!groveCurtain)return
- const u=(t-groveCurtain.at)/.85
+ const u=(t+(hiddenScene?.age||0)-groveCurtain.at)/.85
  if(u>=1){groveCurtain=null;return}
  c.save();c.globalAlpha=1-u*u*(3-2*u);c.drawImage(groveCurtain.snap,0,0,W,H)
  c.globalAlpha=.38*Math.sin(Math.PI*u)
@@ -2547,7 +2548,51 @@ function grovePaint(){
  }
  c.restore()
 }
+let hiddenScene=null
+function hiddenBeat(win,bp=0){
+ releaseControls()
+ hiddenScene={win,bp,age:0}
+}
+function advanceHidden(dt){
+ const s=hiddenScene
+ if(!s)return false
+ s.age+=dt
+ if(s.age>=(s.win?3.85:2.35)){
+  releaseControls()
+  if(s.win)visit.rewardShown=true
+  else {visit.revealed=true;groveCurtain=null}
+  hiddenScene=null
+ }
+ return true
+}
+function paintHidden(){
+ const s=hiddenScene
+ if(!s)return
+ const reward=s.win&&s.age>=1.65
+ const age=s.age-(reward?1.65:0),dur=reward?2.2:s.win?1.65:2.35
+ const a=reduced?1:clamp(Math.min(age/.26,(dur-age)/.28),0,1)
+ const x=W/2,y=H*.38,size=Math.min(48,W*.093,H*.074)
+ c.save()
+ c.globalAlpha=a
+ const veil=c.createLinearGradient(0,y-115,0,y+115)
+ veil.addColorStop(0,'#03191900');veil.addColorStop(.5,'#031919e8');veil.addColorStop(1,'#03191900')
+ c.fillStyle=veil;c.fillRect(0,y-115,W,230)
+ c.translate(x,y+(reduced?0:16*(1-a)))
+ const r=Math.min(W*.42,320)*(reduced?1:1-(1-a)**3)
+ c.fillStyle='#ffdf88'
+ for(const side of [-1,1]){
+ c.fillRect(side*r,-size, -side*r*.79,1.5)
+ c.save();c.translate(side*r,-size);c.rotate(Math.PI/4);c.fillRect(-3,-3,6,6);c.restore()
+ }
+ c.textAlign='center';c.shadowColor='#061b12';c.shadowBlur=7
+ c.font='800 '+size+'px system-ui';c.fillStyle='#ffebaa'
+ c.fillText(reward?(s.bp?'+'+s.bp.toLocaleString('ko-KR')+' BP':'보상 저장 실패'):s.win?'히든스테이지 클리어!':'히든스테이지 출현!',0,size*.34,W*.91)
+ c.font='700 '+Math.max(14,size*.42)+'px system-ui';c.fillStyle='#eefff0'
+ c.fillText(reward?(s.bp?'보상 획득 · 원래 던전으로 돌아갑니다':'보상을 받지 못했어요'):visitTitle+(s.win?' 격파':elderVisit?' · 105초':' · 45초'),0,size+9,W*.9)
+ c.restore()
+}
 function visitTick(){
+ if(hiddenScene)return
  if(!visit){
   if(!readyForVisit())return
   groveTransition();const saved=foes.splice(0)
@@ -2573,7 +2618,7 @@ function visitTick(){
    foes.push({visit:k,x,start:x,y:p.y,f:p.floor,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.5+k*.62})
   }
   visit.boss=foes.at(-1)
-  visitNotice(elderVisit?'거대 듀미의 습격':'산타듀엘이 찾아왔어요!',2.4)
+  hiddenBeat(false)
   parent.DumiAudio?.play(elderVisit?'leaf-burst':'pickup');parent.DumiAudio?.setPhase?.(elderVisit?'boss':'winter')
   return
  }
@@ -2581,10 +2626,16 @@ function visitTick(){
  if(elderVisit&&w.boss.hp>0&&t<w.end)groveTick(w)
  if(elderVisit&&w.boss.hp>0&&t<w.end&&t>=w.summonAt){summonGrovePair();w.summonAt=t+(w.boss.hp<w.boss.max*.35?7:11)}
  if(!w.boss.hp||t>=w.end||Date.now()>=visitEnd){
-  const won=!w.boss.hp&&Date.now()<visitEnd
-  const bp=won?frameElement.visitGift():0
-  visitNotice(won?(bp?(elderVisit?'듀골리앗 격파  +':'산타의 선물  +')+bp.toLocaleString()+' BP':'선물을 저장하지 못했어요'):(elderVisit?'듀골리앗이 물러났어요':'산타듀엘이 숲으로 돌아갔어요'),3)
-  if(won)parent.DumiAudio?.play('level')
+  if(!w.rewardShown){
+   if(!w.boss.hp&&Date.now()<visitEnd){
+    w.spell=null
+    const bp=frameElement.visitGift()
+    parent.DumiAudio?.play('level')
+    hiddenBeat(true,bp)
+    return
+   }
+   visitNotice(elderVisit?'듀골리앗이 물러났어요':'산타듀엘이 숲으로 돌아갔어요',3)
+  }
   groveTransition()
   if(w.returnPoint){
    floors.splice(1,floors.length-1,...w.decks)
@@ -2639,7 +2690,7 @@ function visitBackground(){
  if(!visit&&visitFade<=t){visitArt=null;visitFade=0;if(groveHD){groveHD=false;resize()};return}
  if(!visitArt)return
  c.save()
- c.globalAlpha=reduced?1:clamp(visit?(t-visit.start)/.8:(visitFade-t)/.85,0,1)
+ c.globalAlpha=reduced?1:clamp(visit?(visit.revealed?1:(t+(hiddenScene?.age||0)-visit.start)/.8):(visitFade-t)/.85,0,1)
  const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.025:1),h=w*im.height/im.width
  c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.012,W*.012):0),(H-h)*.67,w,h)
  if(elderVisit){
@@ -2660,7 +2711,7 @@ function visitBackground(){
  c.restore()
 }
 const grovePaintCache=new WeakMap()
-function grovePaint(im,w,h){
+function groveSprite(im,w,h){
  const x=Math.max(1,Math.round(w*canvas.width/W)),y=Math.max(1,Math.round(h*canvas.height/H))
  if(x>=im.width)return im
  let cv=grovePaintCache.get(im)
@@ -2681,11 +2732,11 @@ function visitDraw(e){
  oval(e.x,e.y-2,w*.38,7,'#051e1a70')
  c.save();c.translate(e.x,e.y+(elderVisit?2:-5-(reduced?0:5*Math.sin(t*3+k))))
  if(elderVisit&&!reduced){
-  const appear=clamp((t-(e.born??visit.start))/.55,0,1)
-  c.scale(.8+.2*appear,appear*(e.wind&&k===3?.92:1))
+  const appear=e===visit.boss&&visit.revealed?1:clamp((t+(hiddenScene?.age||0)-(e.born??visit.start))/.55,0,1)
+  const breath=k===3?Math.sin((t+(hiddenScene?.age||0))*2.6)*.012:0; c.scale(.8+.2*appear-breath*.45,appear*(e.wind&&k===3?.92:1+breath))
  }
  c.scale(-e.dir,1);c.globalAlpha=e.hit>t?.65:1
- c.drawImage(elderVisit?grovePaint(im,w,h):im,-w/2,-h,w,h);c.restore()
+ c.drawImage(elderVisit?groveSprite(im,w,h):im,-w/2,-h,w,h);c.restore()
  if(elderVisit&&k===3)return
  c.fillStyle='#102934';c.fillRect(e.x-w*.36,e.y-h-20,w*.72,7)
  c.fillStyle='#ffce61';c.fillRect(e.x-w*.36,e.y-h-20,w*.72*e.hp/e.max,7)
@@ -2695,6 +2746,7 @@ function visitDraw(e){
 const retiring=new Set()
 let stationaryMPSeconds=0
 function step(dt){
+ if(advanceHidden(dt))return
  if(retiring.size)for(const e of retiring){
   if(t-e.fell<.4)continue
   const index=foes.indexOf(e)
@@ -2702,6 +2754,7 @@ function step(dt){
   rushHits.delete(e);retiring.delete(e)
  }
  visitTick()
+ if(hiddenScene)return
  if(!visit)updateScore()
  skillTick(dt)
  t+=dt
@@ -3676,7 +3729,7 @@ function draw(){bars.length=0;plates.length=0
  for(const o of fx)effect(o)
  drawReceivedDamage()
  c.restore()
- if(visit||t<visitUntil){
+ if(!hiddenScene&&(visit||t<visitUntil)){
   c.save()
   const msg=t<visitUntil?visitMessage:visitTitle+'  ·  '+Math.max(0,Math.ceil(visit.end-t))+'초'
   const y=mobileBattle&&W<H?H*.17:Math.max(42,H*.09)
@@ -3690,7 +3743,7 @@ function draw(){bars.length=0;plates.length=0
   }
   c.restore()
  }
- drawGroveCurtain()
+ drawGroveCurtain();paintHidden()
  if(t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
 }
 const chief=$('#chief'),title=$('#chief b')
