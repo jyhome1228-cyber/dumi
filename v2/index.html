@@ -825,7 +825,7 @@ function paintDrops(){
 function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
 function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
 let clearedAt=null
-window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(foes),won:allFoesDefeated(foes,endless)&&paused})
+window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(winter?.saved||foes),won:!winter&&allFoesDefeated(foes,endless)&&paused})
 let clearTitle=null
 function showAdventureClear(lost=false){
  if(clearTitle||endless)return
@@ -947,6 +947,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0||e===f
  }
  if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,machine?'심장 폭주':ancient?'수호자 각성':lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':moon?'붉은 달':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
  if(e.hp<=0){
+ if(e.winter){e.fell=t;return}
  let rewardBP=0
  if(endless){
   const prize=frameElement.fieldKill(!!e.golden,t)
@@ -2283,6 +2284,105 @@ function updateScore(){if(huntOnly)return;
  else next='field'
  if(next!==scorePhase){scorePhase=next;parent.DumiAudio?.setPhase?.(next)}
 }
+
+// Santa Duel • event uses combat time, never advances dungeon kills.
+const winterEnd=Date.parse('2027-01-31T00:00:00+09:00')
+let winter=null,winterArt=null,winterFade=0,winterMessage='',winterUntil=0
+if(linked&&!endless&&frameElement?.winterGift&&Date.now()<winterEnd&&Math.random()<.10){
+ import('./winter-spirits.mjs').then(async mod=>{
+  const images=mod.default.map(src=>{const im=new Image();im.src=src;return im})
+  await Promise.all(images.map(im=>im.decode()))
+  winterArt=images
+ }).catch(()=>{ /* Optional art must never interrupt a dungeon. */ })
+}
+function winterNotice(msg,duration=2){
+ winterMessage=msg;winterUntil=t+duration
+}
+function winterTick(){
+ if(!winter){
+  if(!winterArt||winterFade||count<3||p.hp<=0||!p.floor||p.diving||p.rush>t||p.x>1950||mid.aggro||mid.hp>0&&mid.hp<mid.max||Date.now()>=winterEnd||allFoesDefeated(foes,false))return
+  const saved=foes.splice(0)
+  winter={saved,start:t,end:t+45,loot,origin:p.x}
+  loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
+  const damage=Math.max(10,basicPower+atk+bookAtk)
+  for(let k=1;k<=3;k++){
+   const x=p.x+Math.min(W*.19,155)*k
+   const hp=Math.ceil(damage*(k===3?23+heroLv*.24:3+k)*(1+.35*form))
+   foes.push({winter:k,x,start:x,y:p.y,f:p.floor,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.5+k*.62})
+  }
+  winter.boss=foes[2]
+  winterNotice('산타듀엘이 찾아왔어요!',2.4)
+  parent.DumiAudio?.play('pickup');parent.DumiAudio?.setPhase?.('winter')
+  return
+ }
+ const w=winter
+ if(!w.boss.hp||t>=w.end||Date.now()>=winterEnd){
+  const won=!w.boss.hp&&Date.now()<winterEnd
+  const bp=won?frameElement.winterGift():0
+  winterNotice(won?(bp?'산타의 선물  +'+bp.toLocaleString()+' BP':'선물을 저장하지 못했어요'):'산타듀엘이 숲으로 돌아갔어요',3)
+  if(won)parent.DumiAudio?.play('level')
+  foes.splice(0,foes.length,...w.saved)
+  for(const e of foes)if(e.hp>0){e.next=Math.max(e.next||0,t+1);e.wind=e.rush=0}
+  loot=w.loot;for(const o of loot){o.at+=t-w.start;if(o.pull!=null)o.pull+=t-w.start}
+  casts.length=hazards.length=spores.length=0;huntTarget=null
+  p.hit=t+1.4;winter=null;winterFade=t+.85
+  parent.DumiAudio?.setPhase?.('field');scorePhase='field'
+ }
+}
+function winterMove(e,dt){
+ const k=e.winter,d=p.x-e.x
+ e.dir=Math.sign(d)||e.dir
+ e.y+=clamp(p.y-e.y,-260*dt,260*dt)
+ if(e.rush>t)e.x+=e.charge*470*dt
+ else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
+ e.x=clamp(e.x,40,L-40)
+ if(t>=e.next&&!e.wind&&Math.abs(d)<450){
+  e.wind=t+.95;e.tx=p.x;e.ty=p.y;e.charge=e.dir
+ }
+ if(e.wind&&t>=e.wind){
+  e.wind=0;e.next=t+(k===3?3.1:4.2)
+  if(k===1)e.rush=t+.4
+  else{
+   const r=k===3?98:62
+   pulse(e.tx,e.ty-12,r,'#c1f6ff')
+   if(Math.abs(p.x-e.tx)<r&&Math.abs(p.y-e.ty)<70&&p.hit<t&&p.dash<t){
+    receiveHit(Math.min(Math.max(0,p.hp-1),incomingFrom(e,k===3?6:3)));p.hit=t+.9
+   }
+  }
+ }
+ if(e.rush>t&&Math.abs(e.x-p.x)<44&&Math.abs(e.y-p.y)<65&&p.hit<t&&p.dash<t){
+  receiveHit(Math.min(Math.max(0,p.hp-1),incomingFrom(e,3)));p.hit=t+.9
+ }
+}
+function winterBackground(){
+ if(!winter&&!winterFade)return
+ if(!winter&&winterFade<=t){winterArt=null;winterFade=0;return}
+ if(!winterArt)return
+ c.save()
+ c.globalAlpha=reduced?1:clamp(winter?(t-winter.start)/.8:(winterFade-t)/.85,0,1)
+ const im=winterArt[0],w=Math.max(W,H*im.width/im.height),h=w*im.height/im.width
+ c.drawImage(im,(W-w)*.5,(H-h)*.67,w,h)
+ if(!reduced)for(let j=0;j<(mobileBattle?45:94);j++){
+  const x=(j*239+W*12-cam*.12+Math.sin(j+t)*15)%W
+  oval(x,(j*113+t*(48+j%65))%H,1+j%3,1+j%3,'#ffffffdb')
+ }
+ c.restore()
+}
+function winterDraw(e){
+ if(!e.hp)return
+ const k=e.winter,im=winterArt[k],w=k===3?Math.min(232,W*.42):86,h=w*im.height/im.width
+ if(e.wind){
+  oval(e.tx,e.ty-6,k===3?98:k===2?62:48,13,'#db2638ab')
+  if(k===2)c.drawImage(im,e.tx-21,e.ty-46-165*(e.wind-t),42,42)
+ }
+ c.save();c.translate(e.x,e.y-5-(reduced?0:5*Math.sin(t*3+k)))
+ c.scale(-e.dir,1);c.globalAlpha=e.hit>t?.65:1
+ c.drawImage(im,-w/2,-h,w,h);c.restore()
+ c.fillStyle='#102934';c.fillRect(e.x-w*.36,e.y-h-20,w*.72,7)
+ c.fillStyle='#ffce61';c.fillRect(e.x-w*.36,e.y-h-20,w*.72*e.hp/e.max,7)
+ label(['','루돌듀미','선물듀미','산타듀엘'][k],e.x,e.y-h-30)
+}
+
 const retiring=new Set()
 function step(dt){
  if(retiring.size)for(const e of retiring){
@@ -2291,11 +2391,12 @@ function step(dt){
   if(index>=0)foes.splice(index,1)
   rushHits.delete(e);retiring.delete(e)
  }
- updateScore()
+ winterTick()
+ if(!winter)updateScore()
  skillTick(dt)
  t+=dt;mp=Math.min(maxMP,mp+(endless?4:3.2)*dt)
  if(endless&&!fieldStep(dt))return
- if(allFoesDefeated(foes,endless)){if(clearedAt===null)clearedAt=t;if(t-clearedAt>=.25&&!exitButton)afterBattle()}
+ if(!winter&&allFoesDefeated(foes,endless)){if(clearedAt===null)clearedAt=t;if(t-clearedAt>=.25&&!exitButton)afterBattle()}
  aid()
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
@@ -2322,6 +2423,7 @@ function step(dt){
    for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
+ if(winter)p.x=clamp(p.x,Math.max(32,winter.origin-440),winter.origin+490)
  const cameraY=mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
  camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
@@ -2342,6 +2444,7 @@ function step(dt){
  }
  for(let e of foes){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
+ if(e.winter){winterMove(e,dt);continue}
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
  const phase=(t+e.start*.013)%1.2
  e.lift=routeId===15&&(e.i===2||e.i===5)?24+7*Math.sin(t*3+e.start):routeId===9&&e.i!==4?22+9*Math.sin(t*3+e.start):routeId===10&&e.i===3?16+7*Math.sin(t*3): (eternal||eclipse)?(e.i===4?26+9*Math.sin(t*4+e.start):0):routeId===14?21+10*Math.sin(t*3+e.start):routeId===12?0:ancient?((e.i===2||routeId===16&&(e.i===3||e.i===8))?22+9*Math.sin(t*4+e.start):0):thunderTemple?(e.i===2?25+9*Math.sin(t*4+e.start):0):celestial?(e.i===2||e.i===4?23+9*Math.sin(t*4+e.start):0):whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
@@ -2455,7 +2558,7 @@ function step(dt){
  if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  e.contactFX=t;receiveHit(incomingFrom(e,(boss?9:4)));p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
- if(machine)fireTick();else if(moon||celestial)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
+ if(machine)fireTick();else if(!winter)if(moon||celestial)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
  spores=spores.filter(o=>{
  o.x+=o.dx*dt;o.y+=o.dy*dt
  if(Math.hypot(o.x-p.x,o.y-p.y+28)<36&&t>p.hit&&t>p.dash){
@@ -3135,15 +3238,17 @@ function draw(){bars.length=0;plates.length=0
    oval(x,y,r,r,'#a9fdff91');oval(x-r*.3,y-r*.3,r*.36,r*.36,'#ffffffdc')
   }
  }else for(let i=0;i<(mobileBattle?16:60);i++)oval((i*157-cam*.32+3000)%2100,360+246*Math.sin(i*52+t*.3),2,2,'#fff69baf')
+ winterBackground()
  c.save();c.translate(-cam,-camY)
  if(!reduced&&t-burstAt<.18){
   const age=t-burstAt
   c.translate(0,Math.sin(age*116)*5*(1-age/.18))
  }
 
- for(let f of floors)if(f[1]>cam&&f[0]<cam+W)floor(f)
+ for(let f of floors)if(f[1]>cam&&f[0]<cam+W){if(!winter)floor(f);else{c.fillStyle="#7cafcd";c.fillRect(f[0],f[2],f[1]-f[0],15);c.fillStyle="#f5fdff";c.fillRect(f[0],f[2]-3,f[1]-f[0],11)}}
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
  for(let e of foes){
+ if(e.winter){winterDraw(e);continue}
  if(e.x<cam-200||e.x>cam+W+200)continue
  if(e.hp<=0){
   const z=(t-e.fell)/.38
@@ -3158,7 +3263,7 @@ function draw(){bars.length=0;plates.length=0
  if(e.i<5){creature(e);if(e.golden)label('★ 황금',e.x,e.y-112,16,'#ffe17c')}
  }
  const activeBoss=mid.hp>0?mid:finalBoss
- if(activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
+ if(!winter&&activeBoss.hp>0&&activeBoss.x>cam-200&&activeBoss.x<cam+W+200)creature(activeBoss)
  if(machine)machineFX();else if((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold))waterFX()
  else fieldSpells(window.MonsterArt)
  for(const o of sparks)renderPulse(o)
@@ -3173,6 +3278,13 @@ function draw(){bars.length=0;plates.length=0
  for(const o of fx)effect(o)
  drawReceivedDamage()
  c.restore()
+ if(winter||t<winterUntil){
+  c.save()
+  const msg=t<winterUntil?winterMessage:'산타듀엘  ·  '+Math.max(0,Math.ceil(winter.end-t))+'초'
+  const y=H*.23
+  c.fillStyle='#532133e8';c.beginPath();c.roundRect(W/2-158,y-25,316,40,18);c.fill()
+  label(msg,W/2,y+2);c.restore()
+ }
  if(!mobileBattle||t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
 }
 const chief=$('#chief'),title=$('#chief b')
@@ -3211,7 +3323,7 @@ function updateHud(){
  if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss
- const active=!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=!winter&&!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':machine?e.title:bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=e===mid?'중간 보스':'최종 보스'
