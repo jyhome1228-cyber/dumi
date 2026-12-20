@@ -179,3 +179,15 @@ html body #game #overlay #dialog.stage-panel .trail :is([data-map="31"],[data-ma
 /* Dungeon previews use pale lettering over a dark scene, not parchment ink. */
 html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-detail .atlas-scene>.atlas-scene-copy>strong{color:#ffe8b1!important;text-shadow:0 1px 3px #092119!important}
 html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-detail .atlas-scene>.atlas-scene-copy>span{color:#edf0dd!important;background:none!important;text-shadow:0 1px 3px #092119!important}
+
+/* Teator stage route has its own complete landscape landmarks.
+   Never sample the monster sprite or atlas-sheet cells here. */
+#game #dialog .trail [data-map="36"]{--teator-land:url(v2/teator36/map.webp?v=teatorLandmark1)}
+#game #dialog .trail [data-map="37"]{--teator-land:url(v2/teator37/map.webp?v=teatorLandmark1)}
+#game #dialog .trail [data-map="38"]{--teator-land:url(v2/teator38/map.webp?v=teatorLandmark1)}
+#game #dialog .trail [data-map="39"]{--teator-land:url(v2/teator39/map.webp?v=teatorLandmark1)}
+#game #dialog .trail [data-map="40"]{--teator-land:url(v2/teator40/map.webp?v=teatorLandmark1)}
+html body #game #overlay #dialog.stage-panel .trail :is([data-map="36"],[data-map="37"],[data-map="38"],[data-map="39"],[data-map="40"]) .landmark::before{
+ background:var(--teator-land) center center / contain no-repeat!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
