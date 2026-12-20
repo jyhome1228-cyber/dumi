@@ -98,7 +98,7 @@ const fieldSkills={"0":["세 갈래 내려찍기","주변 내려찍기","새싹 
 function fieldBossArt(stage){
  const n=Number(stage),folder=['grove','orchardBloom','lotus','ginkgo','ember','moon','frost','sea','lava','aerie','astral'][n]||(n===15?'eclipse':'')
  const path=newMaps[n]?.art||(folder?'v2/'+folder+'/8.webp':n>=11&&n<=20?'assets/guardians/ancient-'+n+'.webp':'')
- return path?path+'?v='+(n>=31&&n<=35?'dugnesSharp2':'field126'):''
+ return path?path+'?v='+(n>=36&&n<=40?'teatorSharp1':n>=31&&n<=35?'dugnesSharp2':'field126'):''
 }
 
 newMaps[21].mobs=['복실핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
