@@ -512,7 +512,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons2"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -1108,7 +1108,7 @@ function tickUltimate(){
 function paintUltimate(){
  if(!ultimateFx)return;
  if(t-ultimateFx.at>=ultimateFx.u.duration){ultimateFx=null;return}
- DumiUltimates.paint(c,ultimateFx,t,window.MonsterArt,ultimateArt,reduced);
+ DumiUltimates.paint(c,ultimateFx,t,window.MonsterArt,ultimateArt,reduced,mobileBattle);
 }
 
 for(const [button,index] of [[document.getElementById('areaAuto'),3],[document.getElementById('mobileMend'),2]]){if(button){const icon=document.createElement('i');icon.className='auto-skill-icon';icon.setAttribute('aria-hidden','true');DumiSkillIcons.apply(icon,form,index);button.prepend(icon)}}
@@ -1917,7 +1917,7 @@ function machineStamp(id,x,y,w,h,alpha=1,angle=0){
  const b=machineFXBounds[id]||machineFXBounds[0],col=id%4,row=Math.floor(id/4);
  const sx=col*384+Math.max(0,b[0]-6),sy=Math.floor(row*1024/3)+Math.max(0,b[1]-6);
  const sw=Math.min(384,b[2]+6)-Math.max(0,b[0]-6),sh=Math.min(Math.floor((row+1)*1024/3)-Math.floor(row*1024/3),b[3]+6)-Math.max(0,b[1]-6);
- const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
+ const scale=Math.min(w/sw,h/sh),fit=DumiUltimates.artScale(sw*scale,sh*scale,mobileBattle),dw=sw*scale*fit,dh=sh*scale*fit;
  if(!Number.isFinite(x+y+dw+dh+alpha+angle)||dw<=0||dh<=0)return false;
  c.save();c.translate(x,y);if(angle)c.rotate(angle);c.globalAlpha*=clamp(alpha,0,1);
  c.drawImage(machineFXSheet,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);c.restore();return true;
@@ -1959,9 +1959,10 @@ function machineFX(){
   const turn=id===3||id===5?(reduced?0:u*1.8):0;
   const wide=id===6||id===7||id===8||id===9||id===10,drawW=r*2*grow,drawH=h*(wide?1.08:1.12)*grow;
   const cy=y-h*.52;
+  if(DumiUltimates.artScale(drawW,drawH,mobileBattle)<.95){c.save();c.globalAlpha*=.35;oval(x,y-3,r,7,col);c.restore()}
   if(!machineStamp(id,x,cy,drawW,drawH,alpha,turn)){
    // Optional effect art may load late; existing painted spell is a safe fallback.
-   window.MonsterArt?.rise(c,window.MonsterArt.theme(routeId,o.e.i,kind),x,y,r*2,h,u*.36,o.end-t,reduced);
+   const fit=DumiUltimates.artScale(r*2,h,mobileBattle);window.MonsterArt?.rise(c,window.MonsterArt.theme(routeId,o.e.i,kind),x,y,r*2*fit,h*fit,u*.36,o.end-t,reduced);
   }
   if(renderTier>0&&!reduced&&u<.38&&o.e.i>=5)machineStamp(11,x,y-10,r*1.35,r*.68,.55*(1-u/.38),u);
  }
@@ -2230,6 +2231,7 @@ function waterFX(){
   const q=clamp(1+age/.9,0,1),r=k==='eddy'?100:62
   c.save();c.translate(o.x,o.y)
   function stamp(i,x,y,w,alpha=1,rotation=0){
+   w*=DumiUltimates.artScale(w,w,mobileBattle);
    if(regionalFX?.stamp(c,regionalFX.resolve(o.e.i,i===0?'bolt':k,o.e.skill),x,y,w,w,alpha,i===0&&k==='bolt'?rotation+Math.PI/2:i===0&&k==='drop'?Math.PI/2:rotation))return;
    c.save();c.translate(x,y);c.rotate(rotation);c.globalAlpha*=clamp(alpha,0,1)
    if(tideSheet.complete&&tideSheet.naturalWidth)c.drawImage(tideSheet,384*(i%2)+1,384*(i>>1)+1,382,382,-w/2,-w/2,w,w);c.restore()
@@ -2260,6 +2262,7 @@ function waterFX(){
   }else{
    const life=o.end-o.at,u=clamp(age/life,0,1),fade=reduced?1:Math.min(1,(o.end-t)*18)
    const rise=reduced?1:.58+.42*Math.min(1,age*18)
+   if(r>=62){c.save();c.globalAlpha*=.30;oval(0,-3,r,6,'#ffb271');c.restore()}
    if(k==='eddy'||k==='trail'){
     stamp(3,0,-19,r*2,fade)
    }else if(o.dir){
@@ -3207,9 +3210,11 @@ function effect([x,y,start,v,n,offset,critical]){
 }
 const bars=[]
 function regionalShot(art,e,kind,id,x,y,angle,w,alpha=1){
+ w*=DumiUltimates.artScale(w,w,mobileBattle);
  if(!regionalFX?.shot(c,regionalFX.resolve(e.i,kind,e.skill),x,y,angle,w,alpha))art?.shot(c,id,x,y,angle,w,alpha)
 }
 function regionalRise(art,e,kind,id,x,y,w,h,age,left){
+ const fit=DumiUltimates.artScale(w,h,mobileBattle);w*=fit;h*=fit;
  if(!regionalFX?.rise(c,regionalFX.resolve(e.i,kind,e.skill),x,y,w,h,age,left,reduced))art?.rise(c,id,x,y,w,h,age,left,reduced)
 }
 function paintedAttacks(){
@@ -3225,7 +3230,7 @@ function paintedAttacks(){
    continue
   }
   if(until>t&&!(sea||dew)){
-   const charge=clamp(1-(until-t)/.95,0,1),size=routeId===0?Math.min(w,84):Math.min(w*.64,126);
+   const charge=clamp(1-(until-t)/.95,0,1),baseSize=routeId===0?Math.min(w,84):Math.min(w*.64,126),size=baseSize*DumiUltimates.artScale(baseSize,baseSize,mobileBattle);
    if(!regionalFX?.stamp(c,regionalFX.resolve(e.i,e.guard>t?'guard':'charge',e.skill),e.x,y-w*.39,size,size,.45+.35*charge))artFX.gather(c,id,e.x,y-w*.39,w,charge,reduced?0:t,e.i>=5)
   }
   else if(e.rush>t)regionalShot(artFX,e,"rush",id,e.x+e.dir*w*.39,y-w*.32,e.dir<0?Math.PI:0,w*.82)
@@ -3315,7 +3320,7 @@ function fieldSpells(art){
    c.fillRect(cam,0,Math.max(0,x-r-cam),584);c.fillRect(x+r,0,Math.max(0,cam+W-x-r),584)
    const g=c.createLinearGradient(0,260,0,584);g.addColorStop(0,'#54ffc300');g.addColorStop(1,'#44ffc3ac');c.fillStyle=g;c.fillRect(x-r,260,r*2,324)
    sigil(x,584,r,q,id,true);
-   if(age>=0&&regionalFX?.ready()){const effect=regionalFX.resolve(o.e.i,k,o.e.skill);for(let j=0;j<6;j++){const px=cam+(j+.5)*W/6;if(Math.abs(px-x)>r+30)regionalFX.rise(c,effect,px,584,Math.min(180,W/6),165,age,left,reduced)}}
+   if(age>=0&&regionalFX?.ready()){for(let j=0;j<6;j++){const px=cam+(j+.5)*W/6;if(Math.abs(px-x)>r+30)regionalRise(art,o.e,k,id,px,584,Math.min(180,W/6),165,age,left)}}
    label(routeId===10?'안전 지대 · '+(hazards.some(v=>v.e===o.e&&v.kind===k&&v.at>o.at)?'1/2':'2/2'):'안전 지대',x,475);c.restore();continue
   }
   if(k==='illusion'){c.save();c.globalAlpha=.38;sprite(8,x,y-35,127);c.restore();continue}
@@ -3344,6 +3349,8 @@ function fieldSpells(art){
   if(k==='beam'||k==='lightning'){spellColumn(o,x,y,r,h,id,age);continue}
   const height=Math.min(h*1.13,r*2.45,186),n=Math.min(regionalFX?.ready()?3:5,Math.max(1,Math.round(2*r/Math.max(38,height))))
   const size=Math.min(2*r/n*1.2,height*1.28)
+  // The art can be smaller, but the danger boundary still represents the full active hitbox.
+  if(DumiUltimates.artScale(size,Math.min(height,size*1.25),mobileBattle)<.95){c.save();c.globalAlpha*=.35;sigil(x,y,r,1,id);c.restore()}
   for(let i=0;i<n;i++){
    const px=x+(i-(n-1)/2)*(2*r/n)
    regionalRise(art,o.e,k,id,px,y,size,Math.min(height,size*1.25),age,left)

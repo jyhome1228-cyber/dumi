@@ -71,7 +71,13 @@ const DumiUltimates=(()=>{
  function describe(u){return '최대 '+u.targets+'마리 · '+u.hits+'연타'+(u.freeze?' · 일반 적 '+u.freeze+'초 '+(u.status==='freeze'?'빙결':'속박'):'')+(u.heal?' · 최대 체력 20% 회복':'')+' · 공격 배율 '+u.mult.toFixed(1)+'×'}
  // Signature renderer: the existing painted sheets supply projectiles and impact sprites.
  // Individual attack names choose separate choreographies and motion paths.
- function paint(c,o,t,art,sprite,reduced=false){
+ // Compress only oversized painted art; keep small hits and all attack geometry intact.
+ function artScale(w,h,mobile=false){
+  const size=Math.max(w,h),threshold=72,limit=mobile?112:144;
+  if(size<=threshold)return 1;
+  return Math.min(limit,threshold+(size-threshold)*(mobile?.52:.68))/size;
+ }
+ function paint(c,o,t,art,sprite,reduced=false,mobile=false){
   const u=o.u,a=(t-o.at)/u.duration;if(a<0||a>=1)return;
   const x=o.x,y=o.y,targets=o.targets.length?o.targets:[{x:x+o.dir*100,y:y-30}],q=targets[0],dir=Math.sign(q.x-x)||o.dir||1;
   const fade=Math.min(1,a*8,(1-a)*5),s=Math.sin(Math.PI*a),R=u.range*.43,theme=u.theme;
@@ -79,8 +85,8 @@ const DumiUltimates=(()=>{
   c.save();c.globalAlpha=fade;c.strokeStyle=u.color;c.fillStyle=u.color;c.lineWidth=3;
   const ring=(xx,yy,rx,ry,alpha=1)=>{c.save();c.globalAlpha*=alpha;c.beginPath();c.ellipse(xx,yy,Math.max(2,rx),Math.max(2,ry),0,0,Math.PI*2);c.stroke();c.restore()};
   const trace=(pts,w=3,alpha=1)=>{c.save();c.globalAlpha*=alpha;c.lineWidth=w;c.beginPath();pts.forEach(([xx,yy],i)=>i?c.lineTo(xx,yy):c.moveTo(xx,yy));c.stroke();c.restore()};
-  const shot=(xx,yy,angle,size=55,alpha=1)=>art?.shot(c,theme,xx,yy,angle,size,fade*alpha);
-  const rise=(xx,yy,size=120,k=a)=>art?.rise(c,theme,xx,yy,size,size*1.1,g(k)*.3,(1-g(k))*.4,reduced);
+  const shot=(xx,yy,angle,size=55,alpha=1)=>art?.shot(c,theme,xx,yy,angle,size*artScale(size,size,mobile),fade*alpha);
+  const rise=(xx,yy,size=120,k=a)=>art?.rise(c,theme,xx,yy,size*artScale(size,size*1.1,mobile),size*1.1*artScale(size,size*1.1,mobile),g(k)*.3,(1-g(k))*.4,reduced);
   const pulse=(xx,yy,n=3)=>{for(let i=0;i<n;i++)ring(xx,yy,15+R*g(a*1.5-i*.14),8+R*.24*g(a*1.5-i*.14),1-i*.2)};
   const rain=(n,kind,offset=0)=>{for(let i=0;i<n;i++){const k=g(a*1.7-i*.055);if(!k)continue;const v=targets[i%targets.length],xx=v.x+Math.sin(i*2.4)*35+offset,yy=v.y-300*(1-k);shot(xx,yy,Math.PI/2,kind);if(k>.8)rise(xx,v.y+25,kind*1.25,k-.7)}};
   const wave=(reverse=false,count=1)=>{for(let j=0;j<count;j++){let k=g(a*1.45-j*.25);if(reverse&&k>.5)k=1-k;const xx=x+dir*k*u.range;for(let i=0;i<6;i++){let v=i/5;shot(xx-dir*i*22,y-20-Math.sin(v*Math.PI)*57,dir>0?0:Math.PI,80,1-v*.4)}ring(xx,y-10,90,32)}};
@@ -142,11 +148,11 @@ const DumiUltimates=(()=>{
     case 'reverse':xx+=dir*150*Math.sin(a*6.28);break;case 'double':xx+=dir*95*Math.sin(a*12.56);break;
     case 'spin':rot=a*Math.PI*2;scale=.85+.2*s;break;case 'swing':rot=Math.sin(a*9)*.37;xx+=55*Math.sin(a*9);break;
    }
-   const h=144*scale,w=Math.min(255,h*sprite.naturalWidth/sprite.naturalHeight);
+   const baseH=144*scale,baseW=Math.min(255,baseH*sprite.naturalWidth/sprite.naturalHeight),fit=artScale(baseW,baseH,mobile),h=baseH*fit,w=baseW*fit;
    c.save();c.translate(xx,yy);c.rotate(rot);c.globalAlpha*=.8;c.drawImage(sprite,-w/2,-h,w,h);c.restore()
   }
   c.restore()
  }
- return {get,build,describe,damage,slices,delays,select,paint,ids:[...rows.map((_,i)=>String(i)),...Object.keys(hidden)]}
+ return {get,build,describe,damage,slices,delays,select,paint,artScale,ids:[...rows.map((_,i)=>String(i)),...Object.keys(hidden)]}
 })();
 if(typeof module!=='undefined')module.exports=DumiUltimates;
