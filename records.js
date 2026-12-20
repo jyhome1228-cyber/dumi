@@ -32,16 +32,22 @@
  }
  function discover(records,level,index){let changed=level>records.highest||!records.discovered.includes(index);records.highest=Math.max(level,records.highest);for(let i=0;i<=index;i++)if(!records.discovered.includes(i))records.discovered.push(i);return changed}
  const rewardMultiplier=s=>["hero","legend"].includes(s?.difficulty)?2:1;
- const bossBP=stage=>stage>=31&&stage<=40?1000:stage>=16&&stage<=30?800:stage>=11&&stage<=15?500:300;
+ const bossBP=stage=>{const n=num(stage,40);return n>=31?1000+30*(n-31):n>=16?800+14*(n-16):n>=11?500+60*(n-11):n>=6?300+40*(n-6):300;};
+ const bpMultiplier=k=>({easy:.5,normal:1,hero:2,legend:2.5})[k]||1;
+ function enemyBPRange(stage,i,k){
+  const n=num(stage,40),scale=1.02**n*bpMultiplier(k),boss=i>=5;
+  return [Math.floor((boss?200:50)*scale),Math.floor((boss?500:100)*scale)]
+ }
+ function enemyBP(stage,i,k,r=Math.random){const [lo,hi]=enemyBPRange(stage,i,k);return lo+Math.min(hi-lo,Math.floor(Math.max(0,r())*(hi-lo+1)))}
  const forestBP=stage=>[60,80,110,140,170,200][stage]??0;
  const mobBP=3;
- const mobPayout=k=>k==='easy'?2:mobBP*rewardMultiplier({difficulty:k});
- const bossPayout=(base,k)=>k==='easy'?Math.floor(base/2):base*rewardMultiplier({difficulty:k});
+ const mobPayout=k=>Math.round(mobBP*bpMultiplier(k));
+ const bossPayout=(base,k)=>Math.floor(base*bpMultiplier(k));
  function runBP(s){
   if(Number.isSafeInteger(s.forestLootBP))return s.forestLootBP;
   const n=Math.max(0,num(s.kills)-num(s.bossKills));
   const rolls=s.mobRolls??=[];
-  while(rolls.length<n)rolls.push(50+Math.floor(Math.random()*51));
+  while(rolls.length<n)rolls.push(enemyBP(s.mapStage,2,s.difficulty));
   return rolls.slice(0,n).reduce((sum,v)=>sum+v,0)+(s.bossPaidBP??bossPayout(s.bossBaseBP??num(s.bossKills)*bossBP(s.mapStage),s.difficulty))
  }
  // Lock the run's rate at entry so an in-run level up cannot change its reward.
@@ -175,5 +181,5 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,bpMultiplier,enemyBPRange,enemyBP,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)

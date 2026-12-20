@@ -213,7 +213,7 @@ function dungeonPerks(book,difficulty,level){
 }
 function collectionAttackBonus(r=records){return seriesAttack(r)+DumiGuardians.bonuses(r).attack+(window.forestAlbum?.setAttack(r)??0)}
 function playerAttackBonus(){return (state.attackBonus||0)+collectionAttackBonus(records)}
-const initial=()=>{const c=DumiCollection.byId(records.selected),mapStage=DumiRecords.normalizeStageSelection(records,records.selectedStage),level=mapStage!==1?1:c.level,enhance=DumiRecords.enhancement(records,c.id),growth=DumiStats.initial(records);return {...growth,difficulty:records.selectedDifficulty||"normal",stunUntil:0,bagLoot:{},attackBonus:growth.stats.atk+DumiMarket.stat(DumiMarket.equipped(records,'attack')),defenseBonus:growth.stats.def/2+DumiMarket.stat(DumiMarket.equipped(records,'defense'))+DumiGuardians.bonuses(records).defense,hp:maxHP(level)+growth.hpBonus,enhance,level,maxLevel:level,xp:0,count:0,kills:0,bossKills:0,time:0,color:c.color,character:c.id,mapStage}};
+const initial=()=>{const c=DumiCollection.byId(records.selected),mapStage=DumiRecords.normalizeStageSelection(records,records.selectedStage),level=mapStage!==1?1:c.level,enhance=DumiRecords.enhancement(records,c.id),growth=DumiStats.initial(records);return {...growth,difficulty:records.selectedDifficulty||"normal",stunUntil:0,bagLoot:{},attackBonus:growth.baseAtk+growth.stats.atk+DumiMarket.stat(DumiMarket.equipped(records,'attack')),defenseBonus:growth.baseDef+growth.stats.def/2+DumiMarket.stat(DumiMarket.equipped(records,'defense'))+DumiGuardians.bonuses(records).defense,hp:maxHP(level)+growth.hpBonus,enhance,level,maxLevel:level,xp:0,count:0,kills:0,bossKills:0,time:0,color:c.color,character:c.id,mapStage}};
 const rewardScale=()=>DumiRecords.rewardMultiplier(state),heroHP=hp=>Math.ceil(hp*(rewardScale()===2?1.5:1));
 let state=initial(),x=.5,z=0,vy=0,target=null,dir=0,mode='ready',drops=[],enemies=[],elapsed=0,spawn=.25,enemySpawn=3,last=performance.now(),prevStage=-1,prevUI='',hurtUntil=0,visualStage=null,fxToken=0,immuneUntil=0,flashTimer,drag=false,ground=.857,journey=false,journeySpawnMark=0,cam=0,shots=[],attackAt=0,bannerToken=0,motionUntil=0,motion='',facing=0,turnAt=0,attackDirection=1,backJump=false;
 const BOSS_GATE=4.60,RETURN_CRYSTAL=HOUSE-.12;
@@ -598,7 +598,8 @@ function renderBossBook(){
 function renderMyStatsHTML(){
  const current=runOpen&&recordReturn==='paused',st=current?state:initial();
  const {j,left}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
- const fmt=n=>n.toLocaleString('ko-KR'),values={hp:stateHpCap(st),mp:st.maxMp,atk:(current&&abyssRun?12:10)+st.attackBonus+collectionAttackBonus(),def:st.defenseBonus};
+ const raw=DumiGuardians.bonuses(records),perks=current&&abyssRun?raw:dungeonPerks(raw,st.difficulty,j.level);
+ const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:(current&&abyssRun?12:[10,7,6,5.5][j.form])+st.attackBonus+seriesAttack(records)+perks.attack+(window.forestAlbum?.setAttack(records)??0),def:Math.max(0,st.defenseBonus-raw.defense)+perks.defense};
  const marks={hp:['#ff978a','M12 21 3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z'],mp:['#84d6ff','M12 2Q4 11 4 15a8 8 0 1 0 16 0Q20 11 12 2Z'],atk:['#ffda83','M3 19 7 15 5 13 7 11 9 13 18 3 22 2 21 7 11 15 13 17 11 19 9 17 5 21Z'],def:['#94e8ba','M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5Z']}
  return `<section class="hero-sheet">
  <div class="hero-exp">
@@ -815,7 +816,7 @@ function atlasRecordSummary(xp,best,goal,info=false){
  return '<div class="atlas-records"><div class="atlas-goal"><div class="atlas-stat-label">클리어 목표'+(info?'<button type="button" id="atlasInfo">상세 정보 ›</button>':'')+'</div><strong>'+goal+'</strong></div><div class="atlas-time"><div class="atlas-stat-label">최단 기록</div><strong>'+record+'</strong></div><div class="atlas-reward"><small>주요 보상</small><b>'+xp+'</b></div></div>';
 }
 function difficultyChoices(current,raid=false){
- const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · BP 2배':'적 공격 2배 · BP 2배',legend:'적 공격력 4배 · BP 2배'};
+ const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · BP 2배':'적 공격 2배 · BP 2배',legend:'적 공격력 4배 · BP 2.5배'};
  return Object.keys(labels).map(k=>'<button type="button" data-difficulty="'+k+'" '+(raid?'data-hc-difficulty="'+k+'" ':'')+'class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+difficultyName(k)+'</b><span>'+labels[k]+'</span></button>').join('')
 }
 function renderStageBrief(){
@@ -845,12 +846,12 @@ function renderStageBrief(){
    </div>
    <div class="departure-grid">
     <section><h2>클리어 조건</h2><b>${goal}</b><p>${hint}</p><p>목표 시간 ${targetDuration(n,briefDifficulty)}${raid&&briefDifficulty==='legend'?' · 수호자 별빛 왕관 획득':''}</p><p>보스전 · 10초마다 적 10마리 추가${hero&&raid?' · 진입 시 HP 25% 회복':''}</p></section>
-    <section><h2>모험 보상</h2>${briefDifficulty==='easy'?'<p>BP만 지급 · 아이템 드롭 없음</p>':`<div class="departure-item"><img src="${loot}" alt=""><div><b>${reward}${raid?' ×'+mult+' · 20%':''}</b><p>${raid?'격파 시 '+DumiRecords.bossPayout(DumiRecords.bossBP(n),briefDifficulty)+' BP 추가':xpText(n,briefDifficulty)}</p></div></div>`}</section>
+    <section><h2>모험 보상</h2>${briefDifficulty==='easy'?'<p>경험치·BP 지급 · 아이템 드롭 없음</p>':`<div class="departure-item"><img src="${loot}" alt=""><div><b>${reward}${raid?' ×'+mult+' · 20%':''}</b><p>${raid?'격파 시 '+DumiRecords.bossPayout(DumiRecords.bossBP(n),briefDifficulty)+' BP 추가':xpText(n,briefDifficulty)}</p></div></div>`}</section>
     <section><h2>필드 보상</h2><b>${briefDifficulty==="easy"?"이지 · 아이템 없음":"맵당 3% · 24종 중 하나"}</b><p>일반 몬스터는 종류와 스테이지에 따라 체력이 달라지며 난이도가 높을수록 강해져요.</p></section>
    </div>
    <div class="departure-guides">
     <details data-guide="tips"><summary>${raid?'보스 패턴과 전리품':'숲 공략과 조작 방법'}</summary>
-     <p>${story[3]} · ${'일반 적 '+DumiRecords.bossPayout(50,briefDifficulty)+'~'+DumiRecords.bossPayout(100,briefDifficulty)+' BP · 보스 '+DumiRecords.bossPayout(200,briefDifficulty)+'~'+DumiRecords.bossPayout(500,briefDifficulty)+' BP'}</p>
+     <p>${story[3]} · ${'일반 적 '+DumiRecords.enemyBPRange(n,2,briefDifficulty).join('~')+' BP · 보스 '+DumiRecords.enemyBPRange(n,8,briefDifficulty).join('~')+' BP'}</p>
      ${raid?`<p>${controls}</p><p>${c.attacks.map(a=>a.name+(a.ultimate?' (필살기 2배 피해)':'')).join(' · ')}</p>${briefDifficulty==='easy'?'':`<b>${r.name} · 드롭 확률 20%</b><p>장비 조합 및 강화 시 소모됩니다.</p>`}`:`<p>${n>1?story[2]+' ':''}${controls}</p>`}
     </details>
     <details data-guide="keys"><summary>${raid?'이동과 스킬 조작':'스킬 단축키'}</summary>${raid?'<p>'+controls+'</p>':''}<p>D 일반 공격 · F 보스 궁극기 · 범위 공격 자동 · T 무적 · E 회복 · I 아이템 · Q 장비 확인</p></details>
@@ -1287,7 +1288,7 @@ function launchForest(){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=808&groveFight=811&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=811&groveFight=811&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1380,7 +1381,7 @@ function launchForest(){
    setTimeout(()=>{if(dlg.open)window.DumiAudio?.play('lose')},420)
   }else dismiss()
   if(free){recordRun('abandoned');show('ready');return}
-  if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*DumiRecords.bossPayout(500,state.difficulty)+clearBP)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
+  if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*DumiRecords.enemyBPRange(forestId,8,state.difficulty)[1]+clearBP)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(!end){recordRun('abandoned');show('stages');return}
   if(!r.won){show('dead',lost);return}
   state.impactLoot=r.impactLoot||{};window.DumiImpact.settle(records,state);if(state.hunting){show('cleared');return}
@@ -1633,7 +1634,7 @@ function damageEnemy(index,kind,points=1,quiet=false,compact=false,mounted=false
  if(e.hp>0){e.el.dataset.hp=String(e.hp);if(!e.bar)mobMeter(e.el,e.hp,e.maxHp);e.el.classList.remove('enemy-hurt');e.el.classList.add('enemy-hurt');setTimeout(()=>e.el.classList.remove('enemy-hurt'),180);return false}if(state.fieldSession&&!freeReward(e))return false;if(grove)e.line?.remove();
  if(compact)e.el.remove();
  else{e.el.classList.add('defeated');setTimeout(()=>e.el.remove(),240)}
- enemies.splice(index,1);if(state.fieldSession){grove?.fieldDrops?.(e);return true}if(!e.big){e.dropBP=50+Math.floor(Math.random()*51);(state.mobRolls??=[]).push(e.dropBP)}
+ enemies.splice(index,1);if(state.fieldSession){grove?.fieldDrops?.(e);return true}if(!e.big){e.dropBP=DumiRecords.enemyBP(state.mapStage,2,state.difficulty);(state.mobRolls??=[]).push(e.dropBP)}
  if(grove)grove.dropLoot(e);else if(e.dropBP)showBPDrop(e.dropBP,e);hit(kind,quiet);return true}
 function updateShots(dt,w,h){for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.x+=s.d*dt*(s.kind==='leaf'?1.26:.62);s.y+=s.vertical*dt;s.life-=dt;s.el.style.left=(s.x-cam)*100+'%';s.el.style.top=s.y*100+'%';let remove=s.life<=0||s.x<cam-.22||s.x>cam+1.22||s.y<-.1||s.y>1.1;if(!remove&&s.kind!=='leaf'&&elapsed>=immuneUntil&&Math.abs(s.x-x)*w<player.offsetWidth*.38+(s.kind==='bossPoison'?s.el.offsetWidth*.38:12)&&s.y*h>=(ground-z)*h-player.offsetHeight-(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)&&s.y*h<=(ground-z)*h+(s.kind==='bossPoison'?s.el.offsetHeight*.28:0)){immuneUntil=elapsed+HIT_COOLDOWN;remove=true;if(s.damage)hit('bossAttack',false,s.damage);else hit('shot')}if(!remove&&s.kind==='leaf'){let j=enemies.findIndex(e=>Math.abs(e.x-s.x)*w<e.el.offsetWidth*.42+15&&s.y*h>=(ground-e.z)*h-e.el.offsetHeight-10&&s.y<=ground-e.z+.02);if(j>=0){remove=true;sideHit(j,'blast',doomTraitMultiplier())}else if(boss&&Math.abs(boss.x-s.x)*w<boss.el.offsetWidth*.42+15&&s.y*h>=(ground-(boss.z||0))*h-boss.el.offsetHeight-10&&s.y<=ground-(boss.z||0)+.02){remove=true;damageBoss(10*doomTraitMultiplier(),'blast')}}if(remove){s.el.remove();shots.splice(i,1)}if(mode!=='running')break}}
 $('bagInspect').addEventListener('click',()=>inspectBag());$('gearInspect').addEventListener('click',()=>inspectGear());$('ultimateSkill').addEventListener('click',()=>castUltimate());$('spirit').addEventListener('click',()=>spirit());$('healSkill').addEventListener('click',()=>castHeal());$('autoHealToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoHealToggle').addEventListener('click',e=>{e.stopPropagation();autoHealEnabled=!autoHealEnabled;try{localStorage.setItem('dumi-auto-heal',autoHealEnabled?'1':'0')}catch{}updateHealUI();tickAutoHeal()});$('autoAttackToggle').addEventListener('pointerdown',e=>e.stopPropagation());$('autoAttackToggle').addEventListener('click',e=>{e.stopPropagation();if(state.fieldSession){state.fieldSession.auto=!state.fieldSession.auto;grove?.reset();updateAutoAttackUI();return}autoAttackEnabled=!autoAttackEnabled;try{localStorage.setItem('dumi-auto-attack',autoAttackEnabled?'1':'0')}catch{}updateAutoAttackUI();tickAutoAttack()});$('attack').addEventListener('pointerdown',e=>{if(!touchDevice){e.preventDefault();attack()}});$('attack').addEventListener('click',e=>{if(e.detail===0)attack()});

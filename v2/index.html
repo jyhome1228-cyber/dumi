@@ -512,7 +512,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2-teatorPreview1-dugnesSharp2"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -581,7 +581,7 @@ const ancient={
  17:{name:'대지의 신전',bg:'earth-temple',hp:8896,units:['듀스톤','듀아머','듀라이노','듀골렘','듀타이탄'],colors:['#e7ffc2','#45865a','#173536'],skills:fieldSkills[17]},
  18:{name:'폭풍의 황야',bg:'storm-wilds',hp:10232,units:['듀호크','듀울프','듀매머드','듀아리에스','듀펜리르'],colors:['#dcffff','#558cca','#20204c'],skills:fieldSkills[18]}
 }[routeId]
-const thunderTemple=routeId===20,celestial=!!ancient||routeId===19||thunderTemple,moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=celestial||moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=1.1**(machine?26+(routeId-31)*.7:moss?29.5+(routeId-36)*.8:routeId)
+const thunderTemple=routeId===20,celestial=!!ancient||routeId===19||thunderTemple,moon=params.get('stage')==='5',lava=params.get('stage')==='8',sea=params.get('stage')==='7',frost=params.get('stage')==='6',sunset=params.get('stage')==='4',gold=params.get('stage')==='3',dew=params.get('stage')==='2',bloom=celestial||moon||lava||sea||frost||sunset||gold||dew||params.get('stage')==='1',mapScale=forestMobScale(routeId)
 if(ancient){document.title='듀미 · '+ancient.name;$('article').firstChild.textContent=ancient.name}else if(thunderTemple){document.title='듀미 · 뇌명의 성전';$('article').firstChild.textContent='뇌명의 성전'}else if(celestial){document.title='듀미 · 천공의 제단';$('article').firstChild.textContent='천공의 제단'}else if(moon){document.title='듀미 · 달빛의 숲';$('article').firstChild.textContent='달빛의 숲'}else if(lava){document.title='듀미 · 불꽃의 협곡';$('article').firstChild.textContent='불꽃의 협곡'}else if(sea){document.title='듀미 · 물빛 심해';$('article').firstChild.textContent='물빛 심해'}else if(frost){document.title='듀미 · 서리의 설산';$('article').firstChild.textContent='서리의 설산'}else if(sunset){document.title='듀미 · 노을의 숲';$('article').firstChild.textContent='노을의 숲'}else if(gold){document.title='듀미 · 황금빛 숲';$('article').firstChild.textContent='황금빛 숲'}else if(dew){document.title='듀미 · 이슬의 숲';$('article').firstChild.textContent='이슬의 숲'}else if(bloom){document.title='듀미 · 성장의 숲';$('article').firstChild.textContent='성장의 숲'}
 if(zone){document.title='듀미 · '+zone.name;$('article').firstChild.textContent=zone.name}
 const difficulty=params.get('run')||'normal',power=difficulty==='legend'?4:difficulty==='hero'?2:difficulty==='easy'?.5:1
@@ -799,8 +799,8 @@ function drawPrize(o,x,y){
 }
 
 function scatter(e){ rareDrop(e);
- const boss=e.i>=5,coinRoll=(boss?200:50)+Math.floor(Math.random()*(boss?301:51))
- const bp=Math.floor(coinRoll*(power>=2?2:power))+(e===finalBoss?stat('clearBP',1600):0)
+ const boss=e.i>=5,coinRoll=DumiRecords.enemyBP(routeId,e.i,difficulty);
+ const bp=coinRoll+(e===finalBoss?stat('clearBP',100000):0)
  earned+=bp
  if(impact&&difficulty!=='easy'){
   const prizes=impact.roll(e===finalBoss,e===mid)
@@ -962,17 +962,9 @@ function finalHit(e,raw,scaled){
  return overBudget(raw,compressed,true)
 }
 // Separate combat pressure from BP rewards. Easy keeps its existing 0.5x reward.
-function dungeonIncomingDamage(points,grade,defense,isBoss){
- const modifier=({easy:.8,normal:1,hero:2,legend:4})[grade]||1;
- // Raise the low-impact contact/skill baseline and prevent stacked defense
- // from reducing every enemy attack to a single point of damage.
- const raw=points*1.25*modifier;
- const minimum=Math.ceil(raw*(isBoss?.55:.5));
- return Math.max(1,minimum,Math.round(raw-defense))
-}
 function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
- return dungeonIncomingDamage(points,difficulty,def,source?.i>=5)
+ return forestIncomingDamage(points,difficulty,def,routeId,source?.i??2,maxHP)
 }
 function alertBoss(e){
  if(e.i!==5&&e.i!==8||e.hp<=0||e.aggro)return;
@@ -1008,7 +1000,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){i
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
- base=Math.round(base);
+ base=Math.max(1,Math.round(base*(endless?1:1-forestEnemyArmor(routeId,e.i,difficulty))));
  if(e.i>=5)base=Math.max(1,Math.round(base*bossRules.scale));
  if(!endless&&!signature)cap=Math.min(cap,forestHitCap(e.max,e.i,difficulty,scaled,heroLv,routeId,volleyHits));
  // Late raid compression remains in place; early hero/legend use the new fixed

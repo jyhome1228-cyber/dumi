@@ -39,8 +39,8 @@ const DumiStats=(()=>{
   return stats
  }
  function initial(r){
-  const stats=combined(r),mp=100+10*stats.mp;
-  return {stats,mp,maxMp:mp,hpBonus:stats.hp*10}
+  const stats=combined(r),mp=100+10*stats.mp,level=DumiRecords.journey(r).level;
+  return {stats,mp,maxMp:mp,hpBonus:stats.hp*10+2*(level-1),baseAtk:Math.floor((level-1)/5),baseDef:Math.floor((level-1)/5)*.5}
  }
  function spend(amount,automatic=false){
   if(!Number.isFinite(state.mp)||state.mp<amount+(automatic?30:0)){

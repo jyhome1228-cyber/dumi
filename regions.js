@@ -116,7 +116,25 @@ function forestFinalHP(stage,difficulty,base){
 }
 function forestMidHP(stage,difficulty){
  const factor=({easy:.7,normal:1,hero:1.65,legend:2.4})[difficulty]||1
- return stage>=31?Math.round(forestFinalHP(stage,difficulty)*.42):Math.round(210*1.1**stage*factor)
+ return Math.round((stage<=20?210*1.1**stage:210*1.1**20*1.06**(stage-20))*factor)
+}
+// Side-view dungeon balance: use the real route, not the reused scenery/map index.
+function forestMobScale(stage){const n=Math.max(0,Math.min(40,Number(stage)||0));return 1.1**Math.min(n,20)*1.065**Math.max(0,n-20)}
+function forestEnemyArmor(stage,i,grade){
+ const n=Math.max(0,Math.min(40,Number(stage)||0));
+ const max=({easy:.055,normal:.10,hero:.135,legend:.17})[grade]||.10;
+ return max*(n/40)*(i>=5?1:i===4?.85:i===3?.7:.55)
+}
+function forestIncomingDamage(points,grade,defense,stage,i,maxHP=Infinity){
+ const n=Math.max(0,Math.min(40,Number(stage)||0)),d=Math.max(0,Number(defense)||0);
+ const difficulty=({easy:.8,normal:1,hero:2,legend:4})[grade]||1;
+ const type=i>=5?(i===8?1.12:1.06):i===4?1.15:i===3?1.08:1;
+ const raw=Math.max(0,points)*1.25*(1+n*.025)*difficulty*type;
+ if(!raw)return 0;
+ // Every defense point contributes, but cannot make enemies harmless.
+ const reduced=raw*(1-.58*d/(d+raw*.65));
+ const maxFraction=({easy:.43,normal:.5,hero:.65,legend:.80})[grade]||.5;
+ return Math.max(1,Math.min(Math.round(reduced),Math.floor(maxHP*maxFraction)))
 }
 // A damage budget applies after criticals and is shared by every projectile of a cast.
 // An overlevelled adventurer can clear early easy/normal stages faster; high grades
@@ -128,7 +146,7 @@ function forestHitFraction(i,grade,skill,level,stage){
   hero:{mob:[.28,.23,.19],area:.47,mid:.04,final:.024,bossArea:.054},
   legend:{mob:[.17,.145,.11],area:.32,mid:.025,final:.014,bossArea:.034}
  })[grade]||{mob:[.50,.40,.34],area:.72,mid:.075,final:.05,bossArea:.10}
- const reference=stage>=31?20+2*(stage-31):stage<6?5+stage:Math.min(50,5*Math.ceil(stage/5))
+ const reference=stage>=36?30+2*(stage-36):stage>=31?20+2*(stage-31):stage<6?5+stage:Math.min(50,5*Math.ceil(stage/5))
  const growth=grade==='easy'||grade==='normal'?1+Math.min(1.5,Math.max(0,level-reference-5)/16):1
  const fraction=i>=5?(skill?rules.bossArea:i===5?rules.mid:rules.final):skill?rules.area:rules.mob[i-2]||rules.mob[0]
  return Math.min(1,fraction*growth)
