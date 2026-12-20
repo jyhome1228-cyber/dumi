@@ -55,7 +55,7 @@ window.DumiImpact=(()=>{
  function open(){
   if(mode!=='ready'||document.getElementById('impactForge'))return
   const d=document.createElement('dialog');d.id='impactForge'
-  const all=list();let m=null,k=null,busy=false
+  const all=list();let m=null,k=null,busy=false,result=null
   d.innerHTML=`<style>
   #impactForge{box-sizing:border-box;width:min(890px,96vw);max-height:94dvh;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#225c52,#092b29 74%);color:#fff2cc;border:2px solid #cda961;border-radius:19px;padding:18px;font:600 14px/1.55 system-ui;color-scheme:dark}
   #impactForge::backdrop{background:#031813bd;backdrop-filter:blur(5px)}
@@ -104,7 +104,59 @@ window.DumiImpact=(()=>{
 #impactForge .focus{padding:6px;gap:3px}
 #impactForge .layout:has(.slot):before{font-size:15px}
 #impactForge .cards{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
-}  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화할 때 도안 1장과 BP를 사용해요. 실패해도 강화 단계는 유지돼요.</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 몬스터는 25초마다 10초간 함께 싸워요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
+}
+  /* Shared forest workshop surfaces and a separate, explicit result dialog. */
+  #impactForge{--forge-edge:#d8ba77;--forge-gold:#ffdf95;width:min(760px,96vw);padding:clamp(14px,2.1vw,24px);background:linear-gradient(145deg,#18483d,#0b2e29 70%);border:2px solid var(--forge-edge);box-shadow:inset 0 0 0 4px #0c3029,inset 0 0 0 5px #977d4d,0 18px 55px #001e1a99;font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  #impactForge .layout{gap:12px 24px;margin:16px 0}
+  #impactForge .slot{gap:4px;min-height:0;padding:12px;background:radial-gradient(ellipse at 50% 47%,#347e6550,transparent 60%),linear-gradient(#204f43,#0b2c28);border:1px solid #b7a16a;border-radius:12px}
+  #impactForge .slot[aria-pressed=true]{border-color:#f5d786}
+  #impactForge .ring{width:clamp(90px,18vmin,138px);margin:6px auto}
+  #impactForge .ring img{width:85%;height:85%;object-fit:contain;filter:drop-shadow(0 5px 6px #001b1790)}
+  #impactForge .pick>button:not(.slot),#impactForge .plans>button:not(.slot){min-height:42px;background:linear-gradient(#2c6154,#153c33);border-color:#73978a;font-weight:750}
+  #impactForge .focus{padding:12px 0;gap:12px;border:0}
+  #impactForge .forge-metrics{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
+  #impactForge .forge-metrics>div{padding:11px 10px;background:#0a2b27;border:1px solid #507c70;border-radius:9px;display:grid;gap:4px;min-width:0}
+  #impactForge .forge-metrics small{font-size:12px;color:#b4d6ca}
+  #impactForge .forge-metrics b{font-size:16px;color:#ffe3a4;white-space:normal;overflow-wrap:anywhere}
+  #impactForge .forge-metrics em{font-style:normal;color:#95e8c1}
+  #impactForge .gold{width:100%;min-height:46px;box-shadow:inset 0 1px #fff3cb,0 3px #8d643c}
+  #impactForge output:empty{display:none}
+  #impactForge output{margin:0 0 10px;font-size:13px}
+  #impactForge>small{display:block;line-height:1.5}
+  #impactResult{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(440px,94vw);max-height:94dvh;overflow:auto;padding:20px;z-index:10000;background:linear-gradient(145deg,#204d40,#082b27 75%);border:2px solid #dbba76;border-radius:18px;box-shadow:inset 0 0 0 4px #10362c,inset 0 0 0 5px #997f50,0 14px 50px #00150fc9;color:#fff0cb;font:600 14px/1.5 Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center}
+  #impactResult::backdrop{background:#001a17b8}
+  #impactResult[open]{animation:impactResultIn .32s cubic-bezier(.19,1,.32,1) both}
+  #impactResult .result-title{margin:0;color:#ffe5a1;font-size:clamp(23px,5vw,30px);letter-spacing:-.035em}
+  #impactResult .result-art{position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(108px,25vmin,164px);border:1px solid #c5a96e;border-radius:10px;margin:12px 0 8px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#e5bc6655,#3c79634d 37%,#0a2825 75%)}
+  #impactResult .result-art:before{content:"";position:absolute;z-index:-1;width:122px;aspect-ratio:1;border:2px solid #ffdd87;border-radius:50%;box-shadow:0 0 22px #e0cf7a77;opacity:.8}
+  #impactResult .result-art img{width:min(73%,230px);height:94%;object-fit:contain;filter:drop-shadow(0 5px 8px #001913)}
+  #impactResult[data-result=success] .result-art img{animation:impactReveal .7s cubic-bezier(.16,1,.3,1) both}
+  #impactResult[data-result=success] .result-art:after{content:"";position:absolute;inset:-70%;pointer-events:none;background:conic-gradient(from 30deg,transparent 0 15%,#ffe3a124 18%,transparent 23% 39%,#ffe3a129 42%,transparent 47% 70%,#ffe3a126 74%,transparent 80%);animation:impactRays 1s ease-out both;z-index:-2}
+  #impactResult[data-result=failure] .result-art{background:radial-gradient(ellipse,#41655855,#0a2825 78%);border-color:#648579}
+  #impactResult[data-result=failure] .result-art:before{border-color:#779888;box-shadow:none;opacity:.6}
+  #impactResult[data-result=failure] .result-art img{filter:saturate(.65) brightness(.82) drop-shadow(0 5px 8px #001913)}
+  #impactResult[data-result=failure] .result-title{color:#efc5a7}
+  #impactResult .result-name{font-size:17px;color:#fff2d3;margin:0 0 10px}
+  #impactResult .result-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+  #impactResult .result-values>div{display:grid;gap:2px;padding:10px;background:#0b2c28;border:1px solid #557e6e;border-radius:8px}
+  #impactResult small{color:#b7d5c9;font-size:12px}
+  #impactResult .result-values b{font-size:17px;color:#ffe5a6}
+  #impactResult .result-spent{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#bdd7cc;font-size:12px;padding:8px 0;border-block:1px solid #56796b}
+  #impactResult .result-spent b{color:#ffe0a1}
+  #impactResult .result-note{color:#c9e5d7;font-size:13px;margin:8px 0 12px}
+  #impactResult .result-close{display:block;width:100%;min-height:44px;border:1px solid #ffe6a3;border-radius:9px;background:linear-gradient(#fff0b5,#e8b352);color:#18392f;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:inset 0 1px #fff7dc,0 3px #88623b}
+  #impactResult .result-close:focus-visible{outline:2px solid #fff5cc;outline-offset:3px}
+  html body :is(#impactForge,#impactResult)[open]{border:2px solid #d8ba77!important;box-shadow:inset 0 0 0 4px #10362c,inset 0 0 0 5px #997f50,0 14px 50px #00150fc9!important}
+  html body #impactResult[open] .result-title{color:#ffe5a1}
+  html body #impactResult[open][data-result=failure] .result-title{color:#efc5a7}
+  html body #impactResult[open] .result-close{color:#18392f}
+  @keyframes impactResultIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes impactReveal{from{transform:scale(.84);opacity:.35;filter:brightness(1.7)}to{transform:none;opacity:1;filter:drop-shadow(0 5px 8px #001913)}}
+  @keyframes impactRays{from{transform:rotate(-22deg) scale(.7);opacity:0}to{transform:rotate(18deg) scale(1);opacity:1}}
+  @media(max-width:520px),(max-height:510px){#impactForge{padding:12px}#impactForge .layout{gap:8px 14px;margin:10px 0}#impactForge .slot{padding:7px}#impactForge .ring{width:84px}#impactForge .forge-metrics{gap:5px}#impactForge .forge-metrics>div{padding:8px 6px}#impactForge .forge-metrics b{font-size:13px}#impactForge .forge-metrics small{font-size:11px}#impactResult{padding:14px}#impactResult .result-art{margin:8px 0;height:clamp(86px,26vmin,138px)}#impactResult .result-values>div{padding:7px}#impactResult .result-values b{font-size:15px}}
+  @media(max-height:510px) and (min-width:540px){#impactResult[open]{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;width:min(570px,94vw);padding:12px}#impactResult .result-title{grid-column:1/-1;font-size:22px}#impactResult .result-art{grid-row:2/5;height:auto;min-height:108px;margin:0}#impactResult .result-art:before{width:88px}#impactResult .result-art img{width:100%;height:108px}#impactResult .result-name,#impactResult .result-spent,#impactResult .result-note{margin:0}#impactResult .result-values{gap:6px}#impactResult .result-spent{padding:4px 0}#impactResult .result-note,#impactResult .result-close{grid-column:1/-1}#impactResult .result-close{min-height:40px}}
+  @media(prefers-reduced-motion:reduce){#impactResult,#impactResult .result-art img,#impactResult .result-art:after,#impactForge.busy .ring:before{animation:none!important}}
+  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화할 때 도안 1장과 BP를 사용해요. 실패해도 강화 단계는 유지돼요.</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 몬스터는 25초마다 10초간 함께 싸워요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
   const el=q=>d.querySelector(q)
   function save(delta){
    if(window.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,{...records,...delta}))return false
@@ -148,6 +200,27 @@ window.DumiImpact=(()=>{
    })
    render();d.scrollTop=0;el('.tools button').focus()
   }
+  const atk=n=>n>=10?60:n*5
+  function showResult(mon,rate,lv,price,win){
+   if(!d.open)return
+   result=document.createElement('dialog');result.id='impactResult';result.dataset.result=win?'success':'failure';result.setAttribute('aria-labelledby','impactResultTitle')
+   const after=lv+Number(win)
+   result.innerHTML='<h2 class="result-title" id="impactResultTitle"></h2><div class="result-art"><img alt=""></div><h3 class="result-name"></h3><div class="result-values"><div><small>강화 단계</small><b data-rank></b></div><div><small>소환 공격력 보너스</small><b data-attack></b></div></div><div class="result-spent"><span data-plan></span><b data-bp></b></div><p class="result-note"></p><button type="button" class="result-close" autofocus>확인</button>'
+   const q=sel=>result.querySelector(sel)
+   q('.result-title').textContent=win?'강화 성공!':'강화 실패'
+   q('.result-art img').src=mon.art;q('.result-name').textContent=mon.name
+   q('[data-rank]').textContent='+'+lv+' → +'+after
+   q('[data-attack]').textContent='+'+atk(lv)+'% → +'+atk(after)+'%'
+   q('[data-plan]').textContent=grade(rate)+' 1장 사용'
+   q('[data-bp]').textContent='−'+price.toLocaleString('ko-KR')+' BP'
+   q('.result-note').textContent=win?'강화 단계와 소환 공격력이 적용되었어요.':'기존 강화 단계는 유지되었어요.'
+   const modal=result
+   modal.querySelector('button').onclick=()=>modal.close()
+   modal.onkeydown=e=>e.stopPropagation()
+   modal.onclose=()=>{modal.remove();result=null;if(d.open){const next=el('.gold');(next&&!next.disabled?next:el('.plan'))?.focus({preventScroll:true})}}
+   document.body.append(modal);modal.showModal()
+   window.DumiAudio?.play(win?'forge-win':'forge-loss')
+  }
   function draw(note=''){
    picking=false
    layout.innerHTML='<section class="pick"></section><section class="plans"></section><section class="focus"></section>'
@@ -174,31 +247,32 @@ window.DumiImpact=(()=>{
      k+=20;draw('도안 합성 완료 · 새 도안을 넣었어요.')
     }};el('.plans').append(b)
    }else el('.plans').insertAdjacentHTML('beforeend','<small>'+(k?'최상급 도안':'같은 도안 5장으로 상위 도안 합성')+'</small>')
-   const atk=n=>n>=10?60:n*5
-   el('.focus').innerHTML='<b>'+(m?'강화 +'+lv+(lv<10?' → +'+(lv+1):'')+'　·　소환 공격력 +'+atk(lv)+'%'+(lv<10?' → +'+atk(lv+1)+'%':''):'수집한 몬스터와 보유 도안을 골라 주세요.')+'</b><strong>'+(k?'성공 확률 '+k+'%':'도안 미선택')+'</strong><button class="gold" disabled>강화하기</button>'
+   const rank=m?'+'+lv+(lv<10?' → +'+(lv+1):''):'—',attack=m?'+'+atk(lv)+'%'+(lv<10?' → +'+atk(lv+1)+'%':''):'—'
+   el('.focus').innerHTML='<div class="forge-metrics"><div><small>강화 단계</small><b>'+rank+'</b></div><div><small>소환 공격력</small><b>'+attack+'</b></div><div><small>성공 확률</small><b>'+ (k?k+'%':'도안 선택')+'</b></div></div><button class="gold" disabled>강화하기</button>' 
    if(m){
     const btn=el('.gold')
     btn.textContent=lv>=10?'최대 강화':(records.bp<price?'BP 부족':'강화 시도')+' · '+price.toLocaleString()+' BP'
     btn.disabled=lv>=10||!k||!plans[k]||records.bp<price
     btn.onclick=()=>{
-     if(busy||btn.disabled)return
-     busy=true;d.classList.add('busy');el('.layout').inert=true;el('output').textContent='도안의 힘을 모으는 중…'
+     if(busy||result?.open||btn.disabled)return
+     const mon=m,rate=k;busy=true;d.classList.add('busy');el('.layout').inert=true;el('output').textContent='도안의 힘을 모으는 중…';window.DumiAudio?.play('forge-charge')
      setTimeout(()=>{
       busy=false;d.classList.remove('busy');el('.layout').inert=false
-      if(records.bp<price||!records.impactPlans?.[k]||(records.impactRanks?.[m.key]||0)!==lv)return draw('보유 정보를 다시 확인해 주세요.')
-      const win=Math.random()*100<k
+      if(!d.open)return;
+      if(records.bp<price||!records.impactPlans?.[rate]||(records.impactRanks?.[mon.key]||0)!==lv)return draw('보유 정보를 다시 확인해 주세요.')
+      const win=Math.random()*100<rate
       const q=JSON.parse(JSON.stringify(records.villageMissions||{index:0,active:false,count:0}))
       const tmp={...records,villageMissions:q};VillageMissions.list(tmp)
       for(const period of [q.day,q.week])period.forges=(period.forges||0)+1
-      const ok=save({bp:records.bp-price,impactPlans:{...records.impactPlans,[k]:records.impactPlans[k]-1},impactRanks:{...records.impactRanks,[m.key]:lv+Number(win)},villageMissions:q})
-      draw(!ok?'저장하지 못했어요. 다시 시도해 주세요.':win?'✦ 강화 성공!  +'+(lv+1):'강화 실패 · 기존 단계 유지')
-      if(ok&&win){window.DumiAudio?.play('pickup');el('.ring').animate([{filter:'brightness(3)',transform:'scale(1.15)'},{}],650)}
-     },2000)
+      const ok=save({bp:records.bp-price,impactPlans:{...records.impactPlans,[rate]:records.impactPlans[rate]-1},impactRanks:{...records.impactRanks,[mon.key]:lv+Number(win)},villageMissions:q})
+      draw(ok?'':'저장하지 못했어요. 다시 시도해 주세요.')
+      if(ok)showResult(mon,rate,lv,price,win)
+     },1150)
     }
    }
    el('output').textContent=note
   }
-  d.oncancel=e=>{if(busy||picking)e.preventDefault();if(picking)draw()};d.onkeydown=e=>e.stopPropagation();el('header button').onclick=()=>{if(!busy)d.close()};d.onclose=()=>d.remove()
+  d.oncancel=e=>{if(busy||picking)e.preventDefault();if(picking)draw()};d.onkeydown=e=>e.stopPropagation();el('header button').onclick=()=>{if(!busy)d.close()};d.onclose=()=>{if(result?.open)result.close();d.remove()}
   document.body.append(d);draw();d.showModal()
  }
  function icon(k,id=state?.mapStage){
