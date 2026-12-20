@@ -414,10 +414,13 @@ function raidUI(){const a=abyssRun;const reversed=a.kind==='machine'&&elapsed<a.
 window.startNativeRaid=startNativeRaid;
 
 // Sanctuary-only pause and settlement: keep old challenge dialogs out of this dungeon.
-function duelPause(){
- const a=abyssRun,panel=$('dialog');panel.classList.add('duel-pause-panel');
- panel.innerHTML='<div class="duel-pause-art"></div><div class="duel-pause-content"><small>듀엘의 성역</small><h1>레이드 일시정지</h1><div class="duel-pause-stats"><div><span>남은 시간</span><b>'+duelClock(DUEL_LIMIT-elapsed)+'</b></div><div><span>파편체 처치</span><b>'+a.kills+' / 30</b></div><div><span>파괴한 봉인</span><b>'+((a.partOrder||[]).filter(id=>a.parts[id]<=0).length)+' / 5</b></div></div><button type="button" class="duel-primary" id="resume">전투 계속하기</button><div class="duel-pause-actions"><button type="button" id="dialogSettings">게임 설정</button><button type="button" id="mainMenu">레이드 종료</button></div></div>';
- $('resume').onclick=()=>resume();$('dialogSettings').onclick=()=>window.DumiAudio?.openSettings();$('mainMenu').onclick=()=>window.dumiAskExit(ok=>{if(ok&&abyssRun===a)finishNativeAbyss(false,'중도 종료')});
+function duelPause(confirmExit=false){
+ const a=abyssRun,overlay=$('overlay');$('dialog').replaceChildren();game.querySelector('.duel-sanctuary-intro')?.remove();
+ let panel=$('duelPauseDialog');if(!panel){panel=document.createElement('section');panel.id='duelPauseDialog';panel.className='duel-sanctuary-pause';panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','duelPauseTitle');overlay.append(panel)}
+ const stats='<div class="duel-pause-stats"><div><span>남은 시간</span><b>'+duelClock(DUEL_LIMIT-elapsed)+'</b></div><div><span>파편체 처치</span><b>'+a.kills+' / 30</b></div><div><span>파괴한 봉인</span><b>'+((a.partOrder||[]).filter(id=>a.parts[id]<=0).length)+' / 5</b></div></div>';
+ panel.innerHTML='<div class="duel-pause-art"></div><div class="duel-pause-content"><small>듀엘의 성역</small><h1 id="duelPauseTitle">'+(confirmExit?'레이드를 종료할까요?':'레이드 일시정지')+'</h1>'+stats+(confirmExit?'<p class="duel-exit-note">'+(a.preview?'연습 입장은 보상이 지급되지 않습니다.':'입장권은 반환되지 않으며 진행도에 따라 보상을 정산합니다.')+'</p><div class="duel-pause-actions"><button class="duel-primary" type="button" data-duel-back>돌아가기</button><button type="button" data-duel-confirm>종료하기</button></div>':'<button type="button" class="duel-primary" data-duel-resume>전투 계속하기</button><div class="duel-pause-actions"><button type="button" data-duel-settings>게임 설정</button><button type="button" data-duel-exit>레이드 종료</button></div>')+'</div>';
+ if(confirmExit){panel.querySelector('[data-duel-back]').onclick=()=>duelPause();panel.querySelector('[data-duel-confirm]').onclick=()=>{if(abyssRun===a)finishNativeAbyss(false,'중도 종료')}}
+ else{panel.querySelector('[data-duel-resume]').onclick=()=>resume();panel.querySelector('[data-duel-settings]').onclick=()=>window.DumiAudio?.openSettings();panel.querySelector('[data-duel-exit]').onclick=()=>duelPause(true)}
 }
 function duelShowResult(a,clear,reason){
  const d=document.createElement('dialog');d.className='duel-sanctuary-result';d.setAttribute('aria-labelledby','duelResultTitle');
