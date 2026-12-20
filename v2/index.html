@@ -512,7 +512,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -955,18 +955,6 @@ const bossRules=({
  hero:{ratio:3,f:.054,d:.04,scale:.85},
  legend:{ratio:2.75,f:.034,d:.025,scale:.7}
 })[difficulty]||{ratio:3.5,f:.10,d:1,scale:1}
-// Budget each volley as a whole so extra projectiles cannot multiply every perk.
-function finalHit(e,raw,scaled){
- const legend=difficulty==='legend', hits=scaled?[1,2,4,6][form]:basicHits;
- const ratio=scaled?bossRules.ratio:1;
- const volley=raw*hits/ratio;
- const budget=e.max*[1,.95,.82,.68][form];
- const knee=budget*(legend ? .003 : .0048), span=budget*(legend ? .00175 : .0029);
- const excess=Math.max(0,volley-knee);
- const adjusted=Math.min(volley,knee)+span*excess/(span+excess);
- const compressed=Math.max(1,Math.round(adjusted*ratio/hits))
- return overBudget(raw,compressed,true)
-}
 // Separate combat pressure from BP rewards. Easy keeps its existing 0.5x reward.
 function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
@@ -986,12 +974,6 @@ function bossChase(e,target,dt){
  return e.dir*Math.min(Math.abs(dist)-stop,speed*dt);
 }
 // Preserve the original budget up to the knee. Extra damage tapers by target.
-function overBudget(raw,limit,boss){
- if(raw<=limit)return raw
- const extra=(raw-limit)*(boss?.08:.20)
- const room=limit*(boss?.15:.35)
- return limit+Math.floor(Math.min(extra,room))
-}
 // Route all battle audio through the lobby's unlocked mixer, including touch.
 function battleSound(kind,e=null,extra={}){
  if(!linked)return;
@@ -1008,20 +990,14 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  }
  base=Math.max(1,Math.round(base*(endless?1:1-forestEnemyArmor(routeId,e.i,difficulty))));
  if(e.i>=5)base=Math.max(1,Math.round(base*bossRules.scale));
- if(!endless&&!signature&&(e.i>=5||e.visit))cap=Math.min(cap,forestHitCap(e.max,e.i,difficulty,scaled,heroLv,routeId,volleyHits));
- // Late raid compression remains in place; early hero/legend use the new fixed
- // cast budget instead of the former tiny per-hit compression.
- if(!signature&&e.i===8&&routeId>=6&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
  const critical=Math.random()<.2,mult=critical?2:1
  const normal=e.guard>t?Math.ceil(base*.3):base
- // Keep free-field and timed event rules. Dungeon criticals double the resolved hit.
+ // Clamp only HP loss. Armor, guards and grade apply before the critical roll.
  const raw=normal*mult
- const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65))
-  :e.visit?(signature?Math.min(cap,raw):overBudget(raw,cap,e.i>=5))
-  :e.i<5?raw:mult*(signature?Math.min(cap,normal):overBudget(normal,cap,true))
+ const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65)):raw
  const damage=Math.min(e.hp,resolved)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62-hitIndex*23,t,String(!endless&&!e.visit&&e.i<5?resolved:damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62-hitIndex*23,t,String(endless?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -1097,8 +1073,8 @@ function castUltimate(){
  battleSound('ultimate',null,{theme:u.theme,id:u.id});
  const delays=DumiUltimates.delays(u);
  for(const e of targets){
-  const mobPower=Math.max(1,Math.round((basicPower+atk+bookAtk)*(form+1)*u.mult))
-  const budget=!endless&&!e.visit&&e.i<5?{raw:mobPower,cap:mobPower}:DumiUltimates.damage(u,{max:e.max,boss:e.i>=5,difficulty,attack:basicPower+atk+bookAtk,form});
+  const skillPower=Math.max(1,Math.round((basicPower+atk+bookAtk)*(form+1)*u.mult*(e.i>=5?.8:1)))
+  const budget=!endless?{raw:skillPower,cap:skillPower}:DumiUltimates.damage(u,{max:e.max,boss:e.i>=5,difficulty,attack:basicPower+atk+bookAtk,form});
   const caps=DumiUltimates.slices(budget.cap,u.hits),raw=DumiUltimates.slices(budget.raw,u.hits);
   for(let j=0;j<u.hits;j++)if(caps[j]>0&&raw[j]>0)ultimateQueue.push({e,at:t+delays[j],raw:raw[j],cap:caps[j],freeze:j===0?u.freeze:0});
  }
@@ -1169,8 +1145,7 @@ function castArea(){
  for(const e of targets){
   if(form===1&&e.i<5)e.bound=t+1
   const total=volley*(e.i>=5?bossRules.ratio:finisherRatio)
-  const limit=endless||(!e.visit&&e.i<5)?Infinity:Math.floor(e.max*forestHitFraction(e.i,difficulty,true,heroLv,routeId))
-  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:Number.isFinite(limit)?Math.max(1,Math.floor(limit*(j+1)/hits)-Math.floor(limit*j/hits)):Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
+  for(let j=0;j<hits;j++)casts.push({e,x,y:y-40,cap:Infinity,at:t+j*.13,end:t+j*.13+.01,slot:1,power:Math.floor(total*(j+1)/hits)-Math.floor(total*j/hits)})
  }
 }
 const autoBtn=$('#mendAuto'),danger=$('#danger')

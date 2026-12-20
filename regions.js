@@ -107,7 +107,7 @@ newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
 // Shared dungeon health and damage budget. Grade does not change reward multipliers.
 function forestFinalHP(stage,difficulty,base){
  const n=Number(stage)
- const factor=({easy:.70,normal:1,hero:1.65,legend:2.4})[difficulty]||1
+ const factor=({easy:.70,normal:1,hero:1.85,legend:2.8})[difficulty]||1
  if(n<6)return Math.round(360*1.1**n*factor)
  const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
  const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
@@ -115,7 +115,7 @@ function forestFinalHP(stage,difficulty,base){
  return Math.round(normal*factor)
 }
 function forestMidHP(stage,difficulty){
- const factor=({easy:.7,normal:1,hero:1.65,legend:2.4})[difficulty]||1
+ const factor=({easy:.7,normal:1,hero:1.85,legend:2.8})[difficulty]||1
  return Math.round((stage<=20?210*1.1**stage:210*1.1**20*1.06**(stage-20))*factor)
 }
 // Side-view dungeon balance: use the real route, not the reused scenery/map index.
