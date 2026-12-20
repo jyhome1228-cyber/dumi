@@ -105,7 +105,12 @@ function mountHiddenEventBoard(root,signal){
  const trigger=document.createElement('button'),panel=document.createElement('dialog')
  trigger.type='button';trigger.className='hidden-events';trigger.setAttribute('aria-haspopup','dialog')
  panel.id='hiddenEventInfo';panel.setAttribute('aria-label','진행 중인 히든 이벤트')
- root.append(style);root.querySelector('.view>header').append(trigger)
+ root.append(style);const header=root.querySelector('.view>header');header.append(trigger)
+ const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>4인 AI 파티 · 듀엘의 수호자 · 최상위 도전</small><span class="raid-entry-action">레이드 정보 및 입장　›</span>';header.append(raidTrigger)
+ const raidPanel=document.createElement('dialog');raidPanel.id='bossRaidInfo';raidPanel.innerHTML='<h3>듀엘의 수호자</h3><p>듀엘의 성역에서 플레이어 듀미와 동일한 모습의 AI 듀미 3마리가 함께 싸우는 4인 레이드입니다.</p><p>외부 파츠를 파괴한 뒤 중앙 코어를 공략하세요. 권장 레벨 60 · 레전드 난이도.</p><p>클리어 보상 120,000 BP · 수호의 원석 2% · 수호의 정령석 1%</p><button type="button" id="bossRaidStart">듀엘의 성역 입장</button><button type="button" class="close-raid">돌아가기</button>';root.append(raidPanel)
+ raidTrigger.onclick=()=>{if(!raidPanel.open)raidPanel.showModal()}
+ raidPanel.querySelector('.close-raid').onclick=()=>raidPanel.close()
+ raidPanel.querySelector('#bossRaidStart').onclick=()=>{raidPanel.close();const start=window.startNativeRaid;if(typeof start!=='function'){alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')}
  function refresh(){
   const events=Date.now()<deadline?entries:entries.slice(0,1)
   trigger.innerHTML='<span class="ev-caption">진행 중인 히든 이벤트</span>'+events.map(([name,,,,,art])=>'<span class="ev-row"><img alt="" src="'+art+'">'+name+'<b>10%</b></span>').join('')
@@ -124,21 +129,24 @@ function mountHiddenEventBoard(root,signal){
   #hiddenEventInfo small{display:block;font-size:13px;color:#a9ebcd}
   #hiddenEventInfo .ev-card p{font-size:13px;margin:5px 0}
   #hiddenEventInfo strong{color:#ffdf8b;font-size:13px}
-  #hiddenEventInfo .duel-test-entry{display:grid;gap:6px;margin-top:14px;padding:13px;border:1px solid #63cfc0;border-radius:12px;background:linear-gradient(130deg,#0d493f,#092d2a)}
-  #hiddenEventInfo .duel-test-entry b{color:#9ff2df}
-  #hiddenEventInfo .duel-test-entry button{width:100%;min-height:46px;border:1px solid #d7c17d;border-radius:10px;background:linear-gradient(#277e68,#125141);color:#fff4cf;font:850 15px Pretendard,system-ui,sans-serif}
-  #hiddenEventInfo .duel-test-entry button:disabled{opacity:.62;filter:saturate(.55);cursor:not-allowed}
-  #hiddenEventInfo .duel-test-entry small{color:#b8d9d0}
+  .boss-raid-entry{display:block;width:min(430px,calc(100% - 20px));margin:10px auto 0;padding:13px 16px;border:2px solid #5bcbb9;border-radius:16px;background:linear-gradient(135deg,#0d4039,#082b27);color:#eaffdf;text-align:left;box-shadow:0 8px 22px #00231f55;font:700 14px/1.4 Pretendard,system-ui,sans-serif}
+  .boss-raid-entry .raid-entry-title{display:flex;align-items:center;gap:9px;color:#a5f1df;font-size:16px;font-weight:900}
+  .boss-raid-entry .raid-entry-title:before{content:'✦';color:#e8d18b;font-size:20px}
+  .boss-raid-entry small{display:block;margin-top:5px;color:#b9d8cc;font-size:12px}
+  .boss-raid-entry .raid-entry-action{display:block;margin-top:10px;padding:10px;border:1px solid #d8c58c;border-radius:9px;background:linear-gradient(#267c68,#125143);color:#fff0c2;text-align:center;font-weight:900}
+  .boss-raid-entry:active{transform:translateY(1px)}
+  #bossRaidInfo{box-sizing:border-box;width:min(500px,94vw);padding:20px;border:2px solid #69cbbb;border-radius:18px;background:linear-gradient(145deg,#164f45,#082a26);color:#efffe9;font:600 14px/1.55 Pretendard,system-ui,sans-serif}
+  #bossRaidInfo::backdrop{background:#001b18d9}
+  #bossRaidInfo h3{margin:0 0 8px;color:#b5f3df;font-size:21px}
+  #bossRaidInfo p{margin:7px 0;color:#d5eee1}
+  #bossRaidInfo button{width:100%;min-height:48px;margin-top:10px;border:1px solid #e2cb8e;border-radius:10px;background:linear-gradient(#2a866f,#125342);color:#fff2c8;font-weight:900}
+  #bossRaidInfo button.close-raid{background:#17463e;border-color:#688f80}
   @media(max-width:420px){#hiddenEventInfo{padding:12px}#hiddenEventInfo .ev-card{gap:8px;padding:9px}#hiddenEventInfo .ev-head{font-size:17px}}
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
   <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
   events.map(([name,period,seconds,reward,desc,art])=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong></div></div>').join('')+
   '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>'+
-  '<div class="duel-test-entry"><b>듀엘의 수호자 · 4인 AI 레이드</b><small>테스트 입장 버튼은 레이드 전투 구현과 보상 검증이 끝나면 활성화됩니다.</small><button type="button" id="duelRaidTest" disabled>레이드 전투 준비 중</button></div>'
-  panel.querySelector('button').onclick=()=>panel.close()
-  const raidButton=panel.querySelector('#duelRaidTest')
-  raidButton.disabled=!(window.DumiRaids?.duel?.ready===true&&typeof window.startNativeRaid==='function')
-  if(!raidButton.disabled){raidButton.textContent='듀엘의 수호자 던전 입장';raidButton.onclick=()=>{panel.close();window.startNativeRaid?.('duel','legend')}}
+  panel.querySelector('.ev-head button').onclick=()=>panel.close()
 
   if(!panel.open){document.body.append(panel);panel.showModal()}
  }
