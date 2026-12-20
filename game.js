@@ -1951,11 +1951,12 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
  if(a.kind==='duel'){document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove())}
- if(a.kind==='duel'&&clear){
+ if(a.kind==='duel'){
   records.fieldBag??={};records.fieldSeen??={};
-  records.bp=Math.min(100000000,(records.bp||0)+120000);
-  if(Math.random()<.02)DumiRecords.addItem(records,'duel-guardian-ore',1);
-  if(Math.random()<.01)DumiRecords.addItem(records,'duel-guardian-spiritstone',1);
+  const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
+  records.bp=Math.min(100000000,(records.bp||0)+raidBP);
+  if(clear&&Math.random()<.02)DumiRecords.addItem(records,'duel-guardian-ore',1);
+  if(clear&&Math.random()<.01)DumiRecords.addItem(records,'duel-guardian-spiritstone',1);
   DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
  }
  if(typeof resetRareField==='function')resetRareField();clearNativeAbyssObjects();if(a.kind){platforms.splice(0,platforms.length,...a.originalPlatforms);drawPlatforms();game.classList.remove('raid-native','raid-'+a.kind)}abyssRun=null;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});game.classList.remove('abyss-native');document.body.classList.remove('abyss-native-run');$('bossPhase3').hidden=false;$('count').previousElementSibling.textContent='수집';$('kills').previousElementSibling.textContent='처치';regionShown=-1;
