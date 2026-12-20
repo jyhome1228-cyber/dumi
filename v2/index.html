@@ -953,7 +953,8 @@ function finalHit(e,raw,scaled){
  const knee=budget*(legend ? .003 : .0048), span=budget*(legend ? .00175 : .0029);
  const excess=Math.max(0,volley-knee);
  const adjusted=Math.min(volley,knee)+span*excess/(span+excess);
- return Math.max(1,Math.round(adjusted*ratio/hits))
+ const compressed=Math.max(1,Math.round(adjusted*ratio/hits))
+ return overBudget(raw,compressed,true)
 }
 // Separate combat pressure from BP rewards. Easy keeps its existing 0.5x reward.
 function dungeonIncomingDamage(points,grade,defense,isBoss){
@@ -981,6 +982,13 @@ function bossChase(e,target,dt){
  const speed=(e.i===5?178:156)*(e.enraged?1.18:1);
  return e.dir*Math.min(Math.abs(dist)-stop,speed*dt);
 }
+// Preserve the original budget up to the knee. Extra damage tapers by target.
+function overBudget(raw,limit,boss){
+ if(raw<=limit)return raw
+ const extra=(raw-limit)*(boss?.08:.20)
+ const room=limit*(boss?.15:.35)
+ return limit+Math.floor(Math.min(extra,room))
+}
 function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
  alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
@@ -993,7 +1001,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){i
  // cast budget instead of the former tiny per-hit compression.
  if(!signature&&e.i===8&&routeId>=6&&(difficulty==='hero'||difficulty==='legend'))base=finalHit(e,base,scaled)
  const critical=Math.random()<.2,raw=(critical?2:1)*(e.guard>t?Math.ceil(base*.3):base);
- const damage=Math.min(e.hp,cap,endless?Math.min(raw,(critical?2:1)*Math.floor(e.max*.65)):raw)
+ const damage=Math.min(e.hp,endless?Math.min(cap,raw,(critical?2:1)*Math.floor(e.max*.65)):signature?Math.min(cap,raw):overBudget(raw,cap,e.i>=5))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62,t,String(damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
@@ -2409,16 +2417,25 @@ function summonGrovePair(){
  }
  visitNotice('숲의 정령을 소환합니다',1.5)
 }
+function readyForVisit(){
+ if(!visitArt||visitFade||ultimateQueue.length||p.hp<=0||!p.floor||p.diving||p.rush>t||Date.now()>=visitEnd||allFoesDefeated(foes,false))return false
+ if(huntOnly)return count>=3
+ // Wait out combat, including a mid-boss pulled before the third kill.
+ if(mid.hp>0)return count>=3&&!mid.aggro&&mid.hp===mid.max&&p.x<2190
+ return !(finalBoss.hp>0&&(finalBoss.aggro||finalBoss.hp<finalBoss.max))
+}
 function visitTick(){
  if(!visit){
-  if(!visitArt||visitFade||count<3||p.hp<=0||!p.floor||p.diving||p.rush>t||p.x>1950||mid.aggro||mid.hp>0&&mid.hp<mid.max||Date.now()>=visitEnd||allFoesDefeated(foes,false))return
+  if(!readyForVisit())return
   const saved=foes.splice(0)
   visit={saved,start:t,end:t+(elderVisit?105:45),loot,origin:p.x,summonAt:t+3}
   loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
-  const damage=Math.max(10,basicPower+atk+bookAtk)
+  const damage=10+0.8*(heroLv-1) // Fixed at each level, independent of attack gear and collections
   visit.power=damage*(1+.35*form)
   for(let k=elderVisit?3:1;k<=3;k++){
-   const x=p.x+(elderVisit?Math.min(W*.28,310):Math.min(W*.19,155)*k)
+   const edge=mid.hp>0&&!huntOnly?2890:L-32
+   const side=p.x>edge-490?-1:1
+   const x=clamp(p.x+side*(elderVisit?Math.min(W*.28,310):Math.min(W*.19,155)*k),40,edge-10)
    const hp=Math.ceil(damage*(k===3?(elderVisit?5:1)*(23+heroLv*.24):3+k)*(1+.35*form))
    foes.push({visit:k,x,start:x,y:p.y,f:p.floor,i:k+1,hp,max:hp,dir:-1,hit:0,next:t+1.5+k*.62})
   }
