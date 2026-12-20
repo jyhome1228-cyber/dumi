@@ -838,13 +838,30 @@ function difficultyChoices(current,raid=false){
  const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · BP 2배':'적 공격 2배 · BP 2배',legend:'적 공격력 4배 · BP 2.5배'};
  return Object.keys(labels).map(k=>'<button type="button" data-difficulty="'+k+'" '+(raid?'data-hc-difficulty="'+k+'" ':'')+'class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+difficultyName(k)+'</b><span>'+labels[k]+'</span></button>').join('')
 }
+const DUEL_RAID_GRADES={
+ easy:{label:'이지',bp:20000,xp:.85,ore:0,spirit:0,gem:0,ticket:0,gems:[]},
+ normal:{label:'노멀',bp:45000,xp:1,ore:.04,spirit:0,gem:.15,ticket:.06,gems:[1,2]},
+ hero:{label:'히어로',bp:80000,xp:1.3,ore:.09,spirit:0,gem:.25,ticket:.10,gems:[2,3,4]},
+ legend:{label:'레전드',bp:120000,xp:1.6,ore:0,spirit:.025,gem:.35,ticket:.15,gems:[3,4,5]}
+};
+function duelRaidGrade(d){return Object.hasOwn(DUEL_RAID_GRADES,d)?d:'normal'}
+function duelRaidRewardText(d){
+ const g=DUEL_RAID_GRADES[duelRaidGrade(d)],percent=x=>(x*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%'
+ return [g.bp.toLocaleString('ko-KR')+' BP · 모험 경험치',g.ore?'듀엘 수호의 원석 '+percent(g.ore):g.spirit?'듀엘 수호의 정령석 '+percent(g.spirit):'',g.gem?'보석 '+percent(g.gem):'',g.ticket?'입장권 '+percent(g.ticket):''].filter(Boolean)
+}
 function renderDuelRaidBrief(){
  const panel=$('dialog'),preview=!!window.DumiRaidPreviewMode,count=Number(records.fieldBag?.['duel-guardian-ticket'])||0;
  panel.classList.remove('crystal-panel');
- panel.innerHTML='<article class="stage-brief departure duel-raid-brief" style="--brief-frame:#1b5c50;--brief-ink:#16483f;--brief-tint:#64dcca"><header class="brief-head"><span>히든 레이드 · 고대의 숲, 모하른</span><small>4인 AI 파티 · '+(preview?'연습 입장':'입장권 사용')+'</small><button id="raidBriefClose" class="record-close" aria-label="닫기">×</button></header><div class="brief-scroll"><div class="brief-hero brief-boss"><img class="brief-landscape" src="assets/raids/duel-guardian/sanctuary-art.webp" alt=""><div class="brief-hero-shade"></div><div class="brief-title"><span>RAID 01 · HIDDEN BOSS</span><h1>듀엘의 성역</h1><p>시간의 숲 깊은 곳, 중앙 코어를 지키는 고대 수호신을 공략하세요.</p></div><img class="brief-monster" src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"></div><div class="departure-grid"><section><h2>레이드 목표</h2><b>수호 파편체 30마리 처치 후 듀엘의 수호자 격파</b><p>잡몹 30마리를 처치하면 최종 보스가 등장합니다. 체력이 20%씩 감소할 때마다 갑주가 부서집니다. 남은 대원과 협력해 수호자를 격파하세요.</p><p>권장 레벨 Lv.60 · 플레이어 1명 + AI 대원 3명</p></section><section><h2>전투 안내</h2><b>일반 던전과 동일한 조작</b><p>← → 이동 · Space 점프 · 같은 방향 두 번 돌격 · D 일반 공격 · F 필살기 · E 회복 · ↓↓ 내려찍기</p><p>각 AI 대원은 독립적으로 이동하고 발판을 오르며 몬스터와 보스를 공격합니다.</p></section><section><h2>입장 정보</h2><b>'+ (preview?'미리보기 입장 · 입장권 소모 없음':'듀엘의 수호자 입장권 1장')+'</b><p>현재 보유 입장권 '+count+'장</p><p>'+(preview?'미리보기에서는 BP·희귀 보상·기록이 지급되지 않습니다.':'시작 버튼을 누르면 입장권 1장이 차감됩니다.')+'</p></section><section><h2>주요 보상</h2><b>듀엘 수호의 원석 · 듀엘 수호의 정령석</b><p>정령석은 최종 보스 격파 시에만 획득할 수 있습니다. 필드에서는 입장권과 원석이 드롭됩니다.</p></section></div></div><div class="departure-bottom"><div class="brief-status">'+(preview?'입장권 없이 레이드 구조를 미리 확인합니다.':'입장권을 사용해 정식 레이드를 시작합니다.')+'</div><div class="brief-actions"><button class="secondary" id="raidBriefCancel">돌아가기</button><button class="primary" id="raidBriefStart">'+(preview?'미리보기 시작':'레이드 시작하기')+'</button></div></div></article>';
+ panel.innerHTML='<article class="stage-brief departure duel-raid-brief" style="--brief-frame:#1b5c50;--brief-ink:#16483f;--brief-tint:#64dcca"><header class="brief-head"><span>히든 레이드 · 고대의 숲, 모하른</span><small>4인 AI 파티 · '+(preview?'연습 입장':'입장권 사용')+'</small><button id="raidBriefClose" class="record-close" aria-label="닫기">×</button></header><div class="brief-scroll"><div class="brief-hero brief-boss"><img class="brief-landscape" src="assets/raids/duel-guardian/sanctuary-art.webp" alt=""><div class="brief-hero-shade"></div><div class="brief-title"><span>RAID 01 · HIDDEN BOSS</span><h1>듀엘의 성역</h1><p>시간의 숲 깊은 곳, 중앙 코어를 지키는 고대 수호신을 공략하세요.</p></div><img class="brief-monster" src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"></div><div class="dungeon-difficulty" id="duelDifficultyChoices" role="group" aria-label="레이드 난이도"></div><div class="departure-grid"><section><h2>레이드 목표</h2><b>수호 파편체 30마리 처치 후 듀엘의 수호자 격파</b><p>잡몹 30마리를 처치하면 최종 보스가 등장합니다. 체력이 20%씩 감소할 때마다 갑주가 부서집니다. 남은 대원과 협력해 수호자를 격파하세요.</p><p>권장 레벨 Lv.60 · 플레이어 1명 + AI 대원 3명</p></section><section><h2>전투 안내</h2><b>일반 던전과 동일한 조작</b><p>← → 이동 · Space 점프 · 같은 방향 두 번 돌격 · D 일반 공격 · F 필살기 · E 회복 · ↓↓ 내려찍기</p><p>각 AI 대원은 독립적으로 이동하고 발판을 오르며 몬스터와 보스를 공격합니다.</p></section><section><h2>입장 정보</h2><b>'+ (preview?'미리보기 입장 · 입장권 소모 없음':'듀엘의 수호자 입장권 1장')+'</b><p>현재 보유 입장권 '+count+'장</p><p>'+(preview?'미리보기에서는 BP·희귀 보상·기록이 지급되지 않습니다.':'시작 버튼을 누르면 입장권 1장이 차감됩니다.')+'</p></section><section><h2>주요 보상</h2><b id="duelRewardMain"></b><p id="duelRewardExtra"></p><p>보스 격파 시 추가 보상은 각각 독립 확률로 지급돼요.</p></section></div></div><div class="departure-bottom"><div class="brief-status">'+(preview?'입장권 없이 레이드 구조를 미리 확인합니다.':'입장권을 사용해 정식 레이드를 시작합니다.')+'</div><div class="brief-actions"><button class="secondary" id="raidBriefCancel">돌아가기</button><button class="primary" id="raidBriefStart">'+(preview?'미리보기 시작':'레이드 시작하기')+'</button></div></div></article>';
+ let chosen=duelRaidGrade(window.DumiRaidSelectedDifficulty)
+ const choices=$('duelDifficultyChoices')
+ choices.innerHTML=Object.entries(DUEL_RAID_GRADES).map(([id,g])=>'<button type="button" class="difficulty-choice" data-grade="'+id+'"><b>'+g.label+'</b><span>'+({easy:'BP · 경험치',normal:'원석 4%',hero:'원석 9%',legend:'정령석 2.5%'}[id])+'</span></button>').join('')
+ const refresh=()=>{for(const b of choices.children){const selected=b.dataset.grade===chosen;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))}const [main,...items]=duelRaidRewardText(chosen);$('duelRewardMain').textContent=main;$('duelRewardExtra').textContent=items.join(' · ')||'아이템 보상 없음';$('raidBriefStart').textContent=DUEL_RAID_GRADES[chosen].label+' · '+(preview?'연습 시작':'레이드 시작')}
+ for(const b of choices.children)b.onclick=()=>{chosen=duelRaidGrade(b.dataset.grade);refresh()}
+ refresh()
  const cancel=()=>{window.DumiRaidCancelStart?.();show('ready')};
  $('raidBriefClose').onclick=$('raidBriefCancel').onclick=cancel;
- $('raidBriefStart').onclick=()=>{const ok=window.DumiRaidConfirmStart?.();if(!ok)return};
+ $('raidBriefStart').onclick=()=>{window.DumiRaidSelectedDifficulty=chosen;const ok=window.DumiRaidConfirmStart?.();if(!ok)return};
 }
 function renderStageBrief(){
  const n=briefStage??records.selectedStage,rift=n>=11,raid=n>=6,locked=!DumiRecords.stageAvailable(records,n),m=rift?chapter3Plans[n-11]:null,c=raid?DumiExpansion.byStage(n):null,r=raid?relicDefs[n]:null,story=stageStories[n],name=m?m[0]:mapConfig(n).name;
@@ -1383,8 +1400,8 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=40&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='seasonalLevelCue1',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2',FOREST_BUILD]);
+const FOREST_BUILD='duelPartyDifficulty1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 window.DumiStartHiddenPractice=function(kind){
  if(!['elder','winter'].includes(kind)||kind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00')||mode!=='ready'||runOpen||atlasLaunching||window.DumiSave?.isBusy())return false;
@@ -1393,18 +1410,27 @@ window.DumiStartHiddenPractice=function(kind){
  try{launchForest(kind);return true}catch(error){console.error('Hidden practice',error);runOpen=false;releaseAdventure();show('ready');return false}
 };
 function awardSanctuary(a,clear,score){
-  records.fieldBag??={};records.fieldSeen??={};
-  const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
-  const previousBP=records.bp||0;records.bp=Math.min(100000000,previousBP+raidBP);a.rewardBP=records.bp-previousBP;a.rareRewards=[];
-  if(clear&&Math.random()<.02){DumiRecords.addItem(records,'duel-guardian-ore',1);a.rareRewards.push('듀엘 수호의 원석')}
-  if(clear&&Math.random()<.01){DumiRecords.addItem(records,'duel-guardian-spiritstone',1);a.rareRewards.push('듀엘 수호의 정령석')}
-  window.DumiChallenge?.finishRecord?.(records,'duel',score,clear,{bp:a.rewardBP,shards:0,tickets:0},Date.now(),a.difficulty);
-
-  DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
+ const difficulty=duelRaidGrade(a.difficulty),g=DUEL_RAID_GRADES[difficulty]
+ const source=DumiRecords.journey(records),copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},hiddenChallenges:JSON.parse(JSON.stringify(records.hiddenChallenges||{}))}
+ const progress=Math.min(1,Math.max(0,(a.kills||0)/30)*.4+Math.max(0,Math.min(1,(a.bossDamage||0)/468000))*.6)
+ const raidBP=clear?g.bp:Math.floor(g.bp*progress*.30)
+ copy.bp=Math.min(100000000,(records.bp||0)+raidBP);a.rewardBP=copy.bp-(records.bp||0);a.rareRewards=[]
+ const refStage=Math.round((source.level-1)*40/59),xp=Math.floor(DumiRecords.clearXP(records,refStage,difficulty)*g.xp*(clear?1:progress*.35))
+ a.rewardXP=Math.min(Math.max(0,xp),59*DumiRecords.stepXP-source.total);copy.journeyXP=source.total+a.rewardXP
+ if(clear){
+  const grant=(id,label)=>{DumiRecords.addItem(copy,id,1);a.rareRewards.push(label)}
+  if(g.ore&&Math.random()<g.ore)grant('duel-guardian-ore','듀엘 수호의 원석 ×1')
+  if(g.spirit&&Math.random()<g.spirit)grant('duel-guardian-spiritstone','듀엘 수호의 정령석 ×1')
+  if(g.gem&&Math.random()<g.gem){const n=g.gems[Math.floor(Math.random()*g.gems.length)];grant('rareGem'+n,(window.DumiTreasure?.names?.[n]||'희귀 보석')+' ×1')}
+  if(g.ticket&&Math.random()<g.ticket)grant('duel-guardian-ticket','듀엘의 수호자 입장권 ×1')
+ }
+ window.DumiChallenge?.finishRecord?.(copy,'duel',score,clear,{bp:a.rewardBP,shards:0,tickets:0},Date.now(),difficulty)
+ if(!DumiRecords.save(gameStorage,copy)){a.rewardBP=0;a.rewardXP=0;a.rareRewards=[];a.saveFailed=true;return false}
+ Object.assign(records,copy);$('bpCount').textContent=records.bp.toLocaleString('ko-KR');return true
 }
 function launchSanctuary(preview){
  clearBoss();clearInput();resetSpirit();resetRareField(true);
- state={...initial(),mapStage:0,difficulty:'legend',hunting:true,hiddenPractice:true};
+ state={...initial(),mapStage:0,difficulty:duelRaidGrade(window.DumiRaidSelectedDifficulty),hunting:true,hiddenPractice:true};
  runOpen=true;guardAdventure();
  launchForest('duel',preview);
 }
@@ -1457,7 +1483,7 @@ function launchForest(practiceKind='',preview=false){
     current.finishSanctuary=(kills,ratio)=>{
      if(preview||visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||!Number.isFinite(ratio)||!Number.isInteger(kills)||kills<0||kills>30||ratio<0||ratio>1||(kills<30&&ratio>0))return;
      visitPaid=true;
-     const a={kills,bossDamage:Math.floor(468000*ratio),difficulty:'legend'};
+     const a={kills,bossDamage:Math.floor(468000*ratio),difficulty:duelRaidGrade(state.difficulty)};
      awardSanctuary(a,kills===30&&ratio===1,a.bossDamage+10*kills);
      return a;
     };

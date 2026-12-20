@@ -515,7 +515,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='seasonalLevelCue1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2',revision]);
+ const revision='duelPartyDifficulty1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -2665,7 +2665,7 @@ function spawnVisitWave(w){
  for(let j=0;j<n;j++){
   const k=sanctuary?[1,2,4][j%3]:(w.spawned+j)%2+1,side=j%2===0?-1:1;
   const x=clamp(w.center+side*(185+Math.floor(j/2)*115),w.center-440,w.center+440);
-  const hp=w.balance?w.balance.mobHP[k-1]:Math.ceil(w.power*(k+2)*(elderVisit?1.65:1));
+  const hp=w.balance?w.balance.mobHP[k-1]:Math.ceil(w.power*(k+2)*(elderVisit?1.65:1)*(sanctuary?duelDifficulty().mob:1));
   const deck=sanctuary&&j>=2?floors[[3,5,2,4][j-2]]:floors[0]
   const spawnX=deck===floors[0]?(sanctuary?w.center+side*285:x):(deck[0]+deck[1])/2
   foes.push({visit:k,x:spawnX,start:spawnX,y:deck[2],f:deck,i:k===4?4:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
@@ -2755,11 +2755,47 @@ function groveFloor(f){
  }
  c.restore()
 }
+// Raid AI: reserve different opponents and independently choose attack positions.
+const duelDifficulty=()=>({easy:{hp:.35,mob:.55,hit:.45,bossMin:.045,bossMax:.10,mobMax:.05,contact:.025,grace:1.6,tempo:1.38},normal:{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18},hero:{hp:.84,mob:1,hit:.85,bossMin:.09,bossMax:.22,mobMax:.10,contact:.05,grace:1.05,tempo:1.05},legend:{hp:1.15,mob:1.22,hit:1.05,bossMin:.12,bossMax:.30,mobMax:.14,contact:.065,grace:.82,tempo:.94}})[difficulty]||{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18}
+function raidPartyAssign(w,targets){
+ const live=w.party.filter(a=>a.hp>0),available=targets.filter(eligible)
+ if(t<(w.partyPlanAt||0)&&w.partyPlanCount===available.length&&live.every(a=>available.includes(a.target)))return
+ w.partyPlanAt=t+1.2;w.partyPlanCount=available.length
+ const claims=new Map()
+ for(const a of live){
+  const lane=w.center+[-410,410,0][a.lane],score=e=>targetDistance(e,a.x,a.y)+Math.abs(e.x-lane)*.34+(claims.get(e)||0)*1200+(a.target===e?-115:0)+(Math.abs(p.x-e.x)<95&&Math.abs(p.y-e.y)<85?90:0)
+  a.target=available.slice().sort((u,v)=>score(u)-score(v))[0]||null
+  if(a.target)claims.set(a.target,(claims.get(a.target)||0)+1)
+ }
+}
+function raidPartyPosition(a,e,w,spots){
+ const base=e.f||floors[0],boss=giant(e),bounds=boss?giantBounds(e):null
+ const candidates=[],add=(x,deck,preference)=>{
+  x=clamp(x,Math.max(w.left+24,deck[0]+24),Math.min(w.right-24,deck[1]-24))
+  const range=targetDistance(e,x,deck[2]);if(range>132)return
+  const crowded=spots.reduce((sum,s)=>sum+(Math.abs(deck[2]-s.deck[2])<58?Math.max(0,100-Math.abs(x-s.x))*4:0),0)
+  const current=w.party.reduce((sum,b)=>sum+(b!==a&&b.hp&&Math.abs(deck[2]-b.y)<55?Math.max(0,72-Math.abs(x-b.x))*.45:0),0)
+  candidates.push({x,deck,score:preference+crowded+current+Math.abs(x-a.x)*.095+Math.abs(deck[2]-a.y)*.12})
+ }
+ const preferred=a.lane===0?-1:a.lane===1?1:(a.x<e.x?-1:1)
+ const offset=boss?bounds.half+75:72
+ for(const side of [-1,1]){
+  add(e.x+side*offset,base,side===preferred?0:85)
+  add(e.x+side*(offset+(boss?42:36)),base,side===preferred?16:100)
+  add(e.x+side*(boss?bounds.half*.78:25),base,side===preferred?100:120)
+ }
+ if(boss)for(const deck of floors.slice(1)){
+  const edge=clamp(e.x+(a.lane===0?-offset:a.lane===1?offset:0),deck[0]+27,deck[1]-27)
+  add(edge,deck,a.lane===2?-85:65)
+ }
+ if(a.lane===2&&boss){add(e.x,base,65)}
+ return candidates.sort((u,v)=>u.score-v.score)[0]||{x:clamp(e.x-preferred*45,base[0]+24,base[1]-24),deck:base}
+}
 function visitActors(){return [p,...(visit?.party||[])].filter(a=>a.hp>0)}
 function visitTarget(e){return visitActors().sort((a,b)=>Math.hypot(e.x-a.x,e.y-a.y)-Math.hypot(e.x-b.x,e.y-b.y))[0]||p}
 function visitHitActor(a,e,points){
- if(a===p){if(p.hit>t||p.dash>t)return;receiveHit(visitIncoming(e,points));p.hit=Math.max(p.hit,t+.68)}
- else if(a.hp>0&&!(a.hit>t)){a.hp=Math.max(0,a.hp-visitIncoming(e,points));a.hit=t+.72;if(!a.hp){if(a.jump){a.y=584;a.f=floors[0]}a.jump=null;a.fire=-Infinity;visitNotice(a.name+' 대원 전투 불능',1.5)}}
+ if(a===p){if(p.hit>t||p.dash>t)return;receiveHit(visitIncoming(e,points));p.hit=Math.max(p.hit,t+(sanctuary?duelDifficulty().grace:.68))}
+ else if(a.hp>0&&!(a.hit>t)){a.hp=Math.max(0,a.hp-visitIncoming(e,points));a.hit=t+(sanctuary?duelDifficulty().grace+.15:.72);if(!a.hp){if(a.jump){a.y=584;a.f=floors[0]}a.jump=null;a.fire=-Infinity;visitNotice('파티원 전투 불능',1.5)}}
 }
 function groveCast(e){
  const phase=e.hp<=e.max*.5,target=visitTarget(e)
@@ -2773,6 +2809,7 @@ function groveCast(e){
 }
 function visitIncoming(e,points){
  if(!sanctuary&&visit?.balance)return seasonalHit(visit.balance,e.visit===3,points,def,maxHP);
+ if(sanctuary){const d=duelDifficulty(),boss=e.visit===3,contact=boss&&points<=9,raw=incomingFrom(e,points);const floor=maxHP*(contact?d.contact:boss?d.bossMin:.018*d.hit),cap=maxHP*(contact?d.contact*1.65:boss?d.bossMax:d.mobMax);return Math.max(1,Math.round(Math.min(cap,Math.max(floor,raw*d.hit))))}
  const raw=incomingFrom(e,points),boss=e.visit===3,grade=({easy:.8,normal:1,hero:1.25,legend:1.5})[difficulty]||1
  const floor=Math.ceil(maxHP*(boss?.16:.065)*grade),limit=Math.max(floor,Math.ceil(maxHP*(boss?.39:.17)))
  return Math.min(limit,Math.max(floor,Math.round(raw*(boss?1.95:1.5))))
@@ -2780,7 +2817,7 @@ function visitIncoming(e,points){
 function groveTick(w){
  const s=w.spell;if(!s)return
  const age=t-s.at;if(age<0)return
- if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?.9:1.35)}
+ if(!s.live){s.live=true;burstAt=t;battleSound('enemy',w.boss);parent.DumiAudio?.play('leaf-burst');w.boss.wind=0;w.boss.next=t+(w.boss.hp<w.boss.max*.5?.9:1.35)*(sanctuary?duelDifficulty().tempo:1)}
  if(age>(s.wave?2.5:.55)){w.spell=null;return}
  for(const a of visitActors()){
   const inside=s.wave?Math.abs(Math.abs(a.x-s.xs[0])-age*s.speed)<55&&a.y>532:s.xs.some(x=>Math.abs(a.x-x)<(s.slam?125:68))&&Math.abs(a.y-s.y)<95&&age<.38
@@ -2921,10 +2958,10 @@ function presentVisitResult(won,bp){
  @media(prefers-reduced-motion:reduce){.hidden-result *{animation:none!important}}@media(max-height:480px) and (orientation:landscape){.hidden-result .hr-card{width:min(660px,100%);display:grid;grid-template-columns:42% 1fr;gap:0 12px}.hidden-result .hr-art{grid-row:1 / span 6;height:100%;min-height:160px}.hidden-result .hr-eyebrow,.hidden-result h2,.hidden-result .hr-stats,.hidden-result .hr-reward,.hidden-result .hr-note,.hidden-result button{grid-column:2}.hidden-result .hr-stats{margin:4px 0 8px}.hidden-result button{margin-top:8px}}
  </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?visitTitle+' 격파!':'도전 종료'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
  if(sanctuary){
-  overlay.querySelector('.hr-eyebrow').textContent=officialRaid?'듀엘의 성역':'듀엘의 성역 · 연습'
+  overlay.querySelector('.hr-eyebrow').textContent='듀엘의 성역 · '+({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'}[difficulty]||'노멀')+(officialRaid?'':' · 연습')
   overlay.querySelector('.hr-reward small').textContent='획득 보상'
   overlay.querySelector('strong').textContent=officialRaid?'+'+bp.toLocaleString('ko-KR')+' BP':'보상 없음'
-  overlay.querySelector('.hr-note').textContent=officialRaid?(visit.payout?.rareRewards.join(' · ')||'레이드 기록을 저장했습니다.'):'연습에서는 보상과 기록이 저장되지 않아요.'
+  const payout=visit.payout;overlay.querySelector('.hr-note').textContent=officialRaid?(payout&&!payout.saveFailed?('경험치 +'+(payout.rewardXP||0).toLocaleString('ko-KR')+' EXP'+(payout.rareRewards?.length?' · '+payout.rareRewards.join(' · '):'')):'보상 저장 실패'):'연습에서는 보상과 기록이 저장되지 않아요.'
  }
  const img=overlay.querySelector('img');if(visitArt?.[3])img.src=visitArt[3].src;
  const card=overlay.querySelector('.hr-card');card.setAttribute('tabindex','-1');
@@ -2956,7 +2993,7 @@ function visitTick(){
      const left=center+(x-.5-width/2)*1344
      floors.push([left,left+width*1344,584+(y-.739)*756])
     }
-    visit.party=[-355,-240,25].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i],interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],name:['수호','돌격','지원'][i]}))
+    visit.party=[-440,390,45].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i],interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],lane:i,planAt:0}))
    }else if(!elderVisit){
     floors.push([center-660,center-474,286],[center+474,center+660,286],
                 [center-408,center-178,435],[center+178,center+408,435])
@@ -2968,7 +3005,7 @@ function visitTick(){
   // Preserve the official sanctuary raid's existing scaling.
   const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1)
   visit.power=visit.balance?visit.balance.volley:damage*(1+.35*form)
-  const x=visit.center+160,hp=visit.balance?visit.balance.bossHP:Math.max(4800,Math.ceil(visit.power*560));
+  const x=visit.center+160,hp=visit.balance?visit.balance.bossHP:Math.max(1200,Math.ceil(Math.max(4800,visit.power*560)*duelDifficulty().hp));
   visit.boss={visit:3,x,start:x,y:584,f:p.floor,i:4,hp,max:hp,dir:-1,hit:0,next:t+3.36,...(!sanctuary?{born:t}:{})};
   if(!sanctuary)foes.push(visit.boss);spawnVisitWave(visit)
   hiddenLocation(visit,true)
@@ -2985,17 +3022,33 @@ function visitTick(){
   }
   const targets=foes.filter(e=>e.hp>0)
   const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
+  raidPartyAssign(w,targets)
+  const spots=[]
   w.party.forEach((a,i)=>{
-   if(!a.hp||!targets.length)return
-   const e=targets.filter(eligible).sort((u,v)=>targetDistance(u,a.x,a.y)-targetDistance(v,a.x,a.y))[0];if(!e)return
-   const deck=e.f||floors[0],dx=e.x-a.x;a.dir=Math.sign(dx)||a.dir
-   let goal=clamp(e.x-(Math.sign(dx)||1)*(giant(e)?giantBounds(e).half*.65+35:60+i*17),deck[0]+20,deck[1]-20)
+   if(!a.hp||!a.target||!eligible(a.target))return
+   const e=a.target,spot=raidPartyPosition(a,e,w,spots);spots.push(spot)
+   let goal=spot.x,deck=spot.deck
    const s=w.spell
-   if(s&&a.seenSpell!==s){a.seenSpell=s;a.evade=Math.random()<a.dodge;a.evadeDir=a.x<w.boss.x?-1:1}
-   if(s&&a.evade&&t<s.at+.25){goal=clamp(a.x+a.evadeDir*260,w.left+20,w.right-20)}
+   if(s&&a.seenSpell!==s){
+    a.seenSpell=s
+    const threatened=s.wave?a.y>532:s.xs.some(x=>Math.abs(a.x-x)<(s.slam?160:105))&&Math.abs(a.y-s.y)<110
+    a.evade=threatened&&Math.random()<a.dodge
+    const hazard=s.xs.slice().sort((u,v)=>Math.abs(a.x-u)-Math.abs(a.x-v))[0]
+    a.evadeDir=Math.sign(a.x-hazard)||([-1,1,1][i]);a.evadeAt=t+(.08+i*.12)
+    a.evadeGoal=clamp(a.x+a.evadeDir*(155+i*35),w.left+25,w.right-25)
+   }
+   const avoiding=s&&a.evade&&t>=a.evadeAt&&t<s.at+.35
+   if(avoiding){
+    deck=a.f||floors[0];goal=a.evadeGoal
+    if(s.wave&&deck===floors[0]){
+     const refuge=floors.slice(1).filter(f=>Math.abs(clamp(a.x,f[0],f[1])-a.x)<225).sort((u,v)=>Math.abs(clamp(a.x,u[0],u[1])-a.x)-Math.abs(clamp(a.x,v[0],v[1])-a.x))[0]
+     if(refuge){deck=refuge;goal=clamp(a.x,deck[0]+24,deck[1]-24)}
+    }
+   }
+   a.dir=Math.sign(goal-a.x)||Math.sign(e.x-a.x)||a.dir
    visitNavigate(a,goal,deck,dt,a.speed)
-   if(!a.jump&&t>=a.next&&targetDistance(e,a.x,a.y)<145&&!(s&&a.evade&&t<s.at)){
-    a.next=t+a.interval;a.fire=t;a.tx=e.x;a.ty=giant(e)?clamp(a.y-32,giantBounds(e).top,e.y-26):e.y-32
+   if(!a.jump&&t>=a.next&&targetDistance(e,a.x,a.y)<145&&!avoiding){
+    a.dir=Math.sign(e.x-a.x)||a.dir;a.next=t+a.interval*(.87+Math.random()*.25);a.fire=t;a.tx=e.x;a.ty=giant(e)?clamp(a.y-32,giantBounds(e).top,e.y-26):e.y-32
     hitFoe(e,Math.ceil(w.power*a.power*(.85+Math.random()*.3)),true)
    }
   })
@@ -3051,7 +3104,7 @@ function touchGiant(e){
  const b=giantBounds(e),player=heroDisplayWidth()
  if(p.y<b.top||p.y-player*.8>=b.bottom||Math.abs(p.x-e.x)>b.half+player*.32)return
  e.contactFX=t;battleSound('enemy',e)
- receiveHit(visitIncoming(e,9));p.hit=t+.95
+ receiveHit(visitIncoming(e,9));p.hit=t+(sanctuary?duelDifficulty().grace:.95)
 }
 function visitNavigate(a,goal,deck,dt,speed){
  const w=visit;deck=deck||floors[0];goal=clamp(goal,w.left+20,w.right-20)
@@ -3090,7 +3143,7 @@ function visitMove(e,dt){
   }
  }
  if(e.wind&&t>=e.wind){
-  e.wind=0;e.next=t+(k===3?1.55:2.4);battleSound('enemy',e)
+  e.wind=0;e.next=t+(k===3?1.55:2.4)*(sanctuary?duelDifficulty().tempo:1);battleSound('enemy',e)
   const radius=k===3?124:64
   pulse(e.tx,e.ty-12,radius,elderVisit?'#a6ff58':'#c1f6ff')
   if(k===(elderVisit?2:1))e.rush=t+.35
@@ -4237,7 +4290,7 @@ function draw(){bars.length=0;plates.length=0
   c.save()
   if(!a.hp){c.filter='grayscale(1)';c.globalAlpha=.55}else if(Math.abs(a.x-p.x)<width&&Math.abs(a.y-p.y)<width)c.globalAlpha=.65
   if(!a.jump)shade(a.x,a.y,width,0)
-  sprite(1,a.x,a.y,width,a.dir);c.restore();c.save();c.fillStyle='#112822';c.fillRect(a.x-23,a.y-width-10,46,5);c.fillStyle=a.hp?'#81d5a7':'#838b87';c.fillRect(a.x-23,a.y-width-10,46*a.hp/a.max,5);c.textAlign='center';c.font='700 10px Pretendard,system-ui';c.fillStyle='#f5e5b8';c.fillText(a.hp?a.name:'전투 불능',a.x,a.y+12);c.restore()
+  sprite(1,a.x,a.y,width,a.dir);c.restore();c.save();c.fillStyle='#112822';c.fillRect(a.x-23,a.y-width-10,46,5);c.fillStyle=a.hp?'#81d5a7':'#838b87';c.fillRect(a.x-23,a.y-width-10,46*a.hp/a.max,5);c.restore()
   if(t-a.fire<.38){
    const q=(t-a.fire)/.38
    c.drawImage(visitArt[6],a.x+(a.tx-a.x)*q-26,a.y-32+(a.ty-a.y+32)*q-26,52,52)
