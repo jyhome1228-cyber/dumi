@@ -303,7 +303,7 @@
  const serial=id=>String(id).padStart(2,'0');
  function card(g,compact){
   const [region]=archive[g.id],n=qty(rec(),g.id);
-  const src=+g.id<36?'/assets/raid-art/'+g.id+'.webp':'/v2/teator'+g.id+'/8.webp';
+  const src='/assets/raid-art/'+g.id+'.webp';
   return `<button type="button" class="raid-card ${g.rarity.toLowerCase()} ${n?'owned':'unowned'} ${compact?'compact':'portrait'}" data-card="${g.id}" aria-label="${esc(g.name)} ${compact?'카드 상세':'일러스트 확대'}">
    <span class="raid-card-frame">
     <span class="raid-card-top"><i>${g.rarity}</i><b>${esc(g.name)}</b><em>✦</em></span>
