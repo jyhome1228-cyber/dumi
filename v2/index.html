@@ -490,6 +490,19 @@ body.mobile-battle>#mobileAuto{grid-template-columns:minmax(0,2fr) minmax(0,1.15
 body.mobile-battle>#mobileAuto .auto-skills{grid-column:1;grid-row:1}
 body.mobile-battle>#mobileAuto #huntAuto{grid-column:2;grid-row:1}
 body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gradient(#36764c,#12603f);border-color:#e6d69b}
+/* Reserve separate hit areas for jump, equipped ultimate and basic attack. */
+body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot.unarmed{display:none!important}
+@media(orientation:landscape){
+ body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{right:calc(clamp(44px,14dvh,58px) + 9px);width:clamp(44px,14dvh,58px);height:clamp(44px,14dvh,58px);bottom:calc(var(--control-size) + 12px)}
+}
+@media(orientation:portrait){
+ body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{right:calc(var(--control-size) + clamp(48px,13.8vw,64px) + 16px);bottom:calc((var(--control-size) - 48px)/2);width:48px;height:48px}
+}
+@media(min-width:1061px) and (max-width:1450px){
+ body:not(.mobile-battle)>#guide{font-size:11px;padding:5px 6px;left:calc(50% - 45px)}
+ body:not(.mobile-battle)>#guide span{margin:2px}
+ body:not(.mobile-battle)>#guide kbd{padding:2px 3px}
+}
 </style><section hidden><h2></h2><p></p><button class="on" id="again">다시 도전</button> <button id="back">던전 선택</button></section>
 <script>
 (function(){
@@ -2593,8 +2606,8 @@ function spawnVisitWave(w){
   const k=sanctuary?[1,2,4][j%3]:(w.spawned+j)%2+1,side=j%2===0?-1:1;
   const x=clamp(w.center+side*(185+Math.floor(j/2)*115),w.center-440,w.center+440);
   const hp=Math.ceil(w.power*(k+2)*(elderVisit?1.65:1));
-  const deck=sanctuary&&j>=2?floors[[1,6,2,4][j-2]]:floors[0]
-  const spawnX=deck===floors[0]?x:(deck[0]+deck[1])/2
+  const deck=sanctuary&&j>=2?floors[[3,5,2,4][j-2]]:floors[0]
+  const spawnX=deck===floors[0]?(sanctuary?w.center+side*285:x):(deck[0]+deck[1])/2
   foes.push({visit:k,x:spawnX,start:spawnX,y:deck[2],f:deck,i:k===4?4:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
  }
  w.spawned+=n;w.wave++;w.nextWave=Infinity;
@@ -2900,8 +2913,20 @@ function visitTick(){
     a.x=j.x+(j.end-j.x)*q;a.y=j.from+(j.to-j.from)*q-340*q*(1-q)
     if(q===1)a.jump=null
    }else{
-    a.x+=clamp(goal-a.x,-dt*185,dt*185)
+    a.x+=clamp(goal-a.x,-dt*155,dt*155)
     if(deck===floors[0]||a.x<deck[0]||a.x>deck[1])a.y=Math.min(584,a.y+dt*450)
+   }
+   if(!a.jump){
+    const f=a.y===584?floors[0]:deck
+    let desired=a.x
+    for(const other of [p,...w.party.slice(0,i),...targets]){
+     const gap=desired-other.x
+     if(Math.abs(a.y-other.y)>42||Math.abs(gap)>=72)continue
+     const side=Math.sign(gap)||1
+     const candidate=other.x+side*72
+     desired=candidate<f[0]+22||candidate>f[1]-22?other.x-side*72:candidate
+    }
+    a.x=clamp(a.x+clamp(desired-a.x,-dt*270,dt*270),Math.max(w.center-640,f[0]+20),Math.min(w.center+640,f[1]-20))
    }
    if(t>=a.next&&Math.abs(dx)<275&&e.hp>1){
     a.next=t+1.65;a.fire=t;a.tx=e.x;a.ty=e.y-32
@@ -2956,6 +2981,7 @@ function visitMove(e,dt){
   return
  }
  if(sanctuary&&e.f!==floors[0]&&!e.falling){
+  if(Math.abs(d)<64&&Math.abs(p.y-e.y)<55)e.dir=-e.dir
   e.x=clamp(e.x+e.dir*dt*52,e.f[0]+25,e.f[1]-25)
   if(t>=e.next&&Math.abs(d)<290&&Math.abs(p.y-e.y)>80){
    e.f=floors[0];e.falling=1
@@ -2972,6 +2998,9 @@ function visitMove(e,dt){
  else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
  e.x=clamp(e.x,visit.center-470,visit.center+470)
  if(k!==3){
+  if(!e.wind&&!(e.rush>t)&&Math.abs(p.y-e.y)<55&&Math.abs(d)<66){
+   e.x-=Math.sign(d||e.dir)*Math.min(66-Math.abs(d),dt*225)
+  }
   for(const other of foes){
    if(other===e||other.hp<=0||other.visit===3||Math.abs(other.y-e.y)>50)continue
    const gap=e.x-other.x
@@ -3012,12 +3041,16 @@ function visitBackground(){
   const map=visitArt[0]
   const paintMap=()=>{
    c.drawImage(map,x,y,1344,756)
-   if(y>0){c.save();c.translate(0,2*y);c.scale(1,-1);c.drawImage(map,x,y,1344,756);c.restore()}
+   if(y>0){
+    const sky=Math.min(235,Math.ceil(y*map.height/756))
+    c.save();c.translate(0,y);c.scale(1,-1);c.drawImage(map,0,0,map.width,sky,x,0,1344,y);c.restore()
+   }
    if(y+756<H){c.save();c.translate(0,2*(y+756));c.scale(1,-1);c.drawImage(map,x,y,1344,756);c.restore()}
   }
   paintMap()
   // Extend only scenery beyond the playable edges on wide screens.
   for(const edge of [x,x+1344]){
+   if(edge<=0||edge>=W)continue
    c.save();c.translate(edge*2,0);c.scale(-1,1);paintMap();c.restore()
   }
   return
@@ -3098,12 +3131,30 @@ function visitDraw(e){
  if(k!==3){
   let top=e.y-h-14
   for(const [x,y] of bars)if(Math.abs(e.x-x)<58&&Math.abs(top-y)<14)top=y-14
-  bars.push([e.x,top]);gauge(e,top)
+  const screenX=e.x-cam,screenY=top-camY
+  if(!mobileBattle||!hudRects?.slice(8).some(r=>r&&screenX+28>r.l&&screenX-28<r.r&&screenY+10>r.t&&screenY-4<r.b)){
+   bars.push([e.x,top]);gauge(e,top)
+  }
  }
 }
 
 const retiring=new Set()
 let stationaryMPSeconds=0
+// Reframe immediately on rotation. Leave room for the HUD above a jumping player.
+function followField(dt,snap=false){
+ const portrait=W<H, lead=mobileBattle?(portrait?.50:p.dir<0?.62:.38):.37
+ const goalY=visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
+ const scale=H/Math.max(1,canvas.clientHeight)
+ const inset=mobileBattle?(portrait?164:canvas.clientWidth<=740?142:102):Math.max(110,146*scale)
+ const safeTop=visit?Math.min(H*.52,heroDisplayWidth()+inset*scale):mobileBattle?H*.17:114
+ camY=Math.min(snap?goalY:camY+(goalY-camY)*(1-Math.exp(-dt*12)),p.y-safeTop)
+ const target=p.x-W*lead
+ cam=clamp(snap?target:cam+(target-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
+ if(visit&&(sanctuary||!elderVisit)){
+  const half=Math.max(W/2,672)
+  cam=clamp(cam,visit.center-half,visit.center+half-W)
+ }
+}
 function step(dt){
  if(advanceHidden(dt))return
  if(retiring.size)for(const e of retiring){
@@ -3152,13 +3203,8 @@ function step(dt){
    for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
- if((sanctuary||!elderVisit)&&visit)p.x=clamp(p.x,visit.center-637,visit.center+637);else if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
- const cameraY=visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
- camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
- camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
- const portrait=innerHeight>innerWidth
- const lead=mobileBattle?(portrait?.50:p.dir<0?.62:.38):.37
- cam=clamp(cam+(p.x-W*lead-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
+ if((sanctuary||!elderVisit)&&visit)p.x=clamp(p.x,visit.center-565,visit.center+565);else if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
+ followField(dt)
  const inRange=e=>eligible(e)&&Math.abs(e.x-p.x)<reach+(e.i>=5?39:0)&&Math.abs(p.y-e.y)<110
  const near=foes.reduce((n,e)=>inRange(e)&&(!n||Math.abs(e.x-p.x)<Math.abs(n.x-p.x))?e:n,null)
  if(p.hp>0&&!p.diving&&!(p.still>t)&&t>=p.next&&(p.buffer>t||keys.has('KeyD')||attackPointer!==null||(autoHunt&&near&&joyPointer===null&&!has('Left')&&!has('Right')))){
@@ -3953,7 +3999,7 @@ const plates=[],guideEl=$('#guide')
 let hudRects,guideUntil=0,hudSampleAt=-Infinity
 function nameBounds(){
  const scale=H/Math.max(1,canvas.clientHeight)
- return ['#guide','#skills','#vitals','footer div:first-child','footer div:last-child','#mobileStick','#mobileJump','#mobileAuto','nav','aside','#chief'].map(s=>{
+ return ['#guide','#skills','#vitals','footer div:first-child','footer div:last-child','#mobileStick','#mobileJump','#mobileAuto','nav','aside','#chief','#routeHint','#skills .ultimate-slot'].map(s=>{
   const box=$(s)?.getBoundingClientRect()
   return box?.width&&box.height?{l:box.left*scale,r:box.right*scale,t:box.top*scale,b:box.bottom*scale}:null
  })
@@ -3973,6 +4019,7 @@ function drawMonsterNames(){
   const w=Math.ceil(c.measureText(name).width)+(rank?38:19)*unit
   let x=clamp(e.x,cam+w/2+3,cam+W-w/2-3)
   let y=foot+5*unit
+  if(mobileBattle&&e.visit&&(foot-camY<10||foot-camY>H||e.x<cam+12||e.x>cam+W-12))continue
   const intersects=b=>b&&x+w/2>cam+b.l-3&&x-w/2<cam+b.r+3&&y+h>camY+b.t-3&&y<camY+b.b+3
   for(let lane=0;lane<=occupied.length;lane++){
    for(const b of hudRects.slice(1,mobileBattle?undefined:5))if(intersects(b)){
@@ -3986,6 +4033,7 @@ function drawMonsterNames(){
    else y=hit.y+hit.h+3
   }
   if(mobileBattle){x=clamp(x,cam+w/2+3,cam+W-w/2-3);y=clamp(y,camY+3,camY+H-h-3)}
+  if(mobileBattle&&e.visit&&hudRects.slice(1).some(intersects))continue
    if(intersects(hudRects[0]))guideUntil=t+.55
   occupied.push({x,y,w,h})
   const ink=['#fffbee','#9bffeb','#ffe292'][rank]
@@ -4015,7 +4063,10 @@ function mobileFootRatio(){
 window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
 let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
- if(pendingRenderResize){pendingRenderResize=false;resize()}
+ if(pendingRenderResize){
+  pendingRenderResize=false;const oldW=W,oldH=H;resize()
+  if(oldW!==W||oldH!==H){mobileHudAt=-Infinity;hudRects=null;followField(0,true)}
+ }
  if(visit||visitFade){c.fillStyle=elderVisit?'#204a38':'#1b3856';c.fillRect(0,0,W,H)}
  // Changing the backing size clears the canvas. Restore density before painting the field.
  if(!visit&&visitFade&&visitFade<=t){
@@ -4105,7 +4156,10 @@ function draw(){bars.length=0;plates.length=0
 
  if(sanctuary&&visit&&!hiddenScene)for(const a of visit.party){
   const width=heroDisplayWidth()
-  shade(a.x,a.y,width,0);sprite(1,a.x,a.y,width,a.dir)
+  c.save()
+  if(Math.abs(a.x-p.x)<width&&Math.abs(a.y-p.y)<width)c.globalAlpha=.48
+  if(!a.jump)shade(a.x,a.y,width,0)
+  sprite(1,a.x,a.y,width,a.dir);c.restore()
   if(t-a.fire<.38){
    const q=(t-a.fire)/.38
    c.drawImage(visitArt[6],a.x+(a.tx-a.x)*q-26,a.y-32+(a.ty-a.y+32)*q-26,52,52)
