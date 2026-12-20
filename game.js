@@ -2095,7 +2095,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const scrolls=window.forestAlbum?.inventory()||[]
    const trophies=DumiMarket.bossItems().filter(o=>o.boss>=6&&o.boss<=20)
    const treasure=window.DumiTreasure
-   const pieces=Array.from({length:36},(_,id)=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)
+   const pieces=DumiGuardians.materialInventory(records)
    const key=JSON.stringify([scrolls,records.fieldBag,pieces.map(g=>[g.id,g.pieces])])
    if(stamp===key)return
    stamp=key;items=[...scrolls]
@@ -2107,7 +2107,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const i='rareGem'+j,n=records.fieldBag?.[i]||0
     if(n>0)items.push({i,n,gem:j,group:'보석',name:treasure.names[j],art:treasure.art[j],desc:'개당 '+fmt(treasure.prices[j])+' BP'})
    }
-   for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.art})
+   for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.materialArt})
    tab(current)
   }
   function tab(group){

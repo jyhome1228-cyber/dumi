@@ -53,6 +53,15 @@ const DumiGuardians=(()=>{
   }
   return {attack,defense}
  }
+ // Item icons are independent of the guardian portrait and stable across UI surfaces.
+ function materialArt(key){
+  const id=String(key);
+  if(!catalog.has(id))return null;
+  return /^\d+$/.test(id)&&+id>=6&&+id<=20?'assets/rewards/'+id+'.webp':'assets/guardian-materials/'+id+'.webp';
+ }
+ function materialInventory(r){
+  return [...catalog.keys()].map(id=>info(r,id)).filter(g=>g.pieces>0);
+ }
  function info(r,key){
   const id=String(key),row=catalog.get(id);if(!row)return null;
   const [skill,type,hiddenName,color]=row,c=hiddenName?null:+id>20?newMaps[id]:DumiExpansion.byStage(+id);
@@ -61,7 +70,7 @@ const DumiGuardians=(()=>{
   const growth=DumiGrowth.read(r,id,wins);
   const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3+Math.floor(growth.bond/20);
   const desc={strike:'단일 대상 피해 '+power,heal:'피해 '+power+' · 체력 4 회복',ice:'피해 '+power+' · 일반 적 1초 빙결',burst:'주변 최대 4마리에게 피해 '+power,chain:'최대 3마리에게 연쇄 피해 '+power}[type];
-  return {...growth,id,material:materials[id],name:+id<6?["듀포레온","듀실바론","듀미르엘","듀아우렐","듀아리아","듀루나리스"][+id]:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
+  return {...growth,id,material:materials[id],materialArt:materialArt(id),name:+id<6?["듀포레온","듀실바론","듀미르엘","듀아우렐","듀아리아","듀루나리스"][+id]:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
    art:fieldBossArt(id)||(id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp')}
  }
  // Reuse the saved summonBoss slot; collection bonuses are independent of equipment.
@@ -93,12 +102,12 @@ const DumiGuardians=(()=>{
    const max=g.level>=10
    return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>Lv.'+g.level+' · 수집 효과 ×'+DumiGrowth.multiplier(g.level)+'</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress><div class="relic-rate">Lv.5 효과 ×2　·　Lv.10 효과 ×4</div>'+(max?'<small>최대 효과 적용 중</small>':'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+g.material+' 1개 사용 · Lv.'+g.level+' → Lv.'+(g.level+1)+'</button>')+'<small role="status"></small>'+draw+'</div>'
   }
-  if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small>'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
+  if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small><img class="material-mini" src="'+g.materialArt+'" alt="">'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
    <small>${resultText(g)||'수호자 수집'}</small><b>${g.name}${g.owned?' · '+perk(g.id,g.level)+' 적용 중':''}</b>
-   <span><img class="material-mini" src="${(+g.id<6||+g.id>20)?g.art:rewardIcon(g.id)}" alt="">${g.material} ${g.pieces} / ${g.need}</span><progress max="${g.need}" value="${g.pieces}" aria-label="${g.material}"></progress>
+   <span><img class="material-mini" src="${g.materialArt}" alt="">${g.material} ${g.pieces} / ${g.need}</span><progress max="${g.need}" value="${g.pieces}" aria-label="${g.material}"></progress>
    <span>${hint}</span></div>${draw||follow?'<div class="draw-actions">'+draw+follow+'</div>':''}</div>`
  }
  function reward(r,id,hidden=false){
@@ -111,7 +120,7 @@ const DumiGuardians=(()=>{
    !item&&!miss?perk(g.id,g.level)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
    miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
-  const loot=kind==='piece'&&(+g.id<6||+g.id>20)?g.art:rewardIcon(kind==='piece'?g.id:'soul');
+  const loot=kind==='piece'?g.materialArt:rewardIcon('soul');
   const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
@@ -416,5 +425,5 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   r.theDragonOwned--;return true
  }
- return {reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,ultimate,description,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {materialArt,materialInventory,reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,ultimate,description,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();
