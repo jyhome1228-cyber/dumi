@@ -89,6 +89,24 @@ function mountHiddenEventBoard(root,signal){
  const style=document.createElement('style')
  style.textContent=`
  .view>header .hidden-events{position:absolute;right:0;top:calc(100% + 8px);z-index:6;display:grid;gap:4px;width:211px;max-width:90vw;height:auto;padding:9px 11px;border:1px solid #c9ab68;border-radius:12px;background:linear-gradient(115deg,#174c3ef7,#082d28f5);box-shadow:0 4px 13px #001e2066;pointer-events:auto;text-align:left;touch-action:manipulation}
+ .view>header .boss-raid-entry{position:absolute;right:0;top:calc(100% + 145px);z-index:6;display:grid;gap:4px;width:211px;max-width:90vw;height:auto;min-height:92px;padding:9px 11px;border:1px solid #62cbb8;border-radius:12px;background:linear-gradient(115deg,#174c3ef7,#082d28f5);box-shadow:0 4px 13px #001e2066;pointer-events:auto;text-align:left;touch-action:manipulation}
+ .boss-raid-entry .raid-entry-title{display:flex;align-items:center;gap:7px;color:#ffe7a3;font-size:14px;font-weight:850}
+ .boss-raid-entry .raid-entry-title:before{content:"";width:7px;height:7px;border-radius:50%;background:#84ffbe;box-shadow:0 0 7px #5ced9f}
+ .boss-raid-entry .raid-entry-title:after{content:"›";font:700 19px/1 system-ui;margin-left:auto}
+ .boss-raid-entry small{display:block;color:#fff1ce;font-size:12px;font-weight:750;line-height:1.3}
+ .boss-raid-entry .raid-entry-action{display:none}
+ .boss-raid-entry:hover{border-color:#ffe497;background-color:#215c47}
+ #bossRaidRecruit{box-sizing:border-box;width:min(440px,92vw);padding:22px;border:2px solid #c9ab68;border-radius:18px;background:linear-gradient(145deg,#185243,#082d27);color:#fff4d5;text-align:center;font:700 15px/1.5 Pretendard,system-ui,sans-serif;box-shadow:0 15px 45px #001b18aa}
+ #bossRaidRecruit::backdrop{background:#001d1acc}
+ #bossRaidRecruit h3{margin:0 0 7px;color:#ffe6a4;font-size:23px}
+ #bossRaidRecruit .recruit-status{color:#9ff0d8;font-size:19px;font-weight:900}
+ #bossRaidRecruit .recruit-team{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+ #bossRaidRecruit .recruit-member{padding:9px 3px;border:1px solid #547e70;border-radius:10px;background:#0b352f;color:#a9c9bb;font-size:11px;opacity:.35;transition:.25s}
+ #bossRaidRecruit .recruit-member.active{opacity:1;border-color:#dfc783;color:#fff0be;background:#185c4b;box-shadow:0 0 14px #54d8bd33}
+ #bossRaidRecruit .recruit-member img{display:block;width:42px;height:42px;object-fit:contain;margin:0 auto 5px}
+ #bossRaidRecruit .recruit-progress{height:8px;border-radius:9px;background:#031d1a;overflow:hidden}
+ #bossRaidRecruit .recruit-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#4acdb7,#d5d18c);transition:width .4s}
+ @media(max-width:900px),(max-height:650px){.view>header .boss-raid-entry{top:calc(100% + 92px);width:190px;min-height:78px;padding:7px 9px}.boss-raid-entry .raid-entry-title{font-size:12px}.boss-raid-entry small{font-size:10px}}
  .hidden-events .ev-caption,.hidden-events .ev-row{display:flex;align-items:center;gap:7px;line-height:1.2}
  .hidden-events .ev-caption{font-size:14px;font-weight:850;color:#ffe7a3}
  .ev-caption:before{content:"";width:7px;height:7px;border-radius:50%;background:#84ffbe;box-shadow:0 0 7px #5ced9f}
@@ -106,11 +124,21 @@ function mountHiddenEventBoard(root,signal){
  trigger.type='button';trigger.className='hidden-events';trigger.setAttribute('aria-haspopup','dialog')
  panel.id='hiddenEventInfo';panel.setAttribute('aria-label','진행 중인 히든 이벤트')
  root.append(style);const header=root.querySelector('.view>header');header.append(trigger)
- const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>4인 AI 파티 · 듀엘의 수호자 · 최상위 도전</small><span class="raid-entry-action">레이드 정보 및 입장　›</span>';header.append(raidTrigger)
- const raidPanel=document.createElement('dialog');raidPanel.id='bossRaidInfo';raidPanel.innerHTML='<h3>듀엘의 수호자</h3><p>듀엘의 성역에서 플레이어 듀미와 동일한 모습의 AI 듀미 3마리가 함께 싸우는 4인 레이드입니다.</p><p>외부 파츠를 파괴한 뒤 중앙 코어를 공략하세요. 권장 레벨 60 · 레전드 난이도.</p><p>클리어 보상 120,000 BP · 수호의 원석 2% · 수호의 정령석 1%</p><button type="button" id="bossRaidStart">듀엘의 성역 입장</button><button type="button" class="close-raid">돌아가기</button>';root.append(raidPanel)
- raidTrigger.onclick=()=>{if(!raidPanel.open)raidPanel.showModal()}
- raidPanel.querySelector('.close-raid').onclick=()=>raidPanel.close()
- raidPanel.querySelector('#bossRaidStart').onclick=()=>{raidPanel.close();const start=window.startNativeRaid;if(typeof start!=='function'){alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')}
+ const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small>';header.append(raidTrigger)
+ const recruit=document.createElement('dialog');recruit.id='bossRaidRecruit';recruit.innerHTML='<h3>듀엘의 수호자</h3><div class="recruit-status">팀원 모집 중...</div><p>레이드에 참가할 듀미를 모으고 있어요.</p><div class="recruit-team">'+[0,1,2,3].map((v)=>'<div class="recruit-member"><img alt="" src="'+(window.DumiCollection?.image?.(records.selected,1)||'assets/dumi.webp')+'"><b>'+(v===0?'나':'듀미 대원 '+v)+'</b><div>'+(v===0?'플레이어':'참가 대기')+'</div></div>').join('')+'</div><div class="recruit-progress"><i></i></div>';root.append(recruit)
+ let recruitTimers=[];
+ function clearRecruitTimers(){recruitTimers.forEach(clearTimeout);recruitTimers=[]}
+ raidTrigger.onclick=()=>{
+  if(recruit.open)return;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent='팀원 모집 중...';
+  const members=[...recruit.querySelectorAll('.recruit-member')],bar=recruit.querySelector('.recruit-progress i');
+  members.forEach((m,i)=>{m.classList.toggle('active',i===0);m.lastElementChild.textContent=i===0?'참가 완료':'참가 대기'});
+  bar.style.width='25%';recruit.showModal();
+  for(let i=1;i<4;i++)recruitTimers.push(setTimeout(()=>{members[i].classList.add('active');members[i].lastElementChild.textContent='참가 완료';bar.style.width=((i+1)*25)+'%'},i*650));
+  recruitTimers.push(setTimeout(()=>{recruit.querySelector('.recruit-status').textContent='모집 완료!';recruit.querySelector('p').textContent='4명의 듀미가 모두 모였어요. 레이드를 시작합니다.'},2700));
+  recruitTimers.push(setTimeout(()=>{recruit.close();const start=window.startNativeRaid;if(typeof start!=='function'){alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
+ };
+ recruit.addEventListener('cancel',clearRecruitTimers);
+ recruit.addEventListener('close',clearRecruitTimers);
  function refresh(){
   const events=Date.now()<deadline?entries:entries.slice(0,1)
   trigger.innerHTML='<span class="ev-caption">진행 중인 히든 이벤트</span>'+events.map(([name,,,,,art])=>'<span class="ev-row"><img alt="" src="'+art+'">'+name+'<b>10%</b></span>').join('')
