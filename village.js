@@ -145,7 +145,7 @@ function mountHiddenEventBoard(root,signal){
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
   <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
   events.map(([name,period,seconds,reward,desc,art])=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong></div></div>').join('')+
-  '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>'+
+  '<p>보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요. 제한 시간 안에 보스를 잡아야 BP를 받을 수 있어요.</p>';
   panel.querySelector('.ev-head button').onclick=()=>panel.close()
 
   if(!panel.open){document.body.append(panel);panel.showModal()}
