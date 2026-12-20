@@ -493,7 +493,7 @@ body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gr
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='dugnesSharp2',requested=params.get('forest'),compatible=new Set(['teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='allMapScale80',requested=params.get('forest'),compatible=new Set(['teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -801,10 +801,10 @@ function afterBattle(){
 }
 function paintAlly(){
  if(!ally||t%25>=ally.duration||!allyImage.naturalWidth)return
- const x=p.x-58*p.dir,y=p.y-64+4*Math.sin(t*4),w=65*allyImage.naturalWidth/allyImage.naturalHeight
+ const x=p.x-58*.8*p.dir,y=p.y-64*.8+3.2*Math.sin(t*4),w=65*.8*allyImage.naturalWidth/allyImage.naturalHeight
  c.save()
  c.shadowColor=ally.lv>=10?'#ffce54':ally.lv>=7?'#cc91ff':'#7affd3';c.shadowBlur=ally.lv>=3?18:0
- c.drawImage(allyImage,x-w/2,y-33,w,65)
+ c.drawImage(allyImage,x-w/2,y-33*.8,w,65*.8)
  if(ally.lv>=7)for(let i=0;i<6;i++){const a=t*2+i*Math.PI/3;c.fillStyle=c.shadowColor;c.fillRect(x+42*Math.cos(a),y+32*Math.sin(a),3,3)}
  if(beam&&t-beam.at<.22){c.strokeStyle=c.shadowColor;c.lineWidth=ally.lv===10?6:3;c.beginPath();c.moveTo(x,y);c.lineTo(beam.x,beam.y);c.stroke()}
  c.restore()
@@ -3218,7 +3218,7 @@ if(zone)names[8]=zone.boss
 if(zone?.mid)names[5]=zone.mid.name
 zone?.mobs?.forEach((v,k)=>names[k+2]=v.name)
 const unitScale=.7,heroWidth=93*unitScale
-const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.55,Math.max(heroWidth,64*H/Math.max(1,canvas.clientHeight))):heroWidth
+const heroDisplayWidth=()=>.8*(mobileBattle?Math.min(heroWidth*1.55,Math.max(heroWidth,64*H/Math.max(1,canvas.clientHeight))):heroWidth)
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 // Starter mobs use the same visual scale as neighboring forest stages; keep boss art unchanged.
  if(routeId===0)Object.assign(widths,{2:76,3:100,4:104,5:150,8:268})
@@ -3313,11 +3313,11 @@ function drawEmber(e,im,w,h){
 function displayWidth(i){
  let base=widths[i]
  if((machine||moss)&&i<5){const im=art[i];if(im?.naturalWidth&&im?.naturalHeight)base=Math.min(base,(machine?[72,77,81]:[72,78,82])[i-2]*im.naturalWidth/im.naturalHeight)}
- if(!mobileBattle)return base
+ if(!mobileBattle)return base*.8
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
- if(i>=5)return Math.min(base,W*.82,H*.57*ratio)
- const minWidth=(machine?50:moss?54:76)*H/Math.max(1,canvas.clientHeight)
- return (machine||moss)?Math.min(Math.max(base*1.10,minWidth),base*1.35,W*.40):Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42)
+ if(i>=5)return .8*Math.min(base,W*.82,H*.57*ratio)
+ const minWidth=.8*(machine?50:moss?54:76)*H/Math.max(1,canvas.clientHeight)
+ return .8*((machine||moss)?Math.min(Math.max(base*1.10,minWidth),base*1.35,W*.40):Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42))
 }
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
