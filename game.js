@@ -1935,6 +1935,13 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
   setTimeout(()=>{if(abyssRun===a)finishNativeAbyss(true,reason,true)},2350);return;
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
+ if(a.kind==='duel'&&clear){
+  records.fieldBag??={};records.fieldSeen??={};
+  records.bp=Math.min(100000000,(records.bp||0)+120000);
+  if(Math.random()<.02)DumiRecords.addItem(records,'duel-guardian-ore',1);
+  if(Math.random()<.01)DumiRecords.addItem(records,'duel-guardian-spiritstone',1);
+  DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
+ }
  if(typeof resetRareField==='function')resetRareField();clearNativeAbyssObjects();if(a.kind){platforms.splice(0,platforms.length,...a.originalPlatforms);drawPlatforms();game.classList.remove('raid-native','raid-'+a.kind)}abyssRun=null;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});game.classList.remove('abyss-native');document.body.classList.remove('abyss-native-run');$('bossPhase3').hidden=false;$('count').previousElementSibling.textContent='수집';$('kills').previousElementSibling.textContent='처치';regionShown=-1;
  if(clear){DumiRecords.advance(records,20,a.difficulty);DumiRecords.save(gameStorage,records)}window.DumiAudio?.setChallenge('');show('ready');if(a.kind)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason,{bossDamage:a.bossDamage||0,minionPoints:a.kind==='liquid'?Math.floor(Math.min(a.kills,RAID.liquid.killGoal)*RAID.liquid.minionScore/RAID.liquid.killGoal):a.kills*10,damageTaken:a.damageTaken||0,rareRewards,difficulty:a.difficulty});else window.DumiChallenge.completeNativeAbyss(score,clear,reason,rareRewards,a.difficulty);
 }
