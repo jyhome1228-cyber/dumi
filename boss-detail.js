@@ -111,29 +111,44 @@
     "lore": "더듀미의 뿔에 모든 별빛이 모일 때 성역의 오래된 창조력이 깨어난다."
   }
 };
+ // The catalogue always shows original in-game monsters.
  const art=i=>'/assets/raid-art/'+i+'.webp';
  const dialog=document.createElement('dialog');
  dialog.className='boss-detail-dialog';
  dialog.setAttribute('aria-labelledby','boss-detail-title');
- dialog.innerHTML='<div class="boss-detail-shell"><div class="boss-detail-art"><button class="boss-detail-close" type="button" aria-label="닫기">×</button><img alt=""></div><div class="boss-detail-copy"><h2 id="boss-detail-title"></h2><p class="boss-detail-region"></p><p class="boss-detail-story"></p><section class="boss-detail-stats"><h3>속성</h3><p class="boss-detail-element"></p><h3>공격 패턴</h3><p class="boss-detail-attacks"></p><h3>고유 궁극기</h3><p class="boss-detail-ultimate"></p></section><p class="boss-detail-foot"></p></div></div>';
+ dialog.innerHTML=`
+  <button class="boss-detail-close" type="button" aria-label="닫기" autofocus>×</button>
+  <div class="boss-detail-shell">
+   <figure class="boss-detail-art"><img alt="" decoding="async"></figure>
+   <div class="boss-detail-copy">
+    <header class="boss-detail-heading"><p class="boss-detail-region"></p><h2 id="boss-detail-title"></h2></header>
+    <p class="boss-detail-story"></p>
+    <dl class="boss-detail-stats">
+     <div><dt>속성</dt><dd class="boss-detail-element"></dd></div>
+     <div><dt>공격 패턴</dt><dd class="boss-detail-attacks"></dd></div>
+     <div><dt>고유 궁극기</dt><dd class="boss-detail-ultimate"></dd></div>
+    </dl>
+    <p class="boss-detail-foot"></p>
+   </div>
+  </div>`;
  document.body.append(dialog);
  const close=()=>dialog.close();
  dialog.querySelector('.boss-detail-close').addEventListener('click',close);
  dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
+ let activeCard=null;
+ dialog.addEventListener('close',()=>{activeCard?.focus({preventScroll:true});activeCard=null});
  document.querySelectorAll('.boss-card[data-boss]').forEach(card=>{
   const d=entries[card.dataset.boss]; if(!d)return;
-  const wrap=card.querySelector('.boss-image'), thumb=wrap?.querySelector('img');
+  const thumb=card.querySelector('.boss-image img');
   const fallback=thumb?.getAttribute('src')||'';
-  if(thumb){
-   thumb.addEventListener('error',()=>{wrap.classList.remove('raid-illustrated');thumb.src=fallback},{once:true});
-   wrap.classList.add('raid-illustrated');
-   thumb.src=art(d.index);
-  }
   card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-haspopup','dialog');
   const open=()=>{
    const img=dialog.querySelector('.boss-detail-art img');
-   img.onerror=()=>{img.onerror=null;img.src=fallback}; img.alt=d.name; img.src=art(d.index);
+   img.alt=d.name+' 레이드 원화';
+   img.onerror=()=>{img.onerror=null;if(fallback)img.src=fallback;};
+   img.src=art(d.index);
    for(const [selector,value] of Object.entries({'h2':d.name,'.boss-detail-region':d.region,'.boss-detail-story':d.story,'.boss-detail-element':d.element,'.boss-detail-attacks':d.attacks,'.boss-detail-ultimate':d.ultimate,'.boss-detail-foot':d.lore}))dialog.querySelector(selector).textContent=value;
+   activeCard=card;
    if(!dialog.open)dialog.showModal();
   };
   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});

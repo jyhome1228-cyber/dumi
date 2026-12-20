@@ -1,2 +1,35 @@
-.boss-detail-dialog{width:min(920px,calc(100vw - 24px));max-width:none;max-height:92vh;padding:0;border:1px solid #c8ad70;border-radius:14px;background:#0c2a23;color:#eef4e7;box-shadow:0 24px 90px #000b}.boss-detail-dialog::backdrop{background:#03140fd9;backdrop-filter:blur(5px)}.boss-detail-shell{display:grid;grid-template-columns:minmax(260px,.92fr) minmax(0,1.08fr);gap:0;max-height:92vh;overflow:auto}.boss-detail-art{position:relative;min-height:580px;overflow:hidden;background:#f8f7ef;border-right:1px solid #b79c60}.boss-detail-art img{display:block;width:100%;height:100%;min-height:580px;object-fit:contain;background:#fff}.boss-detail-copy{padding:26px;display:flex;flex-direction:column;gap:16px}.boss-detail-kicker{color:#d8bd7b;font-size:10px;font-weight:850;letter-spacing:.16em}.boss-detail-copy h2{margin:0;color:#f4e4b4;font-size:30px}.boss-detail-region{margin:-8px 0 0;color:#b9d1c0;font-size:13px}.boss-detail-story{margin:0;color:#d5e1d7;font-size:14px;line-height:1.9}.boss-detail-stats{display:grid;gap:10px;padding:15px;border:1px solid #416959;border-radius:9px;background:#09241e}.boss-detail-stats h3{margin:0 0 2px;color:#f2d995;font-size:13px}.boss-detail-stats p{margin:0;color:#c5d8ca;font-size:13px;line-height:1.7}.boss-detail-close{position:absolute;z-index:2;top:12px;right:12px;width:40px;height:40px;border:1px solid #d0b46e;border-radius:7px;background:#10392f;color:#ffe7ae;font-size:24px;cursor:pointer}.boss-detail-foot{margin-top:auto;padding-top:12px;border-top:1px solid #496858;color:#9fbdad;font-size:11px;line-height:1.6}@media(max-width:680px){.boss-detail-shell{grid-template-columns:1fr}.boss-detail-art{min-height:0;height:min(58vh,430px);border-right:0;border-bottom:1px solid #b79c60}.boss-detail-art img{min-height:0;height:100%}.boss-detail-copy{padding:18px}.boss-detail-copy h2{font-size:24px}}
-.boss-card[role=button]{cursor:pointer}.boss-card[role=button]:focus-visible{outline:2px solid #b79c60;outline-offset:3px}.boss-image.raid-illustrated{background:#fff;overflow:hidden}.boss-image.raid-illustrated:before{background:transparent}.boss-image.raid-illustrated img{width:100%;height:100%;filter:none;object-fit:contain;padding:8px;box-sizing:border-box}.boss-card:hover .boss-image.raid-illustrated img{transform:none}.boss-detail-art{display:grid;place-items:center;background:#fff}.boss-detail-art img{max-width:100%;height:auto;min-height:0;object-fit:contain}.boss-detail-shell{align-items:stretch}@media(max-width:680px){.boss-detail-art img{height:100%;width:100%;min-height:0;object-fit:contain}}
+/* Boss archive: original monsters in the catalogue; concept art only in the detail dialog. */
+.boss-card[role=button]{cursor:pointer}
+.boss-card[role=button]:focus-visible{outline:2px solid #ad915a;outline-offset:3px}
+body:has(.boss-detail-dialog[open]){overflow:hidden}
+.boss-detail-dialog{box-sizing:border-box;width:min(1180px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);padding:0;border:1px solid #d9dfd5;border-radius:8px;background:#fff;color:#203d31;box-shadow:0 24px 90px #061e1b66;overflow:hidden}
+.boss-detail-dialog::backdrop{background:#0b211bc4;backdrop-filter:blur(5px)}
+.boss-detail-dialog[open]{animation:boss-detail-in .24s ease-out both}
+@keyframes boss-detail-in{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.boss-detail-shell{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);max-height:calc(100dvh - 50px);overflow:auto;overscroll-behavior:contain;align-items:stretch}
+.boss-detail-art{margin:0;min-width:0;min-height:420px;display:grid;place-items:center;background:#fff;padding:24px;box-sizing:border-box}
+.boss-detail-art img{width:100%;max-height:min(65dvh,600px);height:auto;object-fit:contain;display:block;min-width:0}
+.boss-detail-copy{box-sizing:border-box;min-width:0;align-self:stretch;padding:clamp(24px,3vw,44px);padding-top:58px;display:flex;flex-direction:column;justify-content:center;gap:20px;background:#f6f6f1;border-left:1px solid #e2e5dc}
+.boss-detail-heading{display:grid;gap:7px}
+.boss-detail-region{margin:0;font-size:13px;font-weight:650;color:#617c60;line-height:1.5}
+.boss-detail-copy h2{margin:0;font-size:clamp(28px,3vw,38px);line-height:1.12;letter-spacing:-.045em;color:#183b2e}
+.boss-detail-story,.boss-detail-foot{margin:0;font-size:14px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;color:#3c5044}
+.boss-detail-stats{margin:0;padding:0;border-top:1px solid #cdd7c9}
+.boss-detail-stats>div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid #dce2d8}
+.boss-detail-stats dt{font-size:13px;line-height:1.6;font-weight:700;color:#587458}
+.boss-detail-stats dd{margin:0;font-size:14px;line-height:1.6;font-weight:550;color:#203d31;word-break:keep-all;overflow-wrap:anywhere}
+.boss-detail-stats>div:last-child dd{font-weight:750;color:#765a26}
+.boss-detail-foot{font-size:13px;color:#617363;padding-left:13px;border-left:2px solid #b49a61}
+.boss-detail-close{position:absolute;z-index:3;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #d2d9ce;border-radius:50%;background:#fff;color:#203d31;font:400 27px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #1c392017}
+.boss-detail-close:hover{background:#16382c;border-color:#16382c;color:#fff}
+.boss-detail-close:focus-visible{outline:2px solid #ad915a;outline-offset:2px}
+@media(max-width:760px){
+ .boss-detail-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+ .boss-detail-shell{grid-template-columns:1fr;max-height:calc(100dvh - 22px)}
+ .boss-detail-art{min-height:0;padding:25px 14px 12px;min-width:0}
+ .boss-detail-art img{max-height:42dvh;max-width:560px;width:100%;height:auto}
+ .boss-detail-copy{padding:22px 20px 25px;gap:15px;border-left:0;border-top:1px solid #e2e5dc}
+ .boss-detail-copy h2{font-size:29px}
+ .boss-detail-close{top:8px;right:8px;width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){.boss-detail-dialog[open]{animation:none}}
