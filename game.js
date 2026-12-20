@@ -174,7 +174,7 @@ const careerLore=[
  {title:'숲의 작은 씨앗',story:'거목 아래 태어난 작은 듀미. 사라진 숲의 빛을 되찾기 위해 처음으로 마을 밖을 향한다.',strength:'기본 조작과 전투를 익히며 안정적으로 성장',skills:['리프 샷','그린 웨이브','새싹의 숨결'],desc:['잎사귀 1발 발사','반경 250px · 최대 3마리 공격','최대 HP 25% 회복']},
  {title:'깨어난 숲의 힘',story:'모험에서 만난 정령들이 듀미에게 새 힘을 건넨다. 두 갈래 잎의 마법으로 동료들을 지키기 시작한다.',strength:'강화 공격과 속박, 추가 회복으로 사냥 효율 향상',skills:['트윈 리프','바인 버스트','블루밍'],desc:['두 잎을 모아 강화 1타','반경 350px · 최대 5마리 · 2연타 · 일반 몬스터 1초 속박','HP 30% 회복 · 3초 뒤 10% 추가 회복']},
  {title:'에메랄드의 수호자',story:'고대 숲의 기억을 밝힌 튜미는 수정의 힘을 받아들인다. 이제 숲을 위협하는 거대한 수호자에게도 맞설 수 있다.',strength:'넓은 범위 공격과 보호막으로 강력한 적에 대응',skills:['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],desc:['기본 공격 2연타 · 최대 4마리','반경 480px · 최대 8마리 · 4연타','HP 40% 회복 · 5초간 HP 15% 보호막']},
- {title:'세계수의 계승자',story:'모든 숲의 빛을 이어받은 듀미크. 오래된 세계수의 의지와 함께 시간의 끝에 숨은 비밀을 찾아 나선다.',strength:'최종 전직 · 가장 넓은 타격 범위와 강력한 생존력',skills:['디바인 리프','월드 트리','이터널 블룸'],desc:['기본 공격 3연타 · 최대 4마리','반경 650px · 최대 12마리 · 6연타','HP 50% 회복 · 2초간 피해 보호']}
+ {title:'듀엘의 계승',story:'모든 숲의 빛을 이어받은 듀미크. 듀엘의 의지와 함께 시간의 끝에 숨은 비밀을 찾아 나선다.',strength:'최종 전직 · 가장 넓은 타격 범위와 강력한 생존력',skills:['디바인 리프','듀엘의 계승','이터널 블룸'],desc:['기본 공격 3연타 · 최대 4마리','반경 650px · 최대 12마리 · 6연타','HP 50% 회복 · 2초간 피해 보호']}
 ];
 function careerDetail(i){
  const v=careerLore[i];
@@ -1326,7 +1326,7 @@ function launchForest(){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=811&groveFight=811&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=811&groveFight=811&duelName=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:seriesAttack(records)+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1703,7 +1703,7 @@ function renderHelp(){
  const elite=DumiCollection.all.find(c=>c.hidden);
  const tabs=[
  ['controls','조작 방법',()=>section('이동',keys([['← →','좌우 이동',''],['↑ / Z','점프',''],['Space','공중 점프',''],['↓ + Space','아래층 이동',''],['Shift','돌진',''],['S','내려찍기','']]))+section('전투',keys([['D','일반 공격',''],['F','보스 궁극기',''],['E','회복',''],['I','보관함','']]))],
- ['skills','스킬',()=>section('던전 전직 스킬 · D / 자동 / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 월드 트리 · 이터널 블룸']]))],
+ ['skills','스킬',()=>section('던전 전직 스킬 · D / 자동 / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 듀엘의 계승 · 이터널 블룸']]))],
  ['combat','마을 의뢰',()=>section('의뢰 게시판',list([['첫 모험','초보자의 숲에서 한 번 모험하고 마을에서 보상을 받으세요.'],['던전 의뢰','의뢰를 수락한 뒤 퀘스트 하러 가기를 눌러 지정된 던전을 클리어하세요.'],['특수 의뢰','지정된 던전과 난이도에서 승리하거나 쓰러지면 인정됩니다. 중간에 나가면 다시 도전하세요.']]))],
  ['items','아이템 · 수집',()=>section('모험 보상',list([['보관함','I를 눌러 이번 모험에서 모은 아이템을 확인하세요.'],['수호자','보스 도감에서 수호자별 수집 현황을 확인하세요.'],['조합','모은 재료와 BP로 장비를 만들고 강화하세요.']]))],
  ['rewards','보상',()=>section('매일 접속 보상','<div class="help122-reward"><b>30분마다 1회</b><strong>하루 최대 4회</strong><span>1회당 200 BP</span></div>'+list([['누적 접속 120분','30 · 60 · 90 · 120분마다 한 번씩 수령할 수 있어요.'],['하루 최대 보상','800 BP'],['수령 방법','로그인 후 선물함에서 수령. 한국 시간 매일 00:00 초기화.'],['오늘의 선물','별도로 매일 200 BP 지급.']]))]
