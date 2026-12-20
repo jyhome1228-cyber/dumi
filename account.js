@@ -22,17 +22,20 @@ async function isDungeonTester(user){
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===dungeonTesterHash;
  }catch{return false}
 }
-function applySkillTrial60(save,allowed){
- if(!allowed||Date.now()>=Date.parse('2026-12-23T00:00:00+09:00'))return false;
+function restoreSkillTrial10(save,allowed){
+ if(!allowed)return false;
  const key=KEYS[0];
  try{
   const r=JSON.parse(save[key]);
-  const lv=root.DumiRecords.journey(r).level;
-  if(r.skillTrial60Dec26||lv<40||lv>=60)return false;
-  r.journeyXP=59*root.DumiRecords.stepXP;
-  r.skillTrial60Dec26=true;
+  if(r.skillTrialRestored10Dec26||!(r.skillTrial20Dec26||r.skillTrial40Dec26||r.skillTrial60Dec26))return false;
+  const {level,total}=root.DumiRecords.journey(r),step=root.DumiRecords.stepXP;
+  if(level<=10)return false;
+  r.journeyXP=9*step+total%step;
+  r.skillTrialRestored10Dec26=true;
+  delete r.careerArtSeen;
+  delete r.careerNoticeSeen;
   const raw=JSON.stringify(r);
-  if(raw.length>150000||root.DumiRecords.journey(r).level!==60)return false;
+  if(raw.length>150000||root.DumiRecords.journey(r).level!==10)return false;
   save[key]=raw;return true;
  }catch{return false}
 }
@@ -170,7 +173,7 @@ async function loadUser(user,copyGuest=false,welcome=false){
  if(auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  if(!game?.canSwitch())throw Error('game-running');
  dungeonTesterUid=developerAccess?user.uid:null;dungeonTesterEmail=developerAccess?normalizedEmail(user):null;
- current=user;rankSignature="";data=next;revision=base;dirty=applySkillTrial60(next,developerAccess&&remote.exists())||!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
+ current=user;rankSignature="";data=next;revision=base;dirty=restoreSkillTrial10(next,developerAccess&&remote.exists())||!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
 function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;dungeonTesterUid=null;dungeonTesterEmail=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
