@@ -341,7 +341,7 @@ const dugnesPlan = {
       "name": "기계듐의 심장",
       "stage": 35,
       "level": 28,
-      "boss": "듀그네스",
+      "boss": "기간틱듀그네브",
       "status": "planned",
       "mobs": [
         {
@@ -370,7 +370,7 @@ const dugnesPlan = {
         "fly": "v2/heart/5"
       },
       "art": "v2/heart/8.webp",
-      "bossAttack": "붉은 심장 파동 · 기계용의 숨결 · 왕의 폭주",
+      "bossAttack": "강철 양팔 강타 · 붉은 심장 파동 · 동력 과부하 · 심장 폭주",
       "routes": [
         {
           "id": "hunt",
@@ -380,8 +380,34 @@ const dugnesPlan = {
         {
           "id": "boss",
           "name": "보스 도전",
-          "boss": "듀그네스",
+          "boss": "기간틱듀그네브",
           "requires": "hunt"
+        }
+      ],
+      "bossPhases": [
+        {
+          "name": "기본 형태",
+          "hpAbove": 70,
+          "attacks": [
+            "강철 양팔 강타",
+            "붉은 심장 파동"
+          ]
+        },
+        {
+          "name": "동력 과부하",
+          "hpAbove": 30,
+          "attacks": [
+            "연속 피스톤 강타",
+            "동력 코어 파동"
+          ]
+        },
+        {
+          "name": "심장 폭주",
+          "hpAbove": 0,
+          "attacks": [
+            "폭주 양팔 강타",
+            "심장 충격파"
+          ]
         }
       ]
     }
