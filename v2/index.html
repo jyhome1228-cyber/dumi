@@ -136,7 +136,7 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #adventureClear>i{position:absolute;width:4px;height:4px;transform:rotate(45deg);background:#ffdf91;box-shadow:0 0 10px gold;animation:emberRise 1.12s ease-out both}
 #adventureClear.lost>i{background:#ef9f84;box-shadow:0 0 10px #f55;animation-direction:reverse}
 @keyframes emberRise{0%{opacity:0;translate:0 22px}30%{opacity:1}100%{opacity:0;translate:0 -92px}}
-#adventureClear .title h1{font-family:Georgia,serif;font-size:clamp(23px,min(8vw,9vmin),76px);color:#ffdf92;letter-spacing:.035em}
+#adventureClear .title h1{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:clamp(23px,min(8vw,9vmin),76px);color:#ffdf92;letter-spacing:.035em}
 #adventureClear.lost .title h1{color:#ffb1a6;text-shadow:0 0 32px #bd342a}
 #adventureClear.lost .title b{color:#f2c5b6}
 #adventureClear h1{text-shadow:0 3px 10px #170f09,0 0 28px #ffcf6459}
@@ -166,6 +166,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 #skills #mendAuto{position:absolute;right:0;bottom:calc(100% + 10px);width:max-content;height:32px;padding:0 10px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:bold 12px system-ui;border:1px solid #ddc486}
 #skills #mendAuto:before,#skills #mendAuto:after{display:none}
 #skills #mendAuto[aria-pressed=true]{background:#076344;border-color:#91ffd3;color:#caffdf}
+html.duel-field body,html.duel-field body *{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important}
 </style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="hitFeedback" aria-hidden="true"></div><div id="loading" role="status"><div><small>모험을 준비하고 있어요…</small></div></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
@@ -2611,6 +2612,7 @@ function updateScore(){if(huntOnly)return;
 // One event per dungeon. The parent retains its selection across frame retries.
 const sanctuary=frameElement?.visitKind==='duel',officialRaid=sanctuary&&!frameElement.raidPreview
 
+if(sanctuary)document.documentElement.classList.add('duel-field')
 const elderVisit=sanctuary||frameElement?.visitKind==='elder'
 const visitTitle=sanctuary?'듀엘의 수호자':elderVisit?'듀골리앗':'산타듀엘'
 const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
@@ -2820,9 +2822,21 @@ function raidPartyPosition(a,e,w,spots){
 }
 function visitActors(){return [p,...(visit?.party||[])].filter(a=>a.hp>0)}
 function visitTarget(e){return visitActors().sort((a,b)=>Math.hypot(e.x-a.x,e.y-a.y)-Math.hypot(e.x-b.x,e.y-b.y))[0]||p}
-function visitHitActor(a,e,points){
+// Party skills are deduplicated per cast, independently of contact immunity.
+function visitHitActor(a,e,points,castHits){
+ if(castHits){
+  if(castHits.has(a))return
+  castHits.add(a)
+ }
  if(a===p){if(p.hit>t||p.dash>t)return;receiveHit(visitIncoming(e,points));p.hit=Math.max(p.hit,t+(sanctuary?duelDifficulty().grace:.68))}
- else if(a.hp>0&&!(a.hit>t)){a.hp=Math.max(0,a.hp-visitIncoming(e,points));a.hit=t+(sanctuary?duelDifficulty().grace+.15:.72);if(!a.hp){if(a.jump){a.y=584;a.f=floors[0]}a.jump=null;a.fire=-Infinity;visitNotice('파티원 전투 불능',1.5)}}
+ else if(a.hp>0&&(castHits||!(a.hit>t))){
+  const loss=Math.min(a.hp,visitIncoming(e,points))
+  a.hp-=loss
+  a.loss=t-a.hurtAt<.18?a.loss+loss:loss
+  a.hurtAt=t
+  a.hit=t+(sanctuary?duelDifficulty().grace+.15:.72)
+  if(!a.hp){if(a.jump){a.y=584;a.f=floors[0]}a.jump=null;a.fire=-Infinity;visitNotice('파티원 전투 불능',1.5)}
+ }
 }
 function groveCast(e){
  const phase=e.hp<=e.max*.5,target=visitTarget(e)
@@ -2848,7 +2862,7 @@ function groveTick(w){
  if(age>(s.wave?2.5:.55)){w.spell=null;return}
  for(const a of visitActors()){
   const inside=s.wave?Math.abs(Math.abs(a.x-s.xs[0])-age*s.speed)<55&&a.y>532:s.xs.some(x=>Math.abs(a.x-x)<(s.slam?125:68))&&Math.abs(a.y-s.y)<95&&age<.38
-  if(inside&&!s.hit.has(a)){s.hit.add(a);visitHitActor(a,w.boss,s.slam?18:s.wave?13:11)}
+  if(inside)visitHitActor(a,w.boss,s.slam?18:s.wave?13:11,s.hit)
  }
 }
 function grovePaint(){
@@ -3056,7 +3070,7 @@ function visitTick(){
      const left=center+(x-.5-width/2)*1344
      floors.push([left,left+width*1344,584+(y-.739)*756])
     }
-    visit.party=[-440,390,45].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i],interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],lane:i,planAt:0}))
+    visit.party=[-440,390,45].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i]*2,interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],lane:i,planAt:0}))
    }else if(!elderVisit){
     floors.push([center-660,center-474,286],[center+474,center+660,286],
                 [center-408,center-178,435],[center+178,center+408,435])
@@ -3208,10 +3222,11 @@ function visitMove(e,dt){
   e.wind=0;e.next=t+(k===3?1.55:2.4)*(sanctuary?duelDifficulty().tempo:1);battleSound('enemy',e)
   const radius=k===3?124:64
   pulse(e.tx,e.ty-12,radius,elderVisit?'#a6ff58':'#c1f6ff')
+  if(sanctuary)e.skillHits=new Set()
   if(k===(elderVisit?2:1))e.rush=t+.35
-  for(const a of visitActors())if(Math.abs(a.x-e.tx)<radius&&Math.abs(a.y-e.ty)<85)visitHitActor(a,e,k===3?12:4)
+  for(const a of visitActors())if(Math.abs(a.x-e.tx)<radius&&Math.abs(a.y-e.ty)<85)visitHitActor(a,e,k===3?12:4,a===p?null:e.skillHits)
  }
- if(e.rush>t)for(const a of visitActors())if(Math.abs(e.x-a.x)<45&&Math.abs(e.y-a.y)<65)visitHitActor(a,e,3)
+ if(e.rush>t)for(const a of visitActors())if(Math.abs(e.x-a.x)<45&&Math.abs(e.y-a.y)<65)visitHitActor(a,e,3,a===p?null:e.skillHits)
 }
 function snowViewScale(){return Math.max(W/1672,H*(mobileBattle?mobileFootRatio():.81)/747)}
 function visitBackground(){
@@ -4356,6 +4371,13 @@ function draw(){bars.length=0;plates.length=0
   c.lineWidth=1*u;c.fillStyle='#102b26';c.strokeStyle=a.hp?'#ead29a':'#87918c';c.beginPath();c.roundRect(bx,by,bw,bh,bh/2);c.fill();c.stroke();
   if(ratio>0){const inset=1.4*u,fw=(bw-inset*2)*ratio;const g=c.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,ratio<=.25?'#ffc0a2':ratio<=.5?'#ffe9a4':'#d3ffe0');g.addColorStop(1,ratio<=.25?'#bd4035':ratio<=.5?'#bd9031':'#2da681');c.fillStyle=g;c.beginPath();c.roundRect(bx+inset,by+inset,fw,bh-inset*2,Math.min((bh-2*inset)/2,fw/2));c.fill()}
   if(!a.hp){c.strokeStyle='#b9c4bc';c.lineWidth=1.4*u;c.beginPath();c.moveTo(a.x-3*u,by+1*u);c.lineTo(a.x+3*u,by+bh-1*u);c.moveTo(a.x+3*u,by+1*u);c.lineTo(a.x-3*u,by+bh-1*u);c.stroke()}c.restore()
+  if(t-a.hurtAt<.72){
+   const q=(t-a.hurtAt)/.72,ty=by-(6+(reduced?0:18*q))*u
+   c.save();c.globalAlpha=Math.min(1,(1-q)*4);c.lineJoin='round';c.textAlign='center';c.textBaseline='bottom'
+   c.font='800 '+clamp(15*u,12,24)+'px Pretendard,system-ui,sans-serif'
+   c.lineWidth=3*u;c.strokeStyle='#351820';c.fillStyle='#ffa09a'
+   c.strokeText('−'+a.loss,a.x,ty);c.fillText('−'+a.loss,a.x,ty);c.restore()
+  }
   if(t-a.fire<.38){
    const q=(t-a.fire)/.38
    c.drawImage(visitArt[6],a.x+(a.tx-a.x)*q-26,a.y-32+(a.ty-a.y+32)*q-26,52,52)
