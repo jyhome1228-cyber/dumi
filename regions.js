@@ -5,7 +5,7 @@ const newMaps=Object.fromEntries([
  ['침몰한 항구',7,'assets/wreck','항구의 듀라켄','v2/harbor/8',-32,'부두를 지키는 듀앵커를 지나 항구의 듀라켄을 만나세요.'],
  ['빙하 해구',6,'assets/deepsea','빙해의 듀미엘','v2/trench/8',32,'차가운 해류가 얼어붙은 해구를 건너세요.'],
  ['심연의 난파선',7,'v2/wreck25/bg','심연의 듀라켄','v2/wreck25/8',0,'등불을 따라 부서진 선체로 들어가세요. 닻을 든 듀앵커 너머에 듀라켄이 숨어 있어요.'],
- ['고래의 정원',2,'v2/garden/canopy','듀웨일','v2/garden/8',0,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세린을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
+ ['고래의 정원',2,'v2/garden/canopy','듀웨일','v2/garden/8',0,'은방울꽃이 피면 하늘에 물길이 열려요. 듀세이론을 지나 등에 정원을 품은 듀웨일을 만나세요.'],
  ['거꾸로 흐르는 개울',2,'v2/brook/forest','회귀의 미르엘','v2/brook/8',0,'듀리온을 지나 시간의 샘으로 향하세요. 미르엘의 파도는 지나간 길을 되짚어 돌아와요.'],
  ['멈춰 선 정오',8,'v2/eclipse/forest','듀베일','v2/noon/8',0,'검은 태양 아래 듀베일이 깨어났어요. 발밑의 금빛 고리가 차오르기 전에 불길을 피하세요.'],
  ['어제의 노을',2,'v2/dusk/forest','더듀웨일','v2/dusk/r2/8',0,'붉은 해가 질 때 더듀웨일의 등에 노을빛 구슬이 떠올라요. 첫 파도를 넘은 뒤 두 번째 파도에 대비하세요.'],
@@ -22,12 +22,12 @@ const timeCreatures=[
 ;[[1,2,3,0],[0,3,2,1],[3,0,1,2],[2,1,0,3],[0,1,2,3]].forEach((ids,i)=>{
  newMaps[26+i].mobs=ids.map(j=>timeCreatures[j])
 })
-newMaps[26].mobs=['듀방울','듀파랑','듀레이','듀세린'].map((name,i)=>{
+newMaps[26].mobs=['듀벨리온','듀아줄','듀레이','듀세이론'].map((name,i)=>{
  const src='v2/garden/'+(i+2)
  return {name,src,fly:src}
 })
 
-newMaps[27].mobs=['듀이슬','듀소라','듀비늘','듀리온'].map((name,i)=>{
+newMaps[27].mobs=['듀아쿠엔','듀소라','듀비늘','듀리온'].map((name,i)=>{
  const src='v2/brook/'+(i+2)
  return {name,src,fly:src}
 })
@@ -37,17 +37,17 @@ newMaps[28].mobs=['듀알','듀카본','듀배트','듀블랙혼'].map((name,i)=
  return {name,src,fly:src}
 })
 
-newMaps[29].mobs=['듀단풍','듀소라게','듀제비','듀레이아'].map((name,i)=>{
+newMaps[29].mobs=['듀메이론','듀소라게','듀아비르','듀레이아'].map((name,i)=>{
  const src='v2/dusk/r2/'+(i+2)
  return {name,src,fly:src}
 })
 
-newMaps[22].mobs=['듀몽','듀포','듀밍','듀벨'].map((name,i)=>{
+newMaps[22].mobs=['듀미스트','듀포르네','듀네리스','듀벨'].map((name,i)=>{
  const src='v2/mist22/'+(i+2)
  return {name,src,fly:src}
 })
 
-newMaps[30].mobs=['듀은솔','듀비늘갑','듀백익','듀엘크'].map((name,i)=>{
+newMaps[30].mobs=['듀실베른','듀비늘갑','듀백익','듀엘크'].map((name,i)=>{
  const src='v2/eternal/'+(i+2)
  return {name,src,fly:src}
 })
@@ -57,7 +57,7 @@ newMaps[23].mobs=['듀퍼핀','듀루미','듀쉘리','듀앵커'].map((name,i)=
  return {name,src,fly:src}
 })
 
-newMaps[25].mobs=['듀잠비','듀랜턴','듀체스트','듀앵커'].map((name,i)=>{
+newMaps[25].mobs=['듀네블','듀랜턴','듀체스트','듀앵커'].map((name,i)=>{
  const src='v2/wreck25/'+(i+2)
  return {name,src,fly:src}
 })
@@ -101,7 +101,7 @@ function fieldBossArt(stage){
  return path?path+'?v='+(n>=36&&n<=40?'teatorSharp1':n>=31&&n<=35?'dugnesSharp2':'field126'):''
 }
 
-newMaps[21].mobs=['복실핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
+newMaps[21].mobs=['듀코랄핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
 newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
 
 // Shared dungeon health and damage budget. Grade does not change reward multipliers.

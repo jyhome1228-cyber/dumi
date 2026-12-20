@@ -522,7 +522,7 @@ body.mobile-battle>#mobileAuto #huntAuto[aria-pressed=true]{background:linear-gr
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -3196,7 +3196,7 @@ function floor([a,b,y]){
  }
 }
 
-const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'복실핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'눈솔이',4:'빙갑이',5:'설목양',8:'듀미엘'}:sunset?{2:"듀나비",3:"듀냥",4:"듀꼬북",5:"듀단비",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀리안",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"듀드롭",3:"듀프리",4:"듀셀린",5:"듀플로아",8:"듀미르엘"}:bloom?{2:'듀플리',3:'듀비니',4:'듀헤지',5:'듀블리에',8:'듀실바론'}:{2:'듀젤리',3:'듀리프',4:'듀코른',5:'듀모르',8:'듀포레온'}
+const names=lava?{2:'듀플릿',3:'듀드라',4:'듀볼칸',5:'듀플레아',8:'듀레인'}:sea?{2:'듀코랄핀',3:'루미앙',4:'소라칸',5:'펄레이',8:'듀라켄'}:frost?{2:'서리날개',3:'듀스노르',4:'듀글라칸',5:'설목양',8:'듀미엘'}:sunset?{2:"듀파피온",3:"듀펠릭",4:"듀카르팍",5:"듀바르크",8:"듀아리아"}:moon?{2:"듀셀리아",3:"듀루네",4:"듀크레센",5:"듀녹티스",8:"듀루나리스"}:gold?{2:"듀루미엘",3:"듀라딘",4:"듀브론",5:"듀오르비스",8:"듀아우렐"}:dew?{2:"듀드롭",3:"듀프리",4:"듀셀린",5:"듀플로아",8:"듀미르엘"}:bloom?{2:'듀플리',3:'듀비르',4:'듀헤르크',5:'듀블리에',8:'듀실바론'}:{2:'듀젤리',3:'듀리프',4:'듀코른',5:'듀모르',8:'듀포레온'}
 if(ancient)[2,3,4,5,8].forEach((id,k)=>names[id]=ancient.units[k])
 else if(thunderTemple)Object.assign(names,{2:'듀볼트',3:'듀코브라',4:'듀고릴라',5:'듀보어',8:'듀라이오'})
 else if(celestial)Object.assign(names,{2:'듀엔젤',3:'듀피콕',4:'듀페가수스',5:'듀레온',8:'듀그리폰'})

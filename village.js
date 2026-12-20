@@ -1166,7 +1166,7 @@ const forestAlbum=(()=>{
  const names=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡']
  const folders=['grove','orchard','ripple','ginkgo','ember','moon','frost','sea','lava']
  const entries=new Map(), routes={},setNames=new Map()
- const labels=['듀젤리 듀리프 듀코른','듀플리 듀비니 듀헤지','듀드롭 듀프리 듀셀린','듀루미엘 듀리안 듀브론','듀나비 듀냥 듀꼬북','듀셀리아 듀루네 듀크레센','서리날개 눈솔이 빙갑이','복실핀 루미앙 소라칸','듀플릿 듀드라 듀볼칸']
+ const labels=['듀젤리 듀리프 듀코른','듀플리 듀비르 듀헤르크','듀드롭 듀프리 듀셀린','듀루미엘 듀라딘 듀브론','듀파피온 듀펠릭 듀카르팍','듀셀리아 듀루네 듀크레센','서리날개 듀스노르 듀글라칸','듀코랄핀 루미앙 소라칸','듀플릿 듀드라 듀볼칸']
  Object.assign(labels,{9:'듀클라우 듀에어린 듀레오',10:'듀엘피 듀오르빗 듀루체',12:'듀스카라 듀네프 듀스콜피',13:'듀루미 듀미호 듀실드',14:'듀메테오 듀젤리 듀그래비',15:'듀배트 듀펜릴 듀타우로',11:'듀뱃 듀프로그 듀비틀',16:'듀파이어 듀플레임 듀타이거',17:'듀스톤 듀아머 듀라이노',18:'듀호크 듀울프 듀매머드',19:'듀엔젤 듀피콕 듀페가수스',20:'듀볼트 듀코브라 듀고릴라'})
  for(const stage of new Set([...Array.from({length:21},(_,i)=>i),...Object.keys(newMaps).map(Number)])){
   const zone=newMaps[stage], area=zone?.name||names[stage]||mapConfig(stage).name
