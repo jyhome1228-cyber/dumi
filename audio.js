@@ -324,6 +324,10 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  case 'mid-fall':tone(45,t,.4,.15,'triangle',sfx);seq([76,69],.07,.09);break;
  case 'gift-pick':seq([72,79,84],.065,.065);break;
  case 'gift-crit':tone(81,t,.085,.048,'triangle',sfx);break;
+ case 'result-count-0':case 'result-count-1':case 'result-count-2':case 'result-count-3':case 'result-count-4':case 'result-count-5':{
+  const n=[67,72,76,79,83,88][Number(k.slice(-1))];
+  tone(n,t,.115,.045,'triangle',sfx);tone(n+12,t+.025,.09,.018,'sine',sfx);break;
+ }
  case 'gift-arc':seq([88,76,93],.023,.04);break;
  case 'gift-block':seq([60,67,76],.07,.08);break;
  case 'gift-break':tone(38,t,.32,.14,'triangle',sfx);seq([79,71,64],.055,.09);break;
