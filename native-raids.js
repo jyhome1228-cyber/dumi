@@ -55,7 +55,7 @@ function duelSyncParts(a){
  for(const [id,hp] of Object.entries(a.parts)){
   const el=a.partUI.querySelector('[data-part="'+id+'"]');if(!el)continue;
   const max=a.partMax?.[id]||1;
-  el.classList.toggle('broken',hp<=0);el.querySelector('i').style.width=Math.max(0,hp/max*100)+'%';el.querySelector('small').textContent=hp<=0?'파괴 완료':Math.ceil(hp).toLocaleString('ko-KR')
+  el.classList.toggle('broken',hp<=0);if(boss?.el)boss.el.classList.toggle('duel-part-'+id+'-broken',hp<=0);el.querySelector('i').style.width=Math.max(0,hp/max*100)+'%';el.querySelector('small').textContent=hp<=0?'파괴 완료':Math.ceil(hp).toLocaleString('ko-KR')
  }
  const exposed=a.partOrder.every(id=>a.parts[id]<=0);a.coreExposed=exposed;
  a.partUI.querySelector('.duel-core-state').textContent=exposed?'✦ 중앙 코어 노출! 코어를 공격하세요.':'외부 봉인을 파괴하면 핵이 노출됩니다.'
@@ -68,7 +68,7 @@ function duelDamage(a,amount){
  const core=Math.min(amount,a.parts.core);a.parts.core-=core;boss.hp=Math.max(0,boss.hp-core);duelSyncParts(a);return core
 }
 function duelTickParty(a,dt,w,h){
- if(!a.party){a.party=[];for(let i=0;i<3;i++){const el=player.cloneNode(true);el.removeAttribute('id');el.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));el.classList.add('duel-ai-player');el.setAttribute('aria-label','AI 듀미 '+(i+1));game.append(el);a.party.push({el,role:i,next:elapsed+1.5+i*.4,hp:100})}}
+ if(!a.party){a.party=[];for(let i=0;i<3;i++){const el=player.cloneNode(true);el.removeAttribute('id');el.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));el.classList.add('duel-ai-player');el.dataset.role=['공격','부위 공략','지원'][i];el.setAttribute('aria-label','AI 듀미 '+(i+1));game.append(el);a.party.push({el,role:i,next:elapsed+1.5+i*.4,hp:100})}}
  a.party.forEach((p,i)=>{const target=Math.max(.08,Math.min(.9,x+[-.19,.17,-.32][i]));p.el.style.left=(target*100)+'%';p.el.style.bottom=(ground*100)+'%';p.el.style.transform='translateX(-50%) scale(.86)';p.el.style.zIndex='8';p.el.style.opacity='.92';
   if(boss&&elapsed>=p.next&&boss.introUntil<=elapsed){p.next=elapsed+(i===2?2.6:1.8);const amount=(i===0?260: i===1?190:130)*(1+Math.max(0,collectionAttackBonus(records))*.012);const dealt=duelDamage(a,amount);a.aiDamage=(a.aiDamage||0)+amount;a.score+=amount;a.bossDamage=(a.bossDamage||0)+amount;raidBossHP();if(boss&&boss.hp<=0){DumiEncounter.defeat(boss,boss.x,ground,true);boss=null;$('bossHud').hidden=true;duelCleanup(a);finishNativeAbyss(true,RAID.duel.name+' 성공!')}}
  })
@@ -160,7 +160,7 @@ function raidSpawnMinion(i=0){
  if(a.crabs.length>=cap||liquid&&a.kills+a.crabs.length>=RAID.liquid.killGoal)return;
  const slots=Array.from({length:cap},(_,j)=>j).filter(j=>!a.crabs.some(c=>c.slot===j));
  const mutant=liquid&&raidChooseLiquidMutant(a),slot=slots[i%slots.length],xx=(slot+.5)/cap,el=document.createElement('div'),im=document.createElement('img'),hpEl=document.createElement('div');
- el.className='abyss-native-crab raid-minion'+(liquid?' liquid-minion':'')+(mutant?' liquid-mutant':'');im.src=raidArt(a.kind==='duel'?'duel-minion':liquid?'liquid':'cannon');im.alt=a.kind==='duel'?['수호 파편체','유적 수호 골렘','수호 결계체'][i%3]:mutant?'푸른 변종 액체 듀미':liquid?'액체 듀미':'듀캐논';hpEl.className='raid-minion-hp';el.append(im,hpEl);$('enemies').append(el);
+ el.className='abyss-native-crab raid-minion'+(liquid?' liquid-minion':'')+(mutant?' liquid-mutant':'')+(a.kind==='duel'?' duel-minion-type-'+(i%3+1):'');im.src=raidArt(a.kind==='duel'?'duel-minion':liquid?'liquid':'cannon');im.alt=a.kind==='duel'?['수호 파편체','유적 수호 골렘','수호 결계체'][i%3]:mutant?'푸른 변종 액체 듀미':liquid?'액체 듀미':'듀캐논';hpEl.className='raid-minion-hp';el.append(im,hpEl);$('enemies').append(el);if(a.kind==='duel')monsterCaption(el,['수호 파편체','유적 수호 골렘','수호 결계체'][i%3]);
  const maxHp=heroHP(a.kind==='duel'?24:mutant?10:liquid?5:2),c={el,hpEl,mutant,slot,home:xx,x:xx,z:0,hp:maxHp,maxHp,fire:elapsed+2+Math.random()*4,spawnAt:elapsed,offset:Math.random()*6.28,hitAt:0,vx:0,facing:xx<x?1:-1,speedFactor:.82+Math.random()*.36,grounded:true,vy:0,support:null,nextJump:elapsed+.6+slot*.19};
  a.crabs.push(c);el.style.left='0';el.style.bottom=(1-ground)*100+'%';raidMinionHealth(c);raidRenderMinion(c,game.clientWidth,game.clientHeight);
 }
