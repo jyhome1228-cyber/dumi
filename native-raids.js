@@ -70,7 +70,7 @@ function duelDamage(a,amount){
 function duelTickParty(a,dt,w,h){
  if(!a.party){a.party=[];for(let i=0;i<3;i++){const el=player.cloneNode(true);el.removeAttribute('id');el.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));el.classList.add('duel-ai-player');el.setAttribute('aria-label','AI 듀미 '+(i+1));game.append(el);a.party.push({el,role:i,next:elapsed+1.5+i*.4,hp:100})}}
  a.party.forEach((p,i)=>{const target=Math.max(.08,Math.min(.9,x+[-.19,.17,-.32][i]));p.el.style.left=(target*100)+'%';p.el.style.bottom=(ground*100)+'%';p.el.style.transform='translateX(-50%) scale(.86)';p.el.style.zIndex='8';p.el.style.opacity='.92';
-  if(boss&&elapsed>=p.next&&boss.introUntil<=elapsed){p.next=elapsed+(i===2?2.6:1.8);const amount=(i===0?260: i===1?190:130)*(1+Math.max(0,collectionAttackBonus(records))*.012);duelDamage(a,amount);a.aiDamage=(a.aiDamage||0)+amount;raidBossHP();if(boss&&boss.hp<=0)raidDamageBoss(0)}
+  if(boss&&elapsed>=p.next&&boss.introUntil<=elapsed){p.next=elapsed+(i===2?2.6:1.8);const amount=(i===0?260: i===1?190:130)*(1+Math.max(0,collectionAttackBonus(records))*.012);const dealt=duelDamage(a,amount);a.aiDamage=(a.aiDamage||0)+amount;a.score+=amount;a.bossDamage=(a.bossDamage||0)+amount;raidBossHP();if(boss&&boss.hp<=0){DumiEncounter.defeat(boss,boss.x,ground,true);boss=null;$('bossHud').hidden=true;duelCleanup(a);finishNativeAbyss(true,RAID.duel.name+' 성공!')}}
  })
 }
 function duelCleanup(a){a?.party?.forEach(p=>p.el.remove());a?.partUI?.remove();document.getElementById('duelRaidParts')?.remove()}
