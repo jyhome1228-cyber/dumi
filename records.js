@@ -156,13 +156,16 @@
   const total=num(r.journeyXP,59*stepXP),level=1+Math.floor(total/stepXP),form=level>=60?3:level>=40?2:level>=20?1:0
   return {total,level,form,name:forms[form],pct:level===60?'MAX':(Math.floor(total%stepXP*10000/stepXP)/100).toFixed(2)+'%'}
  }
+ // Each stage has its own rate, including the high-level regions 21–40.
+ // Normalize against the player's progression to preserve the intended Lv.59→60 pace
+ // while rewarding more dangerous maps and discouraging repeated low-stage farming.
  function clearXP(r,n,d){
   const {level}=journey(r)
   if(level===60)return 0
-  const t=(level-1)/58,delta=num(n,20)-20*t
-  const pace=Math.max(.35,Math.min(1.12,1+delta*(delta>0?.012:.04)))
-  const runs=({easy:[5,80],normal:[4,55],hero:[10/3,30],legend:[10/3,24]})[d]||[4,55]
-  return Math.min(99000,Math.round(stepXP*pace/(runs[0]+(runs[1]-runs[0])*t**2.1)))
+  const t=(level-1)/58,stage=num(n,40)
+  const pace=Math.pow(1.03,stage-40*t)
+  const runs=({easy:[5,80],normal:[4.2,55],hero:[3.5,30],legend:[2.95,24]})[d]||[4.2,55]
+  return Math.round(stepXP*pace/(runs[0]+(runs[1]-runs[0])*t**2.1))
  }
  function advance(r,n,d){
   return applyJourneyXP(r,clearXP(r,n,d))

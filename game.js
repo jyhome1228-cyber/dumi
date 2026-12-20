@@ -815,7 +815,7 @@ function atlasRecordSummary(xp,best,goal,info=false){
  return '<div class="atlas-records"><div class="atlas-goal"><div class="atlas-stat-label">클리어 목표'+(info?'<button type="button" id="atlasInfo">상세 정보 ›</button>':'')+'</div><strong>'+goal+'</strong></div><div class="atlas-time"><div class="atlas-stat-label">최단 기록</div><strong>'+record+'</strong></div><div class="atlas-reward"><small>주요 보상</small><b>'+xp+'</b></div></div>';
 }
 function difficultyChoices(current,raid=false){
- const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · 보상 2배':'적 공격 2배 · 보상 2배',legend:'적 공격력 4배 · 보상 2배'};
+ const labels={easy:raid?'적 공격력 ½ · 아이템 없음':'적 공격력 80% · 아이템 없음',normal:'기본 난이도 · 기본 보상',hero:raid?'적 공격력 2.5배 · BP 2배':'적 공격 2배 · BP 2배',legend:'적 공격력 4배 · BP 2배'};
  return Object.keys(labels).map(k=>'<button type="button" data-difficulty="'+k+'" '+(raid?'data-hc-difficulty="'+k+'" ':'')+'class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+difficultyName(k)+'</b><span>'+labels[k]+'</span></button>').join('')
 }
 function renderStageBrief(){
