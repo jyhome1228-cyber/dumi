@@ -27,15 +27,19 @@ function restoreSkillTrial10(save,allowed){
  const key=KEYS[0];
  try{
   const r=JSON.parse(save[key]);
-  if(r.skillTrialRestored10Dec26||!(r.skillTrial20Dec26||r.skillTrial40Dec26||r.skillTrial60Dec26))return false;
+  if(r.skillTrialStatsResetDec26||!(r.skillTrial20Dec26||r.skillTrial40Dec26||r.skillTrial60Dec26))return false;
   const {level,total}=root.DumiRecords.journey(r),step=root.DumiRecords.stepXP;
-  if(level<=10)return false;
+  if(level<10)return false;
+  if(!r.skillTrialRestored10Dec26){
   r.journeyXP=9*step+total%step;
   r.skillTrialRestored10Dec26=true;
   delete r.careerArtSeen;
   delete r.careerNoticeSeen;
+  }
+  r.levelStats={};
+  r.skillTrialStatsResetDec26=true;
   const raw=JSON.stringify(r);
-  if(raw.length>150000||root.DumiRecords.journey(r).level!==10)return false;
+  if(raw.length>150000||root.DumiRecords.journey(r).level!==(JSON.parse(save[key]).skillTrialRestored10Dec26?level:10))return false;
   save[key]=raw;return true;
  }catch{return false}
 }
