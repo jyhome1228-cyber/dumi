@@ -1,0 +1,96 @@
+/* Clear celebration: isolated from defeat, other result dialogs and combat. */
+@layer jade {
+html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout.clear-presentation{
+ --clear-gold:#ffe1a0;--clear-soft:#b2d5c7;
+ background:linear-gradient(155deg,#153e33,#071e1c 82%)!important;
+ border:1px solid #d5b46c!important;border-radius:18px!important;
+ box-shadow:0 0 0 3px #0b2824,0 0 0 4px #806c45,0 24px 70px #03120caa!important;
+ width:min(850px,96vw)!important;padding:clamp(12px,2vw,22px)!important;gap:12px!important;
+}
+html body #game #overlay #dialog.clear-presentation .result-scroll{gap:12px!important;padding:0 2px 0 0!important}
+html body #game #overlay #dialog.clear-presentation .winHero{
+ position:relative!important;display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;
+ height:clamp(174px,29dvh,238px)!important;min-height:0!important;flex-shrink:0!important;gap:12px!important;
+ padding:16px 5% 20px!important;border:1px solid #bda266!important;border-radius:10px!important;
+ background:#103b34!important;isolation:isolate;overflow:hidden;
+}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-scene{opacity:.84!important;object-position:center 44%!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-halo{background:radial-gradient(ellipse at 77% 50%,#e8df8a3b,transparent 40%),linear-gradient(90deg,#071e1ce8 5%,#082923b8 47%,#12362d22 90%)!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-character{width:35%!important;height:96%!important;max-height:none!important;flex:none!important;object-fit:contain!important;filter:drop-shadow(0 8px 10px #011b18be) drop-shadow(0 0 18px #ffeab443)!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading{min-width:0!important;flex:1!important;text-align:left!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>span{font-size:12px!important;letter-spacing:.06em!important;color:#d8e8d9!important;font-weight:700!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{
+ width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:linear-gradient(180deg,#fff8de 16%,#ffe19b 56%,#edb85a 100%)!important;
+ background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+ font-size:clamp(30px,5vw,58px)!important;font-weight:950!important;line-height:1.12!important;
+ letter-spacing:-.055em!important;filter:drop-shadow(0 2px 2px #071b15a8)!important;text-shadow:none!important;white-space:normal!important;
+}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1::before,
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1::after{content:none!important;display:none!important}
+html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{margin:5px 0 0!important;padding:0!important;color:#f4f8e8!important;font-size:clamp(16px,2.4vw,25px)!important;font-weight:820!important;line-height:1.3!important}
+html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>b{font-size:12px!important;color:#c2decf!important;line-height:1.35!important}
+html body #game #overlay #dialog.clear-presentation .clear-skip{
+ position:absolute!important;right:8px!important;bottom:8px!important;width:auto!important;height:auto!important;min-height:32px!important;
+ padding:5px 9px!important;margin:0!important;border:1px solid #b7c5a26b!important;border-radius:5px!important;
+ color:#e6f3e5!important;background:#09251edb!important;box-shadow:none!important;font-size:11px!important;font-weight:650!important;
+ cursor:pointer;z-index:4;touch-action:manipulation;
+}
+html body #game #overlay #dialog.clear-presentation .clear-skip[hidden]{display:none!important}
+html body #game #overlay #dialog.clear-presentation .victory-stats{
+ display:grid!important;grid-template-columns:1fr 1fr 1.25fr 1.35fr!important;
+ gap:7px!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;
+ font-variant-numeric:tabular-nums!important;
+}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div{
+ min-width:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+ gap:6px!important;padding:12px 5px!important;margin:0!important;border:1px solid #50786673!important;border-radius:7px!important;
+ background:#0b2a24!important;min-height:94px!important;text-align:center!important;
+}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp){
+ background:linear-gradient(145deg,#22483a,#102e25)!important;border-color:#bfa66c85!important;
+}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div>span{font-size:12px!important;font-weight:700!important;color:#bfd9cc!important;white-space:normal!important}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div>b{font-size:clamp(19px,2.5vw,29px)!important;color:#f8f0d4!important;line-height:1.13!important;white-space:nowrap!important;letter-spacing:-.045em!important;text-shadow:none!important}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp)>b{font-size:clamp(22px,3.1vw,36px)!important;color:#ffe19a!important}
+html body #game #overlay #dialog.clear-presentation .victory-stats>div>small{font-size:11px!important;line-height:1.25!important;color:#a5c7b5!important;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+html body #game #overlay #dialog.clear-presentation .runLoot{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;background:#0b2924!important;border:1px solid #56756380!important;padding:10px!important;border-radius:8px!important;margin:0!important}
+html body #game #overlay #dialog.clear-presentation .runLoot>strong{flex-basis:100%;font-size:12px!important;color:#f6dca1!important;margin:0!important}
+html body #game #overlay #dialog.clear-presentation .runLoot>span{min-height:36px!important;background:#1c473a!important;border:1px solid #77936d55!important;padding:6px 8px!important;gap:7px!important;color:#f6efd2!important}
+html body #game #overlay #dialog.clear-presentation .result-footer{border-top:1px solid #b39b6650!important;padding-top:10px!important;gap:5px!important}
+html body #game #overlay #dialog.clear-presentation.clear-counting .result-rewards,
+html body #game #overlay #dialog.clear-presentation.clear-counting .level-notice{visibility:hidden!important}
+html body #game #overlay #dialog.clear-presentation .result-more summary{color:#c4d9cc!important}
+@media(max-width:600px){
+ html body #game #overlay:not(.splash) #dialog.dialog.result-layout.clear-presentation{width:calc(100vw - 18px)!important;padding:10px!important;gap:8px!important}
+ html body #game #overlay #dialog.clear-presentation .result-scroll{gap:8px!important}
+ html body #game #overlay #dialog.clear-presentation .winHero{height:clamp(124px,23dvh,162px)!important;padding:10px!important;gap:5px!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .victory-character{width:31%!important;height:88%!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{font-size:clamp(26px,7.3vw,39px)!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>span,html body #game #overlay #dialog.clear-presentation .winHero .victory-heading>b{font-size:10px!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{font-size:15px!important;margin-top:3px!important}
+ html body #game #overlay #dialog.clear-presentation .victory-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ html body #game #overlay #dialog.clear-presentation .victory-stats>div{min-height:69px!important;padding:6px 4px!important;gap:3px!important}
+ html body #game #overlay #dialog.clear-presentation .victory-stats>div>b{font-size:21px!important}
+ html body #game #overlay #dialog.clear-presentation .victory-stats>div:is(.clear-bp,.result-exp)>b{font-size:25px!important}
+ html body #game #overlay #dialog.clear-presentation .clear-skip{min-height:40px!important;bottom:5px!important;right:5px!important;font-size:10px!important}
+}
+@media(max-height:500px) and (min-width:601px){
+ html body #game #overlay #dialog.clear-presentation .winHero{height:122px!important;padding:8px 4%!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .victory-heading h1{font-size:32px!important}
+ html body #game #overlay #dialog.clear-presentation .winHero .clear-map-name{font-size:17px!important;margin:0!important}
+ html body #game #overlay #dialog.clear-presentation .victory-stats>div{min-height:63px!important;padding:5px!important;gap:3px!important}
+ html body #game #overlay #dialog.clear-presentation .result-scroll{gap:6px!important}
+}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dialog.clear-presentation.clear-counting .winHero .victory-heading{animation:clear-heading-in .45s cubic-bezier(.2,.7,.2,1) both}
+ #dialog.clear-presentation.clear-counting .winHero .victory-character{animation:clear-art-in .65s cubic-bezier(.2,.7,.2,1) both}
+ #dialog.clear-presentation.clear-counting .victory-stats>div{animation:clear-tile-in .4s .2s both}
+ #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(2){animation-delay:.3s}
+ #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(3){animation-delay:.42s}
+ #dialog.clear-presentation.clear-counting .victory-stats>div:nth-child(4){animation-delay:.54s}
+ #dialog.clear-presentation.clear-revealed .result-rewards,#dialog.clear-presentation.clear-revealed .level-notice{animation:clear-tile-in .32s ease-out both}
+ @keyframes clear-heading-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+ @keyframes clear-art-in{from{opacity:0;transform:translateY(8px) scale(.89)}to{opacity:1;transform:none}}
+ @keyframes clear-tile-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
