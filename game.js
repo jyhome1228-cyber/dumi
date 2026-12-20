@@ -1950,6 +1950,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
   setTimeout(()=>{if(abyssRun===a)finishNativeAbyss(true,reason,true)},2350);return;
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
+ if(a.kind==='duel'){document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove())}
  if(a.kind==='duel'&&clear){
   records.fieldBag??={};records.fieldSeen??={};
   records.bp=Math.min(100000000,(records.bp||0)+120000);
