@@ -73,11 +73,11 @@ const DumiGuardians=(()=>{
  }
  function card(r,id){
   const g=info(r,id),u=ultimate(g),equipped=current(r)?.id===g.id;
-  return '<div class="guardian-card ultimate-card"><small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'장착 중':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
+  return '<div class="guardian-card ultimate-card">'+DumiSkillIcons.markup(g.id)+'<small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'장착 중':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
  }
  function header(r){
   const g=current(r);
-  return '<div class="guardian-banner ultimate-banner">'+(g?'<img src="'+g.art+'" alt=""><div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
+  return '<div class="guardian-banner ultimate-banner">'+(g?DumiSkillIcons.markup(g.id)+'<div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
  const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};

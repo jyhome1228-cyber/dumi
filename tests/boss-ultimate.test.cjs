@@ -6,7 +6,7 @@ test('all 36 public and four legacy bosses have distinct signature art and safe 
  const effects=new Set();
  for(const id of U.ids){
   const q=ctx.api.ultimate(ctx.api.info({},id));assert.ok(q.name&&!effects.has(q.effect));effects.add(q.effect);
-  assert.ok(q.range<=750&&q.mult<=15&&q.cooldown>=25&&q.cooldown<=40&&q.targets<=8&&q.hits<=4);
+  assert.ok(q.range<=750&&q.mult<=15&&q.cooldown===20&&q.targets<=8&&q.hits<=4);
  }
  assert.equal(effects.size,40);assert.equal(ctx.api.current({summonBoss:'unknown'}),null);
 });
