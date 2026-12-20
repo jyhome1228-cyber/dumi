@@ -471,7 +471,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='signatureArts1',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='machineFrameFix1',requested=params.get('forest'),compatible=new Set(['signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -2915,7 +2915,8 @@ function creature(e){
  if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
  for(let x=start+d*25;d*(stop-x)>0;x+=d*65)window.MonsterArt?.shot(c,1,x,563,d>0?0:Math.PI,33,.9)}
- if(!bloom&&e.slam){
+ // Machine attacks are telegraphed by their own hazard renderer, not legacy target arrays.
+ if(!machine&&!bloom&&e.slam&&Array.isArray(e.targets)){
   if(e.skill===0&&e===mid){
    for(let n=0;n<3;n++){const x=e.x+e.face*(45+n*38);window.MonsterArt?.shot(c,1,x,510,e.face<0?Math.PI:0,36,.78)}
   }

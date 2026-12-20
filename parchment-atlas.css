@@ -19,7 +19,7 @@ html body #game #overlay #dialog.stage-panel:has(.region-sheet){
  & .atlas-scene:before{background:linear-gradient(90deg,#ffe6b8 0%,#ffe6b8ed 23%,#ffe3b1cf 39%,transparent 60%)!important}
  & .atlas-scene:after{border:0!important}
  & .atlas-scene>div{left:3%;max-width:49%;bottom:10%;text-shadow:0 1px 3px #ffebbf!important}
- & .atlas-scene>div :is(small,strong,span),& .atlas-meta :is(b,small,span),& .atlas-best{color:var(--ink)!important;text-shadow:0 1px 3px #ffedca!important}
+ & .atlas-scene>div:not(.atlas-scene-copy) :is(small,strong,span),& .atlas-meta :is(b,small,span),& .atlas-best{color:var(--ink)!important;text-shadow:0 1px 3px #ffedca!important}
  & .atlas-scene span{font-size:clamp(12px,1vw,14px)!important;line-height:1.4}
  & .atlas-meta{border-block:1px solid var(--rule);padding:7px 0;gap:0;margin-top:3px}
  & .atlas-meta>div{background:transparent!important;border:none!important;box-shadow:none!important;padding:3px 9px!important;border-radius:0!important}
@@ -61,7 +61,7 @@ html body #game #overlay #dialog.stage-panel .region-sheet .trail{
 html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div{max-width:48%!important}
 @media(max-width:900px){
  html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div{max-width:51%!important}
- html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div span{background:linear-gradient(90deg,#ffe4b800,#ffe4b8b5);border-radius:4px}
+ html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-scene>div:not(.atlas-scene-copy) span{background:linear-gradient(90deg,#ffe4b800,#ffe4b8b5);border-radius:4px}
 }
 @layer jade {
  html body #game #overlay #dialog.stage-panel .atlas-split .atlas-meta>div{background:transparent!important;border:0!important;border-radius:0!important}
@@ -175,3 +175,7 @@ html body #game #overlay #dialog.stage-panel .trail :is([data-map="31"],[data-ma
  background:var(--dugnes-land) center center / contain no-repeat!important;
  mask-image:none!important;-webkit-mask-image:none!important;
 }
+
+/* Dungeon previews use pale lettering over a dark scene, not parchment ink. */
+html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-detail .atlas-scene>.atlas-scene-copy>strong{color:#ffe8b1!important;text-shadow:0 1px 3px #092119!important}
+html body #game #overlay #dialog.stage-panel:has(.region-sheet) .atlas-detail .atlas-scene>.atlas-scene-copy>span{color:#edf0dd!important;background:none!important;text-shadow:0 1px 3px #092119!important}
