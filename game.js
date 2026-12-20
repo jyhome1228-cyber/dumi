@@ -2163,6 +2163,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const i='rareGem'+j,n=records.fieldBag?.[i]||0
     if(n>0)items.push({i,n,gem:j,group:'보석',name:treasure.names[j],art:treasure.art[j],desc:'개당 '+fmt(treasure.prices[j])+' BP'})
    }
+   const ticketCount=records.fieldBag?.['duel-guardian-ticket']||0;if(ticketCount>0)items.push({i:'duel-guardian-ticket',n:ticketCount,group:'전리품',name:'듀엘의 수호자 입장권',art:'/assets/item-art/duel-ticket.svg',desc:'듀엘의 수호자 레이드 입장에 1장 필요 · 보스 레이드 메뉴에서 사용'});
    for(const [i,name,price,art,kind] of [['duel-guardian-ore','듀엘 수호의 원석',500000,'/assets/item-art/duel-ore.webp','ore'],['duel-guardian-spiritstone','듀엘 수호의 정령석',2000000,'/assets/item-art/duel-spirit.webp','spirit']]){
     const n=records.fieldBag?.[i]||0;if(n>0)items.push({i,n,group:'전리품',name,art,duelRelic:kind,price,desc:'판매 '+fmt(price)+' BP · 사용 시 영구 능력치 증가'})
    }
