@@ -63,7 +63,7 @@ function duelSyncParts(a){
 function duelDamage(a,amount){
  if(!a||!boss)return 0;
  const active=a.partOrder.find(id=>a.parts[id]>0);
- if(active){const dealt=Math.min(amount,a.parts[active]);a.parts[active]-=dealt;duelSyncParts(a);return 0}
+ if(active){const dealt=Math.min(amount,a.parts[active]);a.parts[active]-=dealt;boss.hp=Math.max(0,boss.hp-dealt);duelSyncParts(a);return dealt}
  if(!a.coreExposed)return 0;
  const core=Math.min(amount,a.parts.core);a.parts.core-=core;boss.hp=Math.max(0,boss.hp-core);duelSyncParts(a);return core
 }
