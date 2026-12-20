@@ -78,6 +78,13 @@ const DumiGuardians=(()=>{
   return {...growth,id,material:materials[id],materialArt:materialArt(id),name:+id<6?["듀포레온","듀실바론","듀미르엘","듀아우렐","듀아리아","듀루나리스"][+id]:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
    illustrationIndex:/^(?:0|1|2|3|4|5)$/.test(id)?Number(id):null,art:fieldBossArt(id)||(id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp')}
  }
+ // One source of truth for the town notice, book filters and the card's next action.
+ function bookAction(g){
+  if(!g)return null;
+  if(g.owned)return g.level<10&&g.pieces>=1?'upgrade':null;
+  return g.pieces>=g.need?'summon':g.attempts>0?'recruit':null;
+ }
+ function bookActions(r){return [...catalog.keys()].map(id=>info(r,id)).filter(g=>bookAction(g))}
  // Reuse the saved summonBoss slot; collection bonuses are independent of equipment.
  function current(r){
   const g=info(r,r.summonBoss);
@@ -501,5 +508,5 @@ const DumiGuardians=(()=>{
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};
   r.theDragonOwned--;return true
  }
- return {materialArt,materialInventory,reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,current,ultimate,description,card,header,reward,bind,bondPanel,bindBonds,summon}
+ return {materialArt,materialInventory,reveal,tradeDragon,tradeList:r=>Array.from(catalog.keys(),id=>info(r,id)).filter(g=>!g.owned),drawBoss,available:r=>[...catalog.keys()].map(id=>info(r,id)).filter(g=>g.hatched),perk,collectedPerks,bonuses,info,bookAction,bookActions,current,ultimate,description,card,header,reward,bind,bondPanel,bindBonds,summon}
 })();

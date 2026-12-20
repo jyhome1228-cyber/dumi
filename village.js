@@ -343,7 +343,7 @@ function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
  return {
   stats:{n:stats,description:'배분할 스탯 포인트'},
   draw:{n:album.scrolls+exchange,description:'소환할 수 있는 몬스터 및 보스'},
-  bosses:{n:guardians.filter(g=>g.pieces>=g.need||g.owned&&g.level<10&&g.pieces>0||!g.owned&&g.attempts>0).length,description:'획득 또는 강화 가능한 보스'},
+  bosses:{n:DumiGuardians.bookActions(r).length,description:'강화 또는 획득 가능한 보스'},
   album:{n:album.exchanges,description:'재료로 교환 가능한 몬스터'}
  };
 }
