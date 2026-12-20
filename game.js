@@ -1335,8 +1335,26 @@ window.DumiStartHiddenPractice=function(kind){
  runOpen=true;guardAdventure();clearInput();
  try{launchForest(kind);return true}catch(error){console.error('Hidden practice',error);runOpen=false;releaseAdventure();show('ready');return false}
 };
-function launchForest(practiceKind=''){
- const practice=practiceKind==='elder'||practiceKind==='winter';
+function awardSanctuary(a,clear,score){
+  records.fieldBag??={};records.fieldSeen??={};
+  const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
+  const previousBP=records.bp||0;records.bp=Math.min(100000000,previousBP+raidBP);a.rewardBP=records.bp-previousBP;a.rareRewards=[];
+  if(clear&&Math.random()<.02){DumiRecords.addItem(records,'duel-guardian-ore',1);a.rareRewards.push('듀엘 수호의 원석')}
+  if(clear&&Math.random()<.01){DumiRecords.addItem(records,'duel-guardian-spiritstone',1);a.rareRewards.push('듀엘 수호의 정령석')}
+  window.DumiChallenge?.finishRecord?.(records,'duel',score,clear,{bp:a.rewardBP,shards:0,tickets:0},Date.now(),a.difficulty);
+
+  DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
+}
+function launchSanctuary(preview){
+ clearBoss();clearInput();resetSpirit();resetRareField(true);
+ state={...initial(),mapStage:0,difficulty:'legend',hunting:true,hiddenPractice:true};
+ runOpen=true;guardAdventure();
+ launchForest('duel',preview);
+}
+function launchForest(practiceKind='',preview=false){
+ const sanctuary=practiceKind==='duel';
+
+ const practice=sanctuary||practiceKind==='elder'||practiceKind==='winter';
  lastRelicReward=null;state.treasures={};state.impactLoot={};state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
  const touchFrame=touchDevice||matchMedia('(any-pointer:coarse)').matches||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
  const dlg=document.createElement('dialog');let frame=document.createElement('iframe')
@@ -1359,7 +1377,7 @@ function launchForest(practiceKind=''){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=811&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=811&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1377,6 +1395,16 @@ function launchForest(practiceKind=''){
   const current=frame;
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
+   if(sanctuary){
+    current.title='듀엘의 성역';current.raidPreview=preview;
+    current.finishSanctuary=(kills,ratio)=>{
+     if(preview||visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||!Number.isFinite(ratio)||!Number.isInteger(kills)||kills<0||kills>30||ratio<0||ratio>1||(kills<30&&ratio>0))return;
+     visitPaid=true;
+     const a={kills,bossDamage:Math.floor(468000*ratio),difficulty:'legend'};
+     awardSanctuary(a,kills===30&&ratio===1,a.bossDamage+10*kills);
+     return a;
+    };
+   }
    current.visitKind=visitKind;current.visitPractice=practice
    if(visitKind)current.visitGift=()=>{
     if(practice||visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||visitKind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
@@ -1972,14 +2000,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
  if(a.kind==='duel'){$('duelPauseDialog')?.remove();duelRestoreVitals(a);duelCleanup(a);document.getElementById('raidMapBadge')?.remove();game.querySelectorAll('.duel-sanctuary-intro,.duel-ai-hit-fx,.duel-ultimate-art').forEach(el=>el.remove());game.style.removeProperty('--duel-map-height');game.style.removeProperty('--duel-floor-bottom');ground=a.originalGround??.857;document.body.classList.remove('duel-sanctuary-run');$('dialog').classList.remove('duel-pause-panel');const bar=$('bossBar');bar.style.removeProperty('width');bar.style.removeProperty('--left');}
  if(a.kind==='duel'&&!a.preview){
-  records.fieldBag??={};records.fieldSeen??={};
-  const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
-  const previousBP=records.bp||0;records.bp=Math.min(100000000,previousBP+raidBP);a.rewardBP=records.bp-previousBP;a.rareRewards=[];
-  if(clear&&Math.random()<.02){DumiRecords.addItem(records,'duel-guardian-ore',1);a.rareRewards.push('듀엘 수호의 원석')}
-  if(clear&&Math.random()<.01){DumiRecords.addItem(records,'duel-guardian-spiritstone',1);a.rareRewards.push('듀엘 수호의 정령석')}
-  window.DumiChallenge?.finishRecord?.(records,'duel',score,clear,{bp:a.rewardBP,shards:0,tickets:0},Date.now(),a.difficulty);
-
-  DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
+  awardSanctuary(a,clear,score)
  }
  if(typeof resetRareField==='function')resetRareField();clearNativeAbyssObjects();if(a.kind){platforms.splice(0,platforms.length,...a.originalPlatforms);drawPlatforms();game.classList.remove('raid-native','raid-'+a.kind)}abyssRun=null;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});game.classList.remove('abyss-native');document.body.classList.remove('abyss-native-run');$('bossPhase3').hidden=false;$('count').previousElementSibling.textContent='수집';$('kills').previousElementSibling.textContent='처치';regionShown=-1;
  if(clear){if(a.kind!=='duel')DumiRecords.advance(records,20,a.difficulty);if(!a.preview)DumiRecords.save(gameStorage,records)}window.DumiAudio?.setChallenge('');if(a.kind==='duel'){a.finishedAt=elapsed;show('ready');duelShowResult(a,clear,reason);return}show('ready');if(a.preview)popup(clear?'미리보기 완료 · 보상은 지급되지 않았어요':'미리보기 종료 · 보상은 지급되지 않았어요','#b5f2d2');else if(a.kind&&window.DumiChallenge?.completeNativeRaid)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason,{bossDamage:a.bossDamage||0,minionPoints:a.kind==='liquid'?Math.floor(Math.min(a.kills,RAID.liquid.killGoal)*RAID.liquid.minionScore/RAID.liquid.killGoal):a.kills*10,damageTaken:a.damageTaken||0,rareRewards,difficulty:a.difficulty});else if(!a.kind&&window.DumiChallenge?.completeNativeAbyss)window.DumiChallenge.completeNativeAbyss(score,clear,reason,rareRewards,a.difficulty);else popup(clear?'듀엘의 수호자 격파 완료!':'레이드 도전 종료',clear?'#b5f2d2':'#f2d3a2');

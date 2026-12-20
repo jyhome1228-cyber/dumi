@@ -180,31 +180,7 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 @media(max-width:700px) and (min-height:511px){#chief{width:86%}}
 @media(max-height:510px) and (max-width:740px){#chief{width:36%}}
 </style>
-<style id="winterBattlePolish">
-body.winter-visit #chief{--gem:#9be9ff;max-width:520px;width:min(38vw,520px);padding:7px 13px 4px;background:linear-gradient(110deg,#122b36f5,#204b4cf5,#102d39f5);border:1px solid #e9ca8d;outline:1px solid #152d36;border-radius:9px;box-shadow:0 4px 12px #08192c77,inset 0 0 0 2px #112b35}
-body.winter-visit #chief:before,body.winter-visit #chief:after{width:8px;height:8px;top:50%;border-width:1px;box-shadow:0 0 5px #98e7ff66}
-body.winter-visit #chief:before{left:-5px}body.winter-visit #chief:after{right:-5px}
-body.winter-visit #chief header{gap:7px;margin-bottom:5px}
-body.winter-visit #chief b{font-size:14px;line-height:1.2;white-space:nowrap}
-body.winter-visit #chief em{font-size:11px;color:#f0d39b;white-space:nowrap}
-body.winter-visit #chief strong{font-size:11px;color:#e6f6ff;white-space:nowrap}
-body.winter-visit #chief .meter{height:17px;line-height:15px;font-size:11px;border-radius:4px;background:#14232d;border-color:#b4d7df;box-shadow:none}
-body.winter-visit #chief i{background:linear-gradient(#ffe2bb,#ec826b 45%,#b94b55);box-shadow:none}
-body.winter-visit #chief .meter:after{opacity:.28}
-body.winter-visit #chief #routeHint{font-size:12px;padding:5px 10px;background:#102b37eb;border:1px solid #abd9e3;color:#effaff;border-radius:6px;max-width:min(90vw,480px);white-space:normal;line-height:1.35}
-body.winter-visit nav article.waypoint{border-color:#d4d6c3;background:#102f3af0}
-body.winter-visit nav .waypoint b{font-size:14px;white-space:nowrap}
-body.winter-visit nav .waypoint small{font-size:10px}
-body.winter-visit nav .waypoint .district{color:#b7dce7}
-body.winter-visit.mobile-battle #chief{width:min(83vw,370px);max-width:calc(100% - 24px);padding:5px 9px 2px}
-body.winter-visit.mobile-battle #chief b{font-size:12px}
-body.winter-visit.mobile-battle #chief em,body.winter-visit.mobile-battle #chief strong{font-size:10px}
-body.winter-visit.mobile-battle #chief .meter{height:15px;line-height:13px;font-size:10px}
-body.winter-visit.mobile-battle #chief #routeHint{font-size:10px;padding:4px 7px}
-body.winter-visit.mobile-battle nav .waypoint b{font-size:11px}
-@media(max-height:510px) and (min-width:741px){body.winter-visit.mobile-battle #chief{width:min(37vw,360px);max-width:calc(100% - 330px)}}
-@media(max-height:510px) and (max-width:740px){body.winter-visit.mobile-battle #chief{width:62vw;max-width:85vw}}
-</style><div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
+<div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
 <div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="배경음악 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 보스 궁극기</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
@@ -992,7 +968,7 @@ function leave(){
  if(clearedAt!==null){if(!exitButton)afterBattle();exitButton?.click();return}
  if(askingExit||linked&&paused)return
  releaseControls()
- const exit=()=>{if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
+ const exit=()=>{if(officialRaid&&visit&&!paused)frameElement.finishSanctuary(visit.killed,1-visit.boss.hp/visit.boss.max);if(parent===window)location.replace('../');else window.dumiForestSignal('forest-preview-close')}
  if(paused)return exit()
  askingExit=true
  window.dumiAskExit(ok=>{askingExit=false;last=performance.now();releaseControls();if(ok)exit()},{rewardWarning:linked&&!endless&&!practiceVisit})
@@ -1078,9 +1054,10 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  // Clamp only HP loss. Armor, guards and grade apply before the critical roll.
  const raw=normal*mult
  const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65)):raw
- const damage=Math.min(e.hp,resolved)
+ const limit=sanctuary&&e.visit===3?e.hp-Math.round(e.max*thresholds[sealIndex(e)]):e.hp
+ const damage=Math.min(limit,resolved)
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -1348,8 +1325,8 @@ function press(k){
  if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||practiceVisit||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
-$('#fieldBagBtn').hidden=!linked||practiceVisit
+window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
+$('#fieldBagBtn').hidden=!linked||(practiceVisit&&frameElement?.raidPreview!==false)
 $('#fieldBagBtn').onclick=window.openFieldBag
 onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
 const attackButton=$('#skills [data-k="KeyD"]')
@@ -1412,7 +1389,7 @@ function huntTick(){
  if(!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
  const gate=mid.hp>0?2890:L-32, sweep=!visit&&!endless
  if(sweep)huntFront=Math.max(huntFront,p.x)
- const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||Math.abs(e.x-visit.origin)<=500)
+ const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||Math.abs(e.x-visit.origin)<=(sanctuary?670:500))
  const pending=o=>o.i>=5&&o.pull==null&&!o.pickupFailed&&o.x+o.dx<=gate+105
  const distance=(x,y)=>Math.abs(x-p.x)+Math.abs(y-p.y)*1.45
  const isDrop=o=>o&&o.hp==null
@@ -2558,10 +2535,14 @@ function updateScore(){if(huntOnly)return;
 }
 
 // One event per dungeon. The parent retains its selection across frame retries.
-const elderVisit=frameElement?.visitKind==='elder'
-const visitTitle=elderVisit?'듀골리앗':'산타듀엘'
+const sanctuary=frameElement?.visitKind==='duel',officialRaid=sanctuary&&!frameElement.raidPreview
+const seals=['왕관','왼손','오른손','왼쪽 고리','오른쪽 고리','핵']
+const thresholds=[.88,.70,.52,.37,.22,0]
+const sealIndex=e=>thresholds.findIndex(v=>e.hp>Math.round(e.max*v))
+const elderVisit=sanctuary||frameElement?.visitKind==='elder'
+const visitTitle=sanctuary?'듀엘의 수호자':elderVisit?'듀골리앗':'산타듀엘'
 const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
-const VISIT_MOB_TOTAL=30,VISIT_WAVE_SIZE=6,VISIT_SECONDS=180
+const VISIT_MOB_TOTAL=30,VISIT_WAVE_SIZE=6,VISIT_SECONDS=sanctuary?1200:180
 const snowArt={}
 let visitAssetsLoaded=false
 
@@ -2593,7 +2574,7 @@ if(linked&&!endless&&frameElement?.visitGift&&Date.now()<visitEnd&&frameElement.
   extras.push(prepare(img).then(()=>{snowArt[key]=img}))
  }
  if(!elderVisit){const gift=new Image();gift.src='./santa-gift-01.webp?v=paint811';snowArt.gift=gift}
- visitAssetsReady=Promise.all([Promise.all(extras),import(elderVisit?'./elder-grove.mjs?v=paint811':'./winter-spirits.mjs?v=paint811').then(async mod=>{
+ visitAssetsReady=Promise.all([Promise.all(extras),(sanctuary?Promise.resolve({default:['sanctuary-art','minion-1','minion-2','guardian-full','minion-3','fx-column','fx-crystalburst'].map(name=>'../assets/raids/duel-guardian/'+name+'.webp')}):import(elderVisit?'./elder-grove.mjs?v=paint811':'./winter-spirits.mjs?v=paint811')).then(async mod=>{
   const images=mod.default.map((src,i)=>{if(!elderVisit&&i===0)return snowArt.map;const im=new Image();im.src=src;return im})
   await Promise.all(images.map(im=>im.decode()))
   visitArt=images
@@ -2607,13 +2588,15 @@ function spawnVisitWave(w){
  if(w.spawned>=VISIT_MOB_TOTAL||foes.some(e=>e.visit!==3&&e.hp>0))return;
  const n=Math.min(VISIT_WAVE_SIZE,VISIT_MOB_TOTAL-w.spawned);
  for(let j=0;j<n;j++){
-  const k=(w.spawned+j)%2+1,side=j%2===0?-1:1;
+  const k=sanctuary?[1,2,4][j%3]:(w.spawned+j)%2+1,side=j%2===0?-1:1;
   const x=clamp(w.center+side*(185+Math.floor(j/2)*115),w.center-440,w.center+440);
   const hp=Math.ceil(w.power*(k+2)*(elderVisit?1.65:1));
-  foes.push({visit:k,x,start:x,y:584,f:floors[0],i:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
+  const deck=sanctuary&&j>=2?floors[[1,6,2,4][j-2]]:floors[0]
+  const spawnX=deck===floors[0]?x:(deck[0]+deck[1])/2
+  foes.push({visit:k,x:spawnX,start:spawnX,y:deck[2],f:deck,i:k===4?4:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
  }
  w.spawned+=n;w.wave++;w.nextWave=Infinity;
- if(w.wave>1)visitNotice((elderVisit?'숲의 정령':'눈꽃 정령')+' 등장 · '+w.wave+'/5',1.7);
+ if(w.wave>1)visitNotice((sanctuary?'수호 파편체':elderVisit?'숲의 정령':'눈꽃 정령')+' 등장 · '+w.wave+'/5',1.7);
 }
 function readyForVisit(){
  if(practiceVisit)return !!visitAssetsLoaded&&!!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
@@ -2651,18 +2634,11 @@ function drawGroveCurtain(){
  c.fillStyle=mist;c.fillRect(0,0,W,H);c.restore()
 }
 function groveFloor(f){
+ if(sanctuary)return
  if(!elderVisit&&snowArt.map){
   const [left,right,y]=f,im=snowArt.map
-  if(y===584){
-   // Match the ground to the proportional background crop, not the viewport width.
-   const scale=snowViewScale(),sw=1672*scale,offset=(W-sw)*.5
-   const sy=747,dy=y-5,dh=194*scale
-   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
-   c.drawImage(im,0,sy,1672,194,cam+offset,dy,sw,dh)
-   if(dy+dh<camY+H){
-    const mist=c.createLinearGradient(0,dy+dh,0,camY+H);mist.addColorStop(0,'#25374b');mist.addColorStop(1,'#0b1a29');c.fillStyle=mist;c.fillRect(cam,dy+dh,W,camY+H-dy-dh)
-   }
-  }else{
+  if(y===584||y===286)return
+  {
    const w=right-left,h=Math.min(74,w*.29),x=left,top=y-5
    // One continuous illustrated rock shelf (no repeated rectangles or hard seams).
    c.save();c.translate(x,top);c.scale(w/240,h/105)
@@ -2711,7 +2687,7 @@ function groveCast(e){
  const xs=wave?[e.x]:[p.x,p.x-188,p.x+188]
  e.wind=t+delay
  visit.spell={wave,xs,at:t+delay,start:t,speed:phase?500:420,side}
- visitNotice(wave?'대지의 파동 · 점프로 피하세요':'가시뿌리 · 붉은 틈을 피하세요',delay)
+ visitNotice(sanctuary?(wave?'대지 공명 · 점프하세요':'수정 기둥 · 붉은 영역을 피하세요'):wave?'대지의 파동 · 점프로 피하세요':'가시뿌리 · 붉은 틈을 피하세요',delay)
 }
 // Unlike the former non-lethal event, elder attacks can defeat the player.
 function visitIncoming(e,points){
@@ -2739,6 +2715,7 @@ function grovePaint(){
  c.save()
  if(age<0){for(const x of s.xs)sigil(x,584,s.wave?100:60,q,0)}
  else for(const x of s.wave?[s.xs[0]-age*s.speed,s.xs[0]+age*s.speed]:s.xs){
+  if(sanctuary){const h=s.wave?88:188;c.drawImage(visitArt[s.wave?6:5],x-68,584-h,136,h);continue}
   const h=s.wave?55:138
   oval(x,580,51,9,'#f2973866')
   if(!window.MonsterArt?.rise(c,0,x,584,122,h,age,s.wave?2.5-age:.55-age,reduced)){
@@ -2760,15 +2737,15 @@ function showElderTitle(title,subtitle,lost=false){
  box.querySelector('h1').textContent=title;box.querySelector('span').textContent=subtitle;document.body.append(box);elderTitle=box;
 }
 function removeElderTitle(){elderTitle?.remove();elderTitle=null}
-const visitorNames=elderVisit?['','듀모스','듀브릭',visitTitle]:['','루돌듀미','선물듀미',visitTitle]
+const visitorNames=sanctuary?['','수호 파편체','유적 수호 골렘',visitTitle,'수호 결계체']:elderVisit?['','듀모스','듀브릭',visitTitle]:['','루돌듀미','선물듀미',visitTitle]
 function hiddenLocation(w,enter){
- document.body.classList.toggle('winter-visit',enter&&!elderVisit)
+ 
  const area=locationBar.querySelector('.district'),photo=locationBar.querySelector('img')
  if(enter){
   w.site=[levelTag.firstChild.nodeValue,mapTag.textContent,area?.textContent,photo?.src]
-  levelTag.firstChild.nodeValue='HIDDEN '
-  mapTag.textContent=elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'
-  if(area)area.textContent=practiceVisit?'테스트 · 보상 없음':'히든 스테이지'
+  levelTag.firstChild.nodeValue=sanctuary?'RAID ':'HIDDEN '
+  mapTag.textContent=sanctuary?'듀엘의 성역':elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'
+  if(area)area.textContent=sanctuary?(officialRaid?'듀엘의 수호자':'연습 · 보상 없음'):practiceVisit?'테스트 · 보상 없음':'히든 스테이지'
   if(photo)photo.src=(!elderVisit&&snowArt.map||visitArt[0]).src
  }else{
   levelTag.firstChild.nodeValue=w.site[0];mapTag.textContent=w.site[1]
@@ -2817,7 +2794,10 @@ function paintHidden(){
  }
 
 }
-function finishPractice(won){presentVisitResult(won,0)}
+function finishPractice(won){
+ if(officialRaid&&!paused)visit.payout=frameElement.finishSanctuary(visit.killed,1-visit.boss.hp/visit.boss.max)
+ presentVisitResult(won,visit.payout?.rewardBP||0)
+}
 function presentVisitResult(won,bp){
  if(paused)return;
  paused=true;releaseControls();stopHunt();chief.hidden=true;bossIntro.hidden=true;
@@ -2845,10 +2825,16 @@ function presentVisitResult(won,bp){
  @keyframes hr-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes hr-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
  @media(prefers-reduced-motion:reduce){.hidden-result *{animation:none!important}}@media(max-height:480px) and (orientation:landscape){.hidden-result .hr-card{width:min(660px,100%);display:grid;grid-template-columns:42% 1fr;gap:0 12px}.hidden-result .hr-art{grid-row:1 / span 6;height:100%;min-height:160px}.hidden-result .hr-eyebrow,.hidden-result h2,.hidden-result .hr-stats,.hidden-result .hr-reward,.hidden-result .hr-note,.hidden-result button{grid-column:2}.hidden-result .hr-stats{margin:4px 0 8px}.hidden-result button{margin-top:8px}}
  </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?visitTitle+' 격파!':'도전 종료'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'정식 이벤트 격파 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(elderVisit?'10,000 BP':'3,000~10,000 BP'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
+ if(sanctuary){
+  overlay.querySelector('.hr-eyebrow').textContent=officialRaid?'듀엘의 성역':'듀엘의 성역 · 연습'
+  overlay.querySelector('.hr-reward small').textContent='획득 보상'
+  overlay.querySelector('strong').textContent=officialRaid?'+'+bp.toLocaleString('ko-KR')+' BP':'보상 없음'
+  overlay.querySelector('.hr-note').textContent=officialRaid?(visit.payout?.rareRewards.join(' · ')||'레이드 기록을 저장했습니다.'):'연습에서는 보상과 기록이 저장되지 않아요.'
+ }
  const img=overlay.querySelector('img');if(visitArt?.[3])img.src=visitArt[3].src;
  const card=overlay.querySelector('.hr-card');card.setAttribute('tabindex','-1');
  const display=()=>{removeElderTitle();document.body.append(overlay);card.focus({preventScroll:true})};
- if(elderVisit&&!reduced){showElderTitle(won?'모험 성공!':'모험 실패',won?visitTitle+' 격파':'거대 듀미의 습격',!won);setTimeout(display,won?850:1050)}else display();
+ if(elderVisit&&!reduced){showElderTitle(won?'모험 성공!':'모험 실패',won?visitTitle+' 격파':sanctuary?'듀엘의 성역':'거대 듀미의 습격',!won);setTimeout(display,won?850:1050)}else display();
  overlay.querySelector('button').onclick=()=>{
   if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}
   overlay.remove();if(visit)visit.rewardShown=true;paused=false;visitTick();last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)
@@ -2859,23 +2845,32 @@ function visitTick(){
  if(!visit){
   if(!readyForVisit())return
   groveTransition();const saved=foes.splice(0)
-  groveHD=elderVisit;winterHD=!elderVisit;pendingRenderResize=true
+  groveHD=true;winterHD=false;pendingRenderResize=true
   visit={saved,start:t,end:t+VISIT_SECONDS,loot,origin:p.x,spawned:0,killed:0,wave:0,nextWave:Infinity}
   {
    visit.returnPoint={x:p.x,y:p.y,floor:p.floor}
    visit.decks=floors.splice(1)
    const edge=mid.hp>0&&!huntOnly?2890:L-32
-   const center=clamp(p.x+135,510,edge-510)
+   const center=practiceVisit?1500:clamp(p.x+135,680,edge-680)
    visit.origin=center;visit.center=center
-   floors.push([center-492,center-222,435],[center+228,center+492,435])
+   if(sanctuary){
+    for(const [x,y,width] of [[.126,.394,.246],[.361,.514,.112],[.277,.600,.147],[.690,.514,.110],[.779,.600,.125],[.883,.394,.232]]){
+     const left=center+(x-.5-width/2)*1344
+     floors.push([left,left+width*1344,584+(y-.739)*756])
+    }
+    visit.party=[-355,-240,25].map((offset,i)=>({x:center+offset,y:584,next:t+2+i*.3,dir:1}))
+   }else if(!elderVisit){
+    floors.push([center-660,center-474,286],[center+474,center+660,286],
+                [center-408,center-178,435],[center+178,center+408,435])
+   }else floors.push([center-492,center-222,435],[center+228,center+492,435])
    p.x=center-145;p.y=584;p.floor=floors[0];p.v=0;p.jumps=0
   }
   loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
   const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1) // Fixed at each level, independent of attack gear and collections
   visit.power=damage*(1+.35*form)
-  const x=visit.center+160,hp=3*Math.ceil(damage*(elderVisit?5:1)*(23+heroLv*.24)*(1+.35*form));
+  const x=visit.center+160,hp=sanctuary?Math.max(4800,Math.ceil(visit.power*560)):3*Math.ceil(damage*(elderVisit?5:1)*(23+heroLv*.24)*(1+.35*form));
   visit.boss={visit:3,x,start:x,y:584,f:p.floor,i:4,hp,max:hp,dir:-1,hit:0,next:t+3.36};
-  foes.push(visit.boss);spawnVisitWave(visit)
+  if(!sanctuary)foes.push(visit.boss);spawnVisitWave(visit)
   hiddenLocation(visit,true)
   camY=584-H*(mobileBattle?mobileFootRatio():.81)
   cam=clamp((visit.boss.x+p.x)/2-W*.5,0,Math.max(0,L-W))
@@ -2884,6 +2879,23 @@ function visitTick(){
   return
  }
  const w=visit
+ if(sanctuary){
+  if(w.killed===30&&!w.awake){
+   w.awake=true;w.boss.next=t+3;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2)
+  }
+  const targets=foes.filter(e=>e.hp>0)
+  const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
+  w.party.forEach((a,i)=>{
+   if(!targets.length)return
+   const e=targets[i%targets.length],dx=e.x-a.x
+   a.dir=Math.sign(dx)||a.dir
+   a.x+=clamp(dx-[-120,105,190][i],-dt*185,dt*185)
+   if(t>=a.next&&Math.abs(dx)<275&&e.hp>1){
+    a.next=t+1.65;a.fire=t;a.tx=e.x;a.ty=e.y-32
+    hitFoe(e,Math.ceil(w.power*.55),true)
+   }
+  })
+ }
  if(elderVisit&&w.boss.hp>0&&t<w.end)groveTick(w)
  if(!p.hp){finish("숲에서 잠시 쉬어가요");return}
  if(w.spawned<VISIT_MOB_TOTAL&&!foes.some(e=>e.visit!==3&&e.hp>0)){
@@ -2930,11 +2942,30 @@ function visitMove(e,dt){
   }
   return
  }
+ if(sanctuary&&e.f!==floors[0]&&!e.falling){
+  e.x=clamp(e.x+e.dir*dt*52,e.f[0]+25,e.f[1]-25)
+  if(t>=e.next&&Math.abs(d)<290&&Math.abs(p.y-e.y)>80){
+   e.f=floors[0];e.falling=1
+  }else return
+ }
+ if(e.falling){
+  e.falling+=dt*1400;e.y=Math.min(584,e.y+e.falling*dt)
+  if(e.y<584)return
+  e.falling=0
+ }
  if(elderVisit&&k===2&&!e.wind&&Math.abs(d)<80)e.x+=Math.sign(e.x-p.x||1)*dt*100
- if(!elderVisit){if(k===3)e.y=584;else e.y+=clamp(p.y-e.y,-260*dt,260*dt)}
+ if(!elderVisit)e.y=584
  if(e.rush>t)e.x+=e.charge*470*dt
  else if(!e.wind&&Math.abs(d)>(k===3?125:70))e.x+=e.dir*(k===3?126:178)*dt
  e.x=clamp(e.x,visit.center-470,visit.center+470)
+ if(k!==3){
+  for(const other of foes){
+   if(other===e||other.hp<=0||other.visit===3||Math.abs(other.y-e.y)>50)continue
+   const gap=e.x-other.x
+   if(Math.abs(gap)<79)e.x+=Math.sign(gap||e.start-other.start||1)*Math.min(79-Math.abs(gap),dt*240)
+  }
+  e.x=clamp(e.x,visit.center-485,visit.center+485)
+ }
  if(t>=e.next&&!e.wind&&Math.abs(d)<450){
   e.wind=t+(elderVisit?.78:.95);e.tx=p.x;e.ty=p.y;e.charge=e.dir
   if(!elderVisit&&k===3){
@@ -2962,6 +2993,19 @@ function snowViewScale(){return Math.max(W/1672,H*(mobileBattle?mobileFootRatio(
 function visitBackground(){
  if(!visit&&!visitFade)return
  if(!visitArt)return
+ if((sanctuary||!elderVisit)&&visit){
+  const x=visit.center-672-cam,y=584-(sanctuary ? .739 : .794)*756-camY
+  c.fillStyle='#092831';c.fillRect(0,0,W,H)
+  const map=visitArt[0]
+  c.drawImage(map,x,y,1344,756)
+  if(y>0)c.drawImage(map,0,0,map.width,1,x,0,1344,y)
+  if(y+756<H)c.drawImage(map,0,map.height-3,map.width,3,x,y+756,1344,H-y-756)
+  // Extend only scenery beyond the playable edges on wide screens.
+  for(const edge of [x,x+1344]){
+   c.save();c.translate(edge*2,0);c.scale(-1,1);c.drawImage(visitArt[0],x,y,1344,756);c.restore()
+  }
+  return
+ }
  if(hiddenScene&&!hiddenScene.win){
   const k=Math.floor(hiddenScene.age/.45)
   if(k>=1&&k<=3&&hiddenScene.warmed!==k){
@@ -3012,24 +3056,11 @@ function groveSprite(im,w,h){
  const ctx=cv.getContext('2d')
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
  ctx.drawImage(im,0,0,x,y);
- if(elderVisit){ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#102d294d";ctx.fillRect(0,0,x,y);ctx.globalCompositeOperation="source-over"}
+ if(elderVisit&&!sanctuary){ctx.globalCompositeOperation="source-atop";ctx.fillStyle="#102d294d";ctx.fillRect(0,0,x,y);ctx.globalCompositeOperation="source-over"}
  grovePaintCache.set(im,cv)
  return cv
 }
 function visitorWidth(k){return k===3?Math.min(320,H*.46,W*.52):elderVisit?86*.8:Math.min(69,W*.22)}
-function visitBossGauge(e,y,spriteWidth){
- const w=Math.min(W*.46,Math.max(190,spriteWidth*1.55)),h=13,x=e.x-w/2,q=clamp(e.hp/e.max,0,1)
- c.save();c.translate(Math.round(x),Math.round(y))
- c.fillStyle='#10232a';c.strokeStyle='#e8d39b';c.lineWidth=2
- c.beginPath();c.roundRect(-3,-3,w+6,h+6,5);c.fill();c.stroke()
- c.fillStyle='#261b25';c.fillRect(0,0,w,h)
- const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ff8a77');g.addColorStop(.46,'#ef3547');g.addColorStop(1,'#a90f2b')
- c.fillStyle=g;c.beginPath();c.roundRect(1,1,(w-2)*q,h-2,3);c.fill()
- c.strokeStyle='#ffdd9c88';c.lineWidth=1
- for(let i=1;i<4;i++){c.beginPath();c.moveTo(w*i/4,1);c.lineTo(w*i/4,h-1);c.stroke()}
- c.font='800 12px Pretendard,system-ui,sans-serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='#fff1d2';c.shadowColor='#091b20';c.shadowBlur=4;c.fillText(visitTitle+' · '+Math.ceil(e.hp).toLocaleString('ko-KR')+' / '+Math.ceil(e.max).toLocaleString('ko-KR'),w/2,-5)
- c.restore()
-}
 function visitDraw(e){
  if(!e.hp||hiddenScene&&(hiddenScene.win||hiddenScene.age<1.65))return
  const k=e.visit,im=visitArt[k],w=visitorWidth(k),h=w*im.height/im.width
@@ -3048,8 +3079,7 @@ function visitDraw(e){
  c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore()
  if(hiddenScene||(!reduced&&e.born!=null&&t-e.born<.35))return
  plates.push([e,e.y])
- if(k===3)visitBossGauge(e,e.y-h-31,w)
- else{
+ if(k!==3){
   let top=e.y-h-14
   for(const [x,y] of bars)if(Math.abs(e.x-x)<58&&Math.abs(top-y)<14)top=y-14
   bars.push([e.x,top]);gauge(e,top)
@@ -3106,10 +3136,10 @@ function step(dt){
    for(const e of foes)if(e.hp>0&&Math.abs(e.x-p.x)<=238&&Math.abs(e.y-p.y)<82){if(routeId===17&&e===finalBoss)e.guard=0;hitFoe(e,20)}
   }
  }
- if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
+ if((sanctuary||!elderVisit)&&visit)p.x=clamp(p.x,visit.center-637,visit.center+637);else if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
  const cameraY=visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
  camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
- if(!visit||elderVisit)camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
+ camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
  const portrait=innerHeight>innerWidth
  const lead=mobileBattle?(portrait?.50:p.dir<0?.62:.38):.37
  cam=clamp(cam+(p.x-W*lead-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
@@ -3922,9 +3952,9 @@ function drawMonsterNames(){
   const rank=e.visit?(e.visit===3?2:0):e.i===8?2:e.i===5?1:0
   const name=e.visit?visitorNames[e.visit]:names[e.i]
   if(!name||e.x<cam||e.x>cam+W)continue
-  const winterName=!!e.visit, size=(winterName?(rank?12:10):(rank?14:12))*unit,h=(winterName?(rank?20:17):(rank?25:21))*unit
+  const size=(rank?14:12)*unit,h=(rank?25:21)*unit
   c.font='800 '+size+'px Pretendard,system-ui,sans-serif'
-  const w=Math.ceil(c.measureText(name).width)+(winterName?(rank?27:15):(rank?38:19))*unit
+  const w=Math.ceil(c.measureText(name).width)+(rank?38:19)*unit
   let x=clamp(e.x,cam+w/2+3,cam+W-w/2-3)
   let y=foot+5*unit
   const intersects=b=>b&&x+w/2>cam+b.l-3&&x-w/2<cam+b.r+3&&y+h>camY+b.t-3&&y<camY+b.b+3
@@ -3944,7 +3974,7 @@ function drawMonsterNames(){
   occupied.push({x,y,w,h})
   const ink=['#fffbee','#9bffeb','#ffe292'][rank]
   c.beginPath();c.roundRect(x-w/2,y,w,h,h/2)
-  c.fillStyle=winterName?'#12313dea':rank===2?'#382633f5':'#082926e8';c.fill()
+  c.fillStyle=rank===2?'#382633f5':'#082926e8';c.fill()
   c.lineWidth=rank?1.35*unit:unit;c.strokeStyle=rank?ink:'#b1d9b38c';c.stroke()
   c.fillStyle=ink
   if(rank)for(const side of [-1,1]){
@@ -4057,7 +4087,20 @@ function draw(){bars.length=0;plates.length=0
  for(const o of spores)regionalShot(window.MonsterArt,o.e,"spore",0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
- drawMonsterNames();hero();paintAlly();paintSkills();paintUltimate();paintDrops()
+ if(sanctuary&&visit&&!hiddenScene)for(const a of visit.party){
+  const width=heroDisplayWidth()
+  shade(a.x,a.y,width,0);sprite(1,a.x,a.y,width,a.dir)
+  if(t-a.fire<.38){
+   const q=(t-a.fire)/.38
+   c.drawImage(visitArt[6],a.x+(a.tx-a.x)*q-26,a.y-32+(a.ty-a.y+32)*q-26,52,52)
+  }
+ }
+ drawMonsterNames();hero()
+ if(sanctuary&&visit&&!hiddenScene){
+  c.save();c.translate(p.x,p.y-heroDisplayWidth()-12);c.rotate(Math.PI/4)
+  c.fillStyle='#fff1a7';c.strokeStyle='#604521';c.lineWidth=1.5;c.fillRect(-4,-4,8,8);c.strokeRect(-4,-4,8,8);c.restore()
+ }
+ paintAlly();paintSkills();paintUltimate();paintDrops()
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
@@ -4098,32 +4141,34 @@ function announceBoss(e,role){
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+Math.ceil(visit.end-t)+'초':visit.boss.hp?'봉인 '+sealIndex(visit.boss)+' / 5 · '+seals[sealIndex(visit.boss)]+' 공격':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
  const warning=p.hp>0&&p.hp<=maxHP*.3&&!allFoesDefeated(foes,endless)?(p.hp<=maxHP*.15?'urgent':'low'):''
  if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
+ const gathering=sanctuary&&visit&&!visit.awake
+ if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
  const active=visit?!hiddenScene:!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':machine?e.title:bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
- const role=visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
+ const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
  if(!visit)announceBoss(e,role)
  chief.classList.toggle('final',!!visit||e===finalBoss)
- const bossName=visit?visitTitle:names[e.i]
+ const bossName=gathering?'성역의 파편체':visit?visitTitle:names[e.i]
  if(title.textContent!==bossName||chief.querySelector('em').textContent!==role){
   title.textContent=bossName;chief.querySelector('em').textContent=role
  }
- const move=visit?Math.max(0,Math.ceil(visit.end-t))+'초 · '+Math.ceil(e.hp/e.max*100)+'%':(machine&&e===finalBoss&&routeId===35?['기본 형태','동력 과부하','심장 폭주'][e.hp/e.max>.7?0:e.hp/e.max>.3?1:2]+' · ':lava&&e===finalBoss?heat(e)+'/3 단계 · ':'')+(skill?skill+'　':e.enraged?'분노　':'')+Math.ceil(e.hp/e.max*100)+'%'
+ const move=gathering?'처치 '+visit.killed+' / 30':visit?Math.max(0,Math.ceil(visit.end-t))+'초 · '+Math.ceil(e.hp/e.max*100)+'%':(machine&&e===finalBoss&&routeId===35?['기본 형태','동력 과부하','심장 폭주'][e.hp/e.max>.7?0:e.hp/e.max>.3?1:2]+' · ':lava&&e===finalBoss?heat(e)+'/3 단계 · ':'')+(skill?skill+'　':e.enraged?'분노　':'')+Math.ceil(e.hp/e.max*100)+'%'
  if(moveLabel.textContent!==move)moveLabel.textContent=move
  chief.classList.toggle('rage',!!e.enraged)
  const fill='scaleX('+e.hp/e.max+')'
  if(trail.style.transform!==fill)trail.style.transform=fill
  charge.classList.toggle('casting',e.slam>t)
  if(e.slam>t)charge.style.transform='scaleX('+clamp(1-(e.slam-t)/((lava||gold||frost)?.92:(sea||dew)?.9:bloom?.83:.92),0,1)+')'
- bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
+ if(!gathering)bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
 }
 let last=performance.now()
 document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
@@ -4283,9 +4328,9 @@ async function startField(){
  const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
- box.querySelector('b').textContent=practiceVisit?'히든 이벤트 테스트':endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
- box.querySelector('h1').textContent=practiceVisit?(elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'):mapLabel
- box.querySelector('span').textContent=practiceVisit?'연습 모드 · 보상 없음':region||''
+ box.querySelector('b').textContent=sanctuary?'레이드':practiceVisit?'히든 이벤트 테스트':endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
+ box.querySelector('h1').textContent=practiceVisit?(sanctuary?'듀엘의 성역':elderVisit?'거대 듀미의 습격':'눈꽃 선물 공방'):mapLabel
+ box.querySelector('span').textContent=officialRaid?'듀엘의 수호자':practiceVisit?'연습 모드 · 보상 없음':region||''
  box.className='reveal'+(practiceVisit&&elderVisit?' elder-title':'')
  window.addEventListener('resize',paintIntro)
  await wait(mobileBattle?320:800)

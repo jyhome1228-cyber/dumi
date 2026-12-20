@@ -69,7 +69,7 @@ function startNativeRaid(kind,difficulty='normal'){
  if(kind==='duel'&&!window.DumiRaidLaunchConfirmed){show('raidIntro');return}
  if(kind==='duel'&&!window.DumiRaidTicketAuthorized){popup('입장권 사용 확인이 필요합니다.','#ffe5a0');return}
  const duelPreview=kind==='duel'&&!!window.DumiRaidPreviewMode;
- if(kind==='duel'){window.DumiRaidTicketAuthorized=false;window.DumiRaidLaunchConfirmed=false;window.DumiRaidPendingStart=false;window.DumiRaidPreviewMode=false}
+ if(kind==='duel'){window.DumiRaidTicketAuthorized=false;window.DumiRaidLaunchConfirmed=false;window.DumiRaidPendingStart=false;window.DumiRaidPreviewMode=false;return launchSanctuary(duelPreview)}
  if(!RAID[kind])return;const preloader=document.createElement('img');preloader.src=raidAtlasUrl;clearBoss();clearNativeAbyssObjects();$('enemies').innerHTML='';$('stageHazards').innerHTML='';$('bossNotice').hidden=true;$('bossHud').hidden=true;document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove());const c=DumiCollection.byId(records.selected);
  state={...initial(),difficulty,abyssMode:true,mapStage:kind==='duel'?30:7,level:kind==='machine'?1:kind==='duel'?DumiRecords.journey(records).level:c.level||1,enhance:0};state.maxLevel=state.level;state.hp=stateHpCap(state);
  // Isolate raid from the previous story dungeon: never allow its stage boss or hidden-boss plan to spawn here.
