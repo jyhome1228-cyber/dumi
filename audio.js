@@ -45,8 +45,9 @@ let muted=false, preference='auto', musicLevel=52, effectsLevel=100, previewTrac
 const settingsKey='dumi-audio-settings-v1';
 try{muted=root.localStorage.getItem(key)==='1';const saved=JSON.parse(root.localStorage.getItem(settingsKey)||'{}');/* Music selection resets to automatic on each new game visit. */if(Number.isFinite(saved.music))musicLevel=Math.min(100,Math.max(0,saved.music));if(Number.isFinite(saved.effects))effectsLevel=Math.min(100,Math.max(0,saved.effects))}catch{}
 function saveSettings(){try{root.localStorage.setItem(settingsKey,JSON.stringify({music:musicLevel,effects:effectsLevel}))}catch{}}
-function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(.65*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(.65*effectsLevel/100,ctx.currentTime,.025)}
-let ctx,master,music,trackBus,sfx,clock,noise,combatMixer,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,resumeAttempt=0,resumePending=false,lastResumeAt=0,hasActivated=false;
+const MIX_MUSIC=.48,MIX_EFFECTS=.72;
+function applyLevels(){if(!ctx)return;music.gain.setTargetAtTime(MIX_MUSIC*musicLevel/100,ctx.currentTime,.025);sfx.gain.setTargetAtTime(MIX_EFFECTS*effectsLevel/100,ctx.currentTime,.025)}
+let ctx,master,music,musicDuck,trackBus,sfx,clock,noise,combatMixer,pendingCombat,combatCount=0,activeTrack='',step=0,next=0,mainMode='ready',challenge='',encounter='',mapStage=1,boss=false,resumeAttempt=0,resumePending=false,lastResumeAt=0,hasActivated=false;
 const last={}, voices=new Set();
 const touchAudio=/iPhone|iPad|iPod|Android/i.test(root.navigator?.userAgent||'')||(root.navigator?.maxTouchPoints>0&&!!root.matchMedia?.('(any-pointer:coarse)').matches);
 const splash=doc?.getElementById('bootSplash');let bootPending=!!splash&&!splash.hidden&&!muted&&effectsLevel>0,bootMusicAt=0;
@@ -98,7 +99,7 @@ sel.value=preference;sel.addEventListener('change',()=>{stopVictory();preference
 preview.addEventListener('click',()=>{if(previewTrack){stopPreview();return}stopVictory();if(muted)toggle();previewTrack=preference==='auto'?automaticScene():preference;preview.textContent='미리 듣기 종료';preview.setAttribute('aria-pressed','true');if(musicLevel===0){musicLevel=52;doc.getElementById('settingsMusic').value=52;doc.getElementById('settingsMusicValue').textContent='52%';applyLevels();saveSettings()}unlock();tick()});
 for(const [id,read,write] of [['settingsMusic',()=>musicLevel,v=>musicLevel=v],['settingsEffects',()=>effectsLevel,v=>effectsLevel=v]]){const input=doc.getElementById(id),out=doc.getElementById(id+'Value');input.value=read();out.textContent=read()+'%';input.addEventListener('input',()=>{write(Number(input.value));out.textContent=input.value+'%';applyLevels();saveSettings();publishState()});input.addEventListener('change',()=>{unlock();if(id==='settingsEffects')play('pickup')})}
 doc.getElementById('settingsMute').addEventListener('click',toggle);doc.getElementById('settingsClose').addEventListener('click',()=>d.close());doc.getElementById('settingsDone').addEventListener('click',()=>d.close());d.addEventListener('close',()=>{closeTrackPicker();stopPreview()})}
-function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=.65*musicLevel/100;sfx.gain.value=.65*effectsLevel/100;music.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){resumePending=false;next=ctx.currentTime+.055;tick()}publishState()};clock=root.setInterval(tick,45);return true}catch{return false}}
+function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioContext;if(!C)return false;try{ctx=new C();master=ctx.createGain();music=ctx.createGain();musicDuck=ctx.createGain();sfx=ctx.createGain();const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;compressor.ratio.value=4;master.gain.value=muted?0:.65;music.gain.value=MIX_MUSIC*musicLevel/100;sfx.gain.value=MIX_EFFECTS*effectsLevel/100;musicDuck.gain.value=1;music.connect(musicDuck);musicDuck.connect(master);sfx.connect(master);master.connect(compressor);compressor.connect(ctx.destination);noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.25),ctx.sampleRate);const arr=noise.getChannelData(0);let x=12345;for(let i=0;i<arr.length;i++){x=(1664525*x+1013904223)>>>0;arr[i]=(x/4294967296)*2-1}ctx.onstatechange=()=>{if(ctx.state==='running'){resumePending=false;next=ctx.currentTime+.055;tick();flushCombat()}publishState()};clock=root.setInterval(tick,45);return true}catch{return false}}
 // A touch pointerdown does not necessarily grant Safari an audio gesture.
  // Never let an earlier unresolved resume() prevent a real touchend/click retry.
  function unlock(event){
@@ -118,7 +119,7 @@ function setup(){if(ctx)return true;const C=root.AudioContext||root.webkitAudioC
   if(!gesture&&resumePending&&now-lastResumeAt<1800)return;
   resumePending=true;lastResumeAt=now;
   const attempt=++resumeAttempt;
-  const done=()=>{if(attempt===resumeAttempt)resumePending=false;next=ctx.currentTime+.055;tick();publishState()};
+  const done=()=>{if(attempt===resumeAttempt)resumePending=false;next=ctx.currentTime+.055;tick();flushCombat();publishState()};
   try{
    // Prime the output synchronously during the actual gesture on iOS, not in
    // a timer or after fetching/decoding a recording.
@@ -246,9 +247,30 @@ function bootChime(t){
  tone(84,t+.13,.40,.105,'sine',sfx);tone(88,t+.22,.34,.075,'sine',sfx);tone(91,t+.25,.33,.037,'sine',sfx);tone(96,t+.30,.25,.018,'sine',sfx);
 }
 function du(t,high=1){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(490*high,t);o.frequency.exponentialRampToValueAtTime(295*high,t+.13);f.type='bandpass';f.Q.value=2.7;f.frequency.setValueAtTime(1450,t);f.frequency.exponentialRampToValueAtTime(540,t+.10);f2.type='lowpass';f2.frequency.value=1900;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.011);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(f);f.connect(f2);f2.connect(g);g.connect(sfx);cleanup(o,g,f,f2);o.start(t);o.stop(t+.19);tone(72,t+.009,.12,.035,'sine',sfx)}
+// The most recent deliberate action can arrive while a mobile audio context resumes.
+function flushCombat(){
+ const entry=pendingCombat;pendingCombat=null;
+ if(entry&&Date.now()-entry.at<350&&mainMode==='running')combat(entry.kind,entry.options);
+}
 function combat(kind,options){
- if(muted||!effectsLevel||!ctx||ctx.state!=='running'||doc?.hidden)return false;
- try{if(!combatMixer&&typeof DumiCombatSfx!=='undefined')combatMixer=DumiCombatSfx.create({ctx,output:sfx,noise,cleanup});return combatMixer?.play(kind,options)||false}catch{return false}
+ if(muted||!effectsLevel||doc?.hidden)return false;
+ if(!ctx||ctx.state!=='running'){
+  if(hasActivated&&mainMode==='running'&&['attack','heal','ultimate','area','slam'].includes(kind)){
+   pendingCombat={kind,options,at:Date.now()};unlock();
+  }
+  return false;
+ }
+ try{
+  if(!combatMixer&&typeof DumiCombatSfx!=='undefined')combatMixer=DumiCombatSfx.create({ctx,output:sfx,noise,cleanup});
+  if(!combatMixer?.play(kind,options))return false;
+  // Keep important cues intelligible without changing the user's saved music volume.
+  if(['ultimate','heal','area'].includes(kind)&&musicDuck){
+   const now=ctx.currentTime,g=musicDuck.gain;
+   g.cancelScheduledValues(now);g.setTargetAtTime(.76,now,.025);g.setTargetAtTime(1,now+(kind==='ultimate'?.42:.20),.18);
+  }
+  if(doc?.documentElement){const d=doc.documentElement.dataset;d.combatSfxLast=kind;d.combatSfxCount=String(++combatCount);}
+  return true;
+ }catch{return false}
 }
 function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const t=ctx.currentTime+.008;if(t-(last[k]||-999)<({attack:.12,hit:.10,pickup:.09,hurt:.20,jump:.10,slam:.16}[k]||.15))return;last[k]=t;const seq=(ns,vol=.1,spacing=.075)=>ns.forEach((n,i)=>tone(n,t+i*spacing,.23,vol,'triangle',sfx));switch(k){
  case 'leaf-burst':
@@ -311,7 +333,7 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  [88,91,96].forEach((n,i)=>tone(n,t+1.32+i*.115,.82,.052,'sine',sfx));
  break;
 }case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':seq([45,52,57,60],.09,.16);tone(34,t,.6,.12,'triangle',sfx);break;case 'final-arrival':tone(33,t,.95,.17,'triangle',sfx);tone(40,t+.14,.8,.12,'triangle',sfx);seq([45,52,57,64,69],.10,.14);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
-function setMode(m){if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){phase='field';boss=false;encounter=''}tick()}
+function setMode(m){if(m!=='running')pendingCombat=null;if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){phase='field';boss=false;encounter=''}tick()}
 function setMap(n){phase='field';boss=false;const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=35?id:1;tick()}
 function setPhase(next){if(next===phase||mainMode!=='running')return;phase=next;tick()}
 function setBoss(b){boss=!!b;tick()}
@@ -327,7 +349,7 @@ function musicState(){
  function publishState(){
   const status=musicState(),signature=String(muted)+':'+String(ctx?.state||'idle')+':'+status;
   if(signature===publishedState)return;
-  publishedState=signature;updateButton();doc?.dispatchEvent(new Event('dumi-audio-state'));
+  publishedState=signature;if(doc?.documentElement){doc.documentElement.dataset.audioContext=ctx?.state||'idle';doc.documentElement.dataset.audioMusic=status;}updateButton();doc?.dispatchEvent(new Event('dumi-audio-state'));
  }
  function toggle(event){muted=!muted;if(muted){bootPending=false;stopVictory()}try{root.localStorage.setItem(key,muted?'1':'0')}catch{}if(ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(muted?0:.65,ctx.currentTime,.025);next=ctx.currentTime+.04}if(!muted)unlock(event);updateButton();publishState()}
 if(doc){

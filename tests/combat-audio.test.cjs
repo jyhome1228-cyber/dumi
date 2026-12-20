@@ -26,6 +26,6 @@ test('battle events and parent mixer are wired without bypassing sound settings'
  const v=fs.readFileSync('v2/index.html','utf8'),a=fs.readFileSync('audio.js','utf8'),h=fs.readFileSync('game/index.html','utf8');
  assert.match(v,/battleSound\(e.hp\?'hit':'dead',e\)/);
  for(const kind of ['attack','enemy','ultimate','area','heal','hurt','slam'])assert.ok(v.includes("battleSound('"+kind+"'"));
- assert.match(a,/if\(muted\|\|!effectsLevel\|\|!ctx\|\|ctx.state!=='running'\|\|doc\?\.hidden\)return false/);
- assert.match(h,/combat-audio\.js\?v=forestSfx1.*audio\.js\?v=forestSfx1/);
+ assert.match(a,/if\(muted\|\|!effectsLevel\|\|doc\?\.hidden\)return false/);
+ assert.match(h,/combat-audio\.js\?v=forestSfx2.*audio\.js\?v=forestSfx2/);
 });

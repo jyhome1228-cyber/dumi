@@ -1186,6 +1186,14 @@ function finishAdventure(){
  window.DumiAudio?.setMode('cleared');
  setTimeout(()=>{if(mode==='encounter-clear')show('cleared')},DumiTalents.active?900:1450)
 }
+// Only scene changes animate; refreshing a record or switching a filter never moves the UI.
+let sceneRevealAnimation;
+function revealScene(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const panel=$('dialog');
+ sceneRevealAnimation?.cancel();
+ sceneRevealAnimation=panel?.animate?.([{opacity:0},{opacity:1}],{duration:230,easing:'ease-out'});
+}
 function show(name,fieldDefeat=false){
  if(mode==='running'&&name!=='running')window.DumiBag?.close()
  if(name==='ready'&&!runOpen&&!records.forestStarterSaved&&!window.DumiSave?.isBusy()&&!window.DumiSave?.isRestoring?.()){
@@ -1194,6 +1202,7 @@ function show(name,fieldDefeat=false){
  }
  if(mode==='defeat')return;
  if(name==='dead'&&mode==='dead')return;
+ if(name!==mode&&['ready','stages','intro','cleared','dead','records','gift','progress','help'].includes(name))revealScene();
  if(name!=='running')dungeonChain(null,0,0);
  if(name!==mode)game.querySelectorAll('.float').forEach(el=>el.remove());
  if(name==='cleared')battleCues.reset();
@@ -1283,7 +1292,7 @@ function launchForest(){
  window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
  const cover=document.createElement('div');cover.className='forest-entry-cover';
- function showEntry(message,failed=false){if(done)return;cover.hidden=false;cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>던전으로 돌아가기</button></div></div>';cover.querySelector('strong').textContent=message;cover.querySelector('[data-retry]').hidden=!failed;cover.querySelector('[data-retry]').onclick=()=>loadFrame(true);cover.querySelector('[data-leave]').onclick=()=>settle(false);}
+ function showEntry(message,failed=false){if(done)return;cover.getAnimations?.().forEach(a=>a.cancel());cover.hidden=false;cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>던전으로 돌아가기</button></div></div>';cover.querySelector('strong').textContent=message;cover.querySelector('[data-retry]').hidden=!failed;cover.querySelector('[data-retry]').onclick=()=>loadFrame(true);cover.querySelector('[data-leave]').onclick=()=>settle(false);}
  function clearLoadWatch(){clearTimeout(loadTimer);clearInterval(fieldPoll)}
  function failedEntry(message){if(done||fieldReady)return;clearLoadWatch();showEntry(message,true)}
  function loadFrame(retry=false){
@@ -1334,7 +1343,7 @@ function launchForest(){
  }
  function markLoaded(ready=false,failed=false){
   if(done||fieldReady)return;
-  const wasLoaded=loaded;loaded=true;cover.hidden=true;
+  const wasLoaded=loaded;loaded=true;if(!wasLoaded&&!cover.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&cover.animate){const fade=cover.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});fade.onfinish=()=>{cover.hidden=true;fade.cancel()}}else if(!wasLoaded)cover.hidden=true;
   if(ready||failed){clearLoadWatch();fieldReady=ready;if(ready&&!touchFrame){try{frame.focus({preventScroll:true})}catch{}}return}
   if(!wasLoaded){clearTimeout(loadTimer);loadTimer=setTimeout(()=>failedEntry('전투 준비 시간이 길어지고 있어요. 다시 시도해 주세요.'),28000)}
  }
@@ -1345,7 +1354,23 @@ function launchForest(){
   done=true;clearLoadWatch();game.classList.remove('forest-battle-active');window.removeEventListener('message',receive)
   window.DumiBag?.close();clearInput()
   const lost=end&&!free&&!r.won&&typeof frame.contentWindow.showAdventureClear==='function'
-  const dismiss=()=>{if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
+  const dismissNow=()=>{if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
+  const dismiss=()=>{
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!dlg.isConnected){dismissNow();return}
+   dlg.oncancel=e=>e.preventDefault();frame.inert=true;
+   const veil=document.createElement('div');veil.className='forest-exit-veil';veil.setAttribute('aria-hidden','true');dlg.append(veil);
+   const fadeOut=veil.animate?.([{opacity:0},{opacity:1}],{duration:160,easing:'ease-in',fill:'forwards'});
+   let swapped=false;
+   const swap=()=>{
+    if(swapped)return;swapped=true;
+    document.body.append(veil);veil.style.opacity='1';fadeOut?.cancel();dismissNow();
+    const fadeIn=veil.animate?.([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});
+    if(fadeIn)fadeIn.onfinish=()=>veil.remove();
+    setTimeout(()=>veil.remove(),300);
+   };
+   if(fadeOut)fadeOut.onfinish=swap;
+   setTimeout(swap,190);
+  }
   if(lost){
    // Keep the paused last frame above the result while saving the run immediately.
    dlg.oncancel=e=>e.preventDefault()
