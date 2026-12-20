@@ -10,6 +10,21 @@ const $=id=>document.getElementById(id);
 const clean=v=>Object.fromEntries(KEYS.filter(k=>typeof v?.[k]==='string'&&v[k].length<=150000).map(k=>[k,v[k]]));
 const TRIAL_KEY='dumi-guest-trial-v1';
 function isSignedIn(){return !!current&&auth?.currentUser?.uid===current.uid}
+// Dungeon QA access only. The allowlist uses an email digest, never saved progress or a URL flag.
+const dungeonTesterHash='37e4995fd72fb2cd90b5556da590d1dd6520b68661b0ed9dcc09d011b84f7ef7';
+let dungeonTesterUid=null,dungeonTesterEmail=null;
+const normalizedEmail=user=>String(user?.email||'').trim().toLowerCase();
+async function isDungeonTester(user){
+ try{
+  const email=normalizedEmail(user);
+  if(!user?.uid||!email||!root.crypto?.subtle)return false;
+  const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(email));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===dungeonTesterHash;
+ }catch{return false}
+}
+function developerDungeonAccess(){
+ return isSignedIn()&&current.uid===dungeonTesterUid&&normalizedEmail(current)===dungeonTesterEmail&&normalizedEmail(auth.currentUser)===dungeonTesterEmail;
+}
 // Compatibility with existing adventure callers: guests are never limited to one run.
 function guestTrialUsed(){return false}
 function beginGuestTrial(){if(current)return true;guestActive=true;storage.setItem(TRIAL_KEY,'1');if(!storage.getItem(guestEventKey))trackGuest().catch(()=>{});return true}
@@ -137,10 +152,13 @@ async function loadUser(user,copyGuest=false,welcome=false){
  const base=Number(remote.data()?.revision)||0;
  let next=pending?clean(old.data):remote.exists()?clean(remote.data().save):copyGuest?guest():{};
  if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);if(root.DumiRecords.journey(r).level===1&&r.firstForestQuest==null)r.firstForestQuest="active";next[k]=JSON.stringify(r)}
+ const developerAccess=await isDungeonTester(user);
+ if(auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  if(!game?.canSwitch())throw Error('game-running');
+ dungeonTesterUid=developerAccess?user.uid:null;dungeonTesterEmail=developerAccess?normalizedEmail(user):null;
  current=user;rankSignature="";data=next;revision=base;dirty=!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
-function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
+function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;dungeonTesterUid=null;dungeonTesterEmail=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
  if(initializing)return initializing;
  initializing=(async()=>{const [app,authSdk,fireSdk]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);A=authSdk;F=fireSdk;const instance=app.initializeApp(config);auth=A.getAuth(instance);auth.languageCode='ko';db=F.getFirestore(instance);await A.setPersistence(auth,A.browserLocalPersistence);
@@ -190,5 +208,5 @@ async function claimDailyReward(kind="daily"){
   data=result.snapshot;revision=result.revision;dirty=false;cache();header();return result;
  }catch(e){return {ok:false,reason:e?.message==='save-conflict'?'conflict':'save'}}finally{dailyClaimBusy=false}
 }
-root.DumiSave={isSignedIn,hasEntered:()=>!!current||guestActive,isRestoring:()=>booting||!!auth?.currentUser&&!current,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=guestEntry;$('guestExitOpen').onclick=guestExit;$('accountGuestExit').onclick=guestExit;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(!signup)exitAfterSignup=false;if(signup&&guestActive)$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountMigrate').onchange=render;$('accountSignout').onclick=logout;$('accountResolve').onclick=reconnect;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='/admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working||$('accountDialog').classList.contains('forest-entry'))e.preventDefault()});$('accountDialog').addEventListener('close',()=>{if(!$('accountDialog').open)$('accountDialog').classList.remove('forest-entry')});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;if(!current)showEntrance();const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return !!root.DumiRecords?.rewardPending()||booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open||$('guestExitDialog')?.open},rankings,openAccount:open};
+root.DumiSave={isSignedIn,developerDungeonAccess,hasEntered:()=>!!current||guestActive,isRestoring:()=>booting||!!auth?.currentUser&&!current,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=guestEntry;$('guestExitOpen').onclick=guestExit;$('accountGuestExit').onclick=guestExit;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(!signup)exitAfterSignup=false;if(signup&&guestActive)$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountMigrate').onchange=render;$('accountSignout').onclick=logout;$('accountResolve').onclick=reconnect;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='/admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working||$('accountDialog').classList.contains('forest-entry'))e.preventDefault()});$('accountDialog').addEventListener('close',()=>{if(!$('accountDialog').open)$('accountDialog').classList.remove('forest-entry')});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;if(!current)showEntrance();const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return !!root.DumiRecords?.rewardPending()||booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open||$('guestExitDialog')?.open},rankings,openAccount:open};
 })(window);

@@ -3,7 +3,7 @@
  const num=(n,max=100000000)=>Number.isFinite(Number(n))?Math.max(0,Math.min(max,Math.floor(Number(n)))):0;
  const regionLevels=Object.freeze([0,0,5,5,10,15,20,30,35,40,45,50]);
  function stageRequirement(n){return n>=31&&n<=35?20+2*(n-31):regionLevels[Math.max(0,Math.ceil(n/5)-1)]??Infinity}
- function stageAvailable(records,n){return journey(records).level>=stageRequirement(n)&& Number.isInteger(n)&&n>=0&&n<=35&&(n>=6||n<=num(records.clearedStages,20)+1)}
+ function stageAvailable(records,n){return Number.isInteger(n)&&n>=0&&n<=35&&(root.DumiSave?.developerDungeonAccess?.()===true||(journey(records).level>=stageRequirement(n)&&(n>=6||n<=num(records.clearedStages,20)+1)))}
  // Preserve valid saved selections; invalid legacy selectors must not be clamped to a different dungeon.
  function normalizeStageSelection(records,value){const n=typeof value==='number'?value:typeof value==='string'&&/^\d+$/.test(value)?Number(value):NaN;if(stageAvailable(records,n))return n;const next=Math.min(5,num(records.clearedStages,20)+1);return stageAvailable(records,next)?next:0}
  function stageCleared(records,n){return n===0?!!(records.stageTimes?.[0]||records.heroStageTimes?.[0]||records.easyStageTimes?.[0]||records.legendStageTimes?.[0]):n>=1&&n<=35&&(n<=num(records.clearedStages,20)||!!records.stageTimes?.[n]||!!records.heroStageTimes?.[n]||!!records.easyStageTimes?.[n]||!!records.legendStageTimes?.[n])}

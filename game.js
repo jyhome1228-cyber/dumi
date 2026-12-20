@@ -739,12 +739,12 @@ let briefStage=null,briefReturn='ready',stageScroll=0;
 let briefDifficulty='normal';
 // A hunt clear opens this map's boss route at every difficulty; old boss times stay intact.
 function huntCleared(r,n){return ['easy','normal','hero','legend'].some(d=>Number(r.huntTimes?.[n+'-'+d])>0)}
-function bossRouteLocked(r,n,route='boss'){return route==='boss'&&!huntCleared(r,n)}
+function bossRouteLocked(r,n,route='boss'){return route==='boss'&&window.DumiSave?.developerDungeonAccess?.()!==true&&!huntCleared(r,n)}
 function openRouteAtlas(n,difficulty=records.selectedDifficulty){
  atlasStage=n;atlasRegion=n<6?0:n<11?1:n<16?2:n<21?3:n<26?4:n<31?5:6;atlasLevel=difficulty||'normal';show('stages')
 }
 function openStageBrief(n,from='ready',difficulty=records.selectedDifficulty){
- if(Number.isInteger(n)&&n>=0&&n<=35&&(newMaps[n]||bossRouteLocked(records,n))){if(mode==='running'||window.DumiSave?.isBusy())return;openRouteAtlas(n,difficulty);return}
+ if(Number.isInteger(n)&&n>=0&&n<=35&&(window.DumiSave?.developerDungeonAccess?.()===true||newMaps[n]||bossRouteLocked(records,n))){if(mode==='running'||window.DumiSave?.isBusy())return;openRouteAtlas(n,difficulty);return}
  if(!Number.isInteger(n)||n<0||n>20||window.DumiSave?.isBusy()||mode==='running')return;briefStage=n;briefDifficulty=from==='stages'?atlasLevel:difficulty||'normal';briefReturn=from;if(from==='stages')stageScroll=$('dialog').scrollTop||0;show('intro')}
 function closeStageBrief(){const from=briefReturn;if(from==='stages')atlasLevel=briefDifficulty;briefStage=null;briefReturn='ready';show(from);if(from==='stages')$('dialog').scrollTop=stageScroll}
 function beginStageBrief(){if(mode!=='intro')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}startAdventure(briefStage??records.selectedStage)}
@@ -896,7 +896,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  ]
  const plans=future?'<div class="new-forests"><nav>'+upcoming.map(([kind,name],i)=>'<button type="button" data-forest="'+i+'" aria-pressed="'+(i===forest)+'">'+name+'<small>Lv.'+DumiRecords.regionLevels[i+8]+'</small></button>').join('')+'</nav><section><div class="forest-view" style="--x:'+(forest%2?99.6:0.4)+'%;--y:'+(forest>1?99.6:0.4)+'%"></div><div class="route"><small>공개 예정　·　Lv.'+DumiRecords.regionLevels[forest+8]+'부터</small><h2>'+upcoming[forest][0]+' · '+upcoming[forest][1]+'</h2><p>'+upcoming[forest][2]+'</p><ol>'+paths[forest].map((title,j)=>'<li><b>'+(41+forest*5+j)+'</b>'+title+(j===4?'<strong>'+upcoming[forest][3]+'</strong>':'')+'</li>').join('')+'</ol></div></section></div>':''
 
- const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 35 클리어</b><progress max="35" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험'+(window.DumiSave?.developerDungeonAccess?.()===true?' <small style="font-size:11px;color:#f9d98b">개발 테스트</small>':'')+'</h1><div class="atlas-progress"><b>'+wins+' / 35 클리어</b><progress max="35" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
  const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
  const lands=regions.concat(['이끼의 숲, 테어토르'])
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
@@ -1091,8 +1091,8 @@ function villageMapCard(n){
 function cycleVillageMap(step){
  if(mode!=='ready'||window.DumiSave?.isBusy())return;
  let n=records.selectedStage;
- for(let i=0;i<31;i++){
-  n=(n+step+31)%31;
+ for(let i=0;i<36;i++){
+  n=(n+step+36)%36;
   if(!DumiRecords.stageAvailable(records,n))continue;
   records.selectedStage=n;
   DumiRecords.save(gameStorage,records);
