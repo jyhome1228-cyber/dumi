@@ -839,8 +839,8 @@ function difficultyChoices(current,raid=false){
  return Object.keys(labels).map(k=>'<button type="button" data-difficulty="'+k+'" '+(raid?'data-hc-difficulty="'+k+'" ':'')+'class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+difficultyName(k)+'</b><span>'+labels[k]+'</span></button>').join('')
 }
 const DUEL_RAID_GRADES={
- easy:{label:'이지',bp:20000,xp:.85,ore:0,spirit:0,gem:0,ticket:0,gems:[]},
- normal:{label:'노멀',bp:45000,xp:1,ore:.04,spirit:0,gem:.15,ticket:.06,gems:[1,2]},
+ easy:{label:'이지',bp:15000,xp:.85,ore:0,spirit:0,gem:0,ticket:0,gems:[]},
+ normal:{label:'노멀',bp:30000,xp:1,ore:.04,spirit:0,gem:.15,ticket:.06,gems:[1,2]},
  hero:{label:'히어로',bp:80000,xp:1.3,ore:.09,spirit:0,gem:.25,ticket:.10,gems:[2,3,4]},
  legend:{label:'레전드',bp:120000,xp:1.6,ore:0,spirit:.025,gem:.35,ticket:.15,gems:[3,4,5]}
 };
@@ -1154,7 +1154,7 @@ function renderVictory(sec,won=true){
  <h1>${won?'DUNGEON CLEAR':'DEFEAT'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
  <button type="button" class="fn-skip" hidden>연출 건너뛰기</button></div>
  <div class="fn-body">
- <div class="fn-score"><div><span>획득 경험치</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small>${exp.toLocaleString('ko-KR')} EXP</small></div>
+ <div class="fn-score"><div><span>획득 경험치</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
  <div><span>획득 BP</span>${count('bp',bp,clearCountText('bp',bp))}</div></div>
  <div class="fn-level"><span>Lv. ${lvl.level}</span><div class="fn-track"><i></i></div><span>${lvl.pct}</span></div>
  <div class="fn-log"><span>${won?'클리어':'생존'} 시간 <strong>${clearCountText('time',sec)}</strong></span>
@@ -1167,6 +1167,7 @@ function renderVictory(sec,won=true){
 function clearCountText(kind,value){
  const n=Math.max(0,Math.floor(value));
  if(kind==='time')return n>=60?Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초':n+'초';
+ if(kind==='exp')return n.toLocaleString('ko-KR')+' EXP';
  return kind==='percent'?'+'+Math.max(0,value).toFixed(2)+'%':'+'+n.toLocaleString('ko-KR')
 }
 let lastVictoryState=null,stopVictoryPresentation=null;
@@ -1207,16 +1208,16 @@ function presentVictory(panel){
   }
   const ms=now-origin;
   const ease=p=>1-Math.pow(1-Math.min(1,Math.max(0,p)),3);
-  for(const x of items)x.el.textContent=clearCountText(x.el.dataset.tally,x.value*ease((ms-240)/950));
-  progress(base+(final.total-base)*ease((ms-560)/940));
-  const note=Math.floor((ms-250)/145);
-  if(note>=0&&note<6&&note!==beat){beat=note;window.DumiAudio?.play((won?'result-count-':'fall-count-')+note)}
-  const amount=Math.min(drops.length,Math.max(0,1+Math.floor((ms-1350)/Math.min(145,640/Math.max(1,drops.length)))));
+  for(const x of items)x.el.textContent=clearCountText(x.el.dataset.tally,x.value*ease((ms-180)/1650));
+  progress(base+(final.total-base)*ease((ms-420)/1450));
+  const note=Math.floor((ms-180)/125);
+  if(note>=0&&note<13&&note!==beat){beat=note;window.DumiAudio?.play((won?'result-count-':'fall-count-')+(note%6))}
+  const amount=Math.min(drops.length,Math.max(0,1+Math.floor((ms-1850)/Math.min(145,640/Math.max(1,drops.length)))));
   if(amount>shown){
    while(shown<amount){let d=drops[shown++];d.classList.remove('fn-wait');d.classList.add('fn-drop')}
    window.DumiAudio?.play('tally-loot')
   }
-  if(ms>=Math.min(2350,1570+drops.length*145)){window.DumiAudio?.play(won?'tally-done':'tally-settle');finish();return}
+  if(ms>=Math.min(3000,2110+drops.length*145)){window.DumiAudio?.play(won?'tally-done':'tally-settle');finish();return}
   frame=requestAnimationFrame(tick)
  }
  frame=requestAnimationFrame(tick)
@@ -1499,9 +1500,9 @@ function launchForest(practiceKind='',preview=false){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?finale=12&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=seasonalLevelCue1&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=seasonalLevelCue1&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
- window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
+ window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
  const cover=document.createElement('div');cover.className='forest-entry-cover';
  function showEntry(message,failed=false){if(done)return;cover.getAnimations?.().forEach(a=>a.cancel());cover.hidden=false;cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>던전으로 돌아가기</button></div></div>';cover.querySelector('strong').textContent=message;cover.querySelector('[data-retry]').hidden=!failed;cover.querySelector('[data-retry]').onclick=()=>loadFrame(true);cover.querySelector('[data-leave]').onclick=()=>settle(false);}

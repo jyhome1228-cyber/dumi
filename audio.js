@@ -184,6 +184,10 @@ function composerSong(scene){
  if(match){const id=Number(match[1]),phase=match[2];if(phase)return id===35&&phase!=='mid'?'knight':realmMusic[realmFor(id)][phase];return stageMusic[id]||'forest'}
  return sceneMusic[scene]||'battle';
 }
+function playableSong(scene){
+ const preferred=composerSong(scene),fallback=/(?:boss|danger|mid)$/.test(scene)?['km-7','battle','forest']:['forest','battle'];
+ return [...new Set([preferred,...fallback])].find(id=>!failedAt.has(id)||Date.now()-failedAt.get(id)>=30000)||'';
+}
 function remember(id,buffer){
  decoded.delete(id);decoded.set(id,buffer);
  while(decoded.size>3){let victim=[...decoded.keys()].find(k=>k!=='victory'&&k!==currentSong?.id);if(!victim)break;decoded.delete(victim)}
@@ -229,7 +233,8 @@ function tick(){
  if(!muted&&ctx.state==='running'&&!previewTrack&&['auto','lobby'].includes(preference)&&scene.startsWith('lobby-')&&currentSong?.id===composerSong(scene)&&Number.isFinite(currentSong.duration)&&ctx.currentTime-currentSong.startedAt>=Math.max(1,currentSong.duration-.65)){
   lobbyIndex=1-lobbyIndex;scene=desired();
  }
- const id=composerSong(scene);
+ const id=playableSong(scene);
+ if(!id)return;
  if(requestedSong&&requestedSong!==id){requestedSong='';requestToken++}
  if(ctx.state!=='running'||muted)return;
  const now=ctx.currentTime;
@@ -244,7 +249,7 @@ function tick(){
  getRecording(id).then(buffer=>{
    if(token!==requestToken)return;
    requestedSong='';
-   if(muted||doc?.hidden||ctx.state!=='running'||composerSong(desired())!==id)return;
+   if(muted||doc?.hidden||ctx.state!=='running'||playableSong(desired())!==id)return;
    beginRecording(id,buffer);activeTrack=desired();publishState();
  }).catch(()=>{if(token===requestToken){requestedSong='';publishState()}});
 }
@@ -406,7 +411,7 @@ function play(k){if(muted||!ctx||ctx.state!=='running'||doc?.hidden)return;const
  break;
 }case 'win':if(!victoryRecording(t))seq([72,76,79,84,88],.13,.11);break;case 'lose':seq([69,65,60],.09,.12);break;case 'boss-arrival':arrivalCue(false,t);break;case 'final-arrival':arrivalCue(true,t);break;case 'boss-phase':seq([48,55,60,67],.10,.10);break;case 'machine-break':tone(37,t,.31,.14,'triangle',sfx);du(t+.05,.65);du(t+.28,.48);tone(48,t+.49,.4,.07,'sine',sfx);break;case 'boss-fall':tone(31,t,.75,.16,'triangle',sfx);du(t+.14,.62);du(t+.34,.48);seq([60,55,48],.08,.19);break;case 'ship-arrival':tone(46,t,.9,.08,'sine',sfx);seq([72,78,73,79],.075,.18);break;case 'ship-beam':seq([67,74,81,88],.075,.085);break;case 'descent':tone(45,t,1.3,.12,'sine',sfx);tone(38,t+.28,1.5,.12,'sine',sfx);tone(62,t+.65,.9,.045,'sine',sfx);break;case 'miss':seq([61,57],.085,.065);break;case 'summon':seq([60,67,72,79],.1,.06);break;case 'rush':tone(48,t,.24,.1,'triangle',sfx);du(t,1.2);break;default:seq([72,79],.06,.045)}}
 function setMode(m){if(m!=='running')pendingCombat=null;if(m==='running'){clearPreview();stopVictory()}mainMode=m;if(m==='ready'){phase='field';boss=false;encounter=''}tick()}
-function setMap(n){phase='field';boss=false;const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=40?id:1;tick()}
+function setMap(n){phase='field';boss=false;encounter='';const id=Number(n);mapStage=Number.isInteger(id)&&id>=0&&id<=40?id:1;tick()}
 function setPhase(next){if(next===phase||mainMode!=='running')return;const previous=phase;phase=next;if(next==='mid')play('boss-arrival');else if(next==='boss'&&previous!=='danger')play('final-arrival');else if(next==='danger')play('boss-phase');tick()}
 function setBoss(b){boss=!!b;tick()}
 function setChallenge(c){if(c){clearPreview();stopVictory()}challenge=c||'';tick()}

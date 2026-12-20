@@ -104,3 +104,13 @@
 #dialog.run-lost .fn-actions button:last-child{background:linear-gradient(155deg,#ffdcc3,#d8967b)!important;border-color:#ffceb0!important}
 #dialog.run-finale .fn-actions button:active{transform:translateY(1px)!important}
 }
+@layer finale{
+ #dialog.run-finale .fn-score{gap:12px!important}
+ #dialog.run-finale .fn-score>div{border:1px solid #d4bc785c!important;border-radius:10px!important;padding:13px 7px!important;background:#092a25!important}
+ #dialog.run-finale .fn-score>div+div{border-left:1px solid #d4bc785c!important}
+ #dialog.run-finale .fn-score b{font-variant-numeric:tabular-nums!important}
+ #dialog.run-finale .fn-log{gap:10px 22px!important;margin:12px 0!important}
+ #dialog.run-finale :is(.result-rewards,.hunt-next,.level-notice){margin-top:13px!important;margin-bottom:13px!important}
+ #dialog.run-finale .fn-actions{gap:12px!important}
+ @media(max-width:600px),(max-height:530px){#dialog.run-finale .fn-score{gap:7px!important}#dialog.run-finale .fn-score>div{padding:8px 4px!important}#dialog.run-finale .fn-actions{gap:7px!important}#dialog.run-finale .fn-log{margin:7px 0!important}}
+}

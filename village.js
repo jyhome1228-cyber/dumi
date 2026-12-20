@@ -743,6 +743,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
 .questDetail .story{grid-template-columns:88px 1fr;padding:12px;gap:12px;border-radius:10px}.localTalk .questDetail .story img{height:88px;animation:none}.questDetail .story p{font-size:14px}.questDetail .objective{padding:12px;gap:8px}.questDetail .objective output{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.questDetail .questBreadcrumb{display:flex;justify-content:space-between;align-items:center;gap:10px}.questDetail .questBreadcrumb button{flex:none;border:0;background:transparent;color:#b9dfcb;padding:4px 6px;min-height:36px}.questDetail .quest-meta{display:flex;align-items:center}.questBody footer button{min-height:44px}.missionBody{gap:10px}.missionList{display:grid;gap:14px;max-height:min(54dvh,440px);overflow:auto;overscroll-behavior:contain;padding-right:3px}.missionGroup{display:grid;gap:5px}.missionGroup h3{font-size:13px;color:#d4c38e;margin:3px 0}.missionBody .missionRow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;text-align:left;gap:10px;width:100%;padding:10px;background:#0d302a;border:1px solid #52786a;border-radius:8px}.missionBody .missionRow:hover{border-color:#e0c67e}.localTalk .missionRow img{height:42px;width:46px;object-fit:contain;grid-row:auto;animation:none}.missionInfo,.missionStatus{display:grid;gap:4px;min-width:0}.missionInfo b{font-size:14px;line-height:1.35}.missionInfo small{font-size:11px}.missionStatus{text-align:right;font-size:12px;color:#a5b0aa;white-space:nowrap}.missionStatus[data-state=new]{color:#80efad}.missionStatus[data-state=complete]{color:#ffda79}.missionStatus[data-state=paid]{color:#a1b9ad}.missionRow progress{height:4px;max-width:200px}.missionEmpty{padding:22px;color:#b5d3c1;text-align:center}.questLegend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:9px;border:1px solid #6c9983;border-radius:8px;font-size:12px;color:#e3f4e5}.questLegend b{flex:0 0 100%;font-size:12px;color:#ffe6a2}.questLegend i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:#47e895;margin:0 4px 1px 0}.questLegend i[data-state=progress]{background:#8a9690}.questLegend i[data-state=complete]{background:#ffcf65}.questLamp[data-state="progress"] svg{filter:grayscale(1) brightness(.78);opacity:.95}
 @media(max-width:500px){.missionBody .missionRow{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;padding:8px}.localTalk .missionRow img{width:36px;height:36px}.missionInfo b{font-size:13px}.missionStatus{font-size:11px}.questDetail .story{grid-template-columns:64px 1fr}.localTalk .questDetail .story img{height:64px}.questLegend{font-size:11px;gap:6px}}
 
+.questDetail{gap:16px}.questDetail .story{padding:16px;gap:16px}.questDetail .story p{line-height:1.65}.questDetail .objective{padding:18px;gap:12px;border:1px solid #537e7066}.questDetail .objective .line b{font-size:17px;line-height:1.45}.questDetail .objective .line span{font-variant-numeric:tabular-nums;white-space:nowrap;color:#f7e6b5}.questDetail .objective output{padding-top:12px;border-top:1px solid #537e7066}.questDetail .objective output b{font-size:16px}.questBody progress{appearance:none;-webkit-appearance:none;border:0;border-radius:8px;background:#051d19;overflow:hidden}.questBody progress::-webkit-progress-bar{background:#051d19}.questBody progress::-webkit-progress-value{background:linear-gradient(90deg,#58b99a,#b3e8b9);border-radius:8px}.questBody progress::-moz-progress-bar{background:#80d8b0;border-radius:8px}.missionBody{gap:14px}.missionBody .missionCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.missionCategories button{min-height:44px}.missionBody .missionFilters{display:flex;gap:5px;flex-wrap:wrap}.missionFilters button{font-size:12px;min-height:34px;padding:5px 6px;border-color:transparent;background:#0b2a25}.missionList{gap:16px;padding:2px 3px 8px 0;max-height:min(52dvh,440px)}.missionGroup{gap:10px;position:static;transform:none;width:auto}.missionBody .missionRow{padding:12px;gap:12px;border-radius:10px}.missionRow progress{height:6px;max-width:none}.missionInfo b{font-size:15px;line-height:1.4}.missionInfo small{color:#b6d9cc}.missionStatus[data-state=complete]{color:#ffdf91}.missionStatus[data-state=progress]{color:#ace5cb}.missionStatus[data-state=paid]{color:#a8bfb6}.missionStatus small{font-variant-numeric:tabular-nums}.missionGroup h3{font-size:13px}
+@media(max-width:500px),(max-height:510px){.questDetail{gap:10px}.questDetail .story,.questDetail .objective{padding:12px;gap:8px}.questDetail .objective .line b{font-size:15px}.questDetail .objective output b{font-size:14px}.missionBody{gap:8px}.missionBody .missionRow{padding:9px;gap:8px}.missionInfo b{font-size:13px}.missionFilters button{font-size:11px;min-height:30px}.missionCategories button{font-size:12px;min-height:38px}.missionList{max-height:min(47dvh,400px)}}
+
+
 /* Mobile finishing: real street (shadow DOM), not the hidden legacy lobby. */
 @media(pointer:coarse),(max-width:850px){
  .view{--edge:max(9px,env(safe-area-inset-left,0px));--right:max(9px,env(safe-area-inset-right,0px));
@@ -1004,22 +1008,23 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
   const questGoal=x=>x.stage!=null?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
-  let missionFilter='all'
+  let missionFilter='all',missionCategory='quest'
   function missionBoard(){
    const rows=VillageMissions.list(records)
    talk.classList.add('quests');talk.querySelector('#localName').textContent='미션'
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody missionBody'
-   body.onclick=e=>{if(e.target.matches('[data-forge]')){talk.close();window.DumiImpact.open()}};const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
+   body.onclick=null;const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
    const matches=x=>missionFilter==='all'||missionFilter==='new'&&questState(x)==='new'||missionFilter==='active'&&questState(x)==='progress'||missionFilter==='claim'&&questState(x)==='complete'||missionFilter==='paid'&&x.paid
-   const visible=rows.filter(matches)
-   const accountGroups=['missions','weekly'].map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
+   const category=x=>x.stage!=null?'quest':x.id.startsWith('week')?'weekly':'daily';const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>category(x)===missionCategory&&matches(x)).sort(sort)
+   const accountGroups=(missionCategory==='quest'?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
    const groups=[['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
-   body.innerHTML='<button data-forge>✦ 듐임팩터 · 몬스터 강화</button><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
+   body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
     return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="assets/village/npc'+x.owner+'.webp" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+locals[x.owner][2]+' · '+x.bp.toLocaleString()+' BP</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
    }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">해당하는 미션이 없어요.</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
+   body.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{missionCategory=b.dataset.category;missionFilter='all';missionBoard()});
    body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{missionFilter=b.dataset.filter;missionBoard()})
    body.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const x=rows.find(x=>x.id===b.dataset.task);if(x)board('',x.owner,x.id)})
    body.querySelectorAll('[data-account-mission]').forEach(b=>b.onclick=()=>{talk.close();openMissions(b.dataset.accountMission)})
@@ -1034,7 +1039,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const owner=who??(rows.find(ready)||rows[0]).owner
    const [_,role,name,line,action,service]=locals[owner]
    const tasks=rows.filter(x=>x.owner===owner)
-   const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks[0]
+   const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks.find(v=>v.active&&!v.paid)||tasks.find(v=>!v.paid)||tasks[0]
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
    const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 숲빛 페리도트 1개 · 듀포레온':'')
@@ -1054,14 +1059,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     !x.active&&x.count>=x.goal?map+'에 벌써 다녀왔구나! 의뢰를 수락하면 바로 보상을 줄게.':
     [map+'에 전할 소식이 있어. 길을 막고 있는 보스를 물리쳐 줄래?',map+'에 약초를 구하러 가야 해. 보스를 물리쳐 길을 열어 줄래?',map+'의 길을 조사하고 있어. 보스를 쓰러뜨린 뒤 내게 돌아와 줘.',map+'의 수호자를 기록하려고 해. 전투를 마치고 이야기를 들려줄래?'][owner]
    talk.classList.add('quests')
-   talk.querySelector('#localName').textContent=x.id==='firstForest'?'첫 퀘스트':'마을 의뢰'
+   talk.querySelector('#localName').textContent=x.id==='firstForest'?'첫 퀘스트':label(x)
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody questDetail';
    body.innerHTML=`
     <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button><span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
     <div class="story"><img src="assets/village/npc${owner}.webp" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
-    ${!receipt&&tasks.length>1?'<nav aria-label="대화 주제">'+tasks.map((v,i)=>'<button data-topic="'+i+'" aria-pressed="'+(x===v)+'">'+label(v)+(v.paid?' · 완료':ready(v)?' · 보상 받기':'')+'</button>').join('')+'</nav>':''}
     <div class="objective" aria-live="polite">
      <div class="quest-meta"><small>${story?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
      <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
@@ -1070,17 +1074,15 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer>${owner===3?'<button data-forge>듐임팩터</button>':''}<button data-service>전체 미션</button><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):'던전 선택하기'}</button></footer>`
+    <footer><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
-   if(owner===3)body.querySelector('[data-forge]').onclick=()=>{talk.close();window.DumiImpact.open()}
-   body.querySelector('[data-service]').onclick=()=>missionBoard()
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
     if(receipt||x.paid){missionFilter='all';missionBoard();return}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
-    if(x.active&&!done){if(story)return go(x);talk.close();open('chooseStage');return}
+    if(x.active&&!done){if(story)return go(x);talk.close();if(x.bit===4){window.DumiImpact.open();return}open('chooseStage');return}
     const fresh=VillageMissions.list(records).find(v=>v.id===x.id)
     if(!fresh||fresh.active!==x.active||fresh.paid||fresh.xp!==x.xp)return board('의뢰 정보가 바뀌었어요.',owner)
     if(!VillageMissions.act(records,x.id,gameStorage))return board('저장하지 못했어요. 다시 시도해 주세요.',owner,x.id)
@@ -1094,7 +1096,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!talk.open){stop();talk.showModal()}
    talk.scrollTop=0
   }
-  journal.onclick=()=>{if(can()){missionFilter='all';missionBoard()}}
+  journal.onclick=()=>{if(can()){missionFilter='all';missionCategory='quest';missionBoard()}}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
   let firstQuestPresented=false,firstRewardPresented=false,skillPresented=false
