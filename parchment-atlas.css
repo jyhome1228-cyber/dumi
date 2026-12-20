@@ -164,3 +164,14 @@ html body #game #overlay #dialog.stage-panel .isles:has([data-zone="11"]){
 
 /* Mobile atlas uses the same world-isles/forest-row art as the desktop map.
    All compact layout rules live in index.html alongside the entry dock. */
+
+/* Dugnes uses hand-painted, transparent map landmarks, not the panoramic battle backgrounds. */
+#game #dialog .trail [data-map="31"]{--dugnes-land:url(v2/scrap/map.webp?v=landmark1)}
+#game #dialog .trail [data-map="32"]{--dugnes-land:url(v2/steam/map.webp?v=landmark1)}
+#game #dialog .trail [data-map="33"]{--dugnes-land:url(v2/assembly/map.webp?v=landmark1)}
+#game #dialog .trail [data-map="34"]{--dugnes-land:url(v2/clock/map.webp?v=landmark1)}
+#game #dialog .trail [data-map="35"]{--dugnes-land:url(v2/heart/map.webp?v=landmark1)}
+html body #game #overlay #dialog.stage-panel .trail :is([data-map="31"],[data-map="32"],[data-map="33"],[data-map="34"],[data-map="35"]) .landmark::before{
+ background:var(--dugnes-land) center center / contain no-repeat!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
