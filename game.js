@@ -1946,7 +1946,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
  if(clear&&!afterBanner){
   a.clearPending=true;mode='raid-clear';clearInput();game.classList.remove('scene-paused');if(typeof resetRareField==='function')resetRareField();clearNativeAbyssObjects();window.DumiAudio?.setMode('cleared');window.DumiAudio?.setChallenge('');
   battleCues.reset();
-  setTimeout(()=>{if(abyssRun===a)battleCues.victory(({giant:'거대 듀미의 습격',liquid:'액체의 침식',machine:'기계의 반란'})[a.kind]||'심연의 듀라켄')},850);
+  setTimeout(()=>{if(abyssRun===a)battleCues.victory(({giant:'거대 듀미의 습격',liquid:'액체의 침식',machine:'기계의 반란',duel:'듀엘의 수호자'})[a.kind]||'심연의 듀라켄')},850);
   setTimeout(()=>{if(abyssRun===a)finishNativeAbyss(true,reason,true)},2350);return;
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
