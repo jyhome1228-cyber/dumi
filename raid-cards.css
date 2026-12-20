@@ -80,3 +80,10 @@
  #raidCardsDialog .raid-card-detail{align-items:start;padding:0;gap:3%}
  #raidCardsDialog .rc-story h3{font-size:23px}
 }
+#raidCardsDialog .raid-card-art:after{content:"";inset:-1px;border:0;background:url(/guardian-frame.svg?v=folio7) center/100% 100% no-repeat}
+#raidCardsDialog .raid-card-art{aspect-ratio:1/1.06;border:0;border-radius:7px}
+#raidCardsDialog .raid-card-art img{width:94%;height:88%;inset:6% 3%}
+#raidCardsDialog .raid-card-detail{grid-template-columns:37% minmax(0,1fr)}
+#raidCardsDialog .gf-land{height:106px}
+#raidCardsDialog .gf-pane p.gf-story{font-size:14px}
+@media(max-width:650px){#raidCardsDialog .rc-piece{margin-bottom:22px}}

@@ -1,35 +1,21 @@
-/* Boss archive: original monsters in the catalogue; concept art only in the detail dialog. */
 .boss-card[role=button]{cursor:pointer}
 .boss-card[role=button]:focus-visible{outline:2px solid #ad915a;outline-offset:3px}
 body:has(.boss-detail-dialog[open]){overflow:hidden}
-.boss-detail-dialog{box-sizing:border-box;width:min(1180px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 48px);padding:0;border:1px solid #d9dfd5;border-radius:8px;background:#fff;color:#203d31;box-shadow:0 24px 90px #061e1b66;overflow:hidden}
-.boss-detail-dialog::backdrop{background:#0b211bc4;backdrop-filter:blur(5px)}
-.boss-detail-dialog[open]{animation:boss-detail-in .24s ease-out both}
-@keyframes boss-detail-in{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-.boss-detail-shell{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);max-height:calc(100dvh - 50px);overflow:auto;overscroll-behavior:contain;align-items:stretch}
-.boss-detail-art{margin:0;min-width:0;min-height:420px;display:grid;place-items:center;background:#fff;padding:24px;box-sizing:border-box}
-.boss-detail-art img{width:100%;max-height:min(65dvh,600px);height:auto;object-fit:contain;display:block;min-width:0}
-.boss-detail-copy{box-sizing:border-box;min-width:0;align-self:stretch;padding:clamp(24px,3vw,44px);padding-top:58px;display:flex;flex-direction:column;justify-content:center;gap:20px;background:#f6f6f1;border-left:1px solid #e2e5dc}
-.boss-detail-heading{display:grid;gap:7px}
-.boss-detail-region{margin:0;font-size:13px;font-weight:650;color:#617c60;line-height:1.5}
-.boss-detail-copy h2{margin:0;font-size:clamp(28px,3vw,38px);line-height:1.12;letter-spacing:-.045em;color:#183b2e}
-.boss-detail-story,.boss-detail-foot{margin:0;font-size:14px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;color:#3c5044}
-.boss-detail-stats{margin:0;padding:0;border-top:1px solid #cdd7c9}
-.boss-detail-stats>div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid #dce2d8}
-.boss-detail-stats dt{font-size:13px;line-height:1.6;font-weight:700;color:#587458}
-.boss-detail-stats dd{margin:0;font-size:14px;line-height:1.6;font-weight:550;color:#203d31;word-break:keep-all;overflow-wrap:anywhere}
-.boss-detail-stats>div:last-child dd{font-weight:750;color:#765a26}
-.boss-detail-foot{font-size:13px;color:#617363;padding-left:13px;border-left:2px solid #b49a61}
-.boss-detail-close{position:absolute;z-index:3;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #d2d9ce;border-radius:50%;background:#fff;color:#203d31;font:400 27px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #1c392017}
-.boss-detail-close:hover{background:#16382c;border-color:#16382c;color:#fff}
-.boss-detail-close:focus-visible{outline:2px solid #ad915a;outline-offset:2px}
-@media(max-width:760px){
- .boss-detail-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
- .boss-detail-shell{grid-template-columns:1fr;max-height:calc(100dvh - 22px)}
- .boss-detail-art{min-height:0;padding:25px 14px 12px;min-width:0}
- .boss-detail-art img{max-height:42dvh;max-width:560px;width:100%;height:auto}
- .boss-detail-copy{padding:22px 20px 25px;gap:15px;border-left:0;border-top:1px solid #e2e5dc}
- .boss-detail-copy h2{font-size:29px}
- .boss-detail-close{top:8px;right:8px;width:36px;height:36px}
-}
-@media(prefers-reduced-motion:reduce){.boss-detail-dialog[open]{animation:none}}
+dialog.boss-detail-dialog{box-sizing:border-box;width:min(1100px,96vw);max-width:none;margin:auto;max-height:94dvh;padding:0;border:1px solid #c19f59;border-radius:16px;background:radial-gradient(ellipse at 15% 10%,#164439,#091e1d 57%,#071919);color:#fff5dd;box-shadow:0 24px 90px #031312ba,inset 0 0 0 4px #082321,inset 0 0 0 5px #af975354;overflow:auto;scrollbar-color:#ac945d #102c27}
+.boss-detail-dialog::backdrop{background:#021511ce;backdrop-filter:blur(7px)}
+.gf-shell{display:grid;grid-template-columns:44% minmax(0,1fr);align-items:center;gap:4%;padding:clamp(24px,3vw,44px)}
+.gf-left{text-align:center;min-width:0}
+.gf-frame{position:relative;isolation:isolate;padding:10% 5% 9%;background:radial-gradient(ellipse,#fffdf4 25%,#f5e9c9 61%,#c8a363);border-radius:19px;box-shadow:0 14px 28px #0007}
+.gf-frame:before{content:"";position:absolute;inset:5%;background:repeating-conic-gradient(#ac80420a 0deg 3deg,transparent 3deg 8deg);mask-image:radial-gradient(ellipse,transparent 30%,black 70%,transparent 78%)}
+.gf-frame:after,#raidCardsDialog .raid-card-art:after{content:"";position:absolute;inset:-1px;background:url(/guardian-frame.svg?v=folio7) center/100% 100% no-repeat;pointer-events:none;border:none;z-index:2}
+.gf-paint{aspect-ratio:1.09;display:grid;place-items:center;position:relative}
+.gf-paint img{position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.gf-plate{position:relative;width:86%;margin:3% auto 1%;color:#ffe7a8;background:linear-gradient(90deg,#09211d,#174c3f,#09211d);clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%);padding:9px 0;border-block:2px solid #ba8f49}
+.gf-plate small{font:700 10px Georgia;letter-spacing:.18em;display:block}
+.gf-plate strong{font-size:clamp(16px,1.6vw,22px);letter-spacing:.04em}
+.gf-turn{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:18px;font-size:13px;color:#dcc490;font-weight:700}
+.gf-close,.gf-turn button{background:#0b2d28;color:#f2d593;width:38px;height:38px;border-radius:50%;border:1px solid #998357;font-size:24px;cursor:pointer;line-height:1;padding:0}
+.gf-turn button:hover,.gf-close:hover{background:#215548}
+.gf-close{float:right;position:sticky;top:16px;margin:16px 16px -54px -54px;z-index:5}
+@media(max-width:760px){.gf-shell{display:block;padding:26px 19px}.gf-frame{width:min(86%,330px);margin:auto}.gf-turn{margin:14px auto 20px}.gf-close{top:9px;margin:9px 9px -48px -47px}}
+@media(max-height:500px) and (min-width:660px){.gf-shell{display:grid;grid-template-columns:35% 61%;align-items:start}.gf-left{position:sticky;top:18px}.gf-frame{width:min(100%,54vh);margin:auto}.gf-turn{margin:10px 0}}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" preserveAspectRatio="none">
+<defs>
+<linearGradient id="trim" x2=".18" y2="1"><stop stop-color="#ffedab"/><stop offset=".18" stop-color="#a7732f"/><stop offset=".42" stop-color="#f9df8c"/><stop offset=".72" stop-color="#9f702b"/><stop offset="1" stop-color="#f7da82"/></linearGradient>
+<linearGradient id="gem" x2=".8" y2="1"><stop stop-color="#e0fff4"/><stop offset=".38" stop-color="#1bc6a4"/><stop offset=".6" stop-color="#086963"/><stop offset="1" stop-color="#032b32"/></linearGradient>
+<g id="wing" fill="#103932" stroke="url(#trim)" stroke-width="1.8">
+<path d="M7 95V18L19 6H145C66 13 16 55 7 95Z"/>
+<path d="M13 65V22L24 12H87Q36 24 13 65Z"/>
+<path d="M8 111Q20 28 154 12L180 7Q49 13 8 111Z"/>
+<path d="M15 77Q17 53 46 38Q34 57 15 77ZM42 39Q54 15 105 14Q75 18 42 39Z" fill="url(#trim)"/>
+<path d="M33 17L47 24L24 46L17 32Z" fill="url(#gem)"/>
+<path d="M24 21L29 28L20 35Z" fill="#ffe3a4"/>
+<path d="M6 161L12 187L6 210L1 187Z" fill="#bf914b"/>
+</g>
+<g id="crown" stroke="url(#trim)" stroke-width="2" fill="#0b312b">
+<path d="M118 7L165 6L200 23L235 6L282 7L230 19L200 39L170 19Z"/>
+<path d="M150 3L180 6L200 28L220 6L250 3L214 20L200 40L186 20Z"/>
+<path d="M200 1L217 17L200 36L183 17Z" fill="url(#gem)"/>
+<path d="M200 6L204 16L200 30L196 16Z" stroke="none" fill="#a9ffde"/>
+</g>
+</defs>
+<rect x="5" y="5" width="390" height="430" rx="16" stroke="#10352c" stroke-width="11" fill="none"/>
+<rect x="3" y="3" width="394" height="434" rx="16" stroke="url(#trim)" stroke-width="3" fill="none"/>
+<rect x="11" y="11" width="378" height="418" rx="15" stroke="url(#trim)" stroke-width="2" fill="none"/>
+<use href="#wing"/><use href="#wing" transform="translate(400) scale(-1 1)"/><use href="#wing" transform="translate(0 440) scale(1 -1)"/><use href="#wing" transform="translate(400 440) scale(-1 -1)"/>
+<use href="#crown"/><use href="#crown" transform="translate(0 440) scale(1 -1)"/>
+</svg>
