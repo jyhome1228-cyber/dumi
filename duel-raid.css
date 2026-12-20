@@ -23,3 +23,11 @@
 .duel-part.broken b:after{content:' · 파괴';color:#92c9b4}
 .duel-core-state{margin-top:7px;text-align:center;color:#f5d88d;font-size:11px}
 @media(max-width:700px){#game.raid-duel .abyss-native-boss.raid-boss-duel{width:min(78vw,82vh)!important;height:min(66vh,78vw)!important}.duel-raid-parts{top:5px;padding:6px 7px;width:96%}.duel-part-grid{gap:3px}.duel-part{padding:4px}.duel-part b{font-size:9px}.duel-part small{font-size:8px}.duel-core-state{font-size:9px}}
+
+#game .duel-ai-player:after{content:attr(data-role);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:2px 6px;border:1px solid #a9d8c3;border-radius:8px;background:#073c34;color:#dcf7d8;font:700 9px Pretendard,system-ui,sans-serif;white-space:nowrap}
+#game .duel-minion-type-2 img{filter:hue-rotate(18deg) saturate(.78) brightness(.92)}
+#game .duel-minion-type-3 img{filter:hue-rotate(150deg) saturate(1.12) brightness(1.08)}
+#game .duel-minion-type-1 img{filter:sepia(.12) saturate(.85)}
+#game .raid-boss-duel.duel-part-crown-broken img{filter:brightness(.92) saturate(.82)}
+#game .raid-boss-duel.duel-part-leftHand-broken img{filter:brightness(.96)}
+#game .raid-boss-duel.duel-part-rightHand-broken img{filter:brightness(.96)}
