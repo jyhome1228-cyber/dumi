@@ -471,7 +471,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='machineFrameFix1',requested=params.get('forest'),compatible=new Set(['signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='machineGroundHD1',requested=params.get('forest'),compatible=new Set(['machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -581,7 +581,7 @@ function resize(){
  // The map, combat ranges and physics keep their original world units.
  H=mobileBattle?(landscape?Math.max(455,Math.min(565,h*1.32)):740):720
  W=H*w/h
- const scale=mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(1100000/(W*H)),1920/W):Math.min(1.65,h*(devicePixelRatio||1)/H,Math.sqrt(2050000/(W*H)),2560/W)
+ const scale=mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(1100000/(W*H)),1920/W):Math.min(machine?2.7:1.65,h*(devicePixelRatio||1)/H,Math.sqrt((machine?4200000:2050000)/(W*H)),(machine?3200:2560)/W)
  const rw=Math.max(1,Math.round(W*scale)),rh=Math.max(1,Math.round(H*scale))
  if(canvas.width!==rw)canvas.width=rw
  if(canvas.height!==rh)canvas.height=rh
@@ -2502,12 +2502,14 @@ function step(dt){
  if(routeId===12&&e.i===4&&close&&t>=e.next){e.next=t+2.5;hazards.push({e,kind:"bolt",poison:true,x:e.x,y:e.y,v:255*e.dir,r:28,h:45,at:t,end:t+1.5})}
  if(!machine&&!thunderTemple&&!lava&&(routeId===13?e.i===3:routeId===12?e.i===2:e.i===4)&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
  if(machine&&!boss&&close&&t>=e.next){e.next=t+2.6+e.i*.23;e.slam=t+.64;e.title=zone.mobs[e.i-2].attack;const x=e.i===2?e.x+e.dir*40:p.x;fireMark(e,clamp(x,40,L-40),e.i===4?47:39,e.i===4?110:66,.64,.25,['hammer','piston','core'][e.i-2])}
+ if(machine)e.lift=machineLift(e);
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close||boss&&e.aggro)e.dir=Math.sign(dist)||e.dir
  else if(Math.abs(e.x-e.start)>65||e.x<=e.f[0]+30||e.x>=e.f[1]-30)e.dir=Math.sign(e.start-e.x)
  }
  let speed=whaleGarden&&e.i===3?.72:bloom&&e.i===3?(e.lift>0?1.7:.25):e.i===2?(e.lift>1?1.6:0):e.i===3?1+.7*Math.sin(t*10+e.start):1
+ if(machine)speed=boss?.8:e.i===2?.86:e.i===3?1.04:.8;
  const prevX=e.x
  if(sea){
   speed=e.i===4?.68:e.i===8?.65:1+.26*Math.sin(t*3+e.start)
@@ -2683,7 +2685,6 @@ const unitScale=.7,heroWidth=93*unitScale
 const heroDisplayWidth=()=>mobileBattle?Math.min(heroWidth*1.55,Math.max(heroWidth,64*H/Math.max(1,canvas.clientHeight))):heroWidth
 const widths=lava?{2:83,3:108,4:113,5:207,8:294}:sea?{2:82,3:110,4:93,5:205,8:287}:frost?{2:94,3:78,4:106,5:176,8:282}:sunset?{2:82,3:99,4:108,5:176,8:304}:moon?{2:79,3:98,4:110,5:198,8:266}:gold?{2:81,3:99,4:109,5:193,8:265}:dew?{2:83,3:96,4:108,5:190,8:269}:bloom?{2:77,3:112,4:110,5:182,8:260}:{2:76*unitScale,3:106*unitScale,4:110*unitScale,5:172*unitScale,8:257*unitScale}
 // Starter mobs use the same visual scale as neighboring forest stages; keep boss art unchanged.
- if(machine)Object.assign(widths,{2:100,3:118,4:128,5:240,8:routeId===35?410:routeId===34?350:330});
  if(routeId===0)Object.assign(widths,{2:76,3:100,4:104,5:150,8:268})
 if(routeId===17)Object.assign(widths,{2:82,3:98,4:106,5:182,8:300})
 if(whaleGarden)Object.assign(widths,{2:78,3:103,4:120,5:146,8:338})
@@ -2695,7 +2696,12 @@ else if(brook)Object.assign(widths,{2:76,3:98,4:111,5:204,8:295})
 else if(routeId===25)Object.assign(widths,{2:89,3:112,4:93,5:227,8:304})
  else if(routeId===24)Object.assign(widths,{2:73,3:105,4:123,5:206,8:330})
 else if(routeId===22)Object.assign(widths,{2:87,3:78,4:119,5:223,8:299})
-else if(zone?.mobs)Object.assign(widths,{2:112,3:117,4:123,5:222})
+else if(zone?.mobs&&!machine)Object.assign(widths,{2:112,3:117,4:123,5:222})
+// Dedicated machine sizing follows normal forest mobs; only the last guardian is deliberately colossal.
+if(machine)Object.assign(widths,{2:82,3:99,4:104,5:205,8:routeId===35?365:routeId===34?310:300});
+const machineFootPadding=[[.019,.032,.024,.002,0],[.021,.021,.008,0,0],[.021,.027,.020,.018,.011],[.003,.036,0,.002,0],[.020,.029,0,.015,.031]];
+function machineHover(e){return (routeId===34&&(e.i===2||e.i===4)||routeId===35&&e.i===2)?12+3*Math.sin(t*4+e.start):0}
+function machineLift(e){return machineHover(e)+(routeId===31&&e.i===3&&e.slam?22*Math.sin(Math.PI*clamp(1-(e.slam-t)/.64,0,1)):0)}
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
  2:[[.32,.55,0,.1,.24,.16,.34,.61,.27,1,0,1],[.63,.54,.63,0,1,0,1,1,.6,.9,.55,.63]],
@@ -2768,7 +2774,8 @@ function drawEmber(e,im,w,h){
  c.drawImage(rig.base,-w/2,-h,w,h)
 }
 function displayWidth(i){
- const base=widths[i]
+ let base=widths[i]
+ if(machine&&i<5){const im=art[i];if(im?.naturalWidth&&im?.naturalHeight)base=Math.min(base,[82,88,92][i-2]*im.naturalWidth/im.naturalHeight)}
  if(!mobileBattle)return base
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
  if(i>=5)return Math.min(base,W*.82,H*.57*ratio)
@@ -2838,7 +2845,7 @@ function creature(e){
  if(moon&&e===finalBoss){lift=0;tilt=.018*wave;stretch=1+.018*wave+.035*Math.sin(wind*Math.PI)}
  if(celestial){lift=e.lift;tilt=.025*wave;stretch=1+.018*wave-.045*wind}
  const flying=zone?.mobs?.[e.i-2]
- if(machine){const stride=Math.sin((e.travel||0)*.09)*(e.moving||0);lift=e.i===2?5+3*wave:e.i===3?Math.abs(stride)*8:e.i===4?8+4*wave:0;tilt=(e.i>=5?.025:.07)*stride-.10*wind+.09*strike;stretch=1+(e.i>=5?.018:.04)*wave-.075*strike;if(e.i===3&&e.slam)lift+=30*Math.sin(Math.PI*wind);if(e.i===4&&e.slam)tilt+=.18*wind;}
+ if(machine){const stride=Math.sin((e.travel||0)*.09)*(e.moving||0);lift=machineLift(e);tilt=(e.i>=5?.018:.025)*stride-.045*wind+.035*strike;stretch=1+(e.i>=5?.012:.025)*wave-.045*strike;}
  else if(eternal||eclipse){if(e.i===8)tilt=-.07*wind+.045*strike}
  else if(whaleGarden){
   lift=e.lift||0;tilt=0;stretch=1
@@ -2869,8 +2876,12 @@ function creature(e){
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
  const pad=routeId===0?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
- if(!reduced){
+ c.save();c.translate(e.x,y+(machine||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ if(machine){
+  // Transform from the visible foot, not from the center of the sprite.
+  if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
+  c.translate(0,h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0));
+ }else if(!reduced){
   c.translate(6*kick,-4*kick);c.translate(0,-h*.48);c.rotate(tilt+.08*kick);c.translate(0,h*.48)
   stretch-=.10*kick+.10*strike
   c.scale(1/Math.sqrt(stretch),stretch)
@@ -3246,7 +3257,8 @@ function mobileFootRatio(){
 window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
 let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
- c.imageSmoothingQuality='low'
+ c.imageSmoothingEnabled=true;
+ c.imageSmoothingQuality=machine&&!mobileBattle?'high':machine?'medium':'low'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
  let ratio=(celestial||zone||lava||sea||frost)?art[0].naturalWidth/art[0].naturalHeight:3,w=Math.max(W,H*ratio),h=w/ratio
