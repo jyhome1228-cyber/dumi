@@ -2507,6 +2507,7 @@ function visitDraw(e){
 }
 
 const retiring=new Set()
+let stationaryMPSeconds=0
 function step(dt){
  if(retiring.size)for(const e of retiring){
   if(t-e.fell<.4)continue
@@ -2539,7 +2540,10 @@ function step(dt){
  let old=p.y;p.v+=(p.reverse>t&&p.y>180?-1100:1840)*dt;p.y+=p.v*dt;if(p.reverse&&p.y<100){p.y=100;p.v=0;p.reverse=0}p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
  const idleMp=!!p.floor&&!dx&&!(p.dash>t)&&!(p.rush>t)&&!p.diving&&!(p.still>t)
- mp=Math.min(maxMP,mp+(endless?4:3.2)*(idleMp?2:1)*dt)
+ const firstMPSeconds=Math.min(dt,3-stationaryMPSeconds)
+ stationaryMPSeconds=idleMp?stationaryMPSeconds+firstMPSeconds:0
+ const regenTime=idleMp?2*firstMPSeconds+4*(dt-firstMPSeconds):dt
+ mp=Math.min(maxMP,mp+(endless?4:3.2)*regenTime)
  if(wasAir&&p.floor){
   p.land=t
   if(p.diving){
