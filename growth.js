@@ -11,13 +11,21 @@ const DumiGrowth=(()=>{
   const awake=hatched&&xp===2800&&raw?.awake===true;
   const level=awake?30:hatched?1+Math.floor(xp/100):0;
   const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
-  return {need:need(id),owned,egg,pieces,attempts,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
+  return {need:need(id),owned,egg,pieces,attempts,duplicateBP:raw?.duplicateBP,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
  }
  function drop(r,id,roll=Math.random()){
   const g=DumiGuardians.info(r,id);
   if(!g?.wins||r.guardianRosterV2?.[id]?.lastWin===g.wins)return;
   const next=resolveCollect(r,id,roll,false,true);
   if(next)Object.assign(r,next)
+ }
+ function duplicateBP(r){
+  const before=clamp(r.bp,100000000);
+  r.bp=Math.min(100000000,before+50000);
+  return r.bp-before
+ }
+ function duplicateText(amount){
+  return amount?'중복 보스 · +'+amount.toLocaleString('ko-KR')+' BP':'중복 보스 · BP 보유 한도 도달'
  }
  function resolveCollect(r,id,roll,exchange,automatic=false){
   const g=DumiGuardians.info(r,id);
@@ -28,7 +36,7 @@ const DumiGrowth=(()=>{
    outcome:win?(g.owned?'duplicate':exchange?'complete':'friend'):fragment?'piece':'miss'};
   const copy={...r,guardianRosterV2:{...r.guardianRosterV2,[id]:entry}};
   if(win){
-   if(g.owned)copy.soulPieces=clamp(clamp(r.soulPieces)+1);
+   if(g.owned)entry.duplicateBP=duplicateBP(copy);
    else Object.assign(entry,{wild:false,xp:0,bond:0,awake:false})
   }
   return copy
@@ -71,5 +79,5 @@ const DumiGrowth=(()=>{
   return '<span class="growth-art" data-form="'+g.form+'" style="--aura:'+g.color+'">'+crest(g)+(g.hatched?'<img src="'+(g.art||'assets/crystal.webp')+'" alt="'+g.name+'">':'<i class="guardian-egg"></i>')+'</span>'
  }
 
- return {need,read,drop,befriend,exchangeMaterials,multiplier,portrait,open,upgrade,decorate}
+ return {duplicateBP,duplicateText,need,read,drop,befriend,exchangeMaterials,multiplier,portrait,open,upgrade,decorate}
 })();

@@ -92,12 +92,12 @@ const DumiGuardians=(()=>{
   const g=current(r);
   return '<div class="guardian-banner ultimate-banner">'+(g?DumiSkillIcons.markup(g.id)+'<div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
- const resultText=g=>g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
- const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집 · 영혼 조각 +1',soul:'격파 보상 · 영혼 조각 +1'};
+ const resultText=g=>g.outcome==='duplicate'&&g.duplicateBP!=null?DumiGrowth.duplicateText(g.duplicateBP):g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
+ const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집',soul:'격파 보상 · 영혼 조각 +1'};
  function bondPanel(g,hidden=false,book=false){
-  const exchange=g.pieces>=g.need,prize=g.owned?'영혼 조각 1개':g.name;
+  const exchange=g.pieces>=g.need,prize=g.owned?'50,000 BP':g.name;
   const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
-  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'영혼 조각 교환':'확정 소환'):'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'50,000 BP 교환':'확정 소환'):'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
   if(book&&g.owned){
    const max=g.level>=10
    return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>Lv.'+g.level+' · 수집 효과 ×'+DumiGrowth.multiplier(g.level)+'</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress><div class="relic-rate">Lv.5 효과 ×2　·　Lv.10 효과 ×4</div>'+(max?'<small>최대 효과 적용 중</small>':'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+g.material+' 1개 사용 · Lv.'+g.level+' → Lv.'+(g.level+1)+'</button>')+'<small role="status"></small>'+draw+'</div>'
@@ -116,11 +116,11 @@ const DumiGuardians=(()=>{
  function reveal(g,refresh,publish=()=>{},next=records){
   const d=document.createElement('dialog'),kind=g.outcome;
   const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
-  const note=kind==='duplicate'?'영혼 조각 · 보유 '+next.soulPieces+'개':
+  const note=kind==='duplicate'?'보유 '+next.bp.toLocaleString('ko-KR')+' BP · 기존 보스는 그대로 유지돼요.':
    !item&&!miss?perk(g.id,g.level)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
-   miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'영혼 조각으로':'수호자로')+' 교환할 수 있어요.';
-  const loot=kind==='piece'?g.materialArt:rewardIcon('soul');
+   miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'50,000 BP로':'수호자로')+' 교환할 수 있어요.';
+  const loot=kind==='piece'?g.materialArt:rewardIcon('bp');
   const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
@@ -412,8 +412,7 @@ const DumiGuardians=(()=>{
   const ids=Array.from(catalog.keys()),id=ids[Math.floor(random()*ids.length)];
   const g=info(r,id);
   if(g.hatched){
-   if(Number(r.soulPieces)>=999999)return 'full';
-   r.soulPieces=(Number(r.soulPieces)||0)+1;
+   DumiGrowth.duplicateBP(r);
    return 'duplicate:'+id
   }
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};

@@ -68,7 +68,7 @@ const DumiHub=(()=>{
   }else if(newMaps[n+1]){title=mapConfig(n+1).name;detail=newMaps[n+1].tip;label="다음 던전";action=()=>route(n+1)
   }else if(n<20&&DumiRecords.stageAvailable(records,n+1)){
    title='다음 모험 · '+mapConfig(n+1).name;
-   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'다시 격파하면 영혼 조각 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 경험치를 쌓으세요.';
+   detail=n+1>=6?DumiGuardians.info(records,n+1).name+' · '+(DumiGuardians.info(records,n+1).owned?'중복 수집 시 50,000 BP 획득':'격파 후 수호자 수집하기'):'숲을 클리어하고 경험치를 쌓으세요.';
    label='다음 던전';action=()=>route(n+1);
   }else{
    title='수호자 수집';detail='도감에서 다음에 도전할 보스를 선택하세요.';label='보스 도감';action=()=>{returnMain();openRecords('bosses')};

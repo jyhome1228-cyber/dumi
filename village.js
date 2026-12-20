@@ -1511,7 +1511,7 @@ button:disabled{opacity:.6}option{background:#143934}
     <h2>${m?.name||'소환할 몬스터 선택'}</h2>
     <div class="area">${g?'전리품을 모아 확정 소환할 수 있어요.':m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>결과와 관계없이 소환서 1장을 사용해요.</small>':''}</div>
-    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 소환 시 영혼 조각 +1':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
+    ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'중복 보스는 50,000 BP로 자동 교환':''):a.owned?'중복 소환 성공 시 1,000 BP 지급':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
     <button id="act" ${ready?'':'disabled'}>${g?ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
     main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
     if(typeof lootIcon==='function'&&typeof battleDropArt!=='undefined'){
@@ -1584,10 +1584,10 @@ button:disabled{opacity:.6}option{background:#143934}
  function rollPrize(copy,random){
   const roll=Math.floor(random()*10000)
   if(roll<100){
-   const hit=DumiGuardians.drawBoss(copy,random)
+   const before=copy.bp,hit=DumiGuardians.drawBoss(copy,random)
    if(hit==='full')return null
    const [type,id]=hit.split(':'),g=DumiGuardians.info(copy,id)
-   return ['보스',g.name,g.art,type==='duplicate'?'중복 · 영혼 조각 +1':'보스 도감 등록 · '+DumiGuardians.perk(id),true]
+   return ['보스',g.name,g.art,type==='duplicate'?DumiGrowth.duplicateText(copy.bp-before):'보스 도감 등록 · '+DumiGuardians.perk(id),true]
   }
   if(roll<2400){
    const m=pool[Math.floor(random()*pool.length)],a={tries:0,pieces:0,...copy.mobAlbum?.[m.id]}
@@ -1725,7 +1725,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
   <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button></footer><p role="status"></p>
-  <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 영혼 조각 1개를 지급합니다.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
+  <details><summary>상세 확률과 중복 보상</summary><p>전체 뽑기 기준<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 1,000 BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
@@ -1779,7 +1779,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const completed=completedSets(copy)
    pendingPublish=prize&&DumiRecords.stageReward(gameStorage,records,copy)
    if(!pendingPublish){
-    busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'영혼 조각 보관함이 가득 찼어요';return
+    busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'보상을 지급하지 못했어요';return
    }
    const [kind,name,art,note,win]=prize
    const tier=({'보스':'boss','일반 몬스터':'mob','소환서':'scroll','꽝':'empty'})[kind]||(win?'jackpot':'coin')
