@@ -1059,7 +1059,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 const forestAlbum=(()=>{
  const names=['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲','서리의 설산','물빛 심해','불꽃의 협곡']
  const folders=['grove','orchard','ripple','ginkgo','ember','moon','frost','sea','lava']
- const entries=new Map(), routes={}
+ const entries=new Map(), routes={},setNames=new Map()
  const labels=['듀젤리 듀리프 듀코른','듀플리 듀비니 듀헤지','듀드롭 듀프리 듀셀린','듀루미엘 듀리안 듀브론','듀나비 듀냥 듀꼬북','듀셀리아 듀루네 듀크레센','서리날개 눈솔이 빙갑이','복실핀 루미앙 소라칸','듀플릿 듀드라 듀볼칸']
  Object.assign(labels,{9:'듀클라우 듀에어린 듀레오',10:'듀엘피 듀오르빗 듀루체',12:'듀스카라 듀네프 듀스콜피',13:'듀루미 듀미호 듀실드',14:'듀메테오 듀젤리 듀그래비',15:'듀배트 듀펜릴 듀타우로',11:'듀뱃 듀프로그 듀비틀',16:'듀파이어 듀플레임 듀타이거',17:'듀스톤 듀아머 듀라이노',18:'듀호크 듀울프 듀매머드',19:'듀엔젤 듀피콕 듀페가수스',20:'듀볼트 듀코브라 듀고릴라'})
  for(const stage of new Set([...Array.from({length:21},(_,i)=>i),...Object.keys(newMaps).map(Number)])){
@@ -1070,6 +1070,7 @@ const forestAlbum=(()=>{
    if(!entries.has(id))entries.set(id,{id,name:m?.name||labels[base]?.split(' ')[i-2]||(stage===0?['새싹젤리','꼬물잎','도토리콩'][i-2]:area+' · 0'+(i-1)),areas:[]})
    const entry=entries.get(id);entry.areas.push(area);return entry
   })
+  setNames.set(routes[stage],area)
  }
  const pool=[...entries.values()]
  const read=m=>({tries:0,pieces:0,owned:false,...records.mobAlbum?.[m.id]})
@@ -1110,6 +1111,25 @@ const forestAlbum=(()=>{
  const sets=Object.values(routes).filter(team=>new Set(team).size===3)
  const setCount=(team,r)=>team.filter(m=>r.mobAlbum?.[m.id]?.owned).length
  const setAttack=r=>sets.filter(team=>setCount(team,r)===3).length
+ const completedSets=copy=>sets.filter(team=>setCount(team,records)<3&&setCount(team,copy)===3)
+ function announceSets(d,teams){
+  if(!teams.length)return
+  d.querySelector('[data-set-news]')?.remove()
+  const host=document.createElement('div')
+  host.dataset.setNews=''
+  host.style.cssText='position:sticky;top:0;z-index:120;display:block;width:100%;box-sizing:border-box'
+  const ui=host.attachShadow({mode:'open'})
+  ui.innerHTML=`<style>
+   section{padding:12px 34px 12px 12px;border:1px solid #ffe296;border-radius:12px;background:radial-gradient(ellipse at top,#326653,#092e29 84%);box-shadow:0 5px 14px #021b2270;color:#fff4cc;text-align:center;font:700 clamp(13px,1.65vw,16px)/1.45 system-ui;letter-spacing:-.03em}
+   strong{display:block;font-size:1.25em;color:#ffe398}b{color:#88ffca}button{position:absolute;right:2px;top:2px;background:none;border:0;color:#ffe49b;font-size:21px;cursor:pointer;width:36px;height:36px}
+   @media(prefers-reduced-motion:no-preference){section{animation:shine .45s ease-out}@keyframes shine{from{transform:translateY(-8px);filter:brightness(1.7)}}}
+  </style><section role="status" aria-live="polite"><strong>✦ 던전 세트 완성! ✦</strong><div></div><b></b></section><button aria-label="완성 안내 닫기">×</button>`
+  ui.querySelector('div').textContent=teams.map(team=>setNames.get(team)).join(' · ')+(teams.length>1?' 각 3종 수집':' 몬스터 3종 수집')
+  ui.querySelector('b').textContent='공격력 +'+teams.length+' 추가　·　세트 효과 누적 +'+setAttack(records)
+  ui.querySelector('button').onclick=()=>host.remove()
+  d.prepend(host);d.scrollTop=0
+  window.DumiAudio?.play('gift-chain')
+ }
  const duplicateMonsterBP=1000,maxMonsterBP=100000000;
  function rewardDuplicateMonster(copy){const before=Math.max(0,Math.min(maxMonsterBP,Number(copy.bp)||0));copy.bp=Math.min(maxMonsterBP,before+duplicateMonsterBP);return copy.bp-before}
  const duplicateNote=amount=>amount===duplicateMonsterBP?'중복 소환 · +1,000 BP 지급':amount>0?'중복 소환 · +'+amount.toLocaleString('ko-KR')+' BP 지급 (보유 한도 1억 BP)':'중복 소환 · BP 보유 한도 도달';
@@ -1134,7 +1154,7 @@ const forestAlbum=(()=>{
   const altarState=()=>result?(result.win?'summon-won':'summon-lost'):busy?'casting':'';
   function act(){
    if(!selected||busy||!d.open)return
-   result=null;msg='';
+   d.querySelector('[data-set-news]')?.remove();result=null;msg='';
    const a=read(selected),copy={...records},exchange=!draw&&a.pieces>=20
    if(window.DumiSave?.isBusy()){msg='저장 중이에요. 잠시 후 다시 시도해 주세요.';return render()}
    if(exchange)a.pieces-=20
@@ -1146,6 +1166,7 @@ const forestAlbum=(()=>{
     else a.owned=true
    }
    copy.mobAlbum={...records.mobAlbum,[selected.id]:a}
+   const completed=completedSets(copy)
    pendingPublish=DumiRecords.stageReward(gameStorage,records,copy)
    if(!pendingPublish){msg='저장 실패 · 소모되지 않았어요.';return render()}
    busy=true;render()
@@ -1156,7 +1177,7 @@ const forestAlbum=(()=>{
     render()
     if(win)window.DumiAudio?.play(duplicate||exchange?'gift-pick':'gift-fever')
     setTimeout(()=>{
-     pendingPublish?.();pendingPublish=null;busy=false;if(d.open)render()
+     pendingPublish?.();pendingPublish=null;busy=false;if(d.open){render();announceSets(d,completed)}
     },reduced?120:650)
    },reduced?100:760)
   }
@@ -1594,11 +1615,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!d.open)return;if(busy){finish?.();return}
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
    if(!Number.isSafeInteger(records.bp)||records.bp<1000*n)return sync()
-   busy=true;sync();msg.textContent=''
+   d.querySelector('[data-set-news]')?.remove();busy=true;sync();msg.textContent=''
    const copy={...records,bp:records.bp-1000*n}
    const prizes=Array.from({length:n},()=>rollPrize(copy,Math.random))
    const rank=([kind,,, ,win])=>kind==='보스'?5:kind==='일반 몬스터'?4:kind==='BP'&&win?3:kind==='소환서'?2:kind==='BP'?1:0
    const prize=prizes.every(Boolean)&&prizes.reduce((a,b)=>rank(a)>=rank(b)?a:b)
+   const completed=completedSets(copy)
    pendingPublish=prize&&DumiRecords.stageReward(gameStorage,records,copy)
    if(!pendingPublish){
     busy=false;sync();msg.textContent=prize?'저장 실패 · BP를 차감하지 않았어요':'영혼 조각 보관함이 가득 찼어요';return
@@ -1633,7 +1655,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     if(!index)sparks(({boss:58,mob:36,scroll:10,coin:6,jackpot:23,empty:0})[tier])
     if(!index)play(({boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',coin:'gift-pick',jackpot:'gift-fever',empty:'prism-quiet'})[tier])
     sync();btn.textContent='1회 · 1,000 BP';btn.disabled=true
-    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open)sync()},reduce?120:index?250:rare?1000:n===5?800:600)
+    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open){sync();announceSets(d,completed)}},reduce?120:index?250:rare?1000:n===5?800:600)
    }
    const highlights=prizes.filter(p=>rank(p)>=4)
    for(const p of highlights)if(p[2])new Image().src=p[2]
