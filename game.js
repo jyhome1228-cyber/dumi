@@ -2145,6 +2145,9 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const i='rareGem'+j,n=records.fieldBag?.[i]||0
     if(n>0)items.push({i,n,gem:j,group:'보석',name:treasure.names[j],art:treasure.art[j],desc:'개당 '+fmt(treasure.prices[j])+' BP'})
    }
+   for(const [i,name,price,art,kind] of [['duel-guardian-ore','듀엘 수호의 원석',500000,'assets/crystal.webp','ore'],['duel-guardian-spiritstone','듀엘 수호의 정령석',2000000,'assets/crystal.webp','spirit']]){
+    const n=records.fieldBag?.[i]||0;if(n>0)items.push({i,n,group:'전리품',name,art,duelRelic:kind,price,desc:'판매 '+fmt(price)+' BP · 사용 시 영구 능력치 증가'})
+   }
    for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.materialArt})
    tab(current)
   }
@@ -2166,6 +2169,14 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
+     if(o.duelRelic){
+      const row=document.createElement('div');row.style.cssText='display:flex;gap:5px;margin-top:6px';
+      const sell=document.createElement('button');sell.textContent='1개 판매 · '+fmt(o.price)+' BP';sell.style.cssText='background:#d8b66d;color:#18382f;flex:1;font-weight:bold';
+      sell.onclick=()=>{if(combat||!o.n)return;const next={...records,fieldBag:{...records.fieldBag},bp:Math.min(100000000,records.bp+o.price)};next.fieldBag[o.i]=Math.max(0,(next.fieldBag[o.i]||0)-1);if(!DumiRecords.save(gameStorage,next)){sell.textContent='저장 실패';return}Object.assign(records,next);sync();find('section').textContent=o.name+' 판매 완료 · +'+fmt(o.price)+' BP'};
+      const use=document.createElement('button');use.textContent='영구 능력치 적용';use.style.cssText='background:#58b99d;color:#102f28;flex:1;font-weight:bold';
+      use.onclick=()=>{if(combat||!o.n){use.textContent='마을에서만 사용 가능';return}const next={...records,fieldBag:{...records.fieldBag}};next.fieldBag[o.i]=Math.max(0,(next.fieldBag[o.i]||0)-1);if(o.duelRelic==='ore')next.duelOreUsed=(next.duelOreUsed||0)+1;else next.duelSpiritstoneUsed=(next.duelSpiritstoneUsed||0)+1;if(!DumiRecords.save(gameStorage,next)){use.textContent='저장 실패';return}Object.assign(records,next);sync();find('section').textContent=o.name+' 사용 완료 · 영구 능력치 적용'};
+      row.append(sell,use);note.append(row)
+     }
      if(o.gem){
       const row=document.createElement('div');row.style.cssText='display:flex;gap:5px;margin-top:6px'
       for(const count of o.n>1?[1,o.n]:[1]){
