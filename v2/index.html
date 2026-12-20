@@ -515,7 +515,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='hiddenRaidMotion2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1',revision]);
+ const revision='seasonalLevelCue1',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -1079,7 +1079,9 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
  }
- base=Math.max(1,Math.round(base*(endless?1:1-forestEnemyArmor(routeId,e.i,difficulty))));
+ // Seasonal encounters use their own armor, independent of the interrupted dungeon.
+ const armor=e.visit&&!sanctuary&&visit?.balance?visit.balance.armor:endless?0:forestEnemyArmor(routeId,e.i,difficulty);
+ base=Math.max(1,Math.round(base*(1-armor)));
  if(e.i>=5)base=Math.max(1,Math.round(base*bossRules.scale));
  const critical=Math.random()<.2,mult=critical?2:1
  const normal=e.guard>t?Math.ceil(base*.3):base
@@ -1380,7 +1382,7 @@ function press(k){
  if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
-window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
+window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit||hiddenScene)return;stopHunt();releaseControls();parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked||(practiceVisit&&frameElement?.raidPreview!==false)
 $('#fieldBagBtn').onclick=window.openFieldBag
 onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
@@ -1392,7 +1394,7 @@ function restAttack(){
 }
 for(let b of document.querySelectorAll('[data-k]')){
  b.onpointerdown=e=>{
-  if(!ready||paused||askingExit||(e.pointerType==="mouse"&&e.button!==0))return
+  if(!ready||paused||askingExit||hiddenScene||(e.pointerType==="mouse"&&e.button!==0))return
   e.preventDefault();e.stopPropagation()
   if(b===attackButton&&mobileBattle){
    if(attackPointer!==null||p.hp<=0)return
@@ -1430,7 +1432,7 @@ function steer(e){
  joyY=vertical
  for(const [k,on] of [['left',joyX<0],['right',joyX>0],['up',joyY<0],['down',joyY>0]]){if(on)joy.dataset[k]='';else delete joy.dataset[k]}
 }
-joy.onpointerdown=e=>{if(!ready||paused||askingExit||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();stopHunt();joyPointer=e.pointerId;joyBounds=joy.getBoundingClientRect();joy.setPointerCapture(e.pointerId);steer(e)}
+joy.onpointerdown=e=>{if(!ready||paused||askingExit||hiddenScene||joyPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();e.stopPropagation();stopHunt();joyPointer=e.pointerId;joyBounds=joy.getBoundingClientRect();joy.setPointerCapture(e.pointerId);steer(e)}
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
 let inputPortrait=innerHeight>innerWidth
@@ -2598,6 +2600,23 @@ const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
 const VISIT_MOB_TOTAL=30,VISIT_WAVE_SIZE=6,VISIT_SECONDS=sanctuary?1200:180
 const snowArt={}
 let visitAssetsLoaded=false
+// Level is the event's difficulty anchor. Equipment and collected bonuses still help.
+function seasonalBalance(level,form,elder){
+ const lv=Math.max(1,Math.min(60,Math.floor(Number(level)||1)));
+ const f=Math.max(0,Math.min(3,Math.floor(Number(form)||0)));
+ const volley=Math.max(10,([10,7,6,5.5][f]+Math.floor((lv-1)/5)+(lv-1)*.26)*(f+1));
+ const referenceHP=80+(lv-1)*5.5;
+ return {level:lv,volley,referenceHP,armor:elder?.12:.07,bossHP:Math.ceil(volley*(elder?180:120)),mobHP:[Math.ceil(volley*(elder?3.2:2.5)),Math.ceil(volley*(elder?4.2:3.5))],elder};
+}
+function seasonalHit(balance,boss,points,defense,health){
+ const elder=balance.elder;
+ const fraction=boss?(elder?.16:.12):(elder?.065:.05);
+ const intensity=boss&&elder?Math.max(.75,Math.min(1.5,points/11)):1;
+ const mitigation=Math.max(.45,1/(1+Math.max(0,defense)/(10+balance.level*.4)));
+ const limit=Math.max(1,Math.floor(health*(boss?.30:.15)));
+ return Math.max(1,Math.min(limit,Math.round(balance.referenceHP*fraction*intensity*mitigation)));
+}
+
 
 const snowFrames=new Map();function snowFrame(im,x,y,w,h,dw,dh){const key=[x,y,w,h,dw,dh].join(':');if(!snowFrames.has(key)){const cv=document.createElement('canvas');cv.width=dw*2;cv.height=dh*2;cv.getContext('2d').drawImage(im,x,y,w,h,0,0,cv.width,cv.height);snowFrames.set(key,cv)}return snowFrames.get(key)}
 function winterAttack(e){
@@ -2646,7 +2665,7 @@ function spawnVisitWave(w){
  for(let j=0;j<n;j++){
   const k=sanctuary?[1,2,4][j%3]:(w.spawned+j)%2+1,side=j%2===0?-1:1;
   const x=clamp(w.center+side*(185+Math.floor(j/2)*115),w.center-440,w.center+440);
-  const hp=Math.ceil(w.power*(k+2)*(elderVisit?1.65:1));
+  const hp=w.balance?w.balance.mobHP[k-1]:Math.ceil(w.power*(k+2)*(elderVisit?1.65:1));
   const deck=sanctuary&&j>=2?floors[[3,5,2,4][j-2]]:floors[0]
   const spawnX=deck===floors[0]?(sanctuary?w.center+side*285:x):(deck[0]+deck[1])/2
   foes.push({visit:k,x:spawnX,start:spawnX,y:deck[2],f:deck,i:k===4?4:k+1,hp,max:hp,dir:-side,hit:0,next:t+1.8+j*.36,born:t});
@@ -2654,7 +2673,7 @@ function spawnVisitWave(w){
  w.spawned+=n;w.wave++;w.nextWave=Infinity;
  if(w.wave>1)visitNotice((sanctuary?'수호 파편체':elderVisit?'숲의 정령':'눈꽃 정령')+' 등장',1.7);
 }
-let visitConsumed=false
+let visitConsumed=false,visitWarned=false
 function readyForVisit(){
  if(visitConsumed)return false
  if(practiceVisit)return !!visitAssetsLoaded&&!!visitArt&&!visitFade&&p.hp>0&&Date.now()<visitEnd;
@@ -2753,6 +2772,7 @@ function groveCast(e){
  visitNotice(wave?'대지의 파동 · 점프로 피하세요':slam?'거인의 강타 · 착지 영역을 피하세요':sanctuary?'수정 기둥 · 붉은 영역을 피하세요':'가시뿌리 · 붉은 영역을 피하세요',delay)
 }
 function visitIncoming(e,points){
+ if(!sanctuary&&visit?.balance)return seasonalHit(visit.balance,e.visit===3,points,def,maxHP);
  const raw=incomingFrom(e,points),boss=e.visit===3,grade=({easy:.8,normal:1,hero:1.25,legend:1.5})[difficulty]||1
  const floor=Math.ceil(maxHP*(boss?.16:.065)*grade),limit=Math.max(floor,Math.ceil(maxHP*(boss?.39:.17)))
  return Math.min(limit,Math.max(floor,Math.round(raw*(boss?1.95:1.5))))
@@ -2784,11 +2804,11 @@ function grovePaint(){
  c.restore()
 }
 let hiddenScene=null,hiddenSurface=null,elderTitle=null
-function showElderTitle(title,subtitle,lost=false){
+function showElderTitle(title,subtitle,lost=false,eyebrow='히든 스테이지'){
  elderTitle?.remove();
  const box=document.createElement('div');box.id='adventureClear';box.className='elder-title'+(lost?' lost':'');box.setAttribute('role','status');
  box.innerHTML='<div class="title"><b>히든 스테이지</b><h1></h1><span></span></div>';
- box.querySelector('h1').textContent=title;box.querySelector('span').textContent=subtitle;document.body.append(box);elderTitle=box;
+ box.querySelector('.title b').textContent=eyebrow;box.querySelector('h1').textContent=title;box.querySelector('span').textContent=subtitle;document.body.append(box);elderTitle=box;
 }
 function removeElderTitle(){elderTitle?.remove();elderTitle=null}
 const visitorNames=sanctuary?['','수호 파편체','유적 수호 골렘',visitTitle,'수호 결계체']:elderVisit?['','듀모스','듀브릭',visitTitle]:['','루돌듀미','선물듀미',visitTitle]
@@ -2814,16 +2834,31 @@ function hiddenLocation(w,enter){
  }
  chief.hidden=true;bossIntro.hidden=true;clearTimeout(introTimeout);hudRects=null
 }
+function warnSeasonalVisit(){
+ releaseControls();
+ hiddenScene={warning:true,age:0};
+ showElderTitle(elderVisit?'숲이 흔들리기 시작합니다…':'어디선가 종소리가 들립니다…',elderVisit?'거대한 기운이 다가오고 있습니다.':'차가운 눈꽃이 흩날리기 시작합니다.',false,'이벤트 출현 예고');
+ parent.DumiAudio?.play(elderVisit?'pressure-warning':'gift-block');
+}
 function hiddenBeat(win,bp=0){
  releaseControls()
  hiddenScene={win,bp,age:0}
- if(!practiceVisit&&!win)showElderTitle(elderVisit?"거대 듀미의 습격":"산타듀엘 등장",elderVisit?"듀골리앗 · 제한 시간 180초":"눈꽃 선물 공방 · 제한 시간 180초")
+ if(!practiceVisit&&!win){
+  if(sanctuary)showElderTitle('듀엘의 성역','듀엘의 수호자');
+  else showElderTitle(elderVisit?'거대 듀미가 나타났습니다!':'산타듀엘이 나타났습니다!','Lv.'+heroLv+' 맞춤 도전 · 제한 시간 180초',false,'히든 이벤트 등장');
+ }
  chief.hidden=true;bossIntro.hidden=true;clearTimeout(introTimeout)
 }
 function advanceHidden(dt){
  const s=hiddenScene
  if(!s)return false
  s.age+=dt
+ if(s.warning){
+  if(s.age>=1.9){
+   removeElderTitle();releaseControls();visitWarned=true;hiddenScene=null;
+  }
+  return true;
+ }
  if(s.age>=(s.win?3.85:1.65)){
   removeElderTitle()
   releaseControls()
@@ -2904,6 +2939,8 @@ function visitTick(){
  if(hiddenScene)return
  if(!visit){
   if(!readyForVisit())return
+  // Announce while still in the original dungeon; stop simulation until the cue ends.
+  if(!practiceVisit&&!sanctuary&&!visitWarned){warnSeasonalVisit();return}
   visitConsumed=true
   if(!practiceVisit)groveTransition();const saved=foes.splice(0)
   groveHD=elderVisit;winterHD=!elderVisit;pendingRenderResize=true
@@ -2927,10 +2964,12 @@ function visitTick(){
    p.x=center-145;p.y=584;p.floor=floors[0];p.v=0;p.jumps=0
   }
   loot=[];casts.length=hazards.length=spores.length=0;huntTarget=null
-  const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1) // Fixed at each level, independent of attack gear and collections
-  visit.power=damage*(1+.35*form)
-  const x=visit.center+160,hp=sanctuary?Math.max(4800,Math.ceil(visit.power*560)):6*Math.ceil(damage*(elderVisit?5:1)*(23+heroLv*.24)*(1+.35*form));
-  visit.boss={visit:3,x,start:x,y:584,f:p.floor,i:4,hp,max:hp,dir:-1,hit:0,next:t+3.36};
+  if(!sanctuary)visit.balance=seasonalBalance(heroLv,form,elderVisit);
+  // Preserve the official sanctuary raid's existing scaling.
+  const damage=(10+0.8*(heroLv-1))*(elderVisit?1.35:1)
+  visit.power=visit.balance?visit.balance.volley:damage*(1+.35*form)
+  const x=visit.center+160,hp=visit.balance?visit.balance.bossHP:Math.max(4800,Math.ceil(visit.power*560));
+  visit.boss={visit:3,x,start:x,y:584,f:p.floor,i:4,hp,max:hp,dir:-1,hit:0,next:t+3.36,...(!sanctuary?{born:t}:{})};
   if(!sanctuary)foes.push(visit.boss);spawnVisitWave(visit)
   hiddenLocation(visit,true)
   camY=584-H*(mobileBattle?mobileFootRatio():.81)
