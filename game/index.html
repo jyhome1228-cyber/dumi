@@ -2732,17 +2732,27 @@ html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout
 <style id="career-celebration">
 #careerNews{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(560px,94vw);max-width:96vw;height:fit-content;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:2px solid #d2b478;border-radius:21px;background:linear-gradient(135deg,#154b40,#092c28);color:#ffedb7;font:700 15px/1.4 Pretendard,sans-serif;letter-spacing:-.03em;word-break:keep-all;text-align:left;box-shadow:0 16px 60px #001511b3;scrollbar-width:thin;scrollbar-color:#958e65 #10382f}
 #careerNews::backdrop{background:#001710b8;backdrop-filter:blur(3px)}
-#careerNews header{display:flex;position:relative;align-items:center;justify-content:space-between;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,#06241efc,#07312aca 41%,#11433322 83%),linear-gradient(0deg,#0a332a88,transparent),var(--scene) center/cover;border-bottom:1px solid #ccab69;padding:14px 6%}
+#careerNews[open]{display:flex;flex-direction:column}
+#careerNews>header{height:auto!important;max-height:none!important;min-height:0;flex:none;gap:8px;box-sizing:border-box;width:100%}
+#careerNews header small{font-size:12px}
+#careerNews header b{font-size:14px}
+#careerNews header p{font-size:13px;margin:3px 0 0}
+#careerNews header{display:flex;position:relative;align-items:center;justify-content:space-between;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,#06241efc,#07312aca 41%,#11433322 83%),linear-gradient(0deg,#0a332a88,transparent),var(--scene) center/cover;border-bottom:1px solid #ccab69;padding:10px 5%}
 #careerNews .jobText{z-index:2}
 #careerNews small{color:#ffdf85;font-size:14px}
-#careerNews h2{font-size:clamp(28px,6vw,37px);line-height:1.2;margin:7px 0 2px;color:#ffefbd}
+#careerNews #jobHeading{font-size:clamp(20px,4vw,23px);font-weight:800;line-height:1.22;margin:4px 0 1px;color:#ffefbd}
 #careerNews header b{color:#a9ffdc}
 #careerNews p{font-size:14px;color:#e2f3ea;margin:4px 0;font-weight:550}
-#careerNews .jobAura{position:relative;display:grid;place-items:center;width:34%;flex:none;aspect-ratio:1;background:radial-gradient(#ffffbddd,#79ffbf70 40%,transparent 70%)}
+#careerNews .jobAura{position:relative;display:grid;place-items:center;width:min(32%,110px);flex:none;aspect-ratio:1;background:radial-gradient(#ffffbddd,#79ffbf70 40%,transparent 70%)}
 #careerNews .jobAura:before{content:'';position:absolute;inset:4%;border:3px double #ffe69ebd;border-radius:50%;box-shadow:0 0 24px #c5ffac70,inset 0 0 30px #fff78c52}
 #careerNews .jobAura:after{content:'✦';position:absolute;top:3%;left:12%;font-size:22px;text-shadow:0 0 8px #fff;color:#fff7af}
 #careerNews img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 6px #002318b3)}
 #careerNews section{padding:0 18px}
+@media(min-height:540px){
+#careerNews[open]{overflow:hidden}
+#careerNews>section{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#829f89 transparent;padding-bottom:6px}
+#careerNews>footer{flex:none}
+}
 #careerNews h3{margin:14px 0 9px;font-size:17px}
 #careerNews article{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:13px;border:1px solid #678d787d;background:#041f1eb0;padding:11px 12px;border-radius:12px;margin-bottom:7px}
 #careerNews article i{display:block;width:100%;aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 1px #d2b678,0 3px 6px #001a16}
@@ -2765,7 +2775,7 @@ html body #game #overlay:not(.splash) #dialog.dialog.victory-panel.result-layout
 #careerNews article b,#careerNews small{font-size:12px}
 #careerNews strong{font-size:15px}
 #careerNews footer{padding:9px 11px 12px}}
-@media(max-height:480px){#careerNews footer{position:static}}
+@media(max-height:539px){#careerNews footer{position:static}#careerNews>section{flex:none}}
 @media(prefers-reduced-motion:no-preference){#careerNews[open] .jobAura{animation:jobRise .6s ease-out both}
 @keyframes jobRise{from{opacity:0;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}}
 </style>
