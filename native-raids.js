@@ -182,7 +182,7 @@ function raidMinionHit(c,points=1,chain=false){
  c.el.classList.add('raid-hit');clearTimeout(c.hurtTimer);c.hurtTimer=setTimeout(()=>c.el.classList.remove('raid-hit'),150);
  if(c.hp>0)return true;
  a.crabs.splice(a.crabs.indexOf(c),1);c.el.classList.add('raid-minion-dead');setTimeout(()=>c.el.remove(),180);
- a.kills++;state.kills++;if(a.kind==='machine'){a.score+=10;raidXP(42)}if(a.kind==='liquid'){
+ a.kills++;state.kills++;if(a.kind==='machine'){a.score+=10;raidXP(42)}if(a.kind==='duel'){a.score+=10;raidXP(30)}if(a.kind==='liquid'){
   a.score=Math.floor(Math.min(a.kills,RAID.liquid.killGoal)*RAID.liquid.minionScore/RAID.liquid.killGoal);
   if(c.mutant&&!chain){
    // The two closest remaining ordinary monsters are removed once, through the normal kill accounting.
