@@ -11,3 +11,30 @@ document.addEventListener('click',event=>{
   if(game){event.preventDefault();game.opener=null;game.focus();}
  }catch(_){/* The native new-tab link remains the fallback when opening fails. */}
 });
+
+/* Public website menu, collection search and guide navigation */
+const menu = document.querySelector(".menu-toggle");
+const links = document.querySelector("#site-menu");
+function setMenu(open){
+ if(!menu||!links)return;
+ menu.setAttribute("aria-expanded",String(open)); menu.setAttribute("aria-label",open?"메뉴 닫기":"메뉴 열기"); links.classList.toggle("open",open);
+}
+menu?.addEventListener("click",()=>setMenu(menu.getAttribute("aria-expanded")!=="true"));
+links?.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu?.getAttribute("aria-expanded")==="true"){setMenu(false);menu.focus()}});
+const search = document.querySelector("#boss-search");
+search?.addEventListener("input",()=>{
+ const query=search.value.trim().toLocaleLowerCase("ko");let count=0;
+ document.querySelectorAll(".catalog-group").forEach(group=>{
+  let visible=0;group.querySelectorAll(".boss-card").forEach(card=>{
+   const match=card.textContent.toLocaleLowerCase("ko").includes(query);card.hidden=!match;if(match){visible++;count++}
+  });group.hidden=visible===0;
+ });
+ document.querySelector("#boss-count").textContent=count?count+"명의 수호자":"검색 결과가 없습니다.";
+});
+const guideLinks=[...document.querySelectorAll(".guide-side a")];
+function activeGuide(){
+ let active=guideLinks[0];for(const link of guideLinks){if(document.querySelector(link.hash)?.getBoundingClientRect().top<=150)active=link}
+ guideLinks.forEach(link=>{link.classList.toggle("active",link===active);if(link===active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current")});
+}
+if(guideLinks.length){activeGuide();window.addEventListener("scroll",activeGuide,{passive:true})}
