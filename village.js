@@ -673,7 +673,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  @keyframes herbLeaf{0%,28%,100%{opacity:0;transform:scale(.2)}45%{opacity:1}90%{opacity:0;transform:translate(170%,-380%) rotate(85deg)}}
  @keyframes localSpeak{from{opacity:0;transform:translateY(5px)}}
  }
-.questLamp{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);width:clamp(24px,4.1vh,36px);pointer-events:none;color:#fff2bd;text-shadow:0 1px 3px #002c1a;font:800 17px/1 system-ui;display:flex;align-items:center;gap:3px;z-index:3;--gem-edge:#123829;--gem-base:#009761;--gem-light:#7affaf;--gem-reflect:#ebfff1;--gem-glow:#79ffab}
+.questLamp{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);width:clamp(24px,4.1vh,36px);pointer-events:auto;cursor:pointer;color:#fff2bd;text-shadow:0 1px 3px #002c1a;font:800 17px/1 system-ui;display:flex;align-items:center;gap:3px;z-index:3;--gem-edge:#123829;--gem-base:#009761;--gem-light:#7affaf;--gem-reflect:#ebfff1;--gem-glow:#79ffab}
+.questLamp::before{content:"";position:absolute;inset:-8px;cursor:pointer}
 .questLamp svg{display:block;width:100%;flex:none;overflow:visible;filter:drop-shadow(0 0 6px var(--gem-glow))}
 .questLamp .questCheck{font-style:normal;color:#fff0aa;text-shadow:0 0 7px #ffce55,0 2px 2px #54320b;flex:none;font-size:clamp(17px,2.6vh,24px)}
 .questLamp[data-state="progress"] svg{filter:grayscale(.6) brightness(.62);opacity:.86}
@@ -940,12 +941,15 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
    el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+name+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
-   el.onclick=()=>{
-    if(!can())return;
-    stop();board('',i)
-   };
+   el.onclick=()=>openNpcQuest(i);
    scene.insertBefore(el,shade)
   });
+  // Use the same quest the overhead gem advertises, not a different task.
+  function openNpcQuest(i){
+   if(!can())return;
+   const info=VillageMissions.indicator(VillageMissions.list(records),i);
+   stop();board('',i,info?.task.id);
+  }
   const journal=document.createElement('button')
   journal.className='questTab'
   const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true
@@ -1190,7 +1194,18 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    b.onlostpointercapture=()=>dir=0
   });
   scene.onpointerdown=e=>{if(!e.target.closest('button'))goal=clamp((e.clientX-scene.getBoundingClientRect().left)/scene.getBoundingClientRect().width,.04,.96)};
-  actor.onclick=()=>{let now=performance.now();if(!can()||now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
+  actor.onclick=e=>{
+   // The player's sprite can overlap a resident. Resolve the resident hit
+   // before petting the player, without changing the visual layering.
+   if(!can())return;
+   if(e.detail>0){
+    const hit=Array.from(scene.querySelectorAll('.local')).find(npc=>[npc,npc.querySelector('.questLamp'),npc.querySelector('span')].some(el=>{
+     if(!el)return false;const r=el.getBoundingClientRect();
+     return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+    }));
+    if(hit){openNpcQuest(Number(hit.dataset.job));return}
+   }
+   let now=performance.now();if(now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
   window.addEventListener('keydown',e=>{
    if(!can()||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
    if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){held.add(e.code);goal=null;e.preventDefault()}

@@ -17,7 +17,7 @@
 #dialog.run-lost .fn-hero:before{background:linear-gradient(90deg,#1a1319,#4a2426bd 43%,#35161533),linear-gradient(0deg,#241a21,transparent)!important}
 #dialog.run-finale .fn-text{display:grid!important;justify-items:start!important;gap:5px!important;text-shadow:0 2px 10px #000a!important}
 #dialog.run-finale .fn-stage{color:#fff5df!important;font-size:12px!important;font-weight:750!important;letter-spacing:.09em!important}
-#dialog.run-finale .fn-text h1{margin:4px 0 6px!important;padding:0!important;background:none!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;font:700 clamp(20px,3vw,34px)/1.18 Georgia,serif!important;letter-spacing:.01em!important;text-shadow:0 2px 16px #281504!important;display:block!important}
+#dialog.run-finale .fn-text h1{margin:4px 0 6px!important;padding:0!important;background:none!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;font:700 clamp(20px,3vw,34px)/1.18 Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important;letter-spacing:.01em!important;text-shadow:0 2px 16px #281504!important;display:block!important}
 #dialog.run-finale .fn-text h1:after{display:block!important;content:""!important;height:1px!important;margin-top:12px!important;background:linear-gradient(90deg,var(--edge),#ffe7ac80,transparent)!important}
 #dialog.run-finale .fn-map{color:#fff8e6!important;font-size:clamp(20px,2.25vw,26px)!important;font-weight:850!important;letter-spacing:-.04em!important}
 #dialog.run-finale .fn-boss{color:#f4ead7!important;font-size:14px!important;font-weight:600!important}

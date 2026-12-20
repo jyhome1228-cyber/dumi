@@ -974,12 +974,12 @@ function showAdventureClear(lost=false){
  const box=document.createElement('div')
  box.id='adventureClear'
  box.setAttribute('role','status')
- box.innerHTML='<div class="title"><b></b><h1>DUNGEON CLEAR</h1><span></span></div>'
+ box.innerHTML='<div class="title"><b></b><h1>클리어</h1><span></span></div>'
  box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
  box.querySelector('span').textContent=!lost&&!huntOnly&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
  if(lost){
   box.className='lost'
-  box.querySelector('h1').textContent='DEFEAT';box.querySelector('span').textContent=mapLabel+' · 모험 실패'
+  box.querySelector('h1').textContent='실패';box.querySelector('span').textContent=mapLabel+' · 모험 실패'
  }
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   for(let i=0;i<22;i++){
