@@ -127,7 +127,7 @@ function duelTickParty(a,dt,w,h){
   const starts=[-.11,.11,.22];
   for(let i=0;i<3;i++){
    const el=document.createElement('div'),nickname=window.DumiRaidRecruitNames?.[i]||makeNick(),im=document.createElement('img');
-   el.className='duel-ai-player';el.dataset.role='대원 '+(i+1);el.setAttribute('aria-label','AI 대원 '+nickname);im.src=sprite.src;im.alt='';el.append(im);
+   el.className='duel-ai-player';el.dataset.role='대원 '+(i+1);el.setAttribute('aria-label','동료 '+nickname);im.src=sprite.src;im.alt='';el.append(im);
    game.append(el);
    const home=Math.max(.08,Math.min(.9,x+starts[i]));
    a.party.push({el,role:i,nickname,home,x:home,z:0,vx:0,vy:0,facing:1,slot:i+9,grounded:true,support:null,jumpTarget:null,nextJump:elapsed+1.1+i*.55,nextAttack:elapsed+1.2+i*.35,hp:100});
@@ -438,3 +438,4 @@ function duelShowResult(a,clear,reason){
  for(const name of a.rareRewards||[]){const el=document.createElement('span');el.textContent=name+' × 1';d.querySelector('.duel-rare-rewards').append(el)}
  const close=()=>{d.close();d.remove()};d.querySelector('button').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});document.body.append(d);d.showModal();
 }
+

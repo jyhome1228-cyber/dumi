@@ -124,47 +124,56 @@ function mountHiddenEventBoard(root,signal){
  trigger.type='button';trigger.className='hidden-events';trigger.setAttribute('aria-haspopup','dialog')
  panel.id='hiddenEventInfo';panel.setAttribute('aria-label','진행 중인 히든 이벤트')
  style.textContent+=`
- #bossRaidInfo{box-sizing:border-box;width:min(480px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid #5b9389;border-radius:12px;background:#102f2e;color:#edf8ef;font:600 13px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;text-align:left;box-shadow:0 16px 70px #001613b3}
- #bossRaidInfo::backdrop{background:#001816ce}
- #bossRaidInfo h3{margin:0 0 4px;color:#f4f8ee;font-size:21px;line-height:1.25;letter-spacing:-.04em}
- #bossRaidInfo p{margin:8px 0;color:#cbded6;font:inherit}
- #bossRaidInfo .raid-intro{font-size:13px;color:#d2e9de}
- #bossRaidInfo .raid-info-art{height:clamp(150px,29dvh,245px);width:100%;min-width:0;margin:12px 0;border:1px solid #3a6660;border-radius:5px;background:linear-gradient(#041c2380,#041c2350),url("assets/raids/duel-guardian/sanctuary-art.webp") center 55%/cover;display:block;overflow:hidden}
- #bossRaidInfo .raid-info-art img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;margin:auto}
- #bossRaidInfo .raid-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}
- #bossRaidInfo .raid-info-grid>div{min-width:0;padding:7px 9px;border:1px solid #395b55;border-radius:4px;background:#0c2424}
+ #bossRaidInfo{box-sizing:border-box;width:min(540px,94vw);max-width:94vw;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:20px;border:2px solid #cbb47b;border-radius:16px;background:linear-gradient(150deg,#18483c,#0c3029);color:#ffedc8;font:600 13px/1.5 Pretendard,system-ui,sans-serif;letter-spacing:-.025em;text-align:left;box-shadow:inset 0 0 0 4px #123b31,inset 0 0 0 5px #a68e5e,0 16px 70px #001613b3}
+ #bossRaidInfo::backdrop{background:#061e1ccc}
+ #bossRaidInfo .raid-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #a58d5866}
+ #bossRaidInfo h3{margin:0;color:#ffe7aa;font-size:20px;line-height:1.25;letter-spacing:-.04em}
+ #bossRaidInfo p{margin:0;color:#cbded6;font:inherit}
+ #bossRaidInfo .raid-info-art{position:relative;height:clamp(150px,30dvh,250px);width:100%;margin:12px 0;border:1px solid #c3a66b;border-radius:10px;background:linear-gradient(90deg,#051f1ae8 0%,#082e2870 50%,transparent),url("assets/raids/duel-guardian/sanctuary-art.webp") center 55%/cover;overflow:hidden}
+ #bossRaidInfo .raid-info-art img{position:absolute;right:1%;bottom:0;width:66%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 8px #071a1a88)}
+ #bossRaidInfo .raid-art-copy{position:absolute;z-index:1;left:5%;top:50%;transform:translateY(-50%);width:43%;text-shadow:0 2px 5px #05251d}
+ #bossRaidInfo .raid-art-copy small{color:#e9d29a;font-size:11px;font-weight:800}#bossRaidInfo .raid-art-copy strong{display:block;font-size:clamp(19px,4vw,28px);color:#fff1c8;line-height:1.2;margin:5px 0 8px}#bossRaidInfo .raid-art-copy p{font-size:12px;color:#d8ede1}
+ #bossRaidInfo .raid-info-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 12px;border:1px solid #517d69;border-radius:9px;background:#0b2b25;overflow:hidden}
+ #bossRaidInfo .raid-info-grid>div{min-width:0;padding:10px 5px;text-align:center}#bossRaidInfo .raid-info-grid>div+div{border-left:1px solid #52736580}
  #bossRaidInfo .raid-info-grid b,#bossRaidInfo .raid-info-grid span{display:block}
- #bossRaidInfo .raid-info-grid b{font-size:11px;color:#9ec1b6}
- #bossRaidInfo .raid-info-grid span{font-size:13px;color:#f1f5e8;font-weight:750}
- #bossRaidInfo .raid-ticket-count{padding:8px 10px;background:#0b2525;border:1px solid #456a60;border-radius:4px;color:#f5dfa5;font-weight:800}
- #bossRaidInfo button{display:block;width:100%;min-height:40px;margin-top:6px;border:1px solid #a3bf98;border-radius:5px;background:#387a60;color:#fff;font:750 13px Pretendard,system-ui,sans-serif;box-shadow:none;cursor:pointer}
- #bossRaidInfo button.close-raid{background:transparent;border-color:#688f80;color:#d7e9e1}
- #bossRaidInfo button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+ #bossRaidInfo .raid-info-grid b{font-size:11px;color:#a9cbbd}
+ #bossRaidInfo .raid-info-grid span{font-size:13px;color:#fff0c7;font-weight:800;margin-top:3px}
+ #bossRaidInfo .raid-guide{padding:12px 13px;background:#0e3029;border:1px solid #567c6a;border-radius:9px;display:grid;gap:7px;margin-bottom:12px}
+ #bossRaidInfo .raid-guide b{color:#ffdfa0;font-size:12px}#bossRaidInfo .raid-guide p{font-size:12px}
+ #bossRaidInfo .raid-ticket-count{padding:10px 13px;background:linear-gradient(120deg,#205243,#10382e);border:1px solid #b49b65;border-radius:9px;color:#ffe5a0;font-weight:800;display:flex;align-items:center;gap:8px}
+ #bossRaidInfo .raid-ticket-count img{width:30px;height:30px;object-fit:contain}
+ #bossRaidInfo .raid-actions{display:grid;grid-template-columns:1fr 1.8fr;gap:8px;margin-top:12px}
+ #bossRaidInfo button{min-height:44px;border:1px solid #719b87;border-radius:9px;background:linear-gradient(#32695a,#163e32);color:#fff1d1;font:800 13px Pretendard,system-ui,sans-serif;box-shadow:0 2px 0 #09271f;cursor:pointer}
+ #bossRaidInfo button.raid-start{background:linear-gradient(#fff4c5,#f5d77d 52%,#e9af47);border-color:#fff0ae;color:#153b2d;box-shadow:0 3px 0 #926a35}
+ #bossRaidInfo button.close-raid{color:#f6ead0}#bossRaidInfo button.raid-x{width:34px;min-height:34px;font-size:20px;background:#12392f;border-color:#a58e62;box-shadow:none}
+ #bossRaidInfo button:focus-visible{outline:2px solid #9af1d7;outline-offset:2px}#bossRaidInfo button:disabled{opacity:.5;cursor:not-allowed}
  .boss-raid-entry .raid-ticket-balance{color:#ffe5a0;font-weight:900}
- @media(max-width:420px){#bossRaidInfo{padding:12px;max-height:94dvh}#bossRaidInfo h3{font-size:19px}#bossRaidInfo .raid-info-art{height:clamp(115px,25dvh,205px)}}
+ @media(max-width:420px){#bossRaidInfo{padding:14px}#bossRaidInfo .raid-info-grid{grid-template-columns:repeat(2,1fr)}#bossRaidInfo .raid-info-grid>div:nth-child(3){border-left:0}#bossRaidInfo .raid-info-grid>div:nth-child(n+3){border-top:1px solid #52736580}#bossRaidInfo .raid-info-art{height:clamp(130px,26dvh,205px)}} 
+ @media(max-height:480px) and (orientation:landscape){#bossRaidInfo{width:min(640px,94vw);padding:14px}#bossRaidInfo .raid-info-art{height:145px}}
+
 `
  root.append(style);const header=root.querySelector('.view>header');header.append(trigger)
- const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small>';header.append(raidTrigger)
- const makeRaidNickname=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';let name='';do{name=Array.from({length:7+Math.floor(Math.random()*2)},()=>chars[Math.floor(Math.random()*chars.length)]).join('')}while((window.DumiRaidRecruitNames||[]).includes(name));return name};window.DumiRaidRecruitNames=[makeRaidNickname(),makeRaidNickname(),makeRaidNickname()];const recruit=document.createElement('dialog');recruit.id='bossRaidRecruit';recruit.innerHTML='<h3>듀엘의 수호자</h3><div class="recruit-status">팀원 모집 중...</div><p>레이드에 참가할 듀미를 모으고 있어요.</p><div class="recruit-team">'+[0,1,2,3].map((v)=>'<div class="recruit-member"><img alt="" src="'+(window.DumiCollection?.image?.(0,1,'green')||'assets/dumi/forest0.webp')+'"><b>'+(v===0?'나':window.DumiRaidRecruitNames[v-1])+'</b><div>'+(v===0?'플레이어':'참가 대기')+'</div></div>').join('')+'</div><div class="recruit-progress"><i></i></div>';root.append(recruit)
+ const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 파티</small>';header.append(raidTrigger)
+ const makeRaidNickname=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';let name='';do{name=Array.from({length:7+Math.floor(Math.random()*2)},()=>chars[Math.floor(Math.random()*chars.length)]).join('')}while((window.DumiRaidRecruitNames||[]).includes(name));return name};window.DumiRaidRecruitNames=[makeRaidNickname(),makeRaidNickname(),makeRaidNickname()];const recruit=document.createElement('dialog');recruit.id='bossRaidRecruit';recruit.innerHTML='<h3>듀엘의 수호자</h3><div class="recruit-status">동료 합류 중…</div><p>함께 싸울 동료들이 준비하고 있어요.</p><div class="recruit-team">'+[0,1,2,3].map((v)=>'<div class="recruit-member"><img alt="" src="'+(window.DumiCollection?.image?.(0,1,'green')||'assets/dumi/forest0.webp')+'"><b>'+(v===0?'나':window.DumiRaidRecruitNames[v-1])+'</b><div>'+(v===0?'플레이어':'참가 대기')+'</div></div>').join('')+'</div><div class="recruit-progress"><i></i></div>';root.append(recruit)
  let recruitTimers=[];
  function clearRecruitTimers(){recruitTimers.forEach(clearTimeout);recruitTimers=[]}
- const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.setAttribute('aria-label','듀엘의 수호자 레이드');raidInfo.innerHTML='<h3>듀엘의 수호자</h3><p class="raid-intro">고대 성역에 잠든 거대한 수호신을 공략하는 최상위 4인 AI 레이드입니다.</p><div class="raid-info-art"><img src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>나 + AI 듀미 3마리</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span>입장권 1장</span></div></div><p>필드에서 일반 몬스터를 처치해 <b>듀엘의 수호자 입장권</b>을 찾아보세요. 입장권은 몬스터 처치 시 5% 확률로 등장합니다.</p><p>왕관·양손·유적 링을 차례로 파괴하면 중앙 코어가 노출됩니다. 파츠별 공격 패턴을 피하고 코어를 공략하세요.</p><p class="raid-ticket-count"></p><button type="button" class="raid-start" data-raid-start>레이드 시작하기</button><button type="button" class="close-raid" data-raid-close>돌아가기</button>';root.append(raidInfo);
+ const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.setAttribute('aria-label','듀엘의 수호자 레이드');raidInfo.innerHTML='<header class="raid-info-head"><h3>◆ 보스 레이드</h3><button type="button" class="raid-x" data-raid-close aria-label="닫기">×</button></header><div class="raid-info-art"><img src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"><div class="raid-art-copy"><small>듀엘의 성역</small><strong>듀엘의 수호자</strong><p>동료와 힘을 합쳐 고대 수호신을 격파하세요.</p></div></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>4명</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span>입장권 1장</span></div></div><div class="raid-guide"><div><b>공략 목표</b><p>수호 파편체 30마리를 모두 처치하고 수호자를 격파하세요. 체력 20%마다 갑주가 파괴됩니다.</p></div><div><b>입장권 획득</b><p>필드 일반 몬스터 처치 시 5% 확률로 획득합니다.</p></div></div><div class="raid-ticket-count"><img src="assets/item-art/duel-ticket.svg" alt=""><span></span></div><div class="raid-actions"><button type="button" class="close-raid" data-raid-close>돌아가기</button><button type="button" class="raid-start" data-raid-start>레이드 준비</button></div>';root.append(raidInfo);
  const ticketId='duel-guardian-ticket';
  function raidTicketCount(){return Math.max(0,Math.floor(Number(records.fieldBag?.[ticketId])||0))}
- function updateRaidEntry(){const count=raidTicketCount();raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small><small class="raid-ticket-balance">입장권 '+count+'장 보유</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=false;start.textContent=count>0?'레이드 시작하기':'입장권 없이 미리보기'}raidInfo.querySelector('.raid-ticket-count').textContent='보유 입장권　'+count+'장'+(count<1?' · 미리보기 입장 가능':'')}
+ function updateRaidEntry(){const count=raidTicketCount();raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 파티</small><small class="raid-ticket-balance">입장권 '+count+'장 보유</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=false;start.textContent=count>0?'레이드 준비하기':'입장권 없이 연습하기'}raidInfo.querySelector('.raid-ticket-count span').textContent='보유 입장권　'+count+'장'+(count<1?' · 미리보기 입장 가능':'')}
  function beginRecruit(){
-  if(recruit.open)return;const preview=raidTicketCount()<1;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent=preview?'미리보기 파티 모집 중...':'팀원 모집 중...';
+  if(recruit.open)return;const preview=raidTicketCount()<1;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent=preview?'연습 동료 합류 중…':'동료 합류 중…';
   const members=[...recruit.querySelectorAll('.recruit-member')],bar=recruit.querySelector('.recruit-progress i');
   members.forEach((m,i)=>{m.classList.toggle('active',i===0);m.lastElementChild.textContent=i===0?'참가 완료':'참가 대기'});
   bar.style.width='25%';recruit.showModal();
   for(let i=1;i<4;i++)recruitTimers.push(setTimeout(()=>{members[i].classList.add('active');members[i].lastElementChild.textContent='참가 완료';bar.style.width=((i+1)*25)+'%'},i*650));
-  recruitTimers.push(setTimeout(()=>{recruit.querySelector('.recruit-status').textContent='모집 완료!';recruit.querySelector('p').textContent='4명의 듀미가 모두 모였어요. 레이드를 시작합니다.'},2700));
+  recruitTimers.push(setTimeout(()=>{recruit.querySelector('.recruit-status').textContent='파티 준비 완료!';recruit.querySelector('p').textContent='동료들이 모두 준비됐어요. 난이도를 선택하세요.'},2700));
   recruitTimers.push(setTimeout(()=>{recruit.close();window.DumiRaidTicketAuthorized=false;window.DumiRaidPreviewMode=preview;window.DumiRaidPendingStart=true;updateRaidEntry();const start=window.startNativeRaid;if(typeof start!=='function'){window.DumiRaidPreviewMode=false;window.DumiRaidPendingStart=false;alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
  }
  window.DumiRaidConfirmStart=()=>{if(!window.DumiRaidPendingStart)return false;const preview=!!window.DumiRaidPreviewMode;if(!preview){if(raidTicketCount()<1){alert('입장권이 없어 레이드를 시작할 수 없습니다.');updateRaidEntry();return false}const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};copy.fieldBag[ticketId]=Math.max(0,raidTicketCount()-1);if(!DumiRecords.save(gameStorage,copy)){alert('입장권을 사용할 수 없어요. 저장 후 다시 시도해 주세요.');updateRaidEntry();return false}Object.assign(records,copy)}window.DumiRaidTicketAuthorized=true;window.DumiRaidLaunchConfirmed=true;window.DumiRaidPendingStart=false;updateRaidEntry();window.startNativeRaid?.('duel','legend');return true};
  window.DumiRaidCancelStart=()=>{window.DumiRaidTicketAuthorized=false;window.DumiRaidLaunchConfirmed=false;window.DumiRaidPendingStart=false;window.DumiRaidPreviewMode=false;updateRaidEntry()};
  raidTrigger.onclick=()=>{updateRaidEntry();raidInfo.showModal()};
- raidInfo.querySelector('[data-raid-close]').onclick=()=>raidInfo.close();
+ raidInfo.querySelectorAll('[data-raid-close]').forEach(button=>button.onclick=()=>raidInfo.close());
  raidInfo.querySelector('[data-raid-start]').onclick=()=>{raidInfo.close();beginRecruit()};
  raidInfo.addEventListener('cancel',()=>{});
  updateRaidEntry();
