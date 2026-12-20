@@ -32,9 +32,14 @@ const DumiGuardians=(()=>{
   materials[n]=['이끼의 결정','고대 룬석','심연 포자','거인의 뿌리 조각','태고의 생명석'][n-36];
  }
  const defensive=new Set(['0','1','5','6','9','11','14','17','19','abyss','giant','liquid']);
+ const fmt=n=>Number(n.toFixed(3)).toLocaleString('ko-KR',{maximumFractionDigits:3});
  function perk(id,level=1){
-  const x=DumiGrowth.multiplier(level)
-  return '공격력 +'+x+(defensive.has(String(id))?' · 방어력 +'+x/2:'')
+  const x=DumiGrowth.multiplier(level);
+  return '공격력 +'+fmt(x)+(defensive.has(String(id))?' · 방어력 +'+fmt(x/2):'')
+ }
+ function upgradePreview(g){
+  const before=DumiGrowth.multiplier(g.level),after=DumiGrowth.multiplier(g.level+1),u=ultimate(g),next=ultimate({...g,level:g.level+1});
+  return '<div class="relic-rate" style="display:grid;gap:5px;text-align:left;line-height:1.45"><b style="color:#ffe4a2">다음 레벨 효과</b><span>공격력 +'+fmt(before)+' → +'+fmt(after)+(defensive.has(g.id)?' · 방어력 +'+fmt(before/2)+' → +'+fmt(after/2):'')+'</span><span>궁극기 배율 '+u.mult.toFixed(2)+'× → '+next.mult.toFixed(2)+'×</span></div>'
  }
  function collectedPerks(r){
   const rows=[];
@@ -51,7 +56,7 @@ const DumiGuardians=(()=>{
    const g=DumiGrowth.read(r,id,wins);if(!g.owned)continue;const x=DumiGrowth.multiplier(g.level);
    attack+=x;if(defensive.has(String(id)))defense+=x/2;
   }
-  return {attack,defense}
+  return {attack:Number(attack.toFixed(3)),defense:Number(defense.toFixed(3))}
  }
  // Item icons are independent of the guardian portrait and stable across UI surfaces.
  function materialArt(key){
@@ -79,7 +84,7 @@ const DumiGuardians=(()=>{
   return g?.owned?g:null
  }
  function ultimate(g){return DumiUltimates.build(g)}
- function description(u){return DumiUltimates.describe(u)}
+ function description(u){return DumiUltimates.describe(u).replace(/공격 배율 [\d.]+×/,'공격 배율 '+u.mult.toFixed(2)+'×')}
  function action(r,g){
   if(!g.owned)return '';
   return '<small>도감에서 고유 궁극기 장착 가능</small>'
@@ -97,12 +102,13 @@ const DumiGuardians=(()=>{
  function bondPanel(g,hidden=false,book=false){
   const exchange=g.pieces>=g.need,prize=g.owned?'50,000 BP':g.name;
   const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
-  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'50,000 BP 교환':'확정 소환'):'수집 시도하기'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'50,000 BP 교환':'확정 소환'):'남은 획득 기회 사용'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
   if(book&&g.owned){
-   const max=g.level>=10
-   return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>Lv.'+g.level+' · 수집 효과 ×'+DumiGrowth.multiplier(g.level)+'</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress><div class="relic-rate">Lv.5 효과 ×2　·　Lv.10 효과 ×4</div>'+(max?'<small>최대 효과 적용 중</small>':'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+g.material+' 1개 사용 · Lv.'+g.level+' → Lv.'+(g.level+1)+'</button>')+'<small role="status"></small>'+draw+'</div>'
+   const max=g.level>=10;
+   const retry=g.attempts?'<details style="grid-column:1/-1;color:#bddbd0;font-size:12px;line-height:1.5"><summary>이전 획득 기회 '+g.attempts+'회</summary><p>이전 플레이에서 남은 보스 획득 기회예요. 강화와는 별개이며, 중복 획득 시 BP를 받습니다.</p><button type="button" data-bond="'+g.id+'" data-exchange="false">남은 획득 기회 사용</button></details>':'';
+   return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>보스 강화 · Lv.'+g.level+' / 10</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress>'+(max?'<div class="relic-rate">최대 강화 완료 · 수집 효과 ×4</div>':upgradePreview(g)+'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+(g.pieces?'강화하기 · '+g.material+' 1개':'강화 재료 부족 · '+g.material+' 필요')+'</button>')+'<small role="status" aria-live="polite"></small>'+retry+'</div>'
   }
-  if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small><img class="material-mini" src="'+g.materialArt+'" alt="">'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
+  if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small><img class="material-mini" src="'+g.materialArt+'" alt="">'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'보스를 획득하면 궁극기와 수집 능력치가 해금돼요. 노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
   const follow=g.owned&&!hidden&&!book?action(records,g):'';
   return `<div class="guardian-reward bond-box" data-hidden="${hidden}" data-book="${book}" data-outcome="${g.outcome||'ready'}">
    <img alt="" src="${g.art||'assets/crystal.webp'}"><div aria-live="polite">
@@ -176,6 +182,7 @@ const DumiGuardians=(()=>{
       if(g.owned){
        sheet.querySelector('.guardian-card').outerHTML=card(records,id);
        sheet.querySelector('.folio-perk span').textContent='수집 완료 · 적용 중';
+       sheet.querySelector('.folio-perk b').textContent=perk(id,g.level);
       }
       bindBonds(sheet);
       if(g.owned)bind(sheet,()=>{sheet.close()});
@@ -192,7 +199,7 @@ const DumiGuardians=(()=>{
    if(!b.isConnected||b.disabled||runOpen)return
    const id=b.dataset.levelBoss,sheet=b.closest('.boss-sheet'),note=sheet.querySelector('.bond-box [role=status]')
    if(window.DumiSave?.isBusy()){note.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
-   const copy=DumiGrowth.upgrade(records,id)
+   const before=info(records,id),copy=DumiGrowth.upgrade(records,id)
    if(!copy)return
    if(!DumiRecords.save(gameStorage,copy)){note.textContent='저장 실패 · 전리품은 그대로예요.';return}
    Object.assign(records,copy)
@@ -201,8 +208,17 @@ const DumiGuardians=(()=>{
    sheet.querySelector('.folio-perk b').textContent=perk(id,g.level)
    sheet.querySelector('.guardian-card').outerHTML=card(records,id)
    sheet.querySelector('.bond-box').outerHTML=bondPanel(g,false,true)
-   sheet.querySelector('.bond-box [role=status]').textContent='Lv.'+g.level+' 달성 · '+perk(id,g.level)
-   bind(sheet)
+   const status=sheet.querySelector('.bond-box [role=status]'),delta=DumiGrowth.multiplier(g.level)-DumiGrowth.multiplier(before.level);
+   status.style.cssText='display:block;color:#ffe6a5;font-weight:800;padding:8px;border-radius:6px;background:#25594a;text-align:center';
+   status.textContent='강화 성공! Lv.'+before.level+' → Lv.'+g.level+' · 공격력 +'+fmt(delta)+(defensive.has(id)?' · 방어력 +'+fmt(delta/2):'')+'';
+   window.DumiAudio?.play('forge-win');
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    sheet.querySelector('.boss-preview img')?.animate([{filter:'brightness(1)',transform:'scale(1)'},{filter:'brightness(1.65) drop-shadow(0 0 16px #ffe9a2)',transform:'scale(1.045)'},{filter:'brightness(1)',transform:'scale(1)'}],{duration:640,easing:'ease-out'});
+    status.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing:'ease-out'});
+    sheet.querySelector('.folio-perk')?.animate([{boxShadow:'inset 0 0 0 1px #eed699'},{boxShadow:'inset 0 0 24px #ffde8050'},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:750});
+   }
+   bind(sheet);
+   sheet.querySelector('[data-level-boss]:not(:disabled)')?.focus({preventScroll:true})
   })
   panel.querySelectorAll('[data-equip-ultimate]').forEach(b=>{b.disabled=runOpen||b.getAttribute('aria-pressed')==='true';b.onclick=()=>{
    const g=info(records,b.dataset.equipUltimate),sheet=b.closest('.boss-sheet');

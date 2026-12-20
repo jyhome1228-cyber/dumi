@@ -44,7 +44,10 @@ const DumiGrowth=(()=>{
  function befriend(r,id,roll){return resolveCollect(r,id,roll,false)}
  function exchangeMaterials(r,id){return resolveCollect(r,id,null,true)}
 
- function multiplier(level){return level>=10?4:level>=5?2:1}
+ function multiplier(level){
+  const lv=Math.max(1,Math.min(10,Number(level)||1));
+  return Math.round((lv<=5?1+(lv-1)*.25:2+(lv-5)*.4)*100)/100
+ }
  // Keep the existing save format and legacy levels. One matching trophy buys one level.
  function upgrade(r,id){
   const g=DumiGuardians.info(r,id)
