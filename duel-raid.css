@@ -75,3 +75,11 @@
 @keyframes duelBossWindup{to{translate:0 -10px;filter:brightness(1.2) drop-shadow(0 0 28px #69e7d8)}}
 #game.raid-duel .raid-boss-duel.boss-hurt .duel-guardian-art{filter:brightness(1.55) drop-shadow(0 0 28px #6df5e7)}
 @media(max-width:700px){#game.raid-duel .abyss-native-boss.raid-boss-duel{width:min(88vw,82vh)!important;height:min(72vh,88vw)!important}#game.raid-duel .duel-guardian-art .duel-layer[data-part="leftHand"],#game.raid-duel .duel-guardian-art .duel-layer[data-part="rightHand"]{top:51%;width:45%}#game.raid-duel .duel-guardian-art .duel-layer[data-part="leftRing"],#game.raid-duel .duel-guardian-art .duel-layer[data-part="rightRing"]{top:12%;width:29%}}
+
+#game.raid-duel .duel-guardian-art .duel-layer[data-part="fragments"]{left:20%;top:71%;width:60%;height:27%;z-index:7;opacity:.82;animation:duelFragmentDrift 6s ease-in-out infinite;pointer-events:none}
+@keyframes duelFragmentDrift{0%,100%{translate:0 0}50%{translate:0 -7px}}
+#game.raid-duel .abyss-native-hazard .duel-raid-skill-art{position:absolute;inset:-22%;display:block;background-repeat:no-repeat;background-size:contain;background-position:center;mix-blend-mode:screen;filter:drop-shadow(0 0 12px #62fff0);opacity:.96;pointer-events:none;animation:duelSkillBloom .85s ease-out both}
+#game.raid-duel .abyss-native-hazard.warning .duel-raid-skill-art{opacity:.42;filter:drop-shadow(0 0 8px #b3fff1);animation:duelSkillWarn .95s ease-in-out infinite alternate}
+#game.raid-duel .abyss-native-hazard:not(.warning) .duel-raid-skill-art{opacity:1}
+@keyframes duelSkillBloom{0%{transform:scale(.35);opacity:.1}65%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:.96}}
+@keyframes duelSkillWarn{from{transform:scale(.9);opacity:.28}to{transform:scale(1.08);opacity:.65}}
