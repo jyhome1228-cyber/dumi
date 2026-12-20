@@ -1960,7 +1960,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
  }
  const score=Math.max(0,Math.floor(a.score+1e-7)),rareRewards=DumiMarket.items.filter(o=>state.bagLoot?.[o.id]).map(o=>o.name+' × '+state.bagLoot[o.id]);
  if(a.kind==='duel'){document.getElementById('duelRaidParts')?.remove();document.querySelectorAll('.duel-ai-player').forEach(el=>el.remove())}
- if(a.kind==='duel'){
+ if(a.kind==='duel'&&!a.preview){
   records.fieldBag??={};records.fieldSeen??={};
   const raidBP=clear?120000:Math.min(60000,Math.floor((a.bossDamage||0)*.18)+Math.max(0,a.kills||0)*750);
   records.bp=Math.min(100000000,(records.bp||0)+raidBP);
@@ -1969,7 +1969,7 @@ function finishNativeAbyss(clear,reason,afterBanner=false){
   DumiRecords.save(gameStorage,records);$('bpCount').textContent=records.bp.toLocaleString('ko-KR')
  }
  if(typeof resetRareField==='function')resetRareField();clearNativeAbyssObjects();if(a.kind){platforms.splice(0,platforms.length,...a.originalPlatforms);drawPlatforms();game.classList.remove('raid-native','raid-'+a.kind)}abyssRun=null;runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});game.classList.remove('abyss-native');document.body.classList.remove('abyss-native-run');$('bossPhase3').hidden=false;$('count').previousElementSibling.textContent='수집';$('kills').previousElementSibling.textContent='처치';regionShown=-1;
- if(clear){if(a.kind!=='duel')DumiRecords.advance(records,20,a.difficulty);DumiRecords.save(gameStorage,records)}window.DumiAudio?.setChallenge('');show('ready');if(a.kind&&window.DumiChallenge?.completeNativeRaid)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason,{bossDamage:a.bossDamage||0,minionPoints:a.kind==='liquid'?Math.floor(Math.min(a.kills,RAID.liquid.killGoal)*RAID.liquid.minionScore/RAID.liquid.killGoal):a.kills*10,damageTaken:a.damageTaken||0,rareRewards,difficulty:a.difficulty});else if(!a.kind&&window.DumiChallenge?.completeNativeAbyss)window.DumiChallenge.completeNativeAbyss(score,clear,reason,rareRewards,a.difficulty);else popup(clear?'듀엘의 수호자 격파 완료!':'레이드 도전 종료',clear?'#b5f2d2':'#f2d3a2');
+ if(clear){if(a.kind!=='duel')DumiRecords.advance(records,20,a.difficulty);DumiRecords.save(gameStorage,records)}window.DumiAudio?.setChallenge('');show('ready');if(a.preview)popup(clear?'미리보기 완료 · 보상은 지급되지 않았어요':'미리보기 종료 · 보상은 지급되지 않았어요','#b5f2d2');else if(a.kind&&window.DumiChallenge?.completeNativeRaid)window.DumiChallenge.completeNativeRaid(a.kind,score,clear,reason,{bossDamage:a.bossDamage||0,minionPoints:a.kind==='liquid'?Math.floor(Math.min(a.kills,RAID.liquid.killGoal)*RAID.liquid.minionScore/RAID.liquid.killGoal):a.kills*10,damageTaken:a.damageTaken||0,rareRewards,difficulty:a.difficulty});else if(!a.kind&&window.DumiChallenge?.completeNativeAbyss)window.DumiChallenge.completeNativeAbyss(score,clear,reason,rareRewards,a.difficulty);else popup(clear?'듀엘의 수호자 격파 완료!':'레이드 도전 종료',clear?'#b5f2d2':'#f2d3a2');
 }
 const nativeAbyssPatterns=[
  {name:'심연의 소용돌이',art:'vortex',r:.10,h:.43,damage:19,warning:.95,life:2.2},

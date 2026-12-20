@@ -151,19 +151,19 @@ function mountHiddenEventBoard(root,signal){
  const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.setAttribute('aria-label','듀엘의 수호자 레이드');raidInfo.innerHTML='<h3>듀엘의 수호자</h3><p class="raid-intro">고대 성역에 잠든 거대한 수호신을 공략하는 최상위 4인 AI 레이드입니다.</p><div class="raid-info-art"><img src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>나 + AI 듀미 3마리</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span>입장권 1장</span></div></div><p>필드에서 일반 몬스터를 처치해 <b>듀엘의 수호자 입장권</b>을 찾아보세요. 입장권은 몬스터 처치 시 5% 확률로 등장합니다.</p><p>왕관·양손·유적 링을 차례로 파괴하면 중앙 코어가 노출됩니다. 파츠별 공격 패턴을 피하고 코어를 공략하세요.</p><p class="raid-ticket-count"></p><button type="button" class="raid-start" data-raid-start>레이드 시작하기</button><button type="button" class="close-raid" data-raid-close>돌아가기</button>';root.append(raidInfo);
  const ticketId='duel-guardian-ticket';
  function raidTicketCount(){return Math.max(0,Math.floor(Number(records.fieldBag?.[ticketId])||0))}
- function updateRaidEntry(){const count=raidTicketCount();raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small><small class="raid-ticket-balance">입장권 '+count+'장 보유</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=count<1;start.textContent=count>0?'레이드 시작하기':'입장권이 필요합니다'}raidInfo.querySelector('.raid-ticket-count').textContent='보유 입장권　'+count+'장'}
+ function updateRaidEntry(){const count=raidTicketCount();raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 AI 파티</small><small class="raid-ticket-balance">입장권 '+count+'장 보유</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=false;start.textContent=count>0?'레이드 시작하기':'입장권 없이 미리보기'}raidInfo.querySelector('.raid-ticket-count').textContent='보유 입장권　'+count+'장'+(count<1?' · 미리보기 입장 가능':'')}
  function beginRecruit(){
-  if(recruit.open)return;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent='팀원 모집 중...';
+  if(recruit.open)return;const preview=raidTicketCount()<1;clearRecruitTimers();recruit.querySelector('.recruit-status').textContent=preview?'미리보기 파티 모집 중...':'팀원 모집 중...';
   const members=[...recruit.querySelectorAll('.recruit-member')],bar=recruit.querySelector('.recruit-progress i');
   members.forEach((m,i)=>{m.classList.toggle('active',i===0);m.lastElementChild.textContent=i===0?'참가 완료':'참가 대기'});
   bar.style.width='25%';recruit.showModal();
   for(let i=1;i<4;i++)recruitTimers.push(setTimeout(()=>{members[i].classList.add('active');members[i].lastElementChild.textContent='참가 완료';bar.style.width=((i+1)*25)+'%'},i*650));
   recruitTimers.push(setTimeout(()=>{recruit.querySelector('.recruit-status').textContent='모집 완료!';recruit.querySelector('p').textContent='4명의 듀미가 모두 모였어요. 레이드를 시작합니다.'},2700));
-  recruitTimers.push(setTimeout(()=>{recruit.close();if(raidTicketCount()<1){alert('입장권이 없어 레이드를 시작할 수 없습니다.');updateRaidEntry();return}const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};copy.fieldBag[ticketId]=raidTicketCount()-1;if(!DumiRecords.save(gameStorage,copy)){alert('입장권을 사용할 수 없어요. 저장 후 다시 시도해 주세요.');updateRaidEntry();return}Object.assign(records,copy);window.DumiRaidTicketAuthorized=true;updateRaidEntry();const start=window.startNativeRaid;if(typeof start!=='function'){window.DumiRaidTicketAuthorized=false;alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
+  recruitTimers.push(setTimeout(()=>{recruit.close();if(!preview){const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};copy.fieldBag[ticketId]=Math.max(0,raidTicketCount()-1);if(!DumiRecords.save(gameStorage,copy)){alert('입장권을 사용할 수 없어요. 저장 후 다시 시도해 주세요.');updateRaidEntry();return}Object.assign(records,copy)}window.DumiRaidTicketAuthorized=true;window.DumiRaidPreviewMode=preview;updateRaidEntry();const start=window.startNativeRaid;if(typeof start!=='function'){window.DumiRaidTicketAuthorized=false;window.DumiRaidPreviewMode=false;alert('레이드 전투 스크립트를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return}start('duel','legend')},3500))
  }
  raidTrigger.onclick=()=>{updateRaidEntry();raidInfo.showModal()};
  raidInfo.querySelector('[data-raid-close]').onclick=()=>raidInfo.close();
- raidInfo.querySelector('[data-raid-start]').onclick=()=>{if(raidTicketCount()<1){updateRaidEntry();return}raidInfo.close();beginRecruit()};
+ raidInfo.querySelector('[data-raid-start]').onclick=()=>{raidInfo.close();beginRecruit()};
  raidInfo.addEventListener('cancel',()=>{});
  updateRaidEntry();
  recruit.addEventListener('cancel',clearRecruitTimers);
