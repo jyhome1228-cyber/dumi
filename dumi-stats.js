@@ -36,6 +36,12 @@ const DumiStats=(()=>{
  function combined(r){
   const stats=read(r),{used}=points(r);
   for(const [key] of choices)stats[key]+=used[key];
+  const ore=Math.max(0,Math.floor(Number(r.duelOreUsed)||0));
+  const spirit=Math.max(0,Math.floor(Number(r.duelSpiritstoneUsed)||0));
+  stats.atk+=ore*10+spirit*25;
+  stats.def+=ore*5+spirit*15;
+  stats.hp+=ore*150+spirit*300;
+  stats.skillDamageBonus=spirit*5;
   return stats
  }
  function initial(r){
