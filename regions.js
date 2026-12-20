@@ -107,7 +107,9 @@ newMaps[21].mid={name:'산호등 듀거북',src:'v2/reef/5',fly:'v2/reef/5'}
 // Shared dungeon health and damage budget. Grade does not change reward multipliers.
 function forestFinalHP(stage,difficulty,base){
  const n=Number(stage)
- const factor=({easy:.70,normal:1,hero:1.85,legend:2.8})[difficulty]||1
+ // Ramp up through Frost, then taper as later stages gain base HP.
+ const frostCurve=Math.min(1,Math.max(0,n/6))*Math.pow(.95,Math.max(0,n-6))
+ const factor=difficulty==='legend'?2.8*(1+1.6*frostCurve):({easy:.70,normal:1,hero:1.85})[difficulty]||1
  if(n<6)return Math.round(360*1.1**n*factor)
  const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
  const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
