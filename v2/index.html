@@ -2426,8 +2426,34 @@ function updateScore(){if(huntOnly)return;
 const elderVisit=frameElement?.visitKind==='elder'
 const visitTitle=elderVisit?'듀골리앗':'산타듀엘'
 const visitEnd=elderVisit?Infinity:Date.parse('2027-01-31T00:00:00+09:00')
+const snowArt={}
+
+function winterAttack(e){
+ const atlas=snowArt.fx
+ if(!atlas||!e.snowCast)return
+ const q=e.snowCast,u=(t-q.start)/.95
+ if(u<0||u>1.35)return
+ c.save()
+ c.globalAlpha=clamp((1.35-u)/.35,0,1)
+ if(q.ice){
+  const n=u<.58?0:u<.95?1:2
+  c.drawImage(atlas,[0,480,962][n],503,[460,463,574][n],480,q.x-107,q.y-171,214,186)
+ }else{
+  const a=clamp(u,0,1),n=a<.4?0:a<.82?1:2
+  const size=98+76*a
+  c.translate(q.from+(q.x-q.from)*a,q.top+(q.y-33-q.top)*a)
+  c.scale(q.x<q.from?-1:1,1)
+  c.drawImage(atlas,[0,460,983][n],12,[449,505,553][n],460,-size*.66,-size*.42,size,size*.84)
+ }
+ c.restore()
+}
 let visit=null,visitArt=null,visitFade=0,visitMessage='',visitUntil=0
 if(linked&&!endless&&frameElement?.visitGift&&Date.now()<visitEnd&&frameElement.visitKind){
+ if(!elderVisit)for(const key of ['map','fx','gift']){
+  const img=new Image()
+  img.onload=()=>snowArt[key]=img
+  img.src='./santa-'+key+'-01.webp'
+ }
  import(elderVisit?'./elder-grove.mjs?v=paint810':'./winter-spirits.mjs').then(async mod=>{
   const images=mod.default.map(src=>{const im=new Image();im.src=src;return im})
   await Promise.all(images.map(im=>im.decode()))
@@ -2477,6 +2503,18 @@ function drawGroveCurtain(){
  c.fillStyle=mist;c.fillRect(0,0,W,H);c.restore()
 }
 function groveFloor(f){
+ if(!elderVisit&&snowArt.map){
+  const [left,right,y]=f
+  if(y===584){
+   c.drawImage(snowArt.map,0,747,1672,194,cam,y-10,W,Math.max(140,H+camY-y+12))
+  }else{
+   for(let x=left;x<right;x+=154){
+    const width=Math.min(154,right-x)
+    c.drawImage(snowArt.map,4,375,200*width/154,87,x,y-7,width,57)
+   }
+  }
+  return
+ }
  if(!groveDeck.naturalWidth){floor(f);return}
  const [a,b,y]=f
  c.save()
@@ -2578,6 +2616,10 @@ function paintHidden(){
  veil.addColorStop(0,'#03191900');veil.addColorStop(.5,'#031919e8');veil.addColorStop(1,'#03191900')
  c.fillStyle=veil;c.fillRect(0,y-115,W,230)
  c.translate(x,y+(reduced?0:16*(1-a)))
+ if(reward&&s.bp&&!elderVisit&&snowArt.gift){
+  const box=Math.min(size*2.3,H*.24)
+  c.drawImage(snowArt.gift,-box/2,-size*1.15-box,box,box)
+ }
  const r=Math.min(W*.42,320)*(reduced?1:1-(1-a)**3)
  c.fillStyle='#ffdf88'
  for(const side of [-1,1]){
@@ -2598,7 +2640,7 @@ function visitTick(){
   groveTransition();const saved=foes.splice(0)
   if(elderVisit){groveHD=true;resize()}
   visit={saved,start:t,end:t+(elderVisit?105:45),loot,origin:p.x,summonAt:t+3}
-  if(elderVisit){
+  {
    visit.returnPoint={x:p.x,y:p.y,floor:p.floor}
    visit.decks=floors.splice(1)
    const edge=mid.hp>0&&!huntOnly?2890:L-32
@@ -2669,6 +2711,11 @@ function visitMove(e,dt){
  e.x=clamp(e.x,40,L-40)
  if(t>=e.next&&!e.wind&&Math.abs(d)<450){
   e.wind=t+.95;e.tx=p.x;e.ty=p.y;e.charge=e.dir
+  if(!elderVisit&&k===3){
+   e.ice=!e.ice
+   e.snowCast={start:t,ice:e.ice,x:e.tx,y:e.ty,from:e.x,top:e.y-72}
+   visitNotice(e.ice?'빙결의 종소리 · 붉은 영역을 피하세요':'눈꽃 추적탄 · 옆으로 피하세요',.95)
+  }
  }
  if(e.wind&&t>=e.wind){
   e.wind=0;e.next=t+(k===3?3.1:4.2);battleSound('enemy',e)
@@ -2692,7 +2739,10 @@ function visitBackground(){
  c.save()
  c.globalAlpha=reduced?1:clamp(visit?(visit.revealed?1:(t+(hiddenScene?.age||0)-visit.start)/.8):(visitFade-t)/.85,0,1)
  const im=visitArt[0],w=Math.max(W,H*im.width/im.height)*(elderVisit?1.025:1),h=w*im.height/im.width
- c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.012,W*.012):0),(H-h)*.67,w,h)
+ if(!elderVisit&&snowArt.map){
+  const height=Math.max(H,584-camY+4),width=Math.max(W,height*1190/744)
+  c.drawImage(snowArt.map,241,0,1190,744,(W-width)*.54,0,width,height)
+ }else c.drawImage(im,(W-w)*.5+(elderVisit&&visit?clamp((visit.center-p.x)*.065,-W*.012,W*.012):0),(H-h)*.67,w,h)
  if(elderVisit){
   const light=c.createRadialGradient(W*.56,H*.42,0,W*.5,H*.5,Math.max(W,H)*.65)
   light.addColorStop(0,'#f7ffba19');light.addColorStop(.62,'#0b452729');light.addColorStop(1,'#031e1dd9')
@@ -2792,7 +2842,7 @@ function step(dt){
   }
  }
  if(visit)p.x=clamp(p.x,Math.max(32,visit.origin-440),visit.origin+490)
- const cameraY=elderVisit&&visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
+ const cameraY=visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
  camY+=(cameraY-camY)*(1-Math.exp(-dt*12))
  camY=Math.min(camY,p.y-(mobileBattle?H*.17:114))
  const portrait=innerHeight>innerWidth
@@ -3699,7 +3749,7 @@ function draw(){bars.length=0;plates.length=0
  for(let f of floors)if(f[1]>cam&&f[0]<cam+W&&f[2]>=camY-180&&f[2]<=camY+H+50){if(!visit)floor(f);else groveFloor(f)}
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
  for(let e of foes){
- if(e.visit){visitDraw(e);if(elderVisit&&e===visit.boss)grovePaint();continue}
+ if(e.visit){visitDraw(e);if(!elderVisit&&e.visit===3)winterAttack(e);if(elderVisit&&e===visit.boss)grovePaint();continue}
  if(e.x<cam-200||e.x>cam+W+200)continue
  if(e.hp<=0){
   const z=(t-e.fell)/.38
