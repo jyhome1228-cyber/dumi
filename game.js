@@ -505,7 +505,7 @@ function renderBossBook(){
   const g=DumiGuardians.info(records,n);
   return {id:g.id,region,name:g.name,art:g.art,tint:g.color,wins:g.wins,forest:true}
  }));
- for(let n=21;n<=30;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,hp:newMaps[n].hp,skills:fieldSkills[n]||fieldSkills[newMaps[n].base],tint:g.color,art:g.art,wins:g.wins,forest:true})}
+ for(let n=21;n<=35;n++){const g=DumiGuardians.info(records,n);all.push({id:n,name:g.name,region:newMaps[n].name,hp:newMaps[n].hp,skills:fieldSkills[n]||fieldSkills[newMaps[n].base],tint:g.color,art:g.art,wins:g.wins,forest:true})}
  for(const c of all){c.guardian=DumiGuardians.info(records,c.id);c.art=c.guardian.art;c.name=c.guardian.name}
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
@@ -554,7 +554,7 @@ function renderBossBook(){
   const shown=items.filter(selected[2]);
   return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${items[0].id==='abyss'?'HIDDEN':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집한 보스의 힘을 궁극기로 사용하세요</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 시 영혼 조각 1개</span></div><div><b>수집과 성장</b><span>전리품 1개로 레벨업 · Lv.5 수집 효과 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집한 보스의 힘을 궁극기로 사용하세요</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 시 영혼 조각 1개</span></div><div><b>수집과 성장</b><span>전리품 1개로 레벨업 · Lv.5 수집 효과 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))+group('낡은 기계의 숲, 듀그네스',all.slice(31,36))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  panel.querySelector('#bossForge').disabled=runOpen;
  panel.querySelector('#bossForge').onclick=()=>{
   window.forestAlbum.open('boss')
@@ -733,10 +733,10 @@ let briefDifficulty='normal';
 function huntCleared(r,n){return ['easy','normal','hero','legend'].some(d=>Number(r.huntTimes?.[n+'-'+d])>0)}
 function bossRouteLocked(r,n,route='boss'){return route==='boss'&&!huntCleared(r,n)}
 function openRouteAtlas(n,difficulty=records.selectedDifficulty){
- atlasStage=n;atlasRegion=n<6?0:n<11?1:n<16?2:n<21?3:n<26?4:5;atlasLevel=difficulty||'normal';show('stages')
+ atlasStage=n;atlasRegion=n<6?0:n<11?1:n<16?2:n<21?3:n<26?4:n<31?5:6;atlasLevel=difficulty||'normal';show('stages')
 }
 function openStageBrief(n,from='ready',difficulty=records.selectedDifficulty){
- if(Number.isInteger(n)&&n>=0&&n<=30&&(newMaps[n]||bossRouteLocked(records,n))){if(mode==='running'||window.DumiSave?.isBusy())return;openRouteAtlas(n,difficulty);return}
+ if(Number.isInteger(n)&&n>=0&&n<=35&&(newMaps[n]||bossRouteLocked(records,n))){if(mode==='running'||window.DumiSave?.isBusy())return;openRouteAtlas(n,difficulty);return}
  if(!Number.isInteger(n)||n<0||n>20||window.DumiSave?.isBusy()||mode==='running')return;briefStage=n;briefDifficulty=from==='stages'?atlasLevel:difficulty||'normal';briefReturn=from;if(from==='stages')stageScroll=$('dialog').scrollTop||0;show('intro')}
 function closeStageBrief(){const from=briefReturn;if(from==='stages')atlasLevel=briefDifficulty;briefStage=null;briefReturn='ready';show(from);if(from==='stages')$('dialog').scrollTop=stageScroll}
 function beginStageBrief(){if(mode!=='intro')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}startAdventure(briefStage??records.selectedStage)}
@@ -867,7 +867,7 @@ function renderStageBrief(){
 let atlasStage=null,atlasRegion=0,atlasLevel='normal';
 function stageLockText(n){return DumiRecords.stageRequirement(n)>0?'Lv.'+DumiRecords.stageRequirement(n)+'부터 입장 가능':'STAGE '+(n-1)+' 클리어 필요'}
 function renderStages(world=atlasStage==null,future=false,forest=0){
- const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른'],starts=[0,6,11,16,21,26,31];
+ const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른','낡은 기계의 숲, 듀그네스'],starts=[0,6,11,16,21,26,31,36];
  p.classList.remove('crystal-panel');
  p.classList.toggle('atlas-compact',matchMedia('(pointer:coarse), (max-width:900px) and (orientation:portrait), (max-width:760px)').matches);
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
@@ -888,12 +888,12 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  ]
  const plans=future?'<div class="new-forests"><nav>'+upcoming.map(([kind,name],i)=>'<button type="button" data-forest="'+i+'" aria-pressed="'+(i===forest)+'">'+name+'<small>Lv.'+DumiRecords.regionLevels[i+8]+'</small></button>').join('')+'</nav><section><div class="forest-view" style="--x:'+(forest%2?99.6:0.4)+'%;--y:'+(forest>1?99.6:0.4)+'%"></div><div class="route"><small>공개 예정　·　Lv.'+DumiRecords.regionLevels[forest+8]+'부터</small><h2>'+upcoming[forest][0]+' · '+upcoming[forest][1]+'</h2><p>'+upcoming[forest][2]+'</p><ol>'+paths[forest].map((title,j)=>'<li><b>'+(41+forest*5+j)+'</b>'+title+(j===4?'<strong>'+upcoming[forest][3]+'</strong>':'')+'</li>').join('')+'</ol></div></section></div>':''
 
- const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 30 클리어</b><progress max="30" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험</h1><div class="atlas-progress"><b>'+wins+' / 35 클리어</b><progress max="35" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
  const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
- const lands=regions.concat(['낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'])
+ const lands=regions.concat(['이끼의 숲, 테어토르'])
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
   const [kind,name]=r.split(', ')
-  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%;--mobile-y:'+(i<4?0:100)+'%" '+(i>=6?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=6?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
+  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%;--mobile-y:'+(i<4?0:100)+'%" '+(i>=7?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=7?' · 공개 예정':' · '+starts[i]+'–'+(starts[i+1]-1))+'</span>'+'</span></button>'
  }).join('')
  p.innerHTML=head+'<div class="atlas"'+(world&&!future?' tabindex="0" aria-label="세계 지도 · 아래로 스크롤하여 모든 지역 보기"':'')+'>'+(world?future?plans:'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
@@ -903,9 +903,9 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  if(!world)$('atlasBack').onclick=$('toWorld').onclick=()=>{renderStages(true);p.scrollTop=0;const zone=p.querySelector('[data-zone="'+atlasRegion+'"]');zone?.focus({preventScroll:true});zone?.scrollIntoView({block:'nearest',inline:'nearest'})}
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;
-  if(+b.dataset.zone>=6)return;
+  if(+b.dataset.zone>=7)return;
   atlasRegion=+b.dataset.zone;
-  if(atlasRegion<6){const lo=starts[atlasRegion],hi=starts[atlasRegion+1],current=records.selectedStage;
+  if(atlasRegion<7){const lo=starts[atlasRegion],hi=starts[atlasRegion+1],current=records.selectedStage;
   atlasStage=current>=lo&&current<hi?current:Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>allowed(n)&&!cleared(n))??lo}
   renderStages();p.scrollTop=0
  });
@@ -917,7 +917,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  const trail=six?'M25 14 C54 4 46 25 75 14 S52 31 75 47 C57 56 43 36 25 47 S53 64 25 80 C47 72 53 91 75 80':'M25 14 C52 4 47 25 75 14 S52 31 75 47 C54 56 46 38 25 47 S32 67 50 80'
  body.innerHTML='<div class="region-sheet"><div class="trail"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="none" stroke="#805026" stroke-width=".65" stroke-linecap="round" stroke-dasharray=".12 1.45" d="'+trail+'"/></svg>'+Array.from({length:hi-lo},(_,i)=>{
   const n=lo+i,status=cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김'
-  return '<button type="button" data-map="'+n+'" '+(allowed(n)?'':'data-preview')+' aria-pressed="'+(n===atlasStage)+'" aria-label="'+n+' '+mapConfig(n).name+' '+status+'" style="--col:'+(i===4&&!six?'1/3':[1,2,2,1,1,2][i])+';--row:'+(1+(i>>1))+';--land:url(atlas-'+(n<16?'west':'east')+'.webp);--x:'+n%4*100/3+'%;--y:'+((n%16)>>2)*100/3+'%"><span class="landmark"></span><b>'+n+' '+mapConfig(n).name+(cleared(n)?' <em>✓</em>':allowed(n)?'':' <i>잠김</i>')+'</b></button>'
+  return '<button type="button" data-map="'+n+'" '+(allowed(n)?'':'data-preview')+' aria-pressed="'+(n===atlasStage)+'" aria-label="'+n+' '+mapConfig(n).name+' '+status+'" style="--col:'+(i===4&&!six?'1/3':[1,2,2,1,1,2][i])+';--row:'+(1+(i>>1))+';--land:url('+(n>=31?newMaps[n].bg:'atlas-'+(n<16?'west':'east')+'.webp')+');'+(n>=31?'--machine-land:1;':'')+'--x:'+n%4*100/3+'%;--y:'+((n%16)>>2)*100/3+'%"><span class="landmark"></span><b>'+n+' '+mapConfig(n).name+(cleared(n)?' <em>✓</em>':allowed(n)?'':' <i>잠김</i>')+'</b></button>'
  }).join('')+'</div></div><div class="atlas-detail"></div>'
  body.firstChild.prepend(p.querySelector('.region-line'))
  const detail=body.querySelector('.atlas-detail'),actions=document.createElement('div');
@@ -976,7 +976,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
 
 
 }
-function returnMain(next=false){if(abyssRun){finishNativeAbyss(false,'중도 종료');return}const completedGuest=window.DumiSave?.guestTrialUsed()&&(runOpen||mode==='dead'||mode==='cleared');if(runOpen)recordRun('abandoned');if(next&&!state.hunting&&state.mapStage<30&&DumiRecords.stageCleared(records,state.mapStage)&&DumiRecords.stageAvailable(records,state.mapStage+1)){records.selectedStage=state.mapStage+1;DumiRecords.save(gameStorage,records)}show('ready');if(completedGuest)window.DumiSave.openGuestGate()}
+function returnMain(next=false){if(abyssRun){finishNativeAbyss(false,'중도 종료');return}const completedGuest=window.DumiSave?.guestTrialUsed()&&(runOpen||mode==='dead'||mode==='cleared');if(runOpen)recordRun('abandoned');if(next&&!state.hunting&&state.mapStage<35&&DumiRecords.stageCleared(records,state.mapStage)&&DumiRecords.stageAvailable(records,state.mapStage+1)){records.selectedStage=state.mapStage+1;DumiRecords.save(gameStorage,records)}show('ready');if(completedGuest)window.DumiSave.openGuestGate()}
 let enhanceToken=0, forgeEffect=null, forgeBusy=false;
 function clearForgeEffect(){if(forgeEffect)forgeEffect.remove();forgeEffect=null;forgeBusy=false}
 function bagSummary(){return Object.values(state.bagLoot||{}).reduce((a,b)=>a+b,0)}
@@ -1059,7 +1059,7 @@ function renderVictory(sec){
  const scene='<img class="victory-scene" src="'+resultLandscape(n)+'" alt="">';
  const j=state.journeyReward,exp=j?Math.max(0,j.gain||0):0;
  const xpLabel=j?.previous===60?'MAX':'+'+(100*exp/DumiRecords.stepXP).toFixed(2)+'%';
- const next=state.hunting&&!window.DumiSave?.guestTrialUsed()?n:n<30&&DumiRecords.stageAvailable(records,n+1)&&!window.DumiSave?.guestTrialUsed()?n+1:null;
+ const next=state.hunting&&!window.DumiSave?.guestTrialUsed()?n:n<35&&DumiRecords.stageAvailable(records,n+1)&&!window.DumiSave?.guestTrialUsed()?n+1:null;
  const best=(state.hunting?records.huntTimes?.[n+'-'+state.difficulty]:stageRecords(state.difficulty)?.[n])||sec;
 
  return {summary:levelNotice(state.journeyReward)+'<div class="victory-hero winHero">'+scene+'<div class="victory-halo"></div><img class="victory-character" src="'+art+'" alt="'+(raid?bossDef.boss:'듀미')+'"><div class="victory-heading"><span>모험 성공! · '+mapLabel(n)+' · '+difficultyName(state.difficulty)+'</span><h1>'+map.name+'</h1><b>'+(state.hunting?'던전 1 · 몬스터 사냥 완료':raid?bossDef.boss+' 격파':n===4?'듀단비와 듀아리아 격파':n===5?'듀녹티스와 듀루나리스 격파':n===3?'듀오르비스와 듀아우렐 격파':n===2?'듀플로아와 듀미르엘 격파':n===1?'듀블리에와 듀실바론 격파':n===0?'듀모르와 듀포레온 격파':n<6?'숲의 수호자 격파':'귀환 성공')+'</b></div></div><div class="victory-stats"><div><span>클리어 시간</span><b>'+clock(sec)+'</b><small>최고 '+clock(best)+'</small></div><div><span>처치</span><b>'+state.kills+'마리</b></div><div><span><img class="bp-mini" alt="" src="assets/rewards/29.webp">획득 BP</span><b>+'+DumiRecords.runBP(state).toLocaleString('ko-KR')+'</b></div><div class="result-exp"><span>획득 경험치</span><b>'+xpLabel+'</b><small>'+exp.toLocaleString('ko-KR')+' EXP</small></div></div>',reward:(!state.hunting&&state.difficulty!=='easy'&&['friend','duplicate'].includes(DumiGuardians.info(records,n)?.outcome)?DumiGuardians.reward(records,n):''),next,unlock:DumiRecords.clearedCount(records)===30?'<p class="stage-unlock">모든 공개 스테이지 클리어!</p>':''};
@@ -1240,10 +1240,10 @@ window.addEventListener('popstate',()=>{
 window.addEventListener('beforeunload',e=>{
  if(runOpen){e.preventDefault();e.returnValue=true}
 })
-function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=30&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
+function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=35&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='bossUltimate2',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1',FOREST_BUILD]);
+const FOREST_BUILD='dugnes1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
@@ -2016,7 +2016,7 @@ const DumiBag=(()=>{
    const trophies=DumiMarket.bossItems().filter(o=>o.boss>=6&&o.boss<=20)
    // These ordinary drops are still issued by current mission rewards.
    const rewards=DumiMarket.items.filter(o=>/^drop\d\d$/.test(o.id)&&(o.id==='drop01'||[3,4,5,6].includes((Number(o.id.slice(4))-1)%6+1)))
-   const pieces=Array.from({length:31},(_,id)=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)
+   const pieces=Array.from({length:36},(_,id)=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)
    const key=JSON.stringify([scrolls,records.fieldBag,pieces.map(g=>[g.id,g.pieces])])
    if(stamp===key)return
    stamp=key;items=[...scrolls]

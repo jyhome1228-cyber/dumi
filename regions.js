@@ -116,7 +116,7 @@ function forestFinalHP(stage,difficulty,base){
 }
 function forestMidHP(stage,difficulty){
  const factor=({easy:.7,normal:1,hero:1.65,legend:2.4})[difficulty]||1
- return Math.round(210*1.1**stage*factor)
+ return stage>=31?Math.round(forestFinalHP(stage,difficulty)*.42):Math.round(210*1.1**stage*factor)
 }
 // A damage budget applies after criticals and is shared by every projectile of a cast.
 // An overlevelled adventurer can clear early easy/normal stages faster; high grades
@@ -128,7 +128,7 @@ function forestHitFraction(i,grade,skill,level,stage){
   hero:{mob:[.28,.23,.19],area:.47,mid:.04,final:.024,bossArea:.054},
   legend:{mob:[.17,.145,.11],area:.32,mid:.025,final:.014,bossArea:.034}
  })[grade]||{mob:[.50,.40,.34],area:.72,mid:.075,final:.05,bossArea:.10}
- const reference=stage<6?5+stage:Math.min(50,5*Math.ceil(stage/5))
+ const reference=stage>=31?20+2*(stage-31):stage<6?5+stage:Math.min(50,5*Math.ceil(stage/5))
  const growth=grade==='easy'||grade==='normal'?1+Math.min(1.5,Math.max(0,level-reference-5)/16):1
  const fraction=i>=5?(skill?rules.bossArea:i===5?rules.mid:rules.final):skill?rules.area:rules.mob[i-2]||rules.mob[0]
  return Math.min(1,fraction*growth)
@@ -138,11 +138,11 @@ function forestHitCap(max,i,grade,skill,level,stage,hits=1){
  return Math.max(1,hits===1?Math.ceil(budget):Math.floor(budget/Math.max(1,hits)))
 }
 
-// Future region content: keep out of newMaps until every live route is validated.
+// Mechanical forest region and live routes.
 const dugnesPlan = {
   "name": "듀그네스",
   "subtitle": "낡은 기계의 숲",
-  "status": "planned",
+  "status": "open",
   "level": 20,
   "maps": [
     {
@@ -150,7 +150,7 @@ const dugnesPlan = {
       "stage": 31,
       "level": 20,
       "boss": "듀기어",
-      "status": "planned",
+      "status": "open",
       "mobs": [
         {
           "name": "고철듀미",
@@ -198,7 +198,7 @@ const dugnesPlan = {
       "stage": 32,
       "level": 22,
       "boss": "듀포지",
-      "status": "planned",
+      "status": "open",
       "mobs": [
         {
           "name": "스팀듀미",
@@ -246,7 +246,7 @@ const dugnesPlan = {
       "stage": 33,
       "level": 24,
       "boss": "듀메가톤",
-      "status": "planned",
+      "status": "open",
       "mobs": [
         {
           "name": "메카듀미",
@@ -294,7 +294,7 @@ const dugnesPlan = {
       "stage": 34,
       "level": 26,
       "boss": "듀크로노스",
-      "status": "planned",
+      "status": "open",
       "mobs": [
         {
           "name": "클락듀미",
@@ -342,7 +342,7 @@ const dugnesPlan = {
       "stage": 35,
       "level": 28,
       "boss": "기간틱듀그네브",
-      "status": "planned",
+      "status": "open",
       "mobs": [
         {
           "name": "가디언듀미",
@@ -413,3 +413,10 @@ const dugnesPlan = {
     }
   ]
 };
+
+const dugnesFolders=['scrap','steam','assembly','clock','heart'];
+dugnesPlan.maps.forEach((m,i)=>{
+ newMaps[m.stage]={...m,base:0,bg:'v2/'+dugnesFolders[i]+'/bg.webp',hue:0,hp:7600+i*650,tint:['#aa986b','#d29a5c','#8ab9ba','#d7bc76','#ee694b'][i],tip:m.bossAttack,machine:true};
+ fieldSkills[m.stage]=m.bossAttack.split(' · ');
+ m.routes[0].goal=37;
+});

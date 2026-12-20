@@ -16,6 +16,10 @@ const DumiGuardians=(()=>{
   ['liquid',['침식 전류','chain','변종 액체 듀미','#ff9aea']]
  ]);
  // One permanent player bonus per distinct guardian, including legacy eggs.
+ for(let n=31;n<=35;n++){
+  catalog.set(String(n),[['톱니 충격','burst'],['증기 분출','burst'],['동력 포격','strike'],['시간 결빙','ice'],['심장 파동','burst']][n-31]);
+  materials[n]=['녹슨 톱니','압축 증기핵','조립 동력부','황금 태엽','기계듐의 심장석'][n-31];
+ }
  for(let n=21;n<=30;n++){
   catalog.set(String(n),[
    ['산호의 격랑','burst'],['해무의 장막','heal'],['심해 닻 강타','strike'],['빙해 폭풍','ice'],['심연의 맹습','chain'],
@@ -72,7 +76,7 @@ const DumiGuardians=(()=>{
    [35,.5,1],[60,.3,2],[85,1,4],[55,.2,-1],[20,.4,3],[20,.5,-1],
    [60,.2,2],[45,.7,1],[70,.8,4],[100,1.4,4],[70,.6,4],[10,.9,3],
    [40,.7,0],[85,.4,1],[55,1,4],[80,.4,3],[25,.7,-2],[30,1.5,2],
-   [55,.8,3],[25,1.2,5],[95,.1,0],[50,.9,2],[30,1.3,3],[75,.6,5],[110,1.6,6]
+   [55,.8,3],[25,1.2,5],[95,.1,0],[50,.9,2],[30,1.3,3],[75,.6,5],[110,1.6,6],[15,.8,1],[40,1,2],[65,1.1,3],[60,.9,4],[100,1.6,5]
   ][Number(g.id)]||[45,.5,2];
   return {id:g.id,name:g.skill,boss:g.name,type,color:g.color,art:g.art,targets,range:Math.min(750,range+traits[0]),mult:mult*(1+(level-1)*.045)+traits[1],cooldown:cooldown+traits[2],cost:35,heal:type==='heal'?.25:0,freeze:type==='ice'?2:0}
  }
