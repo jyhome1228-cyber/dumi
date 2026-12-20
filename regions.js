@@ -188,7 +188,8 @@ const dugnesPlan = {
         {
           "id": "boss",
           "name": "보스 도전",
-          "boss": "듀기어"
+          "boss": "듀기어",
+          "requires": "hunt"
         }
       ]
     },
@@ -197,28 +198,192 @@ const dugnesPlan = {
       "stage": 32,
       "level": 22,
       "boss": "듀포지",
-      "status": "planned"
+      "status": "planned",
+      "mobs": [
+        {
+          "name": "스팀듀미",
+          "attack": "증기 분사",
+          "src": "v2/steam/2",
+          "fly": "v2/steam/2"
+        },
+        {
+          "name": "파이프듀미",
+          "attack": "압축 증기 발사",
+          "src": "v2/steam/3",
+          "fly": "v2/steam/3"
+        },
+        {
+          "name": "보일러듀미",
+          "attack": "압력 폭발",
+          "src": "v2/steam/4",
+          "fly": "v2/steam/4"
+        }
+      ],
+      "mid": {
+        "name": "듀스팀",
+        "attack": "황소 돌진 · 고압 증기",
+        "src": "v2/steam/5",
+        "fly": "v2/steam/5"
+      },
+      "art": "v2/steam/8.webp",
+      "bossAttack": "화염 분출 · 강철 주먹 · 과열 폭주",
+      "routes": [
+        {
+          "id": "hunt",
+          "name": "몬스터 사냥",
+          "goal": 20
+        },
+        {
+          "id": "boss",
+          "name": "보스 도전",
+          "boss": "듀포지",
+          "requires": "hunt"
+        }
+      ]
     },
     {
       "name": "잊혀진 조립소",
       "stage": 33,
       "level": 24,
       "boss": "듀메가톤",
-      "status": "planned"
+      "status": "planned",
+      "mobs": [
+        {
+          "name": "메카듀미",
+          "attack": "기계 집게 공격",
+          "src": "v2/assembly/2",
+          "fly": "v2/assembly/2"
+        },
+        {
+          "name": "코어듀미",
+          "attack": "에너지 방출",
+          "src": "v2/assembly/3",
+          "fly": "v2/assembly/3"
+        },
+        {
+          "name": "캐논듀미",
+          "attack": "에너지 포탄",
+          "src": "v2/assembly/4",
+          "fly": "v2/assembly/4"
+        }
+      ],
+      "mid": {
+        "name": "듀캐논",
+        "attack": "쌍열 에너지 포격",
+        "src": "v2/assembly/5",
+        "fly": "v2/assembly/5"
+      },
+      "art": "v2/assembly/8.webp",
+      "bossAttack": "피스톤 강타 · 연속 타격 · 회전 톱날",
+      "routes": [
+        {
+          "id": "hunt",
+          "name": "몬스터 사냥",
+          "goal": 20
+        },
+        {
+          "id": "boss",
+          "name": "보스 도전",
+          "boss": "듀메가톤",
+          "requires": "hunt"
+        }
+      ]
     },
     {
       "name": "멈춰버린 시계탑",
       "stage": 34,
       "level": 26,
       "boss": "듀크로노스",
-      "status": "planned"
+      "status": "planned",
+      "mobs": [
+        {
+          "name": "클락듀미",
+          "attack": "시간의 파동",
+          "src": "v2/clock/2",
+          "fly": "v2/clock/2"
+        },
+        {
+          "name": "태엽듀미",
+          "attack": "태엽 돌진",
+          "src": "v2/clock/3",
+          "fly": "v2/clock/3"
+        },
+        {
+          "name": "크로노듀미",
+          "attack": "시계바늘 투사체",
+          "src": "v2/clock/4",
+          "fly": "v2/clock/4"
+        }
+      ],
+      "mid": {
+        "name": "듀클락",
+        "attack": "시간의 뿔 · 황금 충격파",
+        "src": "v2/clock/5",
+        "fly": "v2/clock/5"
+      },
+      "art": "v2/clock/8.webp",
+      "bossAttack": "진자 낙하 · 시간 왜곡 · 시계바늘 회전",
+      "routes": [
+        {
+          "id": "hunt",
+          "name": "몬스터 사냥",
+          "goal": 20
+        },
+        {
+          "id": "boss",
+          "name": "보스 도전",
+          "boss": "듀크로노스",
+          "requires": "hunt"
+        }
+      ]
     },
     {
       "name": "기계듐의 심장",
       "stage": 35,
       "level": 28,
       "boss": "듀그네스",
-      "status": "planned"
+      "status": "planned",
+      "mobs": [
+        {
+          "name": "가디언듀미",
+          "attack": "황금 날개 파동",
+          "src": "v2/heart/2",
+          "fly": "v2/heart/2"
+        },
+        {
+          "name": "아머듀미",
+          "attack": "장갑 돌진",
+          "src": "v2/heart/3",
+          "fly": "v2/heart/3"
+        },
+        {
+          "name": "오버듀미",
+          "attack": "루비 동력 투사체",
+          "src": "v2/heart/4",
+          "fly": "v2/heart/4"
+        }
+      ],
+      "mid": {
+        "name": "듀아틀라스",
+        "attack": "동력 고리 · 왕실 수호자의 돌진",
+        "src": "v2/heart/5",
+        "fly": "v2/heart/5"
+      },
+      "art": "v2/heart/8.webp",
+      "bossAttack": "붉은 심장 파동 · 기계용의 숨결 · 왕의 폭주",
+      "routes": [
+        {
+          "id": "hunt",
+          "name": "몬스터 사냥",
+          "goal": 20
+        },
+        {
+          "id": "boss",
+          "name": "보스 도전",
+          "boss": "듀그네스",
+          "requires": "hunt"
+        }
+      ]
     }
   ]
 };
