@@ -49,6 +49,7 @@ const DumiHub=(()=>{
    card.querySelector('button').onclick=()=>returnMain(false);
    panel.querySelector('.result-scroll')?.append(card);return
   }
+  if(won&&state.hunting)return; // The footer already leads to this map's unlocked boss route.
   const n=state.mapStage,g=n>=6&&n<=20?DumiGuardians.info(records,n):null;
   const pinned=target();
   let title,detail,label,action;

@@ -463,7 +463,7 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='routes701',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3',revision]);
+ const revision='fullClear1',requested=params.get('forest'),compatible=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -542,7 +542,7 @@ const params=new URLSearchParams(location.search),linked=parent!==window&&params
 })();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
-const huntOnly=linked&&!endless&&params.get('hunt')==='1',huntGoal=20
+const huntOnly=linked&&!endless&&params.get('hunt')==='1'
 const routeId=Number(params.get('stage')??0);
 if(!Number.isInteger(routeId)||routeId<0||routeId>30||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId];let zoneBG;if(zone)params.set('stage',String(zone.base))
@@ -587,7 +587,7 @@ levelTag.textContent='STAGE '+String(routeId).padStart(2,'0')
 const grade=document.createElement('strong')
 grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[difficulty]||'노멀'
 grade.dataset.run=difficulty
-levelTag.append(grade);mapTag.textContent=huntOnly?'사냥 0 / '+huntGoal:mapLabel;locationBar.replaceChildren(levelTag,mapTag)
+levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 art[0].src=new URL(art[0].src,location.href).href+'?v=sideview1';
 const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른'][Math.max(0,Math.ceil(routeId/5)-1)]
@@ -631,6 +631,8 @@ for(let j=0;j<4;j++){
  spawn(a+(routeId===10&&j===0?495:360),floors[0],3);spawn(a+(routeId===10&&j===0?665:590),floors[0],2);spawn(a+815,floors[0],4)
  if(j!==1)spawn(a+1080,floors[0],bloom?4:3)
 }
+const huntGoal=foes.length;
+if(huntOnly)mapTag.textContent='사냥 0 / '+huntGoal;
 const arena=[5000,L,584];if(!huntOnly)spawn(2630,[2220,2900,584],5);const mid=huntOnly?{hp:0,x:-9999}:foes.at(-1)
 if(!huntOnly)spawn(5560,arena,8);const finalBoss=huntOnly?{hp:1,max:1,x:-9999}:foes.at(-1);let spores=[]
 let reviveAt=0,healFree=0,freeCrystals=0
@@ -747,7 +749,11 @@ function paintDrops(){
   c.restore()
  }
 }
-window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,won:finalBoss.hp<=0&&paused})
+// Both finite routes end only when every live enemy (including summons) is defeated.
+function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
+function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
+let clearedAt=null
+window.forestResult=()=>({bp:earned,time:t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(foes),won:allFoesDefeated(foes,endless)&&paused})
 let clearTitle=null
 function showAdventureClear(lost=false){
  if(clearTitle||endless)return
@@ -768,7 +774,7 @@ function finish(msg){
  if(endless)return
  if(paused)return
  paused=true;releaseControls()
- msg=finalBoss.hp<=0?'모험 성공':'모험 실패'
+ msg=allFoesDefeated(foes,endless)?'모험 성공':'모험 실패'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
@@ -795,7 +801,7 @@ function pulse(x,y,r,color,kind='ring'){
  sparks.push({x,y,r,color,kind,at:t})
 }
 function castDown(){
- if(p.diving||t<quakeAt||finalBoss.hp<=0)return
+ if(p.diving||t<quakeAt||allFoesDefeated(foes,endless))return
  if(!spend(5))return
  quakeAt=t+3;p.diving=true;p.dash=0;p.drop=0;p.swing=-1
  p.plunge=t+(p.floor? .215:.07);p.v=p.floor?-555:-90;p.floor=null
@@ -844,7 +850,7 @@ function bossChase(e,target,dt){
  const speed=(e.i===5?178:156)*(e.enraged?1.18:1);
  return e.dir*Math.min(Math.abs(dist)-stop,speed*dt);
 }
-function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(huntOnly&&count>=huntGoal||e.hp<=0||e===finalBoss&&mid.hp>0)return;
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
  alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
@@ -877,7 +883,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1){if(huntOnly&&coun
  }else rewardBP=scatter(e)
  logBattleReward(rewardBP,count+1)
  if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
- e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly){mapTag.textContent='사냥 '+count+' / '+huntGoal;if(count>=huntGoal){finalBoss.hp=0;finalBoss.fell=t}}if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -2123,7 +2129,7 @@ function updateScore(){if(huntOnly)return;
  if(!linked||endless)return
  let next=scorePhase
  if(mid.hp>0){if(p.x>=2190||mid.hp<mid.max)next='mid'}
- else if(finalBoss.hp<=0)return
+ else if(finalBoss.hp<=0)next='field'
  else if(finalBoss.hp<=finalBoss.max*.30)next='danger'
  else if(p.x>=4850||finalBoss.hp<finalBoss.max||scorePhase==='boss')next='boss'
  else next='field'
@@ -2141,7 +2147,13 @@ function step(dt){
  skillTick(dt)
  t+=dt;mp=Math.min(maxMP,mp+(endless?4:3.2)*dt)
  if(endless&&!fieldStep(dt))return
- if(finalBoss.hp<=0){updateDrops();fx=fx.filter(o=>t-o[2]<.43);if(t-finalBoss.fell>=.25&&!clearTitle)showAdventureClear();if(t-finalBoss.fell>=1.65)finish(ancient?names[8]+' 격파':thunderTemple?'듀라이오 격파':celestial?'듀그리폰 격파':zone?zone.boss+' 격파':lava?'듀레인 격파':sea?'듀라켄 격파':frost?'듀미엘 격파':sunset?'듀아리아 격파':moon?'듀루나리스 격파':gold?'듀아우렐 격파':dew?'이슬의 수호자 듀미르엘 격파':bloom?'성장의 수호자 듀실바론 격파':'숲의 수호자 듀포레온 격파');return}
+ if(allFoesDefeated(foes,endless)){
+  if(clearedAt===null)clearedAt=t;
+  updateDrops();fx=fx.filter(o=>t-o[2]<.43);
+  if(t-clearedAt>=.25&&!clearTitle)showAdventureClear();
+  if(t-clearedAt>=2.1)finish('모든 몬스터 격파');
+  return
+ }
  if(p.venom>0&&t>=p.tickAt){p.venom--;p.tickAt=t+.6;receiveHit(1);pulse(p.x,p.y-32,30,'#a5db54')}
  if(autoMend&&p.hp>0&&p.hp<=maxHP*(mobileBattle?.6:.5)&&mp>=costE&&t>=eAt&&!p.diving&&!(p.still>t))mend()
  if(mobileBattle&&autoArea&&p.hp>0&&!p.diving&&!(p.still>t)&&t>=fAt&&mp>=costF+(autoMend&&p.hp<maxHP*.8?costE:0)&&foes.some(e=>eligible(e)&&Math.hypot(e.x-p.x,e.y-p.y)<=area*.9))castArea()
@@ -3029,10 +3041,12 @@ function announceBoss(e,role){
 }
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
- if(routeHint.hidden===locked)routeHint.hidden=!locked
- if(locked&&!routeHint.textContent)routeHint.textContent='중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.'
+ const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
+ const hint=locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'남은 몬스터 '+remaining+'마리를 모두 처치하세요.':''
+ if(routeHint.hidden===!!hint)routeHint.hidden=!hint
+ if(routeHint.textContent!==hint)routeHint.textContent=hint
 
- const warning=p.hp>0&&p.hp<=maxHP*.3&&finalBoss.hp>0?(p.hp<=maxHP*.15?'urgent':'low'):''
+ const warning=p.hp>0&&p.hp<=maxHP*.3&&!allFoesDefeated(foes,endless)?(p.hp<=maxHP*.15?'urgent':'low'):''
  if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
  const e=mid.hp>0?mid:finalBoss

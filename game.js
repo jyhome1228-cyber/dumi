@@ -800,6 +800,7 @@ function targetDuration(n,level){
 function difficultyName(k){return k==='easy'?'이지':k==='legend'?'레전드':k==='hero'?'히어로':'노멀'}
 function stageRecords(k){return k==='easy'?records.easyStageTimes:k==='legend'?records.legendStageTimes:k==='hero'?records.heroStageTimes:records.stageTimes}
 // Reserve identical goal, reward and selected difficulty record slots for both routes.
+const FOREST_HUNT_TOTAL=37; // 4 sections × 8 enemies, 3 extra ground mobs, 2 connecting platforms.
 function atlasRecordSummary(xp,best,goal,info=false){
  const record=Number(best)>0?Math.floor(best/60)+'분 '+String(Math.floor(best%60)).padStart(2,'0')+'초':'아직 기록 없음';
  return '<div class="atlas-records"><div class="atlas-goal"><div class="atlas-stat-label">클리어 목표'+(info?'<button type="button" id="atlasInfo">상세 정보 ›</button>':'')+'</div><strong>'+goal+'</strong></div><div class="atlas-time"><div class="atlas-stat-label">최단 기록</div><strong>'+record+'</strong></div><div class="atlas-reward"><small>주요 보상</small><b>'+xp+'</b></div></div>';
@@ -948,12 +949,12 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   detail.dataset.route=route;detail.toggleAttribute('data-boss-locked',bossLocked)
   const tip=detail.querySelector('.atlas-lock-tip');tip.hidden=!bossLocked
   const value=DumiRecords.clearXP(records,n,atlasLevel)
-  const xp=hunting?'처치 경험치 '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*20/50).toLocaleString('ko-KR')+' EXP')+' · BP':xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
+  const xp=hunting?'처치 경험치 '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*FOREST_HUNT_TOTAL/50).toLocaleString('ko-KR')+' EXP')+' · BP':xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
   const tabs=detail.querySelector('.route-choice')
   tabs.innerHTML=[['hunt','1','몬스터 사냥',huntDone,false],['boss','2','보스 도전',bossDone,bossLocked]].map(([id,no,title,done,isLocked])=>
     '<button type="button" data-route="'+id+'" '+(isLocked?'data-locked aria-describedby="atlasBossHint"':'')+' aria-pressed="'+(route===id)+'"><small class="route-step">'+no+'</small><span class="route-label"><strong>'+title+'</strong><small>'+('던전 '+no+' · '+(isLocked?'잠김':done?'클리어 완료':'도전 가능'))+'</small></span><i class="route-mark" aria-hidden="true">'+(isLocked?'':done?'✓':'›')+'</i></button>').join('')
   tip.id='atlasBossHint'
-  facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 20마리 처치':bossName+' 격파',!hunting&&!locked&&!newMaps[n])
+  facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
   tabs.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
    if(atlasLaunching||route===b.dataset.route)return
    route=b.dataset.route;preview();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
@@ -1134,9 +1135,9 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();
 function renderResultLayout(result,nav){
  const won=mode==='cleared',next=won&&result.next!=null;
  const rewards=(result.reward||'')+(won?runLootSummary():journeyReport(state.journeyReward))+renderRareLoot();
- const main=next?'<button class="secondary" id="mainMenu">마을로</button>':'<button class="primary" id="mainMenu">마을로</button>';
- const retry='<button class="secondary" id="restart">다시 도전</button>';
- const advance=next?'<button class="primary" id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.hunting?'던전 2 · 보스 도전':'다음 스테이지')+'</span><small>'+mapConfig(result.next).name+'</small></button>':'';
+ const main=next?'<button class="secondary" id="mainMenu"><i class="result-action-icon" aria-hidden="true">⌂</i><span class="result-action-copy">마을로</span></button>':'<button class="primary" id="mainMenu"><i class="result-action-icon" aria-hidden="true">⌂</i><span class="result-action-copy">마을로</span></button>';
+ const retry='<button class="secondary" id="restart"><i class="result-action-icon" aria-hidden="true">↻</i><span class="result-action-copy">다시 도전</span></button>';
+ const advance=next?'<button class="primary" id="resultNextStage" data-stage="'+result.next+'"><i class="result-action-icon" aria-hidden="true">›</i><span class="result-action-copy"><span>'+(state.hunting?'던전 2 · 보스 도전':'다음 스테이지')+'</span><small>'+mapConfig(result.next).name+'</small></span></button>':'';
  return '<div class="result-scroll" tabindex="0" aria-label="모험 결과와 획득 보상">'+result.summary+(result.unlock||'')+(rewards?'<section class="result-rewards" aria-label="모험 보상 및 수집 결과">'+rewards+'</section>':'')+(window.DumiSave?.guestTrialCard()||'')+'</div><div class="result-footer"><div class="victory-actions'+(next?' has-next':'')+'">'+main+retry+advance+'</div><details class="result-more"><summary>기록 · 스탯 · 도감</summary><div class="victory-nav">'+nav+'<button class="secondary dialog-records" id="resultBossBook">보스 도감</button></div></details></div>';
 }
 // Use the combat clock, so loading and pause do not spend a burst.
@@ -1240,8 +1241,8 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=30&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='routes701',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3',FOREST_BUILD]);
+const FOREST_BUILD='fullClear1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function launchForest(){
  lastRelicReward=null;state.pickedItems={};if(!state.fieldSession)state.pendingForest={items:{},scrolls:{}};
