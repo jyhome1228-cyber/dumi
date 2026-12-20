@@ -483,7 +483,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='teatorPreview1',requested=params.get('forest'),compatible=new Set(['regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
+ const revision='dugnesSharp2',requested=params.get('forest'),compatible=new Set(['teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -512,7 +512,7 @@ body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2-teatorPreview1"></script><script>
+<script src="../adventure-exit.js?v=exitPolish1"></script><script src="../guardian-ultimates.js?v=signatureIcons3-teatorPreview1"></script><script src="../skill-icons.js?v=signatureIcons2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../regions.js?v=dugnesSceneryHD2-teatorPreview1-dugnesSharp2"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -597,8 +597,11 @@ function resize(){
  // The map, combat ranges and physics keep their original world units.
  H=mobileBattle?(landscape?Math.max(455,Math.min(565,h*1.32)):740):720
  W=H*w/h
- const budget=(mobileBattle?[650000,1000000,1400000]:[1100000,machine?2300000:1800000,machine?3000000:2400000])[renderTier];
- const scale=mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(budget/(W*H)),1920/W):Math.min(renderTier===0?1.5:2.2,h*(devicePixelRatio||1)/H,Math.sqrt(budget/(W*H)),2560/W)
+ const budget=(mobileBattle?[650000,1000000,1400000]:[1100000,1800000,2400000])[renderTier];
+ // Machine artwork: preserve at least CSS-pixel resolution on ordinary displays,
+ // with an explicit high-DPI budget. Throttle painting before lowering density.
+ const machineBudget=machine?Math.max((mobileBattle?[900000,1500000,2100000]:[2500000,4200000,6300000])[renderTier],Math.min(w*h,mobileBattle?1500000:4200000)):0;
+ const scale=machine?Math.min(h*Math.min(devicePixelRatio||1,mobileBattle?2:2.5)/H,Math.sqrt(machineBudget/(W*H)),(mobileBattle?2560:3840)/W,(mobileBattle?1800:2560)/H):mobileBattle?Math.min(1.55,h*Math.min(devicePixelRatio||1,1.5)/H,Math.sqrt(budget/(W*H)),1920/W):Math.min(renderTier===0?1.5:2.2,h*(devicePixelRatio||1)/H,Math.sqrt(budget/(W*H)),2560/W)
  const rw=Math.max(1,Math.round(W*scale)),rh=Math.max(1,Math.round(H*scale))
  if(canvas.width!==rw||canvas.height!==rh){canvas.width=rw;canvas.height=rh;machineBackdropCache=null;machineDeckCache.clear()}
  c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
@@ -632,7 +635,7 @@ let terrain=new Image;terrain.src=(stoneDeck?'astral/terrace.webp':'ledge.webp')
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||'../assets/guardians/forest0.webp'
  if(!celestial&&!lava&&!frost&&!sea)im.fallback=fallback;const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
- im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===9?'aerie/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';art[i]=im
+ im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===9?'aerie/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';if(machine&&i!==8)im.src+='?v=dugnesSharp2';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],receivedDamage=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 // Dungeon mobs use independent HP curves; hero and legend must not share a multiplier.
@@ -1922,8 +1925,8 @@ function machineStamp(id,x,y,w,h,alpha=1,angle=0){
  c.save();c.translate(x,y);if(angle)c.rotate(angle);c.globalAlpha*=clamp(alpha,0,1);
  c.drawImage(machineFXSheet,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);c.restore();return true;
 }
-function fireMark(e,x,r,h,delay,life,kind){
- hazards.push({e,x,y:e.y,r,h,kind,fx:machine?machineEffect(e.title,kind):null,start:t,at:t+delay,end:t+delay+life})
+function fireMark(e,x,r,h,delay,life,kind,fxId){
+ hazards.push({e,x,y:e.y,r,h,kind,fx:machine?(fxId??machineEffect(e.title,kind)):null,start:t,at:t+delay,end:t+delay+life})
 }
 function mossLift(e){return ([36,37,38,39,40].includes(routeId)&&e.i===2||routeId===40&&e.i===4||routeId===38&&e.i===8)?18+(reduced?0:5*Math.sin(t*3+e.start)):0}
 function mossFight(e,dist){
@@ -2633,7 +2636,13 @@ function step(dt){
  if(routeId===13&&e.i===4&&close&&t>=e.next){e.guard=t+1.1;e.next=t+3}
  if(routeId===12&&e.i===4&&close&&t>=e.next){e.next=t+2.5;hazards.push({e,kind:"bolt",poison:true,x:e.x,y:e.y,v:255*e.dir,r:28,h:45,at:t,end:t+1.5})}
  if(!machine&&!moss&&!thunderTemple&&!lava&&(routeId===13?e.i===3:routeId===12?e.i===2:e.i===4)&&close&&t>=e.next){e.wind=t+.45;if(moon||sunset||sea)e.guard=e.wind;e.rush=t+.86;e.next=t+2.1;e.dir=Math.sign(dist)||e.dir}
- if(machine&&!boss&&close&&t>=e.next){e.next=t+2.6+e.i*.23;e.slam=t+.64;e.title=zone.mobs[e.i-2].attack;const x=e.i===2?e.x+e.dir*40:p.x;fireMark(e,clamp(x,40,L-40),e.i===4?47:39,e.i===4?110:66,.64,.25,['hammer','piston','core'][e.i-2])}
+ if(machine&&!boss&&close&&t>=e.next){
+  e.next=t+2.6+e.i*.23;e.slam=t+.64;e.title=zone.mobs[e.i-2].attack;
+  const x=e.i===2?e.x+e.dir*40:p.x;
+  const kinds=[['hammer','hammer','hammer'],['steam','steam','steam'],['piston','core','core'],['clock','clock','clock'],['core','hammer','core']];
+  const effects=[[0,0,5],[1,9,10],[2,7,9],[3,5,9],[8,0,4]];
+  fireMark(e,clamp(x,40,L-40),e.i===4?47:39,e.i===4?110:66,.64,.25,kinds[routeId-31][e.i-2],effects[routeId-31][e.i-2]);
+ }
  if(machine)e.lift=machineLift(e);else if(moss)e.lift=mossLift(e);
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
@@ -2760,7 +2769,7 @@ function tile(id,img,sx,sy,sw,sh,x,y,w,h){
  c.drawImage(img,sx,sy,sw,sh,x,y,w,h)
 }
 function cachedMachineSurface(im,sx,sy,sw,sh,w,h){
- const scale=Math.min(2,canvas.width/Math.max(1,W)),cv=document.createElement('canvas');
+ const scale=Math.min(canvas.width/Math.max(1,W),4096/Math.max(w,h),Math.sqrt(6500000/Math.max(1,w*h))),cv=document.createElement('canvas');
  cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);return cv;
@@ -2777,7 +2786,7 @@ function floor([a,b,y]){
    if(front>sy&&faceH>0){
     const cacheKey=ground?'ground':'bridge';let deck=machineDeckCache.get(cacheKey);
     if(!deck){
-     const scale=Math.min(2,canvas.width/Math.max(1,W)),cv=document.createElement('canvas');
+     const scale=Math.min(canvas.width/Math.max(1,W),4096/span),cv=document.createElement('canvas');
      cv.width=Math.max(1,Math.round(span*scale));cv.height=Math.max(1,Math.round(h*scale));
      const pen=cv.getContext('2d'),topPx=Math.max(1,Math.round(cv.height*topH/h));
      pen.imageSmoothingQuality='high';
@@ -2860,9 +2869,9 @@ else if(routeId===22)Object.assign(widths,{2:87,3:78,4:119,5:223,8:299})
 else if(zone?.mobs&&!machine)Object.assign(widths,{2:112,3:117,4:123,5:222})
 // Dedicated machine sizing follows normal forest mobs; only the last guardian is deliberately colossal.
 if(moss)Object.assign(widths,{2:84,3:99,4:104,5:200,8:routeId===40?350:290});
-if(machine)Object.assign(widths,{2:82,3:99,4:104,5:205,8:routeId===35?365:routeId===34?310:300});
-const machineFootPadding=[[.019,.032,.024,.002,0],[.021,.021,.008,0,0],[.021,.027,.020,.018,.011],[.003,.036,0,.002,0],[.020,.029,0,.015,.031]];
-function machineHover(e){return (routeId===34&&(e.i===2||e.i===4)||routeId===35&&e.i===2)?12+3*Math.sin(t*4+e.start):0}
+if(machine)Object.assign(widths,{2:72,3:86,4:94,5:188,8:routeId===35?365:routeId===34?285:280});
+const machineFootPadding=[[0.0084,0.0087,0.0084,0.0057,0.0048],[0.008,0.0092,0.0085,0.0051,0.0046],[0.0092,0.0092,0.009,0.005,0.0047],[0.0085,0.0091,0.0095,0.0045,0.0044],[0.0086,0.0068,0.0063,0.0051,0.0044]];
+function machineHover(e){return (routeId===33&&e.i===2||routeId===34&&(e.i===2||e.i===4||e.i===8)||routeId===35&&e.i===2)?14+(reduced?0:3*Math.sin(t*4+e.start)):0}
 function machineLift(e){return machineHover(e)+(routeId===31&&e.i===3&&e.slam?22*Math.sin(Math.PI*clamp(1-(e.slam-t)/.64,0,1)):0)}
 // Normalized outlines of independently moving parts, with pivots inside the joint.
 const moonParts={
@@ -2937,12 +2946,12 @@ function drawEmber(e,im,w,h){
 }
 function displayWidth(i){
  let base=widths[i]
- if((machine||moss)&&i<5){const im=art[i];if(im?.naturalWidth&&im?.naturalHeight)base=Math.min(base,[82,88,92][i-2]*im.naturalWidth/im.naturalHeight)}
+ if((machine||moss)&&i<5){const im=art[i];if(im?.naturalWidth&&im?.naturalHeight)base=Math.min(base,(machine?[72,77,81]:[82,88,92])[i-2]*im.naturalWidth/im.naturalHeight)}
  if(!mobileBattle)return base
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
  if(i>=5)return Math.min(base,W*.82,H*.57*ratio)
- const minWidth=76*H/Math.max(1,canvas.clientHeight)
- return Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42)
+ const minWidth=(machine?50:76)*H/Math.max(1,canvas.clientHeight)
+ return machine?Math.min(Math.max(base*1.10,minWidth),base*1.35,W*.40):Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42)
 }
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i],h=im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w
@@ -3007,7 +3016,7 @@ function creature(e){
  if(moon&&e===finalBoss){lift=0;tilt=.018*wave;stretch=1+.018*wave+.035*Math.sin(wind*Math.PI)}
  if(celestial){lift=e.lift;tilt=.025*wave;stretch=1+.018*wave-.045*wind}
  const flying=zone?.mobs?.[e.i-2]
- if(machine){const stride=Math.sin((e.travel||0)*.09)*(e.moving||0);lift=machineLift(e);tilt=(e.i>=5?.018:.025)*stride-.045*wind+.035*strike;stretch=1+(e.i>=5?.012:.025)*wave-.045*strike;}
+ if(machine){const stride=Math.sin((e.travel||0)*.09)*(e.moving||0);lift=machineLift(e);tilt=(e.i>=5?.012:.012)*stride-.025*wind+.018*strike;stretch=1+(e.i>=5?.008:.015)*wave-.028*strike;}
  else if(moss){lift=mossLift(e);tilt=.018*wave-.045*wind+.03*strike;stretch=1+.014*wave-.035*strike;}
  else if(eternal||eclipse){if(e.i===8)tilt=-.07*wind+.045*strike}
  else if(whaleGarden){
@@ -3051,7 +3060,7 @@ function creature(e){
  }
  c.globalAlpha=kick?.75:1
  if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
- if(machine&&e.i>=5&&im.naturalWidth&&!reduced)drawEmber(e,im,w,h)
+ if(machine&&e.i===8&&routeId!==34&&e.slam&&im.naturalWidth&&!reduced&&!mobileBattle&&renderTier>0)drawEmber(e,im,w,h)
  else if(machine||moss)sprite(e.i,0,0,w)
  else if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)
  else if(flying||routeId===21&&e.i===5)sprite(e.i,0,0,w)
@@ -3103,7 +3112,7 @@ function creature(e){
   }
  }
  plates.push([e,y])
- const top=y-h+w*pad-14
+ const top=y-h+(machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
  if(e.i<5){
  let yBar=top
  const gap=mobileBattle?Math.max(13,Math.ceil(7*H/Math.max(1,canvas.clientHeight))+5):13
@@ -3444,7 +3453,7 @@ window.addEventListener('resize',()=>{mobileHudAt=-Infinity})
 let lastBattleHud=-Infinity
 function draw(){bars.length=0;plates.length=0
  c.imageSmoothingEnabled=true;
- c.imageSmoothingQuality=renderTier===0||(!machine&&renderTier===1)?'low':'medium'
+ c.imageSmoothingQuality=machine?'high':renderTier===0||renderTier===1?'low':'medium'
  c.fillStyle='#418465';c.fillRect(0,0,W,H)
  if(art[0].naturalWidth){
  const im=zoneBG||art[0],iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
@@ -3613,14 +3622,18 @@ function frame(now){
    const gap=now-lastPaint;nextPaint=Math.max(nextPaint+paintInterval,now-1);
    draw();frameErrors=0;lastPaint=now;
    paintCost=paintCost*.85+(performance.now()-started)*.15;
-   const slow=paintCost>14||(paintInterval<20&&Number.isFinite(gap)&&gap>27);
+   const slow=machine?(paintCost>paintInterval*.84||(paintInterval<20&&Number.isFinite(gap)&&gap>30)):(paintCost>14||(paintInterval<20&&Number.isFinite(gap)&&gap>27));
    slowPaints=slow?slowPaints+1:Math.max(0,slowPaints-1);
-   fastPaints=paintCost<8&&(!Number.isFinite(gap)||paintInterval>=29||gap<23)?fastPaints+1:0;
-   if(slowPaints>=12&&now-qualityAt>2200){
-    if(renderTier>0){renderTier--;resize()}else paintInterval=1000/30;
+   fastPaints=paintCost<(machine?paintInterval*.46:8)&&(!Number.isFinite(gap)||paintInterval>=21||gap<23)?fastPaints+1:0;
+   if(slowPaints>=(machine?24:12)&&now-qualityAt>2200){
+    if(machine&&paintInterval<20)paintInterval=1000/45;
+    else if(machine&&paintInterval<29)paintInterval=1000/30;
+    else if(renderTier>0){renderTier--;resize()}else paintInterval=1000/30;
     qualityAt=now;slowPaints=fastPaints=0;
    }else if(fastPaints>=180&&now-qualityAt>8000){
-    if(paintInterval>=29)paintInterval=1000/60;
+    if(machine&&renderTier<1){renderTier++;resize()}
+    else if(paintInterval>=29)paintInterval=machine?1000/45:1000/60;
+    else if(machine&&paintInterval>=21)paintInterval=1000/60;
     else if(renderTier<2){renderTier++;resize()}
     qualityAt=now;slowPaints=fastPaints=0;
    }

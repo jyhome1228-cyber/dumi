@@ -98,7 +98,7 @@ const fieldSkills={"0":["세 갈래 내려찍기","주변 내려찍기","새싹 
 function fieldBossArt(stage){
  const n=Number(stage),folder=['grove','orchardBloom','lotus','ginkgo','ember','moon','frost','sea','lava','aerie','astral'][n]||(n===15?'eclipse':'')
  const path=newMaps[n]?.art||(folder?'v2/'+folder+'/8.webp':n>=11&&n<=20?'assets/guardians/ancient-'+n+'.webp':'')
- return path?path+'?v=field126':''
+ return path?path+'?v='+(n>=31&&n<=35?'dugnesSharp2':'field126'):''
 }
 
 newMaps[21].mobs=['복실핀','루미앙','소라칸'].map((name,i)=>{const src='v2/reef/'+(i+2);return {name,src,fly:src}})
@@ -153,26 +153,26 @@ const dugnesPlan = {
       "status": "open",
       "mobs": [
         {
-          "name": "고철듀미",
+          "name": "듀러스트",
           "src": "v2/scrap/2",
           "fly": "v2/scrap/2",
           "attack": "몸통 박치기"
         },
         {
-          "name": "볼트듀미",
+          "name": "듀리벳",
           "src": "v2/scrap/3",
           "fly": "v2/scrap/3",
           "attack": "점프 내려찍기"
         },
         {
-          "name": "기어듀미",
+          "name": "듀그라크",
           "src": "v2/scrap/4",
           "fly": "v2/scrap/4",
           "attack": "회전 돌진"
         }
       ],
       "mid": {
-        "name": "듀스크랩",
+        "name": "듀스카르",
         "src": "v2/scrap/5",
         "fly": "v2/scrap/5",
         "attack": "집게팔 내려찍기 · 고철 투척"
@@ -201,26 +201,26 @@ const dugnesPlan = {
       "status": "open",
       "mobs": [
         {
-          "name": "스팀듀미",
+          "name": "듀브렌",
           "attack": "증기 분사",
           "src": "v2/steam/2",
           "fly": "v2/steam/2"
         },
         {
-          "name": "파이프듀미",
+          "name": "듀파르크",
           "attack": "압축 증기 발사",
           "src": "v2/steam/3",
           "fly": "v2/steam/3"
         },
         {
-          "name": "보일러듀미",
+          "name": "듀보르칸",
           "attack": "압력 폭발",
           "src": "v2/steam/4",
           "fly": "v2/steam/4"
         }
       ],
       "mid": {
-        "name": "듀스팀",
+        "name": "듀브라스",
         "attack": "황소 돌진 · 고압 증기",
         "src": "v2/steam/5",
         "fly": "v2/steam/5"
@@ -249,26 +249,26 @@ const dugnesPlan = {
       "status": "open",
       "mobs": [
         {
-          "name": "메카듀미",
+          "name": "듀메카스",
           "attack": "기계 집게 공격",
           "src": "v2/assembly/2",
           "fly": "v2/assembly/2"
         },
         {
-          "name": "코어듀미",
+          "name": "듀코르벡",
           "attack": "에너지 방출",
           "src": "v2/assembly/3",
           "fly": "v2/assembly/3"
         },
         {
-          "name": "캐논듀미",
+          "name": "듀발칸",
           "attack": "에너지 포탄",
           "src": "v2/assembly/4",
           "fly": "v2/assembly/4"
         }
       ],
       "mid": {
-        "name": "듀캐논",
+        "name": "듀갈바르",
         "attack": "쌍열 에너지 포격",
         "src": "v2/assembly/5",
         "fly": "v2/assembly/5"
@@ -297,26 +297,26 @@ const dugnesPlan = {
       "status": "open",
       "mobs": [
         {
-          "name": "클락듀미",
+          "name": "듀테르나",
           "attack": "시간의 파동",
           "src": "v2/clock/2",
           "fly": "v2/clock/2"
         },
         {
-          "name": "태엽듀미",
+          "name": "듀제르크",
           "attack": "태엽 돌진",
           "src": "v2/clock/3",
           "fly": "v2/clock/3"
         },
         {
-          "name": "크로노듀미",
+          "name": "듀크로벨",
           "attack": "시계바늘 투사체",
           "src": "v2/clock/4",
           "fly": "v2/clock/4"
         }
       ],
       "mid": {
-        "name": "듀클락",
+        "name": "듀오르벨",
         "attack": "시간의 뿔 · 황금 충격파",
         "src": "v2/clock/5",
         "fly": "v2/clock/5"
@@ -345,19 +345,19 @@ const dugnesPlan = {
       "status": "open",
       "mobs": [
         {
-          "name": "가디언듀미",
+          "name": "듀아르켄",
           "attack": "황금 날개 파동",
           "src": "v2/heart/2",
           "fly": "v2/heart/2"
         },
         {
-          "name": "아머듀미",
+          "name": "듀레온트",
           "attack": "장갑 돌진",
           "src": "v2/heart/3",
           "fly": "v2/heart/3"
         },
         {
-          "name": "오버듀미",
+          "name": "듀오르딘",
           "attack": "루비 동력 투사체",
           "src": "v2/heart/4",
           "fly": "v2/heart/4"
