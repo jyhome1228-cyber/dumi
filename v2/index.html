@@ -2571,12 +2571,14 @@ if(linked&&!endless&&frameElement?.visitGift&&Date.now()<visitEnd&&frameElement.
  const extras=[];
  if(!elderVisit)for(const key of ['map','fx']){
   const img=new Image();img.src='./santa-'+key+'-01.webp?v=paint811'
-  extras.push(prepare(img).then(()=>{snowArt[key]=img}))
+  snowArt[key]=img;extras.push(prepare(img))
  }
  if(!elderVisit){const gift=new Image();gift.src='./santa-gift-01.webp?v=paint811';snowArt.gift=gift}
- visitAssetsReady=Promise.all([Promise.all(extras),(sanctuary?Promise.resolve({default:['sanctuary-art','minion-1','minion-2','guardian-full','minion-3','fx-column','fx-crystalburst'].map(name=>'../assets/raids/duel-guardian/'+name+'.webp')}):import(elderVisit?'./elder-grove.mjs?v=paint811':'./winter-spirits.mjs?v=paint811')).then(async mod=>{
+ visitAssetsReady=Promise.all([Promise.all(extras),(sanctuary?Promise.resolve({default:['sanctuary-art','minion-1','minion-2','guardian-full','minion-3','fx-column','fx-crystalburst'].map(name=>'../assets/raids/duel-guardian/'+name+'.webp')}):import(elderVisit?'./elder-grove.mjs?v=paint811':'./winter-spirits.mjs?v=paint811').catch(()=>import((elderVisit?'./elder-grove.mjs':'./winter-spirits.mjs')+'?retry='+Date.now()))).then(async mod=>{
   const images=mod.default.map((src,i)=>{if(!elderVisit&&i===0)return snowArt.map;const im=new Image();im.src=src;return im})
-  await Promise.all(images.map(im=>im.decode()))
+  // The winter module can resolve before the separate background request.
+  await Promise.all(extras)
+  await Promise.all(images.map(async im=>{await prepare(im);await im.decode()}))
   visitArt=images
  })]).then(()=>{visitAssetsLoaded=true;return true}).catch(()=>false)
 }
@@ -2844,7 +2846,7 @@ function visitTick(){
  if(hiddenScene)return
  if(!visit){
   if(!readyForVisit())return
-  groveTransition();const saved=foes.splice(0)
+  if(!practiceVisit)groveTransition();const saved=foes.splice(0)
   groveHD=true;winterHD=false;pendingRenderResize=true
   visit={saved,start:t,end:t+VISIT_SECONDS,loot,origin:p.x,spawned:0,killed:0,wave:0,nextWave:Infinity}
   {
@@ -2874,7 +2876,7 @@ function visitTick(){
   hiddenLocation(visit,true)
   camY=584-H*(mobileBattle?mobileFootRatio():.81)
   cam=clamp((visit.boss.x+p.x)/2-W*.5,0,Math.max(0,L-W))
-  hiddenBeat(false)
+  if(practiceVisit)visit.revealed=true;else hiddenBeat(false)
   parent.DumiAudio?.play(elderVisit?'leaf-burst':'pickup');parent.DumiAudio?.setPhase?.(elderVisit?'boss':'winter')
   return
  }
@@ -2887,9 +2889,20 @@ function visitTick(){
   const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
   w.party.forEach((a,i)=>{
    if(!targets.length)return
-   const e=targets[i%targets.length],dx=e.x-a.x
+   const e=targets[(i*2+1)%targets.length],dx=e.x-a.x
    a.dir=Math.sign(dx)||a.dir
-   a.x+=clamp(dx-[-120,105,190][i],-dt*185,dt*185)
+   const deck=e.f||floors[0],goal=clamp(e.x-[-120,105,190][i],deck[0]+24,deck[1]-24)
+   if(!a.jump&&deck!==floors[0]&&Math.abs(goal-a.x)<200&&a.y!==deck[2]){
+    a.jump={from:a.y,to:deck[2],start:t,x:a.x,end:goal}
+   }
+   if(a.jump){
+    const j=a.jump,q=clamp((t-j.start)/.75,0,1)
+    a.x=j.x+(j.end-j.x)*q;a.y=j.from+(j.to-j.from)*q-340*q*(1-q)
+    if(q===1)a.jump=null
+   }else{
+    a.x+=clamp(goal-a.x,-dt*185,dt*185)
+    if(deck===floors[0]||a.x<deck[0]||a.x>deck[1])a.y=Math.min(584,a.y+dt*450)
+   }
    if(t>=a.next&&Math.abs(dx)<275&&e.hp>1){
     a.next=t+1.65;a.fire=t;a.tx=e.x;a.ty=e.y-32
     hitFoe(e,Math.ceil(w.power*.55),true)
@@ -2997,12 +3010,15 @@ function visitBackground(){
   const x=visit.center-672-cam,y=584-(sanctuary ? .739 : .794)*756-camY
   c.fillStyle='#092831';c.fillRect(0,0,W,H)
   const map=visitArt[0]
-  c.drawImage(map,x,y,1344,756)
-  if(y>0)c.drawImage(map,0,0,map.width,1,x,0,1344,y)
-  if(y+756<H)c.drawImage(map,0,map.height-3,map.width,3,x,y+756,1344,H-y-756)
+  const paintMap=()=>{
+   c.drawImage(map,x,y,1344,756)
+   if(y>0){c.save();c.translate(0,2*y);c.scale(1,-1);c.drawImage(map,x,y,1344,756);c.restore()}
+   if(y+756<H){c.save();c.translate(0,2*(y+756));c.scale(1,-1);c.drawImage(map,x,y,1344,756);c.restore()}
+  }
+  paintMap()
   // Extend only scenery beyond the playable edges on wide screens.
   for(const edge of [x,x+1344]){
-   c.save();c.translate(edge*2,0);c.scale(-1,1);c.drawImage(visitArt[0],x,y,1344,756);c.restore()
+   c.save();c.translate(edge*2,0);c.scale(-1,1);paintMap();c.restore()
   }
   return
  }
@@ -4138,10 +4154,14 @@ function announceBoss(e,role){
  bossIntro.hidden=false
  introTimeout=setTimeout(()=>{bossIntro.hidden=true},1950)
 }
+function raidClock(seconds){
+ const n=Math.max(0,Math.ceil(seconds))
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
 function updateHud(){
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+Math.ceil(visit.end-t)+'초':visit.boss.hp?'봉인 '+sealIndex(visit.boss)+' / 5 · '+seals[sealIndex(visit.boss)]+' 공격':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'봉인 '+sealIndex(visit.boss)+' / 5 · '+seals[sealIndex(visit.boss)]+' 공격':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
@@ -4325,7 +4345,8 @@ async function startField(){
  }catch(error){console.warn('Optional terrain tint skipped',error)}
  await wait((mobileBattle?120:350)-(performance.now()-started))
  const region=stageRealm
- const paintIntro=()=>{try{if(mobileBattle){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
+ if(practiceVisit)visitTick()
+ const paintIntro=()=>{try{if(mobileBattle&&!practiceVisit){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
  box.querySelector('b').textContent=sanctuary?'레이드':practiceVisit?'히든 이벤트 테스트':endless?'자유 사냥':'STAGE '+String(routeId).padStart(2,'0')
@@ -4336,7 +4357,7 @@ async function startField(){
  await wait(mobileBattle?320:800)
  window.removeEventListener('resize',paintIntro)
  releaseControls()
- ready=true;fieldStarting=false;box.remove();window.dumiForestSignal('forest-ready');if(practiceVisit)visitTick();last=performance.now();requestAnimationFrame(frame)
+ ready=true;fieldStarting=false;box.remove();window.dumiForestSignal('forest-ready');last=performance.now();requestAnimationFrame(frame)
 }
 startField().catch(error=>{console.error('Forest setup',error);fieldStarting=false;const box=$('#loading');if(!box)return;box.className='';box.innerHTML='<div><p>전투 준비 중 오류가 발생했어요.</p><button type="button">다시 시도</button>'+(linked?'<button type="button" class="load-exit">던전으로 돌아가기</button>':'')+'</div>';box.querySelector('button').onclick=()=>linked?window.dumiForestSignal('forest-retry'):location.reload();window.dumiForestSignal('forest-load-error');if(linked)box.querySelector('.load-exit').onclick=()=>window.dumiForestSignal('forest-preview-close')})
 </script></html>
