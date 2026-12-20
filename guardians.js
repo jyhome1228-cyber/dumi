@@ -76,7 +76,7 @@ const DumiGuardians=(()=>{
   const power=({strike:24,heal:9,ice:14,burst:11,chain:10})[type]+Math.max(0,rank-1)*3+Math.floor(growth.bond/20);
   const desc={strike:'단일 대상 피해 '+power,heal:'피해 '+power+' · 체력 4 회복',ice:'피해 '+power+' · 일반 적 1초 빙결',burst:'주변 최대 4마리에게 피해 '+power,chain:'최대 3마리에게 연쇄 피해 '+power}[type];
   return {...growth,id,material:materials[id],materialArt:materialArt(id),name:+id<6?["듀포레온","듀실바론","듀미르엘","듀아우렐","듀아리아","듀루나리스"][+id]:c?.boss||hiddenName,color:c?.tint||color||'#76dccf',skill,type,rank,wins,power,desc,
-   art:fieldBossArt(id)||(id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp')}
+   illustrationIndex:/^(?:0|1|2|3|4|5)$/.test(id)?Number(id):null,art:fieldBossArt(id)||(id==='abyss'?window.DumiAbyssArt?.abyssFront||window.DumiChallengeArt?.abyss:'assets/raids/'+id+'.webp')}
  }
  // Reuse the saved summonBoss slot; collection bonuses are independent of equipment.
  function current(r){
