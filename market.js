@@ -5,7 +5,7 @@ const DumiMarket=(()=>{
  const items=names.map((name,i)=>{
   const id='drop'+String(i+1).padStart(2,'0');
   return {id,name,art:'assets/drops/'+id+'.png',tier:Math.max(0,i%6-1)}
- }).concat(DumiRecords.gems.map(o=>({...o,tier:grades.indexOf(o.grade)})),DumiRecords.companions.map((o,i)=>({...o,tier:[2,2,3,2,3,2,4,3,4][i]})),[{id:'duel-guardian-ticket',name:'듀엘의 수호자 입장권',art:'/assets/item-art/duel-ticket.svg',tier:4,grade:'전설',price:0,color:'#79ead7',chance:0},{id:'duel-guardian-ore',name:'듀엘 수호의 원석',art:'/assets/item-art/duel-ore.webp',tier:4,grade:'전설',price:500000,color:'#65e7dc',chance:0},{id:'duel-guardian-spiritstone',name:'듀엘 수호의 정령석',art:'/assets/item-art/duel-spirit.webp',tier:4,grade:'전설',price:2000000,color:'#b98cff',chance:0}]);
+ }).concat(DumiRecords.gems.map(o=>({...o,tier:grades.indexOf(o.grade)})),DumiRecords.companions.map((o,i)=>({...o,tier:[2,2,3,2,3,2,4,3,4][i]})),[{id:'duel-guardian-ticket',name:'듀엘의 수호자 입장권',art:'/assets/item-art/duel-ticket.webp',tier:4,grade:'전설',price:0,color:'#79ead7',chance:0},{id:'duel-guardian-ore',name:'듀엘 수호의 원석',art:'/assets/item-art/duel-ore.webp',tier:4,grade:'전설',price:500000,color:'#65e7dc',chance:0},{id:'duel-guardian-spiritstone',name:'듀엘 수호의 정령석',art:'/assets/item-art/duel-spirit.webp',tier:4,grade:'전설',price:2000000,color:'#b98cff',chance:0}]);
  const pools=grades.map((_,i)=>items.filter(o=> o.tier===i&&!o.id.startsWith('duel-guardian-')));
  items.filter(o=>!o.id.startsWith('duel-guardian-')).forEach(o=>Object.assign(o,{grade:grades[o.tier],price:prices[o.tier],color:colors[o.tier],chance:12*weights[o.tier]/100/pools[o.tier].length}));
  // Boss drops are rolled separately from the field pools.
