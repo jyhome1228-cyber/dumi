@@ -951,7 +951,7 @@ const bossRules=({
 })[difficulty]||{ratio:3.5,f:.10,d:1,scale:1}
 // Budget each volley as a whole so extra projectiles cannot multiply every perk.
 function finalHit(e,raw,scaled){
- const legend=difficulty==='legend', hits=scaled?[1,2,4,6][form]:form+1;
+ const legend=difficulty==='legend', hits=scaled?[1,2,4,6][form]:basicHits;
  const ratio=scaled?bossRules.ratio:1;
  const volley=raw*hits/ratio;
  const budget=e.max*[1,.95,.82,.68][form];
@@ -995,7 +995,7 @@ function battleSound(kind,e=null,extra={}){
   parent.DumiAudio?.combat?.(kind,{stage:routeId,index:e?.visit?(e.visit===3?8:e.visit+1):e?.i,variant:e?.visit?(elderVisit?'elder':'winter'):'',form,volume,attackVariant:e?.skill??e?.turn??0,...extra});
  }catch{}
 }
-function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
+function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hitIndex=0){if(e.hp<=0||e===finalBoss&&mid.hp>0)return;
  alertBoss(e);if(!scaled)base+=bookAtk+atk;
  if(routeId===13&&e.i===4&&e.guard>t&&!(e.reflected>t)){
   e.reflected=e.guard;hazards.push({e,kind:'bolt',x:e.x,y:e.y,v:260*(Math.sign(p.x-e.x)||1),r:20,h:42,at:t,end:t+1.5})
@@ -1009,7 +1009,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false){i
  const critical=Math.random()<.2,raw=(critical?2:1)*(e.guard>t?Math.ceil(base*.3):base);
  const damage=Math.min(e.hp,endless?Math.min(cap,raw,(critical?2:1)*Math.floor(e.max*.65)):signature?Math.min(cap,raw):overBudget(raw,cap,e.i>=5))
  pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
-  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62,t,String(damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
+  e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-displayWidth(e.i)*.62-hitIndex*23,t,String(damage),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
   if(!e.hp&&!e.reborn){
@@ -1139,6 +1139,7 @@ function skillHud(){
  })
 }
 function eligible(e){return e.hp>0&&(e!==finalBoss||mid.hp<=0)}
+const basicHits=[1,1,2,3][form]
 const basicPower=[10,7,6,5.5][form],finisherRatio=[4,4.5,5,6][form]
 let burstAt=-1
 function castArea(){
@@ -1211,7 +1212,7 @@ function skillTick(dt){
   const q=casts[j]
   if(t<q.end)continue
   casts.splice(j,1)
-  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap,q.slot===1?[1,2,4,6][form]:form+1)
+  if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap,q.slot===1?[1,2,4,6][form]:basicHits,false,q.hitIndex||0)
  }
 }
 let lastSkillHud=-Infinity
@@ -2846,10 +2847,14 @@ function step(dt){
  p.buffer=0;p.combo=t-p.swing<.65?(p.combo+1)%3:0;p.swing=t;p.next=t+interval;if(near)p.dir=Math.sign(near.x-p.x)||p.dir
  p.facing=p.dir;battleSound('attack');fx.push([p.x,p.y-30,t,p.dir,p.combo])
  const candidates=foes.filter(e=>inRange(e)&&(e.x-p.x)*p.dir>=-36).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
- const selected=candidates.length?candidates.slice(0,form===2?4:1):[null]
- for(const e of selected)for(let j=0;j<=form;j++){
-  const at=t+.05*j
-  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,cap:Infinity,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power:basicPower})
+ const selected=candidates.length?candidates.slice(0,form>=2?4:1):[null]
+ // Split the existing basic volley before defense. hitFoe adds the flat bonuses once per impact.
+ const bonus=atk+bookAtk
+ const budget=Math.round((basicPower+bonus)*(form+1))
+ for(const e of selected)for(let j=0;j<basicHits;j++){
+  const power=Math.floor(budget*(j+1)/basicHits)-Math.floor(budget*j/basicHits)-bonus
+  const at=t+.09*j
+  casts.push({x:p.x,y:p.y-42,to:p.x+reach*p.dir,dir:p.dir,e,slot:0,at,cap:Infinity,end:at+Math.max(.06,(e?Math.abs(e.x-p.x):reach)/1400),power,hitIndex:j})
  }
  }
  for(let e of foes){

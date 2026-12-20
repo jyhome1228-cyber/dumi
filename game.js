@@ -172,13 +172,13 @@ function journeyReport(j){
 }
 const careerLore=[
  {title:'숲의 작은 씨앗',story:'거목 아래 태어난 작은 듀미. 사라진 숲의 빛을 되찾기 위해 처음으로 마을 밖을 향한다.',strength:'기본 조작과 전투를 익히며 안정적으로 성장',skills:['리프 샷','그린 웨이브','새싹의 숨결'],desc:['잎사귀 1발 발사','반경 250px · 최대 3마리 공격','최대 HP 25% 회복']},
- {title:'깨어난 숲의 힘',story:'모험에서 만난 정령들이 듀미에게 새 힘을 건넨다. 두 갈래 잎의 마법으로 동료들을 지키기 시작한다.',strength:'연속 공격과 속박, 추가 회복으로 사냥 효율 향상',skills:['트윈 리프','바인 버스트','블루밍'],desc:['잎사귀 2발 발사','반경 350px · 최대 5마리 · 일반 몬스터 속박','HP 30% 회복 · 3초 뒤 10% 추가 회복']},
- {title:'에메랄드의 수호자',story:'고대 숲의 기억을 밝힌 튜미는 수정의 힘을 받아들인다. 이제 숲을 위협하는 거대한 수호자에게도 맞설 수 있다.',strength:'넓은 범위 공격과 보호막으로 강력한 적에 대응',skills:['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],desc:['수정 화살 3발 발사','반경 480px · 최대 8마리 공격','HP 40% 회복 · 5초간 HP 15% 보호막']},
- {title:'세계수의 계승자',story:'모든 숲의 빛을 이어받은 듀미크. 오래된 세계수의 의지와 함께 시간의 끝에 숨은 비밀을 찾아 나선다.',strength:'최종 전직 · 가장 넓은 타격 범위와 강력한 생존력',skills:['디바인 리프','월드 트리','이터널 블룸'],desc:['신성한 잎 4발 발사','반경 650px · 최대 12마리 공격','HP 50% 회복 · 2초간 피해 보호']}
+ {title:'깨어난 숲의 힘',story:'모험에서 만난 정령들이 듀미에게 새 힘을 건넨다. 두 갈래 잎의 마법으로 동료들을 지키기 시작한다.',strength:'강화 공격과 속박, 추가 회복으로 사냥 효율 향상',skills:['트윈 리프','바인 버스트','블루밍'],desc:['두 잎을 모아 강화 1타','반경 350px · 최대 5마리 · 2연타 · 일반 몬스터 1초 속박','HP 30% 회복 · 3초 뒤 10% 추가 회복']},
+ {title:'에메랄드의 수호자',story:'고대 숲의 기억을 밝힌 튜미는 수정의 힘을 받아들인다. 이제 숲을 위협하는 거대한 수호자에게도 맞설 수 있다.',strength:'넓은 범위 공격과 보호막으로 강력한 적에 대응',skills:['크리스탈 애로우','에메랄드 스톰','스피릿 가드'],desc:['기본 공격 2연타 · 최대 4마리','반경 480px · 최대 8마리 · 4연타','HP 40% 회복 · 5초간 HP 15% 보호막']},
+ {title:'세계수의 계승자',story:'모든 숲의 빛을 이어받은 듀미크. 오래된 세계수의 의지와 함께 시간의 끝에 숨은 비밀을 찾아 나선다.',strength:'최종 전직 · 가장 넓은 타격 범위와 강력한 생존력',skills:['디바인 리프','월드 트리','이터널 블룸'],desc:['기본 공격 3연타 · 최대 4마리','반경 650px · 최대 12마리 · 6연타','HP 50% 회복 · 2초간 피해 보호']}
 ];
 function careerDetail(i){
  const v=careerLore[i];
- return '<div class="career-story"><small>'+v.title+'</small><h3>'+DumiRecords.forms[i]+'</h3><p>'+v.story+'</p><b>'+v.strength+'</b></div><div class="career-skills">'+v.skills.map((n,k)=>'<div><kbd>'+['D','F','E'][k]+'</kbd><div><strong>'+n+'</strong><small>'+v.desc[k]+'</small></div></div>').join('')+'</div>';
+ return '<div class="career-story"><small>'+v.title+'</small><h3>'+DumiRecords.forms[i]+'</h3><p>'+v.story+'</p><b>'+v.strength+'</b></div><div class="career-skills">'+v.skills.map((n,k)=>'<div><kbd>'+['D','자동','E'][k]+'</kbd><div><strong>'+n+'</strong><small>'+v.desc[k]+'</small></div></div>').join('')+'</div>';
 }
 function jobGuide(j){
  const levels=[1,20,40,60],next=j.form+1;
@@ -1011,6 +1011,22 @@ const victoryThemes=[
  ['#b9dfee','#316c91','#e9f7ff'],['#a1edd9','#167b77','#e6faf5'],['#ffba80','#a34627','#fff0e0'],['#c5d8f4','#4d70aa','#edf4ff'],['#d5b7f3','#75509e','#f5eafe'],['#dec3ed','#795397','#f7edf9'],['#f3d7a0','#97632a','#fff5df'],['#c7dded','#536c9a','#eff5fc'],['#b6d9ec','#346d91','#e8f5fa'],['#c7a5ec','#67438f','#f4ebff'],
  ['#f5b589','#a94f2a','#fff0df'],['#b8d6a2','#4b7745','#edf5e0'],['#b6c8de','#425d83','#edf3fa'],['#f5daa1','#99701d','#fff6dc'],['#c9c2f2','#57448c','#f1edfc']
 ];
+function careerNotice(){
+ const j=DumiRecords.journey(records),i=j.form;
+ if(!i||records.careerNoticeSeen>=i||document.getElementById('careerNews'))return;
+ const info=careerLore[i],level=[1,20,40,60][i];
+ const box=document.createElement('dialog');
+ box.id='careerNews';
+ box.setAttribute('aria-label','전직 스킬 안내');
+ box.style.cssText='box-sizing:border-box;width:min(420px,94vw);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#185142,#092a26);border:2px solid #d5b676;border-radius:20px;padding:20px;color:#fff2be;font:700 16px/1.5 Pretendard,sans-serif;letter-spacing:-.03em;text-align:center;word-break:keep-all;box-shadow:0 0 0 100vmax #001711aa';
+ box.innerHTML='<img style="width:80px;height:72px;object-fit:contain" alt="" src="'+jobSprites[i]+'"><div style="color:#96efcb">Lv.'+level+' · '+(i===3?'최종 ':'')+'전직 완료</div><strong style="font-size:22px">'+DumiRecords.forms[i-1]+' → '+j.name+'</strong>'+
+ info.skills.map((skill,n)=>'<div style="text-align:left;border-top:1px solid #ffffff30;margin-top:10px;padding-top:9px">'+['D　','자동　','E　'][n]+skill+'<div style="color:#dbf4e9;font-size:14px">'+info.desc[n]+'</div></div>').join('')+
+ '<p style="color:#b0d9cc;font-size:13px">광역기는 자동 공격을 켜면 발동해요. F는 보스 도감에서 장착한 궁극기예요.</p><button style="width:100%;min-height:46px;border:0;border-radius:11px;background:linear-gradient(#fff4b2,#efb548);font:inherit;color:#15392e">확인</button>';
+ document.body.append(box);
+ box.querySelector('button').onclick=()=>box.close();
+ box.onclose=()=>{box.remove();if(DumiRecords.journey(records).form===i){records.careerNoticeSeen=i;DumiRecords.save(gameStorage,records)}};
+ box.showModal();
+}
 function levelNotice(j){
  if(!j||!(j.level>j.previous))return ''
  const extra=j.evolved?' · '+j.name+' 전직 완료':''
@@ -1107,7 +1123,11 @@ function cycleVillageMap(step){
  }
 }
 var mapHintSeen;
-function mountLobby(c){c=journeyHero(c);forestGuide.mount();
+function mountLobby(c){c=journeyHero(c);forestGuide.mount();queueMicrotask(function afterLogin(){
+ if(mode!=='ready'||!DumiRecords.journey(records).form)return;
+ const modal=document.querySelector('dialog[open]');
+ if(modal)modal.addEventListener('close',afterLogin,{once:true});else careerNotice()
+});
  const portrait=document.querySelector('#accountProfile .account-avatar img')
  if(portrait)portrait.src=jobSprites[c.stage]
  const world=$('lobbyWorld');
@@ -1229,6 +1249,7 @@ if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)ret
  };
  if($('resultBossBook'))$('resultBossBook').onclick=()=>{bossBookFilter='all';openRecords('bosses')};
  if(name==='cleared')DumiGuardians.bind($('dialog'));
+ if(result&&state.journeyReward?.evolved)careerNotice();
  if(result)DumiHub.result($('dialog'),name==='cleared');
  if(name==='cleared'&&Number(state.mapStage)===0&&records.firstGuardianLesson==='pending')ForestLessons.teach();
 }
@@ -1665,7 +1686,7 @@ function renderHelp(){
  const elite=DumiCollection.all.find(c=>c.hidden);
  const tabs=[
  ['controls','조작 방법',()=>section('이동',keys([['← →','좌우 이동',''],['↑ / Z','점프',''],['Space','공중 점프',''],['↓ + Space','아래층 이동',''],['Shift','돌진',''],['S','내려찍기','']]))+section('전투',keys([['D','일반 공격',''],['F','보스 궁극기',''],['E','회복',''],['I','보관함','']]))],
- ['skills','스킬',()=>section('던전 전직 스킬 · D / F / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 월드 트리 · 이터널 블룸']]))],
+ ['skills','스킬',()=>section('던전 전직 스킬 · D / 자동 / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 월드 트리 · 이터널 블룸']]))],
  ['combat','마을 의뢰',()=>section('의뢰 게시판',list([['첫 모험','초보자의 숲에서 한 번 모험하고 마을에서 보상을 받으세요.'],['던전 의뢰','의뢰를 수락한 뒤 퀘스트 하러 가기를 눌러 지정된 던전을 클리어하세요.'],['특수 의뢰','지정된 던전과 난이도에서 승리하거나 쓰러지면 인정됩니다. 중간에 나가면 다시 도전하세요.']]))],
  ['items','아이템 · 수집',()=>section('모험 보상',list([['보관함','I를 눌러 이번 모험에서 모은 아이템을 확인하세요.'],['수호자','보스 도감에서 수호자별 수집 현황을 확인하세요.'],['조합','모은 재료와 BP로 장비를 만들고 강화하세요.']]))],
  ['rewards','보상',()=>section('매일 접속 보상','<div class="help122-reward"><b>30분마다 1회</b><strong>하루 최대 4회</strong><span>1회당 200 BP</span></div>'+list([['누적 접속 120분','30 · 60 · 90 · 120분마다 한 번씩 수령할 수 있어요.'],['하루 최대 보상','800 BP'],['수령 방법','로그인 후 선물함에서 수령. 한국 시간 매일 00:00 초기화.'],['오늘의 선물','별도로 매일 200 BP 지급.']]))]

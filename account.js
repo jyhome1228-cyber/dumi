@@ -22,16 +22,16 @@ async function isDungeonTester(user){
   return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')===dungeonTesterHash;
  }catch{return false}
 }
-function applySkillTrial20(save,allowed){
+function applySkillTrial40(save,allowed){
  if(!allowed||Date.now()>=Date.parse('2026-12-23T00:00:00+09:00'))return false;
  const key=KEYS[0];
  try{
   const r=JSON.parse(save[key]);
-  if(r.skillTrial20Dec26||root.DumiRecords.journey(r).level!==10)return false;
-  r.journeyXP=root.DumiRecords.journey(r).total+10*root.DumiRecords.stepXP;
-  r.skillTrial20Dec26=true;
+  if(r.skillTrial40Dec26||![10,20].includes(root.DumiRecords.journey(r).level))return false;
+  r.journeyXP=root.DumiRecords.journey(r).total+(40-root.DumiRecords.journey(r).level)*root.DumiRecords.stepXP;
+  r.skillTrial40Dec26=true;
   const raw=JSON.stringify(r);
-  if(raw.length>150000||root.DumiRecords.journey(r).level!==20)return false;
+  if(raw.length>150000||root.DumiRecords.journey(r).level!==40)return false;
   save[key]=raw;return true;
  }catch{return false}
 }
@@ -169,7 +169,7 @@ async function loadUser(user,copyGuest=false,welcome=false){
  if(auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  if(!game?.canSwitch())throw Error('game-running');
  dungeonTesterUid=developerAccess?user.uid:null;dungeonTesterEmail=developerAccess?normalizedEmail(user):null;
- current=user;rankSignature="";data=next;revision=base;dirty=applySkillTrial20(next,developerAccess&&remote.exists())||!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
+ current=user;rankSignature="";data=next;revision=base;dirty=applySkillTrial40(next,developerAccess&&remote.exists())||!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
 function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;dungeonTesterUid=null;dungeonTesterEmail=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
