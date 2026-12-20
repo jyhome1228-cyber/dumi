@@ -117,7 +117,7 @@ const VillageMissions=(()=>{
  function list(r,now){
   const q=state(r,now),level=DumiRecords.journey(r).level,rows=[]
   if(['active','done'].includes(r.firstForestQuest)){
-   rows.push({id:'firstForest',owner:0,stage:0,tag:'첫 퀘스트 · 듀미',title:'초보자의 숲 한 번 모험하기',hint:'보스를 이기거나 쓰러지면 완료돼요. 중간에 나가면 다시 도전해 주세요.',goal:1,count:Number(r.firstForestQuest==='done'),active:true,bp:100})
+   rows.push({id:'firstForest',owner:0,stage:0,tag:'첫 퀘스트 · 듀미',title:'초보자의 숲 한 번 모험하기',hint:'초보자의 숲 사냥 던전에 도전하세요. 모험을 마치면 완료돼요. 중간에 나가면 다시 도전해야 해요.',goal:1,count:Number(r.firstForestQuest==='done'),active:true,bp:100})
   }else if(q.index<Math.min(60,level)*2){
    const lv=1+Math.floor(q.index/2),stage=(lv-1)%30+1,[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)

@@ -31,3 +31,23 @@ test('town notices count actual actionable tasks and clear after consumption',()
  assert.match(source,/\.menu-notice\{position:absolute/);
  assert.match(source,/function mark\(\)\{\s*refreshMenuNotices\(\)/);
 });
+test('boss unlocks are map-specific, independent of prior boss records and shared across difficulties',()=>{
+ const source=read('game.js'),fn=source.slice(source.indexOf('function huntCleared('),source.indexOf('function openRouteAtlas('));
+ const ctx=vm.createContext({});vm.runInContext(fn,ctx);
+ for(let n=0;n<=30;n++){
+  const r={stageTimes:{[n]:42},huntTimes:{}};
+  assert.equal(ctx.bossRouteLocked(r,n,'boss'),true);
+  assert.equal(ctx.bossRouteLocked(r,n,'hunt'),false);
+  r.huntTimes[n+'-easy']=0;
+  assert.equal(ctx.huntCleared(r,n),false);
+  r.huntTimes[n+'-hero']=30;
+  assert.equal(ctx.huntCleared(r,n),true);
+  assert.equal(ctx.bossRouteLocked(r,n),false);
+  assert.equal(ctx.bossRouteLocked(r,n===30?29:n+1),true);
+ }
+ assert.match(source,/if\(bossRouteLocked\(records,n,route\)\)\{openRouteAtlas/);
+ assert.match(source,/if\(!free&&bossRouteLocked\(records,records.selectedStage/);
+ assert.match(source,/go.disabled=!can\|\|locked/);
+ assert.match(source,/startAdventure\(0,null,huntCleared\(records,0\)\?'boss':'hunt'\)/);
+ assert.match(source,/tip.hidden=!bossLocked/);
+});
