@@ -1791,8 +1791,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     copy.bp=Math.min(100000000,copy.bp+amount);name='+'+amount.toLocaleString('ko-KR')+' BP';note='고급 소환 보너스 · 보유 BP에 추가'
    }
    else{
-    kind='희귀 보석';const gems=DumiMarket.items.filter(o=>o.tier>=2&&!o.boss);const gem=gems[Math.floor(Math.random()*gems.length)];
-    DumiRecords.addItem(copy,gem.id,1);name=gem.name;art=gem.art;note='희귀 강화 재료 · 아이템 보관함에서 판매 가능'
+    kind='희귀 보석';const treasure=window.DumiTreasure,j=1+Math.floor(Math.random()*5),id='rareGem'+j;
+    DumiRecords.addItem(copy,id,1);name=treasure.names[j];art=treasure.art[j];note='희귀 보석 · 아이템 보관함에서 BP로 교환 가능'
    }
    const publish=DumiRecords.stageReward(gameStorage,records,copy);
    if(!publish){msg.textContent='저장 실패 · BP를 차감하지 않았어요.';return}
