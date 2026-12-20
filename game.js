@@ -1936,7 +1936,7 @@ function nativeAbyssBossPosition(){
 }
 function nativeAbyssHurt(points){
  if(!abyssRun||whaleActive()||abyssRun.clearPending||abyssRun.transitionAt||elapsed<immuneUntil||state.hp<=0)return;
- points=Math.max(1,Math.round(points*.9*({easy:.5,normal:1,hero:2.5,legend:4}[state.difficulty]||1)));
+ points=Math.max(1,Math.round(points*.9*({easy:.5,normal:1,hero:2.5,legend:4}[state.difficulty]||1)*(abyssRun.kind==='duel'&&abyssRun.preview?.18:1)));
  const limit=Math.ceil(stateHpCap(state)*({easy:.26,normal:.34,hero:.44,legend:.56}[state.difficulty]||.34));
  points=Math.min(limit,Math.round(DumiRules.incomingDamage(Math.max(1,points-state.defenseBonus))*10)/10);
  const a=abyssRun,oldHP=state.hp;state.hp=Math.max(0,state.hp-points);if(state.hp<oldHP)window.DumiHitFeedback?.hit($('hitFeedback'));if(a.kind==='duel')a.damageTaken=(a.damageTaken||0)+(oldHP-state.hp);if(a.kind==='machine'){const lost=oldHP-state.hp;a.score-=lost;a.damageTaken=(a.damageTaken||0)+lost;popup('점수 −'+lost,'#ffc0b4')}immuneUntil=elapsed+1.05;hurtUntil=performance.now()+400;window.DumiAudio?.play('hurt');
@@ -2027,16 +2027,17 @@ function spawnNativeAbyssDrop(a){
  const id=nativeAbyssDropKind(),el=document.createElement('div'),im=document.createElement('img');
  el.className='drop drop-'+id;el.setAttribute('aria-label',id==='forest'?'숲의 기운 · HP 20 회복':id==='berry'?'열매 · HP 10 회복':'빛 · HP 5 회복');im.className='orb asset';im.src='assets/vector/'+id+'.svg';im.alt='';el.append(im);$('drops').append(el);
  const xx=Math.max(.075,Math.min(.925,state.hp<70&&Math.random()<.65?x+(Math.random()-.5)*.36:.075+Math.random()*.85));
+ if(a.kind==='duel'){el.classList.add('duel-recovery-drop');el.setAttribute('aria-label','회복 수정');im.src=duelArt('core');const yy=ground-.018;el.style.left=xx*100+'%';el.style.top=yy*100+'%';a.drops.push({id,el,x:xx,y:yy,speed:0,expires:elapsed+18});return}
  el.style.left=xx*100+'%';el.style.top='-6%';a.drops.push({id,el,x:xx,y:-.06,speed:.20+Math.random()*.035});
 }
 function updateNativeAbyssDrops(a,dt,w,h){
- if(elapsed>=a.nextDrop){spawnNativeAbyssDrop(a);a.nextDrop=elapsed+2.6+Math.random()*.8}
+ if(elapsed>=a.nextDrop){if(a.kind!=='duel'||a.drops.length<3)spawnNativeAbyssDrop(a);a.nextDrop=elapsed+(a.kind==='duel'?6:2.6)+Math.random()*.8}
  const foot=(ground-z)*h,top=foot-player.offsetHeight;
  for(let i=a.drops.length-1;i>=0;i--){
-  const o=a.drops[i],prev=o.y;o.y+=o.speed*dt;o.el.style.top=o.y*100+'%';
+  const o=a.drops[i],prev=o.y;if(a.kind==='duel')o.y=ground-.018;o.y+=o.speed*dt;o.el.style.top=o.y*100+'%';
   const radius=Math.max(8,o.el.offsetWidth*.4),hitX=Math.abs(o.x-x)*w<player.offsetWidth*.42+radius,hitY=o.y*h>=top-radius&&prev*h<=foot+radius;
   if(hitX&&hitY){const gain=Math.min(stateHpCap(state)-state.hp,o.id==='forest'?20:o.id==='berry'?10:5);state.hp+=gain;state.count=(state.count||0)+1;itemPickupFx(o);window.DumiAudio?.play('pickup');if(gain>0)popup('HP +'+gain,'#dcffac');o.el.remove();a.drops.splice(i,1)}
-  else if(o.y>1.08){o.el.remove();a.drops.splice(i,1)}
+  else if(o.y>1.08||o.expires&&elapsed>=o.expires){o.el.remove();a.drops.splice(i,1)}
  }
 }
 function updateNativeAbyss(dt,w,h,prevFoot,slammed){if(abyssRun?.kind){updateNativeRaid(dt,w,h,prevFoot,slammed);return}

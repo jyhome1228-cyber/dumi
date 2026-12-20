@@ -256,3 +256,14 @@ dialog.duel-sanctuary-result::backdrop{background:#05171bdb;backdrop-filter:blur
  .duel-pause-content,.duel-result-body{padding:12px 18px;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){#game.raid-duel .raid-minion>img{animation:none!important}.duel-sanctuary-intro{animation-duration:1ms!important}}
+/* Final in-field polish: quiet vital indicators, not the previous saturated adventure meters. */
+html body.duel-sanctuary-run #battleReadout .status{padding:6px 12px!important}
+html body.duel-sanctuary-run #battleReadout .meter:not(.vital-pair){display:none!important}
+html body.duel-sanctuary-run #battleReadout .vital-pair .line{height:21px!important;background:#0b1b20!important;border:1px solid #617a6b66!important;border-radius:2px!important;box-shadow:none!important}
+html body.duel-sanctuary-run #battleReadout #hpbar{background:linear-gradient(90deg,#904f4b,#c38370)!important;box-shadow:none!important;border-radius:1px!important}
+html body.duel-sanctuary-run #battleReadout #manaFill{background:linear-gradient(90deg,#306e77,#7baea9)!important;box-shadow:none!important;border-radius:1px!important}
+html body.duel-sanctuary-run #battleReadout :is(#hp,#manaValue){color:#fff4dd!important;text-shadow:0 1px 2px #061c22!important;font-size:12px!important;font-weight:650!important}
+html body.duel-sanctuary-run #battleReadout .vital-pair>span{font-size:10px!important;font-weight:650!important}
+html body.duel-sanctuary-run #battleReadout .vital-pair .line:after,html body.duel-sanctuary-run #battleReadout .vital-pair .line:before{box-shadow:none!important}
+#game.raid-duel .duel-recovery-drop{width:clamp(18px,3.7dvh,32px)!important;height:auto!important;max-width:5vw!important;transform:translate(-50%,-50%)!important;filter:none!important;z-index:7!important}
+#game.raid-duel .duel-recovery-drop .orb{width:100%!important;height:auto!important;object-fit:contain;filter:drop-shadow(0 0 5px #8edbd3)!important;animation:duelShardHover 2.6s ease-in-out infinite!important}
