@@ -1260,6 +1260,9 @@ function launchForest(){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;z-index:2147483000;overflow:hidden;box-sizing:border-box'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const free=!!state.fieldSession
+ const visitRoll=free?1:Math.random()
+ const visitKind=visitRoll<.1?'elder':visitRoll<.2&&Date.now()<Date.parse('2027-01-31T00:00:00+09:00')?'winter':''
+ let visitPaid=false
  if(free)frame.fieldKill=(gold,time)=>{
   if(done||!runOpen||mode!=='forest-run'||!state.fieldSession)return
   elapsed=time
@@ -1291,13 +1294,13 @@ function launchForest(){
   const current=frame;
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
-   let winterPaid=false
-   if(!free)current.winterGift=()=>{
-    if(winterPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
+   current.visitKind=visitKind
+   if(visitKind)current.visitGift=()=>{
+    if(visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||visitKind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
     const before=Number(records.bp)||0,roll=Math.random()
-    records.bp=Math.min(100000000,before+(roll<.15?10000:roll<.40?5000:3000))
+    records.bp=Math.min(100000000,before+(visitKind==='elder'?10000:roll<.15?10000:roll<.40?5000:3000))
     if(!DumiRecords.save(gameStorage,records)){records.bp=before;return 0}
-    winterPaid=true
+    visitPaid=true
     return records.bp-before
    }
    if(!free)current.forestKillXP=kills=>{
