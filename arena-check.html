@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>듀미의 숲 · 화면 검수</title>
+<style>body{margin:0;background:#14191d;color:white}nav{height:42px;display:flex;gap:6px;align-items:center}button{padding:5px}iframe{display:block;border:0}</style>
+<nav>화면 검수 · 저장 및 보상 없음
+<button>초보자의 숲</button><button>거대 듀미</button><button>산타듀엘</button><button>듀엘</button>
+<button>모바일 가로</button><button>모바일 세로</button><button>PC</button><output></output></nav>
+<script>
+let f, size=0
+function resize(){
+ const [w,h]=[[844,390],[390,844],[1300,780]][size]
+ f.width=w;f.height=h;document.querySelector('output').textContent=w+' × '+h
+ f.focus()
+}
+function load(i){
+ f?.remove()
+ f=document.createElement('iframe')
+ f.visitKind=['','elder','winter','duel'][i];f.visitPractice=!!i;f.raidPreview=true;f.visitGift=()=>0
+ f.src='v2/index.html?stage=0&lv=12&hp=252&mp=120&hunt=1&run='+(i===3?'legend':'normal')+'&check='+Date.now()
+ document.body.append(f);resize()
+}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i<4)load(i);else{size=i-4;resize()}})
+load(0)
+</script></html>
