@@ -1617,6 +1617,38 @@ button:disabled{opacity:.6}option{background:#143934}
   }
   return ['꽝','다음 기회에!','','이번에는 보상이 없어요',false]
  }
+ const advancedRates=[['원석','듀엘 원석',1],['보스','보스',10],['일반 몬스터','몬스터',20],['소환서','소환서',30],['BP','BP',34],['희귀 보석','보석',5]];
+ function advancedBP(random){
+  const r=random(),[min,max]=r<.70?[20000,35000]:r<.95?[35001,50000]:[75000,100000];
+  return min+Math.floor(random()*(max-min+1))
+ }
+ function rollAdvanced(copy,random){
+   const roll=Math.floor(random()*10000);let kind,name,art='',note='';
+   if(roll<100){kind='원석';name='듀엘 수호의 원석';DumiRecords.addItem(copy,'duel-guardian-ore',1);art='/assets/item-art/duel-ore.webp';note='초희귀 보상 · 공격력 +10 / 방어력 +5 / 최대 HP +1,500'}
+   else if(roll<1100){
+    kind='보스';const before=copy.bp,hit=DumiGuardians.drawBoss(copy,random);
+    if(hit==='full'){kind='BP';name='+50,000 BP';copy.bp=Math.min(100000000,copy.bp+50000);note='보유 한도 · BP 대체 보상'}
+    else{const [type,id]=hit.split(':');const g=DumiGuardians.info(copy,id);name=g?.name||'보스 수호자';art=g?.art||'';note=type==='duplicate'?DumiGrowth.duplicateText(copy.bp-before):'보스 도감 신규 등록'}
+   }
+   else if(roll<3100){
+    kind='일반 몬스터';const mob=pool[Math.floor(random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};name=mob.name;art=mob.art;
+    if(entry.owned)note=duplicateNote(rewardDuplicateMonster(copy));else{entry.owned=true;note='몬스터 도감 신규 등록'}copy.mobAlbum[mob.id]=entry
+   }
+   else if(roll<6100){
+    kind='소환서';const mob=pool[Math.floor(random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};entry.tries=Math.min(999999,(Number(entry.tries)||0)+5);copy.mobAlbum[mob.id]=entry;name=mob.name+' 소환서 ×5';art='/assets/item-art/scroll.webp';note='전용 소환서 5장 · 마을 소환대에서 사용'
+   }
+   else if(roll<9500){
+    kind='BP';const amount=advancedBP(random),before=copy.bp;
+    copy.bp=Math.min(100000000,copy.bp+amount);name='+'+(copy.bp-before).toLocaleString('ko-KR')+' BP';art='/assets/item-art/gem-0.webp';note=copy.bp===100000000?'보유 한도 1억 BP 도달':'보유 BP에 추가'
+   }
+   else{
+    kind='희귀 보석';const treasure=window.DumiTreasure,j=1+Math.floor(random()*5),id='rareGem'+j;
+    DumiRecords.addItem(copy,id,5);name=treasure.names[j]+' ×5';art=treasure.art[j];note='보관함에서 '+(treasure.prices[j]*5).toLocaleString('ko-KR')+' BP로 교환 가능'
+   }
+   if(kind==='BP'&&!art)art='/assets/item-art/gem-0.webp';
+   return {kind,name,art,note};
+
+ }
  function luckyDraw(){
   if(document.getElementById('forestLuck'))return
   const d=document.createElement('dialog');d.id='forestLuck'
@@ -1731,16 +1763,43 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .batch>div[data-kind="보스"]{--edge:#ff9a42;background:radial-gradient(ellipse at top,#c4520e,#501d09 80%);box-shadow:inset 0 0 20px #ff730052,0 0 9px #ff72003d}
   .batch>div[data-kind="보스"] img{filter:drop-shadow(0 3px 4px #321003aa) drop-shadow(0 0 7px #ff8a27)}
   .batch>div[data-kind="보스"] span:nth-child(2){color:#ffd397}
-  </style><section><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
+  .draw-mode{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 0;gap:4px;padding:4px;border:1px solid #83a99b55;background:#092d28;border-radius:11px}
+  .draw-mode button{border:1px solid transparent;min-height:36px;background:transparent;color:#abcfc2;font-size:13px}
+  .draw-mode button[aria-pressed=true]{background:linear-gradient(#357261,#1c5044);border-color:#8cb4a2;color:#ffebba}
+  .draw-mode button[data-mode=premium][aria-pressed=true]{background:linear-gradient(#735b34,#3b4836);border-color:#e3c78d;color:#fff0c2}
+  section[data-mode=premium] main{--glow:#e8c981;background:radial-gradient(ellipse at 50% 43%,#ba975b55,transparent 56%),linear-gradient(#101c2de0,#172e29e6),url(v2/forest.webp) center/cover;border-color:#d4ba79}
+  section[data-mode=premium] main:before{opacity:.45}
+  section[data-mode=premium] main figure{height:clamp(100px,23dvh,178px)}
+  section[data-mode=premium] main figure img{max-width:65%;max-height:100%;filter:drop-shadow(0 6px 5px #00151caa)}
+  section[data-mode=premium] main.premium-ready figure:before,section[data-mode=premium] main.opening figure:before,section[data-mode=premium] main[data-tier=ore] figure:before{content:"";position:absolute;z-index:-1;height:92%;aspect-ratio:1;border:2px solid #dfc177;border-radius:50%;outline:1px dashed #ceb775;outline-offset:8px;box-shadow:0 0 18px #b8e6ac44}
+  section[data-mode=premium] main[data-tier=ore]{--glow:#82f5d7;background:radial-gradient(ellipse,#428a72,#153a41 48%,#111b2b);border-color:#a6fce2}
+  section[data-mode=premium] main[data-tier=boss]{--glow:#ffae49;background:radial-gradient(ellipse,#a1693c,#432922 54%,#171f29);border-color:#e2b568}
+  section[data-mode=premium] main[data-tier=mob]{--glow:#cfacfe;background:radial-gradient(ellipse,#68528b,#282645 55%,#121c2e)}
+  section[data-mode=premium] main[data-tier=scroll]{--glow:#9bdfed;background:radial-gradient(ellipse,#416d79,#1b3942 55%,#142c30)}
+  section[data-mode=premium] main[data-tier=coin]{--glow:#f0d277;background:radial-gradient(ellipse,#77613b,#343e30 55%,#142b27)}
+  section[data-mode=premium] main[data-tier=jackpot]{--glow:#ffe7a0;background:radial-gradient(ellipse,#a78038,#55402b 55%,#212d2d)}
+  section[data-mode=premium] main[data-tier=gem]{--glow:#a5f0d6;background:radial-gradient(ellipse,#386d65,#183e3e 55%,#152932)}
+  section[data-mode=premium] main b{font-size:15px;color:#ffdf9a}
+  section[data-mode=premium] main small{min-height:2.8em;display:grid;place-items:center;padding:0 6px;font-size:12px;white-space:pre-line}
+  section[data-mode=premium] aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:2px 0 8px}
+  section[data-mode=premium] aside span{background:#0c312b;border-color:#53796c66}
+  section[data-mode=premium] aside .hit{background:#89743d44;border-color:#e4c579}
+  footer button[hidden],details p[hidden]{display:none!important}
+  footer button.premium-draw{background:linear-gradient(#fff0b1,#e7b95c 66%,#c89642);color:#342916;border:1px solid #ffedb0;min-height:46px;box-shadow:inset 0 -3px #9b713855}
+  section[data-mode=premium] main.opening figure img{filter:drop-shadow(0 0 12px #f3d68b)}
+  @media(prefers-reduced-motion:no-preference){section[data-mode=premium] main.opening figure:before{animation:spin 3s linear infinite}section[data-mode=premium] main[data-tier=ore].revealed figure img{animation:rareRise 1.25s both}section[data-mode=premium] main[data-tier=ore].revealed i{animation-duration:1.5s}}
+  @media(max-height:500px){.draw-mode{margin-top:4px}.draw-mode button{min-height:29px}section[data-mode=premium] main figure{height:70px}section[data-mode=premium] main small{min-height:1.8em}section[data-mode=premium] aside{grid-template-columns:repeat(6,minmax(0,1fr));font-size:10px}}
+  </style><section data-mode="normal"><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
+  <nav class="draw-mode" aria-label="소환 종류"><button data-mode="normal" aria-pressed="true">일반 소환</button><button data-mode="premium" aria-pressed="false">고급 소환</button></nav>
   <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>무엇이 들어 있을까요?</strong><small>한 번에 1,000 BP가 필요해요</small></main>
   <aside>${['보스','일반몹','소환서','BP','꽝'].map((v,i)=>'<span>'+v+'<b>'+[1,3,20,50,26][i]+'%</b></span>').join('')}</aside>
-  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw">고급 소환 · 50,000 BP</button></footer><p role="status"></p>
-  <details><summary>상세 확률과 중복 보상</summary><p>일반 뽑기 BP 보상<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%</p><p>고급 뽑기 · 50,000 BP<br>듀엘 수호의 원석 1% · 보스 10% · 일반 몬스터 20% · 소환서 30% · BP 34% · 희귀 보석 5%</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br>소환서는 무작위 일반몹 전용 1장입니다.<br>중복 일반 몬스터는 ${duplicateMonsterBP.toLocaleString('ko-KR')} BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
+  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw" hidden>고급 소환 · 50,000 BP</button></footer><p role="status"></p>
+  <details><summary>상세 확률과 중복 보상</summary><p data-normal>일반 뽑기 BP 보상<br>100~999 BP · 49%<br>1,000~2,999 BP · 0.95%<br>3,000~10,000 BP · 0.05%<br>소환서는 무작위 일반 몬스터 전용 1장입니다.<br>꽝 26%</p><p data-premium hidden>고급 소환 · 50,000 BP · 꽝 없음<br>듀엘 수호의 원석 1% · 보스 10% · 일반 몬스터 20% · 전용 소환서 5장 30% · BP 34% · 희귀 보석 5개 5%<br>BP 당첨 시 20,000~35,000 BP (70%), 35,001~50,000 BP (25%), 75,000~100,000 BP (5%)</p><p>구간 내 금액과 각 종류 내 대상은 균등 확률입니다.<br><br>중복 일반 몬스터는 ${duplicateMonsterBP.toLocaleString('ko-KR')} BP를 지급합니다.<br>중복 보스는 한 마리당 50,000 BP로 자동 교환돼요.<br>일반 소환은 꽝에도 비용이 차감됩니다. BP 보유 한도는 1억입니다.</p></details></section>`
   const q=s=>ui.querySelector(s),btn=q('footer button'),msg=q('p'),box=q('main')
   const figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
   const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img})
   figure.replaceChildren(images[0])
-  let busy=false,timer,finish,pendingPublish
+  let busy=false,timer,finish,pendingPublish,drawMode="normal"
   function sparks(count){
    box.querySelectorAll('i').forEach(el=>el.remove())
    if(reduce)return
@@ -1774,46 +1833,55 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function sync(){
    q('header span').textContent=(records.bp||0).toLocaleString('ko-KR')+' BP'
    btn.disabled=busy||!(records.bp>=1000);five.disabled=busy||!(records.bp>=5000);premium.disabled=busy||!(records.bp>=50000)
-   if(!busy&&btn.disabled)msg.textContent='BP가 부족해요'
+   for(const tab of ui.querySelectorAll('.draw-mode button'))tab.disabled=busy
+   if(!busy){const need=drawMode==='premium'?50000:1000;msg.textContent=records.bp<need?'BP가 '+(need-records.bp).toLocaleString('ko-KR')+' 부족해요.':''}
   }
-  btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5);premium.onclick=drawAdvanced
+  function setMode(next){
+   if(busy)return;drawMode=next;const advanced=next==='premium'
+   q('section').dataset.mode=next
+   for(const tab of ui.querySelectorAll('.draw-mode button'))tab.setAttribute('aria-pressed',String(tab.dataset.mode===next))
+   btn.hidden=five.hidden=advanced;premium.hidden=!advanced
+   q('[data-normal]').hidden=advanced;q('[data-premium]').hidden=!advanced
+   q('aside').innerHTML=(advanced?advancedRates:[['보스','보스',1],['일반 몬스터','일반몹',3],['소환서','소환서',20],['BP','BP',50],['꽝','꽝',26]]).map(([kind,label,rate])=>'<span data-kind="'+kind+'">'+label+'<b>'+rate+'%</b></span>').join('')
+   d.style.width='min(450px,94vw)';box.className=advanced?'premium-ready':'';delete box.dataset.tier
+   figure.hidden=false;batch.hidden=true;figure.replaceChildren(images[0]);box.querySelectorAll('i').forEach(x=>x.remove())
+   q('b').textContent=advanced?'듀엘의 보물':'숲의 선물';q('strong').textContent=advanced?'고급 소환':'무엇이 들어 있을까요?';q('small').textContent=advanced?'50,000 BP · 꽝 없이 보상 획득':'한 번에 1,000 BP가 필요해요'
+   sync()
+  }
+  for(const tab of ui.querySelectorAll('.draw-mode button'))tab.onclick=()=>setMode(tab.dataset.mode)
+  btn.onclick=()=>drawCount(1);five.onclick=()=>drawCount(5);premium.onclick=()=>{if(busy){finish?.();return}drawAdvanced()}
   function drawAdvanced(){
-   if(!d.open||busy)return;
+   if(!d.open||busy||drawMode!=='premium')return;
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
    if(!Number.isSafeInteger(records.bp)||records.bp<50000){msg.textContent='고급 소환에는 50,000 BP가 필요해요.';return sync()}
    const copy={...records,bp:records.bp-50000,fieldBag:{...(records.fieldBag||{})},fieldSeen:{...(records.fieldSeen||{})},mobAlbum:{...(records.mobAlbum||{})}};
-   const roll=Math.floor(Math.random()*10000);let kind,name,art='',note='';
-   if(roll<100){kind='원석';name='듀엘 수호의 원석';DumiRecords.addItem(copy,'duel-guardian-ore',1);note='초희귀 보상 · 공격력 +10 / 방어력 +5 / 최대 HP +1,500'}
-   else if(roll<1100){
-    kind='보스';const hit=DumiGuardians.drawBoss(copy,Math.random);
-    if(hit==='full'){kind='BP';name='+50,000 BP';copy.bp=Math.min(100000000,copy.bp+50000);note='보유 한도 · BP 대체 보상'}
-    else{const [type,id]=hit.split(':');const g=DumiGuardians.info(copy,id);name=g?.name||'보스 수호자';art=g?.art||'';note=type==='duplicate'?'중복 보상 · BP 지급':'보스 도감 신규 등록'}
-   }
-   else if(roll<3100){
-    kind='일반 몬스터';const mob=pool[Math.floor(Math.random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};name=mob.name;art=mob.art;
-    if(entry.owned)note=duplicateNote(rewardDuplicateMonster(copy));else{entry.owned=true;note='몬스터 도감 신규 등록'}copy.mobAlbum[mob.id]=entry
-   }
-   else if(roll<6100){
-    kind='소환서';const mob=pool[Math.floor(Math.random()*pool.length)],entry={tries:0,pieces:0,...copy.mobAlbum[mob.id]};entry.tries++;copy.mobAlbum[mob.id]=entry;name=mob.name+' 소환서';art=mob.art;note='소환대에서 사용할 수 있는 전용 소환서 1장'
-   }
-   else if(roll<9500){
-    kind='BP';const r=Math.random();const amount=r<.75?100+Math.floor(Math.random()*401):r<.96?500+Math.floor(Math.random()*501):1000+Math.floor(Math.random()*4001);
-    copy.bp=Math.min(100000000,copy.bp+amount);name='+'+amount.toLocaleString('ko-KR')+' BP';note='고급 소환 보너스 · 보유 BP에 추가'
-   }
-   else{
-    kind='희귀 보석';const treasure=window.DumiTreasure,j=1+Math.floor(Math.random()*5),id='rareGem'+j;
-    DumiRecords.addItem(copy,id,1);name=treasure.names[j];art=treasure.art[j];note='희귀 보석 · 아이템 보관함에서 BP로 교환 가능'
-   }
-   const publish=DumiRecords.stageReward(gameStorage,records,copy);
-   if(!publish){msg.textContent='저장 실패 · BP를 차감하지 않았어요.';return}
-   busy=true;sync();box.className='revealed premium-result';box.dataset.tier=kind==='원석'||kind==='보스'?'boss':kind==='일반 몬스터'?'mob':'jackpot';figure.hidden=false;batch.hidden=true;figure.replaceChildren();
-   if(art){const im=new Image();im.src=art;im.alt=name;figure.append(im)}
-   else{const mark=document.createElement('span');mark.textContent=kind==='원석'?'✦':kind==='보스'?'♛':kind==='BP'?'BP':'◆';mark.style.cssText='font-size:76px;color:#8ff4e4;text-shadow:0 0 28px #54e9db';figure.append(mark)}
-   q('b').textContent='✦ 고급 소환 결과';q('strong').textContent=name;q('small').textContent=kind+' · '+note;premium.textContent='결과 확인 중…';sparks(kind==='원석'||kind==='보스'?72:32);window.DumiAudio?.play(kind==='원석'||kind==='보스'?'prize-legend':'gift-fever');
-   setTimeout(()=>{publish();busy=false;premium.textContent='고급 소환 · 50,000 BP';sync();q('header span').textContent=records.bp.toLocaleString('ko-KR')+' BP'},950)
+   const {kind,name,art,note}=rollAdvanced(copy,Math.random);
+   const completed=completedSets(copy);
+   pendingPublish=DumiRecords.stageReward(gameStorage,records,copy);
+   if(!pendingPublish){msg.textContent='저장 실패 · BP를 차감하지 않았어요.';return}
+   busy=true;sync();msg.textContent='';box.className='opening';delete box.dataset.tier;
+   box.querySelectorAll('i').forEach(el=>el.remove());batch.hidden=true;figure.hidden=false;figure.replaceChildren(images[0]);
+   q('aside').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
+   q('b').textContent='듀엘의 보물';q('strong').textContent='고급 보물상자를 여는 중';q('small').textContent='50,000 BP 사용';
+   premium.disabled=false;premium.textContent='결과 바로 보기';sparks(24);
+   const jackpot=kind==='BP'&&copy.bp-records.bp+50000>=75000;
+   const tier=({원석:'ore',보스:'boss','일반 몬스터':'mob',소환서:'scroll','희귀 보석':'gem',BP:jackpot?'jackpot':'coin'})[kind];
+   const title=({원석:'듀엘 수호의 원석 · 1%',보스:'보스 소환 · 10%','일반 몬스터':'몬스터 소환 · 20%',소환서:'전용 소환서 · 30%','희귀 보석':'희귀 보석 · 5%',BP:jackpot?'황금 보물 · BP':'BP 획득 · 34%'})[kind];
+   finish=()=>{
+    if(!finish)return;finish=null;clearTimeout(timer);
+    box.className='revealed premium-result';box.dataset.tier=tier;figure.replaceChildren();
+    const im=new Image();im.alt=name;im.onerror=()=>{im.onerror=null;im.src=images[1].src};im.src=art||images[1].src;figure.append(im);
+    q('b').textContent=title;q('strong').textContent=name;q('small').textContent=note;
+    q('aside').querySelector('[data-kind="'+kind+'"]')?.classList.add('hit');
+    premium.textContent='보상 확인 중…';premium.disabled=true;
+    sparks(({ore:60,boss:46,mob:28,scroll:12,gem:16,jackpot:35,coin:8})[tier]);
+    window.DumiAudio?.play(({ore:'prize-legend',boss:'prize-legend',mob:'forge-win',scroll:'gift-chain',gem:'gift-pick',jackpot:'gift-fever',coin:'gift-pick'})[tier]);
+    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;premium.textContent='고급 소환 · 50,000 BP';if(d.open){sync();announceSets(d,completed)}},reduce?120:['ore','boss'].includes(tier)?1250:650);
+   };
+   if(reduce)finish();else{window.DumiAudio?.play('prism-open');timer=setTimeout(finish,1250)}
   }
   function drawCount(n){
-   if(!d.open)return;if(busy){finish?.();return}
+   if(!d.open||drawMode!=='normal')return;if(busy){finish?.();return}
    if(window.DumiSave?.isBusy()){msg.textContent='저장 중이에요. 잠시 후 다시 시도해 주세요.';return}
    if(!Number.isSafeInteger(records.bp)||records.bp<1000*n)return sync()
    d.querySelector('[data-set-news]')?.remove();busy=true;sync();msg.textContent=''
@@ -1879,7 +1947,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   q('header button').onclick=()=>{if(busy){finish?.();return}d.close()}
   d.oncancel=e=>{if(busy){e.preventDefault();finish?.()}}
   d.onkeydown=e=>e.stopPropagation();d.onclose=()=>{clearTimeout(timer);finish=null;pendingPublish?.();pendingPublish=null;d.remove()}
-  sync();document.body.append(d);d.showModal()
+  setMode('normal');document.body.append(d);d.showModal()
  }
  return {open,source,collect,inventory,actionCounts,luckyDraw,setAttack,ownedMobs:()=>pool.filter(m=>read(m).owned)}
 })()
