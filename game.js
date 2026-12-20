@@ -178,7 +178,7 @@ const careerLore=[
 ];
 function careerDetail(i){
  const v=careerLore[i];
- return '<div class="career-story"><small>'+v.title+'</small><h3>'+DumiRecords.forms[i]+'</h3><p>'+v.story+'</p><b>'+v.strength+'</b></div><div class="career-skills">'+v.skills.map((n,k)=>'<div><kbd>'+['D','자동','E'][k]+'</kbd><div><strong>'+n+'</strong><small>'+v.desc[k]+'</small></div></div>').join('')+'</div>';
+ return '<div class="career-story"><small>'+v.title+'</small><h3>'+DumiRecords.forms[i]+'</h3><p>'+v.story+'</p><b>'+v.strength+'</b>'+(i>0&&i<=DumiRecords.journey(records).form?'<button type="button" data-job-review="'+i+'">전직 안내 다시 보기</button>':'')+'</div><div class="career-skills">' +v.skills.map((n,k)=>'<div><kbd>'+['D','자동','E'][k]+'</kbd><div><strong>'+n+'</strong><small>'+v.desc[k]+'</small></div></div>').join('')+'</div>';
 }
 function jobGuide(j){
  const levels=[1,20,40,60],next=j.form+1;
@@ -189,6 +189,8 @@ function jobGuide(j){
 }
 function bindCareer(panel){
  const detail=panel.querySelector('.career-detail');
+ if(!detail)return;
+ detail.onclick=event=>{const button=event.target.closest('[data-job-review]');if(button)careerNotice(Number(button.dataset.jobReview))};
  panel.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{
   panel.querySelectorAll('[data-career]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
   detail.innerHTML=careerDetail(Number(b.dataset.career));
@@ -1011,21 +1013,36 @@ const victoryThemes=[
  ['#b9dfee','#316c91','#e9f7ff'],['#a1edd9','#167b77','#e6faf5'],['#ffba80','#a34627','#fff0e0'],['#c5d8f4','#4d70aa','#edf4ff'],['#d5b7f3','#75509e','#f5eafe'],['#dec3ed','#795397','#f7edf9'],['#f3d7a0','#97632a','#fff5df'],['#c7dded','#536c9a','#eff5fc'],['#b6d9ec','#346d91','#e8f5fa'],['#c7a5ec','#67438f','#f4ebff'],
  ['#f5b589','#a94f2a','#fff0df'],['#b8d6a2','#4b7745','#edf5e0'],['#b6c8de','#425d83','#edf3fa'],['#f5daa1','#99701d','#fff6dc'],['#c9c2f2','#57448c','#f1edfc']
 ];
-function careerNotice(){
- const j=DumiRecords.journey(records),i=j.form;
- if(!i||records.careerNoticeSeen>=i||document.getElementById('careerNews'))return;
- const info=careerLore[i],level=[1,20,40,60][i];
+function careerNotice(replay=0){
+ const j=DumiRecords.journey(records),i=replay||j.form;
+ if(!i||i>j.form||(!replay&&records.careerArtSeen>=i)||document.getElementById('careerNews'))return;
+ const level=[1,20,40,60][i],info=careerLore[i],names=DumiRecords.forms;
+ const rows=[
+  [],
+  ['두 잎의 힘을 한 번에 실어 적 한 마리를 강하게 공격해요.','최대 5마리를 2번씩 공격하고 일반 몬스터를 1초간 묶어요.','최대 HP의 30%를 즉시, 3초 뒤에 10%를 더 회복해요.'],
+  ['수정 화살이 앞쪽의 적 최대 4마리를 2번씩 맞혀요.','최대 8마리를 4번씩 공격해요. 여러 적이 몰릴 때 유리해요.','최대 HP의 40%를 회복하고 5초 동안 최대 HP의 15%만큼 피해를 막아요.'],
+  ['한 번 공격할 때 앞쪽의 적 최대 4마리를 3번씩 맞혀요.','최대 12마리를 6번씩 공격해요. 공격 범위도 가장 넓어져요.','최대 HP의 50%를 회복하고 2초 동안 피해를 받지 않아요.']
+ ][i];
  const box=document.createElement('dialog');
- box.id='careerNews';
- box.setAttribute('aria-label','전직 스킬 안내');
- box.style.cssText='box-sizing:border-box;width:min(420px,94vw);max-height:90dvh;overflow:auto;background:linear-gradient(140deg,#185142,#092a26);border:2px solid #d5b676;border-radius:20px;padding:20px;color:#fff2be;font:700 16px/1.5 Pretendard,sans-serif;letter-spacing:-.03em;text-align:center;word-break:keep-all;box-shadow:0 0 0 100vmax #001711aa';
- box.innerHTML='<img style="width:80px;height:72px;object-fit:contain" alt="" src="'+jobSprites[i]+'"><div style="color:#96efcb">Lv.'+level+' · '+(i===3?'최종 ':'')+'전직 완료</div><strong style="font-size:22px">'+DumiRecords.forms[i-1]+' → '+j.name+'</strong>'+
- info.skills.map((skill,n)=>'<div style="text-align:left;border-top:1px solid #ffffff30;margin-top:10px;padding-top:9px">'+['D　','자동　','E　'][n]+skill+'<div style="color:#dbf4e9;font-size:14px">'+info.desc[n]+'</div></div>').join('')+
- '<p style="color:#b0d9cc;font-size:13px">광역기는 자동 공격을 켜면 발동해요. F는 보스 도감에서 장착한 궁극기예요.</p><button style="width:100%;min-height:46px;border:0;border-radius:11px;background:linear-gradient(#fff4b2,#efb548);font:inherit;color:#15392e">확인</button>';
+ box.id='careerNews';box.setAttribute('aria-labelledby','jobHeading');
+ box.style.setProperty('--scene','url("'+adventureBannerURLs[[0,1,2,3][i]]+'")');
+ box.innerHTML=`<header>
+ <div class="jobText"><small>✦　Lv.${level} · ${i===3?'최종 ':''}전직 완료</small>
+ <h2 id="jobHeading">${names[i]}</h2><b>${info.title}</b>
+ <p>${names[i-1]} → ${names[i]}</p></div>
+ <div class="jobAura"><img src="${jobSprites[i]}" alt="${names[i]}"></div></header>
+ <section><h3>달라진 스킬</h3>
+ ${info.skills.map((name,k)=>`<article><i aria-hidden="true" style='${DumiSkillIcons.css(i,[0,3,2][k])}'></i>
+ <div><div class="jobLine"><strong>${name}</strong><span>${['D · 기본 공격','자동 · 범위 공격','E · 회복'][k]}</span></div>
+ <p>${rows[k]}</p><b>${[ ['','강화 1타','1타 → 2연타　·　1마리 → 4마리','2연타 → 3연타　·　최대 4마리'][i],
+ '반경 '+[250,350,480,650][i]+'px　·　MP '+(20+5*i)+'　·　재사용 '+(5-.5*i)+'초',
+ 'MP '+(i===1?'30 (Lv.30부터 25)':25)+'　·　재사용 6초'][k]}</b></div></article>`).join('')}
+ <aside>전투에서 <b>범위 공격</b>을 켜면 적이 가까울 때 자동으로 발동해요. <b>F</b>는 보스 도감에서 장착한 궁극기예요.</aside>
+ </section><footer><button type="button" autofocus>${replay?'전직 목록으로':'확인'}</button></footer>`;
  document.body.append(box);
  box.querySelector('button').onclick=()=>box.close();
- box.onclose=()=>{box.remove();if(DumiRecords.journey(records).form===i){records.careerNoticeSeen=i;DumiRecords.save(gameStorage,records)}};
- box.showModal();
+ box.onclose=()=>{box.remove();if(!replay&&DumiRecords.journey(records).form===i){records.careerArtSeen=i;records.careerNoticeSeen=i;DumiRecords.save(gameStorage,records)}};
+ box.showModal();box.scrollTop=0;
 }
 function levelNotice(j){
  if(!j||!(j.level>j.previous))return ''
