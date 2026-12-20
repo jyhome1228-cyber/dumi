@@ -39,7 +39,7 @@ const wildMotion=(()=>{
   const r=rigs[n][e.mobHits-1];e.rig=r;
   // Resize the drawing only. e.size remains the original combat radius input.
   const [zoom,cx,foot]=(n===9||n===10)?[1,0,0]:bounds[n][e.mobHits-1];
-  const side=(e.skyGuard?188:[0,104,113,122][e.mobHits])*DumiRules.actorScale;
+  const side=(e.skyGuard?188:[0,104,113,122][e.mobHits])*DumiRules.actorScale*.8;
   e.el.style.width=e.el.style.height=side+'px';
   
   const frame=document.createElement('div');
@@ -246,7 +246,7 @@ function openGrove(wreck=false){
  function node(cls,parent=field){const el=document.createElement('div');el.className=cls;parent.append(el);return el}
  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const fx=createArenaDepth(field,state.mapStage,raid,calm);
- const actorScale=DumiRules.actorScale;
+ const actorScale=DumiRules.actorScale*.8;
  const bossScale=1.1;
  const bossClass=/\b(glade-king|wreck-king|gorge-titan|factory-chief|ooze-queen|[a-z]+-lord)\b/;
  function entity(cls,u,v,size,url){
