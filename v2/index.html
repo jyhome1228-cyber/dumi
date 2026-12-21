@@ -835,7 +835,7 @@ function afterBattle(){
  document.body.append(b)
 }
 function paintAlly(){
- if(!ally||t%25>=ally.duration||!allyImage.naturalWidth)return
+ if(!ally||t%ally.period>=ally.duration||!allyImage.naturalWidth)return
  const x=p.x-58*.8*p.dir,y=p.y-64*.8+3.2*Math.sin(t*4),w=65*.8*allyImage.naturalWidth/allyImage.naturalHeight
  c.save()
  c.shadowColor=ally.lv>=10?'#ffce54':ally.lv>=7?'#cc91ff':'#7affd3';c.shadowBlur=ally.lv>=3?18:0
@@ -845,12 +845,12 @@ function paintAlly(){
  c.restore()
 }
 function aid(){
- if(!ally||t%25>=ally.duration||t<allyAt)return
+ if(!ally||t%ally.period>=ally.duration||t<allyAt)return
  const dist=e=>Math.hypot(e.x-p.x,e.y-p.y)
  const enemy=foes.filter(e=>eligible(e)&&dist(e)<420).sort((a,b)=>dist(a)-dist(b))[0]
  if(!enemy)return
- allyAt=t+1.6;beam={at:t,x:enemy.x,y:enemy.y-40}
- hitFoe(enemy,(ally.boss?16:12)*ally.scale,true)
+ allyAt=t+ally.interval;beam={at:t,x:enemy.x,y:enemy.y-40}
+ hitFoe(enemy,ally.damage,true)
 }
 const prizeImages=new Map();const scrollDropImage=new Image();scrollDropImage.src='/assets/item-art/scroll.webp';
 function drawPrize(o,x,y){
@@ -3177,7 +3177,7 @@ function visitTick(){
   return
  }
  const w=visit
- if(!elderVisit&&w.boss.hp<=0){beginWinterReward(w);return}
+ if(!elderVisit&&w.boss.hp<=0){if(!reduced&&t-(w.boss.fell??t)<1.25)return;beginWinterReward(w);return}
  if(sanctuary){
   if(w.killed===30&&!w.awake){
    w.awake=true;parent.DumiAudio?.setEncounter?.('duel-boss');parent.DumiAudio?.play('duel-awaken');w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
@@ -3392,14 +3392,16 @@ function groveSprite(im,w,h){
 }
 function visitorWidth(k){return k===3?sanctuary?Math.min(540,H*.74,Math.max(380,W*.68)):Math.min(390,H*.60,Math.max(260,W*.58)):elderVisit?86*.8:Math.min(69,W*.22)}
 function visitDraw(e){
- if(!e.hp&&elderVisit&&!sanctuary&&e.visit===3){
-  const im=visitArt[3],w=visitorWidth(3),h=w*im.height/im.width,age=Math.max(0,t-(e.fell??t)),q=reduced?1:clamp(age/1.15,0,1);
-  const ease=1-(1-q)**3;
-  oval(e.x,e.y-2,w*.36,7,'#051e1a70');
-  c.save();c.translate(e.x,e.y);c.scale(-e.dir,1);c.rotate(-.27*ease);c.scale(1+.13*ease,1-.32*ease);
-  c.globalAlpha=1-.24*ease;c.filter='brightness('+(1-.29*ease)+') saturate('+(1-.32*ease)+')';
-  c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore();
-  if(!reduced&&age<1.5){c.save();c.globalAlpha=(1-age/1.5)*.65;for(let j=0;j<14;j++){const a=j*2.399,rr=age*82;oval(e.x+Math.cos(a)*rr,e.y-20-Math.sin(a)*rr-age*30,5,3,j%2?'#b5d276':'#b79058')}c.restore()}
+ if(!e.hp&&!sanctuary&&e.visit===3){
+  const im=visitArt[3],w=visitorWidth(3);
+  if(!im?.width)return;
+  const h=w*im.height/im.width,age=Math.max(0,t-(e.fell??t)),q=reduced?1:clamp(age/1.25,0,1);
+  if(q>=1)return;
+  const ease=q*q*(3-2*q);
+  c.save();c.globalAlpha=1-q;oval(e.x,e.y-2,w*.36,7,'#051e1a70');c.restore();
+  c.save();c.beginPath();c.rect(e.x-w,e.y-h-5,w*2,h+5);c.clip();
+  c.translate(e.x,e.y+h*ease);c.scale(-e.dir,1);
+  c.globalAlpha=1-q*q;c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore();
   return;
  }
  if(!e.hp||hiddenScene&&(hiddenScene.win||hiddenScene.age<1.65))return
@@ -3466,6 +3468,7 @@ function step(dt){
   rushHits.delete(e);retiring.delete(e)
  }
  visitTick()
+ if(visit&&!elderVisit&&!visit.boss.hp&&!visit.rewardBurst&&!paused){t+=dt;return}
  if(paused||hiddenScene||visit?.rewardBurst||visit?.elderClear)return
  if(!visit)updateScore()
  skillTick(dt)

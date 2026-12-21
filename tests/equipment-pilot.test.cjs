@@ -72,3 +72,14 @@ test('all maps final clear grants matching stones and only hunting/failed runs g
   }
  }
 });
+test('all 41 equipment rates drop to 30% on the attempt to +7 and above',()=>{
+ for(const o of gear.rows)for(let lv=0;lv<10;lv++){
+  const a={...r(),bp:100000,gearOwned:{[o.id]:true},gearRanks:{[o.id]:lv}};
+  const chance=lv<6?.5:.3,q=gear.forgeQuote(a,o.id);
+  assert.equal(q.rate,chance*100);
+  const failure=gear.forge(a,o.id,()=>chance);
+  assert.equal(failure.rank,lv);assert.equal(failure.next.bp,a.bp-q.fee);
+  assert.equal(failure.next.fieldBag[q.stoneId],a.fieldBag[q.stoneId]-1);
+  assert.equal(gear.forge(a,o.id,()=>chance-.00001).rank,lv+1);
+ }
+});

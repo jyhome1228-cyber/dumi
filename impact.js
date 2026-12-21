@@ -45,17 +45,22 @@ window.DumiImpact=(()=>{
   }
   return a
  }
+ function summonStats(boss,rank,level){
+  const lv=Math.max(0,Math.min(10,Math.trunc(Number(rank)||0))),scale=lv===10?1.6:1+.05*lv;
+  const base=(boss?16:12)*(level>=60?4:level>=40?3:level>=20?2:1);
+  return {lv,scale,bonus:lv===10?60:lv*5,damage:Math.round(base*scale),duration:10+(lv>=9?2:lv>=5?1:0),period:25,interval:1.6};
+ }
  function companion(){
   const m=list().find(x=>x.key===records.impactPartner)
   if(!m)return null
   const lv=records.impactRanks?.[m.key]||0
-  return {...m,lv,scale:lv===10?1.6:1+.05*lv,duration:10+(lv>=9?2:lv>=5?1:0)}
+  return {...m,...summonStats(m.boss,lv,DumiRecords.journey(records).level)}
  }
  function cost(m,lv){return DumiRecords.impactBP(m.boss,lv)}
  function open(){
   if(mode!=='ready'||document.getElementById('impactForge'))return
   const d=document.createElement('dialog');d.id='impactForge'
-  const all=list();let m=null,k=null,busy=false,result=null
+  const all=list();let m=all.find(x=>x.key===records.impactPartner)||null,k=null,busy=false,result=null
   d.innerHTML=`<style>
   #impactForge{box-sizing:border-box;width:min(890px,96vw);max-height:94dvh;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#225c52,#092b29 74%);color:#fff2cc;border:2px solid #cda961;border-radius:19px;padding:18px;font:600 14px/1.55 system-ui;color-scheme:dark}
   #impactForge::backdrop{background:#031813bd;backdrop-filter:blur(5px)}
@@ -155,8 +160,16 @@ window.DumiImpact=(()=>{
   @keyframes impactRays{from{transform:rotate(-22deg) scale(.7);opacity:0}to{transform:rotate(18deg) scale(1);opacity:1}}
   @media(max-width:520px),(max-height:510px){#impactForge{padding:12px}#impactForge .layout{gap:8px 14px;margin:10px 0}#impactForge .slot{padding:7px}#impactForge .ring{width:84px}#impactForge .forge-metrics{gap:5px}#impactForge .forge-metrics>div{padding:8px 6px}#impactForge .forge-metrics b{font-size:13px}#impactForge .forge-metrics small{font-size:11px}#impactResult{padding:14px}#impactResult .result-art{margin:8px 0;height:clamp(86px,26vmin,138px)}#impactResult .result-values>div{padding:7px}#impactResult .result-values b{font-size:15px}}
   @media(max-height:510px) and (min-width:540px){#impactResult[open]{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;width:min(570px,94vw);padding:12px}#impactResult .result-title{grid-column:1/-1;font-size:22px}#impactResult .result-art{grid-row:2/5;height:auto;min-height:108px;margin:0}#impactResult .result-art:before{width:88px}#impactResult .result-art img{width:100%;height:108px}#impactResult .result-name,#impactResult .result-spent,#impactResult .result-note{margin:0}#impactResult .result-values{gap:6px}#impactResult .result-spent{padding:4px 0}#impactResult .result-note,#impactResult .result-close{grid-column:1/-1}#impactResult .result-close{min-height:40px}}
+  html body #impactResult[open] .result-art{height:clamp(120px,26vmin,190px);min-height:0;background:radial-gradient(ellipse,#3f7151,#0a2825 76%)}
+  html body #impactResult[open] .result-art img{position:absolute!important;inset:0!important;box-sizing:border-box;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;max-width:100%!important;padding:7px;object-fit:contain!important}
+  #impactResult .result-values>div{min-width:0;background:#082b27;color:#fff0cc}
+  #impactResult .result-equip{width:100%;min-height:44px;margin:0 0 10px;border:1px solid #a9c5a2;border-radius:8px;background:#255749;color:#f8edc3;font:inherit;font-weight:750;cursor:pointer}
+  #impactResult .result-equip[hidden]{display:none!important}
+  #impactForge .summon-explain{color:#bfe6d4;text-align:center}
+  @media(max-width:520px){#impactForge .forge-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-height:510px) and (min-width:540px){html body #impactResult[open] .result-art{height:auto;min-height:112px}#impactResult .result-equip{grid-column:1/-1;margin-bottom:0}}
   @media(prefers-reduced-motion:reduce){#impactResult,#impactResult .result-art img,#impactResult .result-art:after,#impactForge.busy .ring:before{animation:none!important}}
-  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화할 때 도안 1장과 BP를 사용해요. 실패해도 강화 단계는 유지돼요.</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 몬스터는 25초마다 10초간 함께 싸워요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
+  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화할 때 도안 1장과 BP를 사용해요. 실패해도 강화 단계는 유지돼요.</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 몬스터는 일반 던전에서 25초마다 10초간 함께 싸워요. 소환 공격은 플레이어 기본 공격 및 수호자 궁극기와 별개이며, 모험 레벨과 강화 단계에 따라 피해량이 증가해요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
   const el=q=>d.querySelector(q)
   function save(delta){
    if(window.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,{...records,...delta}))return false
@@ -200,22 +213,27 @@ window.DumiImpact=(()=>{
    })
    render();d.scrollTop=0;el('.tools button').focus()
   }
-  const atk=n=>n>=10?60:n*5
+  const stats=(mon,n)=>summonStats(mon.boss,n,DumiRecords.journey(records).level)
+  const change=(a,b,suffix='')=>a+suffix+(a===b?'':' → '+b+suffix)
   function showResult(mon,rate,lv,price,win){
    if(!d.open)return
    result=document.createElement('dialog');result.id='impactResult';result.dataset.result=win?'success':'failure';result.setAttribute('aria-labelledby','impactResultTitle')
    const after=lv+Number(win)
-   result.innerHTML='<h2 class="result-title" id="impactResultTitle"></h2><div class="result-art"><img alt=""></div><h3 class="result-name"></h3><div class="result-values"><div><small>강화 단계</small><b data-rank></b></div><div><small>소환 공격력 보너스</small><b data-attack></b></div></div><div class="result-spent"><span data-plan></span><b data-bp></b></div><p class="result-note"></p><button type="button" class="result-close" autofocus>확인</button>'
+   result.innerHTML='<h2 class="result-title" id="impactResultTitle"></h2><div class="result-art"><img alt=""></div><h3 class="result-name"></h3><div class="result-values"><div><small>강화 단계</small><b data-rank></b></div><div><small>공격력 보너스</small><b data-attack></b></div><div><small>1회 기본 피해량</small><b data-damage></b></div><div><small>소환 지속 시간</small><b data-duration></b></div></div><div class="result-spent"><span data-plan></span><b data-bp></b></div><p class="result-note" role="status"></p><button type="button" class="result-equip">전투 소환 지정</button><button type="button" class="result-close" autofocus>확인</button>'
    const q=sel=>result.querySelector(sel)
    q('.result-title').textContent=win?'강화 성공!':'강화 실패'
    q('.result-art img').src=mon.art;q('.result-name').textContent=mon.name
    q('[data-rank]').textContent='+'+lv+' → +'+after
-   q('[data-attack]').textContent='+'+atk(lv)+'% → +'+atk(after)+'%'
+   const beforeStats=stats(mon,lv),afterStats=stats(mon,after)
+   q('[data-attack]').textContent=change('+'+beforeStats.bonus,'+'+afterStats.bonus,'%')
+   q('[data-damage]').textContent=change(beforeStats.damage,afterStats.damage)
+   q('[data-duration]').textContent=change(beforeStats.duration,afterStats.duration,'초')
    q('[data-plan]').textContent=grade(rate)+' 1장 사용'
    q('[data-bp]').textContent='−'+price.toLocaleString('ko-KR')+' BP'
-   q('.result-note').textContent=win?'강화 단계와 소환 공격력이 적용되었어요.':'기존 강화 단계는 유지되었어요.'
+   const status=(error='')=>{const active=records.impactPartner===mon.key;q('.result-note').textContent=(error?error+' · ':'')+(win?'강화 완료':'강화 단계 유지')+' · '+(active?'소환 지정됨 · 다음 던전 전투에 적용':'미지정 · 전투 소환 지정 시 적용')+' · 피해량은 적 방어 적용 전 기준';q('.result-equip').hidden=active};status()
+   q('.result-equip').onclick=()=>{if(save({impactPartner:mon.key})){draw('전투 소환 지정 완료');status()}else status('저장 실패')}
    const modal=result
-   modal.querySelector('button').onclick=()=>modal.close()
+   modal.querySelector('.result-close').onclick=()=>modal.close()
    modal.onkeydown=e=>e.stopPropagation()
    modal.onclose=()=>{modal.remove();result=null;if(d.open){const next=el('.gold');(next&&!next.disabled?next:el('.plan'))?.focus({preventScroll:true})}}
    document.body.append(modal);modal.showModal()
@@ -247,8 +265,9 @@ window.DumiImpact=(()=>{
      k+=20;draw('도안 합성 완료 · 새 도안을 넣었어요.')
     }};el('.plans').append(b)
    }else el('.plans').insertAdjacentHTML('beforeend','<small>'+(k?'최상급 도안':'같은 도안 5장으로 상위 도안 합성')+'</small>')
-   const rank=m?'+'+lv+(lv<10?' → +'+(lv+1):''):'—',attack=m?'+'+atk(lv)+'%'+(lv<10?' → +'+atk(lv+1)+'%':''):'—'
-   el('.focus').innerHTML='<div class="forge-metrics"><div><small>강화 단계</small><b>'+rank+'</b></div><div><small>소환 공격력</small><b>'+attack+'</b></div><div><small>성공 확률</small><b>'+ (k?k+'%':'도안 선택')+'</b></div></div><button class="gold" disabled>강화하기</button>' 
+   const a=m?stats(m,lv):null,b=m?stats(m,Math.min(10,lv+1)):null;
+   const rank=m?change('+'+lv,'+'+b.lv):'—',attack=m?change('+'+a.bonus,'+'+b.bonus,'%'):'—'
+   el('.focus').innerHTML='<div class="forge-metrics"><div><small>강화 단계</small><b>'+rank+'</b></div><div><small>공격력 보너스</small><b>'+attack+'</b></div><div><small>1회 기본 피해량</small><b>'+(m?change(a.damage,b.damage):'—')+'</b></div><div><small>소환 지속 시간</small><b>'+(m?change(a.duration,b.duration,'초'):'—')+'</b></div><div><small>성공 확률</small><b>'+ (k?k+'%':'도안 선택')+'</b></div><div><small>전투 소환</small><b>'+(equipped?'지정됨':'미지정')+'</b></div></div><small class="summon-explain">Lv.'+DumiRecords.journey(records).level+' 기준 · 25초 주기 / 1.6초당 공격 1회 · 적 방어 적용 전 피해량</small><button class="gold" disabled>강화하기</button>'
    if(m){
     const btn=el('.gold')
     btn.textContent=lv>=10?'최대 강화':(records.bp<price?'BP 부족':'강화 시도')+' · '+price.toLocaleString()+' BP'
@@ -280,5 +299,5 @@ window.DumiImpact=(()=>{
   const art=DumiGuardians.materialArt(id);
   return art?'/'+art:'/assets/item-art/gem-1.webp'
  }
- return {icon,inventory,take,material:id=>DumiGuardians.info(records,id)?.material||"수호자 조각",open,roll,settle,companion,colors,rates,cost}
+ return {icon,inventory,take,material:id=>DumiGuardians.info(records,id)?.material||"수호자 조각",open,roll,settle,companion,summonStats,colors,rates,cost}
 })()
