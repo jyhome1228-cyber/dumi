@@ -8,6 +8,8 @@ on:
       - 'game.js'
       - 'v2/index.html'
       - 'village.js'
+      - 'outcome.css'
+      - 'mobile-finish.css'
       - 'regions.js'
       - 'records.js'
       - 'game/index.html'
@@ -39,6 +41,13 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
+      - name: Mobile quest and career regression
+        if: matrix.start == 0
+        continue-on-error: true
+        env:
+          QA_UI_ONLY: '1'
+          QA_SCREENSHOTS: '1'
+        run: node qa/forest-browser-qa.cjs
       - name: Play original game with isolated QA profile
         env:
           QA_START: ${{ matrix.start }}

@@ -153,4 +153,26 @@ html body #game #overlay #dialog.stage-panel.atlas-compact .atlas .isles button[
   grid-auto-rows:clamp(100px,38dvh,155px)!important;
  }
 }
+
+/* Bound real mobile records/hero popups to the area below the measured header. */
+html body.touch-device #game.map-lobby-context #overlay:not(.splash):has(#dialog.records-panel){
+ padding:8px max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important;
+ align-items:center!important;min-height:0!important;overflow:hidden!important;touch-action:pan-y!important;
+}
+html body.touch-device #game.map-lobby-context #overlay #dialog.records-panel{
+ box-sizing:border-box!important;max-height:100%!important;min-height:0!important;min-width:0!important;
+ flex:0 1 auto!important;align-self:center!important;overflow-y:auto!important;overflow-x:hidden!important;
+ touch-action:pan-y!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+}
+html body.touch-device #game.map-lobby-context #overlay #dialog.records-panel:has(#heroLedger){height:auto!important}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right{
+ touch-action:pan-x!important;overscroll-behavior-inline:contain;
+}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>header .best-stat{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;flex:0 0 auto!important;min-width:46px!important;height:38px!important;
+ gap:3px!important;padding:3px 5px!important;border:1px solid #8a9e76!important;border-radius:7px!important;
+ font-size:10px!important;line-height:1!important;white-space:nowrap!important;background:#12382f!important;
+}
+html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>header .best-stat b{font-size:13px!important;line-height:1!important}
 }

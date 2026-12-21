@@ -18,14 +18,14 @@ async function run(browser,origin,n,scenario,device){
  const mobile=device==='mobile',wantFail=scenario==='failure',route=scenario==='hunt'?'hunt':'boss',grade=wantFail?'legend':'easy';
  const viewport=mobile?{width:844,height:390}:{width:1365,height:900};
  const cx=await browser.newContext({viewport,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference',userAgent:mobile?'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36':undefined});
- const errors=[],missing=new Set(),external=new Set(),result={stage:n,scenario,device,grade,route,status:'ERROR'};
+ const errors=[],missing=new Set(),external=new Set(),result={stage:n,scenario,device,grade,route,profile:wantFail?'QA-LV1-FAIL':'QA-LV60',status:'ERROR'};
  let pg;
  try{
   await cx.route('**/*',r=>{const u=r.request().url();if(u.startsWith(origin+'/'))return r.continue();external.add(new URL(u).hostname);return r.abort()});
   await cx.addInitScript(({n,wantFail,grade})=>{
    if(location.pathname!=='/game/')return;
    const key='dumi-adventure-records-v1';
-   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:wantFail?0:59*330000,levelStats:wantFail?{}:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:n,selectedDifficulty:grade,bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',huntTimes:{[n+'-easy']:100}}));
+   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:wantFail?0:59*330000,levelStats:wantFail?{}:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:n,selectedDifficulty:grade,bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:wantFail?0:3,careerNoticeSeen:wantFail?0:3,huntTimes:{[n+'-easy']:100}}));
   },{n,wantFail,grade});
   pg=await cx.newPage();
   pg.on('pageerror',e=>errors.push(e.message));
@@ -56,7 +56,7 @@ async function run(browser,origin,n,scenario,device){
   await pg.evaluate(()=>{if(window.__qaRandom){Math.random=window.__qaRandom;delete window.__qaRandom}});
   const field=pg.frameLocator('iframe[src*="v2/index.html"]');
   result.entry=await f.evaluate(()=>({stage:routeId,huntOnly,grade:difficulty,level:heroLv,hp:p.hp,mobs:foes.length,finalHP:finalBoss.hp,midHP:mid.hp,mobileBattle,canvas:[canvas.width,canvas.height],assetDimensions:art.map(img=>img?[img.naturalWidth||img.width,img.naturalHeight||img.height]:null),requiredArt:[0,1,2,3,4,5,8].every(i=>art[i]&&(art[i].naturalWidth||art[i].width)>0),viewport:{width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth}}));
-  if(result.entry.stage!==n||result.entry.huntOnly!==(route==='hunt')||result.entry.mobileBattle!==mobile||!result.entry.requiredArt)throw Error('entry stage, route, device or required artwork mismatch');
+  if(result.entry.stage!==n||result.entry.huntOnly!==(route==='hunt')||result.entry.mobileBattle!==mobile||result.entry.level!==(wantFail?1:60)||!result.entry.requiredArt)throw Error('entry stage, route, device or required artwork mismatch');
   if(mobile){
    await pg.setViewportSize({width:390,height:844});
    await pg.waitForTimeout(250);
@@ -112,15 +112,44 @@ async function run(browser,origin,n,scenario,device){
   await pg.waitForFunction(()=>mode==='ready',null,{timeout:8000});
   result.returned=true;
   if(!result.returned)result.status='CHECK';
- }catch(e){result.error=e.message.slice(0,400);if(pg&&process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'-error.png')}).catch(()=>{})}}
+ }catch(e){result.error=e.message.slice(0,400);if(pg)result.diagnostic=await pg.evaluate(()=>({mode:typeof mode==='undefined'?null:mode,entered:window.DumiSave?.hasEntered(),town:window.__dumiTownEntered,arriving:window.__dumiTownArriving,dialogs:[...document.querySelectorAll('dialog[open]')].map(x=>x.id),level:typeof records!=='undefined'?DumiRecords.journey(records).level:null})).catch(()=>null);if(pg&&process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'-error.png')}).catch(()=>{})}}
  finally{result.errors=errors;result.missing=[...missing];result.externalBlocked=[...external];write(result);await cx.close()}
  return result;
+}
+async function mobileUI(browser,origin){
+ const result={scenario:'mobile-ui-regression',device:'mobile',profile:'QA-RECEIPT',status:'ERROR'};
+ const cx=await browser.newContext({viewport:{width:360,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
+ let pg;
+ try{
+  await cx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  await cx.addInitScript(()=>{if(location.pathname==='/game/'&&!localStorage.getItem('dumi-adventure-records-v1'))localStorage.setItem('dumi-adventure-records-v1',JSON.stringify({version:1,journeyXP:0,bp:10000,firstForestQuest:'done',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,forestStarterSaved:true,clearedStages:1}))});
+  pg=await cx.newPage();await pg.goto(origin+'/game/',{waitUntil:'domcontentloaded'});
+  await pg.locator('#accountGuest').click({timeout:20000});
+  await pg.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
+  const dialog=pg.locator('.localTalk.quests[open]'),next=dialog.getByRole('button',{name:'보상 받기',exact:true});
+  await next.click({timeout:18000});
+  await dialog.getByText('첫 퀘스트 완료!',{exact:true}).waitFor();
+  result.receipt=await dialog.evaluate(d=>({width:d.clientWidth,scrollWidth:d.scrollWidth,height:d.clientHeight,scrollHeight:d.scrollHeight,touch:getComputedStyle(d).touchAction,gifts:[...d.querySelectorAll('.startGift')].map(g=>{const small=g.querySelector('small').getBoundingClientRect(),b=g.querySelector('b').getBoundingClientRect();return {separate:small.bottom<=b.top+1,label:g.querySelector('small').textContent,value:g.querySelector('b').textContent}})}));
+  const cdp=await cx.newCDPSession(pg),box=await dialog.boundingBox();const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height*.75);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for(let i=1;i<=12;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*12}]});await pg.waitForTimeout(20)}
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pg.waitForTimeout(300);
+  result.receipt.scrollTop=await dialog.evaluate(d=>d.scrollTop);
+  if(process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots','mobile-first-quest.png')})}
+  await dialog.locator('[data-later]').click();
+  await pg.evaluate(()=>openRecords('collection'));
+  await pg.locator('#heroLedger').waitFor({state:'visible'});
+  result.career=await pg.evaluate(()=>{const d=document.querySelector('#dialog'),head=document.querySelector('body>header'),key=[...d.querySelectorAll('.career-skills kbd')].find(x=>x.textContent.trim()==='자동');if(!key)throw Error('automatic skill badge missing');const r=document.createRange();r.selectNodeContents(key);let t=r.getBoundingClientRect(),b=key.getBoundingClientRect();return {top:d.getBoundingClientRect().top,headerBottom:head.getBoundingClientRect().bottom,bottom:d.getBoundingClientRect().bottom,viewport:innerHeight,keyInside:t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1,nowrap:getComputedStyle(key).whiteSpace,scrollHeight:d.scrollHeight,height:d.clientHeight,scrollWidth:d.scrollWidth,width:d.clientWidth}});
+  if(process.env.QA_SCREENSHOTS==='1')await pg.screenshot({path:path.join(root,'qa-screenshots','mobile-career.png')});
+  result.status=result.receipt.gifts.length===2&&result.receipt.gifts.every(x=>x.separate)&&result.receipt.scrollWidth<=result.receipt.width+2&&(result.receipt.scrollHeight<=result.receipt.height+2||result.receipt.scrollTop>0)&&result.career.top>=result.career.headerBottom-2&&result.career.bottom<=result.career.viewport+2&&result.career.keyInside&&result.career.nowrap==='nowrap'&&result.career.scrollWidth<=result.career.width+2?'PASS':'CHECK';
+ }catch(e){result.error=e.message.slice(0,400)}finally{write(result);await cx.close()}return result
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM||undefined,args:['--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  let bad=0;
  try{
+  if(process.env.QA_UI_ONLY==='1'){const ui=await mobileUI(browser,origin);if(ui.status!=='PASS')process.exitCode=1;return}
   const start=Number(process.env.QA_START||0),end=Number(process.env.QA_END||40);
   const patterns=(process.env.QA_CASES||'hunt:desktop,boss:desktop,boss:mobile,failure:mobile').split(',').map(s=>s.split(':'));
   for(let n=start;n<=end;n++)for(const [scenario,device] of patterns){const result=await run(browser,origin,n,scenario,device);if(result.status!=='PASS')bad++}
