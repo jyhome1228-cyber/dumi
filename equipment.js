@@ -104,7 +104,7 @@
   if(kind==='final')return [[o.material,g+2]];
   if(kind!=='mob')return [];
   const loot=[];if(random()<[.08,.12,.16][g])loot.push([o.material,1]);
-  if(random()<[.03,.05,.07][g])loot.push([random()<.5?'atk1':'def1',1]);return loot
+  if(random()<[.06,.09,.12][g])loot.push([random()<.5?'atk1':'def1',1]);return loot
  }
  function settle(r,n,difficulty,{loot={},kills=0,result,hunting=false},random=Math.random){
   const o=forStage(n),g=Object.hasOwn(grade,difficulty)?grade[difficulty]:undefined;if(!o||g===undefined||!['cleared','dead'].includes(result)||!Number.isInteger(kills)||kills<0||kills>10000)return {next:r,items:[]};
@@ -114,6 +114,9 @@
    if(Number.isInteger(amount)&&amount>0&&amount<=limit){const added=add(next,id,amount);if(added)items.push({id,got:added})}
   }
   if(result==='cleared'&&!hunting){
+   // Guaranteed matching basic stones at the final boss; resources, not more BP.
+   const stone=o.slot==='weapon'||o.slot==='attack'?'atk1':'def1',stones=add(next,stone,g+1);
+   if(stones)items.push({id:stone,got:stones});
    const p=progress(r,n)+steps[g];
    if(p>=10||random()<dropRates[g]){
     next.gearPity[n]=0;if(owned(next,o.id)){const added=add(next,o.material,3);if(added)items.push({id:o.material,got:added,duplicate:o.name})}
@@ -128,11 +131,11 @@
  }
  function displayItems(items){const result=new Map();for(const x of items){const id=x.gear||x.id,key=x.gear?'gear:'+id:id,meta=itemInfo(id),prev=result.get(key);if(prev){prev.got+=x.got;if(x.duplicate)prev.name=meta.name+' · 중복 장비 분해'}else result.set(key,{...meta,got:x.got,...(x.duplicate?{name:meta.name+' · '+x.duplicate+' 분해'}:{})})}return [...result.values()]}
  function inv(r){const ids=new Set([...rows.map(x=>x.material),...Array.from({length:5},(_,i)=>'atk'+(i+1)),...Array.from({length:5},(_,i)=>'def'+(i+1))]);return [...ids].map(id=>{const n=count(r,id),meta=itemInfo(id);return {i:id,n,...meta,group:'강화',desc:id.startsWith('drop')?'장비 제작 및 강화 재료':'공격·방어 장비 강화석 · '+id.slice(-1)+'점'}}).filter(x=>x.n)}
- function open(){
+ function open(initialId){
   if(typeof mode==='undefined'||mode!=='ready'||runOpen||root.DumiSave?.isBusy()||document.querySelector('#du-equipment'))return;
   const box=document.createElement('dialog');box.id='du-equipment';box.setAttribute('aria-label','장비 및 강화');
   box.innerHTML='<header><div><h2>장비</h2><span class="eq-bp"></span></div><button type="button" data-close aria-label="닫기">×</button></header><main><section class="eq-slots" aria-label="장착 장비"></section><section class="eq-set"></section><div class="eq-heading"><strong>지역별 장비</strong><nav id="eq-region" aria-label="장비 지역"></nav><button type="button" class="eq-owned" aria-pressed="false">보유만</button><span class="eq-count"></span></div><div class="eq-grid"></div><section class="eq-detail" aria-live="polite"></section><div class="eq-old"></div></main><footer role="status"></footer>';
-  document.body.append(box);const $=s=>box.querySelector(s),fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2});let selected=rows[0].id,region=0,ownedOnly=false;
+  document.body.append(box);const $=s=>box.querySelector(s),fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2});const initial=find(initialId)||rows[0];let selected=initial.id,region=initial.region,ownedOnly=false;
   function commit(next,msg){if(!next||runOpen||mode!=='ready'||root.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,next)){render('저장 상태 또는 재료를 확인하세요.');return false}Object.assign(records,next);showBPBalance();render(msg);return true}
   function button(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;return b}
   function tile(o,slot){const b=button('',()=>{selected=o.id;render();$('.eq-detail').scrollIntoView({block:'nearest'})});b.className='eq-card';b.dataset.gearId=o.id;b.setAttribute('aria-pressed',String(selected===o.id));b.classList.toggle('unowned',!owned(records,o.id));b.innerHTML='<img src="'+o.art+'" alt=""><small>'+slot+'</small><strong>'+o.name+'</strong><span>'+(owned(records,o.id)?(records.gearSlots?.[o.slot]===o.id?'장착 · ':'')+'+'+rank(records,o.id):'미획득')+'</span>';return b}

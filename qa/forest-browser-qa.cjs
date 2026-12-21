@@ -97,9 +97,9 @@ async function run(browser,origin,n,scenario,device){
   const panel=pg.locator('.result-scroll[aria-label="Dungeon results"]');
   await panel.waitFor({state:'visible',timeout:12000});
   const h=panel.locator('h1');result.resultTitle=await h.innerText();
-  const skip=panel.getByRole('button',{name:'Skip',exact:true});
-  if(await skip.isVisible()){try{await skip.click({timeout:1500})}catch(e){if(await skip.isVisible())throw e}}
-  await pg.waitForTimeout(200);
+  // The animated Skip button may disappear between visibility check and click.
+  await panel.evaluate(p=>{const skip=p.querySelector('.fn-skip');if(skip&&!skip.hidden&&!skip.disabled)skip.click()});
+  await pg.waitForFunction(()=>!resultBalanceHold,null,{timeout:15000});
   result.summary=await panel.innerText();
   if(process.env.QA_GRADE==='normal'&&scenario==='boss'){result.gear=await pg.evaluate(()=>({rewards:state.gearRewards,pity:records.gearPity?.[state.mapStage],owned:records.gearOwned}));if(!result.gear.rewards?.length||(!result.gear.pity&&!result.gear.rewards.some(x=>x.gear||x.duplicate)))throw Error('equipment loot/pity missing');}
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));

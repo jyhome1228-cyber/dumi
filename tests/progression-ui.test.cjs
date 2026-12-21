@@ -26,8 +26,12 @@ test('arrival waits for actual auth or guest entry before showing, and blocks ov
 test('monster summon uses only its own scroll; result links remain usable',()=>{
  const v=read('village.js'),g=read('game.js');
  assert.doesNotMatch(v,/summonPayment|payment-label|balance\(choice\)/);
- assert.match(v,/else\{if\(!\(a.tries>0\)\)return;a.tries--\}/);
- assert.match(v,/const ready=g\?g.pieces>=g.need:!!m&&a.tries>0/);
+ const economy=require('../economy.js');
+ const r={bp:1000,mobAlbum:{a:{tries:1},b:{tries:5}}};
+ const outcome=economy.summon(r,{id:'a'},{},()=>.99);
+ assert.equal(outcome.next.mobAlbum.a.tries,0);assert.equal(outcome.next.mobAlbum.b.tries,5);assert.equal(outcome.next.bp,1000);assert.equal(r.mobAlbum.a.tries,1);
+ assert.equal(economy.summon(outcome.next,{id:'a'},{},()=>0),null);
+ assert.match(v,/const ready=g\?!g.owned&&g.pieces>=g.need:!!m&&a.tries>0/);
  assert.match(v,/pool.filter\(m=>read\(m\).tries>0\)/);
  assert.match(g,/<details class="result-more">/);
  for(const id of ['dialogRecords','dialogCollection','dialogHelp','resultBossBook','resultNextStage'])assert.ok(g.includes('id="'+id+'"'));

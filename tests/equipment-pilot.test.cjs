@@ -63,3 +63,12 @@ test('legacy stat formula remains identical for all 12 IDs at every rank, mixed 
  const a={gearOwned:{'frost-wand':true,'cloud-compass':true,'steam-helmet':true,'power-necklace':true},gearSlots:{weapon:'frost-wand',relic:'cloud-compass',defense:'steam-helmet',attack:'power-necklace'}};
  assert.equal(gear.setStatus(a).pieces,2);assert.equal(gear.bonus(a,100).hp,25);assert.equal(gear.bonus(a,100).atk,13);assert.equal(gear.bonus(a,100).def,11);
 });
+test('all maps final clear grants matching stones and only hunting/failed runs get picked loot',()=>{
+ for(const o of gear.rows)for(const [d,amount] of [['easy',0],['normal',1],['hero',2],['legend',3]]){
+  const stone=o.slot==='weapon'||o.slot==='attack'?'atk1':'def1';
+  for(const [result,hunting,expected] of [['cleared',false,amount],['cleared',true,0],['dead',false,0],['abandoned',false,0]]){
+   const x=gear.settle({bp:1000,fieldBag:{}},o.stage,d,{loot:{},kills:39,result,hunting},()=>.99);
+   assert.equal(x.next.fieldBag[stone]||0,expected);assert.equal(x.next.bp,1000);
+  }
+ }
+});

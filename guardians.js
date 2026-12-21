@@ -104,15 +104,15 @@ const DumiGuardians=(()=>{
   const g=current(r);
   return '<div class="guardian-banner ultimate-banner">'+(g?DumiSkillIcons.markup(g.id)+'<div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
- const resultText=g=>g.outcome==='duplicate'&&g.duplicateBP!=null?DumiGrowth.duplicateText(g.duplicateBP):g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
+ const resultText=g=>g.outcome==='duplicate'&&g.duplicatePieces!=null?'중복 · '+g.material+' +'+g.duplicatePieces:g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집',soul:'격파 보상 · 영혼 조각 +1'};
  function bondPanel(g,hidden=false,book=false){
-  const exchange=g.pieces>=g.need,prize=g.owned?'50,000 BP':g.name;
+  const exchange=!g.owned&&g.pieces>=g.need,prize=g.name;
   const hint=exchange?g.material+' '+g.need+'개로 '+prize+' 확정':(g.attempts?'이전 수집 기회 · ':'클리어 시 ')+ '합류 3% · 전리품 2% · 미획득 95%';
-  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+(g.owned?'50,000 BP 교환':'확정 소환'):'남은 획득 기회 사용'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
+  const draw=exchange||g.attempts?'<button class="primary" data-bond="'+g.id+'" data-exchange="'+exchange+'">'+(exchange?''+g.material+' '+g.need+'개 · '+'확정 소환':'남은 획득 기회 사용'+(g.attempts>1?' ('+g.attempts+'회)':''))+'</button>':'';
   if(book&&g.owned){
    const max=g.level>=10;
-   const retry=g.attempts?'<details style="grid-column:1/-1;color:#bddbd0;font-size:12px;line-height:1.5"><summary>이전 획득 기회 '+g.attempts+'회</summary><p>이전 플레이에서 남은 보스 획득 기회예요. 강화와는 별개이며, 중복 획득 시 BP를 받습니다.</p><button type="button" data-bond="'+g.id+'" data-exchange="false">남은 획득 기회 사용</button></details>':'';
+   const retry=g.attempts?'<details style="grid-column:1/-1;color:#bddbd0;font-size:12px;line-height:1.5"><summary>이전 획득 기회 '+g.attempts+'회</summary><p>이전 플레이에서 남은 보스 획득 기회예요. 강화와는 별개이며, 중복 획득 시 해당 수호자의 전리품 2개를 받습니다.</p><button type="button" data-bond="'+g.id+'" data-exchange="false">남은 획득 기회 사용</button></details>':'';
    return '<div class="guardian-reward bond-box" data-book="true"><div class="relic-line"><small>보스 강화 · Lv.'+g.level+' / 10</small><b>'+g.material+' '+g.pieces+'개</b></div><progress max="10" value="'+Math.min(10,g.level)+'" aria-label="수호자 레벨"></progress>'+(max?'<div class="relic-rate">최대 강화 완료 · 수집 효과 ×4</div>':upgradePreview(g)+'<button type="button" data-level-boss="'+g.id+'" '+(g.pieces?'':'disabled')+'>'+(g.pieces?'강화하기 · '+g.material+' 1개':'재료 부족 · '+g.material+' 1개 필요')+'</button>')+'<small role="status" aria-live="polite"></small>'+retry+'</div>'
   }
   if(book)return '<div class="guardian-reward bond-box" data-book="true" data-hidden="false"><div class="relic-line"><small><img class="material-mini" src="'+g.materialArt+'" alt="">'+g.material+'</small><b>'+g.pieces+' / '+g.need+'</b></div><progress max="'+g.need+'" value="'+g.pieces+'" aria-label="'+g.material+'"></progress><div class="relic-rate">'+(exchange?hint:'보스를 획득하면 궁극기와 수집 능력치가 해금돼요. 노멀 이상 · 합류 3% · 전리품 2% · 미획득 95%')+'</div>'+draw+'</div>'
@@ -129,11 +129,11 @@ const DumiGuardians=(()=>{
  function reveal(g,refresh,publish=()=>{},next=records){
   const d=document.createElement('dialog'),kind=g.outcome;
   const item=kind==='piece'||kind==='duplicate',miss=kind==='miss';
-  const note=kind==='duplicate'?'보유 '+next.bp.toLocaleString('ko-KR')+' BP · 기존 보스는 그대로 유지돼요.':
+  const note=kind==='duplicate'?g.material+' +'+(g.duplicatePieces||0)+' · 기존 보스와 강화는 그대로 유지돼요.':
    !item&&!miss?perk(g.id,g.level)+' · 소환하지 않아도 적용돼요.':
    g.pieces>=g.need?g.material+' '+g.need+'개를 모았어요. 이제 교환할 수 있어요!':
-   miss?'수호자와 전용 재료를 얻지 못했어요.':g.need+'개를 모으면 '+(g.owned?'50,000 BP로':'수호자로')+' 교환할 수 있어요.';
-  const loot=kind==='piece'?g.materialArt:rewardIcon('bp');
+   miss?'수호자와 전용 재료를 얻지 못했어요.':g.owned?'전리품으로 수호자를 강화해요.':g.need+'개를 모으면 수호자로 교환할 수 있어요.';
+  const loot=g.materialArt;
   const icon='<image href="'+loot+'" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>';
   d.className='guardian-draw';d.setAttribute('aria-label',g.name+' 수집 결과');
   d.innerHTML=`<small>${g.name}</small><div class="draw-light" aria-hidden="true">
@@ -496,7 +496,7 @@ const DumiGuardians=(()=>{
   const ids=Array.from(catalog.keys()).filter(id=>Number.isInteger(+id)),id=ids[Math.floor(random()*ids.length)];
   const g=info(r,id);
   if(g.hatched){
-   DumiGrowth.duplicateBP(r);
+   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],pieces:Math.min(999999,g.pieces+2)}};
    return 'duplicate:'+id
   }
   r.guardianRosterV2={...r.guardianRosterV2,[id]:{...r.guardianRosterV2?.[id],wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false}};

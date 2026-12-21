@@ -11,7 +11,7 @@ const DumiGrowth=(()=>{
   const awake=hatched&&xp===2800&&raw?.awake===true;
   const level=awake?30:hatched?1+Math.floor(xp/100):0;
   const form=level===30?'각성체':level>=20?'성체':level>=10?'성장기':level?'유년기':'알';
-  return {need:need(id),owned,egg,pieces,attempts,duplicateBP:raw?.duplicateBP,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
+  return {need:need(id),owned,egg,pieces,attempts,duplicatePieces:raw?.duplicatePieces,outcome:raw?.outcome,hatched,xp,bond,awake,level,form,legend:!!r.legendStageTimes?.[id]}
  }
  function drop(r,id,roll=Math.random()){
   const g=DumiGuardians.info(r,id);
@@ -19,24 +19,16 @@ const DumiGrowth=(()=>{
   const next=resolveCollect(r,id,roll,false,true);
   if(next)Object.assign(r,next)
  }
- function duplicateBP(r){
-  const before=clamp(r.bp,100000000);
-  r.bp=Math.min(100000000,before+50000);
-  return r.bp-before
- }
- function duplicateText(amount){
-  return amount?'중복 보스 · +'+amount.toLocaleString('ko-KR')+' BP':'중복 보스 · BP 보유 한도 도달'
- }
  function resolveCollect(r,id,roll,exchange,automatic=false){
   const g=DumiGuardians.info(r,id);
-  if(!g||(exchange?g.pieces<g.need:((!automatic&&!g.attempts)||!(roll>=0&&roll<1))))return null;
+  if(!g||(exchange?(g.owned||g.pieces<g.need):((!automatic&&!g.attempts)||!(roll>=0&&roll<1))))return null;
   const win=exchange||roll<.03,fragment=!automatic&&!win&&roll<.05;
   const entry={...r.guardianRosterV2?.[id],lastWin:g.wins,
    pieces:g.pieces+(exchange?-g.need:Number(fragment)),attempts:g.attempts-Number(!exchange&&!automatic),
    outcome:win?(g.owned?'duplicate':exchange?'complete':'friend'):fragment?'piece':'miss'};
   const copy={...r,guardianRosterV2:{...r.guardianRosterV2,[id]:entry}};
   if(win){
-   if(g.owned)entry.duplicateBP=duplicateBP(copy);
+   if(g.owned){entry.duplicatePieces=Math.min(2,999999-entry.pieces);entry.pieces+=entry.duplicatePieces;delete entry.duplicateBP;}
    else Object.assign(entry,{wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false})
   }
   return copy
@@ -82,5 +74,5 @@ const DumiGrowth=(()=>{
   return '<span class="growth-art" data-form="'+g.form+'" style="--aura:'+g.color+'">'+crest(g)+(g.hatched?'<img src="'+(g.art||'assets/crystal.webp')+'" alt="'+g.name+'">':'<i class="guardian-egg"></i>')+'</span>'
  }
 
- return {duplicateBP,duplicateText,need,read,drop,befriend,exchangeMaterials,multiplier,portrait,open,upgrade,decorate}
+ return {need,read,drop,befriend,exchangeMaterials,multiplier,portrait,open,upgrade,decorate}
 })();
