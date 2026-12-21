@@ -1127,7 +1127,7 @@ function runLootSummary(){
  if(state.duelTicketReward)rows.unshift({name:'듀엘의 수호자 입장권',got:state.duelTicketReward,art:'/assets/item-art/duel-ticket.webp'})
  const list=document.createElement('section')
  list.className='runLoot'
- list.innerHTML='<strong>획득 전리품</strong>'
+ list.innerHTML='<strong>LOOT EARNED</strong>'
  if(!rows.length)return ''
  for(const o of rows){
   const chip=document.createElement('span'),icon=document.createElement(o.art?'img':'i')
@@ -1172,27 +1172,28 @@ function renderVictory(sec,won=true){
  const profile=typeof GuardianFolio!=='undefined'&&GuardianFolio.profiles?.[n]||{name:map.boss||'수호자'};
  const count=(kind,value,final)=>`<b data-tally="${kind}" data-value="${value}">${final}</b>`;
  panel.classList.add('run-finale',won?'run-won':'run-lost');
- const description=state.hunting?(won?'몬스터 사냥 완료':'몬스터 사냥 실패'):profile.name+(won?' 격파':' 도전 실패');
+ const description=state.hunting?(won?'MONSTER HUNT COMPLETE':'MONSTER HUNT FAILED'):profile.name+(won?' · DEFEATED':' · CHALLENGE FAILED');
+ const gradeLabel=({easy:'EASY',normal:'NORMAL',hero:'HERO',legend:'LEGEND'})[state.difficulty]||'NORMAL';
  const summary=`<div class="fn-hero">
  <img class="fn-scene" src="${resultLandscape(n)}" alt="">
- <div class="fn-portrait"><img src="/assets/raid-art/${n}.webp" alt="${profile.name}"></div>
- <div class="fn-text"><div class="fn-stage">STAGE ${String(n).padStart(2,'0')}　·　${difficultyName(state.difficulty)}</div>
+ <div class="fn-portrait"><img src="/assets/raid-art/${n}.webp" data-fallback="${fieldBossArt(n)}" alt="${profile.name}"></div>
+ <div class="fn-text"><div class="fn-stage">STAGE ${String(n).padStart(2,'0')}　·　${gradeLabel}</div>
  <h1>${won?'DUNGEON CLEAR':'DUNGEON FAILED'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
- <button type="button" class="fn-skip" hidden>연출 건너뛰기</button></div>
+ <button type="button" class="fn-skip" hidden>Skip</button></div>
  <div class="fn-body">
- <div class="fn-score"><div><span>획득 경험치</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
- <div><span>획득 BP</span>${count('bp',bp,clearCountText('bp',bp))}</div></div>
+ <div class="fn-score"><div><span>EXP EARNED</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
+ <div><span>BP EARNED</span>${count('bp',bp,clearCountText('bp',bp))}</div></div>
  <div class="fn-level"><span>Lv. ${lvl.level}</span><div class="fn-track"><i></i></div><span>${lvl.pct}</span></div>
- <div class="fn-log"><span>${won?'클리어':'생존'} 시간 <strong>${clearCountText('time',sec)}</strong></span>
- <span>처치 <strong>${kills}마리</strong></span>
- ${won?'<span>최고 기록 <strong>'+clearCountText('time',best)+'</strong></span>':'<span>수집 <strong>'+state.count+'개</strong></span>'}</div>
+ <div class="fn-log"><span>${won?'CLEAR TIME':'SURVIVAL TIME'} <strong>${clearCountText('time',sec)}</strong></span>
+ <span>DEFEATED <strong>${kills}</strong></span>
+ ${won?'<span>BEST TIME <strong>'+clearCountText('time',best)+'</strong></span>':'<span>COLLECTED <strong>'+state.count+'</strong></span>'}</div>
  </div>${levelNotice(j)}`;
  const reward=won&&!state.hunting&&state.difficulty!=='easy'&&['friend','duplicate'].includes(DumiGuardians.info(records,n)?.outcome)?DumiGuardians.reward(records,n):'';
  return {summary,reward,next};
 }
 function clearCountText(kind,value){
  const n=Math.max(0,Math.floor(value));
- if(kind==='time')return n>=60?Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초':n+'초';
+ if(kind==='time')return n>=60?Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s':n+'s';
  if(kind==='exp')return n.toLocaleString('ko-KR')+' EXP';
  return kind==='percent'?'+'+Math.max(0,value).toFixed(2)+'%':'+'+n.toLocaleString('ko-KR')
 }
@@ -1248,8 +1249,26 @@ function presentVictory(panel){
  }
  frame=requestAnimationFrame(tick)
 }
+// A failed image request must not leave an empty/broken finale card. Try the same boss's field art once.
+function watchFinaleImage(img,fallback,onReady){
+ if(!img)return;
+ let retried=false;
+ const cleanup=()=>{img.removeEventListener('load',loaded);img.removeEventListener('error',failed)};
+ function loaded(){if(!img.isConnected||!img.naturalWidth)return;cleanup();onReady?.()}
+ function failed(){
+  if(!img.isConnected){cleanup();return}
+  if(!retried&&fallback&&new URL(fallback,document.baseURI).href!==img.src){retried=true;img.src=fallback;return}
+  cleanup();img.hidden=true;
+ }
+ img.addEventListener('load',loaded);img.addEventListener('error',failed);
+ if(img.complete){if(img.naturalWidth)loaded();else failed()}
+}
 // Only remove the connected paper margin. Preserve white fur and internal highlights.
 function mountFinaleArt(panel){
+ const scene=panel.querySelector('.fn-scene');
+ watchFinaleImage(scene,'/v2/forest.webp',()=>{
+  $('overlay').style.setProperty('--result-landscape','url("'+scene.src+'")')
+ });
  const img=panel.querySelector('.fn-portrait img');
  if(!img)return;
  const paint=()=>{
@@ -1275,7 +1294,7 @@ function mountFinaleArt(panel){
    img.after(canvas);img.hidden=true;img.parentNode.classList.add('fn-painted');
   }catch{ /* The original picture remains visible if pixel access is unavailable. */ }
  };
- if(img.complete)paint();else img.addEventListener('load',paint,{once:true})
+ watchFinaleImage(img,img.dataset.fallback,paint)
 }
 function renderMapLobby(c){c=journeyHero(c);
 
@@ -1353,10 +1372,10 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();queueMicrotask(funct
 function renderResultLayout(result,nav){
  const won=mode==='cleared',next=won&&result.next!=null;
  const rewards=(result.reward||'')+(won?runLootSummary():'')+renderRareLoot();
- const advance=next?'<button id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.hunting?'보스 도전':'다음 던전')+'</span><small>'+mapConfig(result.next).name+'</small></button>':'';
- return `<div class="result-scroll" tabindex="0" aria-label="모험 결과">${result.summary}
+ const advance=next?'<button id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.hunting?'Boss Challenge':'Next Dungeon')+'</span><small>'+mapConfig(result.next).name+'</small></button>':'';
+ return `<div class="result-scroll" tabindex="0" aria-label="Dungeon results">${result.summary}
  ${rewards?'<section class="result-rewards">'+rewards+'</section>':''}${window.DumiSave?.guestTrialCard()||''}</div>
- <div class="fn-actions"><button id="mainMenu">마을로</button><button id="restart">다시 도전</button>${advance}</div>`
+ <div class="fn-actions"><button id="mainMenu">Return to Town</button><button id="restart">Retry</button>${advance}</div>`
 }
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){

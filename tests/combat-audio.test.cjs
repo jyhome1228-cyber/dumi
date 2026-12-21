@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),S=require('../combat-audio.js');
 test('each stage and monster archetype has a stable distinct voice with boss register',()=>{
  const set=new Set();
- for(let stage=0;stage<36;stage++)for(const index of [2,3,4,5,8]){
+ for(let stage=0;stage<41;stage++)for(const index of [2,3,4,5,8]){
   const p=S.profile(stage,index);assert.ok(p.pitch>100&&p.pitch<1200&&p.tail>0);
   assert.equal(p.boss,index>=5);set.add(JSON.stringify(p));
  }
- assert.equal(set.size,180);assert.notEqual(S.profile(0,2).pitch,S.profile(0,3).pitch);
+ assert.equal(set.size,205);assert.notEqual(S.profile(0,2).pitch,S.profile(0,3).pitch);
  assert.equal(S.profile(31,8).element,'metal');
  assert.equal(S.profile(0,8,'winter').element,'ice');
 });
@@ -27,5 +27,5 @@ test('battle events and parent mixer are wired without bypassing sound settings'
  assert.match(v,/battleSound\(e.hp\?'hit':'dead',e\)/);
  for(const kind of ['attack','enemy','ultimate','area','heal','hurt','slam'])assert.ok(v.includes("battleSound('"+kind+"'"));
  assert.match(a,/if\(muted\|\|!effectsLevel\|\|doc\?\.hidden\)return false/);
- assert.match(h,/combat-audio\.js\?v=forestSfx2.*audio\.js\?v=forestSfx2/);
+ assert.match(h,/combat-audio\.js\?v=[^"']+["'][^>]*><\/script>[\s\S]*?src="audio\.js\?v=/);
 });
