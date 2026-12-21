@@ -714,6 +714,11 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
 .quests #localName{grid-area:1/1;padding-left:5px;color:#ffe5a4;font-size:19px}
 .questBody{display:grid;gap:12px;min-width:0;font:600 15px/1.5 system-ui;word-break:keep-all}
 .questBody nav,.questBody footer{display:flex;position:static;transform:none;inset:auto;gap:6px;background:none;border:0;padding:0;width:100%;box-shadow:none;flex-wrap:wrap}
+ /* Village toolbar ornaments are not part of dialog footers. Their absolute positioning overflowed the quest dialog by 10px. */
+ .questBody footer::before,.questBody footer::after{content:none;display:none}
+ .missionBody,.missionBody nav,.missionBody footer,.missionList,.missionGroup,.missionBody .missionRow{min-width:0;max-width:100%}
+ .missionInfo b,.missionInfo small{overflow-wrap:anywhere}
+ .missionBody .missionCategories button{min-width:0;overflow-wrap:anywhere}
 .questBody button{flex:1;padding:9px 4px;font:bold 14px system-ui;min-height:42px;border:1px solid #537e70;background:#103e35;color:#ecf7ec;box-shadow:none;text-shadow:none;white-space:normal}
 .questBody button[aria-pressed=true]{color:#ffe49a;border-color:#ffd980;background:#216451}
 .questBody .primary{background:linear-gradient(#fff1b4,#ffc657);color:#15382e;border-color:#fff0ab;flex:1.55}
