@@ -39,11 +39,11 @@ const DumiUltimates=(()=>{
  ['피스톤 강타','piston','slam',3,640,7.8,20,40,4,'','#9ce5e2',9],
  ['진자 낙하','pendulum','swing',4,680,6.8,20,40,3,'bind','#ffe1a6',12],
  ['붉은 심장 파동','heartPulse','pulse',7,710,6.4,20,45,4,'','#ff7279',4],
- ['이끼의 파동','rootRise','rise',6,540,5.0,20,35,3,'bind','#a7c572',0],
- ['고대 룬 충격','earthquake','slam',7,610,5.9,20,40,3,'','#c8be86',0],
- ['포자 폭풍','sporeCloud','pulse',7,510,4.8,20,35,4,'','#b7e879',11],
- ['거인의 뿌리','tripleRoot','slam',5,480,5.6,20,35,3,'bind','#95b96b',0],
- ['생명의 심장','phoenix','ascend',4,550,4.5,20,40,3,'heal','#78e9ad',0]
+ ['이끼의 파동','mossRipple','rise',6,540,5.0,20,35,3,'bind','#a7c572',0],
+ ['고대 룬 충격','runeImpact','slam',7,610,5.9,20,40,3,'','#c8be86',0],
+ ['포자 폭풍','sporeStorm','pulse',7,510,4.8,20,35,4,'','#b7e879',11],
+ ['거인의 뿌리','giantRoots','slam',5,480,5.6,20,35,3,'bind','#95b96b',0],
+ ['생명의 심장','lifeHeart','ascend',4,550,4.5,20,40,3,'heal','#78e9ad',0]
  ];
  const hidden={
  abyss:['심해의 소용돌이','deepMaelstrom','orbit',7,710,5.9,20,40,4,'','#76dcff',2],
@@ -133,6 +133,11 @@ const DumiUltimates=(()=>{
   case 'piston':targets.forEach((v,i)=>{for(let j=0;j<4;j++){const k=g(a*4-j);trace([[v.x,v.y-200],[v.x,v.y-200+k*195]],15,.65);if(k>.7)rise(v.x,v.y+20,125,k)}});break;
   case 'pendulum':targets.forEach((v,i)=>{const b=Math.sin(a*Math.PI*3+i)*.7,xx=v.x+Math.sin(b)*110,yy=v.y-120+Math.cos(b)*90;trace([[v.x,v.y-170],[xx,yy]],5);shot(xx,yy,b,95);ring(v.x,v.y+10,65*s,20*s)});break;
   case 'heartPulse':pulse(x,y-25,4);targets.forEach(v=>{trace([[x,y-75],[(x+v.x)/2,y-90],[v.x,v.y]],5,.7);rise(v.x,v.y+25,135)});break;
+  case 'mossRipple':targets.forEach((v,i)=>{const k=g(a*1.8-i*.12);rise(v.x,v.y+25,115,k);for(let j=0;j<4;j++)shot(v.x+Math.cos(j*1.57)*88*k,v.y-20+Math.sin(j*1.57)*32*k,j*1.57,46);ring(v.x,v.y+15,88*k,24*k)});break;
+  case 'runeImpact':targets.forEach((v,i)=>{const k=g(a*2-i*.13),r=65+45*k;ring(v.x,v.y+8,r,r*.32);for(let j=0;j<4;j++){const b=j*Math.PI/2;shot(v.x+Math.cos(b)*r,v.y+Math.sin(b)*r*.32,b,58)}rise(v.x,v.y+30,145,k)});break;
+  case 'sporeStorm':targets.forEach((v,i)=>{for(let j=0;j<7;j++){const b=j*.897+i-a*5,r=(35+j*11)*s;shot(v.x+Math.cos(b)*r,v.y-50+Math.sin(b)*r*.72,b,50,.8)}ring(v.x,v.y-20,95*s,45*s)});break;
+  case 'giantRoots':for(let i=-2;i<=2;i++){const k=g(a*1.8-Math.abs(i)*.15);rise(q.x+i*82,y+20,160,k);trace([[q.x+i*82-52,y],[q.x+i*82,y-80*k],[q.x+i*82+52,y]],6)}break;
+  case 'lifeHeart':pulse(x,y-35,4);for(let i=0;i<8;i++){const b=i*.785+a*4;shot(x+Math.cos(b)*R*s,y-65+Math.sin(b)*80*s,b,55)}targets.forEach(v=>{rise(v.x,v.y+25,110);ring(v.x,v.y-20,60*s,24*s)});break;
   case 'deepMaelstrom':for(let i=0;i<12;i++){const b=i*.524+a*9;shot(q.x+Math.cos(b)*R*(1-a),q.y+Math.sin(b)*90*(1-a),b+Math.PI,82)}pulse(q.x,q.y,2);break;
   case 'powerCannon':beam(x,y-105,40);targets.forEach(v=>rise(v.x,v.y+30,160));break;
   case 'ancientStone':rain(7,104);targets.forEach(v=>rise(v.x,v.y+25,130));break;

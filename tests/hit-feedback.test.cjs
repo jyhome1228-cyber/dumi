@@ -36,7 +36,7 @@ console.log('PASS: short pulses, throttling, saved switch, mobile-only visual fa
 // Run the exact battle damage function: actual loss triggers feedback, a full shield does not.
 const damage=field.slice(field.indexOf('function receiveHit(amount)'),field.indexOf('let scorePhase='));
 let hits=0;
-const context=vm.createContext({p:{hp:100},shield:12,t:1,forestProtectionUntil:-Infinity,receivedDamage:[],linked:true,mobileBattle:true,parent:{DumiHitFeedback:{hit(){hits++}}},$:()=>({})});
+const context=vm.createContext({p:{hp:100},shield:12,clearedAt:null,battleSound:()=>{},t:1,forestProtectionUntil:-Infinity,receivedDamage:[],linked:true,mobileBattle:true,parent:{DumiHitFeedback:{hit(){hits++}}},$:()=>({})});
 vm.runInContext(damage+'\nreceiveHit(10)',context);assert.equal(context.p.hp,100);assert.equal(hits,0);
 vm.runInContext('receiveHit(8)',context);assert.equal(context.p.hp,94);assert.equal(hits,1);
 context.mobileBattle=false;vm.runInContext('receiveHit(8)',context);assert.equal(hits,1);

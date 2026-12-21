@@ -27,13 +27,13 @@ for(const profile of ['newly-unlocked','all-collected'])for(const mode of ['norm
  const returned=(bp+sale+fragmentValue)/runs,avgBP=bp/runs,rate=returned/E.cost[mode];
  assert(rate<1);console.log(JSON.stringify({profile,mode,runs,avgBP:Math.round(avgBP),avgSale:Math.round(sale/runs),fragmentUpperBound:Math.round(fragmentValue/runs),maxReturnPct:+(rate*100).toFixed(2),guaranteed,counts}));
 }
-for(const stage of [0,6,21,31,40]){
+for(const stage of Array.from({length:41},(_,i)=>i)){
  const o=G.forStage(stage),r={fieldBag:{[o.material]:1000,atk1:1000,def1:1000},gearOwned:{[o.id]:true},gearRanks:{},bp:1e8};
  let upgradeBP=0,materials=0,stones=0;
  for(let lv=0;lv<10;lv++){r.gearRanks[o.id]=lv;const q=G.forgeQuote(r,o.id),fail=1-q.rate/100;const tries=1+fail+fail**2+fail**3;upgradeBP+=q.fee*tries;materials+=q.material*tries;stones+=q.needed*tries}
  for(const grade of ['easy','normal','hero','legend']){
-  const g=['normal','hero','legend'].indexOf(grade),[lo,hi]=R.enemyBPRange(stage,2,grade),[blo,bhi]=R.enemyBPRange(stage,5,grade);
-  const battleBP=Math.round(37*(lo+hi)/2+2*(blo+bhi)/2+R.bossPayout(stage<6?R.forestBP(stage):R.bossBP(stage),grade));
+  const g=['normal','hero','legend'].indexOf(grade),mean=i=>R.enemyBPRange(stage,i,grade).reduce((a,b)=>a+b,0)/2;
+  const battleBP=Math.round(10*mean(2)+(stage===1?12:15)*mean(3)+(stage===1?15:12)*mean(4)+mean(5)+mean(8)+R.bossPayout(stage<6?R.forestBP(stage):R.bossBP(stage),grade));
   const mat=g<0?0:(37*[.08,.12,.16][g]+g*2+3),stone=g<0?0:(37*[.06,.09,.12][g]/2+g+1);
   console.log(JSON.stringify({stage,grade,battleBP,expectedPlus10BP:Math.round(upgradeBP),expectedMaterials:+materials.toFixed(1),expectedStonePoints:+stones.toFixed(1),matPerRun:+mat.toFixed(2),matchingBasicStonePerRun:+stone.toFixed(2),extraRunsForStone:g<0?null:Math.ceil(stones/stone)}));
  }

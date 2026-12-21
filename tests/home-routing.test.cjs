@@ -19,7 +19,7 @@ test('game remains a full same-origin page with all root dependencies intact',()
   assert.match(html,new RegExp('id="'+id+'"'));
  }
  const refs=[...html.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
- for(const ref of refs){if(/^(https?:|data:|#)/.test(ref))continue;const p=ref.split(/[?#]/)[0].replace(/^\//,'');assert.ok(fs.existsSync(path.join(root,p)),p);}
+ for(const ref of refs){if(/^(https?:|data:|#)/.test(ref))continue;const p=new URL(ref,'https://dyumi.site/').pathname.replace(/^\//,'');assert.ok(fs.existsSync(path.join(root,p)),p);}
 });
 test('homepage images and stylesheet exist',()=>{
  for(const f of ['index.html','guide.html']){

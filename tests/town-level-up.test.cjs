@@ -22,7 +22,7 @@ test('continuous dungeon runs combine level changes and retain evolution',()=>{
  const j=ctx.takeTownLevelUp();assert.equal(j.previous,19);assert.equal(j.level,21);assert.equal(j.evolved,true);
 });
 test('settlement queues before town reset and waits for visible town, defers quest dialogs',()=>{
- assert.match(game,/DumiRecords.finish\(records,state,result\);queueTownLevelUp\(state.journeyReward\)/);
+ assert.match(game,/DumiRecords.finish\(records,state,result\);[^\n]*queueTownLevelUp\(state.journeyReward\)/);
  assert.match(village,/if\(can\(\)&&!document.hidden&&party.hasLevelUp/);
  assert.match(village,/townLevelReadyAt \|\|= now\+350/);
  assert.match(village,/party.hasLevelUp\?\.\(\)\|\|!can\(\)/);

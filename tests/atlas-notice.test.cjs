@@ -22,7 +22,7 @@ test('each route reserves identical goal, reward and record slots, including an 
 test('town notices count actual actionable tasks and clear after consumption',()=>{
  const source=read('village.js'),fn=source.slice(source.indexOf('function townMenuAlerts('),source.indexOf('function mountStreet('));
  let points=2,guardians=[{pieces:5,need:5,owned:false,attempts:0},{pieces:1,need:6,owned:true,level:2,attempts:0},{pieces:0,need:6,attempts:1}];
- const ctx=vm.createContext({DumiStats:{points:()=>({left:points})},DumiGuardians:{info:(_,id)=>guardians[id]}});vm.runInContext(fn,ctx);
+ const ctx=vm.createContext({DumiStats:{points:()=>({left:points})},DumiGuardians:{info:(_,id)=>guardians[id],bookActions:()=>guardians.filter(g=>g.owned?g.level<10&&g.pieces>0:g.pieces>=g.need||g.attempts>0)}});vm.runInContext(fn,ctx);
  const first=ctx.townMenuAlerts({},{scrolls:2,exchanges:1});
  assert.equal(first.stats.n,2);assert.equal(first.draw.n,3);assert.equal(first.bosses.n,3);assert.equal(first.album.n,1);
  points=0;guardians=[];const second=ctx.townMenuAlerts({});
@@ -33,8 +33,8 @@ test('town notices count actual actionable tasks and clear after consumption',()
 });
 test('boss unlocks are map-specific, independent of prior boss records and shared across difficulties',()=>{
  const source=read('game.js'),fn=source.slice(source.indexOf('function huntCleared('),source.indexOf('function openRouteAtlas('));
- const ctx=vm.createContext({});vm.runInContext(fn,ctx);
- for(let n=0;n<=30;n++){
+ const ctx=vm.createContext({window:{DumiSave:{developerDungeonAccess:()=>false}}});vm.runInContext(fn,ctx);
+ for(let n=0;n<=40;n++){
   const r={stageTimes:{[n]:42},huntTimes:{}};
   assert.equal(ctx.bossRouteLocked(r,n,'boss'),true);
   assert.equal(ctx.bossRouteLocked(r,n,'hunt'),false);
@@ -43,7 +43,7 @@ test('boss unlocks are map-specific, independent of prior boss records and share
   r.huntTimes[n+'-hero']=30;
   assert.equal(ctx.huntCleared(r,n),true);
   assert.equal(ctx.bossRouteLocked(r,n),false);
-  assert.equal(ctx.bossRouteLocked(r,n===30?29:n+1),true);
+  assert.equal(ctx.bossRouteLocked(r,n===40?39:n+1),true);
  }
  assert.match(source,/if\(bossRouteLocked\(records,n,route\)\)\{openRouteAtlas/);
  assert.match(source,/if\(!free&&bossRouteLocked\(records,records.selectedStage/);

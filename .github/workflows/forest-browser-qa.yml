@@ -6,6 +6,9 @@ on:
       - 'qa/forest-browser-qa.cjs'
       - '.github/workflows/forest-browser-qa.yml'
       - 'game.js'
+      - 'guardian-ultimates.js'
+      - 'skill-icons.js'
+      - 'tests/**'
       - 'v2/index.html'
       - 'village.js'
       - 'outcome.css'
@@ -52,9 +55,11 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
+      - name: Complete automated regression suite
+        if: matrix.start == 0
+        run: node --test tests/*.test.cjs
       - name: Mobile quest and career regression
         if: matrix.start == 0
-        continue-on-error: true
         env:
           QA_UI_ONLY: '1'
           QA_SCREENSHOTS: '1'
@@ -69,6 +74,8 @@ jobs:
           node qa/economy-browser-qa.cjs
           node --test tests/adventure-growth.test.cjs
           node qa/adventure-growth-browser-qa.cjs
+          node qa/season-economy-browser-qa.cjs
+          node qa/season-events-browser-qa.cjs
       - name: All 41 maps normal equipment loot and persistence
         env:
           QA_START: ${{ matrix.start }}
@@ -76,6 +83,16 @@ jobs:
           QA_GRADE: 'normal'
           QA_CASES: 'boss:desktop,boss:mobile'
           QA_REPORT: qa-equipment-report.jsonl
+        run: node qa/forest-browser-qa.cjs
+      - name: Teator signatures with equipped guardian
+        if: matrix.start == 35 || matrix.start == 40
+        env:
+          QA_START: ${{ matrix.start == 35 && 36 || 40 }}
+          QA_END: ${{ matrix.end }}
+          QA_GRADE: 'normal'
+          QA_CASES: 'boss:desktop,boss:mobile'
+          QA_SIGNATURE: '1'
+          QA_REPORT: qa-signature-report.jsonl
         run: node qa/forest-browser-qa.cjs
       - name: Play original game with isolated QA profile
         env:
@@ -90,5 +107,6 @@ jobs:
           path: |
             qa-report.jsonl
             qa-equipment-report.jsonl
+            qa-signature-report.jsonl
             qa-screenshots/
           if-no-files-found: warn

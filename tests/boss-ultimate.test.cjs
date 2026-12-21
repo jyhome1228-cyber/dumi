@@ -1,23 +1,23 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const U=require('../guardian-ultimates.js'),read=f=>fs.readFileSync(f,'utf8'),g=read('guardians.js'),v=read('v2/index.html');
-test('all 36 public and four legacy bosses have distinct signature art and safe configuration',()=>{
- const ctx=vm.createContext({DumiUltimates:U,DumiGrowth:{read:()=>({owned:true,level:10,bond:0})},DumiExpansion:{byStage:id=>({boss:'boss'+id})},newMaps:Object.fromEntries(Array.from({length:15},(_,i)=>[21+i,{boss:'boss'+(21+i)}])),fieldBossArt:()=> 'assets/guardians/test.webp',window:{}});
+test('all 41 public and four legacy bosses have distinct signature art and safe configuration',()=>{
+ const ctx=vm.createContext({DumiUltimates:U,DumiGrowth:{read:()=>({owned:true,level:10,bond:0})},DumiExpansion:{byStage:id=>({boss:'boss'+id})},newMaps:Object.fromEntries(Array.from({length:20},(_,i)=>[21+i,{boss:'boss'+(21+i)}])),fieldBossArt:()=> 'assets/guardians/test.webp',window:{}});
  vm.runInContext(g+'\nthis.api=DumiGuardians;',ctx);
  const effects=new Set();
  for(const id of U.ids){
   const q=ctx.api.ultimate(ctx.api.info({},id));assert.ok(q.name&&!effects.has(q.effect));effects.add(q.effect);
   assert.ok(q.range<=750&&q.mult<=15&&q.cooldown===20&&q.targets<=8&&q.hits<=4);
  }
- assert.equal(effects.size,40);assert.equal(ctx.api.current({summonBoss:'unknown'}),null);
+ assert.equal(effects.size,45);assert.equal(ctx.api.current({summonBoss:'unknown'}),null);
 });
 test('F schedules hits, respects cooldown, MP, target range and mid-boss gate; auto area stays automatic',()=>{
  const fn=v.slice(v.indexOf('function castUltimate(){'),v.indexOf('function paintUltimate(){'));
  const foes=[{hp:100,max:100,i:2,x:10,y:0},{hp:100,max:100,i:8,x:20,y:0},{hp:100,max:100,i:3,x:900,y:0}];
- const ctx=vm.createContext({DumiUltimates:U,ultimate:U.build({id:'6',level:1}),ultimateQueue:[],t:1,ultimateAt:0,ultimateFx:null,paused:false,foes,endless:false,allFoesDefeated:()=>false,p:{x:0,y:0,hp:100},maxHP:100,eligible:e=>e.i!==8&&e.hp>0,mp:100,spend:n=>{if(ctx.mp<n)return false;ctx.mp-=n;return true},fx:[],battleSound:()=>{},linked:false,basicPower:10,atk:0,bookAtk:0,form:0,difficulty:'normal',hitFoe:(e,d,scaled,cap)=>e.hp-=Math.min(d,cap)});
- vm.runInContext(fn,ctx);ctx.castUltimate();
+ const ctx=vm.createContext({DumiUltimates:U,ultimate:U.build({id:'6',level:1}),ultimateQueue:[],t:1,ultimateAt:0,ultimateFx:null,paused:false,foes,visit:null,endless:false,allFoesDefeated:()=>false,p:{x:0,y:0,hp:100},maxHP:100,eligible:e=>e.i!==8&&e.hp>0,mp:100,spend:n=>{if(ctx.mp<n)return false;ctx.mp-=n;return true},fx:[],battleSound:()=>{},linked:false,basicPower:10,atk:0,bookAtk:0,form:0,difficulty:'normal',hitFoe:(e,d,scaled,cap)=>e.hp-=Math.min(d,cap)});
+ vm.runInContext(v.slice(v.indexOf("function ultimateTargets("),v.indexOf("function eligible("))+fn,ctx);ctx.castUltimate();
  assert.equal(ctx.mp,65);assert.equal(foes[0].hp,100);ctx.t=1.4;ctx.tickUltimate();assert.ok(foes[0].hp<100);assert.ok(foes[0].bound>ctx.t);ctx.t=3;ctx.tickUltimate();assert.equal(foes[0].hp,50);assert.equal(foes[1].hp,100);assert.equal(foes[2].hp,100);ctx.castUltimate();assert.equal(ctx.mp,65);
  assert.match(v,/if\(k==='KeyF'\)return castUltimate\(\)/);assert.match(v,/if\(autoArea&&p.hp>0.*castArea\(\)/);
- assert.match(v,/if\(!endless&&!signature\)cap=Math.min/);assert.match(v,/hitFoe\(q.e,q.raw,true,q.cap,1,true\)/);
+ assert.match(v,/signature&&!visit\?Math.min\(cap,raw\):raw/);assert.match(v,/hitFoe\(q.e,q.raw,true,q.cap,1,true\)/);
  assert.match(read('game.js'),/ultimate:JSON.stringify\(DumiGuardians.ultimate\(DumiGuardians.current\(records\)\)\)/);
 });
 test('damage budget never exceeds difficulty caps even at max hero power and critical rolls',()=>{
@@ -29,7 +29,7 @@ test('damage budget never exceeds difficulty caps even at max hero power and cri
   assert.ok(d.cap<=Math.max(1,Math.floor(hp*{easy:.17,normal:.105,hero:.052,legend:.031}[difficulty])));
   assert.ok(U.delays(u).every(t=>t<u.duration));samples++;
  }
- assert.equal(samples,38400);
+ assert.equal(samples,43200);
 });
 test('canvas choreography for every effect renders valid geometry and uses existing skill art',()=>{
  const noop=()=>{};let draws=0;

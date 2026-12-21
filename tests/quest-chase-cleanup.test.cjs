@@ -15,7 +15,7 @@ test('middle and final bosses pursue an attacker without returning to spawn',()=
 test('removed legacy scrolls do not enter the live bag, actual rewards remain visible',()=>{
  const g=read('game.js'),bag=g.slice(g.indexOf('const DumiBag='),g.indexOf('window.DumiBag=DumiBag'));
  assert.doesNotMatch(bag,/새잎 소환서|해골 소환서|왕관 소환서|forestItems|whaleTickets/);
- assert.match(bag,/forestAlbum\?\.inventory/);assert.match(bag,/drop01/);assert.match(bag,/guardian-piece-/);
+ assert.match(bag,/forestAlbum\?\.inventory/);assert.match(bag,/DumiEquipment\?\.inv\(records\)/);assert.ok(require("../equipment.js").inv({fieldBag:{drop01:2}}).some(o=>o.i==="drop01"&&o.n===2));assert.match(bag,/guardian-piece-/);
  assert.doesNotMatch(g.slice(g.indexOf('function settleForestItems'),g.indexOf('let pendingTownLevelUp')),/records\.forestItems/);
 });
 test('mission board includes village quests and account missions, and first guidance teaches colors',()=>{

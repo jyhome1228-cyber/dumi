@@ -5,6 +5,7 @@ const DumiSkillIcons=(()=>{
  const legacy=['abyss','machine','giant','liquid'];
  function tile(form,slot,id){
   const n=id==null?-1:/^\d+$/.test(String(id))?Number(id):legacy.includes(String(id))?36+legacy.indexOf(String(id)):-1;
+  if(slot===1&&/^\d+$/.test(String(id))&&n>=36&&n<=40)return {url:root+"v2/teator"+n+"/8.webp?v=teatorSharp1",cols:1,rows:1,x:0,y:0};
   if(slot===1&&id!=null&&((n>=0&&n<36)||legacy.includes(String(id)))){
    return {url:boss,cols:8,rows:5,x:n%8,y:Math.floor(n/8)};
   }
@@ -12,6 +13,7 @@ const DumiSkillIcons=(()=>{
  }
  function css(form,slot,id){
   const q=tile(form,slot,id);
+  if(q.cols===1&&q.rows===1)return 'background-image:url("'+q.url+'");background-size:contain;background-position:center;background-repeat:no-repeat;';
   return 'background-image:url("'+q.url+'");background-size:'+(q.cols*100)+'% '+(q.rows*100)+'%;background-position:'+(q.x*100/(q.cols-1))+'% '+(q.y*100/(q.rows-1))+'%;background-repeat:no-repeat;';
  }
  function apply(el,form,slot,id){el.style.cssText+=css(form,slot,id)}

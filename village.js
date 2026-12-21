@@ -392,7 +392,7 @@ const VillageMissions=(()=>{
 function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
  const stats=DumiStats.points(r).left;
  const guardians=Array.from({length:41},(_,id)=>DumiGuardians.info(r,id)).filter(Boolean);
- const exchange=guardians.filter(g=>g.pieces>=g.need).length;
+ const exchange=guardians.filter(g=>!g.owned&&g.pieces>=g.need).length;
  
  return {
   stats:{n:stats,description:'배분할 스탯 포인트'},

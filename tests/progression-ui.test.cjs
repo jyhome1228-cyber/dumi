@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const read=name=>fs.readFileSync(name,'utf8');
 test('all four careers present their actual dungeon skills and select the current form',()=>{
  const code=read('game.js').split('const careerLore=')[1].split('function mintStages()')[0];
- const ctx={DumiRecords:{forms:['듀미','듀듀미','튜미','듀미크']},jobSprites:['a','b','c','d']};
+ const ctx={records:{},DumiRecords:{forms:['듀미','듀듀미','튜미','듀미크'],journey:()=>({form:1})},jobSprites:['a','b','c','d']};
  vm.createContext(ctx);vm.runInContext('const careerLore='+code,ctx);
  const forest=read('v2/index.html');
  for(let i=0;i<4;i++){
@@ -33,6 +33,6 @@ test('monster summon uses only its own scroll; result links remain usable',()=>{
  assert.equal(economy.summon(outcome.next,{id:'a'},{},()=>0),null);
  assert.match(v,/const ready=g\?!g.owned&&g.pieces>=g.need:!!m&&a.tries>0/);
  assert.match(v,/pool.filter\(m=>read\(m\).tries>0\)/);
- assert.match(g,/<details class="result-more">/);
- for(const id of ['dialogRecords','dialogCollection','dialogHelp','resultBossBook','resultNextStage'])assert.ok(g.includes('id="'+id+'"'));
+ assert.match(g,/class="fn-actions"/);for(const label of ['Return to Town','Retry','Boss Challenge','Next Dungeon'])assert.ok(g.includes(label));
+ for(const id of ['dialogRecords','dialogCollection','dialogHelp','resultNextStage'])assert.ok(g.includes('id="'+id+'"'));
 });
