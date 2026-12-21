@@ -692,7 +692,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  const locals=[
   [.181,'배달부','듀베리','오늘은 어느 던전으로 갈까? 의뢰를 확인해 봐.','던전 탐험','chooseStage'],
   [.317,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
-  [.454,'탐험가','듀로','지도에 다음 길을 표시해 뒀어. 어느 숲부터 가 볼까?','던전 탐험','chooseStage'],
+  [.454,'거래소','듀로','모험에서 모은 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
   [.672,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses']
  ];
  const talk=document.createElement('dialog');
@@ -995,6 +995,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    stop()
    if(id==='missions')return missionBoard()
    if(id==='bag')return window.DumiBag.open()
+   if(id==='merchant')return window.DumiBag.open(0,true)
    if(id==='equipment')return window.DumiEquipment?.open()
    if(id==='jobs')return openRecords('collection')
    if(id==='bosses'||id==='stats')return openRecords(id)
@@ -1008,9 +1009,9 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const el=document.createElement('button');
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
-   el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+name+'</span>';
+   el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+(i===2?'거래소 · '+name:name)+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
-   el.onclick=()=>openNpcQuest(i);
+   el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp'))return open('merchant');openNpcQuest(i)};
    scene.insertBefore(el,shade)
   });
   // Use the same quest the overhead gem advertises, not a different task.
@@ -1276,7 +1277,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      if(!el)return false;const r=el.getBoundingClientRect();
      return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
     }));
-    if(hit){openNpcQuest(Number(hit.dataset.job));return}
+    if(hit){const i=Number(hit.dataset.job),lamp=hit.querySelector('.questLamp'),r=lamp?.getBoundingClientRect();if(i===2&&!(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom))open('merchant');else openNpcQuest(i);return}
    }
    let now=performance.now();if(now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
   window.addEventListener('keydown',e=>{

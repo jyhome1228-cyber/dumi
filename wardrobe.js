@@ -95,16 +95,8 @@ const Wardrobe=(()=>{
   const [h,n]=preview?pair(o):o.slot==='defense'?[o.tier,-1]:[-1,o.tier];
   return '<span class="fit-art"><img src="'+src(stage,0,false,color)+'" alt=""><img src="'+layer(h,n,0,stage,color)+'" alt=""></span>'
  }
- function dress(base,a,s,color,hidden=false){
-  const [h,n]=pair();
-  let el=base.worn;
-  if(hidden||h<0&&n<0){if(el)el.style.setProperty('display','none','important');return}
-  if(!el){el=base.worn=document.createElement('img');el.alt='';el.className='worn-layer';el.draggable=false;base.after(el)}
-  el.style.removeProperty('display');
-  if(base.id==="lobbySprite"&&el.style.width!==base.style.width)el.style.setProperty("width",base.style.width,"important");
-  const link=layer(h,n,a,s,color);
-  if(el.getAttribute('src')!==link)el.src=link;
-  el.style.scale=base.style.scale;el.style.transform=base.style.transform
+ function dress(base){
+  if(base.worn){base.worn.remove();base.worn=null}
  }
- return {portrait,dress,worn(a,s,color){const [h,n]=pair();return h<0&&n<0?null:layer(h,n,a,s,color)}}
+ return {portrait,dress,worn(){return null}}
 })();

@@ -1137,7 +1137,7 @@ function runLootSummary(){
  if(state.duelTicketReward)rows.unshift({name:'듀엘의 수호자 입장권',got:state.duelTicketReward,art:'/assets/item-art/duel-ticket.webp'})
  const list=document.createElement('section')
  list.className='runLoot'
- list.innerHTML='<strong>LOOT EARNED</strong>'
+ list.innerHTML='<strong>획득 아이템</strong>'
  if(!rows.length)return ''
  for(const o of rows){
   const chip=document.createElement('span'),icon=document.createElement(o.art?'img':'i')
@@ -1158,7 +1158,7 @@ function showFailureTitle(){
  s.setAttribute('aria-label','FAILED');
  s.innerHTML='<div><svg viewBox="0 0 300 80" aria-hidden="true"><path fill="none" stroke="#fbd580" d="M0 44H105 M195 44H300 M117 44l33-33 33 33-33 33Z"/><path fill="#ffdc86" d="M150 0Q156 40 190 44Q156 48 150 80Q144 48 110 44Q144 40 150 0M92 35l6 9-6 9-6-9zm116 0 6 9-6 9-6-9z"/></svg><strong>FAILED</strong><span></span></div>';
  s.className='lost'
- s.querySelector('span').textContent='STAGE '+String(state.mapStage).padStart(2,'0')+'  ·  '+mapConfig(state.mapStage).name;
+ s.querySelector('span').textContent='스테이지 '+String(state.mapStage).padStart(2,'0')+'  ·  '+mapConfig(state.mapStage).name;
  s.oncancel=e=>e.preventDefault();
  document.body.append(s);s.showModal();
  panel.classList.add('winWaiting');
@@ -1182,28 +1182,28 @@ function renderVictory(sec,won=true){
  const profile=typeof GuardianFolio!=='undefined'&&GuardianFolio.profiles?.[n]||{name:map.boss||'수호자'};
  const count=(kind,value,final)=>`<b data-tally="${kind}" data-value="${value}">${final}</b>`;
  panel.classList.add('run-finale',won?'run-won':'run-lost');
- const description=state.hunting?(won?'MONSTER HUNT COMPLETE':'MONSTER HUNT FAILED'):profile.name+(won?' · DEFEATED':' · CHALLENGE FAILED');
- const gradeLabel=({easy:'EASY',normal:'NORMAL',hero:'HERO',legend:'LEGEND'})[state.difficulty]||'NORMAL';
+ const description=state.hunting?(won?'몬스터 사냥 완료':'몬스터 사냥 실패'):profile.name+(won?' 격파':' 도전 실패');
+ const gradeLabel=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[state.difficulty]||'노멀';
  const summary=`<div class="fn-hero">
  <img class="fn-scene" src="${resultLandscape(n)}" alt="">
  <div class="fn-portrait"><img src="/assets/raid-art/${n}.webp" data-fallback="${fieldBossArt(n)}" alt="${profile.name}"></div>
- <div class="fn-text"><div class="fn-stage">STAGE ${String(n).padStart(2,'0')}　·　${gradeLabel}</div>
- <h1>${won?'CLEAR':'FAILED'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
- <button type="button" class="fn-skip" hidden>Skip</button></div>
+ <div class="fn-text"><div class="fn-stage">스테이지 ${String(n).padStart(2,'0')}　·　${gradeLabel}</div>
+ <h1>${won?'CLEAR!':'FAILED'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
+ <button type="button" class="fn-skip" hidden>건너뛰기</button></div>
  <div class="fn-body">
- <div class="fn-score"><div><span>EXP EARNED</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
- <div><span>BP EARNED</span>${count('bp',bp,clearCountText('bp',bp))}</div></div>
+ <div class="fn-score"><div><span>획득 경험치</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
+ <div><span>획득 BP</span>${count('bp',bp,clearCountText('bp',bp))}</div></div>
  <div class="fn-level"><span>Lv. ${lvl.level}</span><div class="fn-track"><i></i></div><span>${lvl.pct}</span></div>
- <div class="fn-log"><span>${won?'CLEAR TIME':'SURVIVAL TIME'} <strong>${clearCountText('time',sec)}</strong></span>
- <span>DEFEATED <strong>${kills}</strong></span>
- ${won?'<span>BEST TIME <strong>'+clearCountText('time',best)+'</strong></span>':'<span>COLLECTED <strong>'+state.count+'</strong></span>'}</div>
+ <div class="fn-log"><span>${won?'소요 시간':'생존 시간'} <strong>${clearCountText('time',sec)}</strong></span>
+ <span>처치 수 <strong>${kills}</strong></span>
+ ${won?'<span>최고 기록 <strong>'+clearCountText('time',best)+'</strong></span>':'<span>수집 수 <strong>'+state.count+'</strong></span>'}</div>
  </div>${levelNotice(j)}`;
  const reward=won&&!state.hunting&&state.difficulty!=='easy'&&['friend','duplicate'].includes(DumiGuardians.info(records,n)?.outcome)?DumiGuardians.reward(records,n):'';
  return {summary,reward,next};
 }
 function clearCountText(kind,value){
  const n=Math.max(0,Math.floor(value));
- if(kind==='time')return n>=60?Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s':n+'s';
+ if(kind==='time')return n>=60?Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초':n+'초';
  if(kind==='exp')return n.toLocaleString('ko-KR')+' EXP';
  return kind==='percent'?'+'+Math.max(0,value).toFixed(2)+'%':'+'+n.toLocaleString('ko-KR')
 }
@@ -1383,10 +1383,10 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();queueMicrotask(funct
 function renderResultLayout(result,nav){
  const won=mode==='cleared',next=won&&result.next!=null;
  const rewards=(result.reward||'')+(won?runLootSummary():'')+renderRareLoot();
- const advance=next?'<button id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.hunting?'Boss Challenge':'Next Dungeon')+'</span><small>'+mapConfig(result.next).name+'</small></button>':'';
- return `<div class="result-scroll" tabindex="0" aria-label="Dungeon results">${result.summary}
+ const advance=next?'<button id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.hunting?'보스 도전':'다음 던전')+'</span><small>'+mapConfig(result.next).name+'</small></button>':'';
+ return `<div class="result-scroll" tabindex="0" aria-label="전투 결과">${result.summary}
  ${rewards?'<section class="result-rewards">'+rewards+'</section>':''}${window.DumiSave?.guestTrialCard()||''}</div>
- <div class="fn-actions"><button id="mainMenu">Return to Town</button><button id="restart">Retry</button>${advance}</div>`
+ <div class="fn-actions"><button id="mainMenu">마을로</button><button id="restart">다시 도전</button>${advance}</div>`
 }
 // Use the combat clock, so loading and pause do not spend a burst.
 function feverSeconds(){
@@ -1556,7 +1556,7 @@ function launchForest(practiceKind='',preview=false){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?resultCopy=1&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -2348,7 +2348,12 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
  function sell(i,n){return !!prices[i]&&Number.isSafeInteger(n)&&n>0&&credit(i,-n,n*prices[i])}
  return {roll,take,sell,names,prices,art}
 })()
-;const DumiBag=(()=>{
+;function marketSaleQuote(r,id,n,price){
+ const count=r.fieldBag?.[id],bp=Number(r.bp)||0;
+ if(!Number.isSafeInteger(count)||!Number.isSafeInteger(n)||n<=0||n>count||!Number.isSafeInteger(price)||price<=0||!Number.isSafeInteger(bp)||bp<0||!Number.isSafeInteger(n*price)||bp+n*price>100000000)return null;
+ return {...r,bp:bp+n*price,fieldBag:{...r.fieldBag,[id]:count-n},fieldSeen:{...r.fieldSeen,[id]:true}};
+}
+const DumiBag=(()=>{
  // Legacy generic scrolls are intentionally excluded from the live bag.
  const titles={}
  let panel=null,lastFocus,timer,saleDismiss=null
@@ -2357,7 +2362,8 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
   if(!panel)return
   clearInterval(timer);saleDismiss?.(false);panel.close?.();panel.remove();panel=null;lastFocus?.focus?.()
  }
- function open(extra=0){
+ function open(extra=0,merchant=false){
+  if(merchant&&(mode!=='ready'||runOpen||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()))return;
   if(panel){close();return}
   lastFocus=document.activeElement
 
@@ -2365,7 +2371,7 @@ function mapConfig(n){return newMaps[n]?{...baseMapConfig(7),...newMaps[n]}:base
   const frame=field?document.querySelector('dialog[open] iframe'):null
   const combat=!!frame||mode==='running'
   const d=panel=document.createElement(combat?'div':'dialog')
-  d.id='dyumiBag';d.setAttribute('aria-label','아이템 보관함')
+  d.id='dyumiBag';d.setAttribute('aria-label',merchant?'거래소':'아이템 보관함')
   d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(390px,94vw);max-height:94dvh;border:2px solid #c7ab64;border-radius:19px;background:linear-gradient(145deg,#174f42,#082922);color:#fff5da;box-shadow:0 15px 56px #001e2977;overflow:auto;touch-action:pan-y'
   if(combat){
    d.setAttribute('role','region')
@@ -2431,6 +2437,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   </style><main><header>아이템 보관함<button aria-label="닫기">×</button></header><nav></nav><article><section></section><div class="grid"></div><div class="note"></div></article><footer>보유 BP <b></b><span></span></footer></main><dialog class="sale-pop" aria-modal="true" aria-labelledby="saleHeading"><h2 id="saleHeading">판매되었습니다.</h2><div class="sale-item"><img alt=""><div><strong></strong><span></span></div></div><div class="sale-bp">획득 BP<b></b></div><div class="sale-balance">보유 BP<b></b></div><button type="button" class="sale-ok">확인</button></dialog>`
   const find=s=>sh.querySelector(s),fmt=n=>n.toLocaleString('ko-KR')
   find('header button').onclick=close
+  if(merchant){find('header').firstChild.textContent='거래소';DumiMarket.bossItems();}
   const salePop=find('.sale-pop');
   function showSale(o,quantity,bp){
    if(saleDismiss)return;
@@ -2474,6 +2481,17 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const n=records.fieldBag?.[i]||0;if(n>0)items.push({i,n,group:'전리품',name,art,duelRelic:kind,price,desc:'판매 '+fmt(price)+' BP · 사용 시 영구 능력치 증가'})
    }
    for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.owned?g.name+(g.level>=10?' · 최대 강화 완료':' 강화 재료 · 1개로 1레벨 상승'):g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.materialArt})
+   if(merchant){
+    const known=new Map(items.map(o=>[o.i,o]));
+    for(const o of DumiMarket.items){
+     const n=Number(records.fieldBag?.[o.id])||0;
+     if(!n||!Number.isSafeInteger(o.price)||o.price<=0||o.id.startsWith('duel-guardian-'))continue;
+     const prev=known.get(o.id);
+     if(prev){if(!prev.gem){prev.marketPrice=o.price;prev.desc+=' · 개당 '+fmt(o.price)+' BP'}continue}
+     const row={i:o.id,n,name:o.name,art:o.art,group:'전리품',desc:'개당 '+fmt(o.price)+' BP',marketPrice:o.price};items.push(row);known.set(o.id,row)
+    }
+    items=items.filter(o=>o.gem||o.duelRelic||o.marketPrice);
+   }
    tab(current)
   }
   function tab(group){
@@ -2483,7 +2501,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const grid=find('.grid'),note=find('.note')
    grid.replaceChildren();grid.scrollTop=0
    find('section').textContent=group+' · '+list.length+'종'
-   note.textContent='아직 획득한 아이템이 없어요.'
+   note.textContent=merchant?(list.length?'판매할 아이템을 선택하세요.':'판매할 아이템이 없어요.'):'아직 획득한 아이템이 없어요.'
    for(const o of list){
     const b=document.createElement('button'),icon=document.createElement(o.art?'img':'i'),n=document.createElement('small')
     if(o.art)icon.src=o.art
@@ -2494,11 +2512,26 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
+     if(o.marketPrice){
+      const row=document.createElement('div');row.className='bag-actions';
+      for(const quantity of o.n>1?[1,o.n]:[1]){
+       const btn=document.createElement('button'),value=quantity*o.marketPrice;
+       btn.className=quantity===1&&o.n>1?'secondary':'';
+       btn.textContent=(quantity===1?'1개':'전부')+' · '+fmt(value)+' BP 판매';
+       btn.onclick=()=>{
+        if(!btn.isConnected||saleDismiss||mode!=='ready'||runOpen||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.())return;
+        const next=marketSaleQuote(records,o.i,quantity,o.marketPrice);
+        if(!next||!DumiRecords.save(gameStorage,next)){btn.textContent='보유 수량·BP 한도 또는 저장 상태 확인';return}
+        Object.assign(records,next);const hud=document.getElementById('bpCount');if(hud)hud.textContent=fmt(next.bp);
+        sync();showSale(o,quantity,value);
+       };row.append(btn)
+      }note.append(row)
+     }
      if(o.duelRelic){
       const row=document.createElement('div');row.className='bag-actions';
       const sell=document.createElement('button');sell.textContent='1개 판매 · '+fmt(o.price)+' BP';sell.className='';
       sell.onclick=()=>{
-       if(combat||saleDismiss||!sell.isConnected||!(records.fieldBag?.[o.i]>0))return;
+       if(combat||saleDismiss||!sell.isConnected||!(records.fieldBag?.[o.i]>0)||merchant&&(mode!=='ready'||runOpen||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()))return;
        const before=Number(records.bp)||0;
        if(before+o.price>100000000){sell.textContent='BP 보유 한도 초과';return}
        const next={...records,fieldBag:{...records.fieldBag},bp:before+o.price};
@@ -2509,7 +2542,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
       };
       const use=document.createElement('button');use.textContent='영구 능력치 적용';use.className='secondary';
       use.onclick=()=>{if(combat||!o.n){use.textContent='마을에서만 사용 가능';return}const next={...records,fieldBag:{...records.fieldBag}};next.fieldBag[o.i]=Math.max(0,(next.fieldBag[o.i]||0)-1);if(o.duelRelic==='ore')next.duelOreUsed=(next.duelOreUsed||0)+1;else next.duelSpiritstoneUsed=(next.duelSpiritstoneUsed||0)+1;if(!DumiRecords.save(gameStorage,next)){use.textContent='저장 실패';return}Object.assign(records,next);sync();find('section').textContent=o.name+' 사용 완료 · 영구 능력치 적용'};
-      row.append(sell,use);note.append(row)
+      row.append(sell);if(!merchant)row.append(use);note.append(row)
      }
      if(o.gem){
       const row=document.createElement('div');row.className='bag-actions'
@@ -2518,7 +2551,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
        btn.className=count===1&&o.n>1?'secondary':''
        btn.textContent=(count===1?'1개':'전부')+' · '+fmt(value)+' BP 판매'
        btn.onclick=()=>{
-        if(!btn.isConnected||saleDismiss)return
+        if(!btn.isConnected||saleDismiss||merchant&&(mode!=='ready'||runOpen||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()))return
         if(!window.DumiTreasure.sell(o.gem,count)){btn.textContent='BP 한도 또는 저장 상태 확인';return}
         sync();showSale(o,count,value)
        }
@@ -2531,7 +2564,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    ;(grid.querySelector('[data-item="'+selected+'"]')||grid.firstChild)?.click()
    while(grid.children.length<(combat?10:15))grid.append(document.createElement('div'))
   }
-  for(const name of ['전체','전리품','보석','소환서','강화']){
+  for(const name of merchant?['전체','전리품','보석','강화']:['전체','전리품','보석','소환서','강화']){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(name);find('nav').append(b)
   }
   sync();if(combat){timer=setInterval(sync,200);frame?.focus()}else{d.oncancel=e=>{e.preventDefault();close()};d.showModal()}

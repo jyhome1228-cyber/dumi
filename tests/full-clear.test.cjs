@@ -28,5 +28,5 @@ test('all dungeon variants have a matching displayed and actual initial monster 
 });
 test('successful hunting results always omit the unrelated next-region recommendation',()=>{
  assert.match(read('hub.js'),/if\(won&&state.hunting\)return/);
- assert.match(parent,/state.hunting\?'Boss Challenge':'Next Dungeon'/);
+ assert.match(parent,/state.hunting\?'보스 도전':'다음 던전'/);
 });

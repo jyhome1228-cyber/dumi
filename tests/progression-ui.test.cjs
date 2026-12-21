@@ -33,6 +33,6 @@ test('monster summon uses only its own scroll; result links remain usable',()=>{
  assert.equal(economy.summon(outcome.next,{id:'a'},{},()=>0),null);
  assert.match(v,/const ready=g\?!g.owned&&g.pieces>=g.need:!!m&&a.tries>0/);
  assert.match(v,/pool.filter\(m=>read\(m\).tries>0\)/);
- assert.match(g,/class="fn-actions"/);for(const label of ['Return to Town','Retry','Boss Challenge','Next Dungeon'])assert.ok(g.includes(label));
+ assert.match(g,/class="fn-actions"/);for(const label of ['마을로','다시 도전','보스 도전','다음 던전'])assert.ok(g.includes(label));
  for(const id of ['dialogRecords','dialogCollection','dialogHelp','resultNextStage'])assert.ok(g.includes('id="'+id+'"'));
 });

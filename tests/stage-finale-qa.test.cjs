@@ -19,11 +19,11 @@ test('all 41 stages × four grades × hunt/boss × success/failure have usable a
  for(const m of ctx.maps)for(const difficulty of ['easy','normal','hero','legend'])for(const hunting of [false,true])for(const won of [false,true]){
   ctx.mode=won?'cleared':'dead';ctx.state={mapStage:m.n,difficulty,hunting,kills:4,count:2,time:64,forestLootBP:123,journeyReward:{gain:100,previous:1,level:1}};
   const result=ctx.renderVictory(64,won),html=ctx.renderResultLayout(result,'');
-  assert.ok(html.includes(won?'<h1>CLEAR</h1>':'<h1>FAILED</h1>'));
-  assert.ok(html.includes('STAGE '+String(m.n).padStart(2,'0')));
+  assert.ok(html.includes(won?'<h1>CLEAR!</h1>':'<h1>FAILED</h1>'));
+  assert.ok(html.includes('스테이지 '+String(m.n).padStart(2,'0')));
   assert.ok(html.includes('assets/raid-art/'+m.n+'.webp'));assert.ok(html.includes('alt="'+m.profile.name+'"'));
-  assert.ok(html.includes('data-fallback="'+m.art+'"'));assert.ok(html.includes('1m 04s'));
-  assert.match(html,/EXP EARNED/);assert.match(html,/BP EARNED/);
+  assert.ok(html.includes('data-fallback="'+m.art+'"'));assert.ok(html.includes('1분 04초'));
+  assert.doesNotMatch(html,/Next Dungeon|Return to Town|EXP EARNED|LOOT EARNED|DEFEATED|Dungeon results/);assert.match(html,/획득 경험치/);assert.match(html,/획득 BP/);
   assert.ok(html.includes('data-value="'+R.runBP(ctx.state)+'"'));
   assert.ok(html.includes('id="mainMenu"'));assert.ok(html.includes('id="restart"'));
   assert.equal(html.includes('id="resultNextStage"'),won&&(hunting||m.n<40));
