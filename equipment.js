@@ -53,7 +53,7 @@
   return {id,name,slot,material,map,value,stage,region,legacy,legacyName:legacyNames[name],growth:legacy?rankGrowth[id]:value*.03,craftBP:craftFees[region],art:'/assets/gear/forest-'+stage+'.webp?v='+ (stage<6?'storybook1':'storybook2')};
  });
  const slots={weapon:'무기',defense:'방어구',attack:'장신구',relic:'유물'};
- const rates=[100,100,100,85,75,65,55,45,35,25],fees=[100,150,200,300,450,650,900,1200,1600,2200],materials=[1,1,1,2,2,3,3,4,5,6];
+ const rates=Array(10).fill(50),fees=[100,150,200,300,450,650,900,1200,1600,2200];
  const grade={normal:0,hero:1,legend:2}; const steps=[1,2,3],dropRates=[.05,.10,.15];
  const find=id=>rows.find(o=>o.id===id),forStage=n=>rows[Number(n)]?.stage===Number(n)?rows[Number(n)]:null;
  const count=(r,id)=>Math.max(0,Math.min(999999,Math.floor(Number(r.fieldBag?.[id])||0)));
@@ -83,18 +83,18 @@
  }
  function grantStarter(r){if(r.gearStarterGranted)return false;r.gearStarterGranted=true;r.gearOwned={...r.gearOwned,[rows[0].id]:true};return true}
  function equip(r,id){const o=find(id),slot=o?.slot;if(!slot||!owned(r,id))return null;const next=copy(r);next.gearSlots[slot]=r.gearSlots?.[slot]===id?'':id;return next}
- function forgeQuote(r,id){
+ function forgeQuote(r,id,stoneId){
   const o=find(id),lv=rank(r,id);if(!o||lv>=10||!owned(r,id))return null;
-  const stone=o.slot==='defense'||o.slot==='relic'?'def':'atk',needed=lv<3?1:lv<6?2:lv<9?3:4;
-  // Exact denomination, prioritize high-grade stones without consuming excess points.
-  let combination=null;function search(tier,left,used){if(left===0){combination=used;return true}if(tier===0)return false;const max=Math.min(count(r,stone+tier),Math.floor(left/tier));for(let n=max;n>=0;n--)if(search(tier-1,left-n*tier,n?[...used,[stone+tier,n]]:used))return true;return false}
-  search(5,needed,[]);
-  return {o,lv,fee:Math.round(fees[lv]*feeScale[o.region]/10)*10,material:materials[lv],stone,needed,combination,pity:lv>=3&&failCount(r,id)>=3,rate:lv>=3&&failCount(r,id)>=3?100:rates[lv]}
+  const stone=o.slot==='defense'||o.slot==='relic'?'def':'atk';
+  const options=Array.from({length:5},(_,i)=>stone+(i+1));
+  const selected=stoneId??options.find(key=>count(r,key)>0)??options[0];
+  const combination=options.includes(selected)&&count(r,selected)>0?[[selected,1]]:null;
+  return {o,lv,fee:Math.round(fees[lv]*feeScale[o.region]/10)*10,material:0,stone,needed:1,stoneId:selected,options,combination,pity:false,rate:rates[lv]}
  }
- function forge(r,id,random=Math.random){
-  const q=forgeQuote(r,id);if(!q||!q.combination||r.bp<q.fee||count(r,q.o.material)<q.material)return null;
-  const next=copy(r),success=q.rate===100||random()<q.rate/100;
-  next.bp-=q.fee;next.fieldBag[q.o.material]-=q.material;for(const [key,n] of q.combination)next.fieldBag[key]-=n;
+ function forge(r,id,random=Math.random,stoneId){
+  const q=forgeQuote(r,id,stoneId);if(!q||!q.combination||r.bp<q.fee)return null;
+  const next=copy(r),success=random()<q.rate/100;
+  next.bp-=q.fee;next.fieldBag[q.stoneId]-=1;
   next.gearRanks[id]=q.lv+Number(success);next.gearFails[id]=success?0:Math.min(3,failCount(r,id)+1);
   return {next,success,rank:next.gearRanks[id]}
  }
@@ -130,7 +130,7 @@
   return old?{name:old.name,art:'/'+old.art.replace(/^\//,'')}:{name:id,art:''}
  }
  function displayItems(items){const result=new Map();for(const x of items){const id=x.gear||x.id,key=x.gear?'gear:'+id:id,meta=itemInfo(id),prev=result.get(key);if(prev){prev.got+=x.got;if(x.duplicate)prev.name=meta.name+' · 중복 장비 분해'}else result.set(key,{...meta,got:x.got,...(x.duplicate?{name:meta.name+' · '+x.duplicate+' 분해'}:{})})}return [...result.values()]}
- function inv(r){const ids=new Set([...rows.map(x=>x.material),...Array.from({length:5},(_,i)=>'atk'+(i+1)),...Array.from({length:5},(_,i)=>'def'+(i+1))]);return [...ids].map(id=>{const n=count(r,id),meta=itemInfo(id);return {i:id,n,...meta,group:'강화',desc:id.startsWith('drop')?'장비 제작 및 강화 재료':'공격·방어 장비 강화석 · '+id.slice(-1)+'점'}}).filter(x=>x.n)}
+ function inv(r){const ids=new Set([...rows.map(x=>x.material),...Array.from({length:5},(_,i)=>'atk'+(i+1)),...Array.from({length:5},(_,i)=>'def'+(i+1))]);return [...ids].map(id=>{const n=count(r,id),meta=itemInfo(id);return {i:id,n,...meta,group:'강화',desc:id.startsWith('drop')?'장비 제작 재료':(id.startsWith('atk')?'공격':'방어')+' 계열 장비 강화 · 1개 사용 · 성공률 50% (캐릭터 강화에도 사용)'}}).filter(x=>x.n)}
  function open(initialId){
   if(typeof mode==='undefined'||mode!=='ready'||runOpen||root.DumiSave?.isBusy()||document.querySelector('#du-equipment'))return;
   const box=document.createElement('dialog');box.id='du-equipment';box.setAttribute('aria-label','장비 및 강화');
@@ -139,6 +139,35 @@
   function commit(next,msg){if(!next||runOpen||mode!=='ready'||root.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,next)){render('저장 상태 또는 재료를 확인하세요.');return false}Object.assign(records,next);showBPBalance();render(msg);return true}
   function button(label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=fn;return b}
   function tile(o,slot){const b=button('',()=>{selected=o.id;render();$('.eq-detail').scrollIntoView({block:'nearest'})});b.className='eq-card';b.dataset.gearId=o.id;b.setAttribute('aria-pressed',String(selected===o.id));b.classList.toggle('unowned',!owned(records,o.id));b.innerHTML='<img src="'+o.art+'" alt=""><small>'+slot+'</small><strong>'+o.name+'</strong><span>'+(owned(records,o.id)?(records.gearSlots?.[o.slot]===o.id?'장착 · ':'')+'+'+rank(records,o.id):'미획득')+'</span>';return b}
+  function openForge(id){
+   if(document.querySelector('#du-equipment-forge')||!forgeQuote(records,id))return;
+   const modal=document.createElement('dialog');modal.id='du-equipment-forge';modal.setAttribute('aria-label','장비 강화');document.body.append(modal);
+   let stoneId=forgeQuote(records,id).stoneId,result=null,busy=false;
+   const statLabel=o=>o.slot==='relic'?'최대 HP':o.slot==='defense'?'방어력':'공격력';
+   function paint(){
+    const q=forgeQuote(records,id,stoneId),o=find(id),lv=rank(records,id),meta=itemInfo(stoneId),available=count(records,stoneId),ready=q&&q.combination&&records.bp>=q.fee;
+    modal.innerHTML='<div class="forge-head"><h2>장비 강화</h2><button type="button" data-forge-close aria-label="닫기">×</button></div><div class="forge-body"><div class="forge-item"><img src="'+o.art+'" alt=""><div><small>'+slots[o.slot]+'</small><h3>'+o.name+' +'+lv+'</h3></div></div>'+
+     (result?'<div class="forge-result '+(result.success?'success':'failed')+'" role="status"><strong>'+(result.success?'강화 성공!':'강화 실패')+'</strong><span>+'+result.rank+(result.success?' · '+statLabel(o)+' +'+fmt(stat(records,o)):' · 현재 강화 단계 유지')+'</span></div>':'')+
+     (q?'<div class="forge-stats"><div><small>현재</small><b>+'+lv+'</b><span>'+statLabel(o)+' +'+fmt(stat(records,o))+'</span></div><span aria-hidden="true">→</span><div><small>성공 시</small><b>+'+(lv+1)+'</b><span>'+statLabel(o)+' +'+fmt(o.value+o.growth*(lv+1))+'</span></div></div><div class="forge-rate"><span>성공 확률</span><strong>50%</strong></div><label for="forge-stone">강화석 선택 · 1개 소모</label><div class="forge-stone"><img src="'+meta.art+'" alt=""><select id="forge-stone" '+(result?'disabled':'')+'></select></div><div class="forge-cost"><span>보유 강화석</span><b class="'+(available?'':'short')+'">'+fmt(available)+' / 1개</b><span>강화 비용</span><b class="'+(records.bp>=q.fee?'':'short')+'">'+fmt(q.fee)+' BP</b><span>보유 BP</span><b>'+fmt(records.bp)+' BP</b></div><p class="forge-note">실패해도 장비와 강화 단계는 유지됩니다. 강화석 1개와 BP는 소모됩니다.</p>':'<p class="forge-note">최대 강화 단계에 도달했어요.</p>')+
+     '</div><div class="forge-actions"></div>';
+    if(q){
+     const select=modal.querySelector('select');for(const key of q.options){const opt=document.createElement('option');opt.value=key;opt.textContent=itemInfo(key).name+' · '+fmt(count(records,key))+'개';opt.selected=key===stoneId;select.append(opt)}
+     select.onchange=()=>{stoneId=select.value;paint()};
+    }
+    const actions=modal.querySelector('.forge-actions');
+    modal.querySelector('[data-forge-close]').onclick=()=>modal.close();
+    if(result){actions.append(button(q?'다시 강화':'확인',()=>{if(!q)return modal.close();result=null;stoneId=forgeQuote(records,id).stoneId;paint()}))}
+    else actions.append(button(!q?'최대 강화':!q.combination?'강화석 부족':records.bp<q.fee?'BP 부족':'강화 시도',()=>{
+     if(busy||result)return;busy=true;
+     const res=forge(records,id,Math.random,stoneId);
+     if(res&&commit(res.next,res.success?'강화 성공!':'강화 실패 · 단계 유지')){result=res;root.DumiAudio?.play(res.success?'level':'hit')}
+     else{result=null;modal.querySelector('.forge-note').textContent='강화 재료 또는 저장 상태를 다시 확인하세요.';busy=false;return}
+     busy=false;paint();
+    },!ready));
+   }
+   modal.onclose=()=>{modal.remove();box.querySelector('[data-forge-open]')?.focus({preventScroll:true})};modal.addEventListener('keydown',e=>e.stopPropagation());
+   paint();modal.showModal();
+  }
   function render(msg=''){
    $('.eq-bp').textContent=fmt(records.bp)+' BP';$('.eq-slots').replaceChildren();
    for(const [key,label] of Object.entries(slots)){const o=equipped(records,key),legacy=typeof DumiMarket!=='undefined'&&DumiMarket.gear.find(x=>x.id===records.gearSlots?.[key]&&owned(records,x.id));const el=document.createElement(o?'button':'div');el.className='eq-slot';if(o){el.type='button';el.onclick=()=>{region=o.region;selected=o.id;render();$('.eq-detail').scrollIntoView({block:'nearest'})}}el.innerHTML='<small>'+label+'</small>'+(o?'<img src="'+o.art+'" alt="">':'<span class="eq-empty">'+(legacy?'장착':'—')+'</span>')+'<strong>'+(o?.name||legacy?.name||'미장착')+'</strong>';$('.eq-slots').append(el)}
@@ -152,8 +181,8 @@
    if(!chosen){$('.eq-detail').replaceChildren();$('.eq-detail').textContent='이 지역에서 보유한 장비가 아직 없어요.';$('.eq-old').replaceChildren();$('footer').textContent=msg;return}
 
    const o=find(selected),s=$('.eq-detail'),q=forgeQuote(records,o.id),has=owned(records,o.id),m=itemInfo(o.material);s.replaceChildren();
-   const heading=document.createElement('div');heading.className='eq-selected';heading.innerHTML='<img src="'+o.art+'" alt=""><div><small>'+sets[o.region]+' · '+slots[o.slot]+' · '+o.map+'</small><h3>'+o.name+(has?' +'+rank(records,o.id):'')+'</h3>'+(o.legacyName?'<small>기존 '+o.legacyName+'</small>':'')+'<b>'+(o.slot==='relic'?'최대 HP':o.slot==='defense'?'방어력':'공격력')+' +'+fmt(stat(records,o))+'</b><p>획득: '+o.map+' 최종 보스 (노멀 이상) · 장비 확정 '+progress(records,o.stage)+'/10</p></div>';s.append(heading);
-   if(has){s.append(button(records.gearSlots?.[o.slot]===o.id?'장착 해제':'장착',()=>commit(equip(records,o.id),'장착 상태를 변경했습니다.')));if(q){const info=document.createElement('p');info.textContent='강화 +'+q.lv+' → +'+(q.lv+1)+' · 성공률 '+q.rate+'%'+(q.pity?' (확정)':'')+' · '+fmt(q.fee)+' BP · '+m.name+' '+count(records,o.material)+'/'+q.material+' · '+(q.stone==='atk'?'공격':'방어')+'석 '+q.needed+'점'+(q.combination?' (충족)':' (부족)');s.append(info,button('강화하기',()=>{const res=forge(records,o.id);if(!res)return render('강화 재료 또는 BP가 부족합니다.');commit(res.next,res.success?'강화 성공! +'+res.rank:'강화 실패 · +'+res.rank+' 단계 유지');},!q.combination||records.bp<q.fee||count(records,o.material)<q.material))}else s.append(document.createTextNode('최대 강화 완료'))}
+   const heading=document.createElement('div');heading.className='eq-selected';heading.innerHTML='<img src="'+o.art+'" alt=""><div><small>'+sets[o.region]+' · '+slots[o.slot]+' · '+o.map+'</small><h3>'+o.name+(has?' +'+rank(records,o.id):'')+'</h3>'+(o.legacyName?'<small class="eq-legacy">기존 '+o.legacyName+'</small>':'')+'<b class="eq-stat">'+(o.slot==='relic'?'최대 HP':o.slot==='defense'?'방어력':'공격력')+' +'+fmt(stat(records,o))+'</b><p>획득: '+o.map+' 최종 보스 (노멀 이상) · 장비 확정 '+progress(records,o.stage)+'/10</p></div>';s.append(heading);
+   if(has){s.append(button(records.gearSlots?.[o.slot]===o.id?'장착 해제':'장착',()=>commit(equip(records,o.id),'장착 상태를 변경했습니다.')));if(q){const info=document.createElement('p');info.className='eq-enhance-note';info.textContent='성공률 50% · 강화석 1개 필요';const action=button('강화하기',()=>openForge(o.id));action.dataset.forgeOpen='';s.append(info,action)}else{const info=document.createElement('p');info.textContent='최대 강화 +10';s.append(info)}}
    else{const info=document.createElement('p');info.textContent='확정 제작 · '+m.name+' '+count(records,o.material)+'/20 · '+fmt(o.craftBP)+' BP · 해당 맵 노멀 이상 토벌 필요';s.append(info,button('장비 제작',()=>commit(craft(records,o.id),'장비 제작 완료!'),!eligibility(records,o)||count(records,o.material)<20||records.bp<o.craftBP))}
    $('.eq-old').replaceChildren();
    $('footer').textContent=msg;

@@ -33,6 +33,8 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await dialog.getByRole('button',{name:'장착',exact:true}).click();
   assert.equal(await page.evaluate(()=>records.gearSlots.weapon),'sprout-wand');
   await dialog.getByRole('button',{name:'강화하기',exact:true}).click();
+  {const forge=page.locator('#du-equipment-forge');await forge.waitFor({state:'visible'});assert.match(await forge.innerText(),/50%/);await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>0});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});assert.match(await forge.innerText(),/강화 성공!/);await forge.getByRole('button',{name:'닫기',exact:true}).click();}
+
   assert.equal(await page.evaluate(()=>records.gearRanks['sprout-wand']),1);
   assert.equal(await page.evaluate(()=>records.gearRanks.defense5),8);
   assert.equal(await page.evaluate(()=>records.bp),9900);
@@ -50,6 +52,8 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   assert.equal(await page.evaluate(()=>records.gearOwned['life-seal']),true);
   assert.equal(await page.evaluate(()=>records.bp),2900);
   await dialog.getByRole('button',{name:'강화하기',exact:true}).click();
+  {const forge=page.locator('#du-equipment-forge');await forge.waitFor({state:'visible'});assert.match(await forge.innerText(),/50%/);await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>0});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});assert.match(await forge.innerText(),/강화 성공!/);await forge.getByRole('button',{name:'닫기',exact:true}).click();}
+
   assert.equal(await page.evaluate(()=>records.gearRanks['life-seal']),1);
   assert.equal(await page.evaluate(()=>records.bp),2660);
   await dialog.getByRole('button',{name:'장착',exact:true}).click();
@@ -57,6 +61,18 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await dialog.getByRole('button',{name:'보유만',exact:true}).click();
   assert.equal(await dialog.locator('.eq-card').count(),1);
   if(process.env.QA_SCREENSHOTS)await page.screenshot({path:'/tmp/dumi-equipment-last-'+label+'.png'});
+  // Open/close never charges. Failed attempt preserves rank, then insufficient stones disables action.
+  const before=await page.evaluate(()=>({bp:records.bp,n:records.fieldBag.def1,rank:records.gearRanks['life-seal']}));
+  await dialog.getByRole('button',{name:'강화하기',exact:true}).click();const forge=page.locator('#du-equipment-forge');
+  await forge.waitFor({state:'visible'});assert.equal(await page.evaluate(()=>records.bp),before.bp);
+  assert(await forge.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().top>=0&&d.getBoundingClientRect().bottom<=innerHeight+1));
+  if(process.env.QA_SCREENSHOTS)await page.screenshot({path:'/tmp/dumi-forge-'+label+'.png'});
+  await forge.getByRole('button',{name:'닫기',exact:true}).click();assert.equal(await page.evaluate(()=>records.bp),before.bp);
+  await dialog.getByRole('button',{name:'강화하기',exact:true}).click();await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>.5});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});
+  assert.match(await forge.innerText(),/강화 실패/);assert.equal(await page.evaluate(()=>records.gearRanks['life-seal']),before.rank);assert.equal(await page.evaluate(()=>records.fieldBag.def1),before.n-1);assert.equal(await page.evaluate(()=>records.bp),before.bp-360);
+  await forge.getByRole('button',{name:'닫기',exact:true}).click();await page.evaluate(()=>{for(let i=1;i<=5;i++)records.fieldBag['def'+i]=0});
+  await dialog.getByRole('button',{name:'강화하기',exact:true}).click();assert(await forge.getByRole('button',{name:'강화석 부족',exact:true}).isDisabled());await forge.getByRole('button',{name:'닫기',exact:true}).click();
+
   await dialog.getByRole('button',{name:'닫기',exact:true}).click();
   // Check every map's actual atlas reward card, including image and map-specific item.
   await page.evaluate(()=>{window.DumiSave.developerDungeonAccess=()=>true;});

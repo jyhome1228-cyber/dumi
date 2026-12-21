@@ -868,13 +868,14 @@ function drawPrize(o,x,y){
  c.restore()
 }
 
-const gearLoot={};
+const gearLoot={},stoneArtCache=new Map();
+function stoneArt(src){if(!stoneArtCache.has(src)){const im=new Image();im.src=src;stoneArtCache.set(src,im)}return stoneArtCache.get(src)}
 function scatter(e){ rareDrop(e);
  // Earn pilot crafting materials on kill; parent persists only settled runs.
  if(linked&&params.get('equipmentPilot')==='1'){
   const system=parent.DumiEquipment;
   const kind=e===finalBoss?'final':e===mid?'mid':'mob';
-  for(const [id,n] of system?.rollLoot(routeId,difficulty,kind)||[]){gearLoot[id]=(gearLoot[id]||0)+n;const name=system.itemInfo(id).name;fx.push([e.x,e.y-95,t,name+' +'+n]);}
+  for(const [id,n] of system?.rollLoot(routeId,difficulty,kind)||[]){gearLoot[id]=(gearLoot[id]||0)+n;const meta=system.itemInfo(id);if(/^(atk|def)[1-5]$/.test(id)){loot.push({i:17,fieldStone:true,stoneArt:stoneArt(meta.art),name:meta.name,n,x:e.x,y:e.y,dx:42,at:t,size:44,lift:35});}else fx.push([e.x,e.y-95,t,meta.name+' +'+n]);}
  }
  const boss=e.i>=5,coinRoll=DumiRecords.enemyBP(routeId,e.i,difficulty);
  const bp=coinRoll+(e===finalBoss?stat('clearBP',100000):0)
@@ -905,11 +906,12 @@ function pickupFlash(o){
 function updateDrops(){
  loot=loot.filter(o=>{
   const age=t-o.at
-  if(o.winterGift){
-   if(age<.95+(o.order%6)*.045)return true;
+  if(o.winterGift||o.elderGift||o.fieldStone){
+   if(age<(o.elderGift?1.65:.95)+((o.order||0)%6)*.045)return true;
    if(o.pull==null){o.pull=t;return true}
    if(t-o.pull<(reduced?.09:.34))return true;
    pickupFlash(o);
+   if(o.fieldStone){fx.push([p.x,p.y-95,t,o.name+' +'+o.n]);return false}
    if(o.i===5)p.hp=maxHP;else if(o.i===6)mp=maxMP;else if(o.i===13)haste=t+10;
    return false;
   }
@@ -963,7 +965,7 @@ function paintDrops(){
   }
   c.shadowColor=o.i<5?'#ffbe32':'#e6fdff';c.shadowBlur=renderTier===0?0:5
   if(o.scroll){c.save();c.filter='hue-rotate('+o.scroll.hue+'deg) saturate(1.65)'}
-  if(o.gem!=null){c.shadowColor='#ffdf70';c.shadowBlur=renderTier===0?5:10;if(gemImages[o.gem].naturalWidth)c.drawImage(gemImages[o.gem],x-s/2,y-s,s,s)}else if(o.prize!=null)drawPrize(o,x,y);else if(o.scroll&&scrollDropImage.naturalWidth)c.drawImage(scrollDropImage,x-s/2,y-s,s,s);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
+  if(o.stoneArt){if(o.stoneArt.naturalWidth)c.drawImage(o.stoneArt,x-s/2,y-s,s,s);else sprite(6,x,y,s)}else if(o.gem!=null){c.shadowColor='#ffdf70';c.shadowBlur=renderTier===0?5:10;if(gemImages[o.gem].naturalWidth)c.drawImage(gemImages[o.gem],x-s/2,y-s,s,s)}else if(o.prize!=null)drawPrize(o,x,y);else if(o.scroll&&scrollDropImage.naturalWidth)c.drawImage(scrollDropImage,x-s/2,y-s,s,s);else if(dropsImg.naturalWidth)c.drawImage(dropsImg,(o.i%5)*140+1,Math.floor(o.i/5)*140+1,138,138,x-s/2,y-s,s,s)
   else sprite(6,x,y,s)
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
@@ -1017,7 +1019,7 @@ function finish(msg){
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
- if(visit?.rewardBurst)return;
+ if(visit?.rewardBurst||visit?.elderClear)return;
  if(visit&&!sanctuary){
   if(askingExit||paused)return
   const stage=visit
@@ -3065,6 +3067,41 @@ function presentVisitResult(won,bp){
   overlay.remove();if(visit)visit.rewardShown=true;paused=false;visitTick();last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)
  };
 }
+function beginElderClear(w){
+ if(w.elderClear)return;
+ stopHunt();clearSeasonalTransient();parent.DumiBag?.close();chief.hidden=true;bossIntro.hidden=true;
+ w.boss.fell??=t;w.spell=null;foes.splice(0,foes.length,w.boss);loot=[];
+ const banner=document.createElement('div');banner.id='elderClearBanner';banner.setAttribute('role','status');
+ banner.style.cssText='position:fixed;left:50%;top:28%;transform:translate(-50%,-50%);z-index:90;pointer-events:none;text-align:center;color:#ffe3a0;white-space:nowrap;font:900 clamp(34px,8vmin,68px)/1 Pretendard,system-ui,sans-serif;text-shadow:0 3px 9px #152118,0 0 22px #ebc75390;letter-spacing:.025em';
+ banner.textContent='CLEAR!';document.body.append(banner);
+ const center=(w.boss.x+p.x)/2;cam=clamp(clamp(center-W*.5,w.boss.x-W*.72,w.boss.x-W*.28),0,Math.max(0,L-W));
+ w.elderClear={banner,at:t,next:t,receipt:null};
+ parent.DumiAudio?.play('boss-fall');pulse(w.boss.x,w.boss.y-75,145,'#ffe3a3');
+ advanceElderClear(w);
+}
+function advanceElderClear(w){
+ const state=w.elderClear;
+ if(!state.receipt&&t>=state.next){
+  state.next=t+.5;
+  if(practiceVisit)state.receipt={bp:0,items:[]};
+  else{frameElement?.visitGift?.();state.receipt=frameElement?.visitRewardReceipt||null}
+  if(state.receipt){
+   state.at=t;
+   const {bp,items}=state.receipt,n=20+Math.floor(Math.random()*11),base=Math.floor(bp/n),extra=bp%n;
+   const entries=Array.from({length:n},(_,i)=>({i:0,bp:base+(i<extra?1:0),size:32})).filter(o=>o.bp>0);
+   for(const item of items||[]){const im=stoneArt(item.art);for(let i=0;i<item.n;i++)entries.push({i:17,stoneArt:im,size:48})}
+   const x=w.boss.x,y=w.boss.y,spread=Math.min(345,W*.36),left=Math.max(w.left+24,cam+26,x-spread),right=Math.min(w.right-24,cam+W-26,x+spread);
+   entries.forEach((o,i)=>{const target=clamp(left+(right-left)*(i+.5)/entries.length,w.left+24,w.right-24);loot.push({...o,elderGift:true,order:i,x,y,dx:target-x,at:t+Math.floor(i/5)*.07,lift:85+(i%5)*16})});
+  }
+ }
+ if(!state.receipt){routeHint.hidden=false;routeHint.textContent='보상 저장 중 · 다시 시도합니다';return}
+ updateDrops();
+ if(t-state.at>=5){
+  state.banner.remove();w.rewardShown=true;
+  if(practiceVisit){window.dumiForestSignal('forest-preview-close');paused=true;return}
+  returnToDungeon(w,'complete');
+ }
+}
 function beginWinterReward(w){
  if(w.rewardBurst)return;
  const plan=frameElement?.winterGift?.(false);
@@ -3097,7 +3134,7 @@ function finishWinterReward(w){
  button.onclick=()=>{if(!receipt){receipt=claim();update();return}wrap.remove();if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}w.rewardShown=true;paused=false;returnToDungeon(w,'complete');last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)};
 }
 function visitTick(){
- if(hiddenScene||visit?.rewardBurst)return
+ if(hiddenScene||visit?.rewardBurst||visit?.elderClear)return
  if(!visit){
   if(!readyForVisit())return
   // Announce while still in the original dungeon; stop simulation until the cue ends.
@@ -3187,6 +3224,7 @@ function visitTick(){
  }
  const won=!w.boss.hp&&w.killed===VISIT_MOB_TOTAL;
  if(won||t>=w.end||Date.now()>=visitEnd){
+  if(won&&elderVisit&&!sanctuary&&(practiceVisit||Date.now()<visitEnd)){beginElderClear(w);return}
   if(practiceVisit){w.spell=null;finishPractice(won);return}
   if(!w.rewardShown){
    if(won&&Date.now()<visitEnd&&!w.rewardRequested){
@@ -3354,6 +3392,16 @@ function groveSprite(im,w,h){
 }
 function visitorWidth(k){return k===3?sanctuary?Math.min(540,H*.74,Math.max(380,W*.68)):Math.min(390,H*.60,Math.max(260,W*.58)):elderVisit?86*.8:Math.min(69,W*.22)}
 function visitDraw(e){
+ if(!e.hp&&elderVisit&&!sanctuary&&e.visit===3){
+  const im=visitArt[3],w=visitorWidth(3),h=w*im.height/im.width,age=Math.max(0,t-(e.fell??t)),q=reduced?1:clamp(age/1.15,0,1);
+  const ease=1-(1-q)**3;
+  oval(e.x,e.y-2,w*.36,7,'#051e1a70');
+  c.save();c.translate(e.x,e.y);c.scale(-e.dir,1);c.rotate(-.27*ease);c.scale(1+.13*ease,1-.32*ease);
+  c.globalAlpha=1-.24*ease;c.filter='brightness('+(1-.29*ease)+') saturate('+(1-.32*ease)+')';
+  c.drawImage(groveSprite(im,w,h),-w/2,-h,w,h);c.restore();
+  if(!reduced&&age<1.5){c.save();c.globalAlpha=(1-age/1.5)*.65;for(let j=0;j<14;j++){const a=j*2.399,rr=age*82;oval(e.x+Math.cos(a)*rr,e.y-20-Math.sin(a)*rr-age*30,5,3,j%2?'#b5d276':'#b79058')}c.restore()}
+  return;
+ }
  if(!e.hp||hiddenScene&&(hiddenScene.win||hiddenScene.age<1.65))return
  const k=e.visit,im=visitArt[k],w=visitorWidth(k),h=w*im.height/im.width
  if(e.wind&&!(elderVisit&&k===3)){
@@ -3409,6 +3457,7 @@ function followField(dt,snap=false){
 }
 function step(dt){
  if(advanceHidden(dt))return
+ if(visit?.elderClear){t+=dt;advanceElderClear(visit);return}
  if(visit?.rewardBurst){t+=dt;updateDrops();if(!loot.some(o=>o.winterGift))finishWinterReward(visit);return}
  if(retiring.size)for(const e of retiring){
   if(t-e.fell<.4)continue
@@ -3417,7 +3466,7 @@ function step(dt){
   rushHits.delete(e);retiring.delete(e)
  }
  visitTick()
- if(paused||hiddenScene||visit?.rewardBurst)return
+ if(paused||hiddenScene||visit?.rewardBurst||visit?.elderClear)return
  if(!visit)updateScore()
  skillTick(dt)
  t+=dt
@@ -4483,7 +4532,7 @@ function updateHud(){
  updatePlayerRank();
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=visit?.elderClear?(visit.elderClear.receipt?Math.max(1,Math.ceil(5-(t-visit.elderClear.at)))+'초 후 '+(practiceVisit?'마을로':'던전으로')+' 돌아갑니다':'보상 저장 중 · 다시 시도합니다'):sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
@@ -4493,7 +4542,7 @@ function updateHud(){
  const gathering=sanctuary&&visit&&!visit.awake
  if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
- const active=visit?!hiddenScene:!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=visit?!hiddenScene&&!visit.elderClear:!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':machine?e.title:bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'

@@ -30,7 +30,7 @@ for(const profile of ['newly-unlocked','all-collected'])for(const mode of ['norm
 for(const stage of Array.from({length:41},(_,i)=>i)){
  const o=G.forStage(stage),r={fieldBag:{[o.material]:1000,atk1:1000,def1:1000},gearOwned:{[o.id]:true},gearRanks:{},bp:1e8};
  let upgradeBP=0,materials=0,stones=0;
- for(let lv=0;lv<10;lv++){r.gearRanks[o.id]=lv;const q=G.forgeQuote(r,o.id),fail=1-q.rate/100;const tries=1+fail+fail**2+fail**3;upgradeBP+=q.fee*tries;materials+=q.material*tries;stones+=q.needed*tries}
+ for(let lv=0;lv<10;lv++){r.gearRanks[o.id]=lv;const q=G.forgeQuote(r,o.id),fail=1-q.rate/100;const tries=1/(1-fail);upgradeBP+=q.fee*tries;materials+=q.material*tries;stones+=q.needed*tries}
  for(const grade of ['easy','normal','hero','legend']){
   const g=['normal','hero','legend'].indexOf(grade),mean=i=>R.enemyBPRange(stage,i,grade).reduce((a,b)=>a+b,0)/2;
   const battleBP=Math.round(10*mean(2)+(stage===1?12:15)*mean(3)+(stage===1?15:12)*mean(4)+mean(5)+mean(8)+R.bossPayout(stage<6?R.forestBP(stage):R.bossBP(stage),grade));

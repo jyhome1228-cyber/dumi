@@ -1042,7 +1042,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   tip.id='atlasBossHint'
   facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
   const equipment=window.DumiEquipment?.forStage(n);
-  if(equipment){const rates={normal:5,hero:10,legend:15},mat=window.DumiEquipment.itemInfo(equipment.material);facts.insertAdjacentHTML('beforeend','<div class="atlas-equipment-drop"><img src="'+(hunting?mat.art:equipment.art)+'" alt=""><span><b>'+(hunting?mat.name:equipment.name)+'</b>'+(atlasLevel==='easy'?'Easy · 확률 드랍 없음':hunting?'제작·강화 재료 · 잡몹 '+({normal:8,hero:12,legend:16}[atlasLevel]||8)+'%':'보스 장비 '+(rates[atlasLevel]||5)+'% · 확정 '+window.DumiEquipment.progress(records,n)+'/10 · 강화석 '+({normal:1,hero:2,legend:3}[atlasLevel]||1)+'개 확정')+'</span></div>')}
+  if(equipment){const rates={normal:5,hero:10,legend:15},mat=window.DumiEquipment.itemInfo(equipment.material);facts.insertAdjacentHTML('beforeend','<div class="atlas-equipment-drop"><img src="'+(hunting?mat.art:equipment.art)+'" alt=""><span><b>'+(hunting?mat.name:equipment.name)+'</b>'+(atlasLevel==='easy'?'Easy · 확률 드랍 없음':hunting?'제작 재료 '+({normal:8,hero:12,legend:16}[atlasLevel]||8)+'% · 강화석 '+({normal:6,hero:9,legend:12}[atlasLevel]||6)+'%':'보스 장비 '+(rates[atlasLevel]||5)+'% · 확정 '+window.DumiEquipment.progress(records,n)+'/10 · 강화석 '+({normal:1,hero:2,legend:3}[atlasLevel]||1)+'개 확정')+'</span></div>')}
   tabs.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
    if(atlasLaunching||route===b.dataset.route)return
    route=b.dataset.route;preview();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
@@ -1556,7 +1556,7 @@ function launchForest(practiceKind='',preview=false){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?elderClear=2&resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1593,10 +1593,10 @@ function launchForest(practiceKind='',preview=false){
     const gear=window.DumiEquipment?.forStage(forestId),stone=gear&&(gear.slot==='weapon'||gear.slot==='attack'?'atk1':'def1');
     let items=[];
     if(visitKind==='elder'&&state.difficulty!=='easy'&&stone){
-     const n=Math.min(999999-(copy.fieldBag[stone]||0),2);if(n>0){DumiRecords.addItem(copy,stone,n);items=[{name:DumiEquipment.itemInfo(stone).name,n}]}
+     const n=Math.min(999999-(copy.fieldBag[stone]||0),2);if(n>0){DumiRecords.addItem(copy,stone,n);items=[{id:stone,...DumiEquipment.itemInfo(stone),n}]}
     }
     if(!DumiRecords.save(gameStorage,copy))return 0;
-    Object.assign(records,copy);visitPaid=true;current.visitRewardItems=items;
+    Object.assign(records,copy);visitPaid=true;current.visitRewardItems=items;current.visitRewardReceipt={bp,items};
     $('bpCount').textContent=records.bp.toLocaleString('ko-KR');
     return bp
    }

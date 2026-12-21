@@ -4,8 +4,8 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
- try{for(const [label,v,kind] of [['desktop',{width:1365,height:900},'elder'],['mobile',{width:390,height:844},'winter']].filter(x=>!process.env.QA_DEVICE||x[0]===process.env.QA_DEVICE)){
-  const ctx=await browser.newContext({viewport:v,isMobile:label==='mobile',hasTouch:label==='mobile',deviceScaleFactor:1,reducedMotion:'reduce'});
+ try{for(const [label,v,kind] of [['desktop',{width:1365,height:900},'elder'],['mobile',{width:390,height:844},'winter'],['mobile-elder',{width:390,height:844},'elder']].filter(x=>!process.env.QA_DEVICE||x[0]===process.env.QA_DEVICE)){
+  const ctx=await browser.newContext({viewport:v,isMobile:label.startsWith('mobile'),hasTouch:label.startsWith('mobile'),deviceScaleFactor:1,reducedMotion:kind==='elder'?'no-preference':'reduce'});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await ctx.addInitScript(()=>{if(location.pathname!=='/game/')return;let key='dumi-adventure-records-v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:59*330000,levelStats:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:0,selectedDifficulty:'normal',bp:80000,forestStarterSaved:true,firstForestQuest:'claimed',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:3,careerNoticeSeen:3,huntTimes:{'0-normal':100},stageTimes:{0:100},gearOwned:{'sprout-wand':true},gearSlots:{weapon:'sprout-wand'},gearRanks:{'sprout-wand':3},fieldBag:{drop01:20}}))});
@@ -30,12 +30,12 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await f.evaluate(()=>{if(!autoMend)autoBtn.click();setHunt(true)});await page.waitForTimeout(5000);
   const observed=await f.evaluate(()=>({elapsed:t,kills:visit.killed,bossHP:visit.boss.hp,bossMax:visit.boss.max,playerHP:p.hp}));
   if(process.env.QA_FULL_EVENT==='1'){
-   const result=f.locator(kind==='elder'?'.hidden-result':'#winterRewardPanel');
+   const result=f.locator(kind==='elder'?'#elderClearBanner':'#winterRewardPanel');
    // Execute real game simulation steps, never alter enemy or player HP.
    let summary;for(let batch=0;batch<60;batch++){
     summary=await f.evaluate(()=>{for(let k=0;k<250&&!paused&&visit;k++)step(.012);return {paused,kills:visit?.killed,bossHP:visit?.boss.hp,bossMax:visit?.boss.max,playerHP:p.hp,elapsed:t,autoHunt}});
     if(batch%10===0)console.log(JSON.stringify({device:label,kind,progress:summary}));
-    if(summary.paused||summary.kills==null)break;
+    if(summary.paused||summary.kills==null||await result.count())break;
    }
    try{await result.waitFor({state:'visible',timeout:7000})}catch(e){console.log(JSON.stringify({device:label,kind,fullEvent:'INCOMPLETE',progress:summary}));await ctx.close();continue}
    const after=await page.evaluate(()=>records.bp);console.log(JSON.stringify({device:label,kind,fullEvent:'RESULT',observed,actual:await result.innerText(),bp:after-before.bp}));await ctx.close();continue;
@@ -43,9 +43,17 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   // Inject only the terminal state in the local fixture, then run authentic event
   // payout, coin collection animation, result UI and save route.
   await f.evaluate(kind=>{visit.killed=30;visit.boss.hp=0;for(const e of foes)e.hp=0;if(kind==='winter')beginWinterReward(visit);else visitTick()},kind);
-  const result=f.locator(kind==='elder'?'.hidden-result':'#winterRewardPanel');await result.waitFor({state:'visible',timeout:20000});
+  const result=f.locator(kind==='elder'?'#elderClearBanner':'#winterRewardPanel');await result.waitFor({state:'visible',timeout:20000});
   const after=await page.evaluate(()=>({bp:records.bp,stone:records.fieldBag.atk1||0})),delta=after.bp-before.bp;assert(delta>=5000&&delta<=10000);if(kind==='elder')assert.equal(after.stone,before.stone+2);
-  assert.match(await result.innerText(),new RegExp(delta.toLocaleString('ko-KR')));assert.deepEqual(errors,[]);
+  if(kind==='elder'){
+   assert.equal(await result.innerText(),'CLEAR!');if(process.env.QA_SCREENSHOTS)await page.screenshot({path:'/tmp/dumi-elder-clear-'+label+'.png'});assert.equal(await f.locator('.hidden-result').count(),0);
+   const burst=await f.evaluate(()=>({coins:loot.filter(o=>o.elderGift&&o.i<5).length,stones:loot.filter(o=>o.elderGift&&o.stoneArt).length,bp:loot.filter(o=>o.elderGift&&o.i<5).reduce((a,o)=>a+o.bp,0),corpse:foes.includes(visit.boss)}));
+   assert(burst.coins>=20&&burst.coins<=30);assert.equal(burst.stones,2);assert.equal(burst.bp,delta);assert(burst.corpse);
+   assert.match(await f.locator('#routeHint').innerText(),/[1-5]초 후 던전로 돌아갑니다|[1-5]초 후 던전으로 돌아갑니다/);
+   await f.waitForFunction(()=>!visit,null,{timeout:15000});assert.equal(await result.count(),0);
+   assert.equal(await page.evaluate(()=>records.bp),after.bp);
+  }else assert.match(await result.innerText(),new RegExp(delta.toLocaleString('ko-KR')));
+  assert.deepEqual(errors,[]);
   console.log(JSON.stringify({device:label,kind,observed,bp:delta,stone:after.stone-before.stone,settlement:'QA terminal-state injection',status:'PASS'}));await ctx.close();
  }}finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

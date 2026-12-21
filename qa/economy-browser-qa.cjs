@@ -28,6 +28,8 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await d.getByRole('button',{name:'장비 강화하기',exact:true}).click();const eq=page.locator('#du-equipment');await eq.waitFor({state:'visible'});
   assert((await eq.locator('.eq-detail').innerText()).includes('새싹 지팡이'));
   await eq.getByRole('button',{name:'강화하기',exact:true}).click();
+  {const forge=page.locator('#du-equipment-forge');await forge.waitFor({state:'visible'});assert.match(await forge.innerText(),/50%/);await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>0});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});assert.match(await forge.innerText(),/강화 성공!/);await forge.getByRole('button',{name:'닫기',exact:true}).click();}
+
   assert.equal(await page.evaluate(()=>records.gearRanks['sprout-wand']),1);assert.equal(await page.evaluate(()=>records.fieldBag.atk1),9);
   await eq.getByRole('button',{name:'닫기',exact:true}).click();await page.evaluate(()=>window.forestAlbum.luckyDraw());
   await d.locator('#luckRegion').selectOption('7');await d.locator('#luckGear').selectOption('40');
