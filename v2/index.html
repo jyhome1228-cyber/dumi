@@ -136,7 +136,7 @@ footer button{padding:0 10px;min-width:44px;height:44px;min-height:44px;font-siz
 #adventureClear>i{position:absolute;width:4px;height:4px;transform:rotate(45deg);background:#ffdf91;box-shadow:0 0 10px gold;animation:emberRise 1.12s ease-out both}
 #adventureClear.lost>i{background:#ef9f84;box-shadow:0 0 10px #f55;animation-direction:reverse}
 @keyframes emberRise{0%{opacity:0;translate:0 22px}30%{opacity:1}100%{opacity:0;translate:0 -92px}}
-#adventureClear .title h1{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:clamp(23px,min(8vw,9vmin),76px);color:#ffdf92;letter-spacing:.035em}
+#adventureClear .title h1{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:clamp(23px,min(6.2vw,8vmin),64px);color:#ffdf92;letter-spacing:.035em}
 #adventureClear.lost .title h1{color:#ffb1a6;text-shadow:0 0 32px #bd342a}
 #adventureClear.lost .title b{color:#f2c5b6}
 #adventureClear h1{text-shadow:0 3px 10px #170f09,0 0 28px #ffcf6459}
@@ -898,6 +898,14 @@ function pickupFlash(o){
 function updateDrops(){
  loot=loot.filter(o=>{
   const age=t-o.at
+  if(o.winterGift){
+   if(age<.95+(o.order%6)*.045)return true;
+   if(o.pull==null){o.pull=t;return true}
+   if(t-o.pull<(reduced?.09:.34))return true;
+   pickupFlash(o);
+   if(o.i===5)p.hp=maxHP;else if(o.i===6)mp=maxMP;else if(o.i===13)haste=t+10;
+   return false;
+  }
   if(o.pull==null){
    if(o.pickupFailed&&autoHunt)return true
    if(age>24&&(endless||o.gem==null)&&o.prize==null&&(!o.scroll||endless))return false
@@ -933,7 +941,7 @@ function updateDrops(){
 function paintDrops(){
 
  for(const o of loot){
-  const age=t-o.at,u=clamp(age/.55,0,1),x=o.x+o.dx*(1-(1-u)**2),s=o.size
+  const age=t-o.at;if(age<0)continue;const u=clamp(age/.55,0,1),x=o.x+o.dx*(1-(1-u)**2),s=o.size
   const y=o.y-6-o.lift*(1-u)- (reduced?0:4*u*(1-u)*76+4*Math.sin(t*4)*u)
   if(o.pull==null&&(x<cam-100||x>cam+W+100||y<camY-180||y>camY+H+100))continue;
   c.save()
@@ -953,7 +961,7 @@ function paintDrops(){
   c.shadowBlur=0
   if(a){c.restore();c.save();c.globalAlpha=1-a}
   if(o.scroll)c.restore()
-  if(o.i<5){c.font='900 17px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#352036';c.strokeText('+'+o.bp+' BP',x,y-s-4);c.fillStyle='#ffe570';c.fillText('+'+o.bp+' BP',x,y-s-4)}
+  if(o.i<5&&!o.winterGift){c.font='900 17px system-ui';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#352036';c.strokeText('+'+o.bp+' BP',x,y-s-4);c.fillStyle='#ffe570';c.fillText('+'+o.bp+' BP',x,y-s-4)}
   c.restore()
  }
 }
@@ -974,12 +982,12 @@ function showAdventureClear(lost=false){
  const box=document.createElement('div')
  box.id='adventureClear'
  box.setAttribute('role','status')
- box.innerHTML='<div class="title"><b></b><h1>클리어</h1><span></span></div>'
+ box.innerHTML='<div class="title"><b></b><h1>DUNGEON CLEAR</h1><span></span></div>'
  box.querySelector('b').textContent='STAGE '+String(routeId).padStart(2,'0')
  box.querySelector('span').textContent=!lost&&!huntOnly&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
  if(lost){
   box.className='lost'
-  box.querySelector('h1').textContent='실패';box.querySelector('span').textContent=mapLabel+' · 모험 실패'
+  box.querySelector('h1').textContent='DUNGEON FAILED';box.querySelector('span').textContent=mapLabel
  }
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   for(let i=0;i<22;i++){
@@ -997,11 +1005,12 @@ function finish(msg){
  if(paused)return
  if(practiceVisit){finishPractice(false);return}
  paused=true;releaseControls()
- msg=dungeonComplete()?'모험 성공':'모험 실패'
+ msg=dungeonComplete()?'DUNGEON CLEAR':'DUNGEON FAILED'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
 let askingExit=false
 function leave(){
+ if(visit?.rewardBurst)return;
  if(visit&&!sanctuary){
   if(askingExit||paused)return
   const stage=visit
@@ -1119,7 +1128,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  }
  if(e.hp>0&&e===finalBoss&&!e.enraged&&e.hp<=e.max*.3){e.enraged=true;e.next=Math.min(e.next,t+.45);fx.push([e.x,e.y-155,t,machine?'심장 폭주':ancient?'수호자 각성':lava?'화산 각성':sea?'심해 각성':frost?'빙하 각성':sunset?'불꽃 각성':moon?'붉은 달':gold?'황금빛 각성':dew?'밀물':bloom?'만개':'숲의 깨어남'])}
  if(e.hp<=0){
- if(e.visit){e.fell=t;if(visit){if(e.visit===3){visit.spell=null;e.snowCast=null;visitNotice('보스 격파 · 남은 몬스터를 처치하세요',2)}else{visit.killed++;retiring.add(e)}}return}
+ if(e.visit){e.fell=t;if(visit){if(e.visit===3){visit.spell=null;e.snowCast=null;if(!elderVisit){visit.bossDefeated=true;for(const add of foes)if(add!==e){add.hp=0;add.fell=t;retiring.add(add)}hazards.length=spores.length=casts.length=0;p.hit=t+2;visitNotice('EVENT CLEAR',2)}else visitNotice('보스 격파 · 남은 몬스터를 처치하세요',2)}else{visit.killed++;retiring.add(e)}}return}
  let rewardBP=0
  if(endless){
   const prize=frameElement.fieldKill(!!e.golden,t)
@@ -2969,8 +2978,8 @@ function paintHidden(){
   c.save();c.globalAlpha=a;c.translate(x,y+(reduced?0:6*unit*(1-a)))
   c.fillStyle='#0c2434ed';c.strokeStyle='#e7cb94';c.lineWidth=Math.max(.8,unit);c.beginPath();c.roundRect(-width/2,-height/2,width,height,8*unit);c.fill();c.stroke()
   c.textAlign='center';c.textBaseline='middle'
-  c.font='700 '+(10*unit)+'px Pretendard,system-ui,sans-serif';c.fillStyle='#d9c99d';c.fillText(reward?'보상 획득':s.win?'히든 스테이지 클리어':'히든 스테이지',0,-height/2+17*unit)
-  let title=reward?(s.bp?'+'+s.bp.toLocaleString('ko-KR')+' BP':'보상 저장 실패'):s.win?'산타듀엘 격파':'눈꽃 선물 공방'
+  c.font='700 '+(10*unit)+'px Pretendard,system-ui,sans-serif';c.fillStyle='#d9c99d';c.fillText(reward?'보상 획득':s.win?'EVENT CLEAR':'히든 스테이지',0,-height/2+17*unit)
+  let title=reward?(s.bp?'+'+s.bp.toLocaleString('ko-KR')+' BP':'보상 저장 실패'):s.win?'EVENT CLEAR':'눈꽃 선물 공방'
   let ty=reward?height*.25:-2*unit
   if(reward&&s.bp&&snowArt.gift){const box=Math.min(54*unit,height*.37);c.drawImage(snowArt.gift,-box/2,-height/2+30*unit,box,box)}
   c.font='800 '+(reward?20:19)*unit+'px Pretendard,system-ui,sans-serif';c.fillStyle='#fff2d6';c.fillText(title,0,ty,width-24*unit)
@@ -3010,12 +3019,12 @@ function presentVisitResult(won,bp){
  .hidden-result button{display:block;width:100%;min-height:44px;margin-top:13px;border:1px solid #fff0b6;border-radius:9px;background:linear-gradient(#fff2bc 0%,#f8d67c 55%,#e8ad45 100%);color:#16392f;font:800 15px Pretendard,system-ui;box-shadow:0 2px 0 #9f7039;cursor:pointer}.hidden-result button:focus-visible{outline:2px solid #a8eed5;outline-offset:3px}
  @keyframes hr-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes hr-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
  @media(prefers-reduced-motion:reduce){.hidden-result *{animation:none!important}}@media(max-height:480px) and (orientation:landscape){.hidden-result .hr-card{width:min(660px,100%);display:grid;grid-template-columns:42% 1fr;gap:0 12px}.hidden-result .hr-art{grid-row:1 / span 6;height:100%;min-height:160px}.hidden-result .hr-eyebrow,.hidden-result h2,.hidden-result .hr-stats,.hidden-result .hr-reward,.hidden-result .hr-note,.hidden-result button{grid-column:2}.hidden-result .hr-stats{margin:4px 0 8px}.hidden-result button{margin-top:8px}}
- </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?visitTitle+' 격파!':'도전 종료'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
+ </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?'EVENT CLEAR':'EVENT FAILED'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
  if(sanctuary){
   const payout=visit.payout,grade=frameElement?.raidReward,practice=!officialRaid,fmt=n=>Math.max(0,Number(n)||0).toLocaleString('ko-KR'),gradeName=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'}[difficulty]||'노멀');
   overlay.classList.add('sanctuary-result');
   overlay.setAttribute('aria-label','레이드 결과');
-  overlay.querySelector('.hr-card').innerHTML=`<header class="sr-hero"><div class="hr-art"><img alt="듀엘의 수호자"></div><div class="sr-title"><small>듀엘의 성역 · ${gradeName}${practice?' · 연습':''}</small><h2>${won?'레이드 클리어!':'도전 종료'}</h2><p>${won?'듀엘의 수호자 격파':'듀엘의 수호자 미격파'}</p></div></header><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>파티 생존</small><b>${(p.hp>0?1:0)+(visit.party||[]).filter(a=>a.hp>0).length} / 4</b></div></div><div class="sr-reward"><div class="sr-heading"><b>${practice?'정식 레이드 보상':'획득 보상'}</b><small>${practice?'연습 · 실제 지급 없음':payout?.saveFailed?'저장 실패':won?'격파 완료':'진행 보상'}</small></div><div class="sr-currency"><div><span class="hr-coin">BP</span><div><small>${practice?'클리어 BP':'획득 BP'}</small><strong ${practice?'':'data-raid-count="'+(Number(bp)||0)+'"'}>${practice?fmt(grade?.bp):'+'+fmt(bp)}</strong></div></div><div><span class="sr-exp">EXP</span><div><small>모험 경험치</small><strong ${practice?'':'data-raid-count="'+(Number(payout?.rewardXP)||0)+'"'}>${practice?'난이도별 지급':'+'+fmt(payout?.rewardXP)}</strong></div></div></div><div class="sr-items"></div></div><p class="hr-note">${practice?'연습에서는 보상과 기록이 저장되지 않아요.':payout?.saveFailed?'보상을 저장하지 못했어요.':won?'획득한 아이템은 보관함에 지급됩니다.':'처치 및 전투 진행량에 따른 보상입니다.'}</p><button type="button">마을로 돌아가기</button>`;
+  overlay.querySelector('.hr-card').innerHTML=`<header class="sr-hero"><div class="hr-art"><img alt="듀엘의 수호자"></div><div class="sr-title"><small>듀엘의 성역 · ${gradeName}${practice?' · 연습':''}</small><h2>${won?'RAID CLEAR':'RAID FAILED'}</h2><p>${won?'듀엘의 수호자 격파':'듀엘의 수호자 미격파'}</p></div></header><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>파티 생존</small><b>${(p.hp>0?1:0)+(visit.party||[]).filter(a=>a.hp>0).length} / 4</b></div></div><div class="sr-reward"><div class="sr-heading"><b>${practice?'정식 레이드 보상':'획득 보상'}</b><small>${practice?'연습 · 실제 지급 없음':payout?.saveFailed?'저장 실패':won?'격파 완료':'진행 보상'}</small></div><div class="sr-currency"><div><span class="hr-coin">BP</span><div><small>${practice?'클리어 BP':'획득 BP'}</small><strong ${practice?'':'data-raid-count="'+(Number(bp)||0)+'"'}>${practice?fmt(grade?.bp):'+'+fmt(bp)}</strong></div></div><div><span class="sr-exp">EXP</span><div><small>모험 경험치</small><strong ${practice?'':'data-raid-count="'+(Number(payout?.rewardXP)||0)+'"'}>${practice?'난이도별 지급':'+'+fmt(payout?.rewardXP)}</strong></div></div></div><div class="sr-items"></div></div><p class="hr-note">${practice?'연습에서는 보상과 기록이 저장되지 않아요.':payout?.saveFailed?'보상을 저장하지 못했어요.':won?'획득한 아이템은 보관함에 지급됩니다.':'처치 및 전투 진행량에 따른 보상입니다.'}</p><button type="button">마을로 돌아가기</button>`;
   const items=overlay.querySelector('.sr-items');
   const add=(id,label,detail)=>{const row=document.createElement('div');row.className='sr-item';const image=document.createElement('img');const gem=/^rareGem([1-5])$/.exec(id);image.src='../assets/item-art/'+(id==='duel-guardian-ore'?'duel-ore.webp':id==='duel-guardian-spiritstone'?'duel-spirit.webp':id==='duel-guardian-ticket'?'duel-ticket.webp':'gem-'+(gem?.[1]||1)+'.webp');image.alt='';const name=document.createElement('b');name.textContent=label;const val=document.createElement('small');val.textContent=detail;row.append(image,name,val);items.append(row)};
   if(practice&&grade){if(grade.ore)add('duel-guardian-ore','듀엘 수호의 원석',grade.ore*100+'%');if(grade.spirit)add('duel-guardian-spiritstone','듀엘 수호의 정령석',grade.spirit*100+'%');if(grade.gem)add('rareGem'+grade.gems[0],'희귀 보석',grade.gem*100+'%');if(grade.ticket)add('duel-guardian-ticket','입장권',grade.ticket*100+'%')}
@@ -3043,14 +3052,45 @@ function presentVisitResult(won,bp){
    }requestAnimationFrame(animate)
   }
  };
- if(elderVisit&&!reduced){showElderTitle(won?'모험 성공!':'모험 실패',won?visitTitle+' 격파':sanctuary?'듀엘의 성역':'거대 듀미의 습격',!won);setTimeout(display,won?850:1050)}else display();
+ if(elderVisit&&!reduced){showElderTitle(sanctuary?(won?'RAID CLEAR':'RAID FAILED'):(won?'EVENT CLEAR':'EVENT FAILED'),won?visitTitle+' 격파':sanctuary?'듀엘의 성역':'거대 듀미의 습격',!won);setTimeout(display,won?850:1050)}else display();
  overlay.querySelector('button').onclick=()=>{
   if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}
   overlay.remove();if(visit)visit.rewardShown=true;paused=false;visitTick();last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)
  };
 }
+function beginWinterReward(w){
+ if(w.rewardBurst)return;
+ const plan=frameElement?.winterGift?.(false);
+ if(!plan){if(practiceVisit){finishPractice(true);return}returnToDungeon(w,'complete');return}
+ w.rewardBurst={plan};stopHunt();clearSeasonalTransient();parent.DumiBag?.close();chief.hidden=true;bossIntro.hidden=true;
+ foes.splice(0,foes.length,w.boss);w.spell=null;hazards.length=spores.length=casts.length=0;loot=[];
+ const entries=[...plan.coins.map(bp=>({i:bp>=200?3:0,bp,size:34})),...plan.common.map(i=>({i,size:49})),...(plan.gem?[{i:17,gem:plan.gem,size:52}]:[])];
+ const x=w.boss.x,y=w.boss.y,spread=Math.min(390,W*.43),left=Math.max(w.left+24,cam+32,x-spread),right=Math.min(w.right-24,cam+W-32,x+spread);
+ entries.forEach((o,i)=>{
+  const target=clamp(left+(right-left)*(i+.5)/entries.length+(Math.random()-.5)*13,w.left+24,w.right-24);
+  loot.push({...o,winterGift:true,order:i,x,y,dx:target-x,at:t+Math.floor(i/5)*.065,lift:70+(i%5)*16});
+ });
+ pulse(x,y-100,145,'#ffe3a3');parent.DumiAudio?.play('boss-fall');visitNotice('EVENT CLEAR · 보상 획득 중',3);
+}
+function finishWinterReward(w){
+ if(w.rewardPanel)return;
+ const reward=w.rewardBurst,wrap=document.createElement('div');w.rewardPanel=wrap;
+ paused=true;releaseControls();
+ wrap.id='winterRewardPanel';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','산타듀엘 이벤트 보상');
+ wrap.style.cssText='position:fixed;z-index:10025;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,88vw);box-sizing:border-box;padding:16px;background:#102b34ed;border:1px solid #ead29a;border-radius:14px;color:#fff3d3;text-align:center;box-shadow:0 10px 35px #001a2a99;font-family:Pretendard,system-ui,sans-serif;touch-action:manipulation';
+ wrap.innerHTML='<small style="color:#d2e5ef">산타듀엘</small><h2 style="margin:5px 0 8px;font-size:clamp(20px,5vw,27px);line-height:1.15;color:#ffe6a1">EVENT CLEAR</h2><strong data-winter-total style="display:block;font-size:21px;color:#fff1c7"></strong><p data-winter-items style="font-size:13px;margin:6px 0 12px;line-height:1.4;color:#d3e7ea"></p><button type="button" style="width:100%;min-height:44px;border:1px solid #fff0bb;border-radius:8px;background:linear-gradient(#fff2bf,#e6b255);color:#123633;font:800 14px Pretendard,system-ui,sans-serif;cursor:pointer">던전으로 돌아가기</button>';
+ const claim=()=>frameElement?.winterGift?.(true);
+ let receipt=claim();
+ const update=()=>{
+  wrap.querySelector('[data-winter-total]').textContent=practiceVisit?'연습 · 실제 보상 없음':receipt?'+'+receipt.bp.toLocaleString('ko-KR')+' BP':'보상 저장 실패';
+  wrap.querySelector('[data-winter-items]').textContent=receipt?'일반 아이템 '+reward.plan.common.length+'개'+(receipt.gem?' · '+receipt.gemName+' ×1':''):'보상을 다시 저장해 주세요.';
+  button.textContent=!receipt?'보상 다시 받기':practiceVisit?'마을로 돌아가기':'던전으로 돌아가기';
+ };
+ const button=wrap.querySelector('button');document.body.append(wrap);update();
+ button.onclick=()=>{if(!receipt){receipt=claim();update();return}wrap.remove();if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}w.rewardShown=true;paused=false;returnToDungeon(w,'complete');last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)};
+}
 function visitTick(){
- if(hiddenScene)return
+ if(hiddenScene||visit?.rewardBurst)return
  if(!visit){
   if(!readyForVisit())return
   // Announce while still in the original dungeon; stop simulation until the cue ends.
@@ -3093,6 +3133,7 @@ function visitTick(){
   return
  }
  const w=visit
+ if(!elderVisit&&w.boss.hp<=0){beginWinterReward(w);return}
  if(sanctuary){
   if(w.killed===30&&!w.awake){
    w.awake=true;parent.DumiAudio?.setEncounter?.('duel-boss');parent.DumiAudio?.play('duel-awaken');w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
@@ -3361,6 +3402,7 @@ function followField(dt,snap=false){
 }
 function step(dt){
  if(advanceHidden(dt))return
+ if(visit?.rewardBurst){t+=dt;updateDrops();if(!loot.some(o=>o.winterGift))finishWinterReward(visit);return}
  if(retiring.size)for(const e of retiring){
   if(t-e.fell<.4)continue
   const index=foes.indexOf(e)
@@ -3368,7 +3410,7 @@ function step(dt){
   rushHits.delete(e);retiring.delete(e)
  }
  visitTick()
- if(paused||hiddenScene)return
+ if(paused||hiddenScene||visit?.rewardBurst)return
  if(!visit)updateScore()
  skillTick(dt)
  t+=dt
@@ -4434,7 +4476,7 @@ function updateHud(){
  updatePlayerRank();
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요')):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
