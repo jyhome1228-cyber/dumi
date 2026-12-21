@@ -26,7 +26,14 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await f.evaluate(()=>setHunt(true));await page.waitForTimeout(5000);
   const observed=await f.evaluate(()=>({spawned:visit.spawned,kills:visit.killed,bossHP:visit.boss.hp,playerHP:p.hp,elapsed:t}));assert(observed.spawned>0);
   if(process.env.QA_FULL_RAID==='1'){
-   try{await f.locator('.sanctuary-result').waitFor({state:'visible',timeout:150000})}catch(e){console.log(JSON.stringify({device:label,fullRaid:'INCOMPLETE',progress:await f.evaluate(()=>({kills:visit?.killed,bossHP:visit?.boss.hp,bossMax:visit?.boss.max,playerHP:p.hp,elapsed:t,autoHunt}))}));await ctx.close();continue}
+   // Fast-forward with the real fixed-step combat engine, no HP/kill edits.
+   // The normal renderer is still used between batches; production code is unchanged.
+   let summary;for(let batch=0;batch<80;batch++){
+    summary=await f.evaluate(()=>{for(let k=0;k<250&&!paused;k++)step(.012);return {paused,kills:visit?.killed,bossHP:visit?.boss.hp,bossMax:visit?.boss.max,playerHP:p.hp,elapsed:t,autoHunt}});
+    if(batch%10===0)console.log(JSON.stringify({device:label,progress:summary}));
+    if(summary.paused)break;
+   }
+   try{await f.locator('.sanctuary-result').waitFor({state:'visible',timeout:7000})}catch(e){console.log(JSON.stringify({device:label,fullRaid:'INCOMPLETE',progress:summary}));await ctx.close();continue}
    const actual=await f.evaluate(()=>({kills:visit.killed,bossHP:visit.boss.hp,elapsed:t,payout:visit.payout?.rewardBP}));
    console.log(JSON.stringify({device:label,fullRaid:actual.bossHP===0&&actual.kills===30?'CLEARED':'FAILED',...actual}));await ctx.close();continue
   }

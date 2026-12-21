@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),{createServer}=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const root=path.resolve(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!f.startsWith(root+path.sep))throw Error();if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');res.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}catch{res.writeHead(404);res.end()}});
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
@@ -19,8 +19,13 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await f.waitForFunction(()=>typeof ready!=='undefined'&&ready,null,{timeout:25000});
   await page.evaluate(()=>{Math.random=window.__qaRandom;delete window.__qaRandom});
   assert.equal(await f.evaluate(()=>frameElement.visitKind),kind);
-  await f.evaluate(()=>setHunt(true));
-  await f.waitForFunction(()=>typeof visit!=='undefined'&&visit?.boss&&visit.revealed,null,{timeout:45000});
+  // Isolate the seasonal encounter trigger: use the actual asset-loader and entry
+  // animation; seed only the three-kill prerequisite before any auto-hunt can
+  // clear the entire low-level wave in this max-level fixture.
+  await f.waitForFunction(()=>visitAssetsLoaded&&!!visitArt,null,{timeout:30000});
+  await f.evaluate(()=>{setHunt(false);count=3;p.floor=floors[0];p.y=floors[0][2];p.diving=false;p.rush=0;});
+  try{await f.waitForFunction(()=>typeof visit!=='undefined'&&visit?.boss&&visit.revealed,null,{timeout:30000})}
+  catch(e){console.log(JSON.stringify({device:label,kind,trigger:await f.evaluate(()=>({count,readyForVisit:readyForVisit(),visitAssetsLoaded,consumed:visitConsumed,pFloor:!!p.floor,foesAlive:foes.filter(x=>x.hp>0).length,visit:!!visit,hiddenScene:!!hiddenScene,paused,t}))}));throw e}
   const before=await page.evaluate(()=>({bp:records.bp,stone:records.fieldBag.atk1||0}));
   await f.evaluate(()=>setHunt(true));await page.waitForTimeout(5000);
   const observed=await f.evaluate(()=>({elapsed:t,kills:visit.killed,bossHP:visit.boss.hp,bossMax:visit.boss.max,playerHP:p.hp}));
