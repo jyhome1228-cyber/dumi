@@ -533,7 +533,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='seasonalHUD2',requested=params.get('forest'),compatible=new Set(['allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
+ const revision='economySeason1',requested=params.get('forest'),compatible=new Set(['seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -3005,7 +3005,7 @@ function presentVisitResult(won,bp){
  paused=true;releaseControls();stopHunt();chief.hidden=true;bossIntro.hidden=true;
  if(sanctuary){parent.DumiAudio?.setEncounter?.(won?'duel-victory':'duel-defeat');parent.DumiAudio?.play(won?'duel-clear':'duel-fail')}else if(won)parent.DumiAudio?.play('level');
  const overlay=document.createElement('div'),boss=visit?.boss;
- const duration=Math.max(0,Math.floor(t-(visit?.start??t)));const previewBP=practiceVisit&&won&&!sanctuary?3000+Math.floor(Math.random()*7001):0;
+ const duration=Math.max(0,Math.floor(t-(visit?.start??t)));const previewBP=practiceVisit&&won&&!sanctuary?(parent.DumiRecords?.eventBP?.(frameElement?.visitLevel??1)??0):0;
  overlay.className='hidden-result '+(elderVisit?'elder-result':'winter-result');
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','히든 이벤트 결과');
  overlay.innerHTML=`<style>
@@ -3026,7 +3026,7 @@ function presentVisitResult(won,bp){
  .hidden-result button{display:block;width:100%;min-height:44px;margin-top:13px;border:1px solid #fff0b6;border-radius:9px;background:linear-gradient(#fff2bc 0%,#f8d67c 55%,#e8ad45 100%);color:#16392f;font:800 15px Pretendard,system-ui;box-shadow:0 2px 0 #9f7039;cursor:pointer}.hidden-result button:focus-visible{outline:2px solid #a8eed5;outline-offset:3px}
  @keyframes hr-in{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes hr-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
  @media(prefers-reduced-motion:reduce){.hidden-result *{animation:none!important}}@media(max-height:480px) and (orientation:landscape){.hidden-result .hr-card{width:min(660px,100%);display:grid;grid-template-columns:42% 1fr;gap:0 12px}.hidden-result .hr-art{grid-row:1 / span 6;height:100%;min-height:160px}.hidden-result .hr-eyebrow,.hidden-result h2,.hidden-result .hr-stats,.hidden-result .hr-reward,.hidden-result .hr-note,.hidden-result button{grid-column:2}.hidden-result .hr-stats{margin:4px 0 8px}.hidden-result button{margin-top:8px}}
- </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?'EVENT CLEAR':'EVENT FAILED'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':bp?'보상이 지급되었어요. 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
+ </style><div class="hr-card"><p class="hr-eyebrow">${practiceVisit?'히든 이벤트 테스트':'히든 이벤트'}</p><h2>${won?'EVENT CLEAR':'EVENT FAILED'}</h2><div class="hr-art"><img alt=""></div><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>보스</small><b>${boss&&!boss.hp?'격파':'미격파'}</b></div></div><div class="hr-reward"><span class="hr-coin">BP</span><div><small>${practiceVisit?'테스트 예상 보상':won?'획득 보상':'획득 보상'}</small><strong>${practiceVisit?(previewBP?'+'+previewBP.toLocaleString('ko-KR')+' BP':'보상 없음'):bp?'+'+bp.toLocaleString('ko-KR')+' BP':'0 BP'}</strong></div></div><p class="hr-note">${practiceVisit?'테스트에서는 보상과 기록이 저장되지 않아요.':(bp||frameElement?.visitRewardItems?.length)?'보상이 지급되었어요. '+(frameElement?.visitRewardItems||[]).map(o=>o.name+' ×'+o.n).join(' · ')+' 원래 던전으로 돌아갑니다.':'보상이 지급되지 않았어요.'}</p><button type="button">${practiceVisit?'마을로 돌아가기':'던전으로 돌아가기'}</button></div>`;
  if(sanctuary){
   const payout=visit.payout,grade=frameElement?.raidReward,practice=!officialRaid,fmt=n=>Math.max(0,Number(n)||0).toLocaleString('ko-KR'),gradeName=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'}[difficulty]||'노멀');
   overlay.classList.add('sanctuary-result');
@@ -3090,7 +3090,7 @@ function finishWinterReward(w){
  let receipt=claim();
  const update=()=>{
   wrap.querySelector('[data-winter-total]').textContent=practiceVisit?'연습 · 실제 보상 없음':receipt?'+'+receipt.bp.toLocaleString('ko-KR')+' BP':'보상 저장 실패';
-  wrap.querySelector('[data-winter-items]').textContent=receipt?'일반 아이템 '+reward.plan.common.length+'개'+(receipt.gem?' · '+receipt.gemName+' ×1':''):'보상을 다시 저장해 주세요.';
+  wrap.querySelector('[data-winter-items]').textContent=receipt?'필드 회복·이동 아이템 '+reward.plan.common.length+'개'+(receipt.gem?' · '+receipt.gemName+' ×1':''):'보상을 다시 저장해 주세요.';
   button.textContent=!receipt?'보상 다시 받기':practiceVisit?'마을로 돌아가기':'던전으로 돌아가기';
  };
  const button=wrap.querySelector('button');document.body.append(wrap);update();

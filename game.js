@@ -871,10 +871,10 @@ function difficultyChoices(current,raid=false){
  return Object.keys(labels).map(k=>'<button type="button" data-difficulty="'+k+'" '+(raid?'data-hc-difficulty="'+k+'" ':'')+'class="difficulty-choice '+(current===k?'selected':'')+'" aria-pressed="'+(current===k)+'"><b>'+difficultyName(k)+'</b><span>'+labels[k]+'</span></button>').join('')
 }
 const DUEL_RAID_GRADES={
- easy:{label:'이지',bp:15000,xp:.85,ore:0,spirit:0,gem:0,ticket:0,gems:[]},
- normal:{label:'노멀',bp:30000,xp:1,ore:.04,spirit:0,gem:.15,ticket:.02,gems:[1,2]},
- hero:{label:'히어로',bp:80000,xp:1.3,ore:.09,spirit:0,gem:.25,ticket:.04,gems:[2,3,4]},
- legend:{label:'레전드',bp:120000,xp:1.6,ore:0,spirit:.025,gem:.35,ticket:.06,gems:[3,4,5]}
+ easy:{label:'이지',bp:DumiRecords.duelBP.easy,xp:.85,ore:0,spirit:0,gem:0,ticket:0,gems:[]},
+ normal:{label:'노멀',bp:DumiRecords.duelBP.normal,xp:1,ore:.04,spirit:0,gem:.15,ticket:.02,gems:[1,2]},
+ hero:{label:'히어로',bp:DumiRecords.duelBP.hero,xp:1.3,ore:.09,spirit:0,gem:.25,ticket:.04,gems:[2,3,4]},
+ legend:{label:'레전드',bp:DumiRecords.duelBP.legend,xp:1.6,ore:0,spirit:.025,gem:.35,ticket:.06,gems:[3,4,5]}
 };
 function duelRaidGrade(d){return Object.hasOwn(DUEL_RAID_GRADES,d)?d:'normal'}
 function duelRaidRewardText(d){
@@ -1502,19 +1502,19 @@ window.addEventListener('beforeunload',e=>{
 })
 function currentFieldStage(n){return Number.isInteger(n)&&n>=0&&n<=40&&(n<=20||Object.prototype.hasOwnProperty.call(newMaps,n))}
 // Asset revisions may change without changing the side-view bridge contract.
-const FOREST_BUILD='seasonalHUD2',FOREST_PROTOCOL='sideview-v1';
-const FOREST_COMPAT_BUILDS=new Set(['allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',FOREST_BUILD]);
+const FOREST_BUILD='economySeason1',FOREST_PROTOCOL='sideview-v1';
+const FOREST_COMPAT_BUILDS=new Set(['seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','signatureArts1','machineGroundHD1','dugnesSceneryHD2','dugnesFXPerf3','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',FOREST_BUILD]);
 function compatibleForestFrame(child,route){return child.__dumiForestRoute===route&&(child.__dumiForestProtocol===FOREST_PROTOCOL||FOREST_COMPAT_BUILDS.has(child.__dumiForestBuild))}
 function awardSanctuary(a,clear,score){
  const difficulty=duelRaidGrade(a.difficulty),g=DUEL_RAID_GRADES[difficulty]
  const source=DumiRecords.journey(records),copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen},hiddenChallenges:JSON.parse(JSON.stringify(records.hiddenChallenges||{}))}
  const progress=Math.min(1,Math.max(0,(a.kills||0)/30)*.4+Math.max(0,Math.min(1,(a.bossDamage||0)/468000))*.6)
- const raidBP=clear?g.bp:Math.floor(g.bp*progress*.30)
- copy.bp=Math.min(100000000,(records.bp||0)+raidBP);a.rewardBP=copy.bp-(records.bp||0);a.rareRewards=[];a.rewardItems=[]
+ const raidBP=DumiRecords.raidBP(difficulty,clear,a.kills,(a.bossDamage||0)/468000)
+ a.rewardBP=DumiRecords.creditBP(copy,raidBP);a.rareRewards=[];a.rewardItems=[]
  const refStage=Math.round((source.level-1)*40/59),xp=Math.floor(DumiRecords.clearXP(records,refStage,difficulty)*g.xp*(clear?1:progress*.35))
  a.rewardXP=Math.min(Math.max(0,xp),59*DumiRecords.stepXP-source.total);copy.journeyXP=source.total+a.rewardXP
  if(clear){
-  const grant=(id,label)=>{DumiRecords.addItem(copy,id,1);a.rareRewards.push(label);a.rewardItems.push({id,label})}
+  const grant=(id,label)=>{if((copy.fieldBag[id]||0)>=999999)return;DumiRecords.addItem(copy,id,1);a.rareRewards.push(label);a.rewardItems.push({id,label})}
   if(g.ore&&Math.random()<g.ore)grant('duel-guardian-ore','듀엘 수호의 원석 ×1')
   if(g.spirit&&Math.random()<g.spirit)grant('duel-guardian-spiritstone','듀엘 수호의 정령석 ×1')
   if(g.gem&&Math.random()<g.gem){const n=g.gems[Math.floor(Math.random()*g.gems.length)];grant('rareGem'+n,(window.DumiTreasure?.names?.[n]||'희귀 보석')+' ×1')}
@@ -1540,7 +1540,7 @@ function launchForest(practiceKind='',preview=false){
  dlg.style.cssText='position:fixed;inset:0;margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;z-index:2147483000;overflow:hidden;box-sizing:border-box'
  frame.style.cssText='display:block;width:100%;height:100%;border:0'
  const free=!!state.fieldSession
- const visitRoll=free?1:Math.random()
+ const visitRoll=free?1:Math.random(),visitLevel=DumiRecords.journey(records).level
  const visitKind=practice?practiceKind:visitRoll<.1?'elder':visitRoll<.2&&Date.now()<Date.parse('2027-01-31T00:00:00+09:00')?'winter':''
  let visitPaid=false
  if(free)frame.fieldKill=(gold,time)=>{
@@ -1585,14 +1585,20 @@ function launchForest(practiceKind='',preview=false){
      return a;
     };
    }
-   current.visitKind=visitKind;current.visitPractice=practice
+   current.visitKind=visitKind;current.visitPractice=practice;current.visitLevel=visitLevel
    if(visitKind)current.visitGift=()=>{
     if(practice||visitPaid||current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run'||visitKind==='winter'&&Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return 0
-    const before=Number(records.bp)||0,roll=Math.random()
-    records.bp=Math.min(100000000,before+(3000+Math.floor(roll*7001)))
-    if(!DumiRecords.save(gameStorage,records)){records.bp=before;return 0}
-    visitPaid=true
-    return records.bp-before
+    const copy={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};
+    const bp=DumiRecords.creditBP(copy,DumiRecords.eventBP(visitLevel));
+    const gear=window.DumiEquipment?.forStage(forestId),stone=gear&&(gear.slot==='weapon'||gear.slot==='attack'?'atk1':'def1');
+    let items=[];
+    if(visitKind==='elder'&&state.difficulty!=='easy'&&stone){
+     const n=Math.min(999999-(copy.fieldBag[stone]||0),2);if(n>0){DumiRecords.addItem(copy,stone,n);items=[{name:DumiEquipment.itemInfo(stone).name,n}]}
+    }
+    if(!DumiRecords.save(gameStorage,copy))return 0;
+    Object.assign(records,copy);visitPaid=true;current.visitRewardItems=items;
+    $('bpCount').textContent=records.bp.toLocaleString('ko-KR');
+    return bp
    }
    // Plan winter rewards once, then award atomically after the field pickup animation.
     if(visitKind==='winter'){
@@ -1601,10 +1607,10 @@ function launchForest(practiceKind='',preview=false){
       if(current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run')return null;
       if(!giftPlan){
        if(claim||Date.now()>=Date.parse('2027-01-31T00:00:00+09:00'))return null;
-       const amount=3000+Math.floor(Math.random()*7001),total=practice?amount:Math.min(amount,Math.max(0,100000000-(Number(records.bp)||0)));
+       const amount=DumiRecords.eventBP(visitLevel),total=practice?amount:Math.min(amount,Math.max(0,100000000-(Number(records.bp)||0)));
        const count=20+Math.floor(Math.random()*11),base=Math.floor(total/count),extra=total%count;
        const common=[5,6,13];for(let i=common.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[common[i],common[j]]=[common[j],common[i]]}
-       const gem=Math.random()<.05?(Math.random()<.7?1:2+Math.floor(Math.random()*4)):null;
+       const gem=state.difficulty!=='easy'&&Math.random()<.05?(Math.random()<.7?1:2+Math.floor(Math.random()*4)):null;
        giftPlan={bp:total,coins:Array.from({length:count},(_,i)=>base+(i<extra?1:0)).filter(x=>x>0),common:common.slice(0,2+Math.floor(Math.random()*2)),gem,gemName:gem?window.DumiTreasure?.names?.[gem]||'희귀 보석':''};
       }
       if(!claim)return giftPlan;
@@ -1979,7 +1985,7 @@ function renderHelp(){
  ['skills','스킬',()=>section('던전 전직 스킬 · D / 자동 / E',list([['Lv.1 듀미','리프 샷 · 그린 웨이브 · 새싹의 숨결'],['Lv.20 듀듀미','트윈 리프 · 바인 버스트 · 블루밍'],['Lv.40 튜미','크리스탈 애로우 · 에메랄드 스톰 · 스피릿 가드'],['Lv.60 듀미크','디바인 리프 · 듀엘의 계승 · 이터널 블룸']]))],
  ['combat','마을 의뢰',()=>section('의뢰 게시판',list([['첫 모험','초보자의 숲에서 한 번 모험하고 마을에서 보상을 받으세요.'],['던전 의뢰','의뢰를 수락한 뒤 퀘스트 하러 가기를 눌러 지정된 던전을 클리어하세요.'],['특수 의뢰','지정된 던전과 난이도에서 승리하거나 쓰러지면 인정됩니다. 중간에 나가면 다시 도전하세요.']]))],
  ['items','아이템 · 수집',()=>section('모험 보상',list([['보관함','I를 눌러 이번 모험에서 모은 아이템을 확인하세요.'],['수호자','보스 도감에서 수호자별 수집 현황을 확인하세요.'],['조합','모은 재료와 BP로 장비를 만들고 강화하세요.']]))],
- ['rewards','보상',()=>section('매일 접속 보상','<div class="help122-reward"><b>30분마다 1회</b><strong>하루 최대 4회</strong><span>1회당 200 BP</span></div>'+list([['누적 접속 120분','30 · 60 · 90 · 120분마다 한 번씩 수령할 수 있어요.'],['하루 최대 보상','800 BP'],['수령 방법','로그인 후 선물함에서 수령. 한국 시간 매일 00:00 초기화.'],['오늘의 선물','별도로 매일 200 BP 지급.']]))]
+ ['rewards','보상',()=>section('매일 접속 보상','<div class="help122-reward"><b>30분마다 1회</b><strong>하루 최대 4회</strong><span>1회당 250 BP</span></div>'+list([['누적 접속 120분','30 · 60 · 90 · 120분마다 한 번씩 수령할 수 있어요.'],['하루 최대 보상','1,000 BP'],['수령 방법','로그인 후 선물함에서 수령. 한국 시간 매일 00:00 초기화.'],['오늘의 선물','별도로 매일 500 BP 및 기본 공격·방어 강화석 각 1개 지급.']]))]
  ];
  d.innerHTML='<div class="record-head"><div><h1>게임 방법</h1><button class="secondary" id="practiceReplay">튜토리얼</button></div><button id="closeHelp" class="record-close" aria-label="닫기">×</button></div><div class="help122-tabs" role="tablist" aria-label="게임 방법 분류">'+tabs.map(([id,label])=>'<button type="button" role="tab" id="help-tab-'+id+'" data-help-tab="'+id+'" aria-controls="helpContent" aria-selected="false">'+label+'</button>').join('')+'</div><div id="helpContent" class="help122-grid" role="tabpanel"></div><button class="primary help122-back" id="backHelp">돌아가기</button>';
  const paint=id=>{d.scrollTop=0;const tab=tabs.find(t=>t[0]===id)||tabs[0];d.querySelectorAll('[data-help-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.helpTab===tab[0])));const content=$('helpContent');content.setAttribute('aria-labelledby','help-tab-'+tab[0]);content.innerHTML=tab[2]()};
@@ -2066,14 +2072,14 @@ function updateOnlineUI(){
  const claim=$('claimOnlineGift');
  if(claim){claim.disabled=giftBusy||!o.ready;claim.textContent=giftBusy?'지급 중…':o.complete?'수령 완료':o.ready?'보상 받기':'대기 중'}
  const next=$('onlineNext');
- if(next)next.textContent=o.complete?'오늘 접속 보상을 모두 받았어요.':o.ready?o.readyCount+'회 수령 가능 · 회당 200 BP':'다음 보상까지 '+onlineClock(1800-o.progress);
+ if(next)next.textContent=o.complete?'오늘 접속 보상을 모두 받았어요.':o.ready?o.readyCount+'회 수령 가능 · 회당 '+DumiRecords.giftBP.online+' BP':'다음 보상까지 '+onlineClock(1800-o.progress);
  const total=$('onlineTotal');if(total)total.textContent='누적 '+onlineClock(Math.min(7200,o.total))+' / 120:00';
  const slots=$('onlineRewardSlots');
  if(slots){
   const key=o.claimed+'/'+o.earned;
   if(slots.dataset.state!==key){slots.dataset.state=key;slots.innerHTML=Array.from({length:4},(_,i)=>{
    const state=i<o.claimed?'received':i<o.earned?'ready':'waiting';
-   return '<div class="online-slot '+state+'"><b>'+((i+1)*30)+'분</b><span>'+(state==='received'?'✓ 완료':state==='ready'?'받기 가능':'200 BP')+'</span></div>'
+   return '<div class="online-slot '+state+'"><b>'+((i+1)*30)+'분</b><span>'+(state==='received'?'✓ 완료':state==='ready'?'받기 가능':DumiRecords.giftBP.online+' BP')+'</span></div>'
   }).join('')}
  }
  const summary=$('giftReadySummary');
@@ -2137,12 +2143,12 @@ function renderProgress(){
 function renderGift(){
  progressDate=DumiProgress.day();updateGiftBadge();const panel=$('dialog'),available=DumiRecords.dailyAvailable(records);
  const missions=readyMissions();
- panel.innerHTML='<div class="gift-simple"><div class="gift-top"><div><h1>선물함</h1><span id="giftReadySummary" class="gift-ready-summary"></span></div><button class="record-close" id="closeGift" aria-label="닫기">×</button></div><div class="gift-list"><section class="gift-row '+(available?'is-ready':'is-received')+'"><div class="gift-symbol">'+giftIcon()+'</div><div class="gift-copy"><h2>오늘의 선물</h2><p>'+(available?'매일 한 번 받을 수 있어요.':'내일 다시 받을 수 있어요.')+'</p><strong>200 BP</strong></div><button class="primary gift-action" id="claimGift" '+(!available||giftBusy?'disabled':'')+'>'+(giftBusy?'지급 중…':available?'받기':'✓ 수령 완료')+'</button></section><section class="gift-row gift-online" id="onlineGiftCard"><div class="gift-symbol"><img alt="" src="assets/rewards/29.webp"></div><div class="gift-copy"><h2>접속 보상 <span class="online-label"></span></h2><p id="onlineNext"></p></div><button class="primary gift-action" id="claimOnlineGift" disabled>대기 중</button><div class="gift-milestones"><div class="gift-time"><span id="onlineTotal"></span><span>30분마다 200 BP</span></div><div class="online-track" role="progressbar" aria-label="오늘 누적 접속 시간" aria-valuemin="0" aria-valuemax="7200"><i class="online-fill"></i></div><div id="onlineRewardSlots" class="online-reward-slots"></div></div></section><section class="gift-row '+(missions?'is-ready':'')+'"><div class="gift-symbol mission-symbol" aria-hidden="true">✓</div><div class="gift-copy"><h2>미션 보상</h2><p>'+ (missions?'완료한 일일 · 주간 미션 '+missions+'개':'일일 · 주간 미션 및 업적')+'</p></div><button class="'+(missions?'primary':'secondary')+' gift-action" id="missionOpen" '+(giftBusy?'disabled':'')+'>'+(missions?'보상 '+missions+'개 보기':'미션 보기')+'</button></section></div><p class="gift-feedback" role="status" '+(giftNotice?'':'hidden')+'>'+giftNotice+'</p><p class="gift-reset">매일 00:00 초기화 · 한국 시간</p></div>';
+ panel.innerHTML='<div class="gift-simple"><div class="gift-top"><div><h1>선물함</h1><span id="giftReadySummary" class="gift-ready-summary"></span></div><button class="record-close" id="closeGift" aria-label="닫기">×</button></div><div class="gift-list"><section class="gift-row '+(available?'is-ready':'is-received')+'"><div class="gift-symbol">'+giftIcon()+'</div><div class="gift-copy"><h2>오늘의 선물</h2><p>'+(available?'매일 한 번 받을 수 있어요.':'내일 다시 받을 수 있어요.')+'</p><strong>'+DumiRecords.giftBP.daily+' BP</strong><small>기본 공격·방어 강화석 각 1개</small></div><button class="primary gift-action" id="claimGift" '+(!available||giftBusy?'disabled':'')+'>'+(giftBusy?'지급 중…':available?'받기':'✓ 수령 완료')+'</button></section><section class="gift-row gift-online" id="onlineGiftCard"><div class="gift-symbol"><img alt="" src="assets/rewards/29.webp"></div><div class="gift-copy"><h2>접속 보상 <span class="online-label"></span></h2><p id="onlineNext"></p></div><button class="primary gift-action" id="claimOnlineGift" disabled>대기 중</button><div class="gift-milestones"><div class="gift-time"><span id="onlineTotal"></span><span>30분마다 '+DumiRecords.giftBP.online+' BP</span></div><div class="online-track" role="progressbar" aria-label="오늘 누적 접속 시간" aria-valuemin="0" aria-valuemax="7200"><i class="online-fill"></i></div><div id="onlineRewardSlots" class="online-reward-slots"></div></div></section><section class="gift-row '+(missions?'is-ready':'')+'"><div class="gift-symbol mission-symbol" aria-hidden="true">✓</div><div class="gift-copy"><h2>미션 보상</h2><p>'+ (missions?'완료한 일일 · 주간 미션 '+missions+'개':'일일 · 주간 미션 및 업적')+'</p></div><button class="'+(missions?'primary':'secondary')+' gift-action" id="missionOpen" '+(giftBusy?'disabled':'')+'>'+(missions?'보상 '+missions+'개 보기':'미션 보기')+'</button></section></div><p class="gift-feedback" role="status" '+(giftNotice?'':'hidden')+'>'+giftNotice+'</p><p class="gift-reset">매일 00:00 초기화 · 한국 시간</p></div>';
  $('missionOpen').onclick=()=>{if(!giftBusy){missionOnly=false;progressTab=DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records).some(x=>x.ready)?'weekly':'missions';progressNotice='';show('progress')}};$('closeGift').onclick=closeGift;updateOnlineUI();$('claimOnlineGift').onclick=()=>claimGiftReward(true);$('claimGift').onclick=()=>claimGiftReward(false);async function claimGiftReward(online){
-  if(!hasMemberAccess()||giftBusy||!(online?DumiRecords.onlineAvailable(records):DumiRecords.dailyAvailable(records)))return;if(online)DumiRecords.save(gameStorage,records);giftBusy=true;giftNotice='';renderGift();
+  if(!hasMemberAccess()||giftBusy||!(online?DumiRecords.onlineAvailable(records):DumiRecords.dailyAvailable(records)))return;if(online)DumiRecords.save(gameStorage,records);giftBusy=true;giftNotice='';const beforeBP=Number(records.bp)||0,beforeAtk=Number(records.fieldBag?.atk1)||0,beforeDef=Number(records.fieldBag?.def1)||0;renderGift();
   let result;try{result=await (online?window.DumiSave.claimOnlineReward():window.DumiSave.claimDailyReward())}catch{result={ok:false,reason:'save'}}finally{giftBusy=false}
   if(result?.record){const fresh=DumiCollection.normalize(result.record);Object.keys(records).forEach(k=>delete records[k]);Object.assign(records,fresh);records.lifeOrbs=Math.max(0,Number(records.lifeOrbs)||0)}
-  if(result?.ok){giftNotice='200 BP를 받았어요!';whaleSound(true)}else giftNotice=result?.reason==='claimed'?(online?'아직 수령 가능한 접속 보상이 없어요.':'이미 오늘의 선물을 받았어요.'):result?.reason==='conflict'?'다른 기기의 저장 기록이 변경됐어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 시도해 주세요.';
+  if(result?.ok){giftNotice=Math.max(0,(Number(records.bp)||0)-beforeBP).toLocaleString('ko-KR')+' BP를 받았어요!'+(!online?' · 강화석 '+Math.max(0,(records.fieldBag?.atk1||0)-beforeAtk+(records.fieldBag?.def1||0)-beforeDef)+'개':'');whaleSound(true)}else giftNotice=result?.reason==='claimed'?(online?'아직 수령 가능한 접속 보상이 없어요.':'이미 오늘의 선물을 받았어요.'):result?.reason==='conflict'?'다른 기기의 저장 기록이 변경됐어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 시도해 주세요.';
   updateGiftBadge();setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='gift')renderGift()
  };
 }

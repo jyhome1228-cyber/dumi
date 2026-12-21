@@ -13,7 +13,7 @@ function harness(status,{daily=true,missions=2,busy=false}={}){
   elements[name].querySelector=s=>s==='.online-label'?label:fill;
   elements[name].fill=fill;
  }
- const ctx={hasMemberAccess:()=>true,DumiRecords:{onlineStatus:()=>status,dailyAvailable:()=>daily},records:{},readyMissions:()=>missions,giftBusy:busy,$:id=>elements[id]};
+ const ctx={hasMemberAccess:()=>true,DumiRecords:{giftBP:require("../records.js").giftBP,onlineStatus:()=>status,dailyAvailable:()=>daily},records:{},readyMissions:()=>missions,giftBusy:busy,$:id=>elements[id]};
  vm.createContext(ctx);vm.runInContext(source+'\nupdateOnlineUI()',ctx);return {ctx,elements}
 }
 test('inbox counts each available reward and displays cumulative progress consistently',()=>{

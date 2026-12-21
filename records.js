@@ -1,6 +1,16 @@
 (function(root){
  const KEY='dumi-adventure-records-v1';
  const num=(n,max=100000000)=>Number.isFinite(Number(n))?Math.max(0,Math.min(max,Math.floor(Number(n)))):0;
+ // Shared BP economy: no migration of saved BP, equipment, quotas, or claims.
+ const giftBP=Object.freeze({daily:500,online:250});
+ const duelBP=Object.freeze({easy:10000,normal:18000,hero:35000,legend:55000});
+ function eventBPRange(level){level=num(level,60);return level<20?[1500,3000]:level<40?[3000,6000]:[5000,10000]}
+ function eventBP(level,random=Math.random){const [lo,hi]=eventBPRange(level);return lo+Math.min(hi-lo,num(random()*(hi-lo+1)))}
+ function raidBP(difficulty,clear,kills,damageRatio){const max=duelBP[difficulty]||duelBP.normal;if(clear)return max;
+  // Partial compensation is earned through actual boss damage, not farming the opening wave.
+  return num(kills)>=30?Math.floor(max*.15*Math.min(1,Math.max(0,Number(damageRatio)||0))):0}
+ function impactBP(boss,level){return (level<3?500:level<6?1000:level<9?2000:3500)*(boss?1.5:1)}
+ function creditBP(r,amount){const before=num(r.bp);r.bp=num(before+num(amount));return r.bp-before}
  const regionLevels=Object.freeze([0,0,5,5,10,15,20,30,35,40,45,50]);
  function stageRequirement(n){return n>=36&&n<=40?30+2*(n-36):n>=31&&n<=35?20+2*(n-31):regionLevels[Math.max(0,Math.ceil(n/5)-1)]??Infinity}
  function stageAvailable(records,n){return Number.isInteger(n)&&n>=0&&n<=40&&(root.DumiSave?.developerDungeonAccess?.()===true||(journey(records).level>=stageRequirement(n)&&(n>=6||n<=num(records.clearedStages,20)+1)))}
@@ -159,12 +169,12 @@
  function duelRaidStatus(r,now=new Date()){const day=dailyKey(now),last=typeof r.duelRaidFreeDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.duelRaidFreeDate)?r.duelRaidFreeDate:'',tickets=num(r.fieldBag?.['duel-guardian-ticket'],999999);return {day,free:last<day,tickets,available:last<day||tickets>0}}
  function reserveDuelRaid(r,now=new Date()){const status=duelRaidStatus(r,now);if(status.free){r.duelRaidFreeDate=status.day;return 'free'}if(!status.tickets)return false;r.fieldBag={...r.fieldBag,'duel-guardian-ticket':status.tickets-1};return 'ticket'}
  function dailyAvailable(r,now=new Date()){return !r.dailyClaimDate||r.dailyClaimDate<dailyKey(now)}
- function claimDaily(r,now=new Date()){if(!dailyAvailable(r,now))return false;r.dailyClaimDate=dailyKey(now);r.bp=num(num(r.bp)+200);return true}
+ function claimDaily(r,now=new Date()){if(!dailyAvailable(r,now))return false;r.dailyClaimDate=dailyKey(now);creditBP(r,giftBP.daily);addItem(r,'atk1',1);addItem(r,'def1',1);return true}
  function normalizeOnline(r,now=new Date()){const day=dailyKey(now);if(r.onlineDay!==day){r.onlineDay=day;r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";}r.onlineClaims=Math.max(num(r.onlineClaims,4),r.onlineClaimDate===day?1:0);r.onlineSeconds=Math.max(r.onlineClaims*1800,num(r.onlineSeconds,7200));return r}
  function addOnline(r,seconds=1,now=new Date()){normalizeOnline(r,now);r.onlineSeconds=Math.min(7200,r.onlineSeconds+num(seconds,30));return r.onlineSeconds}
  function onlineStatus(r,now=new Date()){normalizeOnline(r,now);const total=r.onlineSeconds,claimed=r.onlineClaims,earned=Math.min(4,Math.floor(total/1800)),readyCount=Math.max(0,earned-claimed),complete=claimed===4;return {total,claimed,earned,readyCount,complete,progress:complete||readyCount?1800:Math.max(0,total-claimed*1800)}}
  function onlineAvailable(r,now=new Date()){return onlineStatus(r,now).readyCount>0}
- function claimOnline(r,now=new Date()){if(!onlineAvailable(r,now))return false;r.onlineClaims++;r.onlineClaimDate=dailyKey(now);r.bp=num(num(r.bp)+200);return true}
+ function claimOnline(r,now=new Date()){if(!onlineAvailable(r,now))return false;r.onlineClaims++;r.onlineClaimDate=dailyKey(now);creditBP(r,giftBP.online);return true}
  function normalizeBosses(r){const old=r.bossDefeats||{},counts={};for(let n=6;n<=20;n++){counts[n]=Math.max(num(old[n]),old[n]==null&&num(r.relics?.[n])?1:0,(r.runs||[]).filter(x=>x.result==='cleared'&&x.mapStage===n).length,[r.stageTimes,r.heroStageTimes,r.easyStageTimes,r.legendStageTimes].some(t=>t?.[n])?1:0)}r.bossDefeats=counts;return r}
  function defeatBoss(r,n){if(n<6||n>20)return;const count=num(r.bossDefeats?.[n]);r.bossDefeats=r.bossDefeats||{};r.bossDefeats[n]=count+1}
  function normalizeDuvk(r){r.theDragonOwned=num(r.theDragonOwned);r.theWhaleOwned=num(r.theWhaleOwned);r.duvkPaint={whale:num(r.duvkPaint?.whale,19),dragon:num(r.duvkPaint?.dragon,19)};r.equippedDuvk=duvkSpecies(r)||"";return r}
@@ -194,6 +204,6 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,duelRaidStatus,reserveDuelRaid,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,bpMultiplier,enemyBPRange,enemyBP,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={giftBP,duelBP,eventBPRange,eventBP,raidBP,impactBP,creditBP,stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,duelRaidStatus,reserveDuelRaid,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,bpMultiplier,enemyBPRange,enemyBP,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)
 

@@ -15,7 +15,7 @@ function enter(r,k,now=Date.now()){if(!types.includes(k)||!quota(r,k,now).left)r
 const DOUBLE_JUMP_M=200,PIT_START_M=300,BP_PICKUP=15,JOURNEY_ITEM_RADIUS=31,JOURNEY_GOAL=900,JOURNEY_ENEMY_DENSITY=2.25;
 function journeyReward(distance){return Math.floor(integer(distance)/2)}
 function journeyGapAt(x){const start=160+PIT_START_M*12,cycle=1080;if(x<start)return null;const n=Math.floor((x-start)/cycle),left=start+n*cycle,width=Math.min(320,185+n*12);return x<left+width?{left,right:left+width}:null}
-function raidReward(score,clear,quit=false){score=integer(score,1e8);return {bp:Math.floor(score*.65)+Math.min(40,Math.floor(score/3))+(clear?450:0),shards:clear?6:score>=650?4:score>=400?3:score>=200?2:score>=60?1:0,tickets:quit?0:clear?4:score>=600?2:score>=200?1:0}}
+function raidReward(score,clear,quit=false){score=integer(score,1e8);const paidScore=Math.min(2000,score);return {bp:quit?0:clear?1800+Math.floor(paidScore*.35):Math.min(500,Math.floor(paidScore*.25)),shards:clear?6:score>=650?4:score>=400?3:score>=200?2:score>=60?1:0,tickets:quit?0:clear?4:score>=600?2:score>=200?1:0}}
 function abyssReward(damage,clear,quit=false){return raidReward(integer(damage,1000),clear,quit)}
 function finishRecord(r,k,score,clear,loot,now=Date.now(),difficulty='normal'){const o=normalize(r,now)[k];score=integer(score,k==='abyss'?1000:1e8);o.best=Math.max(o.best,score);o.runs++;if(clear){
  const n=21+['machine','giant','liquid','abyss'].indexOf(k);
@@ -185,7 +185,7 @@ function journeyEnemyInterval(t,random=Math.random){return (Math.max(.95,2.15-t*
 function journeyPlatformX(p,t){return p.base+(p.moving?Math.sin(t*p.rate+p.phase)*p.amp:0)}
 function settleJourneyLoot(r,s,score){
  const distanceBP=journeyReward(score);s.distanceBP=distanceBP*(s.difficulty==='hero'?2:1);s.loot.bp+=distanceBP;
- if(s.difficulty==='hero')for(const key of ['bp','shards','tickets'])s.loot[key]*=2;r.bp=integer(r.bp)+s.loot.bp;r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets;
+ if(s.difficulty==='hero')for(const key of ['bp','shards','tickets'])s.loot[key]*=2;s.loot.bp=root.DumiRecords.creditBP(r,s.loot.bp);r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets;
  s.rareRewards=[];for(const kind of s.rareCollected||[]){let item=null;if(kind==='crystal'){s.rareRewards.push('수정체 1개 보관 · 도전 종료 후 개봉');continue}const pool=kind==='gem'?root.DumiRecords.gems:root.DumiRecords.companions;item=pool[Math.floor(Math.random()*pool.length)];root.DumiRecords.addItem(r,item.id);if(item)s.rareRewards.push(item.name+' 획득')}
 }
 function updateJourney(dt){
@@ -504,7 +504,7 @@ function end(clear,winPlayed=false){const s=state;if(!s||s.ended)return;if(s.kin
  s.loot.bp=s.difficulty==='easy'?Math.floor(s.loot.bp/2):s.loot.bp*scale;
  if(s.difficulty==='easy'){s.loot.shards=s.loot.tickets=s.loot.relicQty=0;s.rareRewards=[]}
  else{s.loot.shards*=scale;s.loot.tickets*=scale;}
- r.bp=integer(r.bp)+s.loot.bp;r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets}else settleJourneyLoot(r,s,score);const previousBest=normalize(r)[s.kind].best;finishRecord(r,s.kind,score,clear,s.loot,Date.now(),s.difficulty);bridge.persist();let k=s.kind;view='result';section(k==='journey'?(clear?'클리어!':'실패!'):(clear?'도전 성공!':s.endReason==='중도 종료'?'도전 종료':'도전 실패'),resultHero(k,clear,score,normalize(r)[k].best,previousBest,s.endReason,s.breakdown)+(clear&&s.difficulty!=='easy'&&k!=='journey'?DumiGuardians.reward(r,k,true):'')+
+ s.loot.bp=root.DumiRecords.creditBP(r,s.loot.bp);r.whaleShards=integer(r.whaleShards)+s.loot.shards;r.whaleTickets=integer(r.whaleTickets)+s.loot.tickets}else settleJourneyLoot(r,s,score);const previousBest=normalize(r)[s.kind].best;finishRecord(r,s.kind,score,clear,s.loot,Date.now(),s.difficulty);bridge.persist();let k=s.kind;view='result';section(k==='journey'?(clear?'클리어!':'실패!'):(clear?'도전 성공!':s.endReason==='중도 종료'?'도전 종료':'도전 실패'),resultHero(k,clear,score,normalize(r)[k].best,previousBest,s.endReason,s.breakdown)+(clear&&s.difficulty!=='easy'&&k!=='journey'?DumiGuardians.reward(r,k,true):'')+
  '<section class="hc-result-loot"><div class="hc-result-subhead"><h2>획득 보상</h2><span>남은 도전 '+quota(r,k).left+'/'+limit(k)+'회</span></div>'+
  (k==='journey'&&s.collected?'<button class="hc-primary hc-reveal-button" data-reveal>수집 보상 한 번에 열기 · '+s.collected+'개</button>':'')+
  '<div class="hc-result-rewards" '+(k==='journey'&&s.collected?'data-journey-rewards hidden':'')+'>'+
@@ -532,7 +532,7 @@ function catchReward(r,random=Math.random){const row=catchChoice(random),baseBP=
 
  else if(row.kind==='spirit'){const pool=list.companions,c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];list.addItem(r,c.id,row.count);label=c.name+' '+row.count+'개';art=c.art}
  else if(row.kind==='gem'){const pool=list.gems,g=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];list.addItem(r,g.id,row.count);label=g.name+' '+row.count+'개';art=g.art}
- r.bp=integer(r.bp)+bp;
+ bp=root.DumiRecords.creditBP(r,bp);
  return {reward:row.kind==='bp'?bp.toLocaleString('ko-KR')+' BP':baseBP.toLocaleString('ko-KR')+' BP + '+label,bonusLabel:label,kind:row.kind,art,bp,baseBP,tickets,crystals,shards:0}
 }
 function catchRewardHTML(loot){return '<div class="hc-catch-reward-grid"><div class="hc-catch-prize hc-catch-base"><img src="assets/rewards/29.webp" alt=""><div><small>기본 보상</small><strong>+'+loot.baseBP.toLocaleString('ko-KR')+' BP</strong></div></div><div class="hc-catch-prize '+(loot.kind==='bp'?'':'rare')+'">'+(loot.art?'<img src="'+loot.art+'" alt="">':'')+'<div><small>추가 랜덤 보상</small><strong>'+loot.bonusLabel+'</strong></div></div></div><div class="hc-catch-total"><span>총 획득 BP</span><b>+'+loot.bp.toLocaleString('ko-KR')+' BP</b></div>'+(loot.crystals?'<p class="hc-catch-crystal-note">수정체가 보관함에 지급됐어요. 메인에서 개봉할 수 있습니다.</p>':'')}

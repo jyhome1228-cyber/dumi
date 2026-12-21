@@ -51,7 +51,7 @@ window.DumiImpact=(()=>{
   const lv=records.impactRanks?.[m.key]||0
   return {...m,lv,scale:lv===10?1.6:1+.05*lv,duration:10+(lv>=9?2:lv>=5?1:0)}
  }
- function cost(m,lv){return (lv<3?500:lv<6?1500:lv<9?3000:5000)*(m.boss?2:1)}
+ function cost(m,lv){return DumiRecords.impactBP(m.boss,lv)}
  function open(){
   if(mode!=='ready'||document.getElementById('impactForge'))return
   const d=document.createElement('dialog');d.id='impactForge'

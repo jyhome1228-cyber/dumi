@@ -25,10 +25,10 @@ function rewards(period,long){
   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
   return Math.floor((seed>>>0)*n/4294967296)
  }
- const bp=long?800+200*roll(3):200+50*roll(3);
+ const bp=long?800+200*roll(3):300+100*roll(3);
  const tier=long?(roll(100)<15?4:3):(roll(100)<25?2:1);
  roll(5); // Preserve seeded shuffle
- const deck=[{bp},{bp:long?500:100},{bp:long?600:150}];
+ const deck=[{bp},{bp:long?500:300},{bp:long?600:300}];
  for(let i=2;i>0;i--){const j=roll(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  return deck
 }
