@@ -35,12 +35,15 @@ async function run(browser,origin,n,scenario,device){
   await pg.locator('#accountGuest').waitFor({state:'visible',timeout:20000});
   await pg.locator('#accountGuest').click();
   await pg.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
-  await pg.evaluate(({n,grade})=>{
+  await pg.evaluate(({n,grade,signature})=>{
    if(!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Local QA fixture only');
    // Existing unlock permission is overridden ONLY in this isolated test page.
    window.DumiSave.developerDungeonAccess=()=>true;
+   // Guest initialization can select a random collected starter. Explicitly equip the
+   // target guardian after entry in the isolated local fixture (never in a live save).
+   if(signature){records.guardianRosterV2={...records.guardianRosterV2,[n]:{summoned:true,wild:false,xp:0}};records.summonBoss=String(n);if(DumiGuardians.current(records)?.id!==String(n))throw Error('QA guardian fixture not equipped');}
    openRouteAtlas(n,grade);
-  },{n,grade});
+  },{n,grade,signature});
   await pg.locator('#atlasGo').waitFor({state:'visible',timeout:10000});
   const routeButton=pg.locator('button[data-route="'+route+'"]');
   if(await routeButton.getAttribute('aria-pressed')!=='true')await routeButton.click({timeout:10000});
@@ -83,12 +86,13 @@ async function run(browser,origin,n,scenario,device){
     // Run the same fixed-step combat loop faster than wall clock. Render several
     // actual canvas frames per batch to exercise art/effects, then yield to UI.
     for(let j=0;j<360&&!paused&&!blocked;j++){if(wantFail&&t>6)keys.delete('ArrowRight');step(.012);if(j%120===0)draw();if(!wantFail&&dungeonComplete()&&exitButton)break}
-    return {time:+t.toFixed(2),hp:p.hp,kills:count,bp:earned,bossHP:finalBoss.hp,midHP:mid.hp,remaining:remainingFoes(foes),won:dungeonComplete(),paused,blocked,autoHunt,x:Math.round(p.x),bossCount:foes.filter(x=>x.i===8).length,frameErrors};
+    return {time:+t.toFixed(2),hp:p.hp,kills:count,bp:earned,bossHP:finalBoss.hp,midHP:mid.hp,remaining:remainingFoes(foes),won:dungeonComplete(),paused,blocked,autoHunt,x:Math.round(p.x),bossCount:foes.filter(x=>x.i===8).length,ultimateAt,frameErrors};
    },{wantFail})}catch(e){if(/detached|discarded|destroyed|closed/.test(e.message)&&out)break;throw e}
    if(out.paused||out.blocked||(!wantFail&&out.won))break;
    if(i%10===0)await pg.waitForTimeout(10);
   }
   result.battle=out;
+  if(signature&&!(out?.ultimateAt>0))throw Error("equipped guardian was not cast during combat");
   if(out?.won&&!out.paused){
    const exit=field.getByRole('button',{name:'던전 종료하기',exact:true});
    await exit.click({timeout:10000});
