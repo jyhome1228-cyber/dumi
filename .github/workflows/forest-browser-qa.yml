@@ -53,16 +53,15 @@ jobs:
           QA_UI_ONLY: '1'
           QA_SCREENSHOTS: '1'
         run: node qa/forest-browser-qa.cjs
-      - name: Equipment pilot unit checks and PC/mobile UI
+      - name: All 41 equipment unit checks and PC/mobile UI
         if: matrix.start == 0
         run: |
           node --test tests/equipment-pilot.test.cjs
           node qa/equipment-browser-qa.cjs
-      - name: First six maps normal equipment loot and persistence
-        if: matrix.start == 0
+      - name: All 41 maps normal equipment loot and persistence
         env:
-          QA_START: '0'
-          QA_END: '5'
+          QA_START: ${{ matrix.start }}
+          QA_END: ${{ matrix.end }}
           QA_GRADE: 'normal'
           QA_CASES: 'boss:desktop,boss:mobile'
           QA_REPORT: qa-equipment-report.jsonl

@@ -20,7 +20,7 @@ const DumiMarket=(()=>{
    items.push(item);craftingPools[tier].push(item)
   }
  }
- const gearNames=['새싹 투구','모험가 투구','강철 투구','수정 투구','용기사 투구','고대룡의 왕관','잎사귀 목걸이','도토리 목걸이','청옥 목걸이','루비 목걸이','정령의 목걸이','생명의 심장'];
+ const gearNames=['새싹 투구','산호 모험가 투구','시간의 강철 투구','대지의 수정 투구','해무 용기사 투구','회귀의 왕관','잎사귀 목걸이','용암의 목걸이','거울 수정 목걸이','폭풍 송곳니 목걸이','침몰항 닻 목걸이','정오의 심장'];
  // Retain the exact ownership and stats of all previously crafted pieces.
  // One purchasable field material per piece, in gearNames order.
  const materialIds=['def1','drop08','drop13','drop19','atk1','drop25','drop02','drop07','drop14','drop20','drop26','drop01'];
@@ -32,7 +32,7 @@ const DumiMarket=(()=>{
  });
  const labels=[...grades,'신화'],tints=[...colors,'#ff9eab'];
  const equipped=(r,slot)=>gear.find(o=>o.slot===slot&&r.gearSlots?.[slot]===o.id&&r.gearOwned?.[o.id]===true);
- const art=o=>o.slot?Wardrobe.portrait(o,0,'green'):'<img src="'+o.art+'" alt="">';
+ const art=o=>o.slot?(window.DumiEquipment?.find(o.id)?'<img src="'+window.DumiEquipment.find(o.id).art+'" alt="">':Wardrobe.portrait(o,0,'green')):'<img src="'+o.art+'" alt="">';
  const fmt=n=>n.toLocaleString('ko-KR');
  const count=(r,o)=>Math.max(0,Math.min(999999,Math.floor(Number(r.fieldBag?.[o.id])||0)));
  const seen=o=>records.fieldSeen?.[o.id]||count(records,o);
@@ -193,7 +193,7 @@ const DumiMarket=(()=>{
   }
   function equipment(o){
    const pilot=window.DumiEquipment?.find(o.id);
-   if(pilot){detail.innerHTML='<img src="'+pilot.art+'" alt="" style="width:100%;max-height:140px;object-fit:contain"><strong>'+pilot.name+'</strong><p>태초의 숲 장비 · 새 장비창에서 획득, 장착 및 강화할 수 있어요.</p>';button('장비창 열기',()=>{box.close();window.DumiEquipment.open()});return}
+   if(pilot){detail.innerHTML='<img src="'+pilot.art+'" alt="" style="width:100%;max-height:140px;object-fit:contain"><strong>'+pilot.name+'</strong><p>지역 장비 · 장비창에서 획득, 장착 및 강화할 수 있어요.</p>';button('장비창 열기',()=>{box.close();window.DumiEquipment.open()});return}
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===3;
    const character=DumiCollection.byId(records.selected);
    detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<rates.length?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';

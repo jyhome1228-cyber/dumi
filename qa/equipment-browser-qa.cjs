@@ -10,7 +10,7 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   const ctx=await browser.newContext({viewport:v,isMobile:label==='mobile',hasTouch:label==='mobile',deviceScaleFactor:1});const page=await ctx.newPage(),errors=[],missing=new Set();
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().includes('assets/gear'))missing.add(r.url())});
   await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
-  await ctx.addInitScript(()=>{if(location.pathname!=='/game/')return;let key='dumi-adventure-records-v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:59*330000,levelStats:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:0,selectedDifficulty:'normal',bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:3,careerNoticeSeen:3,huntTimes:{'0-normal':100},stageTimes:{0:100,1:100,2:100},gearOwned:{'sprout-wand':true,attack0:true,defense0:true,defense5:true},gearSlots:{attack:'attack0',defense:'defense0'},gearRanks:{defense5:8},fieldBag:{drop01:30,atk1:20}}))});
+  await ctx.addInitScript(()=>{if(location.pathname!=='/game/')return;let key='dumi-adventure-records-v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:59*330000,levelStats:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:0,selectedDifficulty:'normal',bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:3,careerNoticeSeen:3,huntTimes:{'0-normal':100},stageTimes:{0:100,1:100,2:100,40:100},gearOwned:{'sprout-wand':true,attack0:true,defense0:true,defense5:true},gearSlots:{attack:'attack0',defense:'defense0'},gearRanks:{defense5:8},fieldBag:{drop01:30,atk1:20,drop30:40,def1:20}}))});
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#accountGuest').click({timeout:20000});await page.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
   const item=page.locator('button[data-open="bag"]'),menu=page.locator('button[data-open="equipment"]');
   assert.equal(await item.evaluate(b=>b.nextElementSibling?.dataset.open),'equipment');
@@ -25,6 +25,8 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await menu.click({timeout:10000});
   const dialog=page.locator('#du-equipment');await dialog.waitFor({state:'visible'});assert.equal(await page.locator('#dyumiBag').count(),0);
   await page.waitForFunction(()=>[...document.querySelectorAll('#du-equipment img')].every(x=>x.complete&&x.naturalWidth>0));
+  assert.equal(await dialog.locator('#eq-region button').count(),8);
+  assert(await dialog.locator('#eq-region button').evaluateAll(els=>els.every(el=>{const r=document.createRange();r.selectNodeContents(el);const t=r.getBoundingClientRect(),b=el.getBoundingClientRect();return t.top>=b.top&&t.bottom<=b.bottom&&t.left>=b.left-1&&t.right<=b.right+1})));
   const dimensions=await dialog.evaluate(d=>({width:d.clientWidth,scrollWidth:d.scrollWidth,top:d.getBoundingClientRect().top,bottom:d.getBoundingClientRect().bottom,viewport:innerHeight,main:d.querySelector('main').clientHeight,content:d.querySelector('main').scrollHeight,header:d.querySelector('header').getBoundingClientRect().height}));
   assert(dimensions.scrollWidth<=dimensions.width+1);assert(dimensions.top>=0&&dimensions.bottom<=dimensions.viewport+1);assert(dimensions.main>200);
   if(process.env.QA_SCREENSHOTS)await page.screenshot({path:'/tmp/dumi-equipment-'+label+'.png'});
@@ -34,12 +36,39 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   assert.equal(await page.evaluate(()=>records.gearRanks['sprout-wand']),1);
   assert.equal(await page.evaluate(()=>records.gearRanks.defense5),8);
   assert.equal(await page.evaluate(()=>records.bp),9900);
+  let found=new Set();
+  for(let region=0;region<8;region++){
+   await dialog.locator('#eq-region button[data-region="'+region+'"]').click();
+   await page.waitForFunction(()=>[...document.querySelectorAll('#du-equipment img')].every(x=>x.complete&&x.naturalWidth>0));
+   const cards=await dialog.locator('.eq-card').evaluateAll(els=>els.map(x=>x.dataset.gearId));cards.forEach(x=>found.add(x));
+   assert.equal(cards.length,region===0?6:5);
+   assert(await dialog.evaluate(x=>x.scrollWidth<=x.clientWidth+1));
+  }
+  assert.equal(found.size,41);
+  await dialog.locator('[data-gear-id="life-seal"]').click();
+  await dialog.getByRole('button',{name:'장비 제작',exact:true}).click();
+  assert.equal(await page.evaluate(()=>records.gearOwned['life-seal']),true);
+  assert.equal(await page.evaluate(()=>records.bp),2900);
+  await dialog.getByRole('button',{name:'강화하기',exact:true}).click();
+  assert.equal(await page.evaluate(()=>records.gearRanks['life-seal']),1);
+  assert.equal(await page.evaluate(()=>records.bp),2660);
+  await dialog.getByRole('button',{name:'장착',exact:true}).click();
+  assert.equal(await page.evaluate(()=>records.gearSlots.relic),'life-seal');
+  await dialog.getByRole('button',{name:'보유만',exact:true}).click();
+  assert.equal(await dialog.locator('.eq-card').count(),1);
+  if(process.env.QA_SCREENSHOTS)await page.screenshot({path:'/tmp/dumi-equipment-last-'+label+'.png'});
   await dialog.getByRole('button',{name:'닫기',exact:true}).click();
-  await page.evaluate(()=>openRouteAtlas(0,'normal'));
-  await page.locator('.atlas-equipment-drop').waitFor({state:'visible'});
-  assert.equal(await page.locator('.atlas-equipment-drop img').evaluate(x=>x.complete&&x.naturalWidth>0),true);
+  // Check every map's actual atlas reward card, including image and map-specific item.
+  await page.evaluate(()=>{window.DumiSave.developerDungeonAccess=()=>true;});
+  for(let n=0;n<41;n++){
+   await page.evaluate(n=>openRouteAtlas(n,'normal'),n);
+   const boss=page.locator('button[data-route="boss"]');if(await boss.getAttribute('aria-pressed')!=='true')await boss.click();
+   const card=page.locator('.atlas-equipment-drop');await card.waitFor({state:'visible'});
+   assert.equal(await card.locator('img').evaluate(async x=>{await x.decode();return x.naturalWidth>0}),true);
+   const name=await page.evaluate(n=>DumiEquipment.forStage(n).name,n);assert((await card.innerText()).includes(name));
+  }
   assert.equal(missing.size,0);assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({device:label,status:'PASS',dimensions,images:6,separateMenus:true,legacyRank:8,weaponRank:1,atlas:true}));
+  console.log(JSON.stringify({device:label,status:'PASS',dimensions,images:41,atlasMaps:41,separateMenus:true,legacyRank:8,weaponRank:1,atlas:true}));
   await ctx.close()
  }
  }finally{await browser.close();server.close()}

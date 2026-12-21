@@ -101,7 +101,7 @@ async function run(browser,origin,n,scenario,device){
   if(await skip.isVisible()){try{await skip.click({timeout:1500})}catch(e){if(await skip.isVisible())throw e}}
   await pg.waitForTimeout(200);
   result.summary=await panel.innerText();
-  if(process.env.QA_GRADE==='normal'&&n<6&&scenario==='boss'){result.gear=await pg.evaluate(()=>({rewards:state.gearRewards,pity:records.gearPity?.[state.mapStage],owned:records.gearOwned}));if(!result.gear.rewards?.length||(!result.gear.pity&&!result.gear.rewards.some(x=>x.gear||x.duplicate)))throw Error('equipment loot/pity missing');}
+  if(process.env.QA_GRADE==='normal'&&scenario==='boss'){result.gear=await pg.evaluate(()=>({rewards:state.gearRewards,pity:records.gearPity?.[state.mapStage],owned:records.gearOwned}));if(!result.gear.rewards?.length||(!result.gear.pity&&!result.gear.rewards.some(x=>x.gear||x.duplicate)))throw Error('equipment loot/pity missing');}
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));
   result.art=await panel.locator('.fn-portrait img, .fn-portrait canvas').evaluateAll(els=>els.map(e=>({alt:e.alt||e.getAttribute('aria-label'),src:e.getAttribute('src'),width:e.naturalWidth||e.width,height:e.naturalHeight||e.height,visible:!e.hidden})));
   result.dimensions=await pg.evaluate(()=>{const panel=document.querySelector('.result-scroll'),dialog=document.querySelector('#dialog'),action=document.querySelector('.fn-actions');return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,panelWidth:panel.clientWidth,panelScroll:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScroll:dialog.scrollWidth,actionsWidth:action.clientWidth,actionsScroll:action.scrollWidth}});
