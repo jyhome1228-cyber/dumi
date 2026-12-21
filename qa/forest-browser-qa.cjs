@@ -34,7 +34,7 @@ async function run(browser,origin,n,scenario,device){
   await pg.goto(origin+'/game/',{waitUntil:'domcontentloaded',timeout:25000});
   await pg.locator('#accountGuest').waitFor({state:'visible',timeout:20000});
   await pg.locator('#accountGuest').click();
-  await pg.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy(),null,{timeout:18000});
+  await pg.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
   await pg.evaluate(({n,grade})=>{
    if(!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Local QA fixture only');
    // Existing unlock permission is overridden ONLY in this isolated test page.
@@ -42,7 +42,8 @@ async function run(browser,origin,n,scenario,device){
    openRouteAtlas(n,grade);
   },{n,grade});
   await pg.locator('#atlasGo').waitFor({state:'visible',timeout:10000});
-  await pg.locator('[data-route="'+route+'"]').click({timeout:10000});
+  const routeButton=pg.locator('button[data-route="'+route+'"]');
+  if(await routeButton.getAttribute('aria-pressed')!=='true')await routeButton.click({timeout:10000});
   result.atlas=await pg.locator('#atlasGo').innerText();
   if(!await pg.locator('#atlasGo').isEnabled())throw Error('route unexpectedly locked');
   // Suppress only random seasonal visits on the parent during baseline launch.
@@ -101,14 +102,15 @@ async function run(browser,origin,n,scenario,device){
   await pg.waitForTimeout(200);
   result.summary=await panel.innerText();
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));
-  result.art=await panel.locator('img').evaluateAll(els=>els.map(e=>({alt:e.alt,src:e.getAttribute('src'),width:e.naturalWidth,height:e.naturalHeight})));
+  result.art=await panel.locator('.fn-portrait img, .fn-portrait canvas').evaluateAll(els=>els.map(e=>({alt:e.alt||e.getAttribute('aria-label'),src:e.getAttribute('src'),width:e.naturalWidth||e.width,height:e.naturalHeight||e.height,visible:!e.hidden})));
   result.dimensions=await pg.evaluate(()=>{const panel=document.querySelector('.result-scroll'),dialog=document.querySelector('#dialog'),action=document.querySelector('.fn-actions');return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,panelWidth:panel.clientWidth,panelScroll:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScroll:dialog.scrollWidth,actionsWidth:action.clientWidth,actionsScroll:action.scrollWidth}});
   result.finalBP=await pg.evaluate(()=>Number(records.bp)||0);
   result.expectedResult=wantFail?'DUNGEON FAILED':'DUNGEON CLEAR';
-  result.status=result.resultTitle===result.expectedResult&&result.art.some(a=>a.width>0&&a.height>0)&&result.dimensions.documentWidth<=result.dimensions.width+2&&result.dimensions.panelScroll<=result.dimensions.panelWidth+2&&result.dimensions.actionsScroll<=result.dimensions.actionsWidth+2&&!errors.length?'PASS':'CHECK';
+  result.status=result.resultTitle===result.expectedResult&&result.art.some(a=>a.visible&&a.width>0&&a.height>0)&&result.dimensions.documentWidth<=result.dimensions.width+2&&result.dimensions.panelScroll<=result.dimensions.panelWidth+2&&result.dimensions.actionsScroll<=result.dimensions.actionsWidth+2&&!errors.length?'PASS':'CHECK';
   if(process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'.png')})}
   await pg.getByRole('button',{name:'Return to Town',exact:true}).click({timeout:10000});
-  result.returned=await pg.evaluate(()=>mode==='ready');
+  await pg.waitForFunction(()=>mode==='ready',null,{timeout:8000});
+  result.returned=true;
   if(!result.returned)result.status='CHECK';
  }catch(e){result.error=e.message.slice(0,400);if(pg&&process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'-error.png')}).catch(()=>{})}}
  finally{result.errors=errors;result.missing=[...missing];result.externalBlocked=[...external];write(result);await cx.close()}
