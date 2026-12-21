@@ -562,7 +562,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -711,13 +711,13 @@ function dungeonMobHP(i,stageScale,grade,route){
  const blend=Math.min(1,Math.max(0,(n-5)/5));
  const low=[26,30,34][i-2]||26,high=[30,44,60][i-2]||30;
  const tier=low+(high-low)*blend;
- const multiplier=({easy:.75,normal:1,hero:1.8,legend:2.8})[grade]||1;
+ const multiplier=({easy:.75,normal:1,hero:1.8,legend:4.2})[grade]||1;
  const stage=route??n
  const weight=Math.max(0,Math.min(1,stage/6,(26-stage)/20))
  const extra=grade==='legend'?.8:grade==='hero'?.3:0
  return Math.max(1,Math.round(tier*stageScale*multiplier*(1+weight*extra)))
 }
-function spawn(x,f,i){const hp=i===8?(stat("bossHP",99999)||forestFinalHP(routeId,difficulty)):i===5?forestMidHP(routeId,difficulty):dungeonMobHP(i,mapScale,difficulty,routeId);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=i===8?(stat("bossHP",1000000)||forestFinalHP(routeId,difficulty)):i===5?forestMidHP(routeId,difficulty):dungeonMobHP(i,mapScale,difficulty,routeId);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
  let a=j*1250,b=moon?[a+265,a+962,407]:sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=moon?[a+728,a+1238,225]:sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];if(machine){const m=routeId-31;b[0]+=m*14;b[1]-=m*13;d[0]-=m*22;d[2]+=(m%2?-1:1)*12}if(zone){b[2]+=((routeId+j)%5-2)*9;d[2]+=((routeId*3+j)%5-2)*11}floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
@@ -796,7 +796,7 @@ function lootNotice(o,got=''){
  const img=row.querySelector('img'),tag=row.querySelector(':scope > div > div')
  if(art){img.src=art;img.style.cssText='width:2em;height:2em;filter:'+(o.scroll?'hue-rotate('+o.scroll.hue+'deg) saturate(1.12) ':'')+'drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
  tag.style.color=tint
- tag.textContent=got?'✦ '+(big?'대박! ':'')+'획득 ✦':big?'✦ 대박! 희귀 전리품 등장 ✦':'✦ 전리품 등장 ✦'
+ tag.textContent=got?'획득!':big?'희귀 전리품 등장':'전리품 등장'
  row.querySelector('span').textContent=got||name
  lootFeed.prepend(row)
  while(lootFeed.children.length>2)lootFeed.lastChild.remove()
@@ -2790,7 +2790,7 @@ function groveFloor(f){
  c.restore()
 }
 // Raid AI: reserve different opponents and independently choose attack positions.
-const duelDifficulty=()=>({easy:{hp:.35,mob:.55,hit:.45,bossMin:.045,bossMax:.10,mobMax:.05,contact:.025,grace:1.6,tempo:1.38},normal:{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18},hero:{hp:.84,mob:1,hit:.85,bossMin:.09,bossMax:.22,mobMax:.10,contact:.05,grace:1.05,tempo:1.05},legend:{hp:1.15,mob:1.22,hit:1.05,bossMin:.12,bossMax:.30,mobMax:.14,contact:.065,grace:.82,tempo:.94}})[difficulty]||{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18}
+const duelDifficulty=()=>({easy:{hp:.35,mob:.55,hit:.45,bossMin:.045,bossMax:.10,mobMax:.05,contact:.025,grace:1.6,tempo:1.38},normal:{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18},hero:{hp:.84,mob:1,hit:.85,bossMin:.09,bossMax:.22,mobMax:.10,contact:.05,grace:1.05,tempo:1.05},legend:{hp:1.725,mob:1.83,hit:1.05,bossMin:.18,bossMax:.30,mobMax:.14,contact:.065,grace:.82,tempo:.94}})[difficulty]||{hp:.58,mob:.78,hit:.65,bossMin:.065,bossMax:.15,mobMax:.075,contact:.035,grace:1.35,tempo:1.18}
 function raidPartyAssign(w,targets){
  const live=w.party.filter(a=>a.hp>0),available=targets.filter(eligible)
  if(t<(w.partyPlanAt||0)&&w.partyPlanCount===available.length&&live.every(a=>available.includes(a.target)))return

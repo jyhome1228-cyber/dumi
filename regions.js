@@ -109,7 +109,7 @@ function forestFinalHP(stage,difficulty,base){
  const n=Number(stage)
  // Ramp up through Frost, then taper as later stages gain base HP.
  const frostCurve=Math.min(1,Math.max(0,n/6))*Math.pow(.95,Math.max(0,n-6))
- const factor=difficulty==='legend'?2.8*(1+1.6*frostCurve):({easy:.70,normal:1,hero:1.85})[difficulty]||1
+ const factor=difficulty==='legend'?4.2*(1+1.6*frostCurve):({easy:.70,normal:1,hero:1.85})[difficulty]||1
  if(n<6)return Math.round(360*1.1**n*factor)
  const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
  const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
@@ -117,7 +117,7 @@ function forestFinalHP(stage,difficulty,base){
  return Math.round(normal*factor)
 }
 function forestMidHP(stage,difficulty){
- const factor=({easy:.7,normal:1,hero:1.85,legend:2.8})[difficulty]||1
+ const factor=({easy:.7,normal:1,hero:1.85,legend:4.2})[difficulty]||1
  return Math.round((stage<=20?210*1.1**stage:210*1.1**20*1.06**(stage-20))*factor)
 }
 // Side-view dungeon balance: use the real route, not the reused scenery/map index.
@@ -134,7 +134,7 @@ function forestIncomingDamage(points,grade,defense,stage,i,maxHP=Infinity){
  const raw=Math.max(0,points)*1.25*(1+n*.025)*difficulty*type;
  if(!raw)return 0;
  // Every defense point contributes, but cannot make enemies harmless.
- const reduced=raw*(1-.58*d/(d+raw*.65));
+ const reduced=raw*(1-.58*d/(d+raw*.65))*(grade==='legend'?1.5:1);
  const maxFraction=({easy:.43,normal:.5,hero:.65,legend:.80})[grade]||.5;
  return Math.max(1,Math.min(Math.round(reduced),Math.floor(maxHP*maxFraction)))
 }

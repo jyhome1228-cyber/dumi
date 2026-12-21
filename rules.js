@@ -19,7 +19,7 @@
   // Boost earned XP if growth runs long. No passive XP or forced transition.
   xp=Math.round(xp*(bonus+Math.max(0,Math.min(.85,((s.time||0)-(forest?26:late))*.04))))
  }
- if(trait==="yellow"&&xp>0)xp=Math.round(xp*1.1);if(trait==="pink"&&hp>0&&["berry","light","forest"].includes(id))hp+=3;if(protectDamage&&hp<0)hp=0;if(s.mapStage===0){if(hp<0)hp=Math.ceil(hp*(groveBattle?.75:.5));if(xp>0)xp*=2}if(s.difficulty==="easy"&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=.5;if(s.difficulty==="legend"&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=4;if(hp<0&&["enemy","shot","bossAttack"].includes(id)&&((s.defenseBonus||0)>0))hp=-Math.max(1,-hp-(s.defenseBonus||0));if(groveBattle&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=1.5;if(hp<0&&["enemy","shot","bossAttack"].includes(id))hp=-incomingDamage(-hp*.9);
+ if(trait==="yellow"&&xp>0)xp=Math.round(xp*1.1);if(trait==="pink"&&hp>0&&["berry","light","forest"].includes(id))hp+=3;if(protectDamage&&hp<0)hp=0;if(s.mapStage===0){if(hp<0)hp=Math.ceil(hp*(groveBattle?.75:.5));if(xp>0)xp*=2}if(s.difficulty==="easy"&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=.5;if(s.difficulty==="legend"&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=6;if(hp<0&&["enemy","shot","bossAttack"].includes(id)&&((s.defenseBonus||0)>0))hp=-Math.max(1,-hp-(s.defenseBonus||0));if(groveBattle&&hp<0&&["enemy","shot","bossAttack"].includes(id))hp*=1.5;if(hp<0&&["enemy","shot","bossAttack"].includes(id))hp=-incomingDamage(-hp*.9);
  if(groveBattle&&hp<0&&['enemy','shot','bossAttack'].includes(id)&&s.mapStage>=1&&s.mapStage<=20&&!s.fieldSession){
   const fraction={easy:.24,normal:.32,hero:.4,legend:.55}[s.difficulty]||.32;
   hp=Math.max(hp,-Math.ceil(stateHpCap(s)*fraction))

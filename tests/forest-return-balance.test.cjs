@@ -40,7 +40,7 @@ console.log('PASS: viewport return, delayed resize, battle and zoom guards');
 const balanceCode=field.slice(field.indexOf('function dungeonMobHP('),field.indexOf('function spawn(x,f,i)'));
 const balance=vm.runInNewContext(balanceCode+'\ndungeonMobHP');
 const grades=['easy','normal','hero','legend'];
-assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[20,23,26],[26,30,34],[47,54,61],[73,84,95]]);
+assert.deepEqual(grades.map(g=>[2,3,4].map(i=>balance(i,1,g))),[[20,23,26],[26,30,34],[47,54,61],[109,126,143]]);
 for(let stage=0;stage<=40;stage++){
  const scale=1.1**Math.min(stage,20)*1.065**Math.max(0,stage-20);
  for(const i of [2,3,4]){
