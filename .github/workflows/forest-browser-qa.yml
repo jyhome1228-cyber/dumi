@@ -1,0 +1,55 @@
+name: Forest 41-map browser QA
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'qa/forest-browser-qa.cjs'
+      - '.github/workflows/forest-browser-qa.yml'
+      - 'game.js'
+      - 'v2/index.html'
+      - 'village.js'
+      - 'regions.js'
+      - 'records.js'
+      - 'game/index.html'
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    name: STAGE ${{ matrix.start }}–${{ matrix.end }} browser gameplay
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        include:
+          - {start: 0, end: 4}
+          - {start: 5, end: 9}
+          - {start: 10, end: 14}
+          - {start: 15, end: 19}
+          - {start: 20, end: 24}
+          - {start: 25, end: 29}
+          - {start: 30, end: 34}
+          - {start: 35, end: 39}
+          - {start: 40, end: 40}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Play original game with isolated QA profile
+        env:
+          QA_START: ${{ matrix.start }}
+          QA_END: ${{ matrix.end }}
+          QA_SCREENSHOTS: '1'
+        run: node qa/forest-browser-qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-qa-${{ matrix.start }}-${{ matrix.end }}
+          path: |
+            qa-report.jsonl
+            qa-screenshots/
+          if-no-files-found: warn

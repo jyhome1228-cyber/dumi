@@ -37,7 +37,7 @@ async function run(stage,linked,mobile,free,hunt=false){
   vm.runInContext(scripts[0],context,{filename:'bootstrap.js'})
   for(let [name,code] of dependencies)vm.runInContext(code,context,{filename:name})
   vm.runInContext(scripts.at(-1),context,{filename:'main.js'})
-  await new Promise(r=>setTimeout(r,22))
+  for(let retry=0;retry<30&&(!frames.length||context.__dumiForestStage!=='forest-ready');retry++)await new Promise(r=>setTimeout(r,10))
  }catch(e){errors.push(['top-level',e])}
  if(context.__dumiForestStage!=='forest-ready'||!frames.length||errors.some(e=>e[0]!=='warn'||e[1]==='Battle music unavailable')||(linked&&doc.querySelector('#battleMusic').hidden)){
  console.log(stage,linked,mobile,free,signals,errors.map(e=>e.map(x=>x?.stack||String(x)).join(' ')).join('\n'))
