@@ -144,27 +144,40 @@
    const modal=document.createElement('dialog');modal.id='du-equipment-forge';modal.setAttribute('aria-label','장비 강화');document.body.append(modal);
    let stoneId=forgeQuote(records,id).stoneId,result=null,busy=false;
    const statLabel=o=>o.slot==='relic'?'최대 HP':o.slot==='defense'?'방어력':'공격력';
+   const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const particles=Array.from({length:28},(_,i)=>{const angle=i*2.399,dist=60+(i*17)%105;return '<i style="--dx:'+Math.round(Math.cos(angle)*dist)+'px;--dy:'+Math.round(Math.sin(angle)*dist*.67)+'px;--delay:'+(i%7)*36+'ms;--turn:'+(i*37)+'deg"></i>'}).join('');
    function paint(){
     const q=forgeQuote(records,id,stoneId),o=find(id),lv=rank(records,id),meta=itemInfo(stoneId),available=count(records,stoneId),ready=q&&q.combination&&records.bp>=q.fee;
-    modal.innerHTML='<div class="forge-head"><h2>장비 강화</h2><button type="button" data-forge-close aria-label="닫기">×</button></div><div class="forge-body"><div class="forge-item"><img src="'+o.art+'" alt=""><div><small>'+slots[o.slot]+'</small><h3>'+o.name+' +'+lv+'</h3></div></div>'+
-     (result?'<div class="forge-result '+(result.success?'success':'failed')+'" role="status"><strong>'+(result.success?'강화 성공!':'강화 실패')+'</strong><span>+'+result.rank+(result.success?' · '+statLabel(o)+' +'+fmt(stat(records,o)):' · 현재 강화 단계 유지')+'</span></div>':'')+
-     (q?'<div class="forge-stats"><div><small>현재</small><b>+'+lv+'</b><span>'+statLabel(o)+' +'+fmt(stat(records,o))+'</span></div><span aria-hidden="true">→</span><div><small>성공 시</small><b>+'+(lv+1)+'</b><span>'+statLabel(o)+' +'+fmt(o.value+o.growth*(lv+1))+'</span></div></div><div class="forge-rate"><span>성공 확률</span><strong>50%</strong></div><label for="forge-stone">강화석 선택 · 1개 소모</label><div class="forge-stone"><img src="'+meta.art+'" alt=""><select id="forge-stone" '+(result?'disabled':'')+'></select></div><div class="forge-cost"><span>보유 강화석</span><b class="'+(available?'':'short')+'">'+fmt(available)+' / 1개</b><span>강화 비용</span><b class="'+(records.bp>=q.fee?'':'short')+'">'+fmt(q.fee)+' BP</b><span>보유 BP</span><b>'+fmt(records.bp)+' BP</b></div><p class="forge-note">실패해도 장비와 강화 단계는 유지됩니다. 강화석 1개와 BP는 소모됩니다.</p>':'<p class="forge-note">최대 강화 단계에 도달했어요.</p>')+
-     '</div><div class="forge-actions"></div>';
-    if(q){
+    const state=result?(result.success?'success':'failed'):'ready';
+    modal.dataset.state=state;
+    modal.innerHTML='<div class="forge-head"><h2>장비 강화</h2><button type="button" data-forge-close aria-label="닫기">×</button></div><div class="forge-body"><div class="forge-theatre" aria-hidden="true"><div class="forge-aura"></div><div class="forge-orbit orbit-one"></div><div class="forge-orbit orbit-two"></div><div class="forge-pedestal"></div><div class="forge-sparks">'+particles+'</div><img class="forge-art" src="'+o.art+'" alt=""><img class="forge-material-fx" src="'+meta.art+'" alt=""><div class="forge-flash"></div><div class="forge-wave"></div></div><div class="forge-item"><small>'+slots[o.slot]+'</small><h3>'+o.name+' <strong>+'+lv+'</strong></h3></div>'+
+     (result?'<div class="forge-result '+state+'" role="status"><strong>'+(result.success?'강화 성공!':'강화 실패')+'</strong><div class="forge-rank-result"><span>+'+result.from+'</span><span aria-hidden="true">→</span><b>+'+result.rank+'</b></div><span>'+(result.success?statLabel(o)+' +'+fmt(result.before)+' → +'+fmt(stat(records,o)):'현재 강화 단계 유지 · 장비 손상 없음')+'</span></div><div class="forge-receipt"><span>소모한 강화석</span><b>'+itemInfo(result.stone).name+' 1개</b><span>소모한 BP</span><b>'+fmt(result.fee)+' BP</b><span>남은 BP</span><b>'+fmt(records.bp)+' BP</b></div>':
+     (q?'<div class="forge-stats"><div><small>현재</small><b>+'+lv+'</b><span>'+statLabel(o)+' +'+fmt(stat(records,o))+'</span></div><span class="forge-arrow" aria-hidden="true">→</span><div><small>성공 시</small><b>+'+(lv+1)+'</b><span>'+statLabel(o)+' +'+fmt(o.value+o.growth*(lv+1))+'</span></div></div><div class="forge-rate"><span>성공 확률</span><strong>50%</strong></div><label for="forge-stone">강화석 선택 · 1개 소모</label><div class="forge-stone"><img src="'+meta.art+'" alt=""><select id="forge-stone"></select></div><div class="forge-cost"><span>보유 강화석</span><b class="'+(available?'':'short')+'">'+fmt(available)+' / 1개</b><span>강화 비용</span><b class="'+(records.bp>=q.fee?'':'short')+'">'+fmt(q.fee)+' BP</b><span>보유 BP</span><b>'+fmt(records.bp)+' BP</b></div><p class="forge-note">실패해도 강화 단계는 유지되며 강화석과 BP만 소모됩니다.</p>':'<p class="forge-note">최대 강화 단계에 도달했어요.</p>'))+
+     '<div class="forge-channel" role="status" hidden><span>강화 중…</span><div class="forge-progress"><i></i></div></div></div><div class="forge-actions"></div>';
+    if(q&&!result){
      const select=modal.querySelector('select');for(const key of q.options){const opt=document.createElement('option');opt.value=key;opt.textContent=itemInfo(key).name+' · '+fmt(count(records,key))+'개';opt.selected=key===stoneId;select.append(opt)}
-     select.onchange=()=>{stoneId=select.value;paint()};
+     select.onchange=()=>{if(!busy){stoneId=select.value;paint()}};
     }
-    const actions=modal.querySelector('.forge-actions');
-    modal.querySelector('[data-forge-close]').onclick=()=>modal.close();
+    const actions=modal.querySelector('.forge-actions'),close=modal.querySelector('[data-forge-close]');
+    close.onclick=()=>{if(!busy)modal.close()};
     if(result){actions.append(button(q?'다시 강화':'확인',()=>{if(!q)return modal.close();result=null;stoneId=forgeQuote(records,id).stoneId;paint()}))}
     else actions.append(button(!q?'최대 강화':!q.combination?'강화석 부족':records.bp<q.fee?'BP 부족':'강화 시도',()=>{
      if(busy||result)return;busy=true;
-     const res=forge(records,id,Math.random,stoneId);
-     if(res&&commit(res.next,res.success?'강화 성공!':'강화 실패 · 단계 유지')){result=res;root.DumiAudio?.play(res.success?'level':'hit')}
-     else{result=null;modal.querySelector('.forge-note').textContent='강화 재료 또는 저장 상태를 다시 확인하세요.';busy=false;return}
-     busy=false;paint();
+     const from=lv,before=stat(records,o),res=forge(records,id,Math.random,stoneId);
+     if(!res||!commit(res.next,res.success?'강화 성공!':'강화 실패 · 단계 유지')){busy=false;modal.querySelector('.forge-note').textContent='강화 재료 또는 저장 상태를 다시 확인하세요.';return}
+     // Commit exactly once before the presentation; the animation never changes the outcome.
+     modal.dataset.state='charging';modal.setAttribute('aria-busy','true');close.disabled=true;
+     const select=modal.querySelector('select');if(select)select.disabled=true;
+     const action=actions.querySelector('button');action.disabled=true;action.textContent='강화 중…';
+     const channel=modal.querySelector('.forge-channel');channel.hidden=false;modal.querySelector('.forge-body').scrollTop=0;
+     root.DumiAudio?.play('forge-charge');
+     setTimeout(()=>{
+      if(!modal.isConnected)return;result={...res,from,before,stone:stoneId,fee:q.fee};busy=false;modal.removeAttribute('aria-busy');paint();
+      root.DumiAudio?.play(res.success?'forge-win':'forge-loss');
+     },reduce()?80:1150);
     },!ready));
    }
+   modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
    modal.onclose=()=>{modal.remove();box.querySelector('[data-forge-open]')?.focus({preventScroll:true})};modal.addEventListener('keydown',e=>e.stopPropagation());
    paint();modal.showModal();
   }

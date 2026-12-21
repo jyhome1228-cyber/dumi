@@ -32,7 +32,7 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   assert((await dialog.innerText()).includes('첫 장비 +1 강화'));
   await dialog.getByRole('button',{name:'장비창 열기',exact:true}).click();
   await eq.waitFor({state:'visible'});await eq.getByRole('button',{name:'강화하기',exact:true}).click();
-  {const forge=page.locator('#du-equipment-forge');await forge.waitFor({state:'visible'});assert.match(await forge.innerText(),/50%/);await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>0});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});assert.match(await forge.innerText(),/강화 성공!/);await forge.getByRole('button',{name:'닫기',exact:true}).click();}
+  {const forge=page.locator('#du-equipment-forge');await forge.waitFor({state:'visible'});assert.match(await forge.innerText(),/50%/);await page.evaluate(()=>{window.qaForgeRandom=Math.random;Math.random=()=>0});await forge.getByRole('button',{name:'강화 시도',exact:true}).click();await page.evaluate(()=>{Math.random=window.qaForgeRandom;delete window.qaForgeRandom});await forge.locator('.forge-result.success').waitFor({state:'visible'});assert.match(await forge.innerText(),/강화 성공!/);await forge.getByRole('button',{name:'닫기',exact:true}).click();}
 
   assert.equal(await page.evaluate(()=>records.gearRanks['sprout-wand']),1);
   await eq.getByRole('button',{name:'닫기',exact:true}).click();await openGuide();
