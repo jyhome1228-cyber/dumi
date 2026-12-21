@@ -49,3 +49,8 @@ test('legacy hidden raid retains score but caps BP, no abandoned BP; monster for
  assert.equal(ctx.raidReward(1e8,true).bp,2500);assert.equal(ctx.raidReward(1e8,false).bp,500);assert.equal(ctx.raidReward(1e8,false,true).bp,0);
  for(const [lv,fee] of [[0,500],[3,1000],[6,2000],[9,3500]]){assert.equal(R.impactBP(false,lv),fee);assert.equal(R.impactBP(true,lv),fee*1.5)}
 });
+test('seasonal boss defeat may clear pending casts mid-skill iteration without crashing',()=>{
+ const v=fs.readFileSync('v2/index.html','utf8'),source=v.slice(v.indexOf('function skillTick(dt)'),v.indexOf('let lastSkillHud='));
+ const ctx={casts:[{end:0,e:{},power:1,slot:0},{end:0,e:{},power:1,slot:0}],t:1,shieldEnd:0,shield:0,regenEnd:0,tickUltimate(){},eligible:()=>true,basicHits:1};ctx.hitFoe=()=>{ctx.casts.length=0};
+ vm.createContext(ctx);vm.runInContext(source+'\nskillTick(.012)',ctx);assert.equal(ctx.casts.length,0);
+});

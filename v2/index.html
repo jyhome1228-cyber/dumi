@@ -533,7 +533,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='economySeason1',requested=params.get('forest'),compatible=new Set(['seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
+ const revision='economySeason2',requested=params.get('forest'),compatible=new Set(['economySeason1','seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -1357,7 +1357,7 @@ function skillTick(dt){
  if(regenEnd&&t>=regenEnd){const before=p.hp;p.hp=Math.min(maxHP,p.hp+Math.ceil(maxHP*.1));regenEnd=0;if(p.hp>before)battleSound('heal')}
  for(let j=casts.length-1;j>=0;j--){
   const q=casts[j]
-  if(t<q.end)continue
+  if(!q||t<q.end)continue // A seasonal boss defeat may clear every pending cast.
   casts.splice(j,1)
   if(q.e&&eligible(q.e))hitFoe(q.e,q.power,q.slot===1,q.cap,q.slot===1?[1,2,4,6][form]:basicHits,false,q.hitIndex||0)
  }

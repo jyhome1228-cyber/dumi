@@ -27,11 +27,17 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   try{await f.waitForFunction(()=>typeof visit!=='undefined'&&visit?.boss&&visit.revealed,null,{timeout:30000})}
   catch(e){console.log(JSON.stringify({device:label,kind,trigger:await f.evaluate(()=>({count,readyForVisit:readyForVisit(),visitAssetsLoaded,consumed:visitConsumed,pFloor:!!p.floor,foesAlive:foes.filter(x=>x.hp>0).length,visit:!!visit,hiddenScene:!!hiddenScene,paused,t}))}));throw e}
   const before=await page.evaluate(()=>({bp:records.bp,stone:records.fieldBag.atk1||0}));
-  await f.evaluate(()=>setHunt(true));await page.waitForTimeout(5000);
+  await f.evaluate(()=>{if(!autoMend)autoBtn.click();setHunt(true)});await page.waitForTimeout(5000);
   const observed=await f.evaluate(()=>({elapsed:t,kills:visit.killed,bossHP:visit.boss.hp,bossMax:visit.boss.max,playerHP:p.hp}));
   if(process.env.QA_FULL_EVENT==='1'){
    const result=f.locator(kind==='elder'?'.hidden-result':'#winterRewardPanel');
-   try{await result.waitFor({state:'visible',timeout:140000})}catch(e){console.log(JSON.stringify({device:label,kind,fullEvent:'INCOMPLETE',progress:await f.evaluate(()=>({kills:visit?.killed,bossHP:visit?.boss.hp,bossMax:visit?.boss.max,playerHP:p.hp,elapsed:t,autoHunt}))}));await ctx.close();continue}
+   // Execute real game simulation steps, never alter enemy or player HP.
+   let summary;for(let batch=0;batch<60;batch++){
+    summary=await f.evaluate(()=>{for(let k=0;k<250&&!paused&&visit;k++)step(.012);return {paused,kills:visit?.killed,bossHP:visit?.boss.hp,bossMax:visit?.boss.max,playerHP:p.hp,elapsed:t,autoHunt}});
+    if(batch%10===0)console.log(JSON.stringify({device:label,kind,progress:summary}));
+    if(summary.paused||summary.kills==null)break;
+   }
+   try{await result.waitFor({state:'visible',timeout:7000})}catch(e){console.log(JSON.stringify({device:label,kind,fullEvent:'INCOMPLETE',progress:summary}));await ctx.close();continue}
    const after=await page.evaluate(()=>records.bp);console.log(JSON.stringify({device:label,kind,fullEvent:'RESULT',observed,actual:await result.innerText(),bp:after-before.bp}));await ctx.close();continue;
   }
   // Inject only the terminal state in the local fixture, then run authentic event
