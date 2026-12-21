@@ -16,6 +16,8 @@ on:
       - 'economy.js'
       - 'qa/economy-browser-qa.cjs'
       - 'qa/economy-model.cjs'
+      - 'qa/adventure-growth-browser-qa.cjs'
+      - 'tests/adventure-growth.test.cjs'
       - 'tests/premium-summon.test.cjs'
       - 'equipment.js'
       - 'equipment.css'
@@ -65,6 +67,8 @@ jobs:
           node --test tests/premium-summon.test.cjs tests/reward-reveal.test.cjs
           node qa/economy-model.cjs
           node qa/economy-browser-qa.cjs
+          node --test tests/adventure-growth.test.cjs
+          node qa/adventure-growth-browser-qa.cjs
       - name: All 41 maps normal equipment loot and persistence
         env:
           QA_START: ${{ matrix.start }}

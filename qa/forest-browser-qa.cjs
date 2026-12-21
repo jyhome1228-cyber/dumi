@@ -102,6 +102,10 @@ async function run(browser,origin,n,scenario,device){
   await pg.waitForFunction(()=>!resultBalanceHold,null,{timeout:15000});
   result.summary=await panel.innerText();
   if(process.env.QA_GRADE==='normal'&&scenario==='boss'){result.gear=await pg.evaluate(()=>({rewards:state.gearRewards,pity:records.gearPity?.[state.mapStage],owned:records.gearOwned}));if(!result.gear.rewards?.length||(!result.gear.pity&&!result.gear.rewards.some(x=>x.gear||x.duplicate)))throw Error('equipment loot/pity missing');}
+  if(scenario==='boss'&&process.env.QA_GRADE==='normal'){
+   result.missions=await pg.evaluate(()=>({day:records.villageMissions?.day,week:records.villageMissions?.week}));
+   if(result.missions.day?.gearWins!==1||result.missions.day?.gearStage!==n||result.missions.week?.gearWins!==1)throw Error('normal boss mission progress missing');
+  }
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));
   result.art=await panel.locator('.fn-portrait img, .fn-portrait canvas').evaluateAll(els=>els.map(e=>({alt:e.alt||e.getAttribute('aria-label'),src:e.getAttribute('src'),width:e.naturalWidth||e.width,height:e.naturalHeight||e.height,visible:!e.hidden})));
   result.dimensions=await pg.evaluate(()=>{const panel=document.querySelector('.result-scroll'),dialog=document.querySelector('#dialog'),action=document.querySelector('.fn-actions');return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,panelWidth:panel.clientWidth,panelScroll:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScroll:dialog.scrollWidth,actionsWidth:action.clientWidth,actionsScroll:action.scrollWidth}});
@@ -138,6 +142,8 @@ async function mobileUI(browser,origin){
   result.receipt.scrollTop=await dialog.evaluate(d=>d.scrollTop);
   if(process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots','mobile-first-quest.png')})}
   await dialog.locator('[data-later]').click();
+  await dialog.getByText('첫 장비 획득',{exact:true}).waitFor();
+  await dialog.locator('.bye').click();
   await pg.evaluate(()=>openRecords('collection'));
   await pg.locator('#heroLedger').waitFor({state:'visible'});
   result.career=await pg.evaluate(()=>{const d=document.querySelector('#dialog'),head=document.querySelector('body>header'),key=[...d.querySelectorAll('.career-skills kbd')].find(x=>x.textContent.trim()==='자동');if(!key)throw Error('automatic skill badge missing');const r=document.createRange();r.selectNodeContents(key);let t=r.getBoundingClientRect(),b=key.getBoundingClientRect();return {top:d.getBoundingClientRect().top,headerBottom:head.getBoundingClientRect().bottom,bottom:d.getBoundingClientRect().bottom,viewport:innerHeight,keyInside:t.left>=b.left-1&&t.right<=b.right+1&&t.top>=b.top-1&&t.bottom<=b.bottom+1,nowrap:getComputedStyle(key).whiteSpace,scrollHeight:d.scrollHeight,height:d.clientHeight,scrollWidth:d.scrollWidth,width:d.clientWidth}});

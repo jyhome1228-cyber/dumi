@@ -243,7 +243,8 @@ function mountVillage(world,images,active,party){
 function streetPortrait(form){return Promise.resolve(DumiCollection.image(form,1))}
 let streetPosition=.5;
 const VillageMissions=(()=>{
- const stories=[["성장의 숲","듀베리","두 번 열린 열매에 묶인 실을 따라간다"],["이슬의 숲","듀플로","마르지 않는 이슬에서 시곗바늘을 발견한다"],["황금빛 숲","듀로","낙엽이 거슬러 오르는 길을 조사한다"],["노을의 숲","듀베리","어제의 배달 표식을 찾는다"],["달빛의 숲","듀루나","첫 기록에서 사라진 하루를 확인한다"],["서리의 설산","듀로","눈밭에 겹쳐 찍힌 발자국을 쫓는다"],["물빛 심해","듀플로","얼음 속에 갇힌 물살을 깨운다"],["불꽃의 협곡","듀베리","열기에 드러난 배달지 이름을 읽는다"],["구름의 왕국","듀로","구름 위에 비친 길을 그린다"],["별빛의 성역","듀루나","별자리의 빈칸을 지도에 옮긴다"],["환각의 버섯숲","듀플로","포자 속에서 진짜 길을 가려낸다"],["시간의 사막","듀로","멈춘 모래시계의 방향을 확인한다"],["거울의 미궁","듀베리","거울에만 보이는 열매를 찾는다"],["무중력의 균열","듀루나","떠다니는 바늘을 별빛으로 맞춘다"],["태초의 어둠","듀루나","반복의 시작이 된 그림자를 기록한다"],["영원의 불꽃","듀베리","꺼지지 않는 등불을 빌린다"],["대지의 신전","듀플로","뿌리에 새겨진 고대 문양을 읽는다"],["폭풍의 황야","듀로","바람을 거슬러 제단을 찾는다"],["천공의 제단","듀루나","문양에 등불을 비춘다"],["뇌명의 성전","듀로","천둥이 가리킨 바닷길을 그린다"],["산호빛 여울","듀플로","산호에 남은 물때를 살핀다"],["물안개 해협","듀로","같은 신호를 반복하는 등대를 찾는다"],["침몰한 항구","듀베리","도착하지 못한 화물의 주인을 찾는다"],["빙하 해구","듀플로","얼어붙은 항해일지를 녹인다"],["심연의 난파선","듀루나","일지에서 시계의 출발지를 읽는다"],["고래의 정원","듀루나","고래가 기억한 시간을 듣는다"],["거꾸로 흐르는 개울","듀플로","역류의 시작점을 찾는다"],["멈춰 선 정오","듀로","그림자가 사라진 자리를 표시한다"],["어제의 노을","듀베리","첫 열매의 배달 시간을 확인한다"],["영원의 고목","듀루나","나이테 속에서 기계 소리를 듣는다"]]
+ const stories=[["성장의 숲","듀베리","두 번 열린 열매에 묶인 실을 따라간다"],["이슬의 숲","듀플로","마르지 않는 이슬에서 시곗바늘을 발견한다"],["황금빛 숲","듀로","낙엽이 거슬러 오르는 길을 조사한다"],["노을의 숲","듀베리","어제의 배달 표식을 찾는다"],["달빛의 숲","듀루나","첫 기록에서 사라진 하루를 확인한다"],["서리의 설산","듀로","눈밭에 겹쳐 찍힌 발자국을 쫓는다"],["물빛 심해","듀플로","얼음 속에 갇힌 물살을 깨운다"],["불꽃의 협곡","듀베리","열기에 드러난 배달지 이름을 읽는다"],["구름의 왕국","듀로","구름 위에 비친 길을 그린다"],["별빛의 성역","듀루나","별자리의 빈칸을 지도에 옮긴다"],["환각의 버섯숲","듀플로","포자 속에서 진짜 길을 가려낸다"],["시간의 사막","듀로","멈춘 모래시계의 방향을 확인한다"],["거울의 미궁","듀베리","거울에만 보이는 열매를 찾는다"],["무중력의 균열","듀루나","떠다니는 바늘을 별빛으로 맞춘다"],["태초의 어둠","듀루나","반복의 시작이 된 그림자를 기록한다"],["영원의 불꽃","듀베리","꺼지지 않는 등불을 빌린다"],["대지의 신전","듀플로","뿌리에 새겨진 고대 문양을 읽는다"],["폭풍의 황야","듀로","바람을 거슬러 제단을 찾는다"],["천공의 제단","듀루나","문양에 등불을 비춘다"],["뇌명의 성전","듀로","천둥이 가리킨 바닷길을 그린다"],["산호빛 여울","듀플로","산호에 남은 물때를 살핀다"],["물안개 해협","듀로","같은 신호를 반복하는 등대를 찾는다"],["침몰한 항구","듀베리","도착하지 못한 화물의 주인을 찾는다"],["빙하 해구","듀플로","얼어붙은 항해일지를 녹인다"],["심연의 난파선","듀루나","일지에서 시계의 출발지를 읽는다"],["고래의 정원","듀루나","고래가 기억한 시간을 듣는다"],["거꾸로 흐르는 개울","듀플로","역류의 시작점을 찾는다"],["멈춰 선 정오","듀로","그림자가 사라진 자리를 표시한다"],["어제의 노을","듀베리","첫 열매의 배달 시간을 확인한다"],["영원의 고목","듀루나","나이테 속에서 기계 소리를 듣는다"],
+ ["고철의 숲","듀로","고목 아래에서 녹슨 톱니의 흔적을 찾는다"],["증기의 공장","듀플로","증기 속에 숨은 설계도를 조사한다"],["잊혀진 조립소","듀베리","멈춰 버린 배달 장치를 되살릴 단서를 찾는다"],["멈춰버린 시계탑","듀루나","잃어버린 하루가 갇힌 시계를 조사한다"],["기계듐의 심장","듀로","숲의 시간을 빼앗던 동력원을 잠재운다"],["이끼의 정원","듀플로","기계가 멈춘 자리에 피어난 생명을 살핀다"],["잠들어 있는 유적","듀루나","태고의 수호자 기록을 해독한다"],["포자의 심연","듀베리","숲을 되살릴 포자의 씨앗을 찾는다"],["거인의 뿌리","듀로","거대한 뿌리를 타고 생명의 근원을 찾아간다"],["태고의 생명석","듀루나","생명석의 수호자에게 잃어버린 시간의 이야기를 전한다"]]
  const names=['듀베리','듀플로','듀로','듀루나']
  const period=(now=Date.now())=>{
   const d=new Date(now+32400000),day=d.toISOString().slice(0,10)
@@ -253,11 +254,42 @@ const VillageMissions=(()=>{
  function state(r,now){
   const q=r.villageMissions??={index:0,active:false,count:0}
   if(!q.stageGoals){if(q.index%2&&q.active)q.count=Number(q.count>=10+5*Math.floor(q.index/20));q.stageGoals=true}
+  // Keep an already accepted late legacy story on its original map until claimed.
+  if(!q.story41){if(q.index>=60&&q.index<120&&q.active)q.legacyStoryIndex=q.index;q.story41=true}
+  q.growthClaims=Math.max(0,Math.min(31,Math.floor(Number(q.growthClaims)||0)))
   for(const [i,key] of period(now).entries()){
    const k=i?'week':'day'
    if(q[k]?.key!==key)q[k]={key,wins:0,kills:0,claimed:0}
   }
   return q
+ }
+ const gear=()=>window.DumiEquipment
+ const normalCleared=(r,n)=>!!(r.stageTimes?.[n]||r.heroStageTimes?.[n]||r.legendStageTimes?.[n])
+ const matchingStone=o=>['defense','relic'].includes(o.slot)?'def1':'atk1'
+ function supplies(o,materials,stones){return o?[[o.material,materials],[matchingStone(o),stones]].filter(([,n])=>n>0):[]}
+ function rewardLabel(row){return row.rewardPreview||(row.items||[]).map(([id,n])=>(gear()?.itemInfo(id).name||id)+' ×'+n).join(' · ')}
+ // One active milestone at a time, with retroactive ownership/rank credit for existing players.
+ // Reward contents are only basic materials/stone points; never an exclusive item or a BP faucet.
+ function growth(r,q){
+  if(!gear()||['active','done'].includes(r.firstForestQuest))return null
+  const all=gear().rows,owned=all.filter(o=>r.gearOwned?.[o.id]===true),equipped=owned.filter(o=>r.gearSlots?.[o.slot]===o.id),ranked=owned.filter(o=>gear().rank(r,o.id)>=1);
+  const base=equipped[0]||owned[0]||all[0],normal=all.find(o=>normalCleared(r,o.stage));
+  const unowned=all.filter(o=>!r.gearOwned?.[o.id]&&DumiRecords.stageAvailable(r,o.stage));
+  const second=unowned.find(o=>o.region===base.region&&o.slot!==base.slot)||unowned.find(o=>o.slot!==base.slot)||unowned[0]||all[1]
+  const setOwned=owned.find(o=>o.region===base.region&&o.slot!==base.slot),setTarget=setOwned||second;
+  const defs=[
+   ['첫 장비 획득','초보자의 숲 최종 보스를 클리어하면 새싹 지팡이를 얻을 수 있어요. 보유 장비가 있다면 바로 인정돼요.',owned.length>0,owned[0]||all[0],owned.length?'gear':'dungeon',1,1],
+   ['장비 장착','장비창에서 보유 장비를 선택하고 장착하세요.',equipped.length>0,base,'gear',0,1],
+   ['첫 장비 +1 강화','선택한 장비에 필요한 제작재료와 강화석을 확인하세요. +1은 반드시 성공해요.',ranked.length>0,ranked[0]||base,'gear',2,1],
+   ['노멀 이상 보스 토벌','노멀 이상 보스전을 클리어하면 장비·제작재료·강화석을 획득할 수 있어요.',!!normal,normal||all[0],'dungeon',2,1],
+   ['장비 2세트 효과 활성화','같은 지역의 서로 다른 부위 장비 2개를 장착하세요. 최대 HP가 5% 증가해요(최대 100).',gear().setStatus(r).pieces>=2,setTarget,setOwned?'gear':'dungeon',2,2]
+  ]
+  const i=defs.findIndex((_,i)=>!(q.growthClaims&(1<<i)));if(i<0)return null
+  const [title,hint,done,target,action,mats,stones]=defs[i]
+  return {id:'growth:'+i,guide:true,owner:i===0?0:i===3?2:3,tag:'장비 성장 · '+(i+1)+'/5',title,hint,goal:1,count:Number(done),active:true,bp:0,xp:0,gearId:target.id,targetStage:target.stage,action,items:supplies(target,mats,stones)}
+ }
+ function storyStage(index,legacy=false){
+  const lv=1+Math.floor(index/2);return legacy||lv<=30?(lv-1)%30+1:lv<=40?lv:lv-20
  }
  function ensureFirst(r,storage){
   if(r.firstForestQuest!=null||DumiRecords.journey(r).total!==0||r.totalRuns||r.runs?.length||r.clears||r.clearedStages||DumiRecords.clearedCount(r)||DumiRecords.stageCleared(r,0)||r.villageMissions?.index)return false
@@ -271,34 +303,39 @@ const VillageMissions=(()=>{
   if(['active','done'].includes(r.firstForestQuest)){
    rows.push({id:'firstForest',owner:0,stage:0,tag:'첫 퀘스트 · 듀미',title:'초보자의 숲 첫 클리어',hint:'몬스터를 모두 처치하고 던전 종료하기를 누르세요. 듀포레온을 바로 얻고 첫 궁극기를 장착할 수 있어요.',goal:1,count:Number(r.firstForestQuest==='done'),active:true,bp:100})
   }else if(q.index<Math.min(60,level)*2){
-   const lv=1+Math.floor(q.index/2),stage=(lv-1)%30+1,[map,npc,line]=stories[stage-1]
+   const lv=1+Math.floor(q.index/2),legacy=q.legacyStoryIndex===q.index,stage=storyStage(q.index,legacy),[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
-   const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:lv>30?2:1
-   const known=!second&&lv<=30&&DumiRecords.stageCleared(r,stage)
+   const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:(legacy||lv>40)?2:1
+   const known=!second&&goal===1&&DumiRecords.stageCleared(r,stage)
    rows.push({id:'story:'+q.index,owner,stage,tag:'Lv.'+lv+' · '+(second+1)+'/2 · '+names[owner],
     difficulty,title:(difficulty?'특수 의뢰 · ':'')+'STAGE '+stage+' · '+map+(difficulty?(difficulty==='hero'?' 히어로':' 레전드')+' 1회 도전':' '+goal+'회 클리어'),
     hint:difficulty?'승리 또는 패배 시 인정돼요. 중도 이탈은 제외돼요.':second?'수락 후 이 던전을 한 번 더 클리어하세요.':line,
-    goal,count:known?goal:q.count,active:q.active,bp:second?150:stage%5?300:1000})
+    goal,count:known?goal:q.count,active:q.active,bp:second?150:stage%5?300:1000,items:supplies(gear()?.forStage(stage),second?0:2,1)})
   }
+  const guide=growth(r,q);if(guide)rows.push(guide)
   for(const k of ['day','week']){
    const weekly=k==='week',p=q[k]
    for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1800:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?1200:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?900:200,'듐임팩터 강화 시도']]){
     rows.push({id:k+p.key+bit,owner:bit===4?3:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat]||0,active:true,paid:!!(p.claimed&bit)})
    }
+   // First qualifying map fixes the supply target until reset; no extra BP or EXP.
+   const target=gear()?.forStage(p.gearStage??0);
+   if(target)rows.push({id:k+p.key+8,owner:3,p,bit:8,gearMission:true,tag:weekly?'위클리':'데일리',title:'노멀 이상 보스 토벌',goal:weekly?5:1,bp:0,xp:0,count:p.gearWins||0,active:true,paid:!!(p.claimed&8),targetStage:target.stage,gearId:target.id,action:'dungeon',items:p.gearWins?supplies(target,weekly?5:2,weekly?2:1):[],rewardPreview:p.gearWins?'':'첫 토벌 맵 제작재료 '+(weekly?5:2)+'개 · 강화석 '+(weekly?2:1)+'개',hint:p.gearWins?'첫 토벌 맵 장비의 제작재료와 강화석을 받으세요.':'노멀 이상 첫 토벌 맵에 맞는 강화 재료를 지급해요.'})
   }
   for(const x of rows){
+   if(x.guide||x.gearMission)continue
    const pct=x.p?(x.id.startsWith('week')?15:5):x.difficulty?15:10
    x.xp=Math.min(DumiRecords.stepXP*pct/100,59*DumiRecords.stepXP-DumiRecords.journey(r).total)
   }
   return rows
  }
  function run(r,s,result,now){
-  if(!['cleared','dead','hunt'].includes(result)||s.fieldSession||!(s.mapStage>=0&&s.mapStage<=30))return
+  if(!['cleared','dead','hunt'].includes(result)||s.fieldSession||s.mapStage==null||!Number.isInteger(Number(s.mapStage))||!(s.mapStage>=0&&s.mapStage<=40))return
   const q=state(r,now),wins=Number(result==='cleared'),kills=Math.max(0,Math.floor(s.kills||0))
-  for(const p of [q.day,q.week]){p.wins+=wins;p.kills+=kills}
+  for(const p of [q.day,q.week]){p.wins+=wins;p.kills+=kills;if(wins&&!s.hunting&&['normal','hero','legend'].includes(s.difficulty)){if(!p.gearWins)p.gearStage=Number(s.mapStage);p.gearWins=Math.min(9999,(p.gearWins||0)+1)}}
   if(result!=='dead'&&r.firstForestQuest==='active'&&Number(s.mapStage)===0)r.firstForestQuest='done';
-  const row=list(r,now)[0]
-  if(!s.hunting&&q.active&&row.id.startsWith('story:')&&row.stage===Number(s.mapStage)&&(!row.difficulty||row.difficulty===s.difficulty))q.count=Math.min(row.goal,q.count+(row.difficulty?1:wins))
+  const row=list(r,now).find(x=>x.id.startsWith('story:'))
+  if(!s.hunting&&q.active&&row&&row.stage===Number(s.mapStage)&&(!row.difficulty||row.difficulty===s.difficulty))q.count=Math.min(row.goal,q.count+(row.difficulty?1:wins))
  }
  function act(r,id,storage,now){
   const row=list(r,now).find(x=>x.id===id)
@@ -315,8 +352,10 @@ const VillageMissions=(()=>{
     DumiRecords.addItem(copy,'rareGem1',1)
 
    }
+   else if(row.guide)q.growthClaims|=1<<Number(id.split(':')[1])
    else if(row.p)q[id.startsWith('week')?'week':'day'].claimed|=row.bit
-   else {q.index++;q.active=false;q.count=0}
+   else {q.index++;q.active=false;q.count=0;delete q.legacyStoryIndex}
+   if(row.items?.length){copy.fieldBag={...r.fieldBag};copy.fieldSeen={...r.fieldSeen};for(const [item,n] of row.items)DumiRecords.addItem(copy,item,n)}
    copy.bp+=row.bp
    copy.journeyXP=DumiRecords.journey(r).total+row.xp
   }
@@ -333,7 +372,7 @@ const VillageMissions=(()=>{
   if(fresh)return {task:fresh,status:'new'};
   return tasks.length?{task:tasks[0],status:'progress'}:null
  }
- return {run,list,act,indicator,ensureFirst}
+ return {run,list,act,indicator,ensureFirst,rewardLabel,storyStage}
 })()
 
 // Only actionable tasks are shown, not general affordability or automatic evolution.
@@ -753,10 +792,17 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
 .questDetail .story{grid-template-columns:88px 1fr;padding:12px;gap:12px;border-radius:10px}.localTalk .questDetail .story img{height:88px;animation:none}.questDetail .story p{font-size:14px}.questDetail .objective{padding:12px;gap:8px}.questDetail .objective output{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.questDetail .questBreadcrumb{display:flex;justify-content:space-between;align-items:center;gap:10px}.questDetail .questBreadcrumb button{flex:none;border:0;background:transparent;color:#b9dfcb;padding:4px 6px;min-height:36px}.questDetail .quest-meta{display:flex;align-items:center}.questBody footer button{min-height:44px}.missionBody{gap:10px}.missionList{display:grid;gap:14px;max-height:min(54dvh,440px);overflow:auto;overscroll-behavior:contain;padding-right:3px}.missionGroup{display:grid;gap:5px}.missionGroup h3{font-size:13px;color:#d4c38e;margin:3px 0}.missionBody .missionRow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;text-align:left;gap:10px;width:100%;padding:10px;background:#0d302a;border:1px solid #52786a;border-radius:8px}.missionBody .missionRow:hover{border-color:#e0c67e}.localTalk .missionRow img{height:42px;width:46px;object-fit:contain;grid-row:auto;animation:none}.missionInfo,.missionStatus{display:grid;gap:4px;min-width:0}.missionInfo b{font-size:14px;line-height:1.35}.missionInfo small{font-size:11px}.missionStatus{text-align:right;font-size:12px;color:#a5b0aa;white-space:nowrap}.missionStatus[data-state=new]{color:#80efad}.missionStatus[data-state=complete]{color:#ffda79}.missionStatus[data-state=paid]{color:#a1b9ad}.missionRow progress{height:4px;max-width:200px}.missionEmpty{padding:22px;color:#b5d3c1;text-align:center}.questLegend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:9px;border:1px solid #6c9983;border-radius:8px;font-size:12px;color:#e3f4e5}.questLegend b{flex:0 0 100%;font-size:12px;color:#ffe6a2}.questLegend i{display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:#47e895;margin:0 4px 1px 0}.questLegend i[data-state=progress]{background:#8a9690}.questLegend i[data-state=complete]{background:#ffcf65}.questLamp[data-state="progress"] svg{filter:grayscale(1) brightness(.78);opacity:.95}
 @media(max-width:500px){.missionBody .missionRow{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;padding:8px}.localTalk .missionRow img{width:36px;height:36px}.missionInfo b{font-size:13px}.missionStatus{font-size:11px}.questDetail .story{grid-template-columns:64px 1fr}.localTalk .questDetail .story img{height:64px}.questLegend{font-size:11px;gap:6px}}
 
-.questDetail{gap:16px}.questDetail .story{padding:16px;gap:16px}.questDetail .story p{line-height:1.65}.questDetail .objective{padding:18px;gap:12px;border:1px solid #537e7066}.questDetail .objective .line b{font-size:17px;line-height:1.45}.questDetail .objective .line span{font-variant-numeric:tabular-nums;white-space:nowrap;color:#f7e6b5}.questDetail .objective output{padding-top:12px;border-top:1px solid #537e7066}.questDetail .objective output b{font-size:16px}.questBody progress{appearance:none;-webkit-appearance:none;border:0;border-radius:8px;background:#051d19;overflow:hidden}.questBody progress::-webkit-progress-bar{background:#051d19}.questBody progress::-webkit-progress-value{background:linear-gradient(90deg,#58b99a,#b3e8b9);border-radius:8px}.questBody progress::-moz-progress-bar{background:#80d8b0;border-radius:8px}.missionBody{gap:14px}.missionBody .missionCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.missionCategories button{min-height:44px}.missionBody .missionFilters{display:flex;gap:5px;flex-wrap:wrap}.missionFilters button{font-size:12px;min-height:34px;padding:5px 6px;border-color:transparent;background:#0b2a25}.missionList{gap:16px;padding:2px 3px 8px 0;max-height:min(52dvh,440px)}.missionGroup{gap:10px;position:static;transform:none;width:auto}.missionBody .missionRow{padding:12px;gap:12px;border-radius:10px}.missionRow progress{height:6px;max-width:none}.missionInfo b{font-size:15px;line-height:1.4}.missionInfo small{color:#b6d9cc}.missionStatus[data-state=complete]{color:#ffdf91}.missionStatus[data-state=progress]{color:#ace5cb}.missionStatus[data-state=paid]{color:#a8bfb6}.missionStatus small{font-variant-numeric:tabular-nums}.missionGroup h3{font-size:13px}
+.questDetail{gap:16px}.questDetail .story{padding:16px;gap:16px}.questDetail .story p{line-height:1.65}.questDetail .objective{padding:18px;gap:12px;border:1px solid #537e7066}.questDetail .objective .line b{font-size:17px;line-height:1.45}.questDetail .objective .line span{font-variant-numeric:tabular-nums;white-space:nowrap;color:#f7e6b5}.questDetail .objective output{padding-top:12px;border-top:1px solid #537e7066}.questDetail .objective output b{font-size:16px}.questBody progress{appearance:none;-webkit-appearance:none;border:0;border-radius:8px;background:#051d19;overflow:hidden}.questBody progress::-webkit-progress-bar{background:#051d19}.questBody progress::-webkit-progress-value{background:linear-gradient(90deg,#58b99a,#b3e8b9);border-radius:8px}.questBody progress::-moz-progress-bar{background:#80d8b0;border-radius:8px}.missionBody{gap:14px}.missionBody .missionCategories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.missionCategories button{min-height:44px}.missionBody .missionFilters{display:flex;gap:5px;flex-wrap:wrap}.missionFilters button{font-size:12px;min-height:34px;padding:5px 6px;border-color:transparent;background:#0b2a25}.missionList{gap:16px;padding:2px 3px 8px 0;max-height:min(52dvh,440px)}.missionGroup{gap:10px;position:static;transform:none;width:auto}.missionBody .missionRow{padding:12px;gap:12px;border-radius:10px}.missionRow progress{height:6px;max-width:none}.missionInfo b{font-size:15px;line-height:1.4}.missionInfo small{color:#b6d9cc}.missionStatus[data-state=complete]{color:#ffdf91}.missionStatus[data-state=progress]{color:#ace5cb}.missionStatus[data-state=paid]{color:#a8bfb6}.missionStatus small{font-variant-numeric:tabular-nums}.missionGroup h3{font-size:13px}
 @media(max-width:500px),(max-height:510px){.questDetail{gap:10px}.questDetail .story,.questDetail .objective{padding:12px;gap:8px}.questDetail .objective .line b{font-size:15px}.questDetail .objective output b{font-size:14px}.missionBody{gap:8px}.missionBody .missionRow{padding:9px;gap:8px}.missionInfo b{font-size:13px}.missionFilters button{font-size:11px;min-height:30px}.missionCategories button{font-size:12px;min-height:38px}.missionList{max-height:min(47dvh,400px)}}
 
 
+/* Equipment-linked quest rewards, aligned with existing inventory art. */
+.quest-loot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.quest-loot>div{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px;border:1px solid #507868;border-radius:8px;background:#0d302a}
+.localTalk .quest-loot img{width:34px;height:34px;object-fit:contain;animation:none}
+.quest-loot span{font-size:13px;overflow-wrap:anywhere;color:#d9eee0}
+.quest-loot b{color:#ffe49a;white-space:nowrap}
+@media(max-width:500px){.missionBody .missionCategories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Mobile finishing: real street (shadow DOM), not the hidden legacy lobby. */
 @media(pointer:coarse),(max-width:850px){
  .view{--edge:max(9px,env(safe-area-inset-left,0px));--right:max(9px,env(safe-area-inset-right,0px));
@@ -966,7 +1012,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const firstTask=document.createElement('button');firstTask.type='button';firstTask.className='firstTask';firstTask.hidden=true
   firstTask.innerHTML='<small>첫 퀘스트</small><strong>초보자의 숲 첫 클리어</strong><span></span>'
   const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,firstTask,travel);root.append(questActions)
-  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.stage===0){if(talk.open)talk.close();return startFirstForest()}if(!DumiRecords.stageAvailable(records,x.stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.');if(talk.open)talk.close();openStageBrief(x.stage,'ready',x.difficulty||'normal')}
+  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function refreshMenuNotices(){
    const counts=townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
@@ -988,7 +1034,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     firstTask.querySelector('span').textContent=done?'완료 · 보상 받기 ›':'이지 · 모험 시작 ›'
     firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
-   travel.hidden=starter||!(first.stage!=null&&first.active&&first.count<first.goal);travel.onclick=()=>{if(can())go(first)};travel.title=first.title;
+   const guide=rows.find(x=>x.guide),next=starter?null:guide||rows.find(x=>x.stage!=null);
+   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';
    journal.textContent='미션'+(pending>0?' · 보상 '+pending:'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
@@ -1021,7 +1068,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
-  const questGoal=x=>x.stage!=null?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+  const questGoal=x=>x.stage!=null||x.guide||x.gearMission?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
   let missionFilter='all',missionCategory='quest'
   function missionBoard(){
    const rows=VillageMissions.list(records)
@@ -1031,13 +1078,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    body.className='questBody missionBody'
    body.onclick=null;const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
    const matches=x=>missionFilter==='all'||missionFilter==='new'&&questState(x)==='new'||missionFilter==='active'&&questState(x)==='progress'||missionFilter==='claim'&&questState(x)==='complete'||missionFilter==='paid'&&x.paid
-   const category=x=>x.stage!=null?'quest':x.id.startsWith('week')?'weekly':'daily';const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>category(x)===missionCategory&&matches(x)).sort(sort)
-   const accountGroups=(missionCategory==='quest'?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
-   const groups=[['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
-   body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
+   const category=x=>x.guide?'growth':x.stage!=null?'quest':x.id.startsWith('week')?'weekly':'daily';const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>category(x)===missionCategory&&matches(x)).sort(sort)
+   const accountGroups=(['quest','growth'].includes(missionCategory)?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
+   const groups=[['장비 성장',x=>x.guide],['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
+   body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['growth','장비 성장'],['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
-    return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="assets/village/npc'+x.owner+'.webp" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+locals[x.owner][2]+' · '+x.bp.toLocaleString()+' BP</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
-   }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">해당하는 미션이 없어요.</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
+    return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="assets/village/npc'+x.owner+'.webp" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+locals[x.owner][2]+' · '+[x.bp?x.bp.toLocaleString()+' BP':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')+'</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
+   }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">'+(missionCategory==='growth'&&!rows.some(x=>x.guide)&&(records.villageMissions?.growthClaims&31)===31?'장비 성장 5단계 완료! 모험 퀘스트에서 다음 지역에 도전하세요.':'해당하는 미션이 없어요.')+'</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
    body.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{missionCategory=b.dataset.category;missionFilter='all';missionBoard()});
    body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{missionFilter=b.dataset.filter;missionBoard()})
    body.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const x=rows.find(x=>x.id===b.dataset.task);if(x)board('',x.owner,x.id)})
@@ -1055,10 +1102,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const tasks=rows.filter(x=>x.owner===owner)
    const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks.find(v=>v.active&&!v.paid)||tasks.find(v=>!v.paid)||tasks[0]
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
-   const label=v=>v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
-   const reward=x.bp.toLocaleString()+' BP　·　'+(x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'최고 레벨')+(x.id==='firstForest'?' · 숲빛 페리도트 1개 · 듀포레온':'')
+   const label=v=>v.guide?'장비 성장':v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
+   const reward=[x.bp?x.bp.toLocaleString()+' BP':'',x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'',x.id==='firstForest'?'숲빛 페리도트 1개 · 듀포레온':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')
    const map=story?mapConfig(x.stage).name:''
-   const goal=story?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+   const goal=questGoal(x)
    const request=[
     '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
     '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
@@ -1068,7 +1115,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const speech=receipt?'고마워! 덕분에 마을에 큰 도움이 됐어. 약속한 보상을 챙겨 뒀어.':
     x.paid?'이번 부탁은 이미 마쳤어. 다음에 또 만나자!':
     done?'무사히 돌아왔구나! 부탁한 일을 다 해냈네. 보상을 받아 줘.':
-    x.bit===4?'도안을 골라 수집한 몬스터를 강화해 봐. 실패해도 도전으로 인정할게!':!story?request:x.stage===0?'어서 와, 듀미! 초보자의 숲에서 첫 모험을 시작해 보자. 몬스터를 모두 물리치면 듀포레온이 네 첫 궁극기를 알려 줄 거야.':
+    x.guide||x.gearMission?x.hint:x.bit===4?'도안을 골라 수집한 몬스터를 강화해 봐. 실패해도 도전으로 인정할게!':!story?request:x.stage===0?'어서 와, 듀미! 초보자의 숲에서 첫 모험을 시작해 보자. 몬스터를 모두 물리치면 듀포레온이 네 첫 궁극기를 알려 줄 거야.':
     x.difficulty?map+'에 '+(x.difficulty==='hero'?'히어로':'레전드')+' 난이도로 도전해 볼래? 승패와 관계없이 끝까지 싸우면 돼.':
     !x.active&&x.count>=x.goal?map+'에 벌써 다녀왔구나! 의뢰를 수락하면 바로 보상을 줄게.':
     [map+'에 전할 소식이 있어. 길을 막고 있는 보스를 물리쳐 줄래?',map+'에 약초를 구하러 가야 해. 보스를 물리쳐 길을 열어 줄래?',map+'의 길을 조사하고 있어. 보스를 쓰러뜨린 뒤 내게 돌아와 줘.',map+'의 수호자를 기록하려고 해. 전투를 마치고 이야기를 들려줄래?'][owner]
@@ -1081,24 +1128,26 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button><span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
     <div class="story"><img src="assets/village/npc${owner}.webp" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     <div class="objective" aria-live="polite">
-     <div class="quest-meta"><small>${story?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
+     <div class="quest-meta"><small>${story||x.guide?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
      <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
      <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
-     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도'):'자동 진행 · 자유 사냥 제외')+'</small>'}
+     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
+     ${x.items?.length?'<div class="quest-loot">'+x.items.map(([id,n])=>{const meta=DumiEquipment.itemInfo(id);return '<div><img src="'+meta.art+'" alt=""><span>'+meta.name+' <b>×'+n+'</b></span></div>'}).join('')+'</div>':''}
+     ${x.guide&&!receipt?'<small>목표 장비 · '+DumiEquipment.find(x.gearId).name+'</small>':''}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer><button class="primary" data-next>${receipt?'확인':x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
+    <footer><button class="primary" data-next>${receipt?(x.guide?'다음 성장 목표':story?'다음 의뢰':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'던전 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
-    if(receipt||x.paid){missionFilter='all';missionBoard();return}
+    if(receipt||x.paid){missionFilter='all';if(receipt&&(x.guide||story)){const list=VillageMissions.list(records),next=x.guide?list.find(v=>v.guide)||list.find(v=>v.stage!=null):list.find(v=>v.stage!=null);if(next)return board('',next.owner,next.id);missionCategory='quest'}missionBoard();return}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
-    if(x.active&&!done){if(story)return go(x);talk.close();if(x.bit===4){window.DumiImpact.open();return}open('chooseStage');return}
+    if(x.active&&!done){if(story||x.guide||x.gearMission)return go(x);talk.close();if(x.bit===4){window.DumiImpact.open();return}open('chooseStage');return}
     const fresh=VillageMissions.list(records).find(v=>v.id===x.id)
-    if(!fresh||fresh.active!==x.active||fresh.paid||fresh.xp!==x.xp)return board('의뢰 정보가 바뀌었어요.',owner)
+    if(!fresh||fresh.active!==x.active||fresh.paid||fresh.xp!==x.xp||VillageMissions.rewardLabel(fresh)!==VillageMissions.rewardLabel(x))return board('의뢰 정보가 바뀌었어요.',owner)
     if(!VillageMissions.act(records,x.id,gameStorage))return board('저장하지 못했어요. 다시 시도해 주세요.',owner,x.id)
     const lv=hero.level
     syncQuestHero()
@@ -1110,7 +1159,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!talk.open){stop();talk.showModal()}
    talk.scrollTop=0
   }
-  journal.onclick=()=>{if(can()){missionFilter='all';missionCategory='quest';missionBoard()}}
+  journal.onclick=()=>{if(can()){missionFilter='all';missionCategory=VillageMissions.list(records).some(x=>x.guide)?'growth':'quest';missionBoard()}}
   talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   mark()
   let firstQuestPresented=false,firstRewardPresented=false,skillPresented=false
@@ -1119,8 +1168,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const body=talk.querySelector('.questBody')||document.createElement('section')
    body.className='questBody welcomeBody';if(!body.isConnected)talk.append(body)
    const guest=!window.DumiSave?.isSignedIn()
-   body.innerHTML='<div class="welcomeHero"><img src="v2/grove/8.webp" alt="듀포레온"><div><b>듀포레온 · 수집 완료!</b><p>초보자의 숲 수호자가 보스 도감에 등록되었어요. 수집 효과도 적용돼요.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>획득한 보상</small><b>+'+task.bp.toLocaleString()+' BP</b><p>EXP +'+Number((task.xp*100/DumiRecords.stepXP).toFixed(3))+'%</p></div></div><div class="startGift"><img src="' +window.DumiTreasure.art[1]+'" alt=""><div><small>아이템 획득 · 보관함에 추가</small><b>숲빛 페리도트 × 1</b></div></div><p class="welcomeHint">'+(guest?'회원가입하면 지금까지의 레벨, BP, 아이템과 듀포레온을 계정에 저장해 다른 기기에서도 이어서 모험할 수 있어요.':'새로운 숲에 도전하고 더 많은 수호자를 모아 보세요.')+'</p><footer><button data-later>계속 모험하기</button>'+(guest?'<button class="primary" data-signup>회원가입하고 저장하기</button>':'')+'</footer>'
-   body.querySelector('[data-later]').onclick=()=>talk.close()
+   body.innerHTML='<div class="welcomeHero"><img src="v2/grove/8.webp" alt="듀포레온"><div><b>듀포레온 · 수집 완료!</b><p>초보자의 숲 수호자가 보스 도감에 등록되었어요. 수집 효과도 적용돼요.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>획득한 보상</small><b>+'+task.bp.toLocaleString()+' BP</b><p>EXP +'+Number((task.xp*100/DumiRecords.stepXP).toFixed(3))+'%</p></div></div><div class="startGift"><img src="' +window.DumiTreasure.art[1]+'" alt=""><div><small>아이템 획득 · 보관함에 추가</small><b>숲빛 페리도트 × 1</b></div></div><p class="welcomeHint">'+(guest?'회원가입하면 지금까지의 레벨, BP, 아이템과 듀포레온을 계정에 저장해 다른 기기에서도 이어서 모험할 수 있어요.':'새로운 숲에 도전하고 더 많은 수호자를 모아 보세요.')+'</p><footer><button data-later>장비 성장 시작</button>'+(guest?'<button class="primary" data-signup>회원가입하고 저장하기</button>':'')+'</footer>'
+   body.querySelector('[data-later]').onclick=()=>{const next=VillageMissions.list(records).find(x=>x.guide);if(next){missionCategory='growth';board('',next.owner,next.id)}else talk.close()}
    body.querySelector('[data-signup]')?.addEventListener('click',()=>{talk.close();window.DumiSave?.openGuestGate(true)})
    if(!talk.open){stop();talk.showModal()}talk.scrollTop=0
   }
