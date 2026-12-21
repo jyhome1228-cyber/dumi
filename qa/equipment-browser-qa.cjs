@@ -12,8 +12,18 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await ctx.addInitScript(()=>{if(location.pathname!=='/game/')return;let key='dumi-adventure-records-v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:59*330000,levelStats:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:0,selectedDifficulty:'normal',bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:3,careerNoticeSeen:3,huntTimes:{'0-normal':100},stageTimes:{0:100,1:100,2:100},gearOwned:{'sprout-wand':true,attack0:true,defense0:true,defense5:true},gearSlots:{attack:'attack0',defense:'defense0'},gearRanks:{defense5:8},fieldBag:{drop01:30,atk1:20}}))});
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#accountGuest').click({timeout:20000});await page.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
-  const menu=page.locator('button[data-open="equipment"]');await menu.click({timeout:10000});
-  const dialog=page.locator('#du-equipment');await dialog.waitFor({state:'visible'});
+  const item=page.locator('button[data-open="bag"]'),menu=page.locator('button[data-open="equipment"]');
+  assert.equal(await item.evaluate(b=>b.nextElementSibling?.dataset.open),'equipment');
+  const iBox=await item.boundingBox(),gBox=await menu.boundingBox();assert(iBox&&gBox&&gBox.x>iBox.x&&Math.abs(iBox.y-gBox.y)<4);
+  await item.click({timeout:10000});await page.getByRole('button',{name:'보관함 열기',exact:true}).click({timeout:10000});const bag=page.locator('#dyumiBag');await bag.waitFor({state:'visible'});
+  assert.equal((await bag.locator('nav button').allTextContents()).includes('장비'),false);
+  assert.equal(await bag.locator('[data-item="sprout-wand"]').count(),0);
+  assert.equal(await bag.locator('[data-item="drop01"]').count(),1);
+  assert.equal(await bag.locator('[data-item="atk1"]').count(),1);
+  assert.equal(await page.locator('#du-equipment').count(),0);
+  await bag.locator('header button').click();await bag.waitFor({state:'detached'});
+  await menu.click({timeout:10000});
+  const dialog=page.locator('#du-equipment');await dialog.waitFor({state:'visible'});assert.equal(await page.locator('#dyumiBag').count(),0);
   await page.waitForFunction(()=>[...document.querySelectorAll('#du-equipment img')].every(x=>x.complete&&x.naturalWidth>0));
   const dimensions=await dialog.evaluate(d=>({width:d.clientWidth,scrollWidth:d.scrollWidth,top:d.getBoundingClientRect().top,bottom:d.getBoundingClientRect().bottom,viewport:innerHeight,main:d.querySelector('main').clientHeight,content:d.querySelector('main').scrollHeight,header:d.querySelector('header').getBoundingClientRect().height}));
   assert(dimensions.scrollWidth<=dimensions.width+1);assert(dimensions.top>=0&&dimensions.bottom<=dimensions.viewport+1);assert(dimensions.main>200);
@@ -29,7 +39,7 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await page.locator('.atlas-equipment-drop').waitFor({state:'visible'});
   assert.equal(await page.locator('.atlas-equipment-drop img').evaluate(x=>x.complete&&x.naturalWidth>0),true);
   assert.equal(missing.size,0);assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({device:label,status:'PASS',dimensions,images:6,legacyRank:8,weaponRank:1,atlas:true}));
+  console.log(JSON.stringify({device:label,status:'PASS',dimensions,images:6,separateMenus:true,legacyRank:8,weaponRank:1,atlas:true}));
   await ctx.close()
  }
  }finally{await browser.close();server.close()}

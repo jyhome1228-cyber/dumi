@@ -457,8 +457,8 @@ function mountStreet(world,images,active,party){
  emblems.splice(6,0,'M12 2L20 8 17 17 12 22 7 17 4 8Z M4 8H20 M12 2L9 8 12 22 15 8Z M2 17H5 M19 17H22')
  function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
  emblems.push('M6 3H19V19H6Z M3 6V22H16 M12.5 6L15.5 11L12.5 16L9.5 11Z');
- emblems.push('M12 2 20 5V12Q20 18 12 22 4 18 4 12V5Z M8 12L11 15 16 9');
- const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드'],['equipment','장비']];
+ emblems.splice(2,0,'M12 2 20 5V12Q20 18 12 22 4 18 4 12V5Z M8 12L11 15 16 9');
+ const quick=[['chooseStage','던전'],['bag','아이템'],['equipment','장비'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드']];
  root.innerHTML=`<style>
 ${document.getElementById('fortune-close-skin')?.textContent || ''}
 

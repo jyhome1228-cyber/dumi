@@ -9,7 +9,7 @@
   ['gold-leaf-seal','황금잎의 인장','relic','drop11','황금빛 숲',10],
   ['sunset-seed','노을 씨앗','relic','drop06','노을의 숲',10],
   ['moon-talisman','달빛의 부적','relic','drop26','달빛의 숲',10],
- ].map(([id,name,slot,material,map,value],stage)=>({id,name,slot,material,map,value,stage,art:'/assets/gear/forest-'+stage+'.webp'}));
+ ].map(([id,name,slot,material,map,value],stage)=>({id,name,slot,material,map,value,stage,art:'/assets/gear/forest-'+stage+'.webp?v=storybook1'}));
  const slots={weapon:'무기',defense:'방어구',attack:'장신구',relic:'유물'};
  const rates=[100,100,100,85,75,65,55,45,35,25],fees=[100,150,200,300,450,650,900,1200,1600,2200],materials=[1,1,1,2,2,3,3,4,5,6];
  const grade={normal:0,hero:1,legend:2}; const steps=[1,2,3],dropRates=[.05,.10,.15];

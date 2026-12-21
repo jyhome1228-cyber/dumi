@@ -2455,11 +2455,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const scrolls=window.forestAlbum?.inventory()||[]
    const treasure=window.DumiTreasure
    const pieces=DumiGuardians.materialInventory(records)
-   const plans=window.DumiImpact.inventory(records),gearItems=window.DumiEquipment?.inv(records)||[]
-   const key=JSON.stringify([scrolls,records.fieldBag,records.gearOwned,records.gearRanks,records.gearSlots,plans,pieces.map(g=>[g.id,g.pieces])])
+   const plans=window.DumiImpact.inventory(records),gearMaterials=window.DumiEquipment?.inv(records)||[]
+   const key=JSON.stringify([scrolls,records.fieldBag,plans,pieces.map(g=>[g.id,g.pieces])])
    if(stamp===key)return
-   stamp=key;items=[...scrolls.map(o=>({...o,art:'/assets/item-art/scroll.webp'})),...plans,...gearItems]
-   for(const o of window.DumiEquipment?.rows||[]){if(records.gearOwned?.[o.id]===true)items.push({i:o.id,n:1,group:'장비',name:o.name+' +'+window.DumiEquipment.rank(records,o.id),art:o.art,desc:'착용 슬롯 · '+window.DumiEquipment.slots[o.slot]+' · '+o.map+' 보스 획득',gear:true})}
+   stamp=key;items=[...scrolls.map(o=>({...o,art:'/assets/item-art/scroll.webp'})),...plans,...gearMaterials]
    for(let j=1;j<=5;j++){
     const i='rareGem'+j,n=records.fieldBag?.[i]||0
     if(n>0)items.push({i,n,gem:j,group:'보석',name:treasure.names[j],art:treasure.art[j],desc:'개당 '+fmt(treasure.prices[j])+' BP'})
@@ -2489,7 +2488,6 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
-     if(o.gear&&!combat){const b=document.createElement('button');b.textContent='장비창 열기';b.onclick=()=>{close();window.DumiEquipment.open()};note.append(b)}
      if(o.duelRelic){
       const row=document.createElement('div');row.className='bag-actions';
       const sell=document.createElement('button');sell.textContent='1개 판매 · '+fmt(o.price)+' BP';sell.className='';
@@ -2527,7 +2525,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    ;(grid.querySelector('[data-item="'+selected+'"]')||grid.firstChild)?.click()
    while(grid.children.length<(combat?10:15))grid.append(document.createElement('div'))
   }
-  for(const name of ['전체','장비','전리품','보석','소환서','강화']){
+  for(const name of ['전체','전리품','보석','소환서','강화']){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(name);find('nav').append(b)
   }
   sync();if(combat){timer=setInterval(sync,200);frame?.focus()}else{d.oncancel=e=>{e.preventDefault();close()};d.showModal()}
