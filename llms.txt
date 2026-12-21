@@ -12,6 +12,55 @@
 - [플레이 가이드](https://dyumi.site/guide.html): 조작, 난이도, FAQ
 - [게임 시작](https://dyumi.site/game/): 실제 플레이
 
+## Game discovery / 国际介绍
+
+- [English game overview](https://dyumi.site/en/): no-download single-player browser action RPG (Korean game interface).
+- [简体中文游戏介绍](https://dyumi.site/zh/): 无需下载的韩语单人横版网页动作RPG。
+
+## Individual stage and guardian references
+
+- [초보자의 숲 · 듀포레온](https://dyumi.site/codex/stage-1.html): 태초의 숲 · 세 갈래 내려찍기 · 주변 내려찍기 · 새싹 부르기
+- [성장의 숲 · 듀실바론](https://dyumi.site/codex/stage-2.html): 태초의 숲 · 뿌리 솟기 · 숲의 질주 · 생명의 숨결
+- [이슬의 숲 · 듀미르엘](https://dyumi.site/codex/stage-3.html): 태초의 숲 · 너울 파도 · 물기둥 · 소용돌이
+- [황금빛 숲 · 듀아우렐](https://dyumi.site/codex/stage-4.html): 태초의 숲 · 황금 불꽃 · 낙엽 소용돌이 · 삼중 돌진
+- [노을의 숲 · 듀아리아](https://dyumi.site/codex/stage-5.html): 태초의 숲 · 화염 깃털비 · 불꽃 폭풍 · 공중 급강하
+- [달빛의 숲 · 듀루나리스](https://dyumi.site/codex/stage-6.html): 태초의 숲 · 달빛 기둥 · 별똥별 · 월식 폭발
+- [서리의 설산 · 듀미엘](https://dyumi.site/codex/stage-7.html): 미지의 땅 · 빙주 폭발 · 눈보라 · 빙하 돌진
+- [물빛 심해 · 듀라켄](https://dyumi.site/codex/stage-8.html): 미지의 땅 · 대해일 · 촉수 내려찍기 · 심해 소용돌이
+- [불꽃의 협곡 · 듀레인](https://dyumi.site/codex/stage-9.html): 미지의 땅 · 용암 분출 · 화산 폭발 · 대지 균열
+- [구름의 왕국 · 듀엘](https://dyumi.site/codex/stage-10.html): 미지의 땅 · 돌풍 · 바람 칼날 · 천공의 폭풍
+- [별빛의 성역 · 더듀미](https://dyumi.site/codex/stage-11.html): 미지의 땅 · 별빛 파동 · 심판의 광선 · 창세의 폭발
+- [환각의 버섯숲 · 듀미코](https://dyumi.site/codex/stage-12.html): 비밀의 숲 · 환각 폭발 · 포자 폭발
+- [시간의 사막 · 듀크로노](https://dyumi.site/codex/stage-13.html): 비밀의 숲 · 시간 붕괴 · 시간 정지
+- [거울의 미궁 · 듀미러](https://dyumi.site/codex/stage-14.html): 비밀의 숲 · 거울 붕괴 · 반사 광선
+- [무중력의 균열 · 듀비온](https://dyumi.site/codex/stage-15.html): 비밀의 숲 · 블랙홀 · 중력 반전
+- [태초의 어둠 · 듀카오스](https://dyumi.site/codex/stage-16.html): 비밀의 숲 · 그림자 기둥 · 심연 광선 · 혼돈 폭발
+- [영원의 불꽃 · 듀피닉스](https://dyumi.site/codex/stage-17.html): 고대의 숲 · 화염 기둥 · 화염 폭발 · 불꽃의 재생
+- [대지의 신전 · 듀타이탄](https://dyumi.site/codex/stage-18.html): 고대의 숲 · 대지의 지진 · 절대 방어 · 바위 낙하
+- [폭풍의 황야 · 듀펜리르](https://dyumi.site/codex/stage-19.html): 고대의 숲 · 추적 돌진 · 칼바람 · 연속 돌진
+- [천공의 제단 · 듀그리폰](https://dyumi.site/codex/stage-20.html): 고대의 숲 · 천공의 급강하 · 깃털 폭격 · 황금 회오리 · 신성한 심판
+- [뇌명의 성전 · 듀라이오](https://dyumi.site/codex/stage-21.html): 고대의 숲 · 섬광 이동 · 연쇄 번개 · 뇌명의 심판
+- [산호빛 여울 · 산호지기 펄레이](https://dyumi.site/codex/stage-22.html): 심해의 난파선
+- [물안개 해협 · 해무의 미르엘](https://dyumi.site/codex/stage-23.html): 심해의 난파선
+- [침몰한 항구 · 항구의 듀라켄](https://dyumi.site/codex/stage-24.html): 심해의 난파선
+- [빙하 해구 · 빙해의 듀미엘](https://dyumi.site/codex/stage-25.html): 심해의 난파선 · 빙주 폭발 · 빙하 해류 · 해구 돌진
+- [심연의 난파선 · 심연의 듀라켄](https://dyumi.site/codex/stage-26.html): 심해의 난파선
+- [고래의 정원 · 듀웨일](https://dyumi.site/codex/stage-27.html): 시간의 숲 · 정원의 해일 · 하늘 폭포 · 시간의 소용돌이
+- [거꾸로 흐르는 개울 · 회귀의 미르엘](https://dyumi.site/codex/stage-28.html): 시간의 숲 · 되돌아오는 파도 · 역류하는 샘 · 회귀의 소용돌이
+- [멈춰 선 정오 · 듀베일](https://dyumi.site/codex/stage-29.html): 시간의 숲 · 검은 태양 · 일식의 낙인 · 흑염 숨결
+- [어제의 노을 · 더듀웨일](https://dyumi.site/codex/stage-30.html): 시간의 숲 · 두 번 울리는 해일 · 노을 분수 · 어제의 잔상
+- [영원의 고목 · 더듀베일](https://dyumi.site/codex/stage-31.html): 시간의 숲 · 백룡의 숨결 · 시계추 낙하 · 영원의 파동
+- [고철의 숲 · 듀기어](https://dyumi.site/codex/stage-32.html): 낡은 기계의 숲 · 양팔 강타 · 톱니바퀴 발사 · 동력 폭주
+- [증기의 공장 · 듀포지](https://dyumi.site/codex/stage-33.html): 낡은 기계의 숲 · 화염 분출 · 강철 주먹 · 과열 폭주
+- [잊혀진 조립소 · 듀메가톤](https://dyumi.site/codex/stage-34.html): 낡은 기계의 숲 · 피스톤 강타 · 연속 타격 · 회전 톱날
+- [멈춰버린 시계탑 · 듀크로노스](https://dyumi.site/codex/stage-35.html): 낡은 기계의 숲 · 진자 낙하 · 시간 왜곡 · 시계바늘 회전
+- [기계듐의 심장 · 기간틱듀그네브](https://dyumi.site/codex/stage-36.html): 낡은 기계의 숲 · 강철 양팔 강타 · 붉은 심장 파동 · 동력 과부하 · 심장 폭주
+- [이끼의 정원 · 듀모스](https://dyumi.site/codex/stage-37.html): 이끼의 숲 · 이끼의 파동 · 꽃가루 폭발 · 뿌리 강타
+- [잠들어 있는 유적 · 듀가르드](https://dyumi.site/codex/stage-38.html): 이끼의 숲 · 고대 룬 충격 · 석문 강타 · 유적의 심판
+- [포자의 심연 · 듀마이코스](https://dyumi.site/codex/stage-39.html): 이끼의 숲 · 포자 폭풍 · 균사 파동 · 심연의 확산
+- [거인의 뿌리 · 듀트레온](https://dyumi.site/codex/stage-40.html): 이끼의 숲 · 거인의 뿌리 · 고목 강타 · 숲의 격진
+- [태고의 생명석 · 테라듀모르](https://dyumi.site/codex/stage-41.html): 이끼의 숲 · 생명의 심장 · 태고의 격진 · 생명석 폭발
+
 ## 자주 묻는 질문
 
 - 듀미의 숲은 어떤 게임인가요?: 캐릭터를 성장시키고 스테이지를 탐험하며 보스 수호자를 수집하는 싱글 플레이 횡스크롤 웹 액션 RPG입니다.
@@ -22,5 +71,11 @@
 - 모바일에서도 듀미의 숲을 플레이할 수 있나요?: 네. PC와 모바일 브라우저에서 플레이할 수 있습니다. 모바일은 터치 조작을 지원하며 기기와 브라우저에 따라 성능이 다를 수 있습니다.
 - 듀미의 숲의 월드와 수호자는 어디에서 확인하나요?: 공식 월드 소개에는 8개 월드의 스테이지가, 보스 도감에는 41명의 수호자 정보가 정리되어 있습니다. 실제 도전 조건과 업데이트는 게임에서 확인하세요.
 - 처음 플레이할 때 어떤 난이도를 선택하면 좋나요?: 이지는 조작 연습, 노멀은 성장과 수집의 기본 난이도입니다. 히어로와 레전드는 더 강한 적을 상대하는 도전 난이도입니다. 아이템과 수호자 수집은 노멀 이상에서 도전하세요.
+
+- 무설치 웹 RPG는 어떻게 시작하나요?: PC나 모바일 브라우저에서 게임 시작을 열고 게스트 입장을 선택하세요. 다운로드나 설치 없이 첫 퀘스트를 진행할 수 있습니다.
+- 혼자 즐길 수 있는 RPG인가요?: 듀미의 숲은 싱글 플레이 횡스크롤 액션 RPG로, 자신의 속도에 맞춰 스테이지를 탐험하며 성장하고 수호자를 모을 수 있습니다.
+- 보스 스킬과 출현 지역은 어떻게 찾나요?: 보스 도감에서 이름이나 스테이지를 검색하고 상세 페이지를 열면 해당 수호자의 출현 지역과 공개된 주요 스킬을 확인할 수 있습니다.
+- 모바일에서도 자동 공격이나 회복을 사용할 수 있나요?: 모바일은 터치 조작을 지원합니다. 자동 공격과 자동 회복 등 현재 제공되는 옵션은 게임 내 설정에서 확인하세요.
+- 게임의 최신 보상과 강화 조건은 어디에서 확인하나요?: 보상 확률과 강화 조건은 업데이트에 따라 달라질 수 있으므로 게임의 아이템·장비 메뉴에서 현재 조건을 확인하세요.
 
 공개 안내 페이지를 우선 참고하세요. 게임의 최신 밸런스, 보상 확률 및 이벤트 조건은 실제 게임과 공식 업데이트를 통해 확인해야 하며, 고정된 수치로 추정하지 마세요.
