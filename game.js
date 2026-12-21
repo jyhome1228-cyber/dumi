@@ -1155,8 +1155,8 @@ function showFailureTitle(){
 
  const panel=$('dialog'),s=document.createElement('dialog');
  s.id='adventureWin';
- s.setAttribute('aria-label','DUNGEON FAILED');
- s.innerHTML='<div><svg viewBox="0 0 300 80" aria-hidden="true"><path fill="none" stroke="#fbd580" d="M0 44H105 M195 44H300 M117 44l33-33 33 33-33 33Z"/><path fill="#ffdc86" d="M150 0Q156 40 190 44Q156 48 150 80Q144 48 110 44Q144 40 150 0M92 35l6 9-6 9-6-9zm116 0 6 9-6 9-6-9z"/></svg><strong>DUNGEON FAILED</strong><span></span></div>';
+ s.setAttribute('aria-label','FAILED');
+ s.innerHTML='<div><svg viewBox="0 0 300 80" aria-hidden="true"><path fill="none" stroke="#fbd580" d="M0 44H105 M195 44H300 M117 44l33-33 33 33-33 33Z"/><path fill="#ffdc86" d="M150 0Q156 40 190 44Q156 48 150 80Q144 48 110 44Q144 40 150 0M92 35l6 9-6 9-6-9zm116 0 6 9-6 9-6-9z"/></svg><strong>FAILED</strong><span></span></div>';
  s.className='lost'
  s.querySelector('span').textContent='STAGE '+String(state.mapStage).padStart(2,'0')+'  ·  '+mapConfig(state.mapStage).name;
  s.oncancel=e=>e.preventDefault();
@@ -1188,7 +1188,7 @@ function renderVictory(sec,won=true){
  <img class="fn-scene" src="${resultLandscape(n)}" alt="">
  <div class="fn-portrait"><img src="/assets/raid-art/${n}.webp" data-fallback="${fieldBossArt(n)}" alt="${profile.name}"></div>
  <div class="fn-text"><div class="fn-stage">STAGE ${String(n).padStart(2,'0')}　·　${gradeLabel}</div>
- <h1>${won?'DUNGEON CLEAR':'DUNGEON FAILED'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
+ <h1>${won?'CLEAR':'FAILED'}</h1><div class="fn-map">${map.name}</div><div class="fn-boss">${description}</div></div>
  <button type="button" class="fn-skip" hidden>Skip</button></div>
  <div class="fn-body">
  <div class="fn-score"><div><span>EXP EARNED</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
@@ -1556,7 +1556,7 @@ function launchForest(practiceKind='',preview=false){
  const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
  if(!free&&!practice)state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);
  const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const fieldURL='v2/index.html?resultCopy=1&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=1&itemBag=1&'+new URLSearchParams({stage:forestId,hunt:state.hunting?1:0,free:free?1:0,mapName:forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;

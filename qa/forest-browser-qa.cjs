@@ -120,7 +120,7 @@ async function run(browser,origin,n,scenario,device){
   if(!Number.isSafeInteger(runBP)||runBP!==forestLootBP||extra<purses*5000||extra>purses*10000)throw Error('BP settlement mismatch '+JSON.stringify(result.ledger));
   if(result.portrait&&result.portrait.scrollWidth>result.portrait.width+2)throw Error('portrait horizontal overflow');
   if(missing.size)throw Error('missing local resources '+[...missing].join(', '));
-  result.expectedResult=wantFail?'DUNGEON FAILED':'DUNGEON CLEAR';
+  result.expectedResult=wantFail?'FAILED':'CLEAR';
   result.status=result.resultTitle===result.expectedResult&&result.art.some(a=>a.visible&&a.width>0&&a.height>0)&&result.dimensions.documentWidth<=result.dimensions.width+2&&result.dimensions.panelScroll<=result.dimensions.panelWidth+2&&result.dimensions.actionsScroll<=result.dimensions.actionsWidth+2&&!errors.length?'PASS':'CHECK';
   if(process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'.png')})}
   await pg.getByRole('button',{name:'Return to Town',exact:true}).click({timeout:10000});
