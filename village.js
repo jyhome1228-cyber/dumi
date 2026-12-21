@@ -457,7 +457,8 @@ function mountStreet(world,images,active,party){
  emblems.splice(6,0,'M12 2L20 8 17 17 12 22 7 17 4 8Z M4 8H20 M12 2L9 8 12 22 15 8Z M2 17H5 M19 17H22')
  function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
  emblems.push('M6 3H19V19H6Z M3 6V22H16 M12.5 6L15.5 11L12.5 16L9.5 11Z');
- const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드']];
+ emblems.push('M12 2 20 5V12Q20 18 12 22 4 18 4 12V5Z M8 12L11 15 16 9');
+ const quick=[['chooseStage','던전'],['bag','아이템'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드'],['equipment','장비']];
  root.innerHTML=`<style>
 ${document.getElementById('fortune-close-skin')?.textContent || ''}
 
@@ -523,7 +524,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  @media(max-width:790px),(max-height:450px){footer{top:64px}header button{padding:6px 8px}.hero{padding:4px 7px;grid-template-columns:32px auto}.hero img{width:32px;height:32px}}
  @media(max-width:600px){header div{flex-direction:column}footer{top:141px}header div button{min-width:82px}.move{left:9px}.hero{font-size:12px}}
  @media(max-width:375px){.hero img{display:none}.hero{grid-template-columns:auto}.jump{right:116px;width:46px;height:46px}.enter{min-width:100px;height:48px}}
- footer{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(10,auto);gap:2px;padding:4px}
+ footer{left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:repeat(11,auto);gap:2px;padding:4px}
  footer button:nth-child(n){display:block;white-space:nowrap;min-height:42px;padding:6px clamp(8px,1.1vw,18px)}
  footer button:hover{background:#246750}
  @media(max-width:800px){footer{left:auto;right:9px;transform:none}footer button:nth-child(n){padding:4px 7px}}
@@ -541,7 +542,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  footer button svg{width:24px;height:24px;fill:#48dba62e;stroke:#ffe398;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 1px #052420);pointer-events:none}
  footer button:is(:hover,:focus-visible,:active){background:linear-gradient(#398963,#12604c);box-shadow:inset 0 0 0 1px #ffe1a0;outline:none}
  footer button:hover svg{stroke:#b2ffe0;transform:translateY(-1px)}
- @media(max-width:900px){footer{right:14px;left:auto;transform:none;width:min(560px,calc(100% - 136px));grid-template-columns:repeat(10,1fr)}footer button:nth-child(n){width:auto;font-size:12px;min-height:48px}footer button svg{width:19px;height:19px}.fieldJump{bottom:84px}}
+ @media(max-width:900px){footer{right:14px;left:auto;transform:none;width:min(560px,calc(100% - 136px));grid-template-columns:repeat(6,1fr)}footer button:nth-child(n){width:auto;font-size:12px;min-height:48px}footer button svg{width:19px;height:19px}.fieldJump{bottom:84px}}
  @media(max-width:620px){footer{width:calc(100% - 112px);grid-template-columns:repeat(3,1fr);bottom:8px}footer button:nth-child(n){font-size:11px;min-height:44px;padding:2px;gap:2px}.fieldJump{bottom:121px}}
  @media(max-height:470px) and (min-width:621px){footer button:nth-child(n){min-height:40px;padding:2px;gap:2px;font-size:11px}footer button svg{width:17px;height:17px}}
  @media(max-width:620px){footer{grid-template-columns:repeat(3,1fr);width:calc(100% - 106px)}footer button:first-child{grid-row:auto}footer button:nth-child(n){font-size:clamp(9px,2.75vw,12px);letter-spacing:-.055em}}
@@ -588,7 +589,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .view>header>div{gap:4px;flex-shrink:0}
   .view>header>div button{min-height:44px;padding:6px 10px;min-width:84px;font-size:12px;touch-action:manipulation}
   .view>header>div button:last-child{background:linear-gradient(#287353,#14513c);border-color:#d5bd80;color:#fff7d7}
-  .view>footer{left:var(--edge);right:var(--right);bottom:var(--bottom);width:auto;transform:none;top:auto;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;gap:3px;z-index:5;border-radius:12px}
+  .view>footer{left:var(--edge);right:var(--right);bottom:var(--bottom);width:auto;transform:none;top:auto;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px;gap:3px;z-index:5;border-radius:12px}
   .view>footer:before,.view>footer:after{display:none}
   .view>footer button:nth-child(n){width:100%;min-height:44px;height:44px;padding:3px 1px;gap:2px;font-size:clamp(10px,2.8vw,12px);border-radius:7px;letter-spacing:-.045em;touch-action:manipulation}
   .view>footer button svg{width:18px;height:18px;flex:none}
@@ -604,7 +605,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .view>header .hero{width:178px}
   .view>header>div{flex-direction:row}
   .view>header>div button{min-width:74px}
-  .view>footer{left:calc(var(--edge) + var(--stick) + 10px);right:calc(var(--right) + var(--stick) + 10px);grid-template-columns:repeat(5,minmax(0,1fr))}
+  .view>footer{left:calc(var(--edge) + var(--stick) + 10px);right:calc(var(--right) + var(--stick) + 10px);grid-template-columns:repeat(6,minmax(0,1fr))}
   .view>.move,.view>.fieldJump{bottom:var(--bottom)}
  }
  @media(pointer:coarse) and (orientation:landscape) and (min-width:900px){
@@ -935,6 +936,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    stop()
    if(id==='missions')return missionBoard()
    if(id==='bag')return window.DumiBag.open()
+   if(id==='equipment')return window.DumiEquipment?.open()
    if(id==='jobs')return openRecords('collection')
    if(id==='bosses'||id==='stats')return openRecords(id)
    if(id==='impact')return window.DumiImpact.open()

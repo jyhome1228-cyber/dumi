@@ -192,6 +192,8 @@ const DumiMarket=(()=>{
    }
   }
   function equipment(o){
+   const pilot=window.DumiEquipment?.find(o.id);
+   if(pilot){detail.innerHTML='<img src="'+pilot.art+'" alt="" style="width:100%;max-height:140px;object-fit:contain"><strong>'+pilot.name+'</strong><p>태초의 숲 장비 · 새 장비창에서 획득, 장착 및 강화할 수 있어요.</p>';button('장비창 열기',()=>{box.close();window.DumiEquipment.open()});return}
    const active=equipped(records,o.slot),owned=!!records.gearOwned?.[o.id],lv=rank(o),raising=tab===3;
    const character=DumiCollection.byId(records.selected);
    detail.innerHTML=Wardrobe.portrait(o,character.stage,character.color,true)+'<strong>'+o.name+(lv?' +'+lv:'')+'</strong><p>'+o.stat+' +'+stat(o)+(raising?(lv<rates.length?' → +'+stat(o,lv+1):' · 최대 강화'):'　현재 +'+stat(active))+'</p>';

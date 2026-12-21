@@ -1,0 +1,41 @@
+#du-equipment{width:min(680px,calc(100vw - 24px));max-width:680px;max-height:min(90dvh,840px);margin:auto;padding:0;overflow:hidden;background:#073a32;color:#fff2c1;border:2px solid #d8ba74;border-radius:15px;box-shadow:0 15px 70px #0009;font-family:Pretendard,system-ui,sans-serif}
+#du-equipment::backdrop{background:#081915ac}
+#du-equipment[open]{display:flex;flex-direction:column}
+#du-equipment *{box-sizing:border-box;min-width:0}
+#du-equipment header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #bfac7850;flex:none;background:#073a32}
+#du-equipment header h2{font-size:22px;margin:0 0 3px}
+#du-equipment .eq-bp{font-size:15px;color:#f8db8d;font-weight:800}
+#du-equipment button{display:block;cursor:pointer;border:1px solid #c5ae76;background:#154d40;color:#fff1c7;font:inherit;padding:10px 12px;border-radius:7px;overflow-wrap:anywhere;white-space:normal}
+#du-equipment button:disabled{opacity:.45;cursor:not-allowed}
+#du-equipment button:focus-visible{outline:2px solid #ffdf8b;outline-offset:2px}
+#du-equipment header button{width:44px;height:44px;font-size:24px;padding:0}
+#du-equipment main{width:100%;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px;display:flex;flex-direction:column;gap:13px}
+#du-equipment .eq-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#du-equipment .eq-slot,#du-equipment .eq-card{background:#073229;border:1px solid #9cae835e;border-radius:8px;text-align:center;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:1.35}
+#du-equipment .eq-slot small,#du-equipment .eq-card small,#du-equipment .eq-selected small{color:#9bd2b7}
+#du-equipment img{width:100%;height:70px;object-fit:contain;display:block}
+#du-equipment .eq-slot img,#du-equipment .eq-empty{height:52px;width:52px}
+#du-equipment .eq-empty{display:grid;place-items:center;color:#83b9a0;font-size:13px}
+#du-equipment .eq-set{padding:10px;background:#124c3c;border:1px solid #7ea68a;border-radius:6px;font-size:12px;line-height:1.45}
+#du-equipment .eq-heading{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#du-equipment .eq-heading span{font-size:12px;color:#9bd2b7}
+#du-equipment .eq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#du-equipment .eq-card img{height:92px}
+#du-equipment .eq-card[aria-pressed="true"]{border-color:#ffe18e;box-shadow:inset 0 0 0 1px #ffe18e;background:#135b43}
+#du-equipment .eq-card.unowned img{filter:saturate(.6);opacity:.78}
+#du-equipment .eq-card span{color:#eacc91}
+#du-equipment .eq-detail{background:#082d27;border:1px solid #bda36c;border-radius:8px;padding:12px;display:grid;gap:9px}
+#du-equipment .eq-selected{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
+#du-equipment .eq-selected img{height:84px;width:84px}
+#du-equipment .eq-selected h3{margin:2px 0;font-size:18px}
+#du-equipment p{margin:5px 0;color:#bfded0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}
+#du-equipment .eq-old{display:grid;gap:6px}
+#du-equipment .eq-old h3{font-size:14px;margin:4px 0}
+#du-equipment footer{padding:10px 16px;background:#06332a;color:#ffe499;font-size:13px;min-height:38px;flex:none;white-space:normal;line-height:1.4;border-top:1px solid #bda36c60}
+@media(max-width:480px){#du-equipment{width:calc(100vw - 16px);max-height:calc(100dvh - 22px)}#du-equipment main{padding:10px;gap:10px}#du-equipment .eq-card img{height:66px}#du-equipment .eq-slot strong{font-size:11px}#du-equipment .eq-slot img,#du-equipment .eq-empty{width:40px;height:40px}#du-equipment header{padding:10px 12px}#du-equipment .eq-selected{grid-template-columns:65px 1fr}#du-equipment .eq-selected img{width:65px;height:65px}}
+.atlas-equipment-drop{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #d8ba7470;background:#0a3b31;border-radius:8px;color:#fff3c9;line-height:1.35;min-width:0}.atlas-equipment-drop img{width:48px;height:48px;object-fit:contain;flex:none}.atlas-equipment-drop span{font-size:12px;overflow-wrap:anywhere}.atlas-equipment-drop b{display:block;color:#ffe29b}
+/* The legacy game globally sizes header/footer; keep this dialog self-contained. */
+#du-equipment>header{position:static!important;width:100%!important;max-width:none!important;margin:0!important;justify-content:space-between!important}
+#du-equipment>footer{width:100%!important;max-width:none!important;margin:0!important;position:static!important}
+#du-equipment .eq-slot strong,#du-equipment .eq-card strong{overflow-wrap:anywhere}
+@media(min-width:760px){#du-equipment{width:min(820px,calc(100vw - 32px));max-width:820px}#du-equipment main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-content:start;align-items:start}#du-equipment .eq-slots,#du-equipment .eq-set,#du-equipment .eq-heading,#du-equipment .eq-old{grid-column:1/-1}#du-equipment .eq-grid{grid-column:1}#du-equipment .eq-detail{grid-column:2}#du-equipment .eq-card{min-height:135px}#du-equipment .eq-card img{height:75px}}

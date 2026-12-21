@@ -15,7 +15,7 @@ const write=x=>{const s=JSON.stringify(x);console.log('FOREST_QA '+s);appendFile
 const getDims=()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight});
 const parseNumber=s=>Number(String(s).replace(/[^\d]/g,''));
 async function run(browser,origin,n,scenario,device){
- const mobile=device==='mobile',wantFail=scenario==='failure',route=scenario==='hunt'?'hunt':'boss',grade=wantFail?'legend':'easy';
+ const mobile=device==='mobile',wantFail=scenario==='failure',route=scenario==='hunt'?'hunt':'boss',grade=wantFail?'legend':(process.env.QA_GRADE||'easy');
  const viewport=mobile?{width:844,height:390}:{width:1365,height:900};
  const cx=await browser.newContext({viewport,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference',userAgent:mobile?'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36':undefined});
  const errors=[],missing=new Set(),external=new Set(),result={stage:n,scenario,device,grade,route,profile:wantFail?'QA-LV1-FAIL':'QA-LV60',status:'ERROR'};
@@ -25,7 +25,7 @@ async function run(browser,origin,n,scenario,device){
   await cx.addInitScript(({n,wantFail,grade})=>{
    if(location.pathname!=='/game/')return;
    const key='dumi-adventure-records-v1';
-   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:wantFail?0:59*330000,levelStats:wantFail?{}:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:n,selectedDifficulty:grade,bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:wantFail?0:3,careerNoticeSeen:wantFail?0:3,huntTimes:{[n+'-easy']:100}}));
+   if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:wantFail?0:59*330000,levelStats:wantFail?{}:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:n,selectedDifficulty:grade,bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:wantFail?0:3,careerNoticeSeen:wantFail?0:3,huntTimes:{[n+'-easy']:100,[n+'-'+grade]:100}}));
   },{n,wantFail,grade});
   pg=await cx.newPage();
   pg.on('pageerror',e=>errors.push(e.message));
@@ -98,9 +98,10 @@ async function run(browser,origin,n,scenario,device){
   await panel.waitFor({state:'visible',timeout:12000});
   const h=panel.locator('h1');result.resultTitle=await h.innerText();
   const skip=panel.getByRole('button',{name:'Skip',exact:true});
-  if(await skip.isVisible())await skip.click();
+  if(await skip.isVisible()){try{await skip.click({timeout:1500})}catch(e){if(await skip.isVisible())throw e}}
   await pg.waitForTimeout(200);
   result.summary=await panel.innerText();
+  if(process.env.QA_GRADE==='normal'&&n<6&&scenario==='boss'){result.gear=await pg.evaluate(()=>({rewards:state.gearRewards,pity:records.gearPity?.[state.mapStage],owned:records.gearOwned}));if(!result.gear.rewards?.length||(!result.gear.pity&&!result.gear.rewards.some(x=>x.gear||x.duplicate)))throw Error('equipment loot/pity missing');}
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));
   result.art=await panel.locator('.fn-portrait img, .fn-portrait canvas').evaluateAll(els=>els.map(e=>({alt:e.alt||e.getAttribute('aria-label'),src:e.getAttribute('src'),width:e.naturalWidth||e.width,height:e.naturalHeight||e.height,visible:!e.hidden})));
   result.dimensions=await pg.evaluate(()=>{const panel=document.querySelector('.result-scroll'),dialog=document.querySelector('#dialog'),action=document.querySelector('.fn-actions');return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,panelWidth:panel.clientWidth,panelScroll:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScroll:dialog.scrollWidth,actionsWidth:action.clientWidth,actionsScroll:action.scrollWidth}});

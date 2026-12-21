@@ -868,7 +868,14 @@ function drawPrize(o,x,y){
  c.restore()
 }
 
+const gearLoot={};
 function scatter(e){ rareDrop(e);
+ // Earn pilot crafting materials on kill; parent persists only settled runs.
+ if(linked&&params.get('equipmentPilot')==='1'){
+  const system=parent.DumiEquipment;
+  const kind=e===finalBoss?'final':e===mid?'mid':'mob';
+  for(const [id,n] of system?.rollLoot(routeId,difficulty,kind)||[]){gearLoot[id]=(gearLoot[id]||0)+n;const name=system.itemInfo(id).name;fx.push([e.x,e.y-95,t,name+' +'+n]);}
+ }
  const boss=e.i>=5,coinRoll=DumiRecords.enemyBP(routeId,e.i,difficulty);
  const bp=coinRoll+(e===finalBoss?stat('clearBP',100000):0)
  earned+=bp
@@ -975,7 +982,7 @@ function dungeonComplete(){
 function markDungeonClear(){
  if(clearedAt===null&&dungeonComplete()){clearedAt=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)clearSlowUntil=performance.now()+430}
 }
-window.forestResult=()=>({impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(visit?.saved||foes),won:dungeonComplete()&&paused})
+window.forestResult=()=>({gearLoot:{...gearLoot},impactLoot:{...found},bp:earned,time:clearedAt??t,kills:count,count:coins,hp:p.hp,remaining:remainingFoes(visit?.saved||foes),won:dungeonComplete()&&paused})
 let clearTitle=null
 function showAdventureClear(lost=false){
  if(clearTitle||endless)return

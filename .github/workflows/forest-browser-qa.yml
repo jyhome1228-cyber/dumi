@@ -13,6 +13,11 @@ on:
       - 'regions.js'
       - 'records.js'
       - 'game/index.html'
+      - 'equipment.js'
+      - 'equipment.css'
+      - 'assets/gear/**'
+      - 'qa/equipment-browser-qa.cjs'
+      - 'tests/equipment-pilot.test.cjs'
 permissions:
   contents: read
 jobs:
@@ -48,6 +53,20 @@ jobs:
           QA_UI_ONLY: '1'
           QA_SCREENSHOTS: '1'
         run: node qa/forest-browser-qa.cjs
+      - name: Equipment pilot unit checks and PC/mobile UI
+        if: matrix.start == 0
+        run: |
+          node --test tests/equipment-pilot.test.cjs
+          node qa/equipment-browser-qa.cjs
+      - name: First six maps normal equipment loot and persistence
+        if: matrix.start == 0
+        env:
+          QA_START: '0'
+          QA_END: '5'
+          QA_GRADE: 'normal'
+          QA_CASES: 'boss:desktop,boss:mobile'
+          QA_REPORT: qa-equipment-report.jsonl
+        run: node qa/forest-browser-qa.cjs
       - name: Play original game with isolated QA profile
         env:
           QA_START: ${{ matrix.start }}
@@ -60,5 +79,6 @@ jobs:
           name: forest-qa-${{ matrix.start }}-${{ matrix.end }}
           path: |
             qa-report.jsonl
+            qa-equipment-report.jsonl
             qa-screenshots/
           if-no-files-found: warn
