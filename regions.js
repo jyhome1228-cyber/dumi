@@ -97,7 +97,7 @@ const fieldSkills={"0":["세 갈래 내려찍기","주변 내려찍기","새싹 
  "30":["백룡의 숨결","시계추 낙하","영원의 파동"]}; 
 function fieldBossArt(stage){
  const n=Number(stage),folder=['grove','orchardBloom','lotus','ginkgo','ember','moon','frost','sea','lava','aerie','astral'][n]||(n===15?'eclipse':'')
- const path=n===8?'v2/lava/renewal/8.webp':n===9?'v2/aerie/renewal/8.webp':newMaps[n]?.art||(folder?'v2/'+folder+'/8.webp':n>=11&&n<=20?'assets/guardians/ancient-'+n+'.webp':'')
+ const path=n===7?'v2/sea/renewal/8.webp':n===8?'v2/lava/renewal/8.webp':n===9?'v2/aerie/renewal/8.webp':newMaps[n]?.art||(folder?'v2/'+folder+'/8.webp':n>=11&&n<=20?'assets/guardians/ancient-'+n+'.webp':'')
  return path?path+'?v='+(n>=36&&n<=40?'teatorSharp1':n>=31&&n<=35?'dugnesSharp2':'field126'):''
 }
 
