@@ -45,7 +45,7 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await eq.getByRole('button',{name:'장착',exact:true}).click();await eq.getByRole('button',{name:'닫기',exact:true}).click();
   await openGuide();await claim();assert.equal(await page.evaluate(()=>records.villageMissions.growthClaims),31);
   await dialog.getByRole('button',{name:'다음 성장 목표',exact:true}).click();
-  assert((await dialog.innerText()).includes('STAGE 1'));await dialog.locator('[data-missions]').click();
+  assert((await dialog.innerText()).includes('CHAPTER 01'));await dialog.locator('[data-missions]').click();
   await dialog.locator('[data-category="daily"]').click();
   const dt=dialog.locator('[data-task^="day"][data-task$="8"]');await dt.click();
   assert((await dialog.innerText()).includes('첫 토벌 맵 제작재료'));

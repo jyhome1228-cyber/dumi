@@ -41,3 +41,10 @@ test('all 82 real equipment rewards, BP/EXP and NPC priorities persist exactly o
 test('prohibited UI term absent from game source',()=>{
  for(const file of ['game.js','village.js','guardians.js','game/index.html','v2/index.html'])assert.doesNotMatch(fs.readFileSync(file,'utf8'),new RegExp(String.fromCharCode(54644,44552)));
 });
+
+test('level requirement remains explicit on the intended map rather than silently redirecting',()=>{
+ const game=fs.readFileSync('game.js','utf8'),i=game.indexOf('function stageLockText('),ctx=vm.createContext({DumiRecords:R,records:{journeyXP:13*R.stepXP}});
+ vm.runInContext(game.slice(i,game.indexOf('function renderStages(',i)),ctx);
+ assert.equal(ctx.stageLockText(26),'현재 Lv.14 · Lv.15부터 입장 가능');
+ assert.ok(code.includes("if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}"));
+});

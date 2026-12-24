@@ -955,7 +955,7 @@ function renderStageBrief(){
 }
 
 let atlasStage=null,atlasRegion=0,atlasLevel='normal';
-function stageLockText(n){return DumiRecords.stageRequirement(n)>0?'Lv.'+DumiRecords.stageRequirement(n)+'부터 입장 가능':'STAGE '+(n-1)+' 클리어 필요'}
+function stageLockText(n){const level=DumiRecords.journey(records).level,required=DumiRecords.stageRequirement(n);return level<required?'현재 Lv.'+level+' · Lv.'+required+'부터 입장 가능':'이전 모험 완료 필요'}
 function renderStages(world=atlasStage==null,future=false,forest=0){
  const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른','낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'],starts=[0,6,11,16,21,26,31,36,41];
  p.classList.remove('crystal-panel');
