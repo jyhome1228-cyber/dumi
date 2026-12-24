@@ -369,7 +369,7 @@ const DumiDemove=(()=>{
  [3,'시간이 돌아간 이유','개울의 시작과 끝에서 같은 시각이 반복되고 있단다. 과거의 물자리에서 물길을 처음 뒤집은 흔적을 확인해 주렴.','누군가 고목이 빛을 잃기 전으로 돌리려 했던 것 같구나. 회귀의 샘에서 미르엘을 만나 시간이 멈춘 정오로 향하는 길을 알아보렴.'],
  [2,'그림자가 멈춘 순간','해가 움직이지 않는다는 이야기를 들었네. 정오의 그늘에서 해시계의 그림자와 항해일지에 적힌 시각이 같은지 확인해 줘.','정확히 기록 속 그 시각에 그림자가 멈췄군. 멈춰 선 해시계 너머에는 그 순간을 지키는 힘이 있을 거야.'],
  [3,'검은 태양의 경고','멈춘 해시계에 고목의 빛을 붙잡아 두라는 표식이 남아 있구나. 검은 태양 아래에서 그것이 뜻하는 바를 알아봐 주렴.','빛을 되돌리려 한 힘이 오히려 시간을 멈추게 했군. 정적의 왕좌에서 듀베일을 만나 정오 이후의 기억을 찾아보렴.'],
- [0,'어제 도착한 편지','듀베일이 비춰 준 노을 속에 내 첫 배달 가방이 보였어! 어제의 꽃밭에서 그 가방에 남은 편지를 찾아 줄래?','편지에는 고목의 빛을 억지로 되돌리지 말라는 메시지가 적혀 있어. 붉은 물결의 길을 건너면 보낸 이의 흔적을 찾을 수 있을 거야.'],
+ [0,'어제 도착한 편지','듀베일이 비춰 준 노을 속에 오래된 첫 배달 가방이 보였어! 어제의 꽃밭에서 그 가방에 남은 편지를 찾아 줄래?','편지에는 고목의 빛을 억지로 되돌리지 말라는 메시지가 적혀 있어. 붉은 물결의 길을 건너면 보낸 이의 흔적을 찾을 수 있을 거야.'],
  [1,'노을을 놓아주는 법','어제의 노을이 사라지지 않으면 내일의 새싹도 자랄 수 없단다. 노을에 갇힌 편지에서 시간을 되돌리는 대신 흐르게 하는 단서를 찾아 주렴.','편지가 붙잡고 있던 빛이 다시 흐르기 시작했구나. 석양의 안식처에서 더듀웨일을 만나 그 빛이 향하는 고목을 찾아봐.'],
  [3,'고목이 세어 온 시간','오렐리아에서 가져온 빛과 노을의 빛이 같은 나이테를 가리키고 있구나. 시간의 나이테에서 처음 시간이 어긋난 기록을 확인해 주렴.','나이테 사이에 숲에는 없는 톱니 모양의 흠집이 있군. 백룡의 오솔길 너머에서 그 흠집의 원인을 확인할 수 있을 거야.'],
  [3,'멈춘 하루를 보내며','잊힌 하루는 되찾았지만 그날을 붙잡은 장치가 아직 움직이고 있어. 잃어버린 하루의 자리에서 장치로 이어지는 기록을 찾아 주렴.','시간을 되돌리려던 장치가 고목의 빛을 계속 빼앗고 있었구나. 영원의 뿌리에서 더듀베일을 만나 시간의 물길을 안정시키렴. 톱니의 흔적을 따라 낡은 기계의 숲, 듀그네스로 향해야 해.']
@@ -532,7 +532,7 @@ const VillageMissions=(()=>{
    if(target)rows.push({id:k+p.key+8,owner:3,p,bit:8,gearMission:true,tag:weekly?'위클리':'데일리',title:'노멀 이상 보스 토벌',goal:weekly?5:1,bp:0,xp:0,count:p.gearWins||0,active:true,paid:!!(p.claimed&8),targetStage:target.stage,gearId:target.id,action:'dungeon',items:p.gearWins?supplies(target,weekly?5:2,weekly?2:1):[],rewardPreview:p.gearWins?'':'첫 토벌 맵 제작재료 '+(weekly?5:2)+'개 · 강화석 '+(weekly?2:1)+'개',hint:p.gearWins?'첫 토벌 맵 장비의 제작재료와 강화석을 받으세요.':'노멀 이상 첫 토벌 맵에 맞는 강화 재료를 지급해요.'})
   }
   for(const x of rows){
-   if(x.guide||x.gearMission){if(townOf(r,x)===0)x.owner=4;continue}
+   if(x.guide||x.gearMission){if(townOf(r,x)<=1)x.owner=4;continue}
    const pct=x.p?(x.id.startsWith('week')?15:5):x.difficulty?15:10
    x.xp=Math.min(DumiRecords.stepXP*pct/100,59*DumiRecords.stepXP-DumiRecords.journey(r).total)
   }
@@ -929,7 +929,16 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   [.672,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses'],
   [.385,'대장장이','듀모르','숲에서 얻은 제작재료로 장비를 단단하게 만들자. 장비를 보여 줄래?','장비 관리','equipment']
  ];
- const npcArt=(i,t=town)=>t===0?'assets/village/forest-npc'+i+'.webp?v=1':'assets/village/npc'+i+'.webp';
+ const starlightLocals=[
+  [.181,'별길 안내자','듀세린','별빛이 가리키는 길을 따라 다음 모험을 떠나 볼까?','모험 선택','chooseStage'],
+  [.317,'연금술사','듀엘라','달꽃과 수정의 힘으로 더 강해질 수 있단다. 너의 성장을 살펴보렴.','스탯 확인','stats'],
+  [.454,'수정 상인','듀리온','모험에서 얻은 수정과 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
+  [.672,'천문학자','듀아스트','별자리와 수호자의 기록을 모으고 있어. 새로운 발견을 함께 확인하자.','보스 도감','bosses'],
+  [.385,'수정 대장장이','듀카르','별빛 수정의 힘을 장비에 담아 보자. 네 장비를 보여 줄래?','장비 관리','equipment']
+ ];
+ const localAt=(i,t=town)=>(t===1?starlightLocals:locals)[i];
+ const npcArt=(i,t=town)=>t<=1?'assets/village/'+(t===0?'forest':'starlight')+'-npc'+i+'.webp?v=1':'assets/village/npc'+i+'.webp';
+ const npcLabel=(i,t=town)=>{const [,role,name]=localAt(i,t);return i===2||i===4?role+' · '+name:name};
  const talk=document.createElement('dialog');
  talk.className='localTalk';talk.setAttribute('aria-labelledby','localName');
  talk.innerHTML='<img alt=""><strong id="localName"></strong><p></p><button class="bye" aria-label="닫기">×</button><button class="visit"></button>';
@@ -1272,17 +1281,23 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
    el.innerHTML='<img alt="" draggable="false"><span>'+(i===2?'거래소 · '+name:i===4?'대장장이 · '+name:name)+'</span>';
-   el.hidden=i===4&&town!==0;
+   el.hidden=i===4&&town===2;
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp')&&!hasMainQuest(i))return open('merchant');openNpcQuest(i)};
    scene.insertBefore(el,shade)
   });
-  // Each town is a guild outpost. The existing story NPCs keep their names and roles.
+  // Each outpost has its own residents while story quest IDs and role indices are stable.
   const localRows=()=>VillageMissions.list(records).filter(x=>VillageMissions.townOf(records,x)===town);
   function renderTown(){
    q('.view').dataset.town=String(town);
    loadTownScenery(town);
-   scene.querySelectorAll('.local').forEach(el=>{const i=Number(el.dataset.job);el.hidden=i===4&&town!==0;if(!el.hidden){const img=el.querySelector('img'),src=npcArt(i);if(img.getAttribute('src')!==src)img.src=src}});
+   scene.querySelectorAll('.local').forEach(el=>{
+    const i=Number(el.dataset.job);el.hidden=i===4&&town===2;if(el.hidden)return;
+    const [,role,name]=localAt(i),label=role+' '+name+'와 대화';
+    el.dataset.baseLabel=label;el.setAttribute('aria-label',label);
+    el.querySelector('span').textContent=npcLabel(i);
+    const img=el.querySelector('img'),src=npcArt(i);if(img.getAttribute('src')!==src)img.src=src;
+   });
    q('[data-open="villageTravel"]').textContent=VillageMissions.towns[town].name;
    q('[data-open="villageTravel"]').title='마을 이동';
    world.setAttribute('aria-label',VillageMissions.towns[town].name+' · 좌우 이동 · 스페이스 점프');
@@ -1308,10 +1323,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   // Use the same quest the overhead gem advertises, not a different task.
   function hasMainQuest(i){return localRows().some(x=>x.chapter&&x.owner===i)}
   function openNpcQuest(i){
-   if(!can()||(i===4&&town!==0))return;
+   if(!can()||(i===4&&town===2))return;
    const info=VillageMissions.indicator(localRows(),i);
    stop();if(info)return board('',i,info.task.id);
-   const [_,role,name,line,action,service]=locals[i];
+   const [_,role,name,line,action,service]=localAt(i);
    talk.classList.remove('quests');talk.querySelector('.questBody')?.remove();
    talk.querySelector('#localName').textContent=role+' · '+name;
    talk.querySelector(':scope > img').src=npcArt(i);
@@ -1355,7 +1370,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows.filter(x=>VillageMissions.townOf(records,x)===town),i);
     if(!info){current?.remove();el.setAttribute('aria-label',el.dataset.baseLabel);return}
     const {task,status}=info,key=task.id+':'+status;
-    if(current?.dataset.key===key)return;
+    if(current?.dataset.key===key){el.setAttribute('aria-label',el.dataset.baseLabel+' · '+current.title);return;}
     current?.remove();
     const lamp=document.createElement('i'),done=status==='complete';
     lamp.className='questLamp';lamp.dataset.state=status;lamp.dataset.key=key;
@@ -1397,7 +1412,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const groups=[['장비 성장',x=>x.guide],['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
    body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['growth','장비 성장'],['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
-    return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="'+npcArt(x.owner,VillageMissions.townOf(records,x))+'" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+VillageMissions.towns[VillageMissions.townOf(records,x)].name+' · '+locals[x.owner][2]+' · '+[x.bp?x.bp.toLocaleString()+' BP':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')+'</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
+    return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="'+npcArt(x.owner,VillageMissions.townOf(records,x))+'" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+VillageMissions.towns[VillageMissions.townOf(records,x)].name+' · '+localAt(x.owner,VillageMissions.townOf(records,x))[2]+' · '+[x.bp?x.bp.toLocaleString()+' BP':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')+'</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
    }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'주간 추가 보상':'일일 추가 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/rewards/29.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">'+(missionCategory==='growth'&&!rows.some(x=>x.guide)&&(records.villageMissions?.growthClaims&31)===31?'장비 성장 5단계 완료! 모험 퀘스트에서 다음 지역에 도전하세요.':'해당하는 미션이 없어요.')+'</p>')+'</div><footer><button data-extra>일일·주간 추가 보상</button><button class="primary" data-close>닫기</button></footer>'
    body.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{missionCategory=b.dataset.category;missionFilter='all';missionBoard()});
    body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{missionFilter=b.dataset.filter;missionBoard()})
@@ -1412,12 +1427,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const oldBody=talk.querySelector('.questBody');if(oldBody)oldBody.onclick=null
    const ready=x=>!x.paid&&x.active&&x.count>=x.goal
    const owner=who??(rows.find(ready)||rows[0]).owner
-   const [_,role,name,line,action,service]=locals[owner]
    const tasks=rows.filter(x=>x.owner===owner&&VillageMissions.townOf(records,x)===town)
    const x=receipt?.task||rows.find(v=>v.id===id&&v.owner===owner)||tasks.find(ready)||tasks.find(v=>v.active&&!v.paid)||tasks.find(v=>!v.paid)||tasks[0]
    if(!x)return missionBoard()
    // Journal navigation, next quest and growth links visit the correct outpost.
    if(!receipt&&VillageMissions.townOf(records,x)!==town&&!setTown(VillageMissions.townOf(records,x)))return missionBoard()
+   const [_,role,name,line,action,service]=localAt(owner);
    const finale=!!(x.chapter&&[5,10,15,20,25,30,35,40].includes(x.stage)&&x.part===3);
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.chapter?'메인 스토리':v.guide?'장비 성장':v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
@@ -1504,7 +1519,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    let i=0;
    function render(){
     const [owner,title,line]=DumiDemove.epilogue[i],last=i===DumiDemove.epilogue.length-1;
-    body.innerHTML='<div class="questBreadcrumb"><span>MAIN STORY · COMPLETE</span><span>'+(i+1)+' / '+DumiDemove.epilogue.length+'</span></div><div class="story"><img src="'+npcArt(owner)+'" alt=""><div><small>'+locals[owner][1]+'</small> <b>'+locals[owner][2]+'</b><p>'+line+'</p></div></div><div class="objective"><div class="line"><b>'+title+'</b></div>'+(last?'<p>8개 챕터 · 164개 모험 · 82개 메인 퀘스트 완료</p><small>숲의 수호자들과 함께 새로운 모험을 계속할 수 있어요.</small>':'')+'<small data-ending-status></small></div><footer><button class="primary" data-next>'+(last?'새로운 하루 시작하기':'다음 이야기')+'</button></footer>';
+    body.innerHTML='<div class="questBreadcrumb"><span>MAIN STORY · COMPLETE</span><span>'+(i+1)+' / '+DumiDemove.epilogue.length+'</span></div><div class="story"><img src="'+npcArt(owner)+'" alt=""><div><small>'+localAt(owner)[1]+'</small> <b>'+localAt(owner)[2]+'</b><p>'+line+'</p></div></div><div class="objective"><div class="line"><b>'+title+'</b></div>'+(last?'<p>8개 챕터 · 164개 모험 · 82개 메인 퀘스트 완료</p><small>숲의 수호자들과 함께 새로운 모험을 계속할 수 있어요.</small>':'')+'<small data-ending-status></small></div><footer><button class="primary" data-next>'+(last?'새로운 하루 시작하기':'다음 이야기')+'</button></footer>';
     body.querySelector('[data-next]').onclick=()=>{if(!talk.open)return;if(!last){i++;render();return}if(window.DumiSave?.isBusy()||!DumiDemove.finishEnding(records,gameStorage)){body.querySelector('[data-ending-status]').textContent='저장 중이거나 저장하지 못했어요. 다시 시도해 주세요.';return}talk.close();mark()};
     talk.scrollTop=0;
    }
@@ -1563,7 +1578,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    // NPCs stand on the street, directly below some facility signs.
    if(Math.abs(y)<=.04){
     let closest=-1,range=.035;
-    locals.forEach(([u],i)=>{if(i===4&&town!==0)return;const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
+    locals.forEach(([u],i)=>{if(i===4&&town===2)return;const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
     if(closest>=0){
      const npc=scene.querySelector('.local[data-job="'+closest+'"]');
      if(npc){npc.click();return}
