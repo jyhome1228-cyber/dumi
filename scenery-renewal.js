@@ -51,20 +51,20 @@ const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
  released:released.has(id),
- assets:id===0?Object.freeze({back:'assets/scenery/00/back.webp',terrain:'assets/scenery/00/terrain.webp',front:'assets/scenery/00/front.webp'}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ assets:id===0?Object.freeze({back:'assets/scenery/00/back.webp',terrain:'assets/scenery/00/terrain.webp',front:'assets/scenery/00/front.webp',platform:'assets/scenery/00/platform.webp'}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function create(id,{ImageClass=root.Image,assetBase=base}={}){
  const spec=maps[id];if(!spec?.assets||!ImageClass||!assetBase)return null;
  const make=path=>{const im=new ImageClass();im.src=new URL(path,assetBase).href;return im};
- const back=make(spec.assets.back),deck=make(spec.assets.terrain),front=spec.assets.front?make(spec.assets.front):null;
- let active=false,deckReady=false,frontReady=false;
+ const back=make(spec.assets.back),deck=make(spec.assets.terrain),front=spec.assets.front?make(spec.assets.front):null,platform=spec.assets.platform?make(spec.assets.platform):null;
+ let active=false,deckReady=false,frontReady=false,platformReady=false;
  const loaded=im=>im.complete&&im.naturalWidth>0&&im.naturalHeight>0;
  async function prepare(ms=900){
   const wait=im=>loaded(im)?Promise.resolve():typeof im.decode==='function'?im.decode().catch(()=>{}):new Promise(resolve=>{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true})});
-  let timer;await Promise.race([Promise.allSettled([wait(back),wait(deck),...(front?[wait(front)]:[])]),new Promise(r=>{timer=setTimeout(r,ms)})]);clearTimeout(timer);
-  active=loaded(back)&&loaded(deck);deckReady=active;frontReady=active&&front&&loaded(front);return active;
+  let timer;await Promise.race([Promise.allSettled([wait(back),wait(deck),...(front?[wait(front)]:[]),...(platform?[wait(platform)]:[])]),new Promise(r=>{timer=setTimeout(r,ms)})]);clearTimeout(timer);
+  active=loaded(back)&&loaded(deck);deckReady=active;frontReady=active&&front&&loaded(front);platformReady=active&&platform&&loaded(platform);return active;
  }
  function drawBackdrop(c,{W,H,cam,L}){
   if(!active)return false;
@@ -102,7 +102,9 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
  function drawFloor(c,{a,b,y,cam,W}){
   if(!deckReady)return false;
   const left=Math.max(a,cam-40),right=Math.min(b,cam+W+40);if(right<=left)return true;
-  const ground=y===584,h=ground?(spec.id===0?142:156):Math.min(spec.id===0?86:79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
+  const ground=y===584;
+  if(!ground&&platformReady){const h=Math.min(112,Math.max(52,(b-a)*.155)),offset=h*.147,pad=Math.min(14,(b-a)*.025);c.drawImage(platform,a-pad,y-offset,b-a+pad*2,h);return true;}
+  const h=ground?(spec.id===0?142:156):Math.min(spec.id===0?86:79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
   const offset=spec.id===0?h*.103:3;
   c.save();c.beginPath();c.rect(left,y-offset,right-left,h);c.clip();
   for(let x=a+Math.floor((left-a)/w)*w;x<right;x+=w)c.drawImage(deck,x,y-offset,w+1,h);
