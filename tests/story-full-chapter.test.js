@@ -48,3 +48,21 @@ test('level requirement remains explicit on the intended map rather than silentl
  assert.equal(ctx.stageLockText(26),'현재 Lv.14 · Lv.15부터 입장 가능');
  assert.ok(code.includes("if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}"));
 });
+
+test('three town level boundaries, quest routing and saved choice are safe for legacy profiles',()=>{
+ const r={journeyXP:0};
+ const chapters=Array.from({length:8},(_,i)=>({chapter:i===0?true:i+1,id:'chapter:'+i}));
+ assert.deepEqual(chapters.map(x=>M.preferredTown(x)),[0,0,0,0,1,1,2,2]);
+ for(const [level,expected] of [[1,0],[19,0],[20,1],[39,1],[40,2],[60,2]]){
+  r.journeyXP=(level-1)*R.stepXP;
+  assert.equal(M.highestTown(r),expected);
+  for(const row of chapters)assert.equal(M.townOf(r,row),Math.min(expected,M.preferredTown(row)));
+  for(const row of [{id:'growth:0',guide:true},{id:'growth:2',guide:true},{id:'growth:4',guide:true},{id:'day1'},{id:'week1'},{id:'week8',gearMission:true}]){
+   assert.equal(M.townOf(r,row),Math.min(expected,M.preferredTown(row)));
+  }
+  r.villageTown=2;assert.equal(M.currentTown(r),expected===2?2:0);
+ }
+ r.villageTown=1;assert.equal(M.currentTown(r),1);r.villageTown=99;assert.equal(M.currentTown(r),0);
+ const counts=[12,10,10,10,10,10,10,10].reduce((a,n,i)=>(a[M.preferredTown(chapters[i])]+=n,a),[0,0,0]);
+ assert.deepEqual(counts,[42,20,20]);
+});
