@@ -293,7 +293,12 @@ const DumiDemove=(()=>{
  ['증기의 진입로','압력 밸브 회랑','식지 않는 용광로','증기 동력실'],
  ['버려진 부품 창고','조립선의 통로','기억의 설계실','거대 조립장의 중심'],
  ['정지된 바늘길','태엽의 계단','멈춘 시간의 기록실','시계탑의 정상'],
- ['동력의 뿌리','과부하 회랑','마지막 명령실','기계듐의 핵']
+ ['동력의 뿌리','과부하 회랑','마지막 명령실','기계듐의 핵'],
+ ['다시 피어난 이끼길','초록빛 물자리','첫 싹의 정원','생명의 뜰'],
+ ['잠든 석문','잊힌 룬의 회랑','수호자의 기록실','고대 맹세의 성소'],
+ ['포자가 흐르는 길','빛나는 균사의 숲','새 생명의 터전','포자의 요람'],
+ ['거대한 뿌리길','뿌리가 만나는 회랑','태초의 나이테','거인의 심장'],
+ ['생명석의 입구','빛을 잇는 통로','내일의 씨앗','생명의 근원']
  ];
  const quests=[
  [0,'도착하지 못한 편지','어제 배달한 편지가 오늘 아침 가방에 다시 들어 있었어. 새싹의 오솔길에서 배달 표식을 찾아 줄래?','편지에 내일 날짜가 적혀 있네! 이끼빛 산책로를 지나 고목의 그늘까지 살펴보자.'],
@@ -381,6 +386,24 @@ const DumiDemove=(()=>{
  [2,'기계가 품은 심장','시계의 명령은 기계듐의 심장으로 이어져 있군. 동력의 뿌리에서 고목의 빛이 얼마나 남아 있는지 확인해 줘.','빛은 모두 소모된 것이 아니라 심장에 모여 있었어. 과부하 회랑을 지나 마지막 명령을 바꿀 수 있는 곳에 도달해야겠군.'],
  [3,'마지막 명령을 되돌려라','기계는 숲을 되살리려는 약속을 아직도 지키고 있었구나. 마지막 명령실에서 멈추지 않는 회귀 명령을 해제할 방법을 찾아 주렴.','시간은 되돌리는 것이 아니라 다시 흐르게 해야 해. 기계듐의 핵에서 기간틱듀그네브를 만나 빛을 숲으로 돌려보내렴. 그 빛으로 마지막 이끼의 숲, 테어토르의 태고 생명석을 깨울 수 있을 거야.']
  ];
+ const teatorQuests=[
+ [1,'기계가 멈춘 자리에','듀그네스에서 돌아온 빛이 이끼의 숲으로 스며들고 있단다. 다시 피어난 이끼길에서 작은 생명들이 깨어나는지 살펴봐 줘.','기계가 빛을 놓아주자 말라 있던 이끼부터 살아나고 있구나. 초록빛 물자리를 지나 그 빛이 흐르는 곳을 찾아보자.'],
+ [1,'처음 피어난 새싹','이끼 사이에 더뮤브에서 봤던 것과 같은 새싹이 자라고 있어. 첫 싹의 정원에서 뿌리의 끝을 확인해 주렴.','새싹은 다른 숲에서 옮겨온 것이 아니었구나. 생명의 뜰에서 듀모스를 만나 모든 숲을 잇는 뿌리의 비밀을 알아보렴.'],
+ [3,'숨겨진 고대의 맹세','듀모스가 보여 준 패턴이 유적의 옛 문양과 같구나. 잠든 석문에서 수호자들의 첫 기록을 찾아 주렴.','기록에는 모든 숲이 하나의 생명석에서 빛을 나누어 얻었다고 적혀 있어. 잊힌 룬의 회랑에서 맹세가 남은 곳을 찾아보자.'],
+ [2,'수호자들이 지킨 것','유적에는 각 숲의 수호자가 무엇을 지켜 왔는지 기록되어 있군. 수호자의 기록실에서 마지막 맹세를 찾아 줘.','수호자들은 빛이 아니라 숲이 스스로 살아갈 힘을 지키고 있었군. 고대 맹세의 성소에서 듀가르드를 만나 생명석으로 이어지는 길을 확인해 보게.'],
+ [0,'씨앗을 보내는 편지','옛 편지에는 씨앗을 심을 곳이 포자의 심연이라고 적혀 있었어. 포자가 흐르는 길에서 그 흔적을 찾아 줄래?','포자들은 바람을 타고 다른 숲까지 새로운 생명을 전하고 있었구나. 빛나는 균사의 숲에서 씨앗을 되살릴 단서를 찾아보자.'],
+ [1,'숲이 다시 자라는 법','포자 하나가 자라면 주변의 이끼도 함께 살아나는구나. 새 생명의 터전에서 그것이 어떻게 가능한지 알아봐 줘.','이 숲은 서로의 뿌리에 빛을 나누어 주고 있단다. 포자의 요람에서 듀마이코스를 만나 고목까지 이어진 뿌리를 찾아보렴.'],
+ [2,'하나로 이어진 숲','포자의 길 지도와 기계가 남긴 항로를 겹쳐 보니 결국 한곳으로 이어지더군. 거대한 뿌리길에서 그 시작을 확인해 줘.','더뮤브부터 테어토르까지 땅속의 뿌리가 모두 이어져 있었군. 뿌리가 만나는 회랑을 지나 그 중심을 찾아보게.'],
+ [3,'태초의 고목이 기억한 날','뿌리에 새겨진 나이테가 오렐리아의 항해일지, 테더른의 시계와 같은 순간을 가리키고 있어. 태초의 나이테에서 마지막 기억을 확인해 주렴.','고목이 빛을 잃은 것은 모든 숲에 빛을 나누어 주려 했기 때문이야. 거인의 심장에서 듀트레온을 만나 생명석을 깨울 길을 알아보렴.'],
+ [0,'내일을 향한 배달','첫날 내 가방에 돌아왔던 편지의 빈자리에 마지막 주소가 나타났어. 생명석의 입구까지 가서 이 편지가 향할 곳을 확인해 줄래?','그 편지는 과거의 누군가가 아니라 아직 오지 않은 내일에 보내는 것이었구나! 빛을 잇는 통로를 지나면 우리가 그 내일을 만날 수 있을 거야.'],
+ [3,'숲에게 돌려주는 내일','여덟 숲이 나누어 지켜 온 빛이 드디어 한곳에 모였구나. 내일의 씨앗에서 생명석을 깨울 마지막 기록을 확인해 주렴.','잊힌 하루를 다시 만들 필요는 없어. 우리가 되찾은 기억을 품고 새 하루를 맞이하면 된단다. 생명의 근원에서 테라듀모르를 만나 빛을 돌려주고, 마을로 돌아와 마지막 편지를 함께 읽자.']
+ ];
+ const epilogue=[
+  [0,'편지가 도착한 날','기다리고 있었어! 처음 내 가방에 돌아왔던 편지가 드디어 내일에 도착했어. 오늘은 더 이상 어제로 돌아가지 않네.'],
+  [1,'다시 자라는 숲','태초의 고목에 새 잎이 돋았단다. 작은 이끼부터 거대한 뿌리까지 서로 빛을 나누는 모습을 기억해 줘.'],
+  [2,'모험의 기록','여덟 숲의 지도가 마침내 이어졌군. 고장 난 기계도 이제 시간을 훔치는 대신 숲에 빛을 돌려줄 수 있어.'],
+  [3,'새로운 하루','기억을 되돌리는 것보다 더 소중한 건 기억을 품고 내일로 걸어가는 일이었어. 네가 되찾은 건 잃어버린 하루만이 아니라 모든 숲의 내일이야. 고마워, 듀미.']
+ ];
  const counts=[15,20,25,30],scales=[1,1,1.25,1.3];
  const key=(n,p)=>n+'-'+p;
  const name=(n,p)=>maps[n]?.[p-1]||'';
@@ -396,7 +419,11 @@ const DumiDemove=(()=>{
  function next(r,n){return [1,2,3,4].find(p=>!cleared(r,n,p))||4}
  function target(r,n,p){return [1,2,3,4].find(v=>v<=p&&!cleared(r,n,v))||p}
  const code=(n,p)=>(n+1)+'-'+p;
- return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,tethernQuests,dugnesQuests,counts,scales,name,route,part,best,cleared,available,next,target,code};
+ const allQuestsClaimed=r=>['demove','delmelve','terraria','moharn','aurelia','tethern','dugnes','teator'].every((key,i)=>(r.villageMissions?.[key+'Index']||0)>=(i===0?12:10));
+ function unfinishedBoss(r){return maps.findIndex((_,n)=>!cleared(r,n,4))}
+ const storyComplete=r=>allQuestsClaimed(r)&&unfinishedBoss(r)===-1;
+ function finishEnding(r,storage){if(!storyComplete(r))return false;if(r.storyEndingSeen)return true;const copy={...r,storyEndingSeen:true};if(!DumiRecords.save(storage,copy))return false;Object.assign(r,copy);return true}
+ return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,tethernQuests,dugnesQuests,teatorQuests,epilogue,allQuestsClaimed,unfinishedBoss,storyComplete,finishEnding,counts,scales,name,route,part,best,cleared,available,next,target,code};
 })();
 
 const VillageMissions=(()=>{
@@ -480,8 +507,11 @@ const VillageMissions=(()=>{
   }else if((q.tethernIndex||0)>=10&&DumiDemove.cleared(r,30,4)&&(q.dugnesIndex||0)<10){
    const i=Math.max(0,Math.min(9,Math.floor(q.dugnesIndex||0))),n=31+Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.dugnesQuests[i]
    rows.push({id:'dugnes:'+i,chapter:7,owner,stage:n,part,tag:'CHAPTER 07 · '+(i+1)+'/10',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.dugnesActive===true,bp:150,items:supplies(gear()?.forStage(n),1,1)})
-  }else if((q.dugnesIndex||0)>=10&&DumiDemove.cleared(r,35,4)&&q.index<Math.min(60,level)*2){
-   if(q.index<70){q.index=70;q.active=false;q.count=0;delete q.legacyStoryIndex}
+  }else if((q.dugnesIndex||0)>=10&&DumiDemove.cleared(r,35,4)&&(q.teatorIndex||0)<10){
+   const i=Math.max(0,Math.min(9,Math.floor(q.teatorIndex||0))),n=36+Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.teatorQuests[i]
+   rows.push({id:'teator:'+i,chapter:8,owner,stage:n,part,tag:'CHAPTER 08 · '+(i+1)+'/10',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.teatorActive===true,bp:150,items:supplies(gear()?.forStage(n),1,1)})
+  }else if(DumiDemove.storyComplete(r)&&q.index<Math.min(60,level)*2){
+   if(q.index<80){q.index=80;q.active=false;q.count=0;delete q.legacyStoryIndex}
    const lv=1+Math.floor(q.index/2),legacy=q.legacyStoryIndex===q.index,stage=storyStage(q.index,legacy),[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
    const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:(legacy||lv>40)?2:1
@@ -521,7 +551,7 @@ const VillageMissions=(()=>{
   if(!row||row.paid)return false
   const copy={...r,villageMissions:JSON.parse(JSON.stringify(r.villageMissions))}
   const q=copy.villageMissions
-  if(!row.active){if(row.chapter===7)q.dugnesActive=true;else if(row.chapter===6)q.tethernActive=true;else if(row.chapter===5)q.aureliaActive=true;else if(row.chapter===4)q.moharnActive=true;else if(row.chapter===3)q.terrariaActive=true;else if(row.chapter===2)q.delmelveActive=true;else if(row.chapter)q.demoveActive=true;else q.active=true}
+  if(!row.active){if(row.chapter===8)q.teatorActive=true;else if(row.chapter===7)q.dugnesActive=true;else if(row.chapter===6)q.tethernActive=true;else if(row.chapter===5)q.aureliaActive=true;else if(row.chapter===4)q.moharnActive=true;else if(row.chapter===3)q.terrariaActive=true;else if(row.chapter===2)q.delmelveActive=true;else if(row.chapter)q.demoveActive=true;else q.active=true}
   else{
    if(row.count<row.goal)return false
    if(id==='firstForest'){
@@ -531,6 +561,7 @@ const VillageMissions=(()=>{
     DumiRecords.addItem(copy,'rareGem1',1)
 
    }
+   else if(row.chapter===8){q.teatorIndex=(q.teatorIndex||0)+1;q.teatorActive=false}
    else if(row.chapter===7){q.dugnesIndex=(q.dugnesIndex||0)+1;q.dugnesActive=false}
    else if(row.chapter===6){q.tethernIndex=(q.tethernIndex||0)+1;q.tethernActive=false}
    else if(row.chapter===5){q.aureliaIndex=(q.aureliaIndex||0)+1;q.aureliaActive=false}
@@ -1223,7 +1254,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
    const guide=rows.find(x=>x.guide),next=starter?null:rows.find(x=>x.chapter)||guide||rows.find(x=>x.stage!=null);
-   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}else if((records.villageMissions?.terrariaIndex||0)>=10&&!DumiDemove.cleared(records,15,4)){travel.hidden=false;travel.textContent='태초의 심연 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(15,'normal',false,DumiDemove.next(records,15))}}else if((records.villageMissions?.moharnIndex||0)>=10&&!DumiDemove.cleared(records,20,4)){travel.hidden=false;travel.textContent='뇌명의 왕관 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(20,'normal',false,DumiDemove.next(records,20))}}else if((records.villageMissions?.aureliaIndex||0)>=10&&!DumiDemove.cleared(records,25,4)){travel.hidden=false;travel.textContent='심연의 닻 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(25,'normal',false,DumiDemove.next(records,25))}}else if((records.villageMissions?.tethernIndex||0)>=10&&!DumiDemove.cleared(records,30,4)){travel.hidden=false;travel.textContent='영원의 뿌리 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(30,'normal',false,DumiDemove.next(records,30))}}else if((records.villageMissions?.dugnesIndex||0)>=10&&!DumiDemove.cleared(records,35,4)){travel.hidden=false;travel.textContent='기계듐의 핵 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(35,'normal',false,DumiDemove.next(records,35))}}
+   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}else if((records.villageMissions?.terrariaIndex||0)>=10&&!DumiDemove.cleared(records,15,4)){travel.hidden=false;travel.textContent='태초의 심연 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(15,'normal',false,DumiDemove.next(records,15))}}else if((records.villageMissions?.moharnIndex||0)>=10&&!DumiDemove.cleared(records,20,4)){travel.hidden=false;travel.textContent='뇌명의 왕관 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(20,'normal',false,DumiDemove.next(records,20))}}else if((records.villageMissions?.aureliaIndex||0)>=10&&!DumiDemove.cleared(records,25,4)){travel.hidden=false;travel.textContent='심연의 닻 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(25,'normal',false,DumiDemove.next(records,25))}}else if((records.villageMissions?.tethernIndex||0)>=10&&!DumiDemove.cleared(records,30,4)){travel.hidden=false;travel.textContent='영원의 뿌리 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(30,'normal',false,DumiDemove.next(records,30))}}else if((records.villageMissions?.dugnesIndex||0)>=10&&!DumiDemove.cleared(records,35,4)){travel.hidden=false;travel.textContent='기계듐의 핵 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(35,'normal',false,DumiDemove.next(records,35))}}else if(DumiDemove.allQuestsClaimed(records)&&!DumiDemove.storyComplete(records)){const n=DumiDemove.unfinishedBoss(records);travel.hidden=false;travel.textContent=DumiDemove.name(n,4)+' · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(n,'normal',false,DumiDemove.next(records,n))}}else if(DumiDemove.storyComplete(records)){travel.hidden=false;travel.textContent=records.storyEndingSeen?'엔딩 다시 보기':'마지막 편지 읽기';travel.onclick=()=>{if(can())showStoryEnding()}}
    journal.textContent='미션'+(pending>0?' · 보상 '+pending:'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
@@ -1331,6 +1362,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
+    if(receipt&&x.id==='teator:9'){if(DumiDemove.storyComplete(records))return showStoryEnding();const n=DumiDemove.unfinishedBoss(records);if(n>=0){talk.close();return openRouteAtlas(n,'normal',false,DumiDemove.next(records,n))}}
     if(receipt||x.paid){missionFilter='all';if(receipt&&(x.guide||story)){const list=VillageMissions.list(records),next=x.guide?list.find(v=>v.guide)||list.find(v=>v.stage!=null):list.find(v=>v.stage!=null);if(next)return board('',next.owner,next.id);missionCategory='quest'}missionBoard();return}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
     if(x.active&&!done){if(story||x.guide||x.gearMission)return go(x);talk.close();if(x.bit===4){window.DumiImpact.open();return}open('chooseStage');return}
@@ -1361,6 +1393,21 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    body.querySelector('[data-signup]')?.addEventListener('click',()=>{talk.close();window.DumiSave?.openGuestGate(true)})
    if(!talk.open){stop();talk.showModal()}talk.scrollTop=0
   }
+  let endingPresented=false;
+  function showStoryEnding(){
+   if(!DumiDemove.storyComplete(records))return
+   endingPresented=true;stop();talk.classList.add('quests');talk.querySelector('#localName').textContent='숲의 새로운 하루'
+   const body=talk.querySelector('.questBody')||document.createElement('section');
+   body.className='questBody questDetail';if(!body.isConnected)talk.append(body)
+   let i=0;
+   function render(){
+    const [owner,title,line]=DumiDemove.epilogue[i],last=i===DumiDemove.epilogue.length-1;
+    body.innerHTML='<div class="questBreadcrumb"><span>MAIN STORY · COMPLETE</span><span>'+(i+1)+' / '+DumiDemove.epilogue.length+'</span></div><div class="story"><img src="assets/village/npc'+owner+'.webp" alt=""><div><small>'+locals[owner][1]+'</small> <b>'+locals[owner][2]+'</b><p>'+line+'</p></div></div><div class="objective"><div class="line"><b>'+title+'</b></div>'+(last?'<p>8개 챕터 · 164개 모험 · 82개 메인 퀘스트 완료</p><small>숲의 수호자들과 함께 새로운 모험을 계속할 수 있어요.</small>':'')+'<small data-ending-status></small></div><footer><button class="primary" data-next>'+(last?'새로운 하루 시작하기':'다음 이야기')+'</button></footer>';
+    body.querySelector('[data-next]').onclick=()=>{if(!talk.open)return;if(!last){i++;render();return}if(window.DumiSave?.isBusy()||!DumiDemove.finishEnding(records,gameStorage)){body.querySelector('[data-ending-status]').textContent='저장 중이거나 저장하지 못했어요. 다시 시도해 주세요.';return}talk.close();mark()};
+    talk.scrollTop=0;
+   }
+   render();if(!talk.open)talk.showModal()
+  }
   function showAdventureWelcome(){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='모험의 시작'
    const body=document.createElement('section');body.className='questBody welcomeBody'
@@ -1376,6 +1423,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   function maybeFirstQuest(){
    if(!active()||document.hidden||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||party.hasLevelUp?.()||!can())return
+   if(!endingPresented&&!records.storyEndingSeen&&DumiDemove.storyComplete(records)){showStoryEnding();return}
    if(!records.firstGuardianLesson&&window.DumiSave?.isSignedIn?.()&&(DumiRecords.stageCleared(records,0)||Number(records.forestWins?.[0])>0)){
     const copy={...records}
     ForestLessons.grant(copy)

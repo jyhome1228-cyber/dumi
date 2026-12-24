@@ -58,9 +58,9 @@ assert.equal(D.available(legacy,30,4),true);assert.equal(M.list(legacy).find(x=>
 for(let j=0;j<10;j++){const id='tethern:'+j;assert.ok(M.act(legacy,id,storage));assert.ok(M.act(legacy,id,storage));}
 assert.equal(M.list(legacy).find(x=>x.chapter).id,'dugnes:0');assert.equal(legacy.villageMissions.index,64);
 const child=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');
-assert.ok(child.includes('routeId<36&&'));assert.ok(child.includes("revision='dugnesChapter7'"));
+assert.ok(child.includes('routeId<41&&'));assert.ok(child.includes("revision='teatorChapter8'"));
 assert.ok(child.includes('kind<5&&demovePart===3?1.15:kind<5&&demovePart===4?1.2:1'));
-const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<36&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 06 COMPLETE'));
+const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<41&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 06 COMPLETE'));
 // Execute encounter construction from the actual battle frame with synthetic floors and spawn targets.
 const encounter=child.slice(child.indexOf('if(demovePart){const count=[15,20,25,30]'),child.indexOf('let reviveAt=0'));
 for(let routeId=26;routeId<=30;routeId++)for(let demovePart=1;demovePart<=4;demovePart++){
