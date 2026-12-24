@@ -57,6 +57,6 @@ assert.equal(D.available(legacy,10,4),true);assert.equal(M.list(legacy).find(x=>
 for(let j=0;j<10;j++){const id='delmelve:'+j;assert.ok(M.act(legacy,id,storage));assert.ok(M.act(legacy,id,storage));}
 legacy.journeyXP=R.stepXP*25;assert.equal(M.list(legacy).find(x=>x.chapter).id,'terraria:0');assert.equal(legacy.villageMissions.index,30);
 const child=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');
-assert.ok(child.includes('routeId<21&&'));assert.ok(child.includes("revision='moharnChapter4'"));
-const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<21&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 02 COMPLETE'));
+assert.ok(child.includes('routeId<26&&'));assert.ok(child.includes("revision='aureliaChapter5'"));
+const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<26&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 02 COMPLETE'));
 console.log('PASS: 20 submaps, 10 NPC quests, sequential gates, defeats, reward claim, save/reload, chapter transition and legacy stage access.');

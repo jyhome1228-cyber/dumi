@@ -7,9 +7,9 @@ const context=vm.createContext({DumiRecords:R,window:{},console});
 const {D,M}=vm.runInContext(code+'\n;({D:DumiDemove,M:VillageMissions})',context);
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const r=R.read(storage);
-assert.equal(D.maps.length,21);
-assert.equal(D.maps.slice(16).flat().length,20);
-assert.equal(new Set(D.maps.flat()).size,84);
+assert.equal(D.maps.slice(0,21).length,21);
+assert.equal(D.maps.slice(16,21).flat().length,20);
+assert.equal(new Set(D.maps.slice(0,21).flat()).size,84);
 assert.equal(D.moharnQuests.length,10);
 assert.ok(D.moharnQuests.every(q=>q[0]>=0&&q[0]<=3&&q[2].length>20&&q[3].length>20));
 r.villageMissions={index:30,demoveIndex:12,delmelveIndex:10,terrariaIndex:10,active:true,count:1};
@@ -49,19 +49,18 @@ for(let n=16;n<21;n++){
  assert.equal(R.stageCleared(r,n),true);
 }
 assert.equal(i,10);assert.equal(r.villageMissions.moharnIndex,10);
-assert.equal(M.list(r).some(x=>x.chapter),false);
-assert.equal(M.list(r).find(x=>x.id.startsWith('story:')).id,'story:40');assert.equal(r.villageMissions.active,false);
+assert.equal(M.list(r).find(x=>x.chapter).id,'aurelia:0');assert.equal(M.list(r).some(x=>x.id.startsWith('story:')),false);
 R.save(storage,r);
 const saved=R.read(storage);assert.equal(saved.villageMissions.moharnIndex,10);
 assert.equal(Object.keys(saved.demoveTimes).filter(k=>Number(k.split('-')[0])>=16).length,20);
 const legacy=R.read({getItem:()=>null});legacy.clearedStages=20;legacy.journeyXP=R.stepXP*35;legacy.villageMissions={index:50,demoveIndex:12,delmelveIndex:10,terrariaIndex:10,active:false,count:0};
 assert.equal(D.available(legacy,20,4),true);assert.equal(M.list(legacy).find(x=>x.chapter===4).count,1);
 for(let j=0;j<10;j++){const id='moharn:'+j;assert.ok(M.act(legacy,id,storage));assert.ok(M.act(legacy,id,storage));}
-assert.equal(M.list(legacy).find(x=>x.id.startsWith('story:')).id,'story:50');
+assert.equal(M.list(legacy).find(x=>x.chapter).id,'aurelia:0');assert.equal(legacy.villageMissions.index,50);
 const child=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');
-assert.ok(child.includes('routeId<21&&'));assert.ok(child.includes("revision='moharnChapter4'"));
+assert.ok(child.includes('routeId<26&&'));assert.ok(child.includes("revision='aureliaChapter5'"));
 assert.ok(child.includes('kind<5&&demovePart===3?1.15:kind<5&&demovePart===4?1.2:1'));
-const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<21&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 04 COMPLETE'));
+const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<26&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 04 COMPLETE'));
 // Execute encounter construction from the actual battle frame with synthetic floors and spawn targets.
 const encounter=child.slice(child.indexOf('if(demovePart){const count=[15,20,25,30]'),child.indexOf('let reviveAt=0'));
 for(let routeId=16;routeId<=20;routeId++)for(let demovePart=1;demovePart<=4;demovePart++){
