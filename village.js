@@ -743,7 +743,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view,.scene,.sky,.shade{position:absolute;inset:0;overflow:hidden}
  .view{touch-action:none;background:#234f34 var(--street-background,url('assets/village/canopy.webp?v=sideview1')) center/cover no-repeat}.scene{inset:auto;top:0;left:0;will-change:transform}
  .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:none}
- .view[data-town="1"] .sky{filter:hue-rotate(28deg) saturate(.82) brightness(.78)}
+ .view[data-town="1"] .sky[data-fallback="canopy"]{filter:hue-rotate(28deg) saturate(.82) brightness(.78)}
  .view[data-town="2"] .sky{filter:hue-rotate(-32deg) saturate(.88) brightness(.9)}
  .townRoutes{display:grid;gap:10px;margin-top:10px}
  .townRoutes button{text-align:left;white-space:normal;display:grid;gap:5px;padding:12px 14px}
@@ -1132,21 +1132,23 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  const bg=q('.sky');
  bg.style.visibility='hidden';
  bg.onload=()=>{bg.style.visibility='visible'};
- // The forest outpost has its own 3:1 painted scene; the next villages keep
- // their existing scenery until their individual illustrations are ready.
+ // Each completed outpost uses its own 3:1 painting. The final town keeps
+ // the original canopy until its individual art is ready.
  function loadTownScenery(id){
-  const forest=id===0, key=forest?'forest':'canopy';
+  const key=id===0?'forest':id===1?'starlight':'canopy',custom=key!=='canopy';
   if(bg.dataset.scenery===key)return;
   bg.dataset.scenery=key;
+  delete bg.dataset.fallback;
   const standard='assets/village/canopy.webp?v=sideview1';
-  const small=forest?'assets/village/forest-town.webp?v=forest1':standard;
-  const high=forest?'assets/village/forest-town-hd.webp?v=forest1':'assets/village/canopy-hd.webp?v=sideview1';
+  const small=custom?'assets/village/'+key+'-town.webp?v='+key+'1':standard;
+  const high=custom?'assets/village/'+key+'-town-hd.webp?v='+key+'1':'assets/village/canopy-hd.webp?v=sideview1';
   q('.view').style.setProperty('--street-background','url("'+small+'")');
   bg.style.visibility='hidden';
-  const fallbacks=forest?[small,standard]:[small];
+  const fallbacks=custom?[small,standard]:[small];
   bg.onerror=()=>{
    if(fallbacks.length){
     const path=fallbacks.shift();
+    if(path===standard)bg.dataset.fallback='canopy';
     q('.view').style.setProperty('--street-background','url("'+path+'")');
     bg.src=path;
    }else{bg.style.visibility='hidden';bg.removeAttribute('src')}
