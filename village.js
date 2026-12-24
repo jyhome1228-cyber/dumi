@@ -283,7 +283,12 @@ const DumiDemove=(()=>{
  ['해무의 물가','안개 속 등대길','되돌아오는 물결','해무의 성소'],
  ['버려진 선착장','녹슨 닻의 거리','침몰한 화물창','항구의 심장'],
  ['얼어붙은 수로','빙하의 물길','얼음 속 항해일지','빙해의 왕좌'],
- ['부서진 갑판','심해의 등불길','잊힌 선장의 방','심연의 닻']
+ ['부서진 갑판','심해의 등불길','잊힌 선장의 방','심연의 닻'],
+ ['은방울꽃 오솔길','하늘 물길','시간을 품은 정원','고래의 안식처'],
+ ['역류의 모래톱','되감기는 여울','과거의 물자리','회귀의 샘'],
+ ['정오의 그늘','멈춰 선 해시계','검은 태양 아래','정적의 왕좌'],
+ ['어제의 꽃밭','붉은 물결의 길','노을에 갇힌 편지','석양의 안식처'],
+ ['시간의 나이테','백룡의 오솔길','잃어버린 하루의 자리','영원의 뿌리']
  ];
  const quests=[
  [0,'도착하지 못한 편지','어제 배달한 편지가 오늘 아침 가방에 다시 들어 있었어. 새싹의 오솔길에서 배달 표식을 찾아 줄래?','편지에 내일 날짜가 적혀 있네! 이끼빛 산책로를 지나 고목의 그늘까지 살펴보자.'],
@@ -347,6 +352,18 @@ const DumiDemove=(()=>{
  [0,'끝나지 않은 항해','항해일지에 그려진 배가 심해에 남아 있다니. 부서진 갑판에서 선장이 전하지 못한 마지막 편지를 찾아 줄래?','편지는 아직 빛나고 있어. 보낸 곳은 바다가 아니라 시간이 흐르지 않는 숲이야. 심해의 등불길을 지나면 이유를 알 수 있겠어.'],
  [3,'바다 아래의 시간','선장의 편지와 우리가 되찾은 기억이 같은 날을 가리키고 있구나. 잊힌 선장의 방에서 마지막 항해 기록을 확인해 주렴.','배는 고목의 빛을 되돌리려다 시간의 물길에 갇혔던 거야. 심연의 닻에서 심연의 듀라켄을 만나 남은 빛을 되찾으렴. 그 물길의 시작인 시간의 숲, 테더른이 다음 목적지야.']
  ];
+ const tethernQuests=[
+ [1,'하늘을 흐르는 물','오렐리아에서 찾은 빛이 물방울처럼 하늘로 올라가고 있단다. 은방울꽃 오솔길에서 같은 빛을 찾아 주렴.','꽃은 어제의 물을 머금고도 오늘의 꽃을 피우고 있어. 하늘 물길 너머에 시간을 기억하는 수호자가 있을 거야.'],
+ [3,'고래가 지켜 온 하루','물길에 떠오른 기억 속에는 고목이 빛을 잃기 전의 숲이 담겨 있구나. 시간을 품은 정원에서 기억의 끝을 확인해 주렴.','정원의 기억은 사라진 하루를 잊지 않도록 보존된 것이군. 고래의 안식처에서 듀웨일을 만나 그 기억이 처음 흘러온 곳을 알아보렴.'],
+ [0,'거슬러 온 발자국','듀웨일이 알려 준 개울에서는 내 발자국이 걸어온 길을 거꾸로 따라간대. 역류의 모래톱에서 확인해 줄래?','물살이 기억뿐 아니라 시간도 되감고 있었구나! 되감기는 여울을 지나 처음 물이 돌아간 자리를 찾아보자.'],
+ [3,'시간이 돌아간 이유','개울의 시작과 끝에서 같은 시각이 반복되고 있단다. 과거의 물자리에서 물길을 처음 뒤집은 흔적을 확인해 주렴.','누군가 고목이 빛을 잃기 전으로 돌리려 했던 것 같구나. 회귀의 샘에서 미르엘을 만나 시간이 멈춘 정오로 향하는 길을 알아보렴.'],
+ [2,'그림자가 멈춘 순간','해가 움직이지 않는다는 이야기를 들었네. 정오의 그늘에서 해시계의 그림자와 항해일지에 적힌 시각이 같은지 확인해 줘.','정확히 기록 속 그 시각에 그림자가 멈췄군. 멈춰 선 해시계 너머에는 그 순간을 지키는 힘이 있을 거야.'],
+ [3,'검은 태양의 경고','멈춘 해시계에 고목의 빛을 붙잡아 두라는 표식이 남아 있구나. 검은 태양 아래에서 그것이 뜻하는 바를 알아봐 주렴.','빛을 되돌리려 한 힘이 오히려 시간을 멈추게 했군. 정적의 왕좌에서 듀베일을 만나 정오 이후의 기억을 찾아보렴.'],
+ [0,'어제 도착한 편지','듀베일이 비춰 준 노을 속에 내 첫 배달 가방이 보였어! 어제의 꽃밭에서 그 가방에 남은 편지를 찾아 줄래?','편지에는 고목의 빛을 억지로 되돌리지 말라는 메시지가 적혀 있어. 붉은 물결의 길을 건너면 보낸 이의 흔적을 찾을 수 있을 거야.'],
+ [1,'노을을 놓아주는 법','어제의 노을이 사라지지 않으면 내일의 새싹도 자랄 수 없단다. 노을에 갇힌 편지에서 시간을 되돌리는 대신 흐르게 하는 단서를 찾아 주렴.','편지가 붙잡고 있던 빛이 다시 흐르기 시작했구나. 석양의 안식처에서 더듀웨일을 만나 그 빛이 향하는 고목을 찾아봐.'],
+ [3,'고목이 세어 온 시간','오렐리아에서 가져온 빛과 노을의 빛이 같은 나이테를 가리키고 있구나. 시간의 나이테에서 처음 시간이 어긋난 기록을 확인해 주렴.','나이테 사이에 숲에는 없는 톱니 모양의 흠집이 있군. 백룡의 오솔길 너머에서 그 흠집의 원인을 확인할 수 있을 거야.'],
+ [3,'멈춘 하루를 보내며','잊힌 하루는 되찾았지만 그날을 붙잡은 장치가 아직 움직이고 있어. 잃어버린 하루의 자리에서 장치로 이어지는 기록을 찾아 주렴.','시간을 되돌리려던 장치가 고목의 빛을 계속 빼앗고 있었구나. 영원의 뿌리에서 더듀베일을 만나 시간의 물길을 안정시키렴. 톱니의 흔적을 따라 낡은 기계의 숲, 듀그네스로 향해야 해.']
+ ];
  const counts=[15,20,25,30],scales=[1,1,1.25,1.3];
  const key=(n,p)=>n+'-'+p;
  const name=(n,p)=>maps[n]?.[p-1]||'';
@@ -362,7 +379,7 @@ const DumiDemove=(()=>{
  function next(r,n){return [1,2,3,4].find(p=>!cleared(r,n,p))||4}
  function target(r,n,p){return [1,2,3,4].find(v=>v<=p&&!cleared(r,n,v))||p}
  const code=(n,p)=>(n+1)+'-'+p;
- return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,counts,scales,name,route,part,best,cleared,available,next,target,code};
+ return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,tethernQuests,counts,scales,name,route,part,best,cleared,available,next,target,code};
 })();
 
 const VillageMissions=(()=>{
@@ -440,8 +457,11 @@ const VillageMissions=(()=>{
   }else if((q.moharnIndex||0)>=10&&DumiDemove.cleared(r,20,4)&&(q.aureliaIndex||0)<10){
    const i=Math.max(0,Math.min(9,Math.floor(q.aureliaIndex||0))),n=21+Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.aureliaQuests[i]
    rows.push({id:'aurelia:'+i,chapter:5,owner,stage:n,part,tag:'CHAPTER 05 · '+(i+1)+'/10',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.aureliaActive===true,bp:150,items:supplies(gear()?.forStage(n),1,1)})
-  }else if((q.aureliaIndex||0)>=10&&DumiDemove.cleared(r,25,4)&&q.index<Math.min(60,level)*2){
-   if(q.index<50){q.index=50;q.active=false;q.count=0;delete q.legacyStoryIndex}
+  }else if((q.aureliaIndex||0)>=10&&DumiDemove.cleared(r,25,4)&&(q.tethernIndex||0)<10){
+   const i=Math.max(0,Math.min(9,Math.floor(q.tethernIndex||0))),n=26+Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.tethernQuests[i]
+   rows.push({id:'tethern:'+i,chapter:6,owner,stage:n,part,tag:'CHAPTER 06 · '+(i+1)+'/10',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.tethernActive===true,bp:150,items:supplies(gear()?.forStage(n),1,1)})
+  }else if((q.tethernIndex||0)>=10&&DumiDemove.cleared(r,30,4)&&q.index<Math.min(60,level)*2){
+   if(q.index<60){q.index=60;q.active=false;q.count=0;delete q.legacyStoryIndex}
    const lv=1+Math.floor(q.index/2),legacy=q.legacyStoryIndex===q.index,stage=storyStage(q.index,legacy),[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
    const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:(legacy||lv>40)?2:1
@@ -481,7 +501,7 @@ const VillageMissions=(()=>{
   if(!row||row.paid)return false
   const copy={...r,villageMissions:JSON.parse(JSON.stringify(r.villageMissions))}
   const q=copy.villageMissions
-  if(!row.active){if(row.chapter===5)q.aureliaActive=true;else if(row.chapter===4)q.moharnActive=true;else if(row.chapter===3)q.terrariaActive=true;else if(row.chapter===2)q.delmelveActive=true;else if(row.chapter)q.demoveActive=true;else q.active=true}
+  if(!row.active){if(row.chapter===6)q.tethernActive=true;else if(row.chapter===5)q.aureliaActive=true;else if(row.chapter===4)q.moharnActive=true;else if(row.chapter===3)q.terrariaActive=true;else if(row.chapter===2)q.delmelveActive=true;else if(row.chapter)q.demoveActive=true;else q.active=true}
   else{
    if(row.count<row.goal)return false
    if(id==='firstForest'){
@@ -491,6 +511,7 @@ const VillageMissions=(()=>{
     DumiRecords.addItem(copy,'rareGem1',1)
 
    }
+   else if(row.chapter===6){q.tethernIndex=(q.tethernIndex||0)+1;q.tethernActive=false}
    else if(row.chapter===5){q.aureliaIndex=(q.aureliaIndex||0)+1;q.aureliaActive=false}
    else if(row.chapter===4){q.moharnIndex=(q.moharnIndex||0)+1;q.moharnActive=false}
    else if(row.chapter===3){q.terrariaIndex=(q.terrariaIndex||0)+1;q.terrariaActive=false}
@@ -1181,7 +1202,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
    const guide=rows.find(x=>x.guide),next=starter?null:rows.find(x=>x.chapter)||guide||rows.find(x=>x.stage!=null);
-   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}else if((records.villageMissions?.terrariaIndex||0)>=10&&!DumiDemove.cleared(records,15,4)){travel.hidden=false;travel.textContent='태초의 심연 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(15,'normal',false,DumiDemove.next(records,15))}}else if((records.villageMissions?.moharnIndex||0)>=10&&!DumiDemove.cleared(records,20,4)){travel.hidden=false;travel.textContent='뇌명의 왕관 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(20,'normal',false,DumiDemove.next(records,20))}}else if((records.villageMissions?.aureliaIndex||0)>=10&&!DumiDemove.cleared(records,25,4)){travel.hidden=false;travel.textContent='심연의 닻 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(25,'normal',false,DumiDemove.next(records,25))}}
+   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}else if((records.villageMissions?.terrariaIndex||0)>=10&&!DumiDemove.cleared(records,15,4)){travel.hidden=false;travel.textContent='태초의 심연 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(15,'normal',false,DumiDemove.next(records,15))}}else if((records.villageMissions?.moharnIndex||0)>=10&&!DumiDemove.cleared(records,20,4)){travel.hidden=false;travel.textContent='뇌명의 왕관 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(20,'normal',false,DumiDemove.next(records,20))}}else if((records.villageMissions?.aureliaIndex||0)>=10&&!DumiDemove.cleared(records,25,4)){travel.hidden=false;travel.textContent='심연의 닻 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(25,'normal',false,DumiDemove.next(records,25))}}else if((records.villageMissions?.tethernIndex||0)>=10&&!DumiDemove.cleared(records,30,4)){travel.hidden=false;travel.textContent='영원의 뿌리 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(30,'normal',false,DumiDemove.next(records,30))}}
    journal.textContent='미션'+(pending>0?' · 보상 '+pending:'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
