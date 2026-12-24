@@ -2,13 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {maps,create,enabled}=require('../scenery-renewal.js');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-test('41 unique maps, nine priority maps, first twelve scenery maps released',()=>{
+test('41 unique maps, nine priority maps, first thirteen scenery maps released',()=>{
  assert.equal(maps.length,41);assert.equal(new Set(maps.map(m=>m.name)).size,41);
  assert.deepEqual(maps.map(m=>m.id),Array.from({length:41},(_,i)=>i));
  assert.equal(maps.filter(m=>m.priority).length,9);
- assert.deepEqual(maps.filter(m=>m.assets).map(m=>m.id),[0,1,2,3,4,5,6,7,8,9,10,11]);
- assert.equal(enabled(0,null),true);assert.equal(enabled(0,'0'),false);assert.equal(enabled(7,null),true);assert.equal(enabled(7,'1'),true);assert.equal(enabled(7,'0'),false);assert.equal(enabled(8,null),true);assert.equal(enabled(8,'0'),false);assert.equal(enabled(9,null),true);assert.equal(enabled(9,'0'),false);assert.equal(enabled(10,null),true);assert.equal(enabled(10,'0'),false);assert.equal(enabled(11,null),true);assert.equal(enabled(11,'0'),false);assert.equal(enabled(12,null),false);assert.equal(enabled(1,'1'),true);assert.equal(enabled(1,null),true);assert.equal(enabled(1,'0'),false);assert.equal(enabled(2,null),true);assert.equal(enabled(2,'0'),false);assert.equal(enabled(3,null),true);assert.equal(enabled(3,'0'),false);assert.equal(enabled(4,null),true);assert.equal(enabled(4,'0'),false);assert.equal(enabled(5,null),true);assert.equal(enabled(5,'0'),false);assert.equal(enabled(6,null),true);assert.equal(enabled(6,'0'),false);
- for(const id of [0,1,2,3,4,5,6,7,8,9,10,11])for(const p of Object.values(maps[id].assets))assert.ok(fs.statSync(path.join(root,p)).size>0);
+ assert.deepEqual(maps.filter(m=>m.assets).map(m=>m.id),[0,1,2,3,4,5,6,7,8,9,10,11,12]);
+ assert.equal(enabled(0,null),true);assert.equal(enabled(0,'0'),false);assert.equal(enabled(7,null),true);assert.equal(enabled(7,'1'),true);assert.equal(enabled(7,'0'),false);assert.equal(enabled(8,null),true);assert.equal(enabled(8,'0'),false);assert.equal(enabled(9,null),true);assert.equal(enabled(9,'0'),false);assert.equal(enabled(10,null),true);assert.equal(enabled(10,'0'),false);assert.equal(enabled(11,null),true);assert.equal(enabled(11,'0'),false);assert.equal(enabled(12,null),true);assert.equal(enabled(12,'0'),false);assert.equal(enabled(13,null),false);assert.equal(enabled(1,'1'),true);assert.equal(enabled(1,null),true);assert.equal(enabled(1,'0'),false);assert.equal(enabled(2,null),true);assert.equal(enabled(2,'0'),false);assert.equal(enabled(3,null),true);assert.equal(enabled(3,'0'),false);assert.equal(enabled(4,null),true);assert.equal(enabled(4,'0'),false);assert.equal(enabled(5,null),true);assert.equal(enabled(5,'0'),false);assert.equal(enabled(6,null),true);assert.equal(enabled(6,'0'),false);
+ for(const id of [0,1,2,3,4,5,6,7,8,9,10,11,12])for(const p of Object.values(maps[id].assets))assert.ok(fs.statSync(path.join(root,p)).size>0);
 });
 test('loading & geometry remain stable',async()=>{
  class FakeImage{constructor(){this.complete=true;this.naturalWidth=1600;this.naturalHeight=179}}
@@ -54,6 +54,14 @@ test('Starlight Sanctuary has reduced-motion conscious stardust',async()=>{
 test('Illusion Mushroom Forest uses drifting spores and respects reduced motion',async()=>{
  class FakeImage{constructor(){this.complete=true;this.naturalWidth=2100;this.naturalHeight=700}}
  const view=create(11,{ImageClass:FakeImage,assetBase:'https://example.test/'});assert.ok(await view.prepare());
+ const calls=[];const ctx=new Proxy({}, {get:(_,key)=>{if(key==='createRadialGradient')return ()=>({addColorStop(){}});return (...args)=>calls.push([key,...args])}});
+ view.drawAtmosphere(ctx,{W:800,H:650,cam:0,t:1,mobile:true,reduced:false,boss:true});assert.equal(calls.filter(c=>c[0]==='ellipse').length,8);
+ calls.length=0;view.drawAtmosphere(ctx,{W:800,H:650,cam:0,t:1,mobile:true,reduced:true,boss:true});assert.equal(calls.filter(c=>c[0]==='ellipse').length,0);
+});
+
+test('Desert of Time uses windblown sand and respects reduced motion',async()=>{
+ class FakeImage{constructor(){this.complete=true;this.naturalWidth=2100;this.naturalHeight=700}}
+ const view=create(12,{ImageClass:FakeImage,assetBase:'https://example.test/'});assert.ok(await view.prepare());
  const calls=[];const ctx=new Proxy({}, {get:(_,key)=>{if(key==='createRadialGradient')return ()=>({addColorStop(){}});return (...args)=>calls.push([key,...args])}});
  view.drawAtmosphere(ctx,{W:800,H:650,cam:0,t:1,mobile:true,reduced:false,boss:true});assert.equal(calls.filter(c=>c[0]==='ellipse').length,8);
  calls.length=0;view.drawAtmosphere(ctx,{W:800,H:650,cam:0,t:1,mobile:true,reduced:true,boss:true});assert.equal(calls.filter(c=>c[0]==='ellipse').length,0);
