@@ -562,7 +562,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -598,7 +598,8 @@ const regionalFX=window.DumiRegionalFX?.forStage(moss?[1,17,11,1,17][routeId-36]
 const scrapMotion=routeId===31?window.DumiScrapMotion?.create():null;
 const skyMotion=routeId===9?window.DumiSkyMotion?.create():null;
 const mossMotion=routeId===36?window.DumiMossMotion?.create():null;
-const stageMotion=scrapMotion||skyMotion||mossMotion;
+const lavaMotion=routeId===8?window.DumiLavaMotion?.create():null;
+const stageMotion=scrapMotion||skyMotion||mossMotion||lavaMotion;
  const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const mossSheet=moss?new Image():null;
@@ -704,7 +705,7 @@ let terrain=new Image;terrain.src=(stoneDeck?'astral/terrace.webp':'ledge.webp')
 for(const [i,key] of [[2,'1'],[3,'2'],[4,'3'],[5,'moru'],[8,'foreon']]){
  const im=new Image(),fallback=art[i]||'../assets/guardians/forest0.webp'
  if(!celestial&&!lava&&!frost&&!sea)im.fallback=fallback;const spirit=(i===5&&zone?.mid)||zone?.mobs?.[i-2]
- im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===9?'aerie/renewal/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';if(machine&&i!==8)im.src+='?v=dugnesSharp2';else if(moss&&i!==8)im.src+='?v=teatorSharp1';art[i]=im
+ im.src=i===8&&fieldBossArt(routeId)?'../'+fieldBossArt(routeId):routeId===8?'lava/renewal/'+i+'.webp':routeId===9?'aerie/renewal/'+i+'.webp':routeId===10?'astral/'+i+'.webp':routeId===15?'eclipse/'+i+'.webp':celestial?(i===8?'../assets/guardians/ancient-'+routeId+'.webp':'../assets/mobs/'+routeId+'-'+(i-1)+'.webp'):spirit?'../'+(reduced?spirit.src:spirit.fly)+'.webp':zone&&i===8?'../'+zone.art:(lava?'lava/'+i:sea?'sea/'+i:frost?'frost/'+i:sunset?'ember/'+i:moon?'moon/'+i:gold?'ginkgo/'+i:dew?'lotus/'+i:bloom?'orchardBloom/'+i:routeId===0?'grove/'+i:'wood/'+key)+'.webp';if(machine&&i!==8)im.src+='?v=dugnesSharp2';else if(moss&&i!==8)im.src+='?v=teatorSharp1';art[i]=im
 }
 const floors=[[0,L,584]],foes=[];let loot=[],fx=[],receivedDamage=[],p={x:135,y:584,v:0,dir:1,hp:maxHP,jumps:0,floor:floors[0],dash:0,ready:0,hit:0,next:0}
 // Dungeon mobs use independent HP curves; hero and legend must not share a multiplier.
@@ -3977,6 +3978,8 @@ function creature(e){
  if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
  else if(mossMotion?.draw(c,e.i,window.DumiMossMotion.pose(e,t,p.hp<=0),w)){}
+ else if(lavaMotion?.draw(c,e.i,window.DumiLavaMotion.pose(e,t,p.hp<=0),w)){}
+ else if(routeId===8)sprite(e.i,0,0,w)
  else if(machine&&e.i===8&&routeId!==31&&routeId!==34&&e.slam&&im.naturalWidth&&!reduced&&!mobileBattle&&renderTier>0)drawEmber(e,im,w,h)
  else if(machine||moss)sprite(e.i,0,0,w)
  else if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)
