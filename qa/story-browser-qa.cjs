@@ -24,6 +24,20 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
    assert.equal(result.w,3*result.h);
   };
   await assertScenery(0);
+  const assertResidents=async town=>{
+   const sprites=page.locator('.scene .local:visible img');
+   assert.equal(await sprites.count(),town===0?5:4);
+   const art=await sprites.evaluateAll(async nodes=>{await Promise.all(nodes.map(n=>n.decode()));return nodes.map(n=>({src:n.getAttribute('src'),w:n.naturalWidth,h:n.naturalHeight}))});
+   for(const [i,entry] of art.entries()){assert.ok(entry.w>0&&entry.h>0);assert.ok(entry.src.includes(town===0?'forest-npc'+i+'.webp':'/npc'+i+'.webp'))}
+  };
+  await assertResidents(0);
+  const smith=page.locator('.local[data-job="4"]');
+  assert.match(await smith.innerText(),/듀모르/);
+  assert.ok(await page.evaluate(()=>VillageMissions.list(records).filter(x=>(x.guide||x.gearMission)&&VillageMissions.townOf(records,x)===0).every(x=>x.owner===4)));
+  await smith.evaluate(b=>b.click());
+  await d.locator('[data-smith]').waitFor();
+  assert.equal(await d.locator('.story b').innerText(),'듀모르');
+  await d.locator('.bye').click();
   const close=async()=>{if(await d.isVisible())await d.locator('.bye').click();await page.waitForFunction(()=>!document.querySelector('.localTalk[open]'))};
   const next=()=>page.evaluate(()=>VillageMissions.list(records).find(x=>x.chapter));
   const openNpc=async row=>{await close();const location=await page.evaluate(row=>({current:VillageMissions.currentTown(records),target:VillageMissions.townOf(records,row)}),row);if(location.current!==location.target){await page.getByRole('button',{name:'마을 이동',exact:true}).click();await d.locator('[data-town-id=\"'+location.target+'\"]').click();await close();assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),location.target)}await page.locator('.local[data-job="'+row.owner+'"]').evaluate(b=>b.click());await d.waitFor({state:'visible'});assert.equal(await d.locator('.story p').innerText(),row.active&&row.count>=row.goal?row.completion:row.speech)};
@@ -42,14 +56,17 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="1"]').click();await close();
   await assertScenery(1);
+  await assertResidents(1);
   assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),1);
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="2"]').click();await close();
   await assertScenery(2);
+  await assertResidents(2);
   assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),2);
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="0"]').click();await close();
   await assertScenery(0);
+  await assertResidents(0);
   let quests=0,maps=0;
   for(let n=0;n<41;n++)for(let p=1;p<=4;p++){
    const target= p===1||p===3;let row;
