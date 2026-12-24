@@ -562,7 +562,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -597,7 +597,8 @@ const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId=
 const regionalFX=window.DumiRegionalFX?.forStage(moss?[1,17,11,1,17][routeId-36]:routeId);
 const scrapMotion=routeId===31?window.DumiScrapMotion?.create():null;
 const skyMotion=routeId===9?window.DumiSkyMotion?.create():null;
-const stageMotion=scrapMotion||skyMotion;
+const mossMotion=routeId===36?window.DumiMossMotion?.create():null;
+const stageMotion=scrapMotion||skyMotion||mossMotion;
  const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const mossSheet=moss?new Image():null;
@@ -3975,6 +3976,7 @@ function creature(e){
  if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
  if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
+ else if(mossMotion?.draw(c,e.i,window.DumiMossMotion.pose(e,t,p.hp<=0),w)){}
  else if(machine&&e.i===8&&routeId!==31&&routeId!==34&&e.slam&&im.naturalWidth&&!reduced&&!mobileBattle&&renderTier>0)drawEmber(e,im,w,h)
  else if(machine||moss)sprite(e.i,0,0,w)
  else if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)

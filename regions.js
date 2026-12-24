@@ -453,32 +453,32 @@ const teatorMaps=[
   "tint": "#a7c572",
   "tip": "이끼의 파동 · 꽃가루 폭발 · 뿌리 강타",
   "boss": "듀모스",
-  "art": "v2/teator36/8.webp",
+  "art": "v2/teator36/renewal/8.webp",
   "mobs": [
    {
     "name": "듀모슬",
     "attack": "이끼 가루",
-    "src": "v2/teator36/2",
-    "fly": "v2/teator36/2"
+    "src": "v2/teator36/renewal/2",
+    "fly": "v2/teator36/renewal/2"
    },
    {
     "name": "듀러블",
     "attack": "갑각 강타",
-    "src": "v2/teator36/3",
-    "fly": "v2/teator36/3"
+    "src": "v2/teator36/renewal/3",
+    "fly": "v2/teator36/renewal/3"
    },
    {
     "name": "듀쏜",
     "attack": "뿔 돌진",
-    "src": "v2/teator36/4",
-    "fly": "v2/teator36/4"
+    "src": "v2/teator36/renewal/4",
+    "fly": "v2/teator36/renewal/4"
    }
   ],
   "mid": {
    "name": "듀모록",
    "attack": "이끼 뿔 강타 · 뿌리 파동",
-   "src": "v2/teator36/5",
-   "fly": "v2/teator36/5"
+   "src": "v2/teator36/renewal/5",
+   "fly": "v2/teator36/renewal/5"
   },
   "bossAttack": "이끼의 파동 · 꽃가루 폭발 · 뿌리 강타",
   "routes": [
