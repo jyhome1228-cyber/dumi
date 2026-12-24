@@ -30,6 +30,6 @@ test('renewal stays scoped to the first machine forest and retains a static fall
  assert.match(v,/if\(!painted\)sprite/);
  const r=fs.readFileSync(path.join(root,'regions.js'),'utf8');
  assert.match(r,/v2\/scrap\/renewal\/8\.webp/);
- assert.match(r,/v2\/steam\/8\.webp/);
+ assert.match(r,/v2\/steam\/renewal\/8\.webp/);
  assert.match(r,/v2\/assembly\/8\.webp/);
 });

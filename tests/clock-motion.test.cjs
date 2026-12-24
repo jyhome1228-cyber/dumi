@@ -25,7 +25,7 @@ test('animation pose follows existing machine combat state and priority',()=>{
 test('stage 34 art is scoped and other maps retain their assets and static fallback',()=>{
  const v=fs.readFileSync(path.join(root,'v2/index.html'),'utf8'),r=fs.readFileSync(path.join(root,'regions.js'),'utf8');
  assert.match(v,/routeId===34\?window\.DumiClockMotion/);
- assert.ok(r.includes('v2/clock/renewal/8.webp'));assert.ok(r.includes('v2/heart/8.webp'));assert.ok(r.includes('v2/steam/8.webp'));
+ assert.ok(r.includes('v2/clock/renewal/8.webp'));assert.ok(r.includes('v2/heart/8.webp'));assert.ok(r.includes('v2/steam/renewal/8.webp'));
  assert.ok(v.includes('else if(machine||moss)sprite(e.i,0,0,w)'));
  assert.ok(v.includes('if(!painted)sprite'));
 });

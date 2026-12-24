@@ -223,29 +223,29 @@ const dugnesPlan = {
         {
           "name": "듀브렌",
           "attack": "증기 분사",
-          "src": "v2/steam/2",
-          "fly": "v2/steam/2"
+          "src": "v2/steam/renewal/2",
+          "fly": "v2/steam/renewal/2"
         },
         {
           "name": "듀파르크",
           "attack": "압축 증기 발사",
-          "src": "v2/steam/3",
-          "fly": "v2/steam/3"
+          "src": "v2/steam/renewal/3",
+          "fly": "v2/steam/renewal/3"
         },
         {
           "name": "듀보르칸",
           "attack": "압력 폭발",
-          "src": "v2/steam/4",
-          "fly": "v2/steam/4"
+          "src": "v2/steam/renewal/4",
+          "fly": "v2/steam/renewal/4"
         }
       ],
       "mid": {
         "name": "듀브라스",
         "attack": "황소 돌진 · 고압 증기",
-        "src": "v2/steam/5",
-        "fly": "v2/steam/5"
+        "src": "v2/steam/renewal/5",
+        "fly": "v2/steam/renewal/5"
       },
-      "art": "v2/steam/8.webp",
+      "art": "v2/steam/renewal/8.webp",
       "bossAttack": "화염 분출 · 강철 주먹 · 과열 폭주",
       "routes": [
         {
