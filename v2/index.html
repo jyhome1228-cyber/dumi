@@ -571,7 +571,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=2"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../dew-motion.js?v=1"></script><script src="../frost-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=2"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=2"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../dew-motion.js?v=1"></script><script src="../frost-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -3914,7 +3914,7 @@ function displayWidth(i){
  return .8*((machine||moss)?Math.min(Math.max(base*1.10,minWidth),base*1.35,W*.40):Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42))
 }
 function creature(e){
- const w=displayWidth(e.i),im=art[e.i],forestPose=forestMotion?forestMotionAPI.pose(e,t,p.hp<=0,(routeId===2&&e.i===4&&hazards.some(o=>o.e===e&&o.kind==='trail'&&t>=o.at&&t-o.at<.26))||(routeId===6&&e.i<4&&hazards.some(o=>o.e===e&&o.shot&&t>=o.at&&t-o.at<.22))):null,seaPose=seaMotion?window.DumiSeaMotion.pose(e,t,p.hp<=0):null,h=forestMotion?.height(e.i,forestPose,w)??seaMotion?.height(e.i,seaPose,w)??(im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w)
+ const w=displayWidth(e.i),im=art[e.i],forestPose=forestMotion?forestMotionAPI.pose(e,t,p.hp<=0,(routeId===2&&e.i===4&&hazards.some(o=>o.e===e&&o.kind==='trail'&&t>=o.at&&t-o.at<.26))||(routeId===6&&e.i<4&&hazards.some(o=>o.e===e&&o.shot&&t>=o.at&&t-o.at<.22))):null,seaPose=seaMotion?window.DumiSeaMotion.pose(e,t,p.hp<=0):null,lavaPose=lavaMotion?window.DumiLavaMotion.pose(e,t,p.hp<=0):null,h=forestMotion?.height(e.i,forestPose,w)??seaMotion?.height(e.i,seaPose,w)??lavaMotion?.height(e.i,lavaPose,w)??(im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w)
  const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.slam?clamp(1-(e.slam-t)/.92,0,1):0
  const kick=Math.max(0,(e.hit-t)/.14),strike=Math.max(0,((e.impact||0)-t)/.35)
  let tilt=0,stretch=1,lift=e.lift||0
@@ -4032,22 +4032,22 @@ function creature(e){
   if(forestMotion?.ready(e.i,forestPose)){tilt=clamp(tilt,-.06,.06);stretch=clamp(stretch,.94,1.06)}
   if(reduced){tilt=0;stretch=1}
  }
- const frostPoseReady=routeId===6&&forestMotion?.ready(e.i,forestPose),seaPoseReady=seaMotion?.ready(e.i,seaPose);
+ const frostPoseReady=routeId===6&&forestMotion?.ready(e.i,forestPose),seaPoseReady=seaMotion?.ready(e.i,seaPose),lavaPoseReady=lavaMotion?.ready(e.i,lavaPose);
  if(frostPoseReady){
   lift=Math.max(0,e.lift||0);
   if(e.i===4&&e.rush>t&&e.wind<=t)lift=7;
   tilt=reduced?0:clamp(tilt,-.055,.055);stretch=reduced?1:clamp(stretch,.94,1.06);
  }
- if(seaPoseReady){tilt=reduced?0:clamp(tilt,-.065,.065);stretch=reduced?1:clamp(stretch,.94,1.06);}
+ if(seaPoseReady||lavaPoseReady){tilt=reduced?0:clamp(tilt,-.065,.065);stretch=reduced?1:clamp(stretch,.94,1.06);}
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
  const pad=moss||earlyForest?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(earlyForest||frostPoseReady||seaPoseReady||machine||moss||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ c.save();c.translate(e.x,y+(earlyForest||frostPoseReady||seaPoseReady||lavaPoseReady||machine||moss||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(machine||moss){
   // Transform from the visible foot, not from the center of the sprite.
   if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
   if(moss)c.translate(0,h*(mossFeet[routeId-36][e.i===8?4:e.i-2]||0));else c.translate(0,h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0));
- }else if((earlyForest||frostPoseReady||seaPoseReady)&&!reduced){
+ }else if((earlyForest||frostPoseReady||seaPoseReady||lavaPoseReady)&&!reduced){
   stretch=Math.max(.8,stretch-.07*kick-.07*strike);
   c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch);
  }else if(!reduced){
@@ -4055,13 +4055,13 @@ function creature(e){
   stretch-=.10*kick+.10*strike
   c.scale(1/Math.sqrt(stretch),stretch)
  }
- c.globalAlpha=forestMotion?.ready(e.i,forestPose)||seaPoseReady?1:kick?.75:1
+ c.globalAlpha=forestMotion?.ready(e.i,forestPose)||seaPoseReady||lavaPoseReady?1:kick?.75:1
  if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
  if(forestMotion?.draw(c,e.i,forestPose,w)){}
  else if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
  else if(mossMotion?.draw(c,e.i,window.DumiMossMotion.pose(e,t,p.hp<=0),w)){}
- else if(lavaMotion?.draw(c,e.i,window.DumiLavaMotion.pose(e,t,p.hp<=0),w)){}
+ else if(lavaMotion?.draw(c,e.i,lavaPose,w)){}
  else if(clockMotion?.draw(c,e.i,window.DumiClockMotion.pose(e,t,p.hp<=0),w)){}
  else if(steamMotion?.draw(c,e.i,window.DumiSteamMotion.pose(e,t,p.hp<=0),w)){}
  else if(seaMotion?.draw(c,e.i,seaPose,w)){}
@@ -4119,7 +4119,7 @@ function creature(e){
   }
  }
  plates.push([e,y])
- const top=y-h+(forestMotion?.ready(e.i,forestPose)||seaPoseReady?0:earlyForest?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
+ const top=y-h+(forestMotion?.ready(e.i,forestPose)||seaPoseReady||lavaPoseReady?0:earlyForest?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
  if(e.i<5){
  let yBar=top
  const gap=mobileBattle?Math.max(13,Math.ceil(7*H/Math.max(1,canvas.clientHeight))+5):13
