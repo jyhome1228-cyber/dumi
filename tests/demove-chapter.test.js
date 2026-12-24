@@ -7,8 +7,8 @@ const context=vm.createContext({DumiRecords:R,window:{},console});
 const {D,M}=vm.runInContext(code+'\n;({D:DumiDemove,M:VillageMissions})',context);
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const r=R.read(storage);
-assert.equal(D.maps.length,6);assert.equal(D.maps.flat().length,24);
-assert.equal(new Set(D.maps.flat()).size,24);assert.equal(D.quests.length,12);
+assert.equal(D.maps.slice(0,6).length,6);assert.equal(D.maps.slice(0,6).flat().length,24);
+assert.equal(new Set(D.maps.slice(0,6).flat()).size,24);assert.equal(D.quests.length,12);
 assert.ok(D.quests.every(q=>q[2].length>20&&q[3].length>20));
 assert.ok(M.ensureFirst(r,storage));assert.equal(r.firstForestQuest,'chapter1');
 function finish(n,part,result='cleared'){
@@ -30,7 +30,7 @@ for(let n=0;n<6;n++){
  }
  assert.equal(R.stageCleared(r,n),true);
 }
-assert.equal(i,12);assert.equal(r.villageMissions.demoveIndex,12);assert.equal(M.list(r).filter(x=>x.chapter).length,0);
+assert.equal(i,12);assert.equal(r.villageMissions.demoveIndex,12);assert.equal(M.list(r).find(x=>x.chapter).id,'delmelve:0');
 const saved=R.read(storage);assert.equal(saved.villageMissions.demoveIndex,12);assert.equal(Object.keys(saved.demoveTimes).length,24);
 const migrated=R.read({getItem:()=>null});migrated.stageTimes={0:12};assert.equal(D.available(migrated,0,4),true);assert.equal(D.available(migrated,1,1),true);
 const child=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');

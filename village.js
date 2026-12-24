@@ -263,7 +263,12 @@ const DumiDemove=(()=>{
  ['물방울 오솔길','안개 낀 연못','거울빛 습지','이슬의 샘'],
  ['낙엽 산책로','황금빛 언덕','거꾸로 흐르는 숲길','황금빛 성소'],
  ['저녁빛 들판','붉은 꽃길','끝없는 노을길','노을의 제단'],
- ['은빛 오솔길','별꽃 정원','사라진 별자리','달빛의 성역']
+ ['은빛 오솔길','별꽃 정원','사라진 별자리','달빛의 성역'],
+ ['첫눈의 고갯길','서리바람 능선','얼어붙은 발자국','빙결의 정상'],
+ ['물빛 해안','해류의 골목','거꾸로 흐르는 심해','심해의 왕좌'],
+ ['잿빛 오솔길','불씨의 고개','불에 남은 문자','화염의 심장'],
+ ['바람의 다리','떠도는 구름길','길을 잃은 하늘','천공의 왕좌'],
+ ['별가루 들판','은하의 회랑','비어 있는 별자리','별빛의 중심']
  ];
  const quests=[
  [0,'도착하지 못한 편지','어제 배달한 편지가 오늘 아침 가방에 다시 들어 있었어. 새싹의 오솔길에서 배달 표식을 찾아 줄래?','편지에 내일 날짜가 적혀 있네! 이끼빛 산책로를 지나 고목의 그늘까지 살펴보자.'],
@@ -278,6 +283,18 @@ const DumiDemove=(()=>{
  [1,'끝나지 않는 노을','햇빛이 멈추면서 꽃도 시들지 못하고 있어. 끝없는 노을길에서 이상 현상을 확인해 줘.','노을빛에 가려진 작은 틈이 보이는구나. 노을의 제단에서 듀아리아에게 그 사실을 전해 줘.'],
  [3,'별이 사라진 밤','별자리에서 별 하나가 빠졌어. 은빛 오솔길에서 이전과 달라진 별빛을 기록해 주렴.','사라진 별은 고목의 빛과 이어진 자리였어. 이제 마지막 기록을 찾아야 해.'],
  [3,'숲이 잊어버린 하루','사라진 별자리까지 가서 숲의 기억을 확인해 줘. 모든 단서가 같은 하루를 가리키고 있단다.','태초의 고목이 빛을 잃으며 하루가 반복되고 있었구나. 달빛의 성역에서 듀루나리스와 만나 더멜브로 향할 준비를 하렴.']
+ ];
+ const delmelveQuests=[
+ [2,'눈 위에 남은 두 사람','달빛의 성역에서 가져온 조각을 보니 눈꽃 모양이 새겨져 있더군. 첫눈의 고갯길에서 같은 표식을 찾아 줘.','눈 위에 발자국이 두 줄인데, 둘 다 네 발자국과 같군. 서리바람 능선 너머에 답이 있을지도 몰라.'],
+ [3,'얼음 속의 하루','한 줄은 오늘의 것이고 다른 한 줄은 숲이 잊었던 하루의 것이야. 얼어붙은 발자국이 끝나는 곳을 조사해 주렴.','얼음 속에 오래된 파도의 모습이 남아 있구나. 빙결의 정상에서 설산의 수호자를 만나 저 파도가 어디로 향하는지 알아보렴.'],
+ [0,'밀려오지 않는 파도','설산에서 발견한 파도가 물빛 심해를 가리키고 있어! 물빛 해안에선 바닷물이 밀려오지도 물러가지도 않는대. 확인해 줄래?','물가에 떠 있던 배달 표식이 물속으로 빨려 들어갔어. 해류의 골목에서 그 흐름을 따라가 보자.'],
+ [1,'바다에 잠긴 빛','차가운 바닷물 속에서 따뜻한 기운이 느껴진단다. 거꾸로 흐르는 심해에 남은 흔적을 찾아 줘.','바다에서 나와야 할 열기가 물속에 갇혀 있었구나. 심해의 왕좌에서 수호자를 만나 그 흐름을 되돌릴 방법을 알아봐.'],
+ [1,'식지 않는 불씨','심해의 따뜻한 기운이 불꽃의 협곡으로 이어져. 잿빛 오솔길의 불씨는 시간이 지나도 식지 않는다더구나. 살펴봐 줄래?','불씨 아래에서 타지 않는 돌이 발견됐구나. 돌에 새겨진 문자를 읽으려면 협곡 안쪽으로 가야겠어.'],
+ [3,'재가 되지 않는 기록','돌에 새겨진 문자가 오래된 하늘 지도와 닮았어. 불에 남은 문자에서 지도의 나머지 부분을 확인해 주렴.','문장은 길을 잃은 별빛을 하늘로 돌려보내라고 말하고 있군. 화염의 심장에서 수호자를 만나 지도가 가리키는 길을 찾아 봐.'],
+ [0,'바람이 데려간 편지','협곡의 지도가 가리킨 곳은 구름 위야! 바람의 다리에 보낸 편지들이 땅으로 돌아오질 않아. 대신 찾아 줄래?','편지들이 같은 구름을 계속 돌고 있었어. 떠도는 구름길을 지나면 그 바람을 되돌릴 수 있을 거야.'],
+ [2,'길을 잃은 하늘','하늘 지도에 없던 길이 나타났더군. 길을 잃은 하늘에서 그 길의 끝을 찾아 줘. 이번만큼은 어떤 보물보다 귀한 정보야.','지도 위의 길이 별빛의 성역으로 이어지는군. 천공의 왕좌에서 수호자를 만나 마지막 통로를 확인해 보자.'],
+ [0,'별이 보낸 답장','별빛의 성역에서 내 이름이 적힌 편지가 도착했어. 보낸 날짜가 더뮤브에서 발견한 그날과 같아. 별가루 들판을 확인해 줄래?','편지의 발신인은 아무도 아니었어. 사라진 별자리가 우리에게 길을 알려주고 있었던 거야.'],
+ [3,'아직 끝나지 않은 기억','눈과 파도, 불과 바람의 단서가 하나의 빈자리를 가리키고 있구나. 비어 있는 별자리에서 마지막 기록을 찾아 주렴.','별빛은 사라진 게 아니라 다른 땅으로 흘러간 것이었어. 별빛의 중심에서 마지막 수호자를 만나렴. 그 너머, 테라리아에서 잊힌 기억의 근원을 찾을 수 있을 거야.']
  ];
  const counts=[15,20,25,30],scales=[1,1,1.25,1.3];
  const key=(n,p)=>n+'-'+p;
@@ -294,7 +311,7 @@ const DumiDemove=(()=>{
  function next(r,n){return [1,2,3,4].find(p=>!cleared(r,n,p))||4}
  function target(r,n,p){return [1,2,3,4].find(v=>v<=p&&!cleared(r,n,v))||p}
  const code=(n,p)=>(n+1)+'-'+p;
- return {maps,quests,counts,scales,name,route,part,best,cleared,available,next,target,code};
+ return {maps,quests,delmelveQuests,counts,scales,name,route,part,best,cleared,available,next,target,code};
 })();
 
 const VillageMissions=(()=>{
@@ -360,8 +377,11 @@ const VillageMissions=(()=>{
   }else if((q.demoveIndex||0)<12){
    const i=Math.max(0,Math.min(11,Math.floor(q.demoveIndex||0))),n=Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.quests[i]
    rows.push({id:'demove:'+i,chapter:true,owner,stage:n,part,tag:'CHAPTER 01 · '+(i+1)+'/12',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.demoveActive===true,bp:i===0?100:150,items:supplies(gear()?.forStage(n),1,1)})
-  }else if(q.index<Math.min(60,level)*2&&DumiDemove.cleared(r,5,4)){
-   if(q.index<10){q.index=10;q.active=false;q.count=0;delete q.legacyStoryIndex}
+  }else if((q.delmelveIndex||0)<10&&DumiDemove.cleared(r,5,4)){
+   const i=Math.max(0,Math.min(9,Math.floor(q.delmelveIndex||0))),n=6+Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.delmelveQuests[i]
+   rows.push({id:'delmelve:'+i,chapter:2,owner,stage:n,part,tag:'CHAPTER 02 · '+(i+1)+'/10',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.delmelveActive===true,bp:150,items:supplies(gear()?.forStage(n),1,1)})
+  }else if((q.delmelveIndex||0)>=10&&DumiDemove.cleared(r,10,4)&&q.index<Math.min(60,level)*2){
+   if(q.index<20){q.index=20;q.active=false;q.count=0;delete q.legacyStoryIndex}
    const lv=1+Math.floor(q.index/2),legacy=q.legacyStoryIndex===q.index,stage=storyStage(q.index,legacy),[map,npc,line]=stories[stage-1]
    const second=q.index%2,owner=second?(names.indexOf(npc)+1)%4:names.indexOf(npc)
    const difficulty=second&&lv%5===0?(lv%10?'hero':'legend'):null,goal=second?1:(legacy||lv>40)?2:1
@@ -401,7 +421,7 @@ const VillageMissions=(()=>{
   if(!row||row.paid)return false
   const copy={...r,villageMissions:JSON.parse(JSON.stringify(r.villageMissions))}
   const q=copy.villageMissions
-  if(!row.active){if(row.chapter)q.demoveActive=true;else q.active=true}
+  if(!row.active){if(row.chapter===2)q.delmelveActive=true;else if(row.chapter)q.demoveActive=true;else q.active=true}
   else{
    if(row.count<row.goal)return false
    if(id==='firstForest'){
@@ -411,6 +431,7 @@ const VillageMissions=(()=>{
     DumiRecords.addItem(copy,'rareGem1',1)
 
    }
+   else if(row.chapter===2){q.delmelveIndex=(q.delmelveIndex||0)+1;q.delmelveActive=false}
    else if(row.chapter){q.demoveIndex=(q.demoveIndex||0)+1;q.demoveActive=false}
    else if(row.guide)q.growthClaims|=1<<Number(id.split(':')[1])
    else if(row.p)q[id.startsWith('week')?'week':'day'].claimed|=row.bit
@@ -1097,7 +1118,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
    const guide=rows.find(x=>x.guide),next=starter?null:rows.find(x=>x.chapter)||guide||rows.find(x=>x.stage!=null);
-   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}
+   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}
    journal.textContent='미션'+(pending>0?' · 보상 '+pending:'')
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows,i);
