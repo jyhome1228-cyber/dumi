@@ -46,12 +46,12 @@ const specs=[
 ['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
 ['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
 ];
-const released=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]), pilotIds=new Set(), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const released=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]), pilotIds=new Set(), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
 const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
  released:released.has(id),
- assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=18)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=18)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=18)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=19)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=19)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=19)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -193,6 +193,15 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
    for(let i=0;i<(mobile?8:22);i++){
     const span=W+80,x=((i*197+t*(74+i%4*18)-cam*.29)%span+span)%span-40,y=H*(.23+.73*((i*.618)%1))+Math.sin(t*.75+i)*10,len=7+i%5*4;
     c.globalAlpha=.14+.28*(.5+.5*Math.sin(t*.8+i));c.strokeStyle=i%4===0?'#e5d6b0':'#d0e2e7';c.lineWidth=.8+i%3*.24;c.beginPath();c.moveTo(x,y);c.lineTo(x+len,y-2-i%3);c.stroke();
+   }c.restore();return;
+  }
+  if(spec.id===19){
+   if(boss){const g=c.createRadialGradient(W*.65,H*.25,0,W*.65,H*.25,Math.max(W,H)*.75);g.addColorStop(0,'#fff2c63b');g.addColorStop(1,'#b6d2e814');c.fillStyle=g;c.fillRect(0,0,W,H)}
+   if(reduced)return;
+   c.save();
+   for(let i=0;i<(mobile?7:20);i++){
+    const u=(i*.618+t*(.009+i%4*.003))%1,x=((i*203-cam*.18+t*(1+i%3))%W+W)%W+Math.sin(t*.38+i)*8,y=H*(.08+.78*u),r=.8+i%3*.6;
+    c.globalAlpha=.22+.55*(.5+.5*Math.sin(t*.7+i));c.fillStyle=i%4===0?'#ffedbf':'#fffdf0';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
    }c.restore();return;
   }
   if(boss){
