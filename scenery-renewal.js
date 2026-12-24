@@ -46,12 +46,12 @@ const specs=[
 ['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
 ['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
 ];
-const released=new Set([0,1,2,3,4,5,6,7,8]), pilotIds=new Set(), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const released=new Set([0,1,2,3,4,5,6,7,8,9]), pilotIds=new Set(), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
 const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
  released:released.has(id),
- assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=8)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=8)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=8)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=9)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=9)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=9)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -95,6 +95,19 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
     const u=(i*.618+t*(.027+i%4*.006))%1,x=((i*181-cam*.29+t*(4+i%5)+W*100)%W+W)%W+Math.sin(t*.8+i)*11,y=H*(1-u);
     const r=.85+i%3*.55; c.globalAlpha=(.35+.55*Math.sin(Math.PI*u))*(.85+.15*Math.sin(t*2+i));c.fillStyle=i%5===0?'#ffda87':i%3===0?'#ffac56':'#e96e3e';c.beginPath();c.ellipse(x,y,r,r*1.5,.2,0,Math.PI*2);c.fill();
    }c.restore();return;
+  }
+  if(spec.id===9){
+   if(boss){const g=c.createRadialGradient(W*.72,H*.32,0,W*.72,H*.32,Math.max(W,H)*.72);g.addColorStop(0,'#fff5c938');g.addColorStop(1,'#8fbfee12');c.fillStyle=g;c.fillRect(0,0,W,H)}
+   if(reduced)return;
+   c.save();
+   for(let i=0;i<(mobile?3:6);i++){
+    const r=Math.max(44,Math.min(110,W*.13))*(.8+i%3*.18),span=W+r*4;
+    const x=((i*span*.618+t*(10+i%3*4)-cam*.14)%span+span)%span-r*2,y=H*(.45+(i%4)*.104)+Math.sin(t*.18+i)*8;
+    c.save();c.translate(x,y);c.scale(1,.32);
+    const mist=c.createRadialGradient(0,0,0,0,0,r);mist.addColorStop(0,'#fffdf049');mist.addColorStop(.44,'#eaf5ff24');mist.addColorStop(1,'#eaf5ff00');
+    c.fillStyle=mist;c.fillRect(-r,-r,r*2,r*2);c.restore();
+   }
+   c.restore();return;
   }
   if(boss){
    const g=c.createRadialGradient(W*.72,H*.46,1,W*.72,H*.46,Math.max(W,H)*.7);
