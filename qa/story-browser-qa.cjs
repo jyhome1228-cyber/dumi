@@ -20,7 +20,7 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
    const art=page.locator('.scene .sky');
    await art.waitFor({state:'visible'});
    const result=await art.evaluate(async img=>{await img.decode();return {src:img.getAttribute('src'),w:img.naturalWidth,h:img.naturalHeight}});
-   assert.match(result.src,[/forest-town-hd\.webp/,/starlight-town-hd\.webp/,/canopy-hd\.webp/][town]);
+   assert.match(result.src,[/forest-town-hd\.webp/,/starlight-town-hd\.webp/,/guardian-town-hd\.webp/][town]);
    assert.equal(result.w,3*result.h);
   };
   await assertScenery(0);

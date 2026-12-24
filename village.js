@@ -744,7 +744,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view{touch-action:none;background:#234f34 var(--street-background,url('assets/village/canopy.webp?v=sideview1')) center/cover no-repeat}.scene{inset:auto;top:0;left:0;will-change:transform}
  .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:none}
  .view[data-town="1"] .sky[data-fallback="canopy"]{filter:hue-rotate(28deg) saturate(.82) brightness(.78)}
- .view[data-town="2"] .sky{filter:hue-rotate(-32deg) saturate(.88) brightness(.9)}
+ .view[data-town="2"] .sky[data-fallback="canopy"]{filter:hue-rotate(-32deg) saturate(.88) brightness(.9)}
+ .view[data-town="2"] .sky[data-scenery="guardian"]:not([data-fallback="canopy"]){transform:scaleY(1.035);transform-origin:top}
  .townRoutes{display:grid;gap:10px;margin-top:10px}
  .townRoutes button{text-align:left;white-space:normal;display:grid;gap:5px;padding:12px 14px}
  .townRoutes button small{font-size:12px;color:#e3d9b6;white-space:normal}
@@ -1132,19 +1133,19 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  const bg=q('.sky');
  bg.style.visibility='hidden';
  bg.onload=()=>{bg.style.visibility='visible'};
- // Each completed outpost uses its own 3:1 painting. The final town keeps
- // the original canopy until its individual art is ready.
+ // All three outposts have their own 3:1 paintings, with the original
+ // canopy retained only as an emergency fallback.
  function loadTownScenery(id){
-  const key=id===0?'forest':id===1?'starlight':'canopy',custom=key!=='canopy';
+  const key=['forest','starlight','guardian'][id]||'forest';
   if(bg.dataset.scenery===key)return;
   bg.dataset.scenery=key;
   delete bg.dataset.fallback;
   const standard='assets/village/canopy.webp?v=sideview1';
-  const small=custom?'assets/village/'+key+'-town.webp?v='+key+'1':standard;
-  const high=custom?'assets/village/'+key+'-town-hd.webp?v='+key+'1':'assets/village/canopy-hd.webp?v=sideview1';
+  const small='assets/village/'+key+'-town.webp?v='+key+'1';
+  const high='assets/village/'+key+'-town-hd.webp?v='+key+'1';
   q('.view').style.setProperty('--street-background','url("'+small+'")');
   bg.style.visibility='hidden';
-  const fallbacks=custom?[small,standard]:[small];
+  const fallbacks=[small,standard];
   bg.onerror=()=>{
    if(fallbacks.length){
     const path=fallbacks.shift();
