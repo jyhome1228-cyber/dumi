@@ -542,11 +542,11 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='economySeason2',requested=params.get('forest'),compatible=new Set(['economySeason1','seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
+ const revision='demoveChapter1',requested=params.get('forest'),compatible=new Set(['economySeason1','seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
- window.__dumiForestRoute=Number(params.get('stage')??0);
+ window.__dumiForestRoute=Number(params.get('stage')??0);window.__dumiForestPart=Number(params.get('part')||0);
  let phase='forest-shell';
  function signal(next){
   phase=next;window.__dumiForestStage=next;
@@ -601,6 +601,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
 const huntOnly=linked&&!endless&&params.get('hunt')==='1'
 const routeId=Number(params.get('stage')??0);
+const demovePart=linked&&!endless&&routeId<6&&/^[1-4]$/.test(params.get('part')||'')?Number(params.get('part')):0;
 const earlyForest=routeId>=0&&routeId<=2;
 if(!Number.isInteger(routeId)||routeId<0||routeId>40||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35,moss=routeId>=36&&routeId<=40;let zoneBG;if(zone)params.set('stage',String(zone.base))
@@ -678,7 +679,7 @@ onresize=()=>{if(ready)pendingRenderResize=true;else resize()};resize()
 const heroLv=Math.floor(stat('lv',60))||1,form=heroLv>=60?3:heroLv>=40?2:heroLv>=20?1:0
 const locationBar=$('nav article'),mapLabel=params.get('mapName')||locationBar.firstChild.textContent
 const levelTag=document.createElement('small'),mapTag=document.createElement('b')
-levelTag.textContent='스테이지 '+String(routeId).padStart(2,'0')
+levelTag.textContent='스테이지 '+(demovePart?(routeId+1)+'-'+demovePart:String(routeId).padStart(2,'0'))
 const grade=document.createElement('strong')
 grade.textContent=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[difficulty]||'노멀'
 grade.dataset.run=difficulty
@@ -738,17 +739,19 @@ function dungeonMobHP(i,stageScale,grade,route){
  const extra=grade==='legend'?.8:grade==='hero'?.3:0
  return Math.max(1,Math.round(tier*stageScale*multiplier*(1+weight*extra)))
 }
-function spawn(x,f,i){const hp=i===8?(stat("bossHP",1000000)||forestFinalHP(routeId,difficulty)):i===5?forestMidHP(routeId,difficulty):dungeonMobHP(i,mapScale,difficulty,routeId);foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
+function spawn(x,f,i){const hp=i===8?(stat("bossHP",1000000)||forestFinalHP(routeId,difficulty)):i===5?forestMidHP(routeId,difficulty):Math.round(dungeonMobHP(i,mapScale,difficulty,routeId)*(demovePart===3?1.25:demovePart===4?1.3:1));foes.push({x,start:x,y:f[2],f,i,hp,max:hp,dir:-1,hit:0,next:0})}
 for(let j=0;j<4;j++){
- let a=j*1250,b=moon?[a+265,a+962,407]:sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=moon?[a+728,a+1238,225]:sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];if(machine){const m=routeId-31;b[0]+=m*14;b[1]-=m*13;d[0]-=m*22;d[2]+=(m%2?-1:1)*12}if(zone){b[2]+=((routeId+j)%5-2)*9;d[2]+=((routeId*3+j)%5-2)*11}floors.push(b,d)
+ let a=j*1250,b=moon?[a+265,a+962,407]:sunset?[a+242,a+925,415]:gold?[a+265,a+940,397]:dew?[a+250,a+930,410]:bloom?[a+305,a+955,426]:[a+270,a+925,411],d=moon?[a+728,a+1238,225]:sunset?[a+675,a+1230,229]:gold?[a+710,a+1240,220]:dew?[a+680,a+1220,232]:bloom?[a+745,a+1230,255]:[a+660,a+1260,242];if(demovePart>1){b[2]+=[0,0,18,-15,10][demovePart]*(j%2?1:-1);d[2]+=[0,0,-8,12,-10][demovePart]*(j%2?1:-1)}if(machine){const m=routeId-31;b[0]+=m*14;b[1]-=m*13;d[0]-=m*22;d[2]+=(m%2?-1:1)*12}if(zone){b[2]+=((routeId+j)%5-2)*9;d[2]+=((routeId*3+j)%5-2)*11}floors.push(b,d)
  if(j<3&&j!==1){let link=[a+1050,a+1410,397];floors.push(link);spawn(a+1190,link,2)}
  spawn(a+390,b,2);spawn(a+610,b,3);spawn(a+820,b,4)
  spawn(a+780,d,3);spawn(a+1050,d,4)
  spawn(a+(routeId===10&&j===0?495:360),floors[0],3);spawn(a+(routeId===10&&j===0?665:590),floors[0],2);spawn(a+815,floors[0],4)
  if(j!==1)spawn(a+1080,floors[0],bloom?4:3)
 }
-const arena=[5000,L,584];if(!huntOnly)spawn(2630,[2220,2900,584],5);const mid=huntOnly?{hp:0,x:-9999}:foes.at(-1)
-if(!huntOnly)spawn(5560,arena,8);const finalBoss=huntOnly?{hp:1,max:1,x:-9999}:foes.at(-1);let spores=[]
+if(demovePart){const count=[15,20,25,30][demovePart-1],old=foes.slice();foes.splice(0,foes.length,...Array.from({length:count},(_,i)=>old[Math.floor(i*old.length/count)]));}
+const arena=[5000,L,584],hasMid=demovePart?demovePart===2||demovePart===4:!huntOnly,hasFinal=demovePart?demovePart===4:!huntOnly;
+if(hasMid)spawn(2630,[2220,2900,584],5);const mid=hasMid?foes.at(-1):{hp:0,x:-9999}
+if(hasFinal)spawn(5560,arena,8);const finalBoss=hasFinal?foes.at(-1):{hp:1,max:1,x:-9999};let spores=[]
 const huntGoal=foes.length;
 if(huntOnly)mapTag.textContent='사냥 0 / '+huntGoal;
 let reviveAt=0,healFree=0,freeCrystals=0
@@ -843,13 +846,13 @@ function afterBattle(){
  clearTitle.style.pointerEvents='none'
  setTimeout(()=>clearTitle.remove(),1550)
  const b=exitButton=document.createElement('button')
- b.type='button';b.textContent='던전 종료하기'
+ b.type='button';b.textContent='모험 종료하기'
  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:105;background:linear-gradient(#fff1ae,#efb648);color:#19382c;font:bold clamp(13px,2vw,17px) system-ui;border:2px solid #fff1ba;border-radius:12px;padding:11px 21px;white-space:nowrap;box-shadow:0 4px 18px #04182480;touch-action:manipulation'
  b.onclick=()=>{
   const n=loot.filter(o=>o.gem!=null||o.prize!=null||o.scroll).length
   if(n&&performance.now()>=asked){
    asked=performance.now()+4200;b.textContent='남은 전리품 '+n+'개 · 그래도 종료'
-   setTimeout(()=>{if(performance.now()>=asked)b.textContent='던전 종료하기'},4250);return
+   setTimeout(()=>{if(performance.now()>=asked)b.textContent='모험 종료하기'},4250);return
   }
   b.disabled=true;finish()
  }
@@ -1000,7 +1003,7 @@ function remainingFoes(foes){return foes.reduce((n,e)=>n+(e.hp>0?1:0),0)}
 function allFoesDefeated(foes,endless=false){return !endless&&foes.length>0&&remainingFoes(foes)===0}
 let clearSlowUntil=0,clearedAt=null
 function dungeonComplete(){
- return !endless&&!visit&&(clearedAt!==null||(huntOnly?allFoesDefeated(foes):finalBoss.hp<=0))
+ return !endless&&!visit&&(clearedAt!==null||(huntOnly||demovePart?allFoesDefeated(foes):finalBoss.hp<=0))
 }
 function markDungeonClear(){
  if(clearedAt===null&&dungeonComplete()){clearedAt=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)clearSlowUntil=performance.now()+430}
@@ -1013,8 +1016,8 @@ function showAdventureClear(lost=false){
  box.id='adventureClear'
  box.setAttribute('role','status')
  box.innerHTML='<div class="title"><b></b><h1>CLEAR!</h1><span></span></div>'
- box.querySelector('b').textContent='스테이지 '+String(routeId).padStart(2,'0')
- box.querySelector('span').textContent=!lost&&!huntOnly&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
+ box.querySelector('b').textContent='스테이지 '+(demovePart?(routeId+1)+'-'+demovePart:String(routeId).padStart(2,'0'))
+ box.querySelector('span').textContent=!lost&&!huntOnly&&!demovePart&&remainingFoes(foes)>0?'보스 격파! 더 사냥하거나 지금 종료해도 돼요.':mapLabel+' · '+grade.textContent
  if(lost){
   box.className='lost'
   box.querySelector('h1').textContent='FAILED';box.querySelector('span').textContent=mapLabel
@@ -1094,7 +1097,7 @@ const bossRules=({
 function incomingFrom(source,points){
  if(endless)return Math.max(1,Math.round(points*power-def));
  const kind=source?.i??2
- if(visit||source?.visit||routeId<=10)return forestIncomingDamage(points,difficulty,def,routeId,kind,maxHP)
+ if(visit||source?.visit||routeId<=10)return forestIncomingDamage(points*(kind<5&&demovePart===3?1.15:kind<5&&demovePart===4?1.2:1),difficulty,def,routeId,kind,maxHP)
  const progress=Math.min(1,(routeId-10)/30)
  const missing=Math.min(12,Math.max(0,DumiRecords.stageRequirement(routeId)-heroLv))
  const boss=kind>=5,final=kind===8
@@ -1170,7 +1173,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  logBattleReward(rewardBP,count+1)
  if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
  markDungeonClear()
- e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='클리어 · 남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='클리어 · 남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,demovePart===2?'중간 보스 격파 · 남은 필드몬스터를 처치하세요':ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -2647,11 +2650,11 @@ function receiveHit(amount){
  if(p.hp<=0&&(!visit||sanctuary))protectFromDefeat()
 }
 let scorePhase='field';
-function updateScore(){if(huntOnly)return;
+function updateScore(){if(huntOnly&&demovePart!==2)return;
  if(!linked||endless)return
  let next=scorePhase
  if(mid.hp>0){if(p.x>=2190||Math.abs(mid.x-p.x)<580||mid.hp<mid.max)next='mid'}
- else if(finalBoss.hp<=0)next='field'
+ else if(!hasFinal||finalBoss.hp<=0)next='field'
  else if(finalBoss.hp<=finalBoss.max*.30)next='danger'
  else if(p.x>=4850||Math.abs(finalBoss.x-p.x)<720||finalBoss.hp<finalBoss.max||scorePhase==='boss')next='boss'
  else next='field'
@@ -4659,7 +4662,7 @@ function updateHud(){
  const gathering=sanctuary&&visit&&!visit.awake
  if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
- const active=visit?!hiddenScene&&!visit.elderClear:!huntOnly&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=visit?!hiddenScene&&!visit.elderClear:(!huntOnly||demovePart===2)&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const skill=e.guard>t?'껍질 방어':!e.slam?'':machine?e.title:bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
