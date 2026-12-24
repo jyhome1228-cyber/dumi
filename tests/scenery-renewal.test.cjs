@@ -2,13 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {maps,create,enabled}=require('../scenery-renewal.js');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-test('41 unique maps, nine priority maps, first seven scenery maps released',()=>{
+test('41 unique maps, nine priority maps, first eight scenery maps released',()=>{
  assert.equal(maps.length,41);assert.equal(new Set(maps.map(m=>m.name)).size,41);
  assert.deepEqual(maps.map(m=>m.id),Array.from({length:41},(_,i)=>i));
  assert.equal(maps.filter(m=>m.priority).length,9);
  assert.deepEqual(maps.filter(m=>m.assets).map(m=>m.id),[0,1,2,3,4,5,6,7]);
- assert.equal(enabled(0,null),true);assert.equal(enabled(0,'0'),false);assert.equal(enabled(7,null),false);assert.equal(enabled(7,'1'),true);assert.equal(enabled(1,'1'),true);assert.equal(enabled(1,null),true);assert.equal(enabled(1,'0'),false);assert.equal(enabled(2,null),true);assert.equal(enabled(2,'0'),false);assert.equal(enabled(3,null),true);assert.equal(enabled(3,'0'),false);assert.equal(enabled(4,null),true);assert.equal(enabled(4,'0'),false);assert.equal(enabled(5,null),true);assert.equal(enabled(5,'0'),false);assert.equal(enabled(6,null),true);assert.equal(enabled(6,'0'),false);
- for(const id of [0,1,2,3,4,5,6])for(const p of Object.values(maps[id].assets))assert.ok(fs.statSync(path.join(root,p)).size>0);
+ assert.equal(enabled(0,null),true);assert.equal(enabled(0,'0'),false);assert.equal(enabled(7,null),true);assert.equal(enabled(7,'1'),true);assert.equal(enabled(7,'0'),false);assert.equal(enabled(1,'1'),true);assert.equal(enabled(1,null),true);assert.equal(enabled(1,'0'),false);assert.equal(enabled(2,null),true);assert.equal(enabled(2,'0'),false);assert.equal(enabled(3,null),true);assert.equal(enabled(3,'0'),false);assert.equal(enabled(4,null),true);assert.equal(enabled(4,'0'),false);assert.equal(enabled(5,null),true);assert.equal(enabled(5,'0'),false);assert.equal(enabled(6,null),true);assert.equal(enabled(6,'0'),false);
+ for(const id of [0,1,2,3,4,5,6,7])for(const p of Object.values(maps[id].assets))assert.ok(fs.statSync(path.join(root,p)).size>0);
 });
 test('loading & geometry remain stable',async()=>{
  class FakeImage{constructor(){this.complete=true;this.naturalWidth=1600;this.naturalHeight=179}}
