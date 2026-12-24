@@ -12,7 +12,7 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#accountGuest').click({timeout:20000});await page.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
 
   await page.evaluate(()=>openRouteAtlas(0,'normal'));
-  const route=page.locator('button[data-route="hunt"]');if(await route.getAttribute('aria-pressed')!=='true')await route.click();
+  const route=page.locator('button[data-route="part1"]');if(await route.getAttribute('aria-pressed')!=='true')await route.click();
   await page.evaluate(kind=>{window.__qaRandom=Math.random;Math.random=()=>kind==='elder'?.05:.15},kind);await page.locator('#atlasGo').click();
   await page.waitForFunction(()=>!!document.querySelector('dialog iframe[src*="v2/index.html"]'),null,{timeout:15000});let f;
   for(let j=0;j<80;j++){f=page.frames().find(x=>x.url().includes('/v2/index.html'));if(f)break;await page.waitForTimeout(100)}assert(f);

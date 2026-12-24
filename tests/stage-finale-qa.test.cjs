@@ -33,13 +33,13 @@ test('all 41 stages × four grades × hunt/boss × success/failure have usable a
  assert.equal(cases,656);
 });
 test('hunt requires every foe, boss route completes on final boss defeat, endless/free field cannot clear',()=>{
- const c=vm.createContext({endless:false,visit:null,clearedAt:null,huntOnly:false,finalBoss:{hp:30},foes:[{hp:3},{hp:2}]});
+ const c=vm.createContext({endless:false,visit:null,clearedAt:null,huntOnly:false,demovePart:0,finalBoss:{hp:30},foes:[{hp:3},{hp:2}]});
  vm.runInContext(slice(field,'function remainingFoes(','function markDungeonClear('),c);
  for(let stage=0;stage<=40;stage++){
   vm.runInContext('clearedAt=null',c);c.endless=false;c.visit=null;c.huntOnly=false;c.finalBoss.hp=30;c.foes[0].hp=1;c.foes[1].hp=1;assert.equal(c.dungeonComplete(),false);
   c.finalBoss.hp=0;assert.equal(c.dungeonComplete(),true);c.huntOnly=true;assert.equal(c.dungeonComplete(),false);
   c.foes[0].hp=0;assert.equal(c.dungeonComplete(),false);c.foes[1].hp=0;assert.equal(c.dungeonComplete(),true);
-  c.endless=true;assert.equal(c.dungeonComplete(),false);c.endless=false;c.visit={};assert.equal(c.dungeonComplete(),false);
+  c.demovePart=4;c.huntOnly=false;c.foes[0].hp=1;assert.equal(c.dungeonComplete(),false);c.foes[0].hp=0;assert.equal(c.dungeonComplete(),true);c.demovePart=0;c.endless=true;assert.equal(c.dungeonComplete(),false);c.endless=false;c.visit={};assert.equal(c.dungeonComplete(),false);
  }
 });
 test('every stage and five combat archetypes have a unique audio profile, including Teator',()=>{

@@ -78,7 +78,7 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await page.evaluate(()=>{window.DumiSave.developerDungeonAccess=()=>true;});
   for(let n=0;n<41;n++){
    await page.evaluate(n=>openRouteAtlas(n,'normal'),n);
-   const boss=page.locator('button[data-route="boss"]');if(await boss.getAttribute('aria-pressed')!=='true')await boss.click();
+   const boss=page.locator('button[data-route="part4"]');if(await boss.getAttribute('aria-pressed')!=='true')await boss.click();
    const card=page.locator('.atlas-equipment-drop');await card.waitFor({state:'visible'});
    assert.equal(await card.locator('img').evaluate(async x=>{await x.decode();return x.naturalWidth>0}),true);
    const name=await page.evaluate(n=>DumiEquipment.forStage(n).name,n);assert((await card.innerText()).includes(name));

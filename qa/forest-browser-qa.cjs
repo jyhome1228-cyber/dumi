@@ -15,7 +15,7 @@ const write=x=>{const s=JSON.stringify(x);console.log('FOREST_QA '+s);appendFile
 const getDims=()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight});
 const parseNumber=s=>Number(String(s).replace(/[^\d]/g,''));
 async function run(browser,origin,n,scenario,device){
- const signature=process.env.QA_SIGNATURE==='1',mobile=device==='mobile',wantFail=scenario==='failure',route=scenario==='hunt'?'hunt':'boss',grade=wantFail?'legend':(process.env.QA_GRADE||'easy');
+ const signature=process.env.QA_SIGNATURE==='1',mobile=device==='mobile',wantFail=scenario==='failure',route=scenario==='hunt'?'part1':scenario==='part2'?'part2':scenario==='part3'?'part3':'part4',grade=wantFail?'legend':(process.env.QA_GRADE||'easy');
  const viewport=mobile?{width:844,height:390}:{width:1365,height:900};
  const cx=await browser.newContext({viewport,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference',userAgent:mobile?'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36':undefined});
  const errors=[],missing=new Set(),external=new Set(),result={stage:n,scenario,device,grade,route,profile:wantFail?'QA-LV1-FAIL':'QA-LV60',status:'ERROR'};
@@ -58,8 +58,8 @@ async function run(browser,origin,n,scenario,device){
   await f.waitForFunction(()=>typeof ready!=='undefined'&&ready,null,{timeout:25000});
   await pg.evaluate(()=>{if(window.__qaRandom){Math.random=window.__qaRandom;delete window.__qaRandom}});
   const field=pg.frameLocator('iframe[src*="v2/index.html"]');
-  result.entry=await f.evaluate(()=>({stage:routeId,huntOnly,grade:difficulty,level:heroLv,hp:p.hp,mobs:foes.length,finalHP:finalBoss.hp,midHP:mid.hp,mobileBattle,canvas:[canvas.width,canvas.height],assetDimensions:art.map(img=>img?[img.naturalWidth||img.width,img.naturalHeight||img.height]:null),requiredArt:[0,1,2,3,4,5,8].every(i=>art[i]&&(art[i].naturalWidth||art[i].width)>0),viewport:{width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth}}));
-  if(result.entry.stage!==n||result.entry.huntOnly!==(route==='hunt')||result.entry.mobileBattle!==mobile||result.entry.level!==(wantFail?1:60)||!result.entry.requiredArt)throw Error('entry stage, route, device or required artwork mismatch');
+  result.entry=await f.evaluate(()=>({stage:routeId,part:demovePart,huntOnly,grade:difficulty,level:heroLv,hp:p.hp,mobs:foes.length,finalHP:finalBoss.hp,midHP:mid.hp,mobileBattle,canvas:[canvas.width,canvas.height],assetDimensions:art.map(img=>img?[img.naturalWidth||img.width,img.naturalHeight||img.height]:null),requiredArt:[0,1,2,3,4,5,8].every(i=>art[i]&&(art[i].naturalWidth||art[i].width)>0),viewport:{width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth}}));
+  if(result.entry.stage!==n||result.entry.part!==Number(route.slice(4))||result.entry.huntOnly!==(route!=='part4')||result.entry.mobileBattle!==mobile||result.entry.level!==(wantFail?1:60)||!result.entry.requiredArt)throw Error('entry stage, route, device or required artwork mismatch');
   if(signature){result.signature=await f.evaluate(()=>({id:ultimate?.id,name:ultimate?.name,icon:document.querySelector('#skills button.ultimate-slot i')?.style.backgroundImage}));if(result.signature.id!==String(n)||!result.signature.icon?.includes('teator'+n+'/8.webp'))throw Error('signature skill/icon missing')}
   if(mobile){
    await pg.setViewportSize({width:390,height:844});
@@ -94,12 +94,12 @@ async function run(browser,origin,n,scenario,device){
   result.battle=out;
   if(signature&&!(out?.ultimateAt>0))throw Error("equipped guardian was not cast during combat");
   if(out?.won&&!out.paused){
-   const exit=field.getByRole('button',{name:'던전 종료하기',exact:true});
+   const exit=field.getByRole('button',{name:'모험 종료하기',exact:true});
    await exit.click({timeout:10000});
    const confirm=field.getByRole('button',{name:/그래도 종료/});
    if(await confirm.isVisible())await confirm.click();
   }
-  const panel=pg.locator('.result-scroll[aria-label="Dungeon results"]');
+  const panel=pg.locator('.result-scroll[aria-label="전투 결과"]');
   await panel.waitFor({state:'visible',timeout:12000});
   const h=panel.locator('h1');result.resultTitle=await h.innerText();
   // The animated Skip button may disappear between visibility check and click.
@@ -114,16 +114,17 @@ async function run(browser,origin,n,scenario,device){
   await panel.locator('.fn-portrait img').evaluate(img=>img.decode().catch(()=>{}));
   result.art=await panel.locator('.fn-portrait img, .fn-portrait canvas').evaluateAll(els=>els.map(e=>({alt:e.alt||e.getAttribute('aria-label'),src:e.getAttribute('src'),width:e.naturalWidth||e.width,height:e.naturalHeight||e.height,visible:!e.hidden})));
   result.dimensions=await pg.evaluate(()=>{const panel=document.querySelector('.result-scroll'),dialog=document.querySelector('#dialog'),action=document.querySelector('.fn-actions');return {width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth,panelWidth:panel.clientWidth,panelScroll:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScroll:dialog.scrollWidth,actionsWidth:action.clientWidth,actionsScroll:action.scrollWidth}});
+  result.progress=await pg.evaluate(()=>({part:state.demovePart,cleared:DumiDemove.best(records,state.mapStage,state.demovePart,state.difficulty)>0}));if(result.progress.cleared===wantFail)throw Error('submap completion record mismatch');
   result.ledger=await pg.evaluate(()=>({finalBP:Number(records.bp)||0,runBP:records.runs?.[0]?.bp,forestLootBP:state.forestLootBP,purses:Number(state.treasures?.[0])||0}));
   result.finalBP=result.ledger.finalBP;
   const {runBP,forestLootBP,purses}=result.ledger,extra=result.finalBP-10000-runBP;
   if(!Number.isSafeInteger(runBP)||runBP!==forestLootBP||extra<purses*5000||extra>purses*10000)throw Error('BP settlement mismatch '+JSON.stringify(result.ledger));
   if(result.portrait&&result.portrait.scrollWidth>result.portrait.width+2)throw Error('portrait horizontal overflow');
   if(missing.size)throw Error('missing local resources '+[...missing].join(', '));
-  result.expectedResult=wantFail?'FAILED':'CLEAR';
+  result.expectedResult=wantFail?'FAILED':'CLEAR!';
   result.status=result.resultTitle===result.expectedResult&&result.art.some(a=>a.visible&&a.width>0&&a.height>0)&&result.dimensions.documentWidth<=result.dimensions.width+2&&result.dimensions.panelScroll<=result.dimensions.panelWidth+2&&result.dimensions.actionsScroll<=result.dimensions.actionsWidth+2&&!errors.length?'PASS':'CHECK';
   if(process.env.QA_SCREENSHOTS==='1'){mkdirSync(path.join(root,'qa-screenshots'),{recursive:true});await pg.screenshot({path:path.join(root,'qa-screenshots',n+'-'+scenario+'-'+device+'.png')})}
-  await pg.getByRole('button',{name:'Return to Town',exact:true}).click({timeout:10000});
+  await pg.locator('#mainMenu').click({timeout:10000});
   await pg.waitForFunction(()=>mode==='ready',null,{timeout:8000});
   result.returned=true;
   if(!result.returned)result.status='CHECK';
@@ -168,7 +169,7 @@ async function mobileUI(browser,origin){
  try{
   if(process.env.QA_UI_ONLY==='1'){const ui=await mobileUI(browser,origin);if(ui.status!=='PASS')process.exitCode=1;return}
   const start=Number(process.env.QA_START||0),end=Number(process.env.QA_END||40);
-  const patterns=(process.env.QA_CASES||'hunt:desktop,boss:desktop,boss:mobile,failure:mobile').split(',').map(s=>s.split(':'));
+  const patterns=(process.env.QA_CASES||'hunt:desktop,part2:desktop,part3:desktop,boss:desktop,boss:mobile,failure:mobile').split(',').map(s=>s.split(':'));
   for(let n=start;n<=end;n++)for(const [scenario,device] of patterns){const result=await run(browser,origin,n,scenario,device);if(result.status!=='PASS')bad++}
  }finally{await browser.close();server.close()}
  if(bad)process.exitCode=1;

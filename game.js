@@ -962,8 +962,8 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  p.classList.toggle('atlas-compact',matchMedia('(pointer:coarse), (max-width:900px) and (orientation:portrait), (max-width:760px)').matches);
  if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
  const art=n=>'<img class="atlas-landscape" src="'+mapBackdrop(n)+'" alt=""><img class="atlas-guardian" src="'+bossArt(n)+'" alt="'+(newMaps[n]?.boss||DumiExpansion.byStage(n).boss)+'">' ;
- const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiRecords.stageAvailable(records,n);
- const wins=DumiRecords.clearedCount(records);
+ const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiDemove.available(records,n,1);
+ const wins=DumiDemove.maps.reduce((sum,_,n)=>sum+[1,2,3,4].filter(part=>DumiDemove.cleared(records,n,part)).length,0);
  const upcoming=[
  ['정령의 숲','토글리아','빛을 잃은 정령을 깨워 안개 속 길을 여세요.','별빛 나방 루미엘'],
  ['고대의 깊은 숲','라에리아','석판이 빛난 순서대로 봉인을 풀어 신전에 들어가세요.','룬 수호상 라오른'],
@@ -978,7 +978,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  ]
  const plans=future?'<div class="new-forests"><nav>'+upcoming.map(([kind,name],i)=>'<button type="button" data-forest="'+i+'" aria-pressed="'+(i===forest)+'">'+name+'<small>Lv.'+DumiRecords.regionLevels[i+8]+'</small></button>').join('')+'</nav><section><div class="forest-view" style="--x:'+(forest%2?99.6:0.4)+'%;--y:'+(forest>1?99.6:0.4)+'%"></div><div class="route"><small>공개 예정　·　Lv.'+DumiRecords.regionLevels[forest+8]+'부터</small><h2>'+upcoming[forest][0]+' · '+upcoming[forest][1]+'</h2><p>'+upcoming[forest][2]+'</p><ol>'+paths[forest].map((title,j)=>'<li><b>'+(41+forest*5+j)+'</b>'+title+(j===4?'<strong>'+upcoming[forest][3]+'</strong>':'')+'</li>').join('')+'</ol></div></section></div>':''
 
- const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험'+(window.DumiSave?.developerDungeonAccess?.()===true?' <small style="font-size:11px;color:#f9d98b">개발 테스트</small>':'')+'</h1><div class="atlas-progress"><b>'+wins+' / 41 클리어</b><progress max="41" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
+ const head='<div class="atlas-head"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M24 0L29 19L48 24L29 29L24 48L19 29L0 24L19 19Z"/><path fill="#123628" d="M24 15L30 24L24 33L18 24Z"/></svg><h1>던전 탐험'+(window.DumiSave?.developerDungeonAccess?.()===true?' <small style="font-size:11px;color:#f9d98b">개발 테스트</small>':'')+'</h1><div class="atlas-progress"><b>'+wins+' / 164 모험 완료</b><progress max="164" value="'+wins+'"></progress></div>'+(future?'<button type="button" class="record-close" id="forecast" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>':world?'':'<button type="button" class="record-close" id="atlasBack" aria-label="세계 지도로 뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="atlas-back-label" aria-hidden="true">세계 지도</span></button>')+'<button type="button" class="record-close" id="closeStages" aria-label="던전 탐험 닫기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>';
  const stageRange=i=>'<span class="stage-range">STAGE '+starts[i]+'–'+(starts[i+1]-1)+'</span>'
  const lands=regions
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
@@ -1037,7 +1037,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   }
   const huntDone=huntCleared(records,n),bossDone=cleared(n),bossLocked=part?!DumiDemove.available(records,n,part):bossRouteLocked(records,n),locked=part?bossLocked:!hunting&&bossLocked
   detail.dataset.route=route;detail.toggleAttribute('data-boss-locked',bossLocked)
-  const tip=detail.querySelector('.atlas-lock-tip');tip.hidden=!bossLocked;tip.textContent=part?'이전 모험을 완료하면 입장할 수 있어요.':'첫 모험을 완료하면 보스에 도전할 수 있어요.'
+  const tip=detail.querySelector('.atlas-lock-tip');tip.hidden=!bossLocked;tip.textContent=part?(!DumiRecords.stageAvailable(records,n)?stageLockText(n):'이전 모험을 완료하면 입장할 수 있어요.'):'첫 모험을 완료하면 보스에 도전할 수 있어요.'
   const value=DumiRecords.clearXP(records,n,atlasLevel)
   const xp=hunting?'처치 경험치 '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*FOREST_HUNT_TOTAL/50).toLocaleString('ko-KR')+' EXP')+' · BP':xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
   const tabs=detail.querySelector('.route-choice')
@@ -1045,7 +1045,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
     '<button type="button" data-route="'+id+'" '+(isLocked?'data-locked aria-describedby="atlasBossHint"':'')+' aria-pressed="'+(route===id)+'"><small class="route-step">'+no+'</small><span class="route-label"><strong>'+title+'</strong><small>'+('던전 '+no+' · '+(isLocked?'잠김':done?'클리어 완료':'도전 가능'))+'</small></span><i class="route-mark" aria-hidden="true">'+(isLocked?'':done?'✓':'›')+'</i></button>').join('')
   if(part){
    tabs.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
-   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'완료':DumiDemove.available(records,n,v)?'도전 가능':'이전 모험 필요')+'</small></span></button>').join('');
+   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'완료':DumiDemove.available(records,n,v)?'입장 가능':!DumiRecords.stageAvailable(records,n)?stageLockText(n):'이전 모험 완료 필요')+'</small></span></button>').join('');
   }else tabs.style.cssText='';
   tip.id='atlasBossHint'
   facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
@@ -1067,7 +1067,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
    (p.classList.contains('atlas-compact')?p:detail).append(actions);
   }
   actions.querySelectorAll('[data-difficulty]').forEach(b=>{const selected=b.dataset.difficulty===atlasLevel;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});
-  const go=$('atlasGo');go.disabled=!can||locked;go.textContent=locked?'이전 모험 완료 후 입장 가능':can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
+  const go=$('atlasGo');go.disabled=!can||locked;go.textContent=!DumiRecords.stageAvailable(records,n)?stageLockText(n):locked?'이전 모험 완료 후 입장 가능':can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
   $('atlasStartStatus').hidden=true;
   const info=$('atlasInfo');if(info)info.onclick=()=>openStageBrief(n,'stages');
   go.onclick=()=>{if(!can||locked||mode!=='stages')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n,go,route)};
@@ -1201,7 +1201,7 @@ function renderVictory(sec,won=true){
  const summary=`<div class="fn-hero">
  <img class="fn-scene" src="${resultLandscape(n)}" alt="">
  <div class="fn-portrait"><img src="${state.demovePart&&state.demovePart<4?fieldBossArt(n).replace(/8\.webp/,state.demovePart===2?"5.webp":"2.webp"):"/assets/raid-art/"+n+".webp"}" data-fallback="${fieldBossArt(n)}" alt="${state.demovePart&&state.demovePart<4?"필드몬스터":profile.name}"></div>
- <div class="fn-text"><div class="fn-stage">스테이지 ${String(n).padStart(2,'0')}　·　${gradeLabel}</div>
+ <div class="fn-text"><div class="fn-stage">스테이지 ${state.demovePart?DumiDemove.code(n,state.demovePart):String(n).padStart(2,'0')}　·　${gradeLabel}</div>
  <h1>${won?'CLEAR!':'FAILED'}</h1><div class="fn-map">${state.demovePart?DumiDemove.code(n,state.demovePart)+' '+DumiDemove.name(n,state.demovePart):map.name}</div><div class="fn-boss">${description}</div>${won&&state.demovePart===4&&n===5?'<p>CHAPTER 01 COMPLETE · 더멜브로 이어지는 모험</p>':won&&state.demovePart===4&&n===10?'<p>CHAPTER 02 COMPLETE · 테라리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===15?'<p>CHAPTER 03 COMPLETE · 모하른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===20?'<p>CHAPTER 04 COMPLETE · 오렐리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===25?'<p>CHAPTER 05 COMPLETE · 테더른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===30?'<p>CHAPTER 06 COMPLETE · 듀그네스로 이어지는 모험</p>':won&&state.demovePart===4&&n===35?'<p>CHAPTER 07 COMPLETE · 테어토르로 이어지는 모험</p>':won&&state.demovePart===4&&n===40?'<p>CHAPTER 08 COMPLETE · 마을에서 마지막 편지를 확인하세요.</p>':won&&[1,3].includes(state.demovePart)?'<p>마을에서 메인 스토리 진행 상황을 확인하세요.</p>':""}</div>
  <button type="button" class="fn-skip" hidden>건너뛰기</button></div>
  <div class="fn-body">

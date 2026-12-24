@@ -1,9 +1,11 @@
-name: Forest 41-map browser QA
+name: Forest 164-map browser QA
 on:
   workflow_dispatch:
   push:
     paths:
       - 'qa/forest-browser-qa.cjs'
+      - 'qa/story-browser-qa.cjs'
+      - 'guardians.js'
       - '.github/workflows/forest-browser-qa.yml'
       - 'game.js'
       - 'guardian-ultimates.js'
@@ -55,17 +57,23 @@ jobs:
           node-version: 22
       - run: npm install --no-save --no-package-lock playwright@1.55.0
       - run: npx playwright install --with-deps chromium
-      - name: Complete automated regression suite
+      - name: 164 maps and 82 main quests data regression
         if: matrix.start == 0
+        run: node --test tests/*chapter.test.js
+      - name: 164 map entries, 82 NPC conversations and rewards, ending UI
+        if: always() && !cancelled() && matrix.start == 0
+        run: node qa/story-browser-qa.cjs
+      - name: Complete automated regression suite
+        if: always() && !cancelled() && matrix.start == 0
         run: node --test tests/*.test.cjs
       - name: Mobile quest and career regression
-        if: matrix.start == 0
+        if: always() && !cancelled() && matrix.start == 0
         env:
           QA_UI_ONLY: '1'
           QA_SCREENSHOTS: '1'
         run: node qa/forest-browser-qa.cjs
       - name: All 41 equipment unit checks and PC/mobile UI
-        if: matrix.start == 0
+        if: always() && !cancelled() && matrix.start == 0
         run: |
           node --test tests/equipment-pilot.test.cjs
           node qa/equipment-browser-qa.cjs
@@ -77,6 +85,7 @@ jobs:
           node qa/season-economy-browser-qa.cjs
           node qa/season-events-browser-qa.cjs
       - name: All 41 maps normal equipment loot and persistence
+        if: always() && !cancelled()
         env:
           QA_START: ${{ matrix.start }}
           QA_END: ${{ matrix.end }}
@@ -85,7 +94,7 @@ jobs:
           QA_REPORT: qa-equipment-report.jsonl
         run: node qa/forest-browser-qa.cjs
       - name: Teator signatures with equipped guardian
-        if: matrix.start == 35 || matrix.start == 40
+        if: always() && !cancelled() && (matrix.start == 35 || matrix.start == 40)
         env:
           QA_START: ${{ matrix.start == 35 && 36 || 40 }}
           QA_END: ${{ matrix.end }}
@@ -94,7 +103,8 @@ jobs:
           QA_SIGNATURE: '1'
           QA_REPORT: qa-signature-report.jsonl
         run: node qa/forest-browser-qa.cjs
-      - name: Play original game with isolated QA profile
+      - name: Play all 164 original game maps with isolated QA profile
+        if: always() && !cancelled()
         env:
           QA_START: ${{ matrix.start }}
           QA_END: ${{ matrix.end }}

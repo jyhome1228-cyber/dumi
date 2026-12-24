@@ -583,6 +583,8 @@ const VillageMissions=(()=>{
  // Completed missions outrank new missions; active, unfinished missions stay dim.
  function indicator(rows,owner){
   const tasks=rows.filter(x=>x.owner===owner&&!x.paid);
+  const main=tasks.find(x=>x.chapter);
+  if(main)return {task:main,status:!main.active?'new':main.count>=main.goal?'complete':'progress'};
   const done=tasks.find(x=>x.active&&x.count>=x.goal);
   if(done)return {task:done,status:'complete'};
   const fresh=tasks.find(x=>!x.active||x.id==='firstForest');
@@ -1215,10 +1217,11 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
    el.innerHTML='<img alt="" draggable="false" src="assets/village/npc'+i+'.webp"><span>'+(i===2?'거래소 · '+name:name)+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
-   el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp'))return open('merchant');openNpcQuest(i)};
+   el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp')&&!hasMainQuest(i))return open('merchant');openNpcQuest(i)};
    scene.insertBefore(el,shade)
   });
   // Use the same quest the overhead gem advertises, not a different task.
+  function hasMainQuest(i){return VillageMissions.list(records).some(x=>x.chapter&&x.owner===i)}
   function openNpcQuest(i){
    if(!can())return;
    const info=VillageMissions.indicator(VillageMissions.list(records),i);
@@ -1320,11 +1323,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const [_,role,name,line,action,service]=locals[owner]
    const tasks=rows.filter(x=>x.owner===owner)
    const x=receipt?.task||tasks.find(v=>v.id===id)||tasks.find(ready)||tasks.find(v=>v.active&&!v.paid)||tasks.find(v=>!v.paid)||tasks[0]
+   const finale=!!(x.chapter&&[5,10,15,20,25,30,35,40].includes(x.stage)&&x.part===3);
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.chapter?'메인 스토리':v.guide?'장비 성장':v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
    const reward=[x.bp?x.bp.toLocaleString()+' BP':'',x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'',x.id==='firstForest'?'숲빛 페리도트 1개 · 듀포레온':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')
    const map=story?mapConfig(x.stage).name:''
-   const goal=x.chapter?x.title+' · '+DumiDemove.code(x.stage,x.part):questGoal(x)
+   const goal=x.chapter?DumiDemove.code(x.stage,x.part)+' '+DumiDemove.name(x.stage,x.part)+' 완료':questGoal(x)
    const request=[
     '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
     '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
@@ -1344,24 +1348,26 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody questDetail';
    body.innerHTML=`
-    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button><span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
+    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':''}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
     <div class="story"><img src="assets/village/npc${owner}.webp" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     <div class="objective" aria-live="polite">
      <div class="quest-meta"><small>${story||x.guide?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
-     <div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
+     ${x.chapter?'<b>'+x.title+'</b>':''}<div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
      <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
-     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
+     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.chapter?'모든 난이도 · 이전 모험부터 순서대로 진행':x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${x.items?.length?'<div class="quest-loot">'+x.items.map(([id,n])=>{const meta=DumiEquipment.itemInfo(id);return '<div><img src="'+meta.art+'" alt=""><span>'+meta.name+' <b>×'+n+'</b></span></div>'}).join('')+'</div>':''}
      ${x.guide&&!receipt?'<small>목표 장비 · '+DumiEquipment.find(x.gearId).name+'</small>':''}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer><button class="primary" data-next>${receipt?(x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'던전 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
+    <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'던전 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
+   const merchant=body.querySelector('[data-merchant]');if(merchant)merchant.onclick=()=>{talk.close();open('merchant')}
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
+    if(receipt&&finale&&!DumiDemove.cleared(records,x.stage,4)){talk.close();return openRouteAtlas(x.stage,'normal',false,DumiDemove.next(records,x.stage))}
     if(receipt&&x.id==='teator:9'){if(DumiDemove.storyComplete(records))return showStoryEnding();const n=DumiDemove.unfinishedBoss(records);if(n>=0){talk.close();return openRouteAtlas(n,'normal',false,DumiDemove.next(records,n))}}
     if(receipt||x.paid){missionFilter='all';if(receipt&&(x.guide||story)){const list=VillageMissions.list(records),next=x.guide?list.find(v=>v.guide)||list.find(v=>v.stage!=null):list.find(v=>v.stage!=null);if(next)return board('',next.owner,next.id);missionCategory='quest'}missionBoard();return}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
@@ -1498,7 +1504,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      if(!el)return false;const r=el.getBoundingClientRect();
      return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
     }));
-    if(hit){const i=Number(hit.dataset.job),lamp=hit.querySelector('.questLamp'),r=lamp?.getBoundingClientRect();if(i===2&&!(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom))open('merchant');else openNpcQuest(i);return}
+    if(hit){const i=Number(hit.dataset.job),lamp=hit.querySelector('.questLamp'),r=lamp?.getBoundingClientRect();if(i===2&&!hasMainQuest(i)&&!(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom))open('merchant');else openNpcQuest(i);return}
    }
    let now=performance.now();if(now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
   window.addEventListener('keydown',e=>{
@@ -2161,7 +2167,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     q('.luck-pity').innerHTML=meters.map(([name,amount,limit])=>'<div>'+name+' '+amount+'/'+limit+'<progress aria-label="'+name+'" value="'+amount+'" max="'+limit+'"></progress></div>').join('');
     const o=DumiEquipment.forStage(stage),material=o&&DumiEquipment.itemInfo(o.material),stone=o&&(o.slot==='weapon'||o.slot==='attack'?'공격석':'방어석');
     q('#luckRegionText').textContent=DumiEquipment.sets[region]||'지역 선택';q('#luckGearText').textContent=o?.name||'장비 선택';
-    q('#luckMaterial').textContent=o?material.name+' 또는 '+stone+' 획득 가능':'해금된 장비가 없습니다.';
+    q('#luckMaterial').textContent=o?material.name+' 또는 '+stone+' 획득 가능':'사용 가능한 장비가 없습니다.';
    }
   }
   function targetOptions(preferred){
