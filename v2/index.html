@@ -188,6 +188,9 @@ html.duel-field body,html.duel-field body *{font-family:Pretendard,system-ui,"Ap
 #bossIntro[data-starter="true"]{background:linear-gradient(90deg,transparent,#163e2de8 28% 72%,transparent);border-block:1px solid #cbe7a24d}
 #bossIntro[data-starter="true"] small{color:#d3f6b0}
 #bossIntro[data-starter="true"] div{color:#fff9dc;text-shadow:0 2px 9px #102b19}
+#bossIntro[data-growth="true"]{background:linear-gradient(90deg,transparent,#284c25e8 26% 74%,transparent);border-block:1px solid #e7e5a85c}
+#bossIntro[data-growth="true"] small{color:#e6ecab}
+#bossIntro[data-growth="true"] div{color:#fff9dd;text-shadow:0 2px 8px #263b17}
 @media(prefers-reduced-motion:reduce){#bossIntro{animation:none}}
 @media(max-width:850px),(max-height:510px){
  #chief{width:44%;padding:6px 11px 3px}#chief b{font-size:14px}#chief em,#chief strong{font-size:11px}#chief .meter{height:19px;line-height:17px;font-size:12px}
@@ -595,6 +598,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
 const huntOnly=linked&&!endless&&params.get('hunt')==='1'
 const routeId=Number(params.get('stage')??0);
+const earlyForest=routeId===0||routeId===1;
 if(!Number.isInteger(routeId)||routeId<0||routeId>40||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35,moss=routeId>=36&&routeId<=40;let zoneBG;if(zone)params.set('stage',String(zone.base))
 const regionalFX=window.DumiRegionalFX?.forStage(moss?[1,17,11,1,17][routeId-36]:routeId);
@@ -1170,7 +1174,7 @@ function renderPulse(o){
  if(o.kind==='leaf'){
   c.save();c.globalAlpha=.83*(1-z*z)
   const u=1-(1-z)**3
-  for(let i=0,n=routeId===0&&mobileBattle?3:6;i<n;i++){
+  for(let i=0,n=earlyForest&&mobileBattle?3:6;i<n;i++){
     const a=i*Math.PI*2/n+u*.75,r=o.r*(.35+.65*u)
    c.save();c.translate(o.x+Math.cos(a)*r,o.y-12+Math.sin(a)*r*.24-u*26)
    c.rotate(a+.7);c.fillStyle=o.color;c.beginPath();c.moveTo(-7,0);c.quadraticCurveTo(1,-7,8,0);c.quadraticCurveTo(-1,6,-7,0);c.fill();c.restore()
@@ -1183,7 +1187,7 @@ function renderPulse(o){
   return
  }
  if(o.kind!=='hit')art.rise(c,id,o.x,o.y,2*o.r,o.r*.8,z*.45,(1-z)*.45,reduced)
- else if(!reduced)for(let i=0,n=routeId===0&&mobileBattle?2:4;i<n;i++){
+ else if(!reduced)for(let i=0,n=earlyForest&&mobileBattle?2:4;i<n;i++){
    const a=i*Math.PI*2/n+.38,d=o.r*(1-(1-z)**3)*.7
   art.shot(c,id,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d,a,Math.min(19,o.r*.5),1-z)
  }
@@ -3678,7 +3682,7 @@ function step(dt){
  fx=fx.filter(o=>t-o[2]<.43)
 }
 
-// Starter sprite feet: cache alpha bounds once, never sample pixels per frame.
+// Early forest sprite feet: cache alpha bounds once, never sample pixels per frame.
 const starterFeet=new WeakMap();
 function starterFootInset(img){
  if(!img?.naturalWidth||!img.naturalHeight)return 0;
@@ -3699,7 +3703,7 @@ function starterFootInset(img){
 function sprite(i,x,y,w,dir=-1){
  let img=art[i];if(!img.naturalWidth)return
  let h=w*img.naturalHeight/img.naturalWidth
- c.save();c.translate(x,y);c.scale(-dir,1);c.drawImage(visit&&elderVisit&&i===1?groveSprite(img,w,h):img,-w/2,-h+(routeId===0&&!visit&&(i>=2&&i<=5||i===8)?h*starterFootInset(img):0),w,h);c.restore()
+ c.save();c.translate(x,y);c.scale(-dir,1);c.drawImage(visit&&elderVisit&&i===1?groveSprite(img,w,h):img,-w/2,-h+(earlyForest&&!visit&&(i>=2&&i<=5||i===8)?h*starterFootInset(img):0),w,h);c.restore()
 }
 function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function label(v,x,y){c.font='bold 21px system-ui';c.textAlign='center';c.strokeStyle='#123a2c';c.lineWidth=5;c.strokeText(v,x,y);c.fillStyle='#fff6bb';c.fillText(v,x,y)}
@@ -3889,7 +3893,7 @@ function displayWidth(i){
  if((machine||moss)&&i<5){const im=art[i];if(im?.naturalWidth&&im?.naturalHeight)base=Math.min(base,(machine?[72,77,81]:[72,78,82])[i-2]*im.naturalWidth/im.naturalHeight)}
  if(!mobileBattle)return i===5?base:base*.8
  const im=art[i],ratio=im?.naturalWidth&&im?.naturalHeight?im.naturalWidth/im.naturalHeight:1
- if(routeId===0&&i>=2&&i<5)return Math.min(Math.max(base*1.10,64*H/Math.max(1,canvas.clientHeight)),base*1.65,W*.36,H*.23*ratio)
+ if(earlyForest&&i>=2&&i<5)return Math.min(Math.max(base*1.10,64*H/Math.max(1,canvas.clientHeight)),base*1.65,W*.36,H*.23*ratio)
  if(i===5)return Math.min(base,W*.72,H*.50*ratio)
  if(i>=5)return .8*Math.min(base,W*.82,H*.57*ratio)
  const minWidth=.8*(machine?50:moss?54:76)*H/Math.max(1,canvas.clientHeight)
@@ -3993,15 +3997,24 @@ function creature(e){
   if(reduced){tilt=0;stretch=1}
   if(e.i<5&&!(e.rush>t))tilt=clamp(tilt,-.09,.09);
  }
+ // Growth forest keeps genuine flight and hopping, anchored to simulated lift.
+ if(routeId===1){
+  lift=Math.max(0,e.lift||0);
+  if(e.i===4&&e.rush>t&&e.wind<=t)lift=7;
+  if(e===mid)tilt=e.lunge?.18:.045*wave;
+  if(e.i===2)tilt=.07*wave;
+  if(e.i===8)tilt=.012*wave+.055*wind-.04*strike;
+  if(reduced){tilt=0;stretch=1}
+ }
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
- const pad=moss?0:routeId===0?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(routeId===0||machine||moss||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ const pad=moss||earlyForest?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
+ c.save();c.translate(e.x,y+(earlyForest||machine||moss||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(machine||moss){
   // Transform from the visible foot, not from the center of the sprite.
   if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
   if(moss)c.translate(0,h*(mossFeet[routeId-36][e.i===8?4:e.i-2]||0));else c.translate(0,h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0));
- }else if(routeId===0&&!reduced){
+ }else if(earlyForest&&!reduced){
   stretch=Math.max(.8,stretch-.07*kick-.07*strike);
   c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch);
  }else if(!reduced){
@@ -4048,7 +4061,7 @@ function creature(e){
  }else if((moon||sunset||gold)&&!reduced&&im.naturalWidth&&(moon?moonParts:gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
  if(e.enraged&&routeId!==0)c.scale(unitScale,unitScale)
- if(e.enraged&&!lava&&!sea&&!frost)for(let [x,v] of [[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]]){
+ if(e.enraged&&!lava&&!sea&&!frost)for(let [x,v] of (routeId===1&&mobileBattle?[[-47,-188],[54,-154]]:[[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]])){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
   oval(x,v,3,3,'#ffbb49')
  }
@@ -4057,7 +4070,7 @@ function creature(e){
  if(e.wind>t)label("!",e.x,y-h-27)
  if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
- for(let x=start+d*25;d*(stop-x)>0;x+=d*65)regionalShot(window.MonsterArt,e,"rush",1,x,563,d>0?0:Math.PI,33,.9)}
+ for(let x=start+d*25;d*(stop-x)>0;x+=d*(routeId===1&&mobileBattle?105:65))regionalShot(window.MonsterArt,e,"rush",1,x,563,d>0?0:Math.PI,33,.9)}
  // Machine attacks are telegraphed by their own hazard renderer, not legacy target arrays.
  if(!machine&&!bloom&&e.slam&&Array.isArray(e.targets)){
   if(e.skill===0&&e===mid){
@@ -4072,7 +4085,7 @@ function creature(e){
   }
  }
  plates.push([e,y])
- const top=y-h+(routeId===0?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
+ const top=y-h+(earlyForest?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
  if(e.i<5){
  let yBar=top
  const gap=mobileBattle?Math.max(13,Math.ceil(7*H/Math.max(1,canvas.clientHeight))+5):13
@@ -4249,7 +4262,7 @@ function sigil(x,y,r,q,id,safe=false){
   c.strokeStyle=safe?'#baffdd':'#ffba75';c.lineWidth=2;c.stroke()
   c.beginPath();c.moveTo(r,-24);c.lineTo(r+5,-14);c.lineTo(r,-7);c.lineTo(r-5,-14);c.closePath();c.fillStyle='#fff6cb';c.fill();c.stroke()
   c.beginPath();c.moveTo(r*(1-q),-4);c.lineTo(r,-4);c.strokeStyle='#ffffd9';c.lineWidth=3;c.stroke()
-  if(!reduced)for(let j=0,n=routeId===0&&mobileBattle?2:4;j<n;j++){
+  if(!reduced)for(let j=0,n=earlyForest&&mobileBattle?2:4;j<n;j++){
     const u=(q+j/n)%1,px=r*(1-u),py=-7-16*Math.sin(u*Math.PI)
    c.globalAlpha=Math.sin(u*Math.PI);c.fillStyle=spellColors[id]
    c.beginPath();c.moveTo(px,py-5);c.lineTo(px+2,py);c.lineTo(px,py+5);c.lineTo(px-2,py);c.fill()
@@ -4300,7 +4313,7 @@ function fieldSpells(art){
    if(age<0||o.y==null)continue
    const vx=o.vx??o.v??(o.to-o.start),vy=o.vy??(o.shot?-(k==='nut'?88:8)*Math.PI*Math.cos(Math.PI*age/(o.end-o.at)):0)
    const a=Math.atan2(vy,vx),py=o.y-(o.shot||o.vx!=null?0:30)
-   if(!reduced&&renderTier>0)for(let n=1;n<=1;n++)regionalShot(art,o.e,k,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29/n)
+   if(!reduced&&renderTier>0&&!(routeId===1&&mobileBattle))for(let n=1;n<=1;n++)regionalShot(art,o.e,k,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29/n)
    regionalShot(art,o.e,k,id,x,py,a,o.e.i>=5?63:51);continue
   }
   if(k==='sanctuary'){if(o.at-t>1.8)continue;
@@ -4334,6 +4347,11 @@ function fieldSpells(art){
    if(k==='sand')label('모래폭풍',x,y-90)
    continue
   }
+  // Honey slows rather than damages. Keep its full warning boundary visible.
+  if(routeId===1&&k==='honey'){
+   c.save();c.globalAlpha=.65;sigil(x,y,r,1,id);c.restore();
+   if(age<.22)label('이동 속도 감소',x,y-66);
+  }
   const h=k==='root'?rootHeight(o):o.h??(['sweep','slam','honey','pollen'].includes(k)?49:107)
   if(k==='beam'||k==='lightning'){spellColumn(o,x,y,r,h,id,age);continue}
   const height=Math.min(h*1.13,r*2.45,186),n=Math.min(regionalFX?.ready()?3:5,Math.max(1,Math.round(2*r/Math.max(38,height))))
@@ -4344,7 +4362,7 @@ function fieldSpells(art){
    const px=x+(i-(n-1)/2)*(2*r/n)
    regionalRise(art,o.e,k,id,px,y,size,Math.min(height,size*1.25),age,left)
   }
-  if(!reduced&&renderTier>0&&age<.36)for(let i=0;i<2;i++){
+  if(!reduced&&renderTier>0&&age<.36)for(let i=0;i<(routeId===1&&mobileBattle?1:2);i++){
    const u=age/.36,dx=(i%2?1:-1)*r*u*(.6+i*.09)
    regionalShot(art,o.e,k,id,x+dx,y-9-4*u*(1-u)*Math.min(110,h)*(.5+i*.1),i*1.7+u*4,17+i*2,(1-u)*.92)
   }
@@ -4504,7 +4522,7 @@ function draw(){bars.length=0;plates.length=0
     const painted=stageMotion.draw(c,e.i,"down",w);c.restore();
     if(!painted)sprite(e.i,e.x,e.y,w,e.dir);
    }else sprite(e.i,e.x,e.y-30*Math.sin(z*Math.PI),displayWidth(e.i)*(1-.42*z),e.dir)
-   if(!reduced)for(let k=0,n=routeId===0&&mobileBattle?3:6;k<n;k++)oval(e.x+z*58*Math.cos(k*Math.PI*2/n),e.y-36+z*40*Math.sin(k*Math.PI*2/n),4,3,'#fff6ba')
+   if(!reduced)for(let k=0,n=earlyForest&&mobileBattle?3:6;k<n;k++)oval(e.x+z*58*Math.cos(k*Math.PI*2/n),e.y-36+z*40*Math.sin(k*Math.PI*2/n),4,3,'#fff6ba')
    c.restore()
   }
   continue
@@ -4552,7 +4570,7 @@ function draw(){bars.length=0;plates.length=0
  const cooldown=Math.ceil(quakeAt-t),status=cooldown>0?'찍기 '+cooldown+'초':'내려찍기'
  if(quakeBtn.textContent!==status)quakeBtn.textContent=status
  if(quakeBtn.disabled!==(cooldown>0))quakeBtn.disabled=cooldown>0
- for(const o of fx)if(routeId!==0||o[0]>=cam-220&&o[0]<=cam+W+220&&o[1]>=camY-220&&o[1]<=camY+H+220)effect(o)
+ for(const o of fx)if(!earlyForest||o[0]>=cam-220&&o[0]<=cam+W+220&&o[1]>=camY-220&&o[1]<=camY+H+220)effect(o)
  drawReceivedDamage()
  c.restore()
  if(!visit&&t<visitUntil){
@@ -4581,6 +4599,7 @@ function announceBoss(e,role){
  clearTimeout(introTimeout)
  bossIntro.hidden=true
  bossIntro.dataset.starter=routeId===0?'true':'false';
+ bossIntro.dataset.growth=routeId===1?'true':'false';
  bossIntro.querySelector('small').textContent=role
  bossIntro.querySelector("div").textContent=e.visit?visitTitle:names[e.i]
  void bossIntro.offsetWidth
