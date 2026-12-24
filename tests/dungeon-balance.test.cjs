@@ -27,7 +27,7 @@ test('actual damage rises with stage and difficulty, defense decreases damage, h
   assert.ok(B.forestIncomingDamage(100,grade,0,n,i,80)<80);
   assert.ok(B.forestEnemyArmor(n,i,grade)>=0&&B.forestEnemyArmor(n,i,grade)<=.17);
  }
- assert.match(v,/forestIncomingDamage\(points,difficulty,def,routeId,kind,maxHP\)/);
+ assert.match(v,/forestIncomingDamage\(points\*\(kind<5&&demovePart===3\?1\.15:kind<5&&demovePart===4\?1\.2:1\),difficulty,def,routeId,kind,maxHP\)/);
  assert.match(v,/forestEnemyArmor\(routeId,e.i,difficulty\)/);
 });
 test('each difficulty and stage gives more BP, and spawn/settlement use the same payout',()=>{

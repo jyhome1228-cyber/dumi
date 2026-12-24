@@ -3,10 +3,10 @@ const api=require('../sea-motion.js'),root=path.resolve(__dirname,'..');
 test('all five sea creatures have eight valid atlas poses',()=>{
  assert.deepEqual(api.ids,[2,3,4,5,8]);assert.equal(api.names.length,8);
  for(const id of api.ids){
-  assert.deepEqual(Object.keys(api.frames[id]),api.names.map(n=>id===8&&n==='jump'?'surge':n));
-  for(const [x,y,w,h,ax,ay,face] of Object.values(api.frames[id]))assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=2560&&y+h<=1280&&ax>=0&&ax<=w&&ay>=0&&ay<=h+6&&[-1,0,1].includes(face));
-  for(const name of [id+'.webp','motion-'+id+'.webp']){
-   const b=fs.readFileSync(path.join(root,'v2/sea/renewal',name));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+  assert.deepEqual(Object.keys(api.frames[id]),api.names);
+  for(const [x,y,w,h,ax,ay,face] of Object.values(api.frames[id]))assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=1536&&y+h<=864&&ax>=0&&ax<=w&&ay>=0&&ay<=h+6&&[-1,0,1].includes(face));
+  for(const name of ['motion-'+(api.ids.indexOf(id)+1)+'.webp']){
+   const b=fs.readFileSync(path.join(root,'assets/sea-motion-v2',name));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
   }
  }
 });
@@ -16,7 +16,7 @@ test('sea animation follows existing cast, rush, impact and boss state without m
   [{lift:25},false,'idle'],[{moving:.7},false,'move'],[{cast:10.55},false,'skill'],[{cast:9.9},false,'attack'],
   [{i:4,rush:11,wind:10.2},false,'skill'],[{i:4,rush:11,wind:9.9},false,'attack'],
   [{hit:11,cast:9.9},false,'hit'],[{impact:11},false,'attack'],
-  [{i:5,slam:10.5,skill:1},false,'jump'],[{i:8,slam:10.5,skill:2},false,'surge'],
+  [{i:5,slam:10.5,skill:1},false,'skill'],[{i:8,slam:10.5,skill:2},false,'skill'],[{i:8,impact:11,skill:2},false,'special'],
   [{i:8,slam:11,skill:1},false,'skill'],[{},true,'celebrate'],[{hp:0},true,'down']
  ])assert.equal(api.pose({...b,...state},t,defeated),name);
 });

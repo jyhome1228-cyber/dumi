@@ -1,0 +1,43 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const R=require('../records.js'),E=require('../equipment.js');
+const code=fs.readFileSync('village.js','utf8');
+const context=vm.createContext({DumiRecords:R,window:{DumiEquipment:E},console});
+const {D,M}=vm.runInContext(code.slice(code.indexOf('const DumiDemove='),code.indexOf('// Only actionable tasks'))+'\n;({D:DumiDemove,M:VillageMissions})',context);
+test('all 82 real equipment rewards, BP/EXP and NPC priorities persist exactly once',()=>{
+ const cache=new Map(),storage={getItem:k=>cache.get(k)||null,setItem:(k,v)=>cache.set(k,v)},r=R.read(storage);
+ r.journeyXP=48*R.stepXP;r.firstForestQuest='claimed';
+ let claims=0,bpTotal=0,xpTotal=0,materials=0;
+ for(let n=0;n<41;n++)for(let p=1;p<=4;p++){
+  assert.ok(D.available(r,n,p));if(p<4)assert.equal(D.available(r,n,p+1),false);
+  const isQuest=p===1||p===3;
+  if(isQuest){
+   const row=M.list(r).find(x=>x.chapter);
+   assert.equal(row.stage,n);assert.equal(row.part,p);assert.equal(row.count,0);
+   assert.ok(row.speech.length>20&&row.completion.length>20);
+   assert.equal(row.items.length,2);
+   for(const [id,count] of row.items){assert.ok(E.itemInfo(id).name);assert.equal(count,1)}
+   const recurring={owner:row.owner,id:'daily',active:true,count:5,goal:1};
+   assert.equal(M.indicator([recurring,...M.list(r)],row.owner).task.id,row.id);
+   assert.equal(M.indicator([recurring,...M.list(r)],row.owner).status,'new');
+   const before=r.bp;assert.ok(M.act(r,row.id,storage));assert.equal(r.bp,before);assert.equal(M.act(r,row.id,storage),false);
+  }
+  const run={mapStage:n,demovePart:p,hunting:p<4,difficulty:'normal',time:15,kills:[15,21,25,32][p-1],count:0,level:49,forestLootBP:0,forestXP:R.beginForestXP(r,n,'normal')};
+  M.run(r,run,p<4?'hunt':'cleared');R.finish(r,run,'cleared');assert.ok(R.save(storage,r));
+  if(isQuest){
+   const row=M.list(r).find(x=>x.chapter),before={bp:r.bp,xp:R.journey(r).total,bag:{...r.fieldBag}};
+   assert.equal(row.count,1);assert.equal(M.indicator(M.list(r),row.owner).status,'complete');
+   assert.ok(M.act(r,row.id,storage));assert.equal(r.bp,before.bp+row.bp);assert.equal(R.journey(r).total,before.xp+row.xp);
+   for(const [id,count] of row.items){assert.equal(r.fieldBag[id],(before.bag[id]||0)+count);materials+=count}
+   const saved=R.read(storage);assert.equal(saved.bp,r.bp);assert.equal(saved.journeyXP,r.journeyXP);assert.equal(M.act(r,row.id,storage),false);
+   bpTotal+=row.bp;xpTotal+=row.xp;claims++;
+  }
+ }
+ assert.equal(claims,82);assert.equal(materials,164);assert.equal(bpTotal,12250);
+ assert.ok(xpTotal>0);assert.equal(Object.keys(r.demoveTimes).length,164);
+ assert.equal(D.storyComplete(r),true);assert.ok(D.finishEnding(r,storage));assert.equal(R.read(storage).storyEndingSeen,true);
+ console.log(JSON.stringify({claims,bpTotal,xpTotal,materials,submaps:164}));
+});
+test('prohibited UI term absent from game source',()=>{
+ for(const file of ['game.js','village.js','guardians.js','game/index.html','v2/index.html'])assert.doesNotMatch(fs.readFileSync(file,'utf8'),new RegExp(String.fromCharCode(54644,44552)));
+});

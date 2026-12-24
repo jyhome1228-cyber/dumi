@@ -5,10 +5,10 @@ test('all five original Flame Canyon enemies have eight transparent atlas poses'
  for(const id of api.ids){
   assert.deepEqual(Object.keys(api.frames[id]),api.names);
   for(const [x,y,w,h,ax,ay,face] of Object.values(api.frames[id])){
-   assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=2560&&y+h<=1280);assert.ok(ax>=0&&ax<=w&&ay>=0&&ay<=h+6&&[-1,0,1].includes(face));
+   assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=1536&&y+h<=864);assert.ok(ax>=0&&ax<=w&&ay>=0&&ay<=h+6&&[-1,0,1].includes(face));
   }
-  for(const f of [id+'.webp','motion-'+id+'.webp']){
-   const bytes=fs.readFileSync(path.join(root,'v2/lava/renewal',f));
+  for(const f of ['motion-'+(api.ids.indexOf(id)+1)+'.webp']){
+   const bytes=fs.readFileSync(path.join(root,'assets/lava-motion-v2',f));
    assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
   }
  }
@@ -16,9 +16,9 @@ test('all five original Flame Canyon enemies have eight transparent atlas poses'
 test('poses follow existing combat timestamps with clear priorities',()=>{
  const t=10,base={hp:100,i:2};
  for(const [state,defeated,expected] of [
-  [{},false,'idle'],[{moving:.7},false,'move'],[{moving:.7,lift:26},false,'jump'],[{leap:11},false,'jump'],
+  [{},false,'idle'],[{moving:.7},false,'move'],[{moving:.7,lift:26},false,'move'],[{leap:11},false,'move'],
   [{hit:11,moving:1},false,'hit'],[{impact:11},false,'attack'],[{contactFX:9.9},false,'attack'],
-  [{wind:11,rush:12},false,'skill'],[{rush:11},false,'attack'],[{slam:12},false,'skill'],[{i:5,slam:12,skill:1,lift:100},false,'jump'],[{i:5,lift:31},false,'idle'],[{cast:9.9},false,'attack'],
+  [{wind:11,rush:12},false,'skill'],[{rush:11},false,'attack'],[{slam:12},false,'skill'],[{i:5,slam:12,skill:1,lift:100},false,'skill'],[{i:5,impact:11,skill:1},false,'special'],[{i:5,lift:31},false,'idle'],[{cast:9.9},false,'attack'],
   [{},true,'celebrate'],[{hp:0},true,'down'],
  ])assert.equal(api.pose({...base,...state},t,defeated),expected);
 });

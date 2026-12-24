@@ -99,7 +99,7 @@ for(const stoneDeck of [false,true]){
  for(const mobileBattle of [false,true]){
   let fills=0,tiles=0;
   const ctx=vm.createContext({
-   machine:false,terrain:{width:1536},stoneDeck,mobileBattle,cam:0,W:480,ancient:null,whaleGarden:false,
+   visit:null,visitFade:null,sceneryPreview:null,machine:false,terrain:{width:1536},stoneDeck,mobileBattle,cam:0,W:480,ancient:null,whaleGarden:false,
    c:{createLinearGradient:()=>({addColorStop(){}}),fillRect(){fills++},save(){},restore(){},translate(){},scale(){}},
    tile(){tiles++}
   });

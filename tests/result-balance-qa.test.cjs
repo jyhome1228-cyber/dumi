@@ -1,11 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const game=fs.readFileSync('game.js','utf8');
-test('41-stage atlas counts the tutorial stage without counting future maps',()=>{
+test('164-map atlas counts individual adventures without counting future maps',()=>{
  const c={window:{}};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync('records.js','utf8'),c);
  assert.equal(c.DumiRecords.clearedCount({}),0);
  assert.equal(c.DumiRecords.clearedCount({easyStageTimes:{0:33}}),1);
  assert.equal(c.DumiRecords.clearedCount({stageTimes:Object.fromEntries(Array.from({length:42},(_,i)=>[i,10]))}),41);
- assert.match(game,/\/ 41 클리어<\/b><progress max="41"/);
+ assert.match(game,/\/ 164 모험 완료<\/b><progress max="164"/);
 });
 test('result BP is saved immediately but the visible balance is held until reveal/skip',()=>{
  const hud={textContent:'1,000'}, records={bp:1000}, run={};

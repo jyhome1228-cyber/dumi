@@ -31,23 +31,24 @@ test('town notices count actual actionable tasks and clear after consumption',()
  assert.match(source,/\.menu-notice\{position:absolute/);
  assert.match(source,/function mark\(\)\{\s*refreshMenuNotices\(\)/);
 });
-test('boss unlocks are map-specific, independent of prior boss records and shared across difficulties',()=>{
- const source=read('game.js'),fn=source.slice(source.indexOf('function huntCleared('),source.indexOf('function openRouteAtlas('));
- const ctx=vm.createContext({window:{DumiSave:{developerDungeonAccess:()=>false}}});vm.runInContext(fn,ctx);
+test('four routes require previous adventures, across difficulty grades',()=>{
+ const source=read('game.js'),village=read('village.js'),fn=source.slice(source.indexOf('function huntCleared('),source.indexOf('function openRouteAtlas('));
+ const R=require('../records.js'),ctx=vm.createContext({DumiRecords:R,window:{DumiSave:{developerDungeonAccess:()=>false}}});
+ vm.runInContext(village.slice(village.indexOf('const DumiDemove='),village.indexOf('const VillageMissions='))+'\n'+fn,ctx);
+ const D=vm.runInContext('DumiDemove',ctx),r=R.read({getItem:()=>null});r.journeyXP=59*R.stepXP;r.demoveTimes={};
  for(let n=0;n<=40;n++){
-  const r={stageTimes:{[n]:42},huntTimes:{}};
-  assert.equal(ctx.bossRouteLocked(r,n,'boss'),true);
-  assert.equal(ctx.bossRouteLocked(r,n,'hunt'),false);
-  r.huntTimes[n+'-easy']=0;
-  assert.equal(ctx.huntCleared(r,n),false);
-  r.huntTimes[n+'-hero']=30;
-  assert.equal(ctx.huntCleared(r,n),true);
-  assert.equal(ctx.bossRouteLocked(r,n),false);
-  assert.equal(ctx.bossRouteLocked(r,n===40?39:n+1),true);
+  for(let p=1;p<=4;p++){
+   assert.equal(ctx.bossRouteLocked(r,n,'part'+p),false);
+   if(p<4)assert.equal(ctx.bossRouteLocked(r,n,'part'+(p+1)),true);
+   if(n<40)assert.equal(ctx.bossRouteLocked(r,n+1,'part1'),true);
+   r.demoveTimes[n+'-'+p+'-hero']=30;
+   assert.equal(D.cleared(r,n,p),true);
+  }
+  if(n<40&&n<5)r.clearedStages=n;
  }
  assert.match(source,/if\(bossRouteLocked\(records,n,route\)\)\{openRouteAtlas/);
  assert.match(source,/if\(!free&&bossRouteLocked\(records,records.selectedStage/);
  assert.match(source,/go.disabled=!can\|\|locked/);
- assert.match(source,/startAdventure\(0,null,huntCleared\(records,0\)\?'boss':'hunt'\)/);
+ assert.match(source,/startAdventure\(0,null,DumiDemove.route\(DumiDemove.next\(records,0\)\)\)/);
  assert.match(source,/tip.hidden=!bossLocked/);
 });
