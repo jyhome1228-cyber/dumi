@@ -562,7 +562,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1"></script><script src="../scrap-motion.js?v=1"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -595,7 +595,8 @@ const routeId=Number(params.get('stage')??0);
 if(!Number.isInteger(routeId)||routeId<0||routeId>40||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35,moss=routeId>=36&&routeId<=40;let zoneBG;if(zone)params.set('stage',String(zone.base))
 const regionalFX=window.DumiRegionalFX?.forStage(moss?[1,17,11,1,17][routeId-36]:routeId);
-const machineFXSheet=machine?new Image():null;
+const scrapMotion=routeId===31?window.DumiScrapMotion?.create():null;
+ const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const mossSheet=moss?new Image():null;
 if(mossSheet)mossSheet.src='../assets/teator-fx.webp?v=play2';
@@ -1014,6 +1015,7 @@ function finish(msg){
  if(paused)return
  if(practiceVisit){finishPractice(false);return}
  paused=true;releaseControls()
+ if(scrapMotion&&p.hp<=0){try{draw()}catch(error){console.warn('Scrap defeat pose',error)}}
  msg=dungeonComplete()?'CLEAR':'FAILED'
  if(!linked){clearTitle?.remove();end.querySelector('h2').textContent=msg}
  if(linked){window.dumiForestSignal('forest-end');return}end.hidden=false;end.querySelector('p').innerHTML='처치 '+count+'마리 · 수집 '+coins+'개<br>기록 저장은 마을에서 도전할 때 가능해요.'}
@@ -3548,7 +3550,7 @@ function step(dt){
   e.next=t+2.6+e.i*.23;e.slam=t+.64;e.title=zone.mobs[e.i-2].attack;
   const x=e.i===2?e.x+e.dir*40:p.x;
   const kinds=[['hammer','hammer','hammer'],['steam','steam','steam'],['piston','core','core'],['clock','clock','clock'],['core','hammer','core']];
-  const effects=[[0,0,5],[1,9,10],[2,7,9],[3,5,9],[8,0,4]];
+  const effects=[[0,0,9],[1,9,10],[2,7,9],[3,5,9],[8,0,4]];
   fireMark(e,clamp(x,40,L-40),e.i===4?47:39,e.i===4?110:66,.64,.25,kinds[routeId-31][e.i-2],effects[routeId-31][e.i-2]);
  }
  if(machine)e.lift=machineLift(e);else if(moss)e.lift=mossLift(e);
@@ -3969,7 +3971,8 @@ function creature(e){
  }
  c.globalAlpha=kick?.75:1
  if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
- if(machine&&e.i===8&&routeId!==34&&e.slam&&im.naturalWidth&&!reduced&&!mobileBattle&&renderTier>0)drawEmber(e,im,w,h)
+ if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
+ else if(machine&&e.i===8&&routeId!==31&&routeId!==34&&e.slam&&im.naturalWidth&&!reduced&&!mobileBattle&&renderTier>0)drawEmber(e,im,w,h)
  else if(machine||moss)sprite(e.i,0,0,w)
  else if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)
  else if(flying||routeId===21&&e.i===5)sprite(e.i,0,0,w)
@@ -4442,10 +4445,14 @@ function draw(){bars.length=0;plates.length=0
  if(e.x<cam-200||e.x>cam+W+200)continue
  if(e.hp<=0){
   const z=(t-e.fell)/.38
-  if(!reduced&&z<1){
+  if((scrapMotion||!reduced)&&z<1){
    c.save();c.globalAlpha=1-z
-   sprite(e.i,e.x,e.y-30*Math.sin(z*Math.PI),displayWidth(e.i)*(1-.42*z),e.dir)
-   for(let k=0;k<6;k++)oval(e.x+z*58*Math.cos(k*1.047),e.y-36+z*40*Math.sin(k*1.047),4,3,'#fff6ba')
+   if(scrapMotion){
+    const w=displayWidth(e.i);c.save();c.translate(e.x,e.y);c.scale(-e.dir,1);
+    const painted=scrapMotion.draw(c,e.i,"down",w);c.restore();
+    if(!painted)sprite(e.i,e.x,e.y,w,e.dir);
+   }else sprite(e.i,e.x,e.y-30*Math.sin(z*Math.PI),displayWidth(e.i)*(1-.42*z),e.dir)
+   if(!reduced)for(let k=0;k<6;k++)oval(e.x+z*58*Math.cos(k*1.047),e.y-36+z*40*Math.sin(k*1.047),4,3,'#fff6ba')
    c.restore()
   }
   continue
@@ -4678,6 +4685,8 @@ async function startField(){
   return
  }
  void Promise.allSettled(effects.map(prepare));
+ // These atlases are optional; static portraits keep the stage playable if a sheet fails.
+ if(scrapMotion)await Promise.race([Promise.allSettled(scrapMotion.images.map(prepare)),wait(1600)]);
  try{
  if(stoneDeck&&routeId!==10){
   // Shift the stone and crystal hues once, preserving gold trim and ivory highlights.

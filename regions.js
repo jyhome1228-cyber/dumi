@@ -174,30 +174,30 @@ const dugnesPlan = {
       "mobs": [
         {
           "name": "듀러스트",
-          "src": "v2/scrap/2",
-          "fly": "v2/scrap/2",
+          "src": "v2/scrap/renewal/2",
+          "fly": "v2/scrap/renewal/2",
           "attack": "몸통 박치기"
         },
         {
           "name": "듀리벳",
-          "src": "v2/scrap/3",
-          "fly": "v2/scrap/3",
+          "src": "v2/scrap/renewal/3",
+          "fly": "v2/scrap/renewal/3",
           "attack": "점프 내려찍기"
         },
         {
           "name": "듀그라크",
-          "src": "v2/scrap/4",
-          "fly": "v2/scrap/4",
-          "attack": "회전 돌진"
+          "src": "v2/scrap/renewal/4",
+          "fly": "v2/scrap/renewal/4",
+          "attack": "에너지 포격"
         }
       ],
       "mid": {
         "name": "듀스카르",
-        "src": "v2/scrap/5",
-        "fly": "v2/scrap/5",
+        "src": "v2/scrap/renewal/5",
+        "fly": "v2/scrap/renewal/5",
         "attack": "집게팔 내려찍기 · 고철 투척"
       },
-      "art": "v2/scrap/8.webp",
+      "art": "v2/scrap/renewal/8.webp",
       "bossAttack": "양팔 강타 · 톱니바퀴 발사 · 동력 폭주",
       "routes": [
         {
