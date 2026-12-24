@@ -571,7 +571,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=1"></script><script src="../starter-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=1"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -612,8 +612,9 @@ const lavaMotion=routeId===8?window.DumiLavaMotion?.create():null;
 const clockMotion=routeId===34?window.DumiClockMotion?.create():null;
 const steamMotion=routeId===32?window.DumiSteamMotion?.create():null;
 const seaMotion=routeId===7?window.DumiSeaMotion?.create():null;
-const starterMotion=routeId===0?window.DumiStarterMotion?.create():null;
-const stageMotion=starterMotion||scrapMotion||skyMotion||mossMotion||lavaMotion||clockMotion||steamMotion||seaMotion;
+const forestMotionAPI=routeId===0?window.DumiStarterMotion:routeId===1?window.DumiGrowthMotion:null;
+const forestMotion=forestMotionAPI?.create()||null;
+const stageMotion=forestMotion||scrapMotion||skyMotion||mossMotion||lavaMotion||clockMotion||steamMotion||seaMotion;
  const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const mossSheet=moss?new Image():null;
@@ -3913,7 +3914,7 @@ function displayWidth(i){
  return .8*((machine||moss)?Math.min(Math.max(base*1.10,minWidth),base*1.35,W*.40):Math.min(Math.max(base*1.30,minWidth),base*2.25,W*.42))
 }
 function creature(e){
- const w=displayWidth(e.i),im=art[e.i],starterPose=starterMotion?window.DumiStarterMotion.pose(e,t,p.hp<=0):null,h=starterMotion?.height(e.i,starterPose,w)??(im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w)
+ const w=displayWidth(e.i),im=art[e.i],forestPose=forestMotion?forestMotionAPI.pose(e,t,p.hp<=0):null,h=forestMotion?.height(e.i,forestPose,w)??(im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w)
  const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.slam?clamp(1-(e.slam-t)/.92,0,1):0
  const kick=Math.max(0,(e.hit-t)/.14),strike=Math.max(0,((e.impact||0)-t)/.35)
  let tilt=0,stretch=1,lift=e.lift||0
@@ -4006,7 +4007,7 @@ function creature(e){
  }
  // Starter grounded enemies retain gameplay-driven jumps, not cosmetic hovering.
  if(routeId===0){
-  if(starterMotion?.ready(e.i,starterPose)){tilt=clamp(tilt,-.045,.045);stretch=clamp(stretch,.94,1.06)}
+  if(forestMotion?.ready(e.i,forestPose)){tilt=clamp(tilt,-.045,.045);stretch=clamp(stretch,.94,1.06)}
   if(e.i===3||e.i===4&&!(e.rush>t))lift=Math.max(0,e.lift||0);
   if(reduced){tilt=0;stretch=1}
   if(e.i<5&&!(e.rush>t))tilt=clamp(tilt,-.09,.09);
@@ -4018,6 +4019,7 @@ function creature(e){
   if(e===mid)tilt=e.lunge?.18:.045*wave;
   if(e.i===2)tilt=.07*wave;
   if(e.i===8)tilt=.012*wave+.055*wind-.04*strike;
+  if(forestMotion?.ready(e.i,forestPose)){tilt=clamp(tilt,-.06,.06);stretch=clamp(stretch,.94,1.06)}
   if(reduced){tilt=0;stretch=1}
  }
  // Dew forest: keep actual droplet bounce and mid-boss leap.
@@ -4045,9 +4047,9 @@ function creature(e){
   stretch-=.10*kick+.10*strike
   c.scale(1/Math.sqrt(stretch),stretch)
  }
- c.globalAlpha=starterMotion?.ready(e.i,starterPose)?1:kick?.75:1
+ c.globalAlpha=forestMotion?.ready(e.i,forestPose)?1:kick?.75:1
  if(routeId===13&&e.i===3&&e.rush>t){c.globalAlpha=.32;sprite(3,46,0,w);c.globalAlpha=1}
- if(starterMotion?.draw(c,e.i,starterPose,w)){}
+ if(forestMotion?.draw(c,e.i,forestPose,w)){}
  else if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
  else if(mossMotion?.draw(c,e.i,window.DumiMossMotion.pose(e,t,p.hp<=0),w)){}
@@ -4085,7 +4087,7 @@ function creature(e){
  }else if((moon||sunset||gold)&&!reduced&&im.naturalWidth&&(moon?moonParts:gold?ginkgoParts:emberParts)[e.i])drawEmber(e,im,w,h)
  else sprite(e.i,0,w*pad,w)
  if(e.enraged&&routeId!==0)c.scale(unitScale,unitScale)
- if(e.enraged&&!starterMotion?.ready(e.i,starterPose)&&!lava&&!sea&&!frost)for(let [x,v] of (routeId===1&&mobileBattle?[[-47,-188],[54,-154]]:[[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]])){
+ if(e.enraged&&!forestMotion?.ready(e.i,forestPose)&&!lava&&!sea&&!frost)for(let [x,v] of (routeId===1&&mobileBattle?[[-47,-188],[54,-154]]:[[-47,-188],[20,-209],[76,-181],[-13,-225],[54,-154]])){
   for(let k=0;k<5;k++)oval(x+6*Math.cos(k*1.257),v+6*Math.sin(k*1.257),4,4,'#ffe4ea')
   oval(x,v,3,3,'#ffbb49')
  }
@@ -4109,7 +4111,7 @@ function creature(e){
   }
  }
  plates.push([e,y])
- const top=y-h+(starterMotion?.ready(e.i,starterPose)?0:earlyForest?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
+ const top=y-h+(forestMotion?.ready(e.i,forestPose)?0:earlyForest?h*starterFootInset(im):machine?h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0):w*pad)-14
  if(e.i<5){
  let yBar=top
  const gap=mobileBattle?Math.max(13,Math.ceil(7*H/Math.max(1,canvas.clientHeight))+5):13
@@ -4255,7 +4257,7 @@ function paintedAttacks(){
    if(t-e.contactFX<.23)mossStamp(effect,e.x+e.dir*w*.34,y-24,42,42,1-(t-e.contactFX)/.23);
    continue
   }
-  if(until>t&&!(sea||dew)&&!(starterMotion?.ready(e.i,'skill')&&window.DumiStarterMotion.pose(e,t,p.hp<=0)==='skill')){
+  if(until>t&&!(sea||dew)&&!(forestMotion?.ready(e.i,'skill')&&forestMotionAPI.pose(e,t,p.hp<=0)==='skill')){
    const charge=clamp(1-(until-t)/.95,0,1),baseSize=routeId===0?Math.min(w,84):Math.min(w*.64,126),size=baseSize*DumiUltimates.artScale(baseSize,baseSize,mobileBattle);
    if(!regionalFX?.stamp(c,regionalFX.resolve(e.i,e.guard>t?'guard':'charge',e.skill),e.x,y-w*.39,size,size,.45+.35*charge))artFX.gather(c,id,e.x,y-w*.39,w,charge,reduced?0:t,e.i>=5)
   }
