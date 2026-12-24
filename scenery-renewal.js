@@ -1,0 +1,99 @@
+/* Optional scenery-only renderer. Collision, actors and progression remain owned by the field. */
+(function(root){
+'use strict';
+const groups=[
+[0,5,'태초의 숲 · 더듀므'],[6,10,'미지의 땅 · 더멜브'],[11,15,'비밀의 숲 · 테라리아'],[16,20,'고대의 숲 · 모하른'],[21,25,'심해의 난파선 · 오렐리아'],[26,30,'시간의 숲 · 테더른'],[31,35,'낡은 기계의 숲 · 듀그네스'],[36,40,'이끼의 숲 · 테어토르']];
+const specs=[
+['초보자의 숲','v2/forest.webp','#81ad61','따뜻한 햇살, 열린 숲길','잔디와 흙','꽃잎','큰 수호목'],
+['성장의 숲','v2/bloom/forest.webp','#659e53','울창한 수관, 어린 거목','뿌리와 풀','씨앗','거목의 원형 공터'],
+['이슬의 숲','v2/dew/forest.webp','#64b4ad','새벽 안개, 이슬 맺힌 잎','젖은 이끼와 돌','이슬','안개 속 수호목'],
+['황금빛 숲','v2/gold/forest.webp','#d6ad53','황금 단풍, 햇살','낙엽과 황토','황금 잎','빛나는 고목'],
+['노을의 숲','v2/sunset/forest.webp','#ce7651','붉은 노을, 긴 그림자','붉은 낙엽과 바위','불그스름한 잎','노을빛 공터'],
+['달빛의 숲','v2/moon/forest.webp','#8177b6','은빛 달, 푸른 숲','은빛 잔디와 바위','반딧불','달빛 제단'],
+['서리의 설산','assets/frost.webp','#93cee1','설산 능선, 빙벽','눈 덮인 얼음 암반','눈송이','빙하 왕좌'],
+['물빛 심해','assets/deepsea.webp','#42b6bd','진주빛 해저 신전, 산호와 수중 광선','청록빛 해저 석조 발판','기포','심해 신전의 광원'],
+['불꽃의 협곡','assets/canyon.webp','#e26c38','용암 폭포, 현무암 절벽','검은 용암 암반','불씨','용암 분화구'],
+['구름의 왕국','assets/sky-court.webp','#84badc','떠 있는 섬, 구름과 궁전','흰 석조 공중 발판','구름 안개','하늘 궁전'],
+['별빛의 성역','assets/starlight.webp','#a18de2','은하, 별빛 성전','빛나는 성역 석재','별가루','별의 성소'],
+['환각의 버섯숲','assets/mushroom.webp','#b58ebf','대형 발광 버섯, 신비한 안개','버섯 군락과 이끼','포자','거대 발광 버섯'],
+['시간의 사막','assets/time-sands.webp','#c99b62','모래 언덕, 풍화된 시계 유적','사암과 문양','모래먼지','모래시계 제단'],
+['거울의 미궁','assets/mirror-hall.webp','#94aace','반사 수정, 기하학적 회랑','수정 석재','미세 반짝임','거울 왕좌'],
+['무중력의 균열','assets/zero-rift.webp','#6bb5c8','우주 균열, 부유 파편','부유 암석','부유 먼지','균열 중심'],
+['태초의 어둠','assets/first-dark.webp','#936ca0','깊은 암흑, 고대 실루엣','검은 석재','희미한 빛','어둠 봉인'],
+['영원의 불꽃','assets/eternal-fire.webp','#e88940','불의 성전, 영원한 화염','불꽃 문양 암석','불씨','화염 성소'],
+['대지의 신전','assets/earth-temple.webp','#a6a36e','광활한 석재 신전, 덩굴','거석과 흙','먼지','대지 제단'],
+['폭풍의 황야','assets/storm-wilds.webp','#7895ab','바람 휘몰아치는 바위 평원','갈라진 바위','바람 먼지','폭풍의 눈'],
+['천공의 제단','assets/high-altar.webp','#b1b6d3','고공 제단, 기둥과 구름','백색 성전 발판','구름','천공의 왕좌'],
+['뇌명의 성전','assets/thunder-hall.webp','#9c8ad5','폭풍 구름, 번개의 성전','보라빛 석재','전기 광점','뇌명 제단'],
+['산호빛 여울','assets/deepsea.webp','#4fbcae','분홍 산호, 밝은 해저 초원','조개석과 산호','기포','산호 원형 공터'],
+['물안개 해협','assets/wreck.webp','#7db3c0','물안개, 좁은 수로, 해식 절벽','젖은 해식 바위','물안개','안개 수문'],
+['침몰한 항구','assets/wreck.webp','#62989e','허물어진 부두, 닻과 선체','부서진 부두 석재','기포','침몰한 선창'],
+['빙하 해구','assets/deepsea.webp','#6fa8d5','푸른 해저 빙벽, 깊은 협곡','얼음과 해저 바위','얼음 입자','빙하 심장'],
+['심연의 난파선','v2/wreck25/bg.webp','#49799b','거대한 난파선, 짙은 심해','선체 잔해와 돌','심해 기포','난파선 선장실'],
+['고래의 정원','v2/garden/canopy.webp','#77b0a1','고래 실루엣, 수중 꽃정원','정원 석재와 뿌리','빛가루','고래의 정원 중심'],
+['거꾸로 흐르는 개울','v2/brook/forest.webp','#6faaca','역류하는 물줄기, 물빛 숲','물에 닳은 돌','역류 물방울','시간의 개울'],
+['멈춰 선 정오','v2/eclipse/forest.webp','#b4a0c6','정지한 햇살, 멈춘 그림자','시간 문양 석재','정지한 광점','정오의 시계'],
+['어제의 노을','v2/dusk/forest.webp','#c78a69','잊힌 노을, 오래된 수관','마른 뿌리와 붉은 흙','낙엽','기억의 노을'],
+['영원의 고목','v2/eternal/forest.webp','#719b85','거대한 고목, 시간의 나이테','고목 뿌리와 암석','빛의 잎','영원의 심장'],
+['고철의 숲','v2/scrap/bg-hd.webp','#b3976b','고철 더미, 기어와 폐기물','녹슨 금속 발판','금속 먼지','고철 왕좌'],
+['증기의 공장','v2/steam/bg-hd.webp','#c89256','보일러, 황동 파이프, 증기','리벳 금속 발판','증기','압력 기관'],
+['잊혀진 조립소','v2/assembly/bg-hd.webp','#879ea1','정지된 조립 팔, 컨베이어','철제 조립 발판','미세 불꽃','조립 핵심실'],
+['멈춰버린 시계탑','v2/clock/bg-hd.webp','#c7a65e','대형 시계판, 황동 톱니','황동 문양 발판','빛가루','거대 시계 중심'],
+['기계듐의 심장','v2/heart/bg-hd.webp','#b57e67','기계 코어, 붉은 에너지','강화 금속 발판','에너지 광점','중앙 기계 코어'],
+['이끼의 정원','v2/bloom/forest.webp','#88a95c','이끼와 흰 꽃, 작은 석상','이끼 덮인 바위','꽃잎','고대 정원 제단'],
+['잠들어 있는 유적','assets/earth-temple.webp','#a1a87b','이끼 낀 아치, 무너진 사원','고대 석조 발판','먼지','봉인된 유적 문'],
+['포자의 심연','assets/mushroom.webp','#92a66e','짙은 이끼, 발광 포자와 협곡','이끼 암반','포자','심연 버섯 군락'],
+['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
+['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
+];
+const pilot=7, priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
+ id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
+ group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
+ assets:id===pilot?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+})));
+const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function create(id,{ImageClass=root.Image,assetBase=base}={}){
+ const spec=maps[id];if(!spec?.assets||!ImageClass||!assetBase)return null;
+ const make=path=>{const im=new ImageClass();im.src=new URL(path,assetBase).href;return im};
+ const back=make(spec.assets.back),deck=make(spec.assets.terrain);
+ let active=false,deckReady=false;
+ const loaded=im=>im.complete&&im.naturalWidth>0&&im.naturalHeight>0;
+ async function prepare(ms=900){
+  const wait=im=>loaded(im)?Promise.resolve():typeof im.decode==='function'?im.decode().catch(()=>{}):new Promise(resolve=>{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true})});
+  let timer;await Promise.race([Promise.allSettled([wait(back),wait(deck)]),new Promise(r=>{timer=setTimeout(r,ms)})]);clearTimeout(timer);
+  active=loaded(back);deckReady=active&&loaded(deck);return active;
+ }
+ function drawBackdrop(c,{W,H,cam,L}){
+  if(!active)return false;
+  const w=Math.max(W,H*back.naturalWidth/back.naturalHeight),h=w*back.naturalHeight/back.naturalWidth;
+  const x=-(w-W)*clamp(cam/Math.max(1,L-W),0,1);
+  c.drawImage(back,x,(H-h)/2,w,h);return true;
+ }
+ function drawAtmosphere(c,{W,H,cam,t,mobile,reduced,boss}){
+  if(!active)return;
+  if(boss){
+   const g=c.createRadialGradient(W*.72,H*.46,1,W*.72,H*.46,Math.max(W,H)*.7);
+   g.addColorStop(0,'#c0ffff16');g.addColorStop(1,'#072c4b30');c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+  if(reduced)return;
+  c.save();c.strokeStyle='#d0ffff75';c.fillStyle='#e0ffff70';c.lineWidth=1;
+  for(let i=0;i<(mobile?7:18);i++){
+   const u=(i*.618+t*(.025+i%4*.004))%1;
+   const x=((i*173-cam*.34+W*100)%W+W)%W+Math.sin(t+i)*7,y=H*(1-u),r=1.2+i%4*.65;
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
+  }c.restore();
+ }
+ function drawFloor(c,{a,b,y,cam,W}){
+  if(!deckReady)return false;
+  const left=Math.max(a,cam-40),right=Math.min(b,cam+W+40);if(right<=left)return true;
+  const ground=y===584,h=ground?156:Math.min(79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
+  c.save();c.beginPath();c.rect(left,y-3,right-left,h+3);c.clip();
+  for(let x=a+Math.floor((left-a)/w)*w;x<right;x+=w)c.drawImage(deck,x,y-3,w+1,h);
+  c.restore();return true;
+ }
+ return {spec,prepare,drawBackdrop,drawAtmosphere,drawFloor};
+}
+const api={maps,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DumiScenery=api;
+})(typeof window!=='undefined'?window:globalThis);
