@@ -46,24 +46,25 @@ const specs=[
 ['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
 ['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
 ];
-const pilot=7, priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const released=new Set([0]), pilotIds=new Set([7]), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
 const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
- assets:id===pilot?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ released:released.has(id),
+ assets:id===0?Object.freeze({back:'assets/scenery/00/back.webp',terrain:'assets/scenery/00/terrain.webp',front:'assets/scenery/00/front.webp'}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function create(id,{ImageClass=root.Image,assetBase=base}={}){
  const spec=maps[id];if(!spec?.assets||!ImageClass||!assetBase)return null;
  const make=path=>{const im=new ImageClass();im.src=new URL(path,assetBase).href;return im};
- const back=make(spec.assets.back),deck=make(spec.assets.terrain);
- let active=false,deckReady=false;
+ const back=make(spec.assets.back),deck=make(spec.assets.terrain),front=spec.assets.front?make(spec.assets.front):null;
+ let active=false,deckReady=false,frontReady=false;
  const loaded=im=>im.complete&&im.naturalWidth>0&&im.naturalHeight>0;
  async function prepare(ms=900){
   const wait=im=>loaded(im)?Promise.resolve():typeof im.decode==='function'?im.decode().catch(()=>{}):new Promise(resolve=>{im.addEventListener('load',resolve,{once:true});im.addEventListener('error',resolve,{once:true})});
-  let timer;await Promise.race([Promise.allSettled([wait(back),wait(deck)]),new Promise(r=>{timer=setTimeout(r,ms)})]);clearTimeout(timer);
-  active=loaded(back);deckReady=active&&loaded(deck);return active;
+  let timer;await Promise.race([Promise.allSettled([wait(back),wait(deck),...(front?[wait(front)]:[])]),new Promise(r=>{timer=setTimeout(r,ms)})]);clearTimeout(timer);
+  active=loaded(back)&&loaded(deck);deckReady=active;frontReady=active&&front&&loaded(front);return active;
  }
  function drawBackdrop(c,{W,H,cam,L}){
   if(!active)return false;
@@ -71,8 +72,21 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
   const x=-(w-W)*clamp(cam/Math.max(1,L-W),0,1);
   c.drawImage(back,x,(H-h)/2,w,h);return true;
  }
- function drawAtmosphere(c,{W,H,cam,t,mobile,reduced,boss}){
+ function drawAtmosphere(c,{W,H,cam,camY=0,t,mobile,reduced,boss}){
   if(!active)return;
+  if(spec.id===0){
+   if(frontReady){
+    const iw=front.naturalWidth,ih=front.naturalHeight,sw=iw*.23,sh=ih*.26,w=Math.min(W*.27,220),h=w*sh/sw,baseY=584-camY+10,shift=11*Math.sin(cam*.0015);
+    c.save();c.globalAlpha=.70;c.drawImage(front,0,ih-sh,sw,sh,-12+shift,baseY-h,w,h);c.drawImage(front,iw-sw,ih-sh,sw,sh,W-w+12+shift,baseY-h,w,h);c.restore();
+   }
+   if(boss){const glow=c.createRadialGradient(W*.71,H*.38,0,W*.71,H*.38,Math.max(W,H)*.72);glow.addColorStop(0,'#fae09b24');glow.addColorStop(1,'#20432d22');c.fillStyle=glow;c.fillRect(0,0,W,H)}
+   if(reduced)return;
+   c.save();
+   for(let i=0;i<(mobile?8:22);i++){
+    const u=(i*.618+t*(.018+i%3*.005))%1,x=((i*193-cam*.27+t*(3+i%4)+W*100)%W+W)%W+Math.sin(t*.6+i)*9,y=H*u,r=1.1+i%3*.55;
+    c.fillStyle=i%4===0?'#f4e9a99c':'#e5f7bc70';c.beginPath();c.ellipse(x,y,r*1.55,r,i+t*.5,0,Math.PI*2);c.fill();
+   }c.restore();return;
+  }
   if(boss){
    const g=c.createRadialGradient(W*.72,H*.46,1,W*.72,H*.46,Math.max(W,H)*.7);
    g.addColorStop(0,'#c0ffff16');g.addColorStop(1,'#072c4b30');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -88,12 +102,14 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
  function drawFloor(c,{a,b,y,cam,W}){
   if(!deckReady)return false;
   const left=Math.max(a,cam-40),right=Math.min(b,cam+W+40);if(right<=left)return true;
-  const ground=y===584,h=ground?156:Math.min(79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
-  c.save();c.beginPath();c.rect(left,y-3,right-left,h+3);c.clip();
-  for(let x=a+Math.floor((left-a)/w)*w;x<right;x+=w)c.drawImage(deck,x,y-3,w+1,h);
+  const ground=y===584,h=ground?(spec.id===0?142:156):Math.min(spec.id===0?86:79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
+  const offset=spec.id===0?h*.103:3;
+  c.save();c.beginPath();c.rect(left,y-offset,right-left,h);c.clip();
+  for(let x=a+Math.floor((left-a)/w)*w;x<right;x+=w)c.drawImage(deck,x,y-offset,w+1,h);
   c.restore();return true;
  }
  return {spec,prepare,drawBackdrop,drawAtmosphere,drawFloor};
 }
-const api={maps,create};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DumiScenery=api;
+const enabled=(id,mode)=>Boolean(maps[id]?.assets)&&(mode==="1"||(mode!=="0"&&released.has(id)));
+const api={maps,create,enabled};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DumiScenery=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -562,7 +562,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=1"></script><script src="../scenery-renewal.js?v=1"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=1"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=1"></script><script src="../scenery-renewal.js?v=2"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -673,7 +673,7 @@ grade.dataset.run=difficulty
 levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(levelTag,mapTag)
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 art[0].src=new URL(art[0].src,location.href).href+'?v=sideview1';
-const sceneryPreview=!endless&&params.get('sceneryPreview')==='1'?window.DumiScenery?.create(routeId):null;
+const sceneryPreview=!endless&&window.DumiScenery?.enabled(routeId,params.get('sceneryPreview'))?window.DumiScenery.create(routeId):null;
 const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른','낡은 기계의 숲 · 듀그네스','이끼의 숲 · 테어토르'][Math.max(0,Math.ceil(routeId/5)-1)]
 if(!endless){
  const district=document.createElement('div'),view=document.createElement('img')
@@ -4419,7 +4419,7 @@ function draw(){bars.length=0;plates.length=0
   c.drawImage(machineBackdropCache.canvas,bx,by,w,h);
  }else tile("bg",im,0,0,iw,sh,bx,by,w,h)
  }
- if(previewPainted)sceneryPreview.drawAtmosphere(c,{W,H,cam,t,mobile:mobileBattle,reduced,boss:cam+W>arena[0]});
+ if(previewPainted)sceneryPreview.drawAtmosphere(c,{W,H,cam,camY,t,mobile:mobileBattle,reduced,boss:cam+W>arena[0]});
  else {
  if(routeId===10){
   c.fillStyle='#10083556';c.fillRect(0,0,W,H)
@@ -4708,7 +4708,7 @@ async function startField(){
  void Promise.allSettled(effects.map(prepare));
  // These atlases are optional; static portraits keep the stage playable if a sheet fails.
  if(stageMotion)await Promise.race([Promise.allSettled(stageMotion.images.map(prepare)),wait(1600)]);
- if(sceneryPreview)await sceneryPreview.prepare(900);
+ if(sceneryPreview&&await sceneryPreview.prepare(1300)){const thumb=locationBar.querySelector('img');if(thumb)thumb.src='../'+sceneryPreview.spec.assets.back}
  try{
  if(stoneDeck&&routeId!==10){
   // Shift the stone and crystal hues once, preserving gold trim and ivory highlights.
