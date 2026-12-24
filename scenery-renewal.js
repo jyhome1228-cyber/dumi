@@ -46,12 +46,12 @@ const specs=[
 ['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
 ['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
 ];
-const released=new Set([0,1,2]), pilotIds=new Set([7]), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const released=new Set([0,1,2,3]), pilotIds=new Set([7]), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
 const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
  released:released.has(id),
- assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.webp',terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.webp',...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.webp'}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+(id===3?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+(id===3?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+(id===3?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -74,17 +74,17 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
  }
  function drawAtmosphere(c,{W,H,cam,camY=0,t,mobile,reduced,boss}){
   if(!active)return;
-  if(spec.id<=2){
+  if(spec.id<=3){
    if(frontReady){
     const iw=front.naturalWidth,ih=front.naturalHeight,sw=iw*.23,sh=ih*.26,w=Math.min(W*.27,220),h=w*sh/sw,baseY=584-camY+10,shift=11*Math.sin(cam*.0015);
     c.save();c.globalAlpha=.70;c.drawImage(front,0,ih-sh,sw,sh,-12+shift,baseY-h,w,h);c.drawImage(front,iw-sw,ih-sh,sw,sh,W-w+12+shift,baseY-h,w,h);c.restore();
    }
-   if(boss){const glow=c.createRadialGradient(W*.71,H*.38,0,W*.71,H*.38,Math.max(W,H)*.72);glow.addColorStop(0,spec.id===2?'#c2faff32':spec.id===1?'#c7ed932b':'#fae09b24');glow.addColorStop(1,'#20432d22');c.fillStyle=glow;c.fillRect(0,0,W,H)}
+   if(boss){const glow=c.createRadialGradient(W*.71,H*.38,0,W*.71,H*.38,Math.max(W,H)*.72);glow.addColorStop(0,spec.id===3?'#ffe7a735':spec.id===2?'#c2faff32':spec.id===1?'#c7ed932b':'#fae09b24');glow.addColorStop(1,'#20432d22');c.fillStyle=glow;c.fillRect(0,0,W,H)}
    if(reduced)return;
    c.save();
    for(let i=0;i<(mobile?8:22);i++){
     const u=(i*.618+t*(.018+i%3*.005))%1,x=((i*193-cam*.27+t*(3+i%4)+W*100)%W+W)%W+Math.sin(t*.6+i)*9,y=H*u,r=1.1+i%3*.55;
-    c.fillStyle=spec.id===2?(i%4===0?'#ecfcffb5':'#b4e8f180'):spec.id===1?(i%4===0?'#d8f6a79c':'#b9e98270'):(i%4===0?'#f4e9a99c':'#e5f7bc70');c.beginPath();c.ellipse(x,y,spec.id===2?r:r*1.55,spec.id===2?r*1.3:r,i+t*.5,0,Math.PI*2);c.fill();
+    c.fillStyle=spec.id===3?(i%4===0?'#fff1b39e':'#d5a3568a'):spec.id===2?(i%4===0?'#ecfcffb5':'#b4e8f180'):spec.id===1?(i%4===0?'#d8f6a79c':'#b9e98270'):(i%4===0?'#f4e9a99c':'#e5f7bc70');c.beginPath();c.ellipse(x,y,spec.id===2?r:r*1.55,spec.id===2?r*1.3:r,i+t*.5,0,Math.PI*2);c.fill();
    }c.restore();return;
   }
   if(boss){
@@ -104,8 +104,8 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
   const left=Math.max(a,cam-40),right=Math.min(b,cam+W+40);if(right<=left)return true;
   const ground=y===584;
   if(!ground&&platformReady){const h=Math.min(112,Math.max(52,(b-a)*.155)),offset=h*.147,pad=Math.min(14,(b-a)*.025);c.drawImage(platform,a-pad,y-offset,b-a+pad*2,h);return true;}
-  const h=ground?(spec.id<=2?142:156):Math.min(spec.id<=2?86:79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
-  const offset=spec.id<=2?h*.103:3;
+  const h=ground?(spec.id<=3?142:156):Math.min(spec.id<=3?86:79,Math.max(34,(b-a)*.2)),w=h*deck.naturalWidth/deck.naturalHeight;
+  const offset=spec.id<=3?h*.103:3;
   c.save();c.beginPath();c.rect(left,y-offset,right-left,h);c.clip();
   for(let x=a+Math.floor((left-a)/w)*w;x<right;x+=w)c.drawImage(deck,x,y-offset,w+1,h);
   c.restore();return true;
