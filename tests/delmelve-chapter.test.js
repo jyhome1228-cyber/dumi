@@ -7,9 +7,9 @@ const context=vm.createContext({DumiRecords:R,window:{},console});
 const {D,M}=vm.runInContext(code+'\n;({D:DumiDemove,M:VillageMissions})',context);
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 const r=R.read(storage);
-assert.equal(D.maps.length,11);
-assert.equal(D.maps.slice(6).flat().length,20);
-assert.equal(new Set(D.maps.flat()).size,44);
+assert.equal(D.maps.slice(0,11).length,11);
+assert.equal(D.maps.slice(6,11).flat().length,20);
+assert.equal(new Set(D.maps.slice(0,11).flat()).size,44);
 assert.equal(D.delmelveQuests.length,10);
 assert.ok(D.delmelveQuests.every(q=>q[0]>=0&&q[0]<=3&&q[2].length>20&&q[3].length>20));
 r.villageMissions={index:10,demoveIndex:12,active:true,count:1};
@@ -47,16 +47,16 @@ for(let n=6;n<11;n++){
  assert.equal(R.stageCleared(r,n),true);
 }
 assert.equal(i,10);assert.equal(r.villageMissions.delmelveIndex,10);
-assert.equal(M.list(r).some(x=>x.chapter),false);
-r.journeyXP=R.stepXP*20;assert.equal(M.list(r).find(x=>x.id.startsWith('story:')).id,'story:20');assert.equal(r.villageMissions.active,false);
+assert.equal(M.list(r).find(x=>x.chapter).id,'terraria:0');
+r.journeyXP=R.stepXP*20;assert.equal(M.list(r).some(x=>x.id.startsWith('story:')),false);
 R.save(storage,r);
 const saved=R.read(storage);assert.equal(saved.villageMissions.delmelveIndex,10);
 assert.equal(Object.keys(saved.demoveTimes).filter(k=>Number(k.split('-')[0])>=6).length,20);
 const legacy=R.read({getItem:()=>null});legacy.clearedStages=10;legacy.villageMissions={index:30,demoveIndex:12,active:false,count:0};
 assert.equal(D.available(legacy,10,4),true);assert.equal(M.list(legacy).find(x=>x.chapter===2).count,1);
 for(let j=0;j<10;j++){const id='delmelve:'+j;assert.ok(M.act(legacy,id,storage));assert.ok(M.act(legacy,id,storage));}
-legacy.journeyXP=R.stepXP*25;assert.equal(M.list(legacy).find(x=>x.id.startsWith('story:')).id,'story:30');
+legacy.journeyXP=R.stepXP*25;assert.equal(M.list(legacy).find(x=>x.chapter).id,'terraria:0');assert.equal(legacy.villageMissions.index,30);
 const child=fs.readFileSync(path.join(root,'v2/index.html'),'utf8');
-assert.ok(child.includes('routeId<11&&'));assert.ok(child.includes("revision='delmelveChapter2'"));
-const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<11&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 02 COMPLETE'));
+assert.ok(child.includes('routeId<16&&'));assert.ok(child.includes("revision='terrariaChapter3'"));
+const game=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(game.includes("n<16&&!DumiDemove.part(route)"));assert.ok(game.includes('CHAPTER 02 COMPLETE'));
 console.log('PASS: 20 submaps, 10 NPC quests, sequential gates, defeats, reward claim, save/reload, chapter transition and legacy stage access.');
