@@ -542,7 +542,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  const params=new URLSearchParams(location.search),box=document.getElementById('loading'),embedded=parent!==window&&params.has('run');
  // The actual revision is independent of the stable contract. Older open tabs
  // can still enter the current side-view engine using their known build alias.
- const revision='tethernChapter6',requested=params.get('forest'),compatible=new Set(['economySeason1','seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1','demoveChapter1','delmelveChapter2','terrariaChapter3','moharnChapter4','aureliaChapter5',revision]);
+ const revision='dugnesChapter7',requested=params.get('forest'),compatible=new Set(['economySeason1','seasonalHUD2','allMapScale80','teatorPreview1','regionalArt1','dugnesFXPerf3','signatureIcons2','dugnesSceneryHD2','machineGroundHD1','machineFrameFix1','signatureArts1','sideview1','jumpDamage1','redHp1','forestReady2','forestBalance3','routes701','fullClear1','impact801','bossUltimate1','bossUltimate2','dugnes1','winterPolish2','hiddenPractice1','hiddenEventV2','hiddenGroveDark1','hiddenRaidMotion2','seasonalLevelCue1','duelPartyDifficulty1','duelPolish2','duelDailySacred1','demoveChapter1','delmelveChapter2','terrariaChapter3','moharnChapter4','aureliaChapter5','tethernChapter6',revision]);
  window.__dumiForestRevision=revision;
  window.__dumiForestProtocol='sideview-v1';
  window.__dumiForestBuild=compatible.has(requested)?requested:revision;
@@ -601,7 +601,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const endless=linked&&params.get('free')==='1'&&typeof frameElement?.fieldKill==='function'
 const huntOnly=linked&&!endless&&params.get('hunt')==='1'
 const routeId=Number(params.get('stage')??0);
-const demovePart=linked&&!endless&&routeId<31&&/^[1-4]$/.test(params.get('part')||'')?Number(params.get('part')):0;
+const demovePart=linked&&!endless&&routeId<36&&/^[1-4]$/.test(params.get('part')||'')?Number(params.get('part')):0;
 const earlyForest=routeId>=0&&routeId<=2;
 if(!Number.isInteger(routeId)||routeId<0||routeId>40||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35,moss=routeId>=36&&routeId<=40;let zoneBG;if(zone)params.set('stage',String(zone.base))
