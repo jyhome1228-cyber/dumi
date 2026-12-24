@@ -46,12 +46,12 @@ const specs=[
 ['거인의 뿌리','v2/eternal/forest.webp','#789b56','거대한 얽힌 뿌리, 숲의 지하','나무뿌리와 돌','잎가루','거인의 뿌리 중심'],
 ['태고의 생명석','v2/garden/canopy.webp','#70bc8a','거대한 녹색 생명석, 이끼 신전','생명석 문양 암반','녹색 빛가루','생명석 제단']
 ];
-const released=new Set([0,1,2,3,4,5,6]), pilotIds=new Set([7]), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
+const released=new Set([0,1,2,3,4,5,6,7]), pilotIds=new Set(), priorityIds=new Set([21,22,23,24,36,37,38,39,40]);
 const maps=Object.freeze(specs.map((s,id)=>Object.freeze({
  id,name:s[0],legacy:s[1],color:s[2],backdrop:s[3],terrain:s[4],ambient:s[5],arena:s[6],
  group:groups.find(g=>id>=g[0]&&id<=g[1])[2],priority:priorityIds.has(id),
  released:released.has(id),
- assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=6)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=6)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=6)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
+ assets:released.has(id)?Object.freeze({back:'assets/scenery/'+String(id).padStart(2,'0')+'/back.'+((id>=3&&id<=7)?'svg':'webp'),terrain:'assets/scenery/'+String(id).padStart(2,'0')+'/terrain.'+((id>=3&&id<=7)?'svg':'webp'),...(id<=1?{front:'assets/scenery/00/front.webp'}:{}),platform:'assets/scenery/'+String(id).padStart(2,'0')+'/platform.'+((id>=3&&id<=7)?'svg':'webp')}):pilotIds.has(id)?Object.freeze({back:'assets/scenery/07/back.webp',terrain:'assets/scenery/07/terrain.webp'}):null
 })));
 const base=typeof document!=='undefined'&&document.currentScript?new URL('.',document.currentScript.src):null;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -92,9 +92,9 @@ function create(id,{ImageClass=root.Image,assetBase=base}={}){
    g.addColorStop(0,'#c0ffff16');g.addColorStop(1,'#072c4b30');c.fillStyle=g;c.fillRect(0,0,W,H);
   }
   if(reduced)return;
-  c.save();c.strokeStyle='#d0ffff75';c.fillStyle='#e0ffff70';c.lineWidth=1;
+  c.save();c.strokeStyle=spec.id===7?'#d5fff5a0':'#d0ffff75';c.fillStyle=spec.id===7?'#c2f9f06e':'#e0ffff70';c.lineWidth=1;
   for(let i=0;i<(mobile?7:18);i++){
-   const u=(i*.618+t*(.025+i%4*.004))%1;
+   const u=(i*.618+t*(spec.id===7?.019+i%4*.003:.025+i%4*.004))%1;
    const x=((i*173-cam*.34+W*100)%W+W)%W+Math.sin(t+i)*7,y=H*(1-u),r=1.2+i%4*.65;
    c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();
   }c.restore();
