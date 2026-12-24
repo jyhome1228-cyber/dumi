@@ -741,7 +741,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  *{box-sizing:border-box}button{cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #e3c37c;border-radius:10px;background:linear-gradient(#1b5346f7,#082f29f7);box-shadow:inset 0 0 0 2px #ffffff14,0 3px 8px #162a2855;padding:10px 16px;min-height:42px;white-space:nowrap}
  button:hover,button:focus-visible,.near{color:#fff4bf;background:linear-gradient(#0e995f,#07583c);outline:2px solid #ffe39c;outline-offset:1px}
  .view,.scene,.sky,.shade{position:absolute;inset:0;overflow:hidden}
- .view{touch-action:none;background:#234f34 url('assets/village/canopy.webp?v=sideview1') center/cover no-repeat}.scene{inset:auto;top:0;left:0;will-change:transform}
+ .view{touch-action:none;background:#234f34 var(--street-background,url('assets/village/canopy.webp?v=sideview1')) center/cover no-repeat}.scene{inset:auto;top:0;left:0;will-change:transform}
  .sky{width:100%;height:100%;pointer-events:none;image-rendering:auto;filter:none}
  .view[data-town="1"] .sky{filter:hue-rotate(28deg) saturate(.82) brightness(.78)}
  .view[data-town="2"] .sky{filter:hue-rotate(-32deg) saturate(.88) brightness(.9)}
@@ -1132,6 +1132,27 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  const bg=q('.sky');
  bg.style.visibility='hidden';
  bg.onload=()=>{bg.style.visibility='visible'};
+ // The forest outpost has its own 3:1 painted scene; the next villages keep
+ // their existing scenery until their individual illustrations are ready.
+ function loadTownScenery(id){
+  const forest=id===0, key=forest?'forest':'canopy';
+  if(bg.dataset.scenery===key)return;
+  bg.dataset.scenery=key;
+  const standard='assets/village/canopy.webp?v=sideview1';
+  const small=forest?'assets/village/forest-town.webp?v=forest1':standard;
+  const high=forest?'assets/village/forest-town-hd.webp?v=forest1':'assets/village/canopy-hd.webp?v=sideview1';
+  q('.view').style.setProperty('--street-background','url("'+small+'")');
+  bg.style.visibility='hidden';
+  const fallbacks=forest?[small,standard]:[small];
+  bg.onerror=()=>{
+   if(fallbacks.length){
+    const path=fallbacks.shift();
+    q('.view').style.setProperty('--street-background','url("'+path+'")');
+    bg.src=path;
+   }else{bg.style.visibility='hidden';bg.removeAttribute('src')}
+  };
+  bg.src=high;
+ }
  // Mount controls and the 2D scene immediately, independently of image decoding.
  const mount=()=>{
   if(!world.isConnected)return;
@@ -1251,6 +1272,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const localRows=()=>VillageMissions.list(records).filter(x=>VillageMissions.townOf(records,x)===town);
   function renderTown(){
    q('.view').dataset.town=String(town);
+   loadTownScenery(town);
    q('[data-open="villageTravel"]').textContent=VillageMissions.towns[town].name;
    q('[data-open="villageTravel"]').title='마을 이동';
    world.setAttribute('aria-label',VillageMissions.towns[town].name+' · 좌우 이동 · 스페이스 점프');
@@ -1610,11 +1632,6 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   frame(last)
  };
- bg.onerror=()=>{
-  bg.onerror=()=>{bg.style.visibility='hidden';bg.removeAttribute('src')};
-  bg.src='assets/village/canopy.webp?v=sideview1';
- };
- bg.src='assets/village/canopy-hd.webp?v=sideview1';
  mount();
 }
 

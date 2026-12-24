@@ -16,6 +16,14 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#accountGuest').click({timeout:20000});
   await page.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
   const d=page.locator('.localTalk.quests[open]');
+  const assertScenery=async forest=>{
+   const art=page.locator('.scene .sky');
+   await art.waitFor({state:'visible'});
+   const result=await art.evaluate(async img=>{await img.decode();return {src:img.getAttribute('src'),w:img.naturalWidth,h:img.naturalHeight}});
+   assert.match(result.src,forest?/forest-town-hd\.webp/:/canopy-hd\.webp/);
+   assert.equal(result.w,3*result.h);
+  };
+  await assertScenery(true);
   const close=async()=>{if(await d.isVisible())await d.locator('.bye').click();await page.waitForFunction(()=>!document.querySelector('.localTalk[open]'))};
   const next=()=>page.evaluate(()=>VillageMissions.list(records).find(x=>x.chapter));
   const openNpc=async row=>{await close();const location=await page.evaluate(row=>({current:VillageMissions.currentTown(records),target:VillageMissions.townOf(records,row)}),row);if(location.current!==location.target){await page.getByRole('button',{name:'마을 이동',exact:true}).click();await d.locator('[data-town-id=\"'+location.target+'\"]').click();await close();assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),location.target)}await page.locator('.local[data-job="'+row.owner+'"]').evaluate(b=>b.click());await d.waitFor({state:'visible'});assert.equal(await d.locator('.story p').innerText(),row.active&&row.count>=row.goal?row.completion:row.speech)};
@@ -33,9 +41,11 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await page.evaluate(()=>{records.journeyXP=48*DumiRecords.stepXP});
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="2"]').click();await close();
+  await assertScenery(false);
   assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),2);
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="0"]').click();await close();
+  await assertScenery(true);
   let quests=0,maps=0;
   for(let n=0;n<41;n++)for(let p=1;p<=4;p++){
    const target= p===1||p===3;let row;
