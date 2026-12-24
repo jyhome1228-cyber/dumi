@@ -319,29 +319,29 @@ const dugnesPlan = {
         {
           "name": "듀테르나",
           "attack": "시간의 파동",
-          "src": "v2/clock/2",
-          "fly": "v2/clock/2"
+          "src": "v2/clock/renewal/2",
+          "fly": "v2/clock/renewal/2"
         },
         {
           "name": "듀제르크",
           "attack": "태엽 돌진",
-          "src": "v2/clock/3",
-          "fly": "v2/clock/3"
+          "src": "v2/clock/renewal/3",
+          "fly": "v2/clock/renewal/3"
         },
         {
           "name": "듀크로벨",
           "attack": "시계바늘 투사체",
-          "src": "v2/clock/4",
-          "fly": "v2/clock/4"
+          "src": "v2/clock/renewal/4",
+          "fly": "v2/clock/renewal/4"
         }
       ],
       "mid": {
         "name": "듀오르벨",
         "attack": "시간의 뿔 · 황금 충격파",
-        "src": "v2/clock/5",
-        "fly": "v2/clock/5"
+        "src": "v2/clock/renewal/5",
+        "fly": "v2/clock/renewal/5"
       },
-      "art": "v2/clock/8.webp",
+      "art": "v2/clock/renewal/8.webp",
       "bossAttack": "진자 낙하 · 시간 왜곡 · 시계바늘 회전",
       "routes": [
         {
