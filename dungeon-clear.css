@@ -143,3 +143,13 @@
   }
  }
 }
+
+@layer finale{
+ #game #dialog.run-finale .fn-text p{
+  margin:2px 0 0!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;
+  font:700 13px/1.45 Pretendard,system-ui,sans-serif!important;word-break:keep-all!important;
+ }
+ #game #dialog.run-finale .fn-actions #mainMenu[data-quest="ready"]{
+  color:#fff1be!important;border-color:#ebc778!important;background:#235243!important;
+ }
+}

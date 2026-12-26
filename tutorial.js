@@ -4,12 +4,12 @@ const forestGuide=(()=>{
  let dismissed=false,timer
  function hidden(){try{return localStorage.getItem(key)==='1'}catch{return false}}
  const pages=[
- ['첫 모험','초보자의 숲으로 떠나요','튜토리얼이 끝나면 <b>첫 퀘스트</b>를 받아 초보자의 숲으로 떠나요. 이후에는 하단의 <b>던전</b>에서 원하는 숲을 선택해요.','처음엔 <b>이지</b>로 길을 익혀 보세요. 아이템을 얻으려면 노멀부터 도전해요.','오른쪽으로 이동해 중간보스를 쓰러뜨리면 최종보스에게 가는 길이 열려요.'],
- ['이동','발판을 오르고 내려가요','<b>← →</b>로 이동하고 <b>Space</b>, <b>Z</b> 또는 <b>↑</b>로 점프해요. 공중에서 한 번 더 누르면 이단 점프!','높은 발판에서 <b>↓ + Space</b>를 누르면 아래층으로 내려가요.','모바일은 왼쪽 스틱으로 이동해요. 오른쪽 점프 버튼을 누르고, 공중에서 한 번 더 누르면 이단 점프! 스틱 위로도 점프할 수 있어요.'],
- ['전투','적을 모아 한 번에 공격해요','<b>D</b>를 길게 누르면 연속 공격해요. 적이 몰리면 <b>F</b>로 범위 공격을 써 보세요.','<b>Shift</b>로 돌진하고 <b>S</b>로 내려찍어요. 체력이 낮아지면 <b>E</b>로 회복해요.','모바일은 오른쪽 공격 버튼을 길게 누르면 연속 공격해요. 회복과 필살기는 자동 사용되며, 자동 사냥을 켜면 적을 따라 이동해요. 기술 사용 시 MP가 줄어요.'],
- ['보스전','공격 신호부터 살펴보세요','바닥에 경고 표시가 생기면 옆으로 빠져나오세요. 낮게 오는 파동은 점프로 넘어요.','폭발 전에 안전 지대가 나타나면 그 안으로 이동해요. 공격이 끝난 틈에 다시 접근하세요.','던전 선택 화면의 <b>클리어 목표</b>에서 이번에 만날 보스를 확인할 수 있어요.'],
- ['성장','전직으로 성장해요','던전을 클리어해 경험치와 BP를 모아요. 마을 왼쪽 위에서 다음 전직까지 남은 성장을 확인해요.','<b>전직</b>은 Lv.20, 40, 60에 열려요. 듀미에서 듀듀미, 튜미를 거쳐 듀미크가 돼요.','<b>스탯</b>에서 포인트를 배분하고 <b>아이템</b>에서 모은 전리품과 소환서를 확인해요.'],
- ['수집','소환과 뽑기를 구분해요','<b>소환</b>에서 몬스터 전용 소환서 1장을 쓰면 30% 확률로 해당 몬스터를 얻어요. 실패하면 조각 2개를 얻어요.','<b>뽑기</b>는 한 번에 1,000 BP예요. 보스 1%, 일반몹 5%, 소환서 35%, 장비 강화 재료 35%, BP 24%예요. 지역과 장비를 골라 뽑을 수 있고 꽝은 없어요.','<b>보스 도감</b>과 <b>몬스터 도감</b>에서 수집 결과를 확인해요. 조작이 낯설면 아래에서 연습해 보세요.']
+ ['첫 모험','듀베리의 편지','배달부 <b>듀베리</b>의 의뢰 「도착하지 못한 편지」를 수락해요. 첫 목적지는 <b>1-1 새싹의 오솔길</b>이에요.','필드몬스터 <b>15마리</b>를 모두 물리치고 <b>모험 종료하기</b>를 눌러요. 마을로 돌아가 듀베리에게 의뢰 보상을 받아요.','다음 길은 하단 <b>모험</b> 메뉴에서 선택해요. 1-2와 1-3을 지나면 1-4에 수호자 듀포레온이 기다려요.'],
+ ['이동','이단 점프','<b>← →</b>로 이동하고 <b>Space</b>, <b>Z</b> 또는 <b>↑</b>로 점프해요. 공중에서 한 번 더 누르면 이단 점프가 돼요.','높은 발판에서 <b>↓ + Space</b>를 누르면 아래층으로 내려가요.','모바일은 왼쪽 스틱으로 움직여요. 오른쪽 점프 버튼을 공중에서 한 번 더 눌러 보세요.'],
+ ['전투','공격과 회복','<b>D</b> 또는 모바일 <b>공격</b> 버튼을 길게 눌러요. 자동 사냥을 켜면 적을 따라가며 공격해요.','<b>F</b>는 보스 도감에서 장착한 <b>궁극기</b>예요. 미장착 상태에서는 사용할 수 없어요. 장착하면 모바일에도 궁극기 버튼이 나타나요.','<b>E</b>로 MP를 써서 회복해요. PC는 <b>회복 AUTO</b>, 모바일은 <b>자동 회복</b>을 켜 두면 체력이 낮아질 때 회복해요.'],
+ ['보스전','공격 신호 읽기','1-2 이끼빛 산책로에서 중간 보스 <b>듀모르</b>를 만나요. 1-4 숲의 수호지까지 가면 <b>듀포레온</b>이 나타나요.','바닥에 경고 표시가 생기면 옆으로 빠져나오세요. 낮게 오는 파동은 점프로 넘어요.','폭발 전에 안전 지대가 나타나면 안으로 이동하세요. 보스의 공격이 끝난 틈에 다가가 반격해요.'],
+ ['성장','레벨과 전직','모험에서 경험치와 BP를 모아요. 마을 왼쪽 위에서 다음 전직까지 남은 경험치를 확인해요.','<b>전직</b>은 Lv.20, 40, 60에 열려요. 듀미에서 듀듀미, 튜미를 거쳐 듀미크가 돼요.','<b>스탯</b>에서 포인트를 배분하고 <b>아이템</b>에서 모은 전리품과 소환서를 확인해요.'],
+ ['수호자','궁극기 장착','<b>1-4 숲의 수호지</b>를 처음 완료하면 듀포레온의 궁극기를 쓸 수 있어요. 이지에서도 만날 수 있어요.','마을 하단의 <b>보스 도감</b>에서 듀포레온을 선택하고 <b>궁극기 장착</b>을 눌러요. 다른 수호자를 선택해 바꿀 수도 있어요.','적이 가까이 오면 <b>F</b> 또는 모바일 <b>궁극기</b> 버튼을 눌러요. MP가 충분하고 재사용 대기시간이 끝나야 해요.','<b>소환</b>은 몬스터 전용 소환서를 사용해요. <b>뽑기</b>는 BP를 사용해요. 보상과 확률은 각 메뉴에서 확인할 수 있어요.']
  ]
  function open(onDone=null){
   if(document.getElementById('villageGuide'))return
@@ -37,25 +37,39 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   summary{cursor:pointer;font-size:13px;color:#35624c;padding:5px 0;border-top:1px solid #97753342}
   details p{font-size:13px;padding:6px 0}
   @media(max-width:510px){.controls h2{font-size:14px}.controls button{padding:3px 6px;font-size:11px}.cue{font-size:13px}.cue b{font-size:11px;padding:6px}nav button{font-size:11px}}
-  @media(max-height:520px) and (min-width:600px){article{padding:8px}header,nav button,footer button{min-height:28px;padding:2px;font-size:13px}header .guide-actions button{min-height:44px}nav,footer{margin:3px 0}main{display:grid;grid-template-columns:57% 1fr;gap:5px 10px;padding:6px}.scene{grid-column:1;grid-row:1/4;align-self:center}.controls,.cue,details{grid-column:2;margin:0;flex-wrap:wrap}.controls h2{width:100%;font-size:14px}.cue{font-size:12px;min-height:35px}.cue b{padding:4px;font-size:11px}}
+  @media(max-height:520px) and (min-width:500px){article{padding:8px}header,nav button,footer button{min-height:28px;padding:2px;font-size:13px}header .guide-actions button{min-height:44px}nav,footer{margin:3px 0}main{display:grid;grid-template-columns:57% 1fr;gap:5px 10px;padding:6px}.scene{grid-column:1;grid-row:1/4;align-self:center}.controls,.cue,details{grid-column:2;margin:0;flex-wrap:wrap}.controls h2{width:100%;font-size:14px}.cue{font-size:12px;min-height:35px}.cue b{padding:4px;font-size:11px}}
   @media(max-width:390px){header{font-size:13px;gap:5px}header .guide-actions{gap:4px}header .guide-actions .hide{font-size:12px;padding:5px 7px}header .guide-close{width:44px;min-width:44px;height:44px}}
-  </style><article><header><strong class="guide-title">✧ 듀미의 숲 튜토리얼</strong><div class="guide-actions"><button type="button" class="hide">다시 보지 않기</button><button type="button" class="guide-close" aria-label="이번만 닫기">×</button></div></header><output role="status" aria-live="polite"></output>
+  article{word-break:keep-all;overflow-wrap:anywhere}
+  .cue span{flex:1;min-width:0}.controls h2{min-width:0}
+  .tip{color:#164837;font-size:13px;line-height:1.45;padding:8px 0}
+  .guide-title{display:flex;align-items:center;gap:7px}.step{font-size:12px;color:#fff6dc}
+  .skip{background:transparent;color:#ffedb2;border-color:transparent;font-size:13px;margin-left:auto}
+  footer .gold{flex:1;line-height:1.3}
+  @media(max-width:420px){header .guide-title{font-size:13px}footer button{padding:6px 8px;font-size:13px}.controls{gap:4px}.controls h2{font-size:14px}.controls button{min-height:38px}.step{font-size:11px}nav button{min-height:36px}.quest-colors{gap:4px 8px}.tip{font-size:12px}}
+  @media(max-height:520px) and (min-width:500px){main{grid-template-columns:50% 1fr}.scene{grid-row:1/5}.tip{grid-column:2;font-size:12px;padding:2px 0}.quest-colors{padding:0}.quest-colors b{width:auto}.cue{flex-wrap:nowrap}header{padding:0}.controls h2{width:auto}.controls button{padding:3px 5px}footer button{min-height:36px}}
+  @media(max-width:360px) and (max-height:610px){article{padding:8px}nav{margin:5px 0}.quest-colors{padding:3px 0 0}.tip{padding:5px 0}.cue{min-height:48px}footer{margin-top:5px}}
+  @media(max-height:355px) and (min-width:500px){article{padding:5px}main{padding:4px;gap:2px 8px}.quest-colors{display:none}.controls button{min-height:29px}.controls h2{font-size:13px}.cue{padding:3px 0}.scene{grid-row:1/5}summary{padding:3px 0}.controls{flex-wrap:nowrap}header .guide-actions button{min-height:36px;height:36px}footer button{min-height:34px}}
+  </style><article><header><strong class="guide-title">모험 안내 <span class="step"></span></strong><div class="guide-actions"><button type="button" class="hide">다시 보지 않기</button><button type="button" class="guide-close" aria-label="이번만 닫기">×</button></div></header><output role="status" aria-live="polite"></output>
   <nav>${pages.map(p=>'<button>'+p[0]+'</button>').join('')}</nav>
-  <main aria-live="polite"></main><footer><button>이전</button><button class="gold"></button></footer>
+  <main aria-live="polite"></main><footer><button>이전</button><button class="skip">건너뛰기</button><button class="gold"></button></footer>
   </article>`
   const q=s=>ui.querySelector(s),tabs=[...ui.querySelectorAll('nav button')]
   let frame,elapsed=0,playing=false,prev=0,step=-1
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+  const mobile=matchMedia('(pointer: coarse)').matches
+  const skill=DumiUltimates.get('0')
+  const current=DumiGuardians.current(records)
+  const equipped=current&&DumiGuardians.ultimate(current)
   const cues=[
-   [['던전','마을에서 던전을 열어요.'],['태초의 숲','초보자의 숲을 선택해요.'],['노멀','아이템을 얻으려면 노멀 이상으로 출발해요.']],
-   [['→','오른쪽으로 이동해요.'],['Space × 2','공중에서 한 번 더 눌러 발판에 올라요.'],['↓ + Space','아래 발판으로 내려가요.']],
-   [['D','길게 눌러 연속 공격해요.'],['F','모인 적을 한 번에 공격해요.'],['E','MP를 사용해 체력을 회복해요.']],
-   [['경고','발밑의 붉은 표시를 확인해요.'],['←','공격이 떨어지기 전에 벗어나요.'],['D','보스가 멈춘 틈에 반격해요.']],
-   [['EXP','던전을 깨면 경험치가 쌓여요.'],['Lv.20','첫 전직으로 듀듀미가 돼요.'],['Lv.40 → 60','튜미를 거쳐 듀미크로 성장해요.']],
-   [['전용 소환서','1장으로 듀젤리 소환 도전 · 성공률 30%'],['소환 성공 예시','성공하면 몬스터 도감에 등록돼요.'],['뽑기','1,000 BP로 뽑아요. 꽝도 있어요.']]
+   [['듀베리','「도착하지 못한 편지」 의뢰를 수락해요.'],['모험','1-1 새싹의 오솔길에서 필드몬스터 15마리를 물리쳐요.'],['보상','모험을 종료하고 마을에서 듀베리에게 100 BP와 재료를 받아요.']],
+   [[mobile?'스틱':'→','오른쪽으로 이동해요.'],[mobile?'점프 × 2':'Space × 2','공중에서 한 번 더 눌러 발판에 올라요.'],[mobile?'스틱 아래':'↓ + Space','아래 발판으로 내려가요.']],
+   [[mobile?'공격':'D','길게 눌러 연속 공격해요.'],['범위 공격','자동 사용을 켜면 가까운 적들을 함께 공격해요.'],[mobile?'자동 회복':'E',mobile?'자동 회복을 켜면 체력이 낮을 때 MP를 써서 회복해요.':'E 키로 회복하거나 회복 AUTO를 켜 두세요.']],
+   [['경고','발밑의 붉은 표시를 확인해요.'],[mobile?'스틱':'←','공격이 떨어지기 전에 벗어나요.'],[mobile?'공격':'D','보스가 멈춘 틈에 반격해요.']],
+   [['EXP','모험을 하면서 경험치를 쌓아요.'],['Lv.20','첫 전직으로 듀듀미가 돼요.'],['Lv.40 → 60','튜미를 거쳐 듀미크로 성장해요.']],
+   [['1-4','숲의 수호지를 완료하고 듀포레온의 궁극기를 확인해요.'],['보스 도감','듀포레온을 선택하고 궁극기 장착을 눌러요.'],[mobile?'궁극기':'F',skill.name+' · MP '+skill.cost+' · 재사용 '+skill.cooldown+'초']]
   ]
   const art={}
-  for(const [key,url] of Object.entries({...jobSprites,leaf:'v2/grove/2.webp',bug:'v2/grove/3.webp',boss:'v2/grove/8.webp',ledge:'assets/village/ledge.webp',loot:typeof battleDropArt==='string'?battleDropArt:''})){
+  for(const [key,url] of Object.entries({...jobSprites,berry:'assets/village/forest-npc0.webp?v=1',leaf:'v2/grove/2.webp',bug:'v2/grove/3.webp',boss:'v2/grove/8.webp',ledge:'assets/village/ledge.webp',loot:typeof battleDropArt==='string'?battleDropArt:''})){
    const im=art[key]=new Image()
    im.onload=()=>{if(d.open&&!playing)draw()}
    if(url)im.src=url
@@ -100,9 +114,15 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const bob=3*Math.sin(elapsed*.005),hero=(x,y=184,form=0)=>sprite(form,x,y+Math.min(0,bob),78,true)
    for(let j=0;j<3;j++)floor(j*204-8,184,222)
    if(i===0){
-    hero(83+135*k+135*smooth(u))
-    ;['던전','초보자의 숲','노멀 도전'].forEach((v,j)=>badge(v,120+j*180,53,k===j))
-    spark(220+135*k,149,(u-.7)*3)
+    const x=[100,300,500][k]
+    ;['의뢰 수락','모험 · 1-1','보상 받기'].forEach((v,j)=>badge(v,100+j*200,41,k===j))
+    sprite('berry',100,182,86)
+    sprite('leaf',300,182,77,false,k===1?1-smooth((u-.46)*4):1)
+    sprite('berry',503,182,86,true)
+    hero(30+200*k+41*smooth(u))
+    if(k===1){item(11,x-39+37*smooth(u*2),134,28);spark(x,139,(u-.45)*2)}
+    else if(!k)badge('!',100,82,false)
+    else{badge('+100 BP',495,81);spark(501,116,(u-.4)*2)}
    }else if(i===1){
     floor(322,100,235)
     if(!k)hero(74+160*smooth(u))
@@ -132,17 +152,20 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     badge(['듀미','듀듀미','튜미','듀미크'][f],459,121,false)
     if(k)spark(300,132,(u-(f===3?.48:0))*2)
    }else{
-    hero(106)
     if(k<2){
-     const t=k?1:smooth(u)
-     item(15,205+t*187,120-51*Math.sin(t*Math.PI),72-60*t)
-     sprite('leaf',407,178,100,false,k?1:.42)
-     badge(k?'도감 등록':'듀젤리 · 30%',405,48,k===1)
-     if(k)spark(405,123,u*1.6)
+     const shine=k?smooth(u*2):0
+     sprite('boss',300,189+bob,126+shine*10)
+     badge(k?'보스 도감 · 궁극기 장착':'1-4 · 듀포레온',300,32)
+     spark(300,114,u*1.5)
     }else{
-     item(0,224,125,64);badge('1,000 BP',210,56,false)
-     if(u<.55)badge('?',424,129+7*Math.sin(u*30))
-     else{item(2,424,124,85);badge('BP 획득 예시',424,55);spark(424,125,(u-.55)*2)}
+     hero(85)
+     sprite('boss',174,175,110,true)
+     badge(skill.name,300,37)
+     for(let j=0;j<3;j++){
+      const x=301+j*91,t=clamp((u-.1-j*.17)*5)
+      sprite(j===1?'bug':'leaf',x,181-Math.sin(t*Math.PI)*13,74)
+      if(t>0&&t<1){block(x-6,70+82*t,12,30,'#ffeda2');spark(x,152,(t-.5)*2,'#d3ff8a')}
+     }
     }
    }
   }
@@ -163,7 +186,18 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    tabs.forEach((b,k)=>b.setAttribute('aria-current',String(k===i)))
    const [topic,title,...tips]=pages[i]
    cancelAnimationFrame(frame);playing=false;elapsed=0;step=-1
-   q('main').innerHTML='<div class="controls"><h2>'+title+'</h2><button class="play">재생</button><button class="restart">처음부터</button></div><div class="scene"><canvas width="1200" height="440" aria-label="'+topic+' 시범"></canvas><div class="track"><i></i></div></div><div class="cue"><b></b><span></span></div><details><summary>'+(i===5?'소환·뽑기 확률 보기':'자세히 보기')+'</summary>'+tips.map(t=>'<p>'+t+'</p>').join('')+'</details>'
+   q('main').innerHTML='<div class="controls"><h2>'+title+'</h2><button class="play">재생</button><button class="restart">처음부터</button></div><div class="scene"><canvas width="1200" height="440" aria-label="'+topic+' 시범"></canvas><div class="track"><i></i></div></div><div class="cue"><b></b><span></span></div><details><summary>자세히 보기</summary>'+tips.map(t=>'<p>'+t+'</p>').join('')+'</details>'
+   q('.step').textContent=(i+1)+' / '+pages.length
+   const tip=[
+    '<b>1-1 새싹의 오솔길</b> · 필드몬스터 15마리 처치',
+    mobile?'왼쪽 스틱으로 이동하고 오른쪽 점프 버튼을 눌러요.':'← → 이동 · Space 점프 · 공중에서 한 번 더 점프',
+    equipped?'<b>'+(mobile?'궁극기':'F 키')+' · '+current.name+'</b>　'+equipped.name+' · MP '+equipped.cost:'<b>궁극기 미장착</b> · 보스 도감에서 장착하면 '+(mobile?'궁극기 버튼이 나타나요.':'F 키를 사용할 수 있어요.'),
+    '<b>1-2 듀모르</b>를 지나 <b>1-4 듀포레온</b>에게 도전해요.',
+    '마을의 <b>전직</b> 메뉴에서 다음 모습을 확인해요.',
+    '<b>보스 도감</b>에서 장착한 뒤 적이 가까울 때 <b>'+(mobile?'궁극기 버튼을':'F 키를')+'</b> 눌러요.'
+   ][i]
+   q('details').insertAdjacentHTML('beforebegin','<p class="tip">'+tip+'</p>')
+   q('.skip').hidden=typeof onDone!=='function'||i===pages.length-1
    if(i===0){
     const legend=document.createElement('div');legend.className='quest-colors';legend.innerHTML='<b>퀘스트 표시</b><span><i style="background:#168951"></i>초록 · 새 퀘스트</span><span><i style="background:#737d77"></i>회색 · 진행 중</span><span><i style="background:#dca02b"></i>금색 · 보상 받기</span>';q('main').append(legend)
    }
@@ -172,17 +206,19 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    play.onclick=toggle
    q('.restart').onclick=()=>{elapsed=0;playing=false;toggle()}
    draw();if(!still)toggle()
-   q('footer button').disabled=i===0;q('.gold').textContent=i===pages.length-1?(typeof onDone==='function'?'첫 퀘스트 받기':'마을로 가기'):'다음'
+   q('footer button').disabled=i===0;q('.gold').textContent=i===pages.length-1?(typeof onDone==='function'?'첫 의뢰 보기':'마을로 가기'):'다음'
+   d.scrollTop=0
   }
   d.addEventListener('close',()=>cancelAnimationFrame(frame))
   const close=()=>{if(!d.open)return;cancelAnimationFrame(frame);dismissed=true;d.close();d.remove();if(typeof onDone==='function')onDone()}
+  q('.skip').onclick=close
   q('.guide-close').onclick=close;d.oncancel=e=>{e.preventDefault();close()}
   tabs.forEach((b,k)=>b.onclick=()=>paint(k))
   q('footer button').onclick=()=>paint(i-1)
   q('.gold').onclick=()=>i===pages.length-1?close():paint(i+1)
   q('.hide').onclick=()=>{
    try{localStorage.setItem(key,'1');close()}
-   catch{q('output').textContent='브라우저에 설정을 저장할 수 없어요.'}
+   catch{q('output').textContent='설정을 저장할 수 없어요. 닫기를 눌러 계속해 주세요.'}
   }
   d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowRight'&&i<pages.length-1)paint(i+1);if(e.key==='ArrowLeft'&&i)paint(i-1)}
   paint(0);document.body.append(d);d.showModal()

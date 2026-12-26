@@ -485,7 +485,7 @@ const VillageMissions=(()=>{
  function list(r,now){
   const q=state(r,now),level=DumiRecords.journey(r).level,rows=[]
   if(['active','done'].includes(r.firstForestQuest)){
-   rows.push({id:'firstForest',owner:0,stage:0,tag:'첫 퀘스트 · 듀미',title:'초보자의 숲 첫 클리어',hint:'몬스터를 모두 처치하고 던전 종료하기를 누르세요. 듀포레온을 바로 얻고 첫 궁극기를 장착할 수 있어요.',goal:1,count:Number(r.firstForestQuest==='done'),active:true,bp:100})
+   rows.push({id:'firstForest',owner:0,stage:0,tag:'첫 퀘스트 · 듀미',title:'초보자의 숲 첫 클리어',hint:'몬스터를 모두 처치하고 모험 종료하기를 누르세요. 듀포레온을 바로 얻고 첫 궁극기를 장착할 수 있어요.',goal:1,count:Number(r.firstForestQuest==='done'),active:true,bp:100})
   }else if((q.demoveIndex||0)<12){
    const i=Math.max(0,Math.min(11,Math.floor(q.demoveIndex||0))),n=Math.floor(i/2),part=i%2?3:1,[owner,title,speech,completion]=DumiDemove.quests[i]
    rows.push({id:'demove:'+i,chapter:true,owner,stage:n,part,tag:'CHAPTER 01 · '+(i+1)+'/12',title,speech,completion,hint:DumiDemove.code(n,part)+' '+DumiDemove.name(n,part)+' 완료',goal:1,count:Number(DumiDemove.cleared(r,n,part)),active:q.demoveActive===true,bp:i===0?100:150,items:supplies(gear()?.forStage(n),1,1)})
@@ -626,14 +626,14 @@ function townMenuAlerts(r,album={scrolls:0,exchanges:0}){
 // First visits are part of the current save, including guest saves converted at signup.
 const ForestLessons=(()=>{
  const lessons={
-  chooseStage:['던전','먼저 몬스터 사냥부터 시작해요','지역과 난이도를 고르고 던전 1의 몬스터를 모두 처치하면 던전 2가 열려요. 초보자의 숲을 처음 클리어하면 듀포레온과 궁극기를 얻어요.','던전 지도 열기'],
+  chooseStage:['모험','새싹의 오솔길부터 시작해요','1-1에서 필드몬스터 15마리를 물리치고 모험을 종료해요. 1-2, 1-3을 지나 1-4 숲의 수호지를 완료하면 듀포레온의 궁극기를 장착할 수 있어요.','모험 지도 열기'],
   bag:['아이템','모험에서 주운 물건을 확인해요','보관함에서 아이템을 선택하면 쓰임새와 보유 개수가 보여요. 전투 중에는 I 키로도 열 수 있어요.','보관함 열기'],
   jobs:['전직','레벨을 올리면 모습과 기술이 바뀌어요','20레벨에 듀듀미, 40레벨에 튜미, 60레벨에 듀미크로 자동 전직해요. 각 모습을 눌러 달라질 기술을 확인해 보세요.','전직 정보 보기'],
   stats:['스탯','내 듀미의 능력치를 확인해요','체력과 MP, 공격력과 방어력을 살펴보세요. 레벨을 올리거나 도감 수집 효과를 얻으면 더 강해져요.','스탯 보기'],
-  draw:['소환','소환서로 몬스터 수집에 도전해요','던전에서 얻은 소환서와 수집할 몬스터를 선택하세요. 소환에 성공하면 몬스터 도감에 등록돼요.','소환대 열기'],
+  draw:['소환','소환서로 몬스터 수집에 도전해요','모험에서 얻은 소환서와 수집할 몬스터를 선택하세요. 소환에 성공하면 몬스터 도감에 등록돼요.','소환대 열기'],
   bosses:['보스 도감','수집한 보스의 궁극기를 사용해요','보유한 보스를 선택하고 궁극기 장착을 누르세요. 한 번에 한 가지를 장착할 수 있어요. 전투에서는 F 키나 모바일 궁극기 버튼으로 사용해요.','보스 도감 열기'],
   impact:['듐임팩터','수집한 몬스터를 강화해요','몬스터와 도안을 하나씩 고르고 성공 확률과 필요한 BP를 확인하세요. 실패해도 강화 단계는 유지되며 도안과 BP는 소모돼요.','듐임팩터 열기'],
-  album:['몬스터 도감','던전별 몬스터 세트를 모아요','아직 모으지 못한 몬스터와 출현 던전을 확인하세요. 같은 던전의 몬스터를 모두 모으면 세트 효과가 적용돼요.','몬스터 도감 열기'],
+  album:['몬스터 도감','지역별 몬스터 세트를 모아요','아직 모으지 못한 몬스터와 출현 지역을 확인하세요. 같은 지역의 몬스터를 모두 모으면 세트 효과가 적용돼요.','몬스터 도감 열기'],
   luck:['행운 뽑기','BP로 숲의 선물을 뽑아요','1회는 1,000 BP, 5회는 5,000 BP예요. 지역과 장비를 선택하면 보스·몬스터·소환서 또는 장비 제작/강화 재료와 BP를 받을 수 있어요. 꽝은 없어요.','행운 뽑기 열기']
  }
  function save(patch){
@@ -677,33 +677,52 @@ const ForestLessons=(()=>{
   d.oncancel=()=>{remember()}
   d.querySelector('[aria-label]').onclick=()=>{remember();d.close()}
  }
- function grant(r){
+ function grant(r,firstClear=false){
   if(r.firstGuardianLesson)return
   const owned=DumiGuardians.info(r,'0').owned
   if(!owned)r.guardianRosterV2={...r.guardianRosterV2,0:{...r.guardianRosterV2?.[0],wild:false,summoned:true,egg:false}}
-  r.firstGuardianLesson=DumiGuardians.current(r)?'done':'pending'
+  r.firstGuardianLesson=firstClear||!DumiGuardians.current(r)?'pending':'done'
  }
  function teach(){
   if(records.firstGuardianLesson!=='pending'||document.getElementById('forestLesson')||runOpen)return
   const g=DumiGuardians.info(records,'0')
-  if(!g.owned||DumiGuardians.current(records))return
+  if(!g.owned)return
+  const current=DumiGuardians.current(records),equipped=current?.id===g.id
   const u=DumiGuardians.ultimate(g)
-  const {d,go}=panel('첫 수호자 · 듀포레온','<img src="v2/grove/8.webp" alt="듀포레온">','초보자의 숲을 지켜냈어요!',
-   '듀포레온이 보스 도감에 등록됐어요. 첫 궁극기 「'+u.name+'」를 장착해 보세요.\nMP '+u.cost+' · 재사용 '+u.cooldown+'초\n닫아도 빈 슬롯에 자동으로 장착돼요.','궁극기 장착하기')
-  const equipDefault=()=>{
-   if(!DumiGuardians.current(records))save({summonBoss:'0',firstGuardianLesson:'done'})
+  const control=matchMedia('(pointer:coarse)').matches?'궁극기 버튼을':'F 키를'
+  const how=equipped?'이미 장착 중이에요. 가까운 적에게 '+control+' 눌러 보세요.':
+   current?'지금은 '+current.name+'의 궁극기를 쓰고 있어요. 도감에서 직접 바꿀 때까지 현재 장착을 유지해요.':
+   '닫으면 빈 슬롯에 자동으로 장착돼요.'
+  const {d,go}=panel('숲의 수호자 · 듀포레온','<img src="v2/grove/8.webp" alt="듀포레온">','초보자의 숲을 지켜냈어요!',
+   '「'+u.name+'」 · MP '+u.cost+' · 재사용 '+u.cooldown+'초\n가까운 적을 최대 '+u.targets+'마리까지 세 번 공격해요.\n'+how,equipped?'보스 도감에서 확인하기':'보스 도감에서 장착하기')
+  function finish(viewBook){
+   if(!d.open||runOpen)return
+   const empty=!DumiGuardians.current(records)
+   // A previously equipped skill is only replaced by the explicit book action.
+   if((!viewBook||!empty)&&!save({firstGuardianLesson:'done',...(empty?{summonBoss:'0'}:{})})){
+    d.querySelector('p').textContent='저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
+    return
+   }
+   d.close()
+   if(viewBook)openFirstGuardian()
   }
-  d.oncancel=e=>{e.preventDefault();equipDefault();d.close()}
-  d.querySelector('[aria-label]').onclick=()=>{equipDefault();d.close()}
-  go.onclick=()=>{
-   if(!save({summonBoss:'0',firstGuardianLesson:'done'})){go.textContent='저장 실패 · 다시 시도';return}
-   d.querySelector('strong').textContent=u.name+' 장착 완료'
-   d.querySelector('p').textContent='다음 전투에서 적이 가까이 오면 PC는 F 키를, 모바일은 궁극기 아이콘을 눌러 보세요.\n다른 스킬은 마을의 보스 도감에서 보유 보스를 선택해 장착할 수 있어요.'
-   d.oncancel=null;d.querySelector('[aria-label]').onclick=()=>d.close();go.textContent='확인';go.onclick=()=>d.close()
-   window.DumiAudio?.play('gift-pick')
-  }
+  d.oncancel=e=>{e.preventDefault();finish(false)}
+  d.querySelector('[aria-label]').onclick=()=>finish(false)
+  go.onclick=()=>finish(true)
  }
- return {menu,grant,teach}
+ // Only the explicit return-to-reward button transfers a request into the next town.
+ let rewardRequest=null
+ function rewardFor(run){
+  if(records.firstForestQuest!=='chapter1'||run.mapStage!==0||![1,3].includes(run.demovePart))return
+  return VillageMissions.list(records).find(x=>x.chapter===true&&x.stage===0&&x.part===run.demovePart&&x.active&&x.count>=x.goal)
+ }
+ function requestReward(row){rewardRequest={owner:records,id:row.id}}
+ function takeReward(){
+  const pending=rewardRequest;rewardRequest=null
+  if(pending?.owner!==records)return
+  return VillageMissions.list(records).find(x=>x.id===pending.id&&x.active&&x.count>=x.goal&&!x.paid)
+ }
+ return {menu,grant,teach,rewardFor,requestReward,takeReward}
 })()
 
 function mountStreet(world,images,active,party){
@@ -1469,7 +1488,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,residents,firstTask,travel);root.append(questActions);
   const walkHint=document.createElement('div');walkHint.className='walkHint';walkHint.hidden=true;walkHint.innerHTML='<span role="status"></span><button aria-label="이동 취소">×</button>';walkHint.querySelector('button').onclick=stop;q('.view').append(walkHint);
   mountHiddenEventBoard(root,ctrl.signal);
-  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(stage>0&&!DumiDemove.cleared(records,stage-1,4)&&!DumiDemove.cleared(records,stage,4)&&window.DumiSave?.developerDungeonAccess?.()!==true){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
+  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(stage>0&&!DumiDemove.cleared(records,stage-1,4)&&!DumiDemove.cleared(records,stage,4)&&window.DumiSave?.developerDungeonAccess?.()!==true){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 모험을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function refreshMenuNotices(){
    const counts=townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
@@ -1484,11 +1503,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function mark(){
    refreshMenuNotices();
    const rows=VillageMissions.list(records),first=rows[0],pending=rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length
-   const starter=first.id==='firstForest'||first.id==='demove:0',done=starter&&first.active&&first.count>=first.goal;
+   const starter=first.id==='firstForest'||first.id==='demove:0'||(records.firstForestQuest==='chapter1'&&first.id==='demove:1'),done=starter&&first.active&&first.count>=first.goal;
    firstTask.hidden=!starter
    if(starter){
     firstTask.dataset.done=String(done);firstTask.querySelector('strong').textContent=first.title
-    firstTask.querySelector('span').textContent=done?'완료 · 보상 받기 ›':'모험 시작 ›'
+    const nextPart=first.chapter?DumiDemove.target(records,0,first.part):DumiDemove.next(records,0)
+    firstTask.querySelector('small').textContent=first.id==='demove:1'?'듀베리의 두 번째 의뢰':'첫 의뢰'
+    firstTask.querySelector('span').textContent=done?'듀베리에게 보상 받기':!first.active?'듀베리에게 의뢰 받기':'1-'+nextPart+' '+DumiDemove.name(0,nextPart)
     firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
    }
    const guide=rows.find(x=>x.guide),next=starter?null:rows.find(x=>x.chapter)||guide||rows.find(x=>x.stage!=null);
@@ -1561,10 +1582,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    // Journal navigation, next quest and growth links visit the correct outpost.
    if(!receipt&&VillageMissions.townOf(records,x)!==town&&!setTown(VillageMissions.townOf(records,x)))return missionBoard()
    const [_,role,name,line,action,service]=localAt(owner);
-   const finale=!!(x.chapter&&[5,10,15,20,25,30,35,40].includes(x.stage)&&x.part===3);
+   const intro=records.firstForestQuest==='chapter1'&&x.chapter===true&&x.stage===0
+   const introPart=intro?DumiDemove.target(records,0,x.part):0
+   const introGrade=records.selectedDifficulty||'easy'
+   const finale=!!(x.chapter&&(intro||[5,10,15,20,25,30,35,40].includes(x.stage))&&x.part===3);
    const done=ready(x),story=x.stage!=null,weekly=x.id.startsWith('week')
    const label=v=>v.chapter?'메인 스토리':v.guide?'장비 성장':v.stage!=null?(v.difficulty?'특수 의뢰':'마을 의뢰'):v.id.startsWith('week')?'주간 미션':'일일 미션'
-   const reward=[x.bp?x.bp.toLocaleString()+' BP':'',x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'',x.id==='firstForest'?'숲빛 페리도트 1개 · 듀포레온':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')
+   const reward=[x.bp?x.bp.toLocaleString()+' BP':'',x.xp?'EXP +'+Number((x.xp*100/DumiRecords.stepXP).toFixed(3))+'%':'',x.id==='firstForest'?'숲빛 페리도트 1개 · 듀포레온':'',x.items?.length?'':VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')
    const map=story?mapConfig(x.stage).name:''
    const goal=x.chapter?DumiDemove.code(x.stage,x.part)+' '+DumiDemove.name(x.stage,x.part)+' 완료':questGoal(x)
    const request=[
@@ -1593,14 +1617,14 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      <div class="quest-meta"><small>${VillageMissions.towns[town].name} · ${story||x.guide?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
      <small class="objectiveLabel">목표</small><div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
      <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
-     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.chapter?'모든 난이도 · 이전 모험부터 순서대로 진행':x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
+     ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(intro&&!done&&!x.paid?(introPart===1?'필드몬스터 15마리 처치 후 모험 종료하기':introPart===2?'먼저 1-2 이끼빛 산책로에서 듀모르를 물리쳐요.':'필드몬스터 25마리 처치 후 모험 종료하기'):x.chapter?'모든 난이도 · 이전 모험부터 순서대로 진행':x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
      ${x.items?.length?'<div class="quest-loot">'+x.items.map(([id,n])=>{const meta=DumiEquipment.itemInfo(id);return '<div><img src="'+meta.art+'" alt=""><span>'+meta.name+' <b>×'+n+'</b></span></div>'}).join('')+'</div>':''}
      ${x.guide&&!receipt?'<small>목표 장비 · '+DumiEquipment.find(x.gearId).name+'</small>':''}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
     ${!receipt&&tasks.length>1?'<nav class="npcTopics" aria-label="이 주민의 다른 의뢰">'+tasks.map((task,i)=>task.id===x.id?'':'<button data-topic="'+i+'"><span>'+questGoal(task)+'</span><small>'+questStateText(task)+'</small></button>').join('')+'</nav>':''}
-    <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'모험 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'모험 선택하기'}</button></footer>`
+    <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'모험 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':intro?'1-'+introPart+' '+DumiDemove.name(0,introPart)+' 가기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'모험 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    const merchant=body.querySelector('[data-merchant]');if(merchant)merchant.onclick=()=>{talk.close();open('merchant')}
    const smith=body.querySelector('[data-smith]');if(smith)smith.onclick=()=>{talk.close();open('equipment')}
@@ -1609,16 +1633,21 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
-    if(receipt&&finale&&!DumiDemove.cleared(records,x.stage,4)){talk.close();return openRouteAtlas(x.stage,'normal',false,DumiDemove.next(records,x.stage))}
+    if(receipt&&finale&&!DumiDemove.cleared(records,x.stage,4)){talk.close();return openRouteAtlas(x.stage,intro?introGrade:'normal',false,DumiDemove.next(records,x.stage))}
     if(receipt&&x.id==='teator:9'){if(DumiDemove.storyComplete(records))return showStoryEnding();const n=DumiDemove.unfinishedBoss(records);if(n>=0){talk.close();return openRouteAtlas(n,'normal',false,DumiDemove.next(records,n))}}
     if(receipt||x.paid){missionFilter='all';if(receipt&&(x.guide||story)){const list=VillageMissions.list(records),next=x.guide?list.find(v=>v.guide)||list.find(v=>v.stage!=null):list.find(v=>v.stage!=null);if(next)return board('',next.owner,next.id);missionCategory='quest'}missionBoard();return}
     if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 시도해 주세요.',owner,x.id)
+    if(intro&&x.active&&!done){talk.close();return openRouteAtlas(0,records.totalRuns?introGrade:'easy',false,introPart)}
     if(x.active&&!done){if(story||x.guide||x.gearMission)return go(x);talk.close();if(x.bit===4){window.DumiImpact.open();return}open('chooseStage');return}
     const fresh=VillageMissions.list(records).find(v=>v.id===x.id)
     if(!fresh||fresh.active!==x.active||fresh.paid||fresh.xp!==x.xp||VillageMissions.rewardLabel(fresh)!==VillageMissions.rewardLabel(x))return board('의뢰 정보가 바뀌었어요.',owner)
     if(!VillageMissions.act(records,x.id,gameStorage))return board('저장하지 못했어요. 다시 시도해 주세요.',owner,x.id)
     const lv=hero.level
     syncQuestHero()
+    if(intro&&!x.active&&x.count<x.goal){
+     talk.close()
+     return openRouteAtlas(0,records.totalRuns?introGrade:'easy',false,introPart)
+    }
     if(!x.active)return board('의뢰를 수락했어요.',owner,x.id)
     window.DumiAudio?.play(hero.level>lv?'level':'gift-pick')
     if(x.id==='firstForest')return showFirstForestReceipt(x)
@@ -1659,7 +1688,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function showAdventureWelcome(){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='모험의 시작'
    const body=document.createElement('section');body.className='questBody welcomeBody'
-   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>듀미의 숲에 온 걸 환영해!</b><p>듀미와 함께 숲을 탐험하고 나만의 수호자 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><div class="questLegend"><b>NPC 위 퀘스트 표시</b><span><i data-state="new"></i> 초록 · 새 퀘스트</span><span><i data-state="progress"></i> 회색 · 진행 중</span><span><i data-state="complete"></i> 금색 · 보상 받기</span></div><p class="welcomeHint">던전을 탐험해 경험치와 BP를 모으고, 노멀 이상에서 전리품과 수호자를 수집해요. 먼저 간단한 조작법을 알아볼까요?</p><footer><button class="primary" data-start>튜토리얼 시작하기</button></footer>'
+   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>듀미의 숲에 온 걸 환영해!</b><p>듀미와 함께 숲을 탐험하고 나만의 수호자 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><div class="questLegend"><b>NPC 위 퀘스트 표시</b><span><i data-state="new"></i> 초록 · 새 퀘스트</span><span><i data-state="progress"></i> 회색 · 진행 중</span><span><i data-state="complete"></i> 금색 · 보상 받기</span></div><p class="welcomeHint">듀베리가 배달한 편지가 자꾸 돌아온대. 새싹의 오솔길에서 배달 표식을 찾아 줄래?</p><footer><button class="primary" data-start>튜토리얼 시작하기</button></footer>'
    talk.append(body);body.querySelector('[data-start]').onclick=()=>talk.close()
    const owner=records
    talk.addEventListener('close',()=>{
@@ -1671,6 +1700,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   function maybeFirstQuest(){
    if(!active()||document.hidden||window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()||party.hasLevelUp?.()||!can())return
+   const reward=ForestLessons.takeReward()
+   if(reward){board('',reward.owner,reward.id);return}
    if(!endingPresented&&!records.storyEndingSeen&&DumiDemove.storyComplete(records)){showStoryEnding();return}
    if(!records.firstGuardianLesson&&window.DumiSave?.isSignedIn?.()&&(DumiRecords.stageCleared(records,0)||Number(records.forestWins?.[0])>0)){
     const copy={...records}
@@ -1678,7 +1709,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     if(copy.firstForestQuest==='active')copy.firstForestQuest='done'
     if(DumiRecords.save(gameStorage,copy))Object.assign(records,copy)
    }
-   if(!skillPresented&&records.firstGuardianLesson==='pending'&&!DumiGuardians.current(records)){
+   if(!skillPresented&&records.firstGuardianLesson==='pending'){
     skillPresented=true;stop();ForestLessons.teach();return
    }
    if(VillageMissions.ensureFirst(records,gameStorage))mark()
@@ -1702,6 +1733,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     })
     return
    }
+   if(records.firstForestQuest==='chapter1'&&records.villageMissions?.demoveActive)return
    if(!firstQuestPresented){firstQuestPresented=true;board('',0,records.firstForestQuest==='chapter1'?'demove:0':'firstForest')}
   }
   let nextQuestCheck=0;

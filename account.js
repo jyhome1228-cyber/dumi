@@ -273,7 +273,7 @@ async function loadUser(user,copyGuest=false,welcome=false){
   if(old?.data?.[KEYS[0]])throw Error('server-missing');
   next[KEYS[0]]=JSON.stringify(root.DumiRecords.read({getItem:()=>null}))
  }
- if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);if(root.DumiRecords.journey(r).level===1&&r.firstForestQuest==null)r.firstForestQuest="active";next[k]=JSON.stringify(r)}
+ if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);if(root.DumiRecords.journey(r).level===1&&r.firstForestQuest==null)r.firstForestQuest="chapter1";next[k]=JSON.stringify(r)}
  const developerAccess=await isDungeonTester(user);
  if(auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  if(!game?.canSwitch())throw Error('game-running');

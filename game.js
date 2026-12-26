@@ -488,8 +488,17 @@ function awardDungeonTicket(r,run,result,random=Math.random){
   run.duelTicketReward=Math.max(0,(r.fieldBag?.[id]||0)-before);
  }
 }
-function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;if(!state.fieldSession&&(result==='cleared'||result==='dead'))beginResultBalance(state);runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;settleForestItems(result);if(state.gearLootResult&&window.DumiEquipment){const settled=window.DumiEquipment.settle(records,state.mapStage,state.difficulty,{loot:state.gearLootResult,kills:Math.floor(state.kills),result,hunting:state.hunting});Object.assign(records,settled.next);state.gearRewards=settled.items;}if(!state.hunting&&result==='cleared'&&state.difficulty!=='easy'){DumiGrowth.drop(records,state.mapStage);awardDungeonTicket(records,state,result)}DumiProgress.record(records,state,state.hunting&&result==='cleared'?'hunt':result);VillageMissions.run(records,state,state.hunting&&result==='cleared'?'hunt':result);const rec=DumiRecords.finish(records,state,result);if(result==='cleared'&&Number(state.mapStage)===0&&(!state.demovePart||state.demovePart===4)){ForestLessons.grant(records);if(!state.hunting&&window.DumiEquipment){const already=records.gearOwned?.['sprout-wand']===true;if(window.DumiEquipment.grantStarter(records)&&!already)(state.gearRewards??=[]).push({gear:'sprout-wand',got:1});}}queueTownLevelUp(state.journeyReward);DumiRecords.save(gameStorage,records);showBPBalance()}
-function openRecords(tab='history'){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';if(recordTab==='bosses')bossBookFilter=!runOpen&&DumiGuardians.bookActions(records).length?'ready':'all';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
+function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;if(!state.fieldSession&&(result==='cleared'||result==='dead'))beginResultBalance(state);runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;settleForestItems(result);if(state.gearLootResult&&window.DumiEquipment){const settled=window.DumiEquipment.settle(records,state.mapStage,state.difficulty,{loot:state.gearLootResult,kills:Math.floor(state.kills),result,hunting:state.hunting});Object.assign(records,settled.next);state.gearRewards=settled.items;}if(!state.hunting&&result==='cleared'&&state.difficulty!=='easy'){DumiGrowth.drop(records,state.mapStage);awardDungeonTicket(records,state,result)}DumiProgress.record(records,state,state.hunting&&result==='cleared'?'hunt':result);VillageMissions.run(records,state,state.hunting&&result==='cleared'?'hunt':result);const rec=DumiRecords.finish(records,state,result);if(result==='cleared'&&Number(state.mapStage)===0&&(!state.demovePart||state.demovePart===4)){ForestLessons.grant(records,records.firstForestQuest==='chapter1');if(!state.hunting&&window.DumiEquipment){const already=records.gearOwned?.['sprout-wand']===true;if(window.DumiEquipment.grantStarter(records)&&!already)(state.gearRewards??=[]).push({gear:'sprout-wand',got:1});}}queueTownLevelUp(state.journeyReward);DumiRecords.save(gameStorage,records);showBPBalance()}
+function openRecords(tab='history',initialFilter=null){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';if(recordTab==='bosses')bossBookFilter=initialFilter==='known'?'known':!runOpen&&DumiGuardians.bookActions(records).length?'ready':'all';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
+function openFirstGuardian(){
+ if(runOpen||!DumiGuardians.info(records,'0').owned)return
+ openRecords('bosses','known')
+ if(mode!=='records'||recordTab!=='bosses')return
+ const panel=$('dialog')
+ const equip=panel.querySelector('[data-equip-ultimate="0"]')
+ equip?.closest('.boss-book-card')?.querySelector('.boss-tile')?.click()
+ if(equip){if(!equip.disabled)equip.focus({preventScroll:true});equip.scrollIntoView({block:'center'})}
+}
 function closeRecords(){show(recordReturn)}
 async function loadRanking(){const token=++rankRequest,metric=rankingMetric;let result=await (window.DumiSave?.rankings(metric)||Promise.resolve({guest:true}));if(token!==rankRequest||recordTab!=='ranking'||mode!=='records')return;const el=$('rankResults');if(!el)return;if(result.guest){el.textContent='로그인한 모험가만 경쟁 기록을 확인할 수 있어요.';const b=document.createElement('button');b.className='secondary';b.textContent='로그인';b.onclick=()=>window.DumiSave?.openAccount();el.append(b);return}if(result.error){el.textContent=result.error;return}if(!result.rows?.length){el.textContent='아직 랭킹에 등록된 기록이 없어요. 첫 모험을 시작해 보세요!';return}el.textContent='';result.rows.forEach((r,i)=>{const row=document.createElement('div');row.className='rank-row'+(r.me?' mine':'');const place=document.createElement('b'),name=document.createElement('span'),value=document.createElement('strong');place.textContent=String(i+1);name.textContent=r.name+(r.me?' (나)':'');value.textContent=metric==='time'?timeFormat(r.value):metric==='level'?'Lv.'+r.value:metric==='collection'?r.value+'/40':r.value+(metric==='kills'?'마리':'회');row.append(place,name,value);el.append(row)})}
 function timeFormat(t){return t?Math.floor(t/60)+'분 '+t%60+'초':'—'}
@@ -552,7 +561,7 @@ function renderBossBook(){
  const empty={ready:'지금 가능한 강화와 획득을 모두 마쳤어요.',upgrade:'지금 강화할 수 있는 보스가 없어요. 보스 전리품을 모아 보세요.',missing:'모든 수호자를 모았어요!',known:'보스를 쓰러뜨리고 수호자를 수집해 보세요.',bond:'보스 전리품을 모으면 확정 소환할 수 있어요.'};
 
  function entry(c){
-  const g=DumiGuardians.info(records,c.id),num=String(c.id).padStart(2,'0');
+  const g=DumiGuardians.info(records,c.id),num=String(Number(c.id)+1).padStart(2,'0');
   const status=(g.owned?'수집 완료':'미수집')+(g.owned?' · Lv.'+g.level:g.pieces>=g.need?' · 확정 소환':g.attempts?' · 시도 가능 '+g.attempts+'회':'');
   const name=g.name,action=DumiGuardians.bookAction(g);
   const next=action==='upgrade'?'강화 가능 · Lv.'+g.level+' → '+(g.level+1):action==='summon'?'확정 소환 가능':action==='recruit'?'획득 기회 '+g.attempts+'회':'';
@@ -608,7 +617,10 @@ function renderBossBook(){
  panel.querySelectorAll('.boss-tile').forEach(tile=>{
   const sheet=tile.nextElementSibling;
   tile.onclick=()=>{
-   sheet.querySelector('.boss-preview').replaceChildren(tile.querySelector('.boss-book-art').cloneNode(true));
+   const art=tile.querySelector('.boss-book-art').cloneNode(true);
+   const portrait=art.querySelector('img');
+   if(portrait)portrait.loading='eager';
+   sheet.querySelector('.boss-preview').replaceChildren(art);
    const id=sheet.querySelector('[data-hunt]').dataset.hunt;
    const scene=scenery(id);
    const preview=sheet.querySelector('.boss-preview');
@@ -1027,7 +1039,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   if(hunting){
    const copy=scene.querySelector('.map-mobs').parentElement
    const mobs=copy.querySelector('.map-mobs').cloneNode(true)
-   copy.querySelector('strong').textContent='일반 몬스터 사냥'
+   copy.querySelector('strong').textContent='필드몬스터 사냥'
    copy.querySelector('span').textContent='몬스터를 처치하며 경험치와 전리품을 모으세요.'
    copy.querySelector('.map-mobs').remove()
    scene.replaceChildren(copy)
@@ -1053,7 +1065,11 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
    const summary='필드몬스터 '+DumiDemove.counts[part-1]+'마리'+(part===2||part===4?' · 중간 보스':'')+(part===4?' · 최종 보스':'');
    const exp=Math.floor(value*.55*(part===4?1:(DumiDemove.counts[part-1]+Number(part===2))/50));facts.innerHTML=atlasRecordSummary('경험치 '+exp.toLocaleString('ko-KR')+' EXP · BP',DumiDemove.best(records,n,part,atlasLevel),summary+' 모두 격파',false);
    scene.querySelector('.atlas-scene-copy strong').textContent=DumiDemove.code(n,part)+' '+DumiDemove.name(n,part);
-   scene.querySelector('.atlas-scene-copy span').textContent=summary+(part===3?' · 강화된 필드몬스터':'');
+   const intro=n===0&&records.firstForestQuest==='chapter1'&&records.villageMissions?.demoveActive
+   const target=intro?(records.villageMissions.demoveIndex===1?3:1):0
+   const objective=part===target&&!DumiDemove.cleared(records,0,target)
+   const guardianTip=n===0&&part===4&&!locked&&!bossDone&&records.firstForestQuest==='chapter1'
+   scene.querySelector('.atlas-scene-copy span').textContent=guardianTip?(matchMedia('(pointer:coarse)').matches?'듀포레온 · 자동 회복을 확인해요':'듀포레온 · E 키로 회복하거나 회복 AUTO를 켜세요'):objective?'듀베리 의뢰 · '+summary+' 처치':summary+(part===3?' · 강화된 필드몬스터':'');
   }
   const equipment=window.DumiEquipment?.forStage(n);
   if(equipment){const rates={normal:5,hero:10,legend:15},mat=window.DumiEquipment.itemInfo(equipment.material);facts.insertAdjacentHTML('beforeend','<div class="atlas-equipment-drop"><img src="'+(hunting?mat.art:equipment.art)+'" alt=""><span><b>'+(hunting?mat.name:equipment.name)+'</b>'+(atlasLevel==='easy'?'이지 · 확률 획득 없음':hunting?'제작 재료 '+({normal:8,hero:12,legend:16}[atlasLevel]||8)+'% · 강화석 '+({normal:6,hero:9,legend:12}[atlasLevel]||6)+'%':'보스 장비 '+(rates[atlasLevel]||5)+'% · 확정 '+window.DumiEquipment.progress(records,n)+'/10 · 강화석 '+({normal:1,hero:2,legend:3}[atlasLevel]||1)+'개 확정')+'</span></div>')}
@@ -1240,6 +1256,11 @@ function presentVictory(panel){
   for(const d of drops)d.classList.remove('fn-wait','fn-drop');
   releaseResultBalance(run);
   if(stopVictoryPresentation===finish)stopVictoryPresentation=null
+  if(won&&run.mapStage===0&&run.demovePart===4&&records.firstGuardianLesson==='pending'){
+   queueMicrotask(()=>{
+    if(mode==='cleared'&&state===run&&skip.isConnected&&!document.querySelector('dialog[open]'))ForestLessons.teach()
+   })
+  }
  }
  function onTap(e){if(e.target.closest('button,a,input,summary')&&e.target!==skip)return;finish()}
  stopVictoryPresentation=finish;
@@ -1482,7 +1503,17 @@ if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)ret
  if(name==='cleared')DumiGuardians.bind($('dialog'));
  if(result&&state.journeyReward?.evolved)careerNotice();
  if(result){DumiHub.result($('dialog'),name==='cleared');const exit=$('resultNextStage');if(exit)for(const btn of $('dialog').querySelectorAll('.hunt-next button'))if(btn.textContent==='다음 던전')btn.closest('.hunt-next').remove()}
- if(name==='cleared'&&Number(state.mapStage)===0&&records.firstGuardianLesson==='pending')ForestLessons.teach();
+ if(name==='cleared'){
+  const reward=ForestLessons.rewardFor(state),town=$('mainMenu')
+  if(reward&&town){
+   const hint=$('dialog').querySelector('.fn-text p')
+   if(hint)hint.textContent='듀베리 의뢰 완료'
+   town.dataset.quest='ready'
+   town.innerHTML='<span>의뢰 보상</span><small>마을로</small>'
+   town.setAttribute('aria-label','마을로 돌아가 듀베리에게 의뢰 보상 받기')
+   town.onclick=()=>{if(town.isConnected&&!runOpen){ForestLessons.requestReward(reward);returnMain(false)}}
+  }
+ }
  if(result)presentVictory($('dialog'));
 }
 function syncLobbyStart(){const el=$('start');if(!el||mode!=='ready')return;const signed=window.DumiSave?.isSignedIn(),restoring=window.DumiSave?.isRestoring?.();el.disabled=!!restoring;el.textContent=restoring?'계정 확인 중…':!signed&&window.DumiSave?.guestTrialUsed()?'로그인하고 모험하기':'모험하기';}

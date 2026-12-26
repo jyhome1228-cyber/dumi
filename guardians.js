@@ -96,13 +96,14 @@ const DumiGuardians=(()=>{
   if(!g.owned)return '';
   return '<small>도감에서 고유 궁극기 장착 가능</small>'
  }
+ const controlHint=()=>typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?'':' · F'
  function card(r,id){
   const g=info(r,id),u=ultimate(g),equipped=current(r)?.id===g.id;
-  return '<div class="guardian-card ultimate-card">'+DumiSkillIcons.markup(g.id)+'<small>고유 궁극기 · F · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'✓ 장착 중 · F':'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
+  return '<div class="guardian-card ultimate-card">'+DumiSkillIcons.markup(g.id)+'<small>고유 궁극기'+controlHint()+' · '+DumiSquad.element(id)+'</small><strong>'+u.name+'</strong><span>'+description(u)+'</span><small>MP '+u.cost+' · 재사용 '+u.cooldown+'초 · 보스 레벨에 따라 강화</small>'+(g.owned?'<button type="button" data-equip-ultimate="'+g.id+'" aria-pressed="'+equipped+'">'+(equipped?'✓ 장착 중'+controlHint():'궁극기 장착')+'</button>':'<small>수집 후 바로 장착 가능</small>')+'</div>'
  }
  function header(r){
   const g=current(r);
-  return '<div class="guardian-banner ultimate-banner">'+(g?DumiSkillIcons.markup(g.id)+'<div><small>장착한 궁극기 · F</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기 · F</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
+  return '<div class="guardian-banner ultimate-banner">'+(g?DumiSkillIcons.markup(g.id)+'<div><small>장착한 궁극기'+controlHint()+'</small><b>'+ultimate(g).name+' <span>· '+g.name+'</span></b></div>':'<div><small>궁극기'+controlHint()+'</small><b>장착한 스킬이 없어요</b><span>수집한 보스의 상세 정보에서 궁극기를 장착하세요.</span></div>')+'<button class="secondary" data-owned-ultimates>보유 보스</button></div>'
  }
  const resultText=g=>g.outcome==='duplicate'&&g.duplicatePieces!=null?'중복 · '+g.material+' +'+g.duplicatePieces:g.outcome==='piece'?g.material+' +1':g.outcome==='complete'?g.material+' 교환 완료!':messages[g.outcome];
  const messages={friend:'수호자 수집 성공!',miss:'이번엔 아쉽게 놓쳤어요.',duplicate:'중복 수집',soul:'격파 보상 · 영혼 조각 +1'};
@@ -287,14 +288,16 @@ const DumiGuardians=(()=>{
    const fail=message=>actionResult({kind:'error',title:'장착할 수 없어요',message,focus:()=>b});
    if(window.DumiSave?.isBusy()||window.DumiSave?.isRestoring?.()){fail('저장 중이에요. 잠시 후 다시 시도해 주세요.');return}
    const copy={...records,summonBoss:g.id};
+   if(copy.firstGuardianLesson==='pending')copy.firstGuardianLesson='done';
    b.disabled=true;
    if(!DumiRecords.save(gameStorage,copy)){b.disabled=false;fail('저장에 실패했어요. 기존 장착 상태는 그대로예요.');return}
    Object.assign(records,copy);
    if(sheet){sheet.dataset.changed='yes';sheet.querySelector('.guardian-card').outerHTML=card(records,g.id);bind(sheet)}
-   else{b.setAttribute('aria-pressed','true');b.textContent='✓ 장착 중 · F'}
+   else{b.setAttribute('aria-pressed','true');b.textContent='✓ 장착 중'+controlHint()}
    window.DumiAudio?.play('gift-pick');
    const u=ultimate(g);
-   actionResult({kind:'equip',title:'궁극기가 장착되었습니다',name:g.name+' · '+u.name,skillId:g.id,rows:[['사용 키','F'],['소모 MP',String(u.cost)],['재사용 대기시간',u.cooldown+'초']],message:'다음 전투에서 사용할 수 있어요.',focus});
+   const touch=matchMedia('(pointer:coarse)').matches;
+   actionResult({kind:'equip',title:'궁극기가 장착되었습니다',name:g.name+' · '+u.name,skillId:g.id,rows:[[touch?'사용 버튼':'사용 키',touch?'궁극기':'F'],['소모 MP',String(u.cost)],['재사용 대기시간',u.cooldown+'초']],message:touch?'다음 전투에서 적이 가까이 오면 궁극기 버튼을 눌러요.':'다음 전투에서 적이 가까이 오면 F 키를 눌러요.',focus});
   }});
   panel.querySelectorAll('[data-owned-ultimates]').forEach(b=>b.onclick=()=>{bossBookFilter='known';renderBossBook()});
 

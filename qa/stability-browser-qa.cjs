@@ -61,7 +61,10 @@ async function check(origin,mobile){
   await accept.waitFor();
   assert.equal((await saved()).bp,2000);
   await accept.click();
-  await pg.locator('.localTalk[open] .bye').click();
+  await pg.locator('#atlasGo').waitFor();
+  assert.equal(await pg.locator('[data-route="part1"][aria-pressed="true"]').count(),1);
+  await pg.locator('#closeStages').click();
+  await town();
   const initial=await saved();
   assert.equal(initial.progression.welcome,true);
   console.log(device,'starter gift and first quest OK');
@@ -173,7 +176,9 @@ async function checkAccounts(origin,mobile){
  const modules={
   'firebase-app.js':'export const initializeApp=()=>({});',
   'firebase-auth.js':`
-    const a={currentUser:{uid:'qa',displayName:'Test',email:'qa@example.invalid'}};
+    const a={currentUser:location.search==='?signup'?null:{uid:'qa',displayName:'Test',email:'qa@example.invalid'}};
+    export const createUserWithEmailAndPassword=async(auth,email)=>({user:auth.currentUser={uid:'newcomer',email}}),
+      updateProfile=async(user,fields)=>Object.assign(user,fields),sendEmailVerification=async()=>{};
     export const getAuth=()=>a,setPersistence=async()=>{},signOut=async()=>{a.currentUser=null},onAuthStateChanged=(a,f)=>queueMicrotask(()=>f(a.currentUser));`,
   'firebase-firestore.js':`
     export const getFirestore=()=>({}),doc=(d,c,k)=>c,serverTimestamp=()=>123;
@@ -196,7 +201,7 @@ async function checkAccounts(origin,mobile){
  await ctx.addInitScript(({cache,old,remote})=>{
   if(location.pathname!=='/game/')return;
   if(!localStorage.getItem(cache))localStorage.setItem(cache,JSON.stringify(old));
-  window.testCloud=remote;window.writes=0;
+  window.testCloud=location.search==='?signup'?null:remote;window.writes=0;
  },{cache,old,remote});
  const p=await ctx.newPage(),errors=[];
  p.setDefaultTimeout(20000);
@@ -252,6 +257,26 @@ async function checkAccounts(origin,mobile){
   assert.deepEqual(await cached(),before);
   assert.deepEqual(errors,[]);
   console.log(device,'transient retry, one gift, stale claim, unreadable save protection PASS');
+  // A new membership starts on the same first delivery as a new guest.
+  await p.goto(origin+'/game/?signup',{waitUntil:'domcontentloaded'});
+  await p.locator('#accountToggle').click();
+  await p.locator('#accountId').fill('forest_test');
+  await p.locator('#accountEmail').fill('forest-test@example.invalid');
+  await p.locator('#accountPassword').fill('offline-only-test');
+  await p.locator('#accountConfirm').fill('offline-only-test');
+  await p.locator('#accountSubmit').click();
+  await p.locator('.welcomeBody [data-start]').click();
+  await p.locator('#villageGuide .guide-close').click();
+  const quest=p.locator('.localTalk[open] .questTitle');
+  await quest.waitFor();
+  assert.equal(await quest.innerText(),'도착하지 못한 편지');
+  assert.equal(await p.evaluate(()=>records.bp),2000);
+  await p.locator('.localTalk[open] [data-next]').click();
+  await p.locator('#atlasGo').waitFor();
+  await p.waitForFunction(k=>JSON.parse(testCloud.save[k]).villageMissions?.demoveActive===true,key);
+  assert.equal(await p.evaluate(k=>JSON.parse(testCloud.save[k]).firstForestQuest,key),'chapter1');
+  assert.deepEqual(errors,[]);
+  console.log(device,'mock signup, single 2,000 BP gift and 1-1 quest save PASS');
  }catch(e){
   console.error(device,errors,await p.evaluate(()=>document.querySelector('#accountMessage')?.textContent).catch(()=>null));
   throw e;

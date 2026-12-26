@@ -12,7 +12,7 @@ const server=createServer((req,res)=>{try{let file=path.resolve(root,'.'+decodeU
   await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await ctx.addInitScript(()=>{if(location.pathname!=='/game/')return;let key='dumi-adventure-records-v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:1,journeyXP:59*330000,levelStats:{hp:20,atk:35,def:4},clearedStages:5,selectedStage:0,selectedDifficulty:'normal',bp:10000,forestStarterSaved:true,firstForestQuest:'paid',firstGuardianLesson:'done',firstForestGuideDone:true,adventureWelcomeSeen:true,careerArtSeen:3,careerNoticeSeen:3,huntTimes:{'0-normal':100},stageTimes:{0:100,1:100,2:100,40:100},gearOwned:{'sprout-wand':true,attack0:true,defense0:true,defense5:true},gearSlots:{attack:'attack0',defense:'defense0'},gearRanks:{defense5:8},fieldBag:{drop01:30,atk1:20,drop30:40,def1:20}}))});
   await page.goto(origin+'/game/',{waitUntil:'domcontentloaded'});await page.locator('#accountGuest').click({timeout:20000});await page.waitForFunction(()=>window.DumiSave.hasEntered()&&!window.DumiSave.isBusy()&&window.__dumiTownEntered&&!window.__dumiTownArriving,null,{timeout:22000});
-  await page.locator('button[data-open="equipment"]').click({timeout:15000});
+  await page.locator('button[data-open="equipment"][data-menu-label]').click({timeout:15000});
   const dialog=page.locator('#du-equipment');await dialog.waitFor({state:'visible'});
   await dialog.getByRole('button',{name:'강화하기',exact:true}).click();
   const forge=page.locator('#du-equipment-forge');

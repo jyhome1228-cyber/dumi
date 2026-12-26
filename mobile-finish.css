@@ -176,3 +176,18 @@ html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>header
 }
 html body.touch-device:has(#game.map-lobby-context #overlay:not(.hidden))>header .best-stat b{font-size:13px!important;line-height:1!important}
 }
+
+@layer mobile-finish {
+ /* Leave room for the guest exit button without shrinking tap target heights. */
+ @media(max-width:415px) and (orientation:portrait){
+  html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right:has(#guestExitOpen:not([hidden])){
+   gap:3px!important;
+  }
+  html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right:has(#guestExitOpen:not([hidden])) :is(.life-hud,.bp-hud,#audioToggle,#accountOpen,#guestExitOpen){
+   padding:0 4px!important;gap:3px!important;
+  }
+ }
+ @media(max-width:370px) and (orientation:portrait){
+  html body:has(#game.map-lobby-context #overlay:not(.hidden))>header .header-right:has(#guestExitOpen:not([hidden])) .best-stat{display:none!important}
+ }
+}
