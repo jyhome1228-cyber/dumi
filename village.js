@@ -1128,7 +1128,20 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .local:is(:hover,:focus-visible) .npcName b,.local:is(:hover,:focus-visible) .npcName small{color:#382a18}
  .scene .local:focus-visible{outline:2px solid #ffd888!important;outline-offset:4px;border-radius:12px}
  .questLamp{bottom:106%;width:clamp(24px,3.8vh,34px)}
- .view .door{font-size:12px;padding:7px 12px;min-height:36px;border-color:#c3b180;background:#123e33e8;border-radius:8px}
+ /* Readable solid text colors; the near state formerly inherited dark text on a dark tile. */
+ .view button,.questActions button,.localTalk button,.localTalk :is(strong,b,p,small){text-shadow:none!important;-webkit-text-stroke:0!important;letter-spacing:-.015em}
+ .view .door{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:clamp(13px,1.2vw,16px);line-height:1.35;font-weight:700;padding:8px 12px;min-height:40px;border-color:#d6c394;background:#103b30;color:#fff5d8;border-radius:8px;text-shadow:none!important}
+ .view .door.near,.view .door:is(:hover,:focus-visible){background:#164e3e;color:#fff8e3;border-color:#ffe5a2;box-shadow:0 0 0 2px #ffd98b55;text-shadow:none!important}
+ .view .door.near:before{content:none}
+ .view .door.near:after{border-top-color:#ffe5a2}
+ .view .npcName b{font-weight:700;line-height:1.3;color:#fff4d9}
+ .view .npcName small{font-weight:600;line-height:1.3;color:#d4e8d9}
+ .view .local:is(:hover,:focus-visible) .npcName{background:#164e3e}
+ .view .local:is(:hover,:focus-visible) .npcName :is(b,small){color:#fff5df}
+ .view>footer button,.questActions button,.view>header button{font-weight:650}
+ .localTalk .questBody :is(p,small){font-weight:500;line-height:1.55}
+ .localTalk .questBody :is(b,strong){font-weight:700}
+
  .questActions{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:6px;justify-content:center;align-items:center}
  .questActions .firstTask,.questActions>button:nth-child(4){grid-column:1/-1}
  .questActions .residentTab{border-color:#aaae87}
