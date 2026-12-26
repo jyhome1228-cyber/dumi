@@ -34,6 +34,19 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
      assert.equal(await page.locator('.atlas-detail').getAttribute('data-route'),'part'+v);
      const actual=await page.locator('.atlas-scene-copy strong').textContent();
      assert.ok(actual.startsWith((n+1)+'-'+v+' '),actual);
+     assert.equal(await page.locator('.atlas-map-title small').textContent(),'STAGE '+(n+1));
+     const goal=page.locator('.atlas-goal strong');
+     assert.match(await goal.textContent(),new RegExp('필드몬스터 '+[15,20,25,30][v-1]+'마리'));
+     assert.equal((await goal.textContent()).includes('중간 보스'),v===2||v===4);
+     assert.equal((await goal.textContent()).includes('최종 보스'),v===4);
+     const textBounds=await page.locator('.atlas-records').evaluate(e=>{
+      const outer=e.getBoundingClientRect();
+      return [...e.querySelectorAll('strong,.atlas-reward b')].map(t=>{
+       const r=document.createRange();r.selectNodeContents(t);const b=r.getBoundingClientRect(),parent=t.getBoundingClientRect();
+       return {text:t.textContent,fit:b.left>=parent.left-2&&b.right<=parent.right+2&&b.top>=outer.top-2&&b.bottom<=outer.bottom+2};
+      });
+     });
+     assert.ok(textBounds.every(t=>t.fit),JSON.stringify({name,n,v,textBounds}));
     }
     if([0,3,40].includes(n)&&process.env.QA_SCREENSHOTS){await tabs.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.QA_SCREENSHOTS,name+'-stage-'+n+'.png')})}
     if(n%10===0)console.log(name+' stage '+n+' OK');
