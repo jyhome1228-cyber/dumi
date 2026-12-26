@@ -10,8 +10,8 @@ test('merchant quote preserves original inventory, rejects bad quantities and BP
  assert.equal(ctx.marketSaleQuote(r,'missing',1,50),null);
  assert.equal(ctx.marketSaleQuote({...r,bp:99999999},'drop01',1,50),null);
 });
-test('merchant NPC opens sales; quest lamp retains quests; wearing gear no longer modifies character artwork',()=>{
- assert.match(village,/\[\.454,'거래소','듀로'/);assert.match(village,/DumiBag\.open\(0,true\)/);assert.match(village,/!e\.target\.closest\('\.questLamp'\)/);
+test('merchant NPC dialogue keeps sales action and quest lamp; wearing gear no longer modifies character artwork',()=>{
+ assert.match(village,/\[\.875,'거래소','듀로'/);assert.match(village,/DumiBag\.open\(0,true\)/);assert.match(village,/el\.onclick=\(\)=>openNpcQuest\(i\)/);assert.match(village,/data-merchant/);assert.match(village,/data-service/);
  const ctx=vm.createContext({});vm.runInContext(wardrobe+'\nthis.api=Wardrobe;',ctx);
  let removed=false;const base={worn:{remove(){removed=true}}};ctx.api.dress(base);assert.ok(removed);assert.equal(base.worn,null);assert.equal(ctx.api.worn(),null);
 });

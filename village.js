@@ -524,7 +524,7 @@ const VillageMissions=(()=>{
   const guide=growth(r,q);if(guide)rows.push(guide)
   for(const k of ['day','week']){
    const weekly=k==='week',p=q[k]
-   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1200:400,'던전 완료'],[2,'kills',weekly?250:40,weekly?700:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?500:200,'듐임팩터 강화 시도']]){
+   for(const [bit,stat,goal,bp,title] of [[1,'wins',weekly?12:2,weekly?1200:400,'모험 완료'],[2,'kills',weekly?250:40,weekly?700:300,'몬스터 처치'],[4,'forges',weekly?3:1,weekly?500:200,'듐임팩터 강화 시도']]){
     rows.push({id:k+p.key+bit,owner:bit===4?3:(weekly?2:0)+bit-1,p,bit,tag:weekly?'위클리':'데일리',title,goal,bp,count:p[stat]||0,active:true,paid:!!(p.claimed&bit)})
    }
    // First qualifying map fixes the supply target until reset; no extra BP or EXP.
@@ -715,7 +715,7 @@ function mountStreet(world,images,active,party){
  const forceTouch=new URLSearchParams(location.search).get('touch')==='1';
  const syncVillageControls=()=>host.toggleAttribute('data-touch-controls',forceTouch||tabletTouch||touchQuery.matches);
  syncVillageControls();
- const doors=[[.106,'의뢰 게시판','missions'],[.284,'스탯','stats'],[.5,'던전 탐험','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'선물함','lobbyGift']];
+ const doors=[[.106,'스탯','stats'],[.284,'장비 관리','equipment'],[.5,'모험 선택','chooseStage'],[.709,'보스 도감','hubBoss'],[.905,'거래소','merchant']];
  const hero=DumiRecords.journey(records);
  let town=VillageMissions.currentTown(records);
  const xp=hero.level===60?100:parseFloat(hero.pct),nextJob=[20,40,60][hero.form];
@@ -733,7 +733,7 @@ function mountStreet(world,images,active,party){
  function emblem(i){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[i]+'"/></svg>'}
  emblems.push('M6 3H19V19H6Z M3 6V22H16 M12.5 6L15.5 11L12.5 16L9.5 11Z');
  emblems.splice(2,0,'M12 2 20 5V12Q20 18 12 22 4 18 4 12V5Z M8 12L11 15 16 9');
- const quick=[['chooseStage','던전'],['bag','아이템'],['equipment','장비'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드']];
+ const quick=[['chooseStage','모험'],['bag','아이템'],['equipment','장비'],['jobs','전직'],['stats','스탯'],['draw','소환'],['bosses','보스 도감'],['impact','듐임팩터'],['album','몬스터 도감'],['luck','뽑기'],['raidCards','레이드 카드']];
  root.innerHTML=`<style>
 ${document.getElementById('fortune-close-skin')?.textContent || ''}
 
@@ -909,7 +909,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  ${doors.map(([x,label,id])=>'<button class="door" style="left:'+100*x+'%" data-open="'+id+'">'+label+'</button>').join('')}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
- <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="villageTravel" aria-label="마을 이동">마을 이동</button><button data-open="chooseStage">던전 선택</button><button data-open="start">모험 시작</button></div></header>
+ <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="villageTravel" aria-label="마을 이동">마을 이동</button><button data-open="chooseStage">모험 선택</button><button data-open="start">모험 시작</button></div></header>
  <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'" data-menu-label="'+label+'">'+emblem(i)+label+'<span class="menu-notice" aria-hidden="true" hidden></span></button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위 또는 대각선 위로 점프, 아래로 내려가기" role="group"><span class="dirUp">⌃</span><span class="dirLeft">‹</span><span class="dirRight">›</span><span class="dirDown">⌄</span><i></i></div></div>
  </div>`;
@@ -923,29 +923,29 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   actor.setAttribute('aria-label',hero.name+' 쓰다듬기')
  }).catch(()=>{sprite.src=images[1]});
  const locals=[
-  [.181,'배달부','듀베리','오늘은 어느 던전으로 갈까? 의뢰를 확인해 봐.','던전 탐험','chooseStage'],
-  [.317,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
-  [.454,'거래소','듀로','모험에서 모은 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
-  [.672,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses'],
-  [.385,'대장장이','듀모르','숲에서 얻은 제작재료로 장비를 단단하게 만들자. 장비를 보여 줄래?','장비 관리','equipment']
+  [.465,'배달부','듀베리','오늘은 어느 숲으로 갈까? 의뢰를 확인해 봐.','모험 선택','chooseStage'],
+  [.13,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
+  [.875,'거래소','듀로','모험에서 모은 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
+  [.715,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses'],
+  [.30,'대장장이','듀모르','숲에서 얻은 제작재료로 장비를 단단하게 만들자. 장비를 보여 줄래?','장비 관리','equipment']
  ];
  const starlightLocals=[
-  [.181,'별길 안내자','듀세린','별빛이 가리키는 길을 따라 다음 모험을 떠나 볼까?','모험 선택','chooseStage'],
-  [.317,'연금술사','듀엘라','달꽃과 수정의 힘으로 더 강해질 수 있단다. 너의 성장을 살펴보렴.','스탯 확인','stats'],
-  [.454,'수정 상인','듀리온','모험에서 얻은 수정과 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
-  [.672,'천문학자','듀아스트','별자리와 수호자의 기록을 모으고 있어. 새로운 발견을 함께 확인하자.','보스 도감','bosses'],
-  [.385,'수정 대장장이','듀카르','별빛 수정의 힘을 장비에 담아 보자. 네 장비를 보여 줄래?','장비 관리','equipment']
+  [.465,'별길 안내자','듀세린','별빛이 가리키는 길을 따라 다음 모험을 떠나 볼까?','모험 선택','chooseStage'],
+  [.13,'연금술사','듀엘라','달꽃과 수정의 힘으로 더 강해질 수 있단다. 너의 성장을 살펴보렴.','스탯 확인','stats'],
+  [.875,'수정 상인','듀리온','모험에서 얻은 수정과 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
+  [.715,'천문학자','듀아스트','별자리와 수호자의 기록을 모으고 있어. 새로운 발견을 함께 확인하자.','보스 도감','bosses'],
+  [.30,'수정 대장장이','듀카르','별빛 수정의 힘을 장비에 담아 보자. 네 장비를 보여 줄래?','장비 관리','equipment']
  ];
  const guardianLocals=[
-  [.181,'수호대장','듀에른','여덟 숲을 지키는 마지막 길이 열렸어. 이제 수호자의 모험을 이어 가자.','모험 선택','chooseStage'],
-  [.317,'성역 치유사','듀세라','생명의 빛은 네 안에도 있단다. 다음 모험에 앞서 성장을 살펴보렴.','스탯 확인','stats'],
-  [.454,'유물 상인','듀골렌','고대 유물과 모험에서 모은 아이템을 BP로 바꿔 주겠네.','아이템 판매','merchant'],
-  [.672,'고대 기록관','듀아룬','수호자들의 맹세와 여덟 숲의 기록을 보존하고 있단다. 함께 확인해 보렴.','보스 도감','bosses'],
-  [.385,'수호자 대장장이','듀바르','태초의 빛을 장비에 담을 준비가 되었나? 네 장비를 살펴보자.','장비 관리','equipment']
+  [.465,'수호대장','듀에른','여덟 숲을 지키는 마지막 길이 열렸어. 이제 수호자의 모험을 이어 가자.','모험 선택','chooseStage'],
+  [.13,'성역 치유사','듀세라','생명의 빛은 네 안에도 있단다. 다음 모험에 앞서 성장을 살펴보렴.','스탯 확인','stats'],
+  [.875,'유물 상인','듀골렌','고대 유물과 모험에서 모은 아이템을 BP로 바꿔 주겠네.','아이템 판매','merchant'],
+  [.715,'고대 기록관','듀아룬','수호자들의 맹세와 여덟 숲의 기록을 보존하고 있단다. 함께 확인해 보렴.','보스 도감','bosses'],
+  [.30,'수호자 대장장이','듀바르','태초의 빛을 장비에 담을 준비가 되었나? 네 장비를 살펴보자.','장비 관리','equipment']
  ];
  const localAt=(i,t=town)=>([locals,starlightLocals,guardianLocals][t]||locals)[i];
  const npcArt=(i,t=town)=>'assets/village/'+(['forest','starlight','guardian'][t]||'forest')+'-npc'+i+'.webp?v=1';
- const npcLabel=(i,t=town)=>{const [,role,name]=localAt(i,t);return i===2||i===4?role+' · '+name:name};
+ const npcLabel=(i,t=town)=>{const [,role,name]=localAt(i,t);return '<b>'+name+'</b><small>'+role+'</small>'};
  const talk=document.createElement('dialog');
  talk.className='localTalk';talk.setAttribute('aria-labelledby','localName');
  talk.innerHTML='<img alt=""><strong id="localName"></strong><p></p><button class="bye" aria-label="닫기">×</button><button class="visit"></button>';
@@ -1119,6 +1119,95 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view>header>div button{font-size:10px}
 }
 
+
+ /* Three village streets: labels, wayfinding and coherent conversation panels. */
+ .scene .local{width:clamp(62px,3.85%,112px);height:clamp(64px,11.7%,116px);z-index:2}
+ .scene .local .npcName{display:grid;gap:0;top:99%;min-width:70px;max-width:142px;padding:4px 9px;border-radius:8px;border-color:#d7bd82;background:#082b25ec;text-align:center;line-height:1.22;box-shadow:0 2px 5px #071c16aa}
+ .npcName b{font-size:13px;color:#fff1ce;white-space:nowrap}
+ .npcName small{font-size:10px;color:#b6ddc7;font-weight:650;white-space:nowrap}
+ .local:is(:hover,:focus-visible) .npcName b,.local:is(:hover,:focus-visible) .npcName small{color:#382a18}
+ .scene .local:focus-visible{outline:2px solid #ffd888!important;outline-offset:4px;border-radius:12px}
+ .questLamp{bottom:106%;width:clamp(24px,3.8vh,34px)}
+ .view .door{font-size:12px;padding:7px 12px;min-height:36px;border-color:#c3b180;background:#123e33e8;border-radius:8px}
+ .questActions{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:6px;justify-content:center;align-items:center}
+ .questActions .firstTask,.questActions>button:nth-child(4){grid-column:1/-1}
+ .questActions .residentTab{border-color:#aaae87}
+ .walkHint{position:absolute;z-index:8;left:50%;top:104px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#062d28ef;border:1px solid #e5c981;border-radius:10px;padding:4px 6px 4px 12px;font-size:13px;max-width:95%;white-space:nowrap}
+ .walkHint[hidden]{display:none}
+ .walkHint button{min-height:36px;min-width:36px;padding:0;font-size:19px}
+ .localTalk{--panel:#0d352d;--panel-light:#204e3c;--gold:#f7d98c}
+ .localTalk[data-town="1"]{--panel:#102d48;--panel-light:#294e67;--gold:#d7e6ff}
+ .localTalk[data-town="2"]{--panel:#302f23;--panel-light:#535237;--gold:#ffe0a0}
+ .localTalk.quests{border:1.5px solid #d7bd82;border-radius:15px;padding:18px;box-shadow:inset 0 0 0 4px #0b27265e,0 16px 60px #061711aa;background:linear-gradient(155deg,var(--panel-light),var(--panel) 60%,#082722);gap:12px}
+ .localTalk.quests #localName{font-size:19px;font-weight:800;color:var(--gold);line-height:1.3;padding:0}
+ .questBody{letter-spacing:-.02em}
+ .questBody button{min-height:44px;border-radius:8px;line-height:1.3}
+ .questBody .story{grid-template-columns:100px minmax(0,1fr);background:radial-gradient(ellipse at 10% 55%,var(--panel-light),transparent 56%),#081e2290;border:1px solid #d3c18b40;border-radius:10px;padding:14px;gap:16px}
+ .localTalk .questBody .story img{height:112px;animation:none}
+ .questBody .story>div{min-width:0}.questBody .story b{display:block;color:var(--gold);font-size:17px;line-height:1.3}
+ .questBody .story p{font-size:14px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+ .questBody .story small{font-size:11px;color:#d2e2d9}
+ .questDetail .questTitle{color:var(--gold);font-size:19px;line-height:1.38;margin:0;font-weight:800}
+ .questDetail .objective{border:1px solid #a9c9b449;background:#071b1a8f;border-radius:10px;padding:14px}
+ .objectiveLabel{font-weight:800;color:#c8e4d4!important}
+ .questDetail .objective .line{align-items:start}.questDetail .objective .line b{font-size:15px;overflow-wrap:anywhere}
+ .questDetail .questBreadcrumb{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}.questDetail .questBreadcrumb button{min-width:0;padding:7px 5px;font-size:12px}
+ .questDetail .questBreadcrumb .missionStatus{white-space:normal;text-align:center}
+ .questDetail .npcTopics{display:grid;grid-template-columns:1fr;gap:5px}
+ .npcTopics button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;padding:9px 12px;background:#102c29}
+ .npcTopics button small{white-space:nowrap;color:var(--gold)}
+ .residentDirectory .streetMap{position:relative;height:40px;border-top:2px solid #c6ab6b;margin:20px 14px 4px}
+ .streetMap span{position:absolute;top:9px;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:#e8ddbd}
+ .streetMap span:before{content:'';position:absolute;top:-15px;left:50%;width:8px;height:8px;border:2px solid #ead18a;border-radius:50%;background:var(--panel)}
+ .streetMap i{position:absolute;top:-12px;transform:translateX(-50%);width:14px;height:14px;border:2px solid #fff1b5;background:#5ae6a6;border-radius:50%;box-shadow:0 0 8px #5ae6a6;z-index:1}
+ .residentList{display:grid;gap:7px}
+ .residentList button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:11px;align-items:center;text-align:left;padding:8px 12px;background:#092823b0;border-color:#b9aa714f}
+ .residentList img{width:52px;height:56px;object-fit:contain;grid-row:auto;animation:none!important}
+ .residentList strong,.residentList small{display:block;padding:0;line-height:1.35}
+ .residentList strong{font-size:15px;color:var(--gold)}
+ .residentState{font-size:12px;color:#bfd6c6;text-align:right;white-space:nowrap}
+ .residentState[data-state="new"],.residentState[data-state="complete"]{color:#ffda83;font-weight:800}
+ .townRoutes{gap:10px;margin-top:0}
+ .townRoutes button[data-town-id]{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;text-align:left}
+ .townRoutes button img{width:84px;height:62px;object-fit:cover;border-radius:6px;grid-row:auto;animation:none!important}
+ .townRoutes button strong{display:block;padding:0;font-size:15px;color:var(--gold);margin-bottom:4px}
+ .townRoutes button small{display:block;line-height:1.35;font-size:11px}
+ .routeState{font-size:11px;color:#ffe8ad;white-space:nowrap}
+ .townRoutes button[aria-current="true"]{opacity:1;background:var(--panel-light)}
+ .missionBody .missionCategories,.missionBody .missionFilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .missionBody .missionFilters{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .missionBody :is(.missionCategories,.missionFilters) button{padding:6px 2px;min-height:44px;line-height:1.3}
+ .missionBody .missionRow{background:#082722be;border-radius:8px;border-color:#96b39a45;min-height:68px}
+ .missionBody .missionRow img{width:46px;height:52px;object-fit:contain;animation:none}
+ .missionBody .missionRow .missionInfo b{line-height:1.4}
+ .missionBody .missionStatus{font-size:11px}
+ @media(pointer:coarse),(max-width:850px){
+  .questActions{display:flex;flex-wrap:wrap;justify-content:flex-start}
+  .questActions .questTab{min-height:44px;font-size:12px}
+  .walkHint{top:190px}
+  .scene .local .npcName{min-width:66px;padding:3px 6px}
+ }
+ @media(max-width:500px){
+  .localTalk.quests{padding:12px;gap:9px;border-radius:12px}
+  .localTalk.quests #localName{font-size:17px}
+  .questBody .story{grid-template-columns:68px minmax(0,1fr);padding:10px;gap:10px}
+  .localTalk .questBody .story img{height:84px}
+  .questDetail .questTitle{font-size:17px}
+  .questDetail .objective{padding:11px;gap:8px}
+  .questDetail .questBreadcrumb{gap:4px}
+  .questDetail .questBreadcrumb button{font-size:11px}
+  .missionBody .missionCategories button,.missionBody .missionFilters button{font-size:11px}
+  .missionBody .missionRow img{width:36px;height:44px}
+  .residentList button{grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:6px 8px}
+  .residentList img{width:42px;height:48px}.residentState{font-size:11px}
+  .townRoutes button[data-town-id]{grid-template-columns:62px minmax(0,1fr);gap:6px}
+  .townRoutes button img{width:62px;height:58px}.townRoutes .routeState{grid-column:2}
+ }
+ @media(pointer:coarse) and (orientation:portrait){.view:after{content:"";position:absolute;z-index:3;pointer-events:none;left:0;right:0;bottom:0;height:184px;background:linear-gradient(transparent,#092d28 43%,#092d28)}}
+ @media(max-height:510px) and (orientation:landscape){.view .door{visibility:hidden}}
+ @media(max-height:510px){.localTalk.quests{max-height:calc(100dvh - 12px);padding:10px;gap:8px}.localTalk .questBody .story img{height:65px}.questBody .story{padding:8px;gap:9px}.questBody .story p{font-size:13px}.walkHint{top:113px}}
+ @media(prefers-reduced-motion:reduce){.scene .local img,.localTalk img{animation:none!important}}
+
  `;
  root.append(localStyle,talk);
  talk.querySelector('.bye').onclick=()=>talk.close();
@@ -1226,7 +1315,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    floor=null;
    if(vy<=0){
     for(const p of shelves){
-     if(old>=p.z&&y<=p.z&&Math.abs(x-p.pos)<=p.width/2+.005){
+     if(pendingNpc===null&&old>=p.z&&y<=p.z&&Math.abs(x-p.pos)<=p.width/2+.005){
       floor=p;y=p.z
      }
     }
@@ -1235,7 +1324,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    }
    if(y>.61){y=.61;vy=Math.min(0,vy)}
   }
-  let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity;
+  let x=streetPosition,goal=null,dir=0,y=0,vy=0,jumps=0,cam=null,last=performance.now(),face=1,nearest=2,petAt=-Infinity,pendingNpc=null;
   const can=()=>!arriving&&!window.__dumiTownArriving&&!!window.__dumiTownEntered&&!talk.open&&active()&&!document.querySelector('dialog[open]:not(#dialog)');
   let townLevelReadyAt=0;
   function celebrateLevelUp(j){
@@ -1249,7 +1338,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const stick=q('.stick'),thumb=q('.stick i');
   let pointer=null,up=false;
   function release(){const id=pointer;pointer=null;up=false;down=false;dir=0;thumb.style.translate='';for(const k of ['up','down','left','right'])delete stick.dataset[k];if(id!==null&&stick.hasPointerCapture?.(id))stick.releasePointerCapture(id)}
-  const stop=()=>{held.clear();release();goal=null};
+  const cancelWalk=()=>{goal=null;pendingNpc=null;const hint=q('.walkHint');if(hint)hint.hidden=true};
+  const stop=()=>{held.clear();release();cancelWalk()};
   function steer(e){
    if(pointer!==e.pointerId)return;
    const r=stick.getBoundingClientRect(),radius=Math.max(16,r.width*.32);
@@ -1262,7 +1352,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(dy>.52&&!down){descend();down=true}if(dy<.25)down=false;
    for(const [k,on] of [['left',dir<0],['right',dir>0],['up',up],['down',down]]){if(on)stick.dataset[k]='';else delete stick.dataset[k]}
   }
-  stick.onpointerdown=e=>{if((e.pointerType==='mouse'&&e.button!==0)||!can()||pointer!==null)return;e.preventDefault();pointer=e.pointerId;goal=null;stick.setPointerCapture(pointer);steer(e)};
+  stick.onpointerdown=e=>{if((e.pointerType==='mouse'&&e.button!==0)||!can()||pointer!==null)return;e.preventDefault();pointer=e.pointerId;cancelWalk();stick.setPointerCapture(pointer);steer(e)};
   stick.onpointermove=e=>{if(pointer===e.pointerId){e.preventDefault();steer(e)}};
   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(pointer===e.pointerId)release()};
   window.addEventListener('resize',release,opt);
@@ -1287,21 +1377,22 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const el=document.createElement('button');
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
-   el.innerHTML='<img alt="" draggable="false"><span>'+(i===2?'거래소 · '+name:i===4?'대장장이 · '+name:name)+'</span>';
+   el.innerHTML='<img alt="" draggable="false"><span class="npcName">'+npcLabel(i)+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
-   el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp')&&!hasMainQuest(i))return open('merchant');openNpcQuest(i)};
+   el.onclick=()=>openNpcQuest(i);
    scene.insertBefore(el,shade)
   });
   // Each outpost has its own residents while story quest IDs and role indices are stable.
   const localRows=()=>VillageMissions.list(records).filter(x=>VillageMissions.townOf(records,x)===town);
   function renderTown(){
-   q('.view').dataset.town=String(town);
+   q('.view').dataset.town=String(town);talk.dataset.town=String(town);
    loadTownScenery(town);
    scene.querySelectorAll('.local').forEach(el=>{
     const i=Number(el.dataset.job);
-    const [,role,name]=localAt(i),label=role+' '+name+'와 대화';
+    const [u,role,name]=localAt(i),label=role+' '+name+'와 대화';
+    el.style.left=u*100+'%';
     el.dataset.baseLabel=label;el.setAttribute('aria-label',label);
-    el.querySelector('span').textContent=npcLabel(i);
+    el.querySelector('.npcName').innerHTML=npcLabel(i);
     const img=el.querySelector('img'),src=npcArt(i);if(img.getAttribute('src')!==src)img.src=src;
    });
    q('[data-open="villageTravel"]').textContent=VillageMissions.towns[town].name;
@@ -1314,38 +1405,56 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(window.DumiSave?.isBusy())return false;
    const copy={...records,villageTown:n};
    if(!DumiRecords.save(gameStorage,copy))return false;
-   records.villageTown=n;town=n;stop();renderTown();mark();return true;
+   records.villageTown=n;town=n;stop();x=streetPosition=.5;y=vy=jumps=0;floor=null;cam=null;renderTown();mark();return true;
   }
   function showTownRoutes(){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='마을 이동';
    const body=talk.querySelector('.questBody')||document.createElement('section');
    body.className='questBody townRoutes';if(!body.isConnected)talk.append(body);
    const max=VillageMissions.highestTown(records);
-   body.innerHTML=VillageMissions.towns.map(t=>'<button data-town-id="'+t.id+'" aria-current="'+(t.id===town)+'" '+(t.id>max||t.id===town?'disabled':'')+'><strong>'+t.name+' · '+(t.id===town?'현재 위치':t.id>max?'Lv.'+t.level+'부터 입장 가능':'이동하기')+'</strong><small>'+t.area+'</small><small>'+t.description+'</small></button>').join('')+'<small role="status"></small><button data-close>닫기</button>';
+   body.innerHTML=VillageMissions.towns.map(t=>'<button data-town-id="'+t.id+'" aria-current="'+(t.id===town)+'" '+(t.id>max||t.id===town?'disabled':'')+'><img src="assets/village/'+['forest','starlight','guardian'][t.id]+'-town.webp" alt=""><span><strong>'+t.name+'</strong><small>'+t.area+'</small><small>'+t.description+'</small></span><b class="routeState">'+(t.id===town?'현재 위치':t.id>max?'Lv. '+t.level+'부터':'이동 ›')+'</b></button>').join('')+'<small role="status"></small><button data-close>닫기</button>';
    body.querySelectorAll('[data-town-id]').forEach(b=>b.onclick=()=>{if(setTown(Number(b.dataset.townId)))talk.close();else body.querySelector('[role="status"]').textContent='이동하지 못했어요. 잠시 후 다시 시도해 주세요.'});
    body.querySelector('[data-close]').onclick=()=>talk.close();
    if(!talk.open)talk.showModal();talk.scrollTop=0;
   }
   // Use the same quest the overhead gem advertises, not a different task.
-  function hasMainQuest(i){return localRows().some(x=>x.chapter&&x.owner===i)}
   function openNpcQuest(i){
    if(!can())return;
    const info=VillageMissions.indicator(localRows(),i);
    stop();if(info)return board('',i,info.task.id);
    const [_,role,name,line,action,service]=localAt(i);
-   talk.classList.remove('quests');talk.querySelector('.questBody')?.remove();
-   talk.querySelector('#localName').textContent=role+' · '+name;
-   talk.querySelector(':scope > img').src=npcArt(i);
-   talk.querySelector(':scope > p').textContent=i===4?line:'이 마을에서 지금 맡길 의뢰는 없어. '+line;
-   const visit=talk.querySelector('.visit');visit.textContent=action;visit.onclick=()=>{talk.close();open(service)};
-   talk.showModal();
+   talk.classList.add('quests');talk.querySelector('#localName').textContent=name+' · '+role;
+   const body=talk.querySelector('.questBody')||document.createElement('section');body.className='questBody residentTalk';if(!body.isConnected)talk.append(body);
+   body.innerHTML='<div class="story"><img src="'+npcArt(i)+'" alt=""><div><small>'+VillageMissions.towns[town].name+' · '+role+'</small><b>'+name+'</b><p>'+line+'</p></div></div><footer><button data-residents>주민 안내</button><button class="primary" data-service>'+action+'</button></footer>';
+   body.querySelector('[data-residents]').onclick=showResidents;
+   body.querySelector('[data-service]').onclick=()=>{talk.close();open(service)};
+   talk.showModal();talk.scrollTop=0;
   }
+  // Directory is ordered along the actual walking path. Selecting a resident
+  // closes the dialog, walks there on the street and opens their conversation.
+  function showResidents(){
+   stop();talk.classList.add('quests');talk.querySelector('#localName').textContent=VillageMissions.towns[town].name+' 주민';
+   const body=talk.querySelector('.questBody')||document.createElement('section');body.className='questBody residentDirectory';if(!body.isConnected)talk.append(body);
+   const list=[0,1,2,3,4].sort((a,b)=>localAt(a)[0]-localAt(b)[0]),rows=localRows();
+   body.innerHTML='<div class="streetMap" aria-label="마을 주민 위치"><i style="left:'+x*100+'%" title="내 위치"></i>'+list.map(i=>'<span style="left:'+localAt(i)[0]*100+'%">'+localAt(i)[2]+'</span>').join('')+'</div><div class="residentList">'+list.map(i=>{const [u,role,name]=localAt(i),info=VillageMissions.indicator(rows,i);return '<button data-resident="'+i+'"><img src="'+npcArt(i)+'" alt=""><span><strong>'+name+'</strong><small>'+role+'</small></span><span class="residentState" data-state="'+(info?.status||'')+'">'+(info?questStateText(info.task):'대화하기')+' ›</span></button>'}).join('')+'</div>';
+   body.querySelectorAll('[data-resident]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.resident);talk.close();walkToResident(i)});
+   if(!talk.open)talk.showModal();talk.scrollTop=0;
+  }
+  function walkToResident(i){
+   stop();pendingNpc=i;goal=Math.max(.04,Math.min(.96,localAt(i)[0]+(x<localAt(i)[0]?-.026:.026)));
+   // Resume on the street, not on one of the aerial ledges.
+   if(y>0){floor=null;vy=-.5;jumps=2}
+   const hint=q('.walkHint');hint.hidden=false;hint.querySelector('span').textContent=localAt(i)[2]+'에게 이동 중';
+  }
+
   const journal=document.createElement('button')
   journal.className='questTab'
   const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true
   const firstTask=document.createElement('button');firstTask.type='button';firstTask.className='firstTask';firstTask.hidden=true
   firstTask.innerHTML='<small>첫 퀘스트</small><strong>초보자의 숲 첫 클리어</strong><span></span>'
-  const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,firstTask,travel);root.append(questActions)
+  const residents=document.createElement('button');residents.className='questTab residentTab';residents.textContent='주민 안내';residents.onclick=()=>{if(can())showResidents()};
+  const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,residents,firstTask,travel);root.append(questActions);
+  const walkHint=document.createElement('div');walkHint.className='walkHint';walkHint.hidden=true;walkHint.innerHTML='<span role="status"></span><button aria-label="이동 취소">×</button>';walkHint.querySelector('button').onclick=stop;q('.view').append(walkHint);
   mountHiddenEventBoard(root,ctrl.signal);
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(stage>0&&!DumiDemove.cleared(records,stage-1,4)&&!DumiDemove.cleared(records,stage,4)&&window.DumiSave?.developerDungeonAccess?.()!==true){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 던전을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
@@ -1403,7 +1512,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
-  const questGoal=x=>x.stage!=null||x.guide||x.gearMission?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'던전 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+  const questGoal=x=>x.stage!=null||x.guide||x.gearMission?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'모험 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
   let missionFilter='all',missionCategory='quest'
   function missionBoard(){
    const rows=VillageMissions.list(records)
@@ -1446,9 +1555,9 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const map=story?mapConfig(x.stage).name:''
    const goal=x.chapter?DumiDemove.code(x.stage,x.part)+' '+DumiDemove.name(x.stage,x.part)+' 완료':questGoal(x)
    const request=[
-    '마을에 보낼 꾸러미가 쌓였어. 오늘 던전 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
+    '마을에 보낼 꾸러미가 쌓였어. 오늘 모험 두 곳을 다녀와 줄래? 같은 곳을 두 번 가도 돼.',
     '약초를 캘 길에 몬스터가 몰려들었어. 오늘 40마리만 물리쳐 줄래?',
-    '이번 주에는 숲길 지도를 완성하려고 해. 던전을 열두 번 돌고 돌아와 줘.',
+    '이번 주에는 숲길 지도를 완성하려고 해. 모험을 열두 번 돌고 돌아와 줘.',
     '몬스터의 흔적을 기록하고 있어. 이번 주에 250마리를 물리치면 연구에 큰 도움이 될 거야.'
    ][owner]
    const speech=x.chapter?(receipt||done?x.completion:x.speech):receipt?'고마워! 덕분에 마을에 큰 도움이 됐어. 약속한 보상을 챙겨 뒀어.':
@@ -1464,11 +1573,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody questDetail';
    body.innerHTML=`
-    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':owner===4?'<button data-smith>장비 관리</button>':''}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
+    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':owner===4?'<button data-smith>장비 관리</button>':'<button data-service>'+action+'</button>'}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
+    ${x.chapter?'<h2 class="questTitle">'+x.title+'</h2>':''}
     <div class="story"><img src="${npcArt(owner)}" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     <div class="objective" aria-live="polite">
      <div class="quest-meta"><small>${VillageMissions.towns[town].name} · ${story||x.guide?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
-     ${x.chapter?'<b>'+x.title+'</b>':''}<div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
+     <small class="objectiveLabel">목표</small><div class="line"><b>${goal}</b><span>${Math.min(x.count,x.goal)} / ${x.goal}</span></div>
      <progress value="${Math.min(x.count,x.goal)}" max="${x.goal}"></progress>
      ${receipt?'':x.paid?'<small>보상 수령 완료</small>':'<small>'+(story?(x.chapter?'모든 난이도 · 이전 모험부터 순서대로 진행':x.difficulty?'중도 이탈 제외':x.stage===0?x.hint:(!x.active&&x.count<x.goal?'수락 후 진행 · ':'')+'모든 난이도 · '+x.hint):(x.guide?'현재 보유·장착·강화 기록에서 자동 인정':x.gearMission?x.hint:'자동 진행 · 자유 사냥 제외'))+'</small>'}
      ${x.paid&&!receipt?'':'<output><small>의뢰 보상</small><b>'+reward+'</b></output>'}
@@ -1476,10 +1586,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      ${x.guide&&!receipt?'<small>목표 장비 · '+DumiEquipment.find(x.gearId).name+'</small>':''}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'던전 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'던전 선택하기'}</button></footer>`
+    ${!receipt&&tasks.length>1?'<nav class="npcTopics" aria-label="이 주민의 다른 의뢰">'+tasks.map((task,i)=>task.id===x.id?'':'<button data-topic="'+i+'"><span>'+questGoal(task)+'</span><small>'+questStateText(task)+'</small></button>').join('')+'</nav>':''}
+    <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'모험 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'모험 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    const merchant=body.querySelector('[data-merchant]');if(merchant)merchant.onclick=()=>{talk.close();open('merchant')}
    const smith=body.querySelector('[data-smith]');if(smith)smith.onclick=()=>{talk.close();open('equipment')}
+   const serviceButton=body.querySelector('[data-service]');if(serviceButton)serviceButton.onclick=()=>{talk.close();open(service)}
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    const next=body.querySelector('[data-next]')
    next.onclick=()=>{
@@ -1503,7 +1615,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    talk.scrollTop=0
   }
   journal.onclick=()=>{if(can()){missionFilter='all';missionCategory=VillageMissions.list(records).some(x=>x.chapter)?'quest':VillageMissions.list(records).some(x=>x.guide)?'growth':'quest';missionBoard()}}
-  talk.addEventListener('close',()=>{talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
+  talk.addEventListener('close',()=>{if(talk.open)return;talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   renderTown();mark()
   let firstQuestPresented=false,firstRewardPresented=false,skillPresented=false
   function showFirstForestReceipt(task){
@@ -1583,8 +1695,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function interact(){
    // NPCs stand on the street, directly below some facility signs.
    if(Math.abs(y)<=.04){
-    let closest=-1,range=.035;
-    locals.forEach(([u],i)=>{const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
+    let closest=-1,range=.047;
+    locals.forEach((_,i)=>{const delta=Math.abs(x-localAt(i)[0]);if(delta<range){closest=i;range=delta}});
     if(closest>=0){
      const npc=scene.querySelector('.local[data-job="'+closest+'"]');
      if(npc){npc.click();return}
@@ -1608,10 +1720,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    ForestLessons.menu(b.dataset.open,b.querySelector('svg')?.outerHTML||'',()=>{if(host.isConnected)open(b.dataset.open)})
   });
   root.querySelectorAll('[data-dir]').forEach(b=>{
-   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=+b.dataset.dir;goal=null};
+   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dir=+b.dataset.dir;cancelWalk()};
    b.onlostpointercapture=()=>dir=0
   });
-  scene.onpointerdown=e=>{if(!e.target.closest('button'))goal=clamp((e.clientX-scene.getBoundingClientRect().left)/scene.getBoundingClientRect().width,.04,.96)};
+  scene.onpointerdown=e=>{if(can()&&!e.target.closest('button')){cancelWalk();goal=clamp((e.clientX-scene.getBoundingClientRect().left)/scene.getBoundingClientRect().width,.04,.96)}};
   actor.onclick=e=>{
    // The player's sprite can overlap a resident. Resolve the resident hit
    // before petting the player, without changing the visual layering.
@@ -1621,12 +1733,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      if(!el)return false;const r=el.getBoundingClientRect();
      return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
     }));
-    if(hit){const i=Number(hit.dataset.job),lamp=hit.querySelector('.questLamp'),r=lamp?.getBoundingClientRect();if(i===2&&!hasMainQuest(i)&&!(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom))open('merchant');else openNpcQuest(i);return}
+    if(hit){openNpcQuest(Number(hit.dataset.job));return}
    }
    let now=performance.now();if(now-petAt<500)return;petAt=now;let n=party.petReward();if(n){q('output').textContent='+'+n+' BP';jump();setTimeout(()=>q('output').textContent='',460)}};
   window.addEventListener('keydown',e=>{
    if(!can()||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-   if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){held.add(e.code);goal=null;e.preventDefault()}
+   if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){held.add(e.code);cancelWalk();e.preventDefault()}
    if(['ArrowDown','KeyS'].includes(e.code)&&!e.repeat){e.preventDefault();descend()}
    if(['ArrowUp','KeyW','KeyE'].includes(e.code)&&!e.repeat){e.preventDefault();interact()}
   },opt);
@@ -1635,7 +1747,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function frame(now){
    if(!host.isConnected){ctrl.abort();return}
    const dt=Math.min(.05,(now-last)/1000);last=now;
-   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3,top=(h-H)*Math.max(.12,.78-y*1.25);
+   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3;
+   // Touch controls need a clear band below the street, particularly in landscape.
+   const touch=host.hasAttribute('data-touch-controls'),safeGround=touch?(h>w?Math.max(h*.47,h-290):Math.max(h*.44,h-150)):h*.78;
+   const top=(h-H)*Math.max(.12,.78-y*1.25)+Math.min(0,safeGround-h*.78);
    if(!window.__dumiTownEntered)enterTown();if(!can())stop();
    if(can()&&!document.hidden&&party.hasLevelUp?.()){
     townLevelReadyAt ||= now+350;
@@ -1643,17 +1758,18 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    }else townLevelReadyAt=0;
    if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1000;mark();maybeFirstQuest()}
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
-   const prev=x,speed=dt*.176;
+   const prev=x,speed=dt*(pendingNpc===null?.176:.26);
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
    x=streetPosition=clamp(x,.04,.96);
    if(can())stepField(dt);
+   if(pendingNpc!==null&&goal===null&&y<=.01&&can()){const i=pendingNpc;cancelWalk();openNpcQuest(i)}
    const move=x!==prev,a=move?(x<prev?2:5):face;
    if(a!==face){if(!jobArt)sprite.src=images[a];face=a}
    if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
-   signs.forEach(b=>b.style.top=Math.max(80-top,H*.545)+'px');
+   signs.forEach(b=>b.style.top=Math.max(80-top,H*.51)+'px');
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-Math.round(cam))+'px,'+Math.round(top)+'px,0)';
-   const size=.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10);
+   const size=Math.max(touch&&h<=450?42:0,.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10));
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
    shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
    party.wear?.(sprite,jobArt?1:a);
