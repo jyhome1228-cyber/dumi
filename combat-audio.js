@@ -58,7 +58,8 @@ const DumiCombatSfx=(()=>{
   }
   function play(kind,opts={}){
    if(ctx.state!=='running')return false;
-   const gap={hit:.085,dead:.16,attack:.105,enemy:.17,ultimate:.28,area:.22,heal:.16,hurt:.18,slam:.16}[kind]||.16;
+   // A 90ms volley alternates 84 and 96ms steps. Keep same-frame targets grouped.
+   const gap={hit:.064,dead:.16,attack:.105,enemy:.17,ultimate:.28,area:.22,heal:.16,hurt:.18,slam:.16}[kind]||.16;
    if(!permitted(kind,gap))return false;
    const t=ctx.currentTime+.008,p=profile(opts.stage,opts.index,opts.variant);
    const gain=clamp(Number(opts.volume??1),0,1),v=(p.boss?.13:.105)*gain,form=clamp(Number(opts.form)||0,0,3);

@@ -19,6 +19,13 @@ test('all combat sounds schedule bounded voices and dedupe rapid events',()=>{
   assert.equal(mixer.play(kind,{stage:31,index:8}),false);
   nodes.splice(0).forEach(n=>n.onended());assert.equal(mixer.size(),0)
  }
+ ctx.currentTime+=1;
+ for(const dt of [0,.084,.096]){
+  ctx.currentTime+=dt;
+  assert.equal(mixer.play('hit',{stage:0,index:2,form:3}),true);
+  assert.equal(mixer.play('hit',{stage:0,index:3,form:3}),false);
+  nodes.splice(0).forEach(n=>n.onended());
+ }
  ctx.currentTime+=1;for(const kind of ['hit','dead','attack','enemy','ultimate','area','heal','hurt','slam'])mixer.play(kind);
  assert.ok(mixer.size()<=14);ctx.state='suspended';assert.equal(mixer.play('heal'),false);
 });

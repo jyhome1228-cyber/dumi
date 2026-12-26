@@ -34,10 +34,10 @@ const desktop=setup({userAgent:'Desktop',vibration:false});desktop.feedback.hit(
 console.log('PASS: short pulses, throttling, saved switch, mobile-only visual fallback');
 
 // Run the exact battle damage function: actual loss triggers feedback, a full shield does not.
-const damage=field.slice(field.indexOf('function receiveHit(amount)'),field.indexOf('let scorePhase='));
+const damage=field.slice(field.indexOf('function receiveHit('),field.indexOf('let scorePhase='));
 let hits=0;
 const context=vm.createContext({p:{hp:100},shield:12,clearedAt:null,battleSound:()=>{},t:1,forestProtectionUntil:-Infinity,receivedDamage:[],linked:true,mobileBattle:true,parent:{DumiHitFeedback:{hit(){hits++}}},$:()=>({})});
-vm.runInContext(damage+'\nreceiveHit(10)',context);assert.equal(context.p.hp,100);assert.equal(hits,0);
-vm.runInContext('receiveHit(8)',context);assert.equal(context.p.hp,94);assert.equal(hits,1);
-context.mobileBattle=false;vm.runInContext('receiveHit(8)',context);assert.equal(hits,1);
+vm.runInContext(damage+'\nreceiveHit(10)',context);assert.equal(context.p.hp,100);assert.equal(hits,0);assert.equal(context.p.hurtAt,undefined);assert.equal(context.receivedDamage.length,0);
+context.p.x=40;vm.runInContext('receiveHit(8,{x:10})',context);assert.equal(context.p.hp,94);assert.equal(context.p.hurtLoss,6);assert.equal(context.p.hurtDir,1);assert.equal(hits,1);
+context.mobileBattle=false;vm.runInContext('receiveHit(8,{x:80})',context);assert.equal(context.p.hurtDir,-1);assert.equal(hits,1);
 console.log('PASS: shielded hits and desktop do not vibrate');
