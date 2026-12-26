@@ -29,6 +29,8 @@ article>span{font-size:12px;color:#ffe393}footer button:disabled{opacity:.68}foo
 #chief.rage i{background:linear-gradient(#ff9382,#e82e47,#9c162f)}
 #chief .charge{height:3px;background:#ffdc80;transform-origin:left;margin:4px auto 0}
 #chief .charge:not(.casting){visibility:hidden}
+#chief.counter .charge{background:#79f5d5}
+#chief.counter strong{color:#adffe7}
 #rank{margin:7px 0 4px;display:flex;align-items:center;gap:6px;font-size:13px}
 #rank b{border-radius:5px;background:#f7db96;color:#173729;padding:2px 5px}
 #rank span{margin-left:auto;color:#adffd8;font-size:11px}
@@ -458,7 +460,7 @@ body.mobile-battle>#rewardFeed>div:nth-last-child(n+3){display:none}
  }
  body.mobile-battle>#vitals,body.mobile-battle>#mobileAuto{width:min(460px,calc(100% - var(--safe-left) - var(--safe-right)))}
  body.mobile-battle>#mobileJump{right:calc(var(--safe-right) + var(--control-size) + 8px);bottom:calc(var(--safe-bottom) + (var(--control-size) - var(--jump-size))/2)}
- body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top,0px)) + 52px)}
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top,0px)) + 76px)}
 }
 @media(orientation:landscape){
  body.mobile-battle{--control-size:clamp(70px,22dvh,100px);--edge:10px}
@@ -840,7 +842,7 @@ const impact=linked&&!endless?parent.DumiImpact:null,found={},ally=impact?.compa
 let exitButton,asked=0,allyImage,beam,allyAt=0
 if(ally){allyImage=new Image();allyImage.src=new URL(ally.art,parent.document.baseURI).href}
 function afterBattle(){
- if(exitButton||endless)return
+ if(exitButton||endless||!dungeonComplete())return
  showAdventureClear()
  if(linked){parent.DumiAudio?.setMode('cleared');parent.DumiAudio?.play('adventure-win')}
  clearTitle.style.pointerEvents='none'
@@ -1119,7 +1121,7 @@ function alertBoss(e){
  e.f=[0,e===mid?2920:L,584];
 }
 function bossChase(e,target,dt){
- const dist=target-e.x,stop=65;
+ const dist=target-e.x,stop=82;
  if(Math.abs(dist)<=stop)return 0;
  e.dir=Math.sign(dist);
  const speed=(e.i===5?178:156)*(e.enraged?1.18:1);
@@ -1652,6 +1654,41 @@ function huntTick(){
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
+// Keep HUD timing and collision timing on the same simulation clock.
+const bossContactRadius=67
+function bossProgress(e){
+ // Time Collapse drops three independently timed marks before the cast ends.
+ if(routeId===12&&e.i===8&&!e.skill&&e.slam){
+  const mark=hazards.find(o=>o.e===e&&o.number&&o.at>t)
+  if(mark)return clamp((t-mark.start)/(mark.at-mark.start),0,1)
+ }
+ const duration=e.slam-e.windupAt
+ return e.slam&&duration>0?clamp((t-e.windupAt)/duration,0,1):0
+}
+function updateBossTiming(e,wasCasting){
+ if(!wasCasting&&e.slam){
+  e.windupAt=t;e.counterAt=0;e.recoverUntil=0
+ }else if(wasCasting&&!e.slam){
+  // Allow an intentional linked rush. Other strings finish with a counter window.
+  const chain=routeId===18&&e.i===8&&e.skill===2
+  let last=t
+  for(const o of hazards){
+   if(o.e!==e||o.end<=t||o.kind==='illusion'||o.kind==='honey'||o.kind==='bolt')continue
+   // A traveling wave need not immobilize its caster until it leaves the map.
+   // A sound marker becomes a pair of moving rings when it expires.
+   if(o.kind==='sound'){last=Math.max(last,o.at+.78);continue}
+   const travels=o.kind==='wave'&&!brook||o.kind==='sand'||o.kind==='ring'
+   last=Math.max(last,travels?Math.min(o.end,o.at+.78):o.end)
+  }
+  e.counterAt=chain?0:last
+  e.recoverUntil=chain?t+.18:last+.56
+  e.next=Math.max(e.next,e.recoverUntil)
+ }
+}
+function bossCanTouch(e){
+ if(e.slam)return t>=e.slam&&(e.lunge||((gold||frost)&&e.skill===2))
+ return !(e.recoverUntil>t)
+}
 function sunsetFight(e,dist){
  const panda=e===mid
  if(!e.slam&&Math.abs(dist)<540&&t>=e.next){
@@ -2040,6 +2077,24 @@ function goldFight(e,dist){
  }
  if(t>=e.slam){e.slam=0;e.impact=t+.3}
 }
+function hazardRadius(o){
+ if(o.r!=null)return o.r
+ if(gold||sunset||frost)return 66
+ if(sea||dew)return o.kind==='eddy'?100:62
+ return 68
+}
+// Keep the edges readable while the artwork covers an active ground attack.
+function activeEdges(){
+ c.save();c.beginPath()
+ for(const o of hazards){
+  if(o.e.i<5||o.e.hp<=0||o.at>t||o.end<=t||o.shot||o.kind==='bolt'||o.kind==='illusion'||o.kind==='sanctuary'||o.kind==='honey'||o.kind==='trail')continue
+  const r=hazardRadius(o),x=o.x,y=(o.floorY??o.y??584)-3
+  if(x+r<cam||x-r>cam+W)continue
+  c.moveTo(x-r,y-10);c.lineTo(x-r,y);c.lineTo(x+r,y);c.lineTo(x+r,y-10)
+ }
+ c.strokeStyle='#842233';c.lineWidth=5;c.stroke()
+ c.strokeStyle='#ffda91';c.lineWidth=2;c.stroke();c.restore()
+}
 function goldTick(){
  for(let i=hazards.length-1;i>=0;i--){
   const o=hazards[i]
@@ -2049,7 +2104,7 @@ function goldTick(){
   if(o.shot){o.x=o.start+(o.to-o.start)*q;o.y=o.base-(o.kind==='nut'?88:8)*Math.sin(q*Math.PI)}
   else if(!o.live)o.live=true
   if(p.hit>t||p.dash>t)continue
-  if(o.shot?Math.abs(p.x-o.x)<32&&Math.abs(p.y-32-o.y)<39:Math.abs(p.x-o.x)<66&&p.y<=(o.floorY||584)+15&&p.y+584-(o.floorY||584)>(o.kind==='slam'||o.kind==='sweep'?535:477)){
+  if(o.shot?Math.abs(p.x-o.x)<32&&Math.abs(p.y-32-o.y)<39:Math.abs(p.x-o.x)<hazardRadius(o)&&p.y<=(o.floorY||584)+15&&p.y+584-(o.floorY||584)>(o.kind==='slam'||o.kind==='sweep'?535:477)){
    receiveHit(incomingFrom(o.e,(o.shot?4:9)),o.e);p.hit=t+.94
    if(o.shot)o.end=t
   }
@@ -2464,13 +2519,13 @@ function waterTick(dt){
   if(brook&&o.kind==='wave'&&!o.reversed&&t-o.at>=.8){o.reversed=true;o.dir*=-1}
   if(o.dir)o.x+=o.dir*430*dt
   if(!o.live)o.live=true
-  if(Math.abs(p.x-o.x)>(o.kind==='eddy'?100:62)||p.y>o.y+15||p.y<o.y-(o.kind==='jet'?125:o.dir?75:45)||p.dash>t)continue
+  if(Math.abs(p.x-o.x)>hazardRadius(o)||p.y>o.y+15||p.y<o.y-(o.kind==='jet'?125:o.dir?75:45)||p.dash>t)continue
   if(o.kind==='trail'||o.kind==='eddy')p.slow=t+.26
   if(o.kind!=='trail'&&t>p.hit){receiveHit(incomingFrom(o.e,9),o.e);p.hit=t+.92}
  }
 }
 function gardenWater(o){
- const k=o.kind,v=clamp(1+(t-o.at)/.9,0,1),age=t-o.at,r=k==='eddy'?100:62
+ const k=o.kind,v=clamp(1+(t-o.at)/.9,0,1),age=t-o.at,r=hazardRadius(o)
  c.save();c.translate(o.x,o.y)
  function arc(x,y,w,h,a,b,color,size,rot=0){
   c.beginPath();c.ellipse(x,y,w,h,rot,a,b);c.strokeStyle=color;c.lineWidth=size;c.stroke()
@@ -2548,7 +2603,7 @@ function waterFX(){
   const age=t-o.at,k=o.kind
   if(age<-.9)continue
 
-  const q=clamp(1+age/.9,0,1),r=k==='eddy'?100:62
+  const q=clamp(1+age/.9,0,1),r=hazardRadius(o)
   c.save();c.translate(o.x,o.y)
   function stamp(i,x,y,w,alpha=1,rotation=0){
    w*=DumiUltimates.artScale(w,w,mobileBattle);
@@ -2668,7 +2723,7 @@ function tickGarden(){
   if(o.end<t||o.e.hp<=0){hazards.splice(i,1);continue}
   if(t<o.at)continue
   if(!o.live)o.live=true
-  if(Math.abs(o.x-p.x)>68||p.y<(o.kind==='root'?584-rootHeight(o):535)||p.dash>t)continue
+  if(Math.abs(o.x-p.x)>hazardRadius(o)||p.y<(o.kind==='root'?584-rootHeight(o):535)||p.dash>t)continue
   if(o.kind==='honey'){p.slow=t+.27;continue}
   if(t>p.hit){receiveHit(incomingFrom(o.e,9),o.e);p.hit=t+.92}
  }
@@ -3554,6 +3609,19 @@ function visitDraw(e){
 const retiring=new Set()
 let stationaryMPSeconds=0
 // Reframe immediately on rotation. Leave room for the HUD above a jumping player.
+function fieldLift(e){
+ if(machine)return machineLift(e)
+ if(moss)return mossLift(e)
+ const phase=(t+e.start*.013)%1.2
+ const glide=reduced?0:Math.sin(t*2.4+e.start)
+ if(whaleGarden&&e.i===4)return 27+7*glide
+ if(whaleGarden&&e.i===8)return brook?0:dusk?32+11*glide:20+8*glide
+ if(whaleGarden&&e.i===5&&!e.slam)return 10+4*glide
+ if(routeId===24&&e.i===4)return 9+4*glide
+ if(routeId===24&&e.i===8)return 12+6*glide
+ if(routeId===22&&e.i===4)return 12+5*glide
+ return routeId===15&&(e.i===2||e.i===5)?24+7*Math.sin(t*3+e.start):routeId===9&&e.i!==4?22+9*Math.sin(t*3+e.start):routeId===10&&e.i===3?16+7*Math.sin(t*3): (eternal||eclipse)?(e.i===4?26+9*Math.sin(t*4+e.start):0):routeId===14?21+10*Math.sin(t*3+e.start):routeId===12?0:ancient?((e.i===2||routeId===16&&(e.i===3||e.i===8))?22+9*Math.sin(t*4+e.start):0):thunderTemple?(e.i===2?25+9*Math.sin(t*4+e.start):0):celestial?(e.i===2||e.i===4?23+9*Math.sin(t*4+e.start):0):whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+}
 function followField(dt,snap=false){
  const portrait=W<H, lead=mobileBattle?(portrait?.50:p.dir<0?.62:.38):.37
  const goalY=visit?584-H*(mobileBattle?mobileFootRatio():.81):mobileBattle?p.y-H*mobileFootRatio():Math.min(0,p.y-222)
@@ -3561,7 +3629,16 @@ function followField(dt,snap=false){
  const inset=mobileBattle?(portrait?164:canvas.clientWidth<=740?142:102):Math.max(110,146*scale)
  const safeTop=visit?Math.min(H*.52,heroDisplayWidth()+inset*scale):mobileBattle?H*.17:114
  camY=Math.min(snap?goalY:camY+(goalY-camY)*(1-Math.exp(-dt*12)),p.y-safeTop)
- const target=p.x-W*lead
+ let target=p.x-W*lead
+ // In portrait, leave space for the attacker without losing sight of the player.
+ if(mobileBattle&&portrait&&!visit&&(!huntOnly||demovePart===2)){
+  const foe=mid.hp>0?mid:finalBoss
+  if(foe.hp>0){
+   const distance=foe.x-p.x
+   const weight=clamp((W*1.35-Math.abs(distance))/(W*.5),0,1)
+   target+=clamp(distance*.56,-W*.28,W*.28)*weight
+  }
+ }
  cam=clamp(snap?target:cam+(target-cam)*(1-Math.exp(-7*dt)),0,Math.max(0,L-W))
  if(visit&&(sanctuary||!elderVisit)){
   const half=Math.max(W/2,(visit.right-visit.left)/2+120)
@@ -3653,10 +3730,11 @@ function step(dt){
  for(let e of foes){
  if(e.hp<=0||e===finalBoss&&mid.hp>0)continue
  if(e.visit){touchGiant(e);visitMove(e,dt);if(!p.hp)return finish('숲에서 잠시 쉬어가요');continue}
+ const previousCast=e.slam
+ if(e.i>=5&&e.recoverUntil>t)e.next=Math.max(e.next,e.recoverUntil)
  const prevAttackAt=e.next;
  const boss=e.i>=5,dist=p.x-e.x,close=Math.abs(dist)<(boss?640:265)&&Math.abs(p.y-e.y)<100
- const phase=(t+e.start*.013)%1.2
- e.lift=routeId===15&&(e.i===2||e.i===5)?24+7*Math.sin(t*3+e.start):routeId===9&&e.i!==4?22+9*Math.sin(t*3+e.start):routeId===10&&e.i===3?16+7*Math.sin(t*3): (eternal||eclipse)?(e.i===4?26+9*Math.sin(t*4+e.start):0):routeId===14?21+10*Math.sin(t*3+e.start):routeId===12?0:ancient?((e.i===2||routeId===16&&(e.i===3||e.i===8))?22+9*Math.sin(t*4+e.start):0):thunderTemple?(e.i===2?25+9*Math.sin(t*4+e.start):0):celestial?(e.i===2||e.i===4?23+9*Math.sin(t*4+e.start):0):whaleGarden&&e.i===3?0:moon?(e.i===2?34+14*Math.sin(t*4+e.start):e.i===3?Math.max(0,Math.sin(phase*5.236)*Math.sin(phase*5.236))*78:0):lava?(e===mid?(31+10*Math.sin(t*3))*clamp(1-((e.impact||0)-t)/.32,0,1):0):sea?(e.i===2||e.i===3?25+11*Math.sin(t*3.3+e.start):e===mid?Math.min(1,Math.max(0,1-((e.impact||0)-t)/.32))*(29+10*Math.sin(t*3)):0):sunset?(e.i===2?37+13*Math.sin(t*4+e.start):0):frost&&e===mid?0:frost&&e.i===3?32*Math.max(0,Math.sin(phase*2*Math.PI/1.2)):dew&&e===mid?0:dew&&e.i===2?Math.abs(Math.sin(t*5+e.start))*30:bloom&&e.i===2?33+17*Math.sin(4*t+e.start):bloom&&e.i===3?Math.max(0,Math.sin(phase*10))*49:bloom&&e===mid?(e.lunge?7:4+4*Math.sin(t*6)):e.i===2?58*Math.sin(Math.PI*Math.min(1,phase/.66)):0
+ e.lift=fieldLift(e)
  if(thunderTemple&&close&&t>=e.next&&e.i===4){
   e.next=t+2.9;e.wind=t+.65
   hazards.push({e,kind:'lightning',x:e.x+e.dir*45,y:e.y,r:85,h:74,at:e.wind,end:e.wind+.22})
@@ -3675,7 +3753,7 @@ function step(dt){
   const effects=[[0,0,9],[1,9,10],[2,7,9],[3,5,9],[8,0,4]];
   fireMark(e,clamp(x,40,L-40),e.i===4?47:39,e.i===4?110:66,.64,.25,kinds[routeId-31][e.i-2],effects[routeId-31][e.i-2]);
  }
- if(machine)e.lift=machineLift(e);else if(moss)e.lift=mossLift(e);
+
  const rushing=e.rush>t
  if(!rushing&&!(sunset&&(e.slam||e.leap>t))){
  if(close||boss&&e.aggro)e.dir=Math.sign(dist)||e.dir
@@ -3705,10 +3783,10 @@ function step(dt){
    }
   }
  if(sunset)speed=e.i===3?1.18:e.i===4?.7:e.i===2?1+.32*Math.sin(t*4+e.start):1
- if(boss&&e.aggro){
+ if(boss&&(e.aggro||e.recoverUntil>t)){
   // Hit flashes must not permanently stun-lock pursuit; attack windups still stop movement.
-  if(!(e.bound>t)&&!e.slam&&!(e.guard>t)&&!(e.impact>t))e.x=clamp(e.x+bossChase(e,p.x,dt),e.f[0]+30,e.f[1]-30)
- }else if(!(e.bound>t)&&!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?58:29)))
+  if(!(e.recoverUntil>t)&&!(e.bound>t)&&!e.slam&&!(e.guard>t)&&!(e.impact>t))e.x=clamp(e.x+bossChase(e,p.x,dt),e.f[0]+30,e.f[1]-30)
+ }else if(!(e.bound>t)&&!(sunset&&e.leap>t)&&t>e.hit&&!e.slam&&!(e.guard>t)&&(rushing||!close||Math.abs(dist)>(boss?82:29)))
  e.x=clamp(e.x+e.dir*(rushing?(e.wind>t?0:sunset?665*Math.sin(Math.PI*clamp((e.rush-t)/.41,0,1)):425):(close?92:37)*speed)*dt,e.f[0]+30,e.f[1]-30)
  e.travel=(e.travel||0)+Math.abs(e.x-prevX);e.moving=Math.min(1,Math.abs(e.x-prevX)/(dt*55||1))
  let slam=false
@@ -3745,7 +3823,7 @@ function step(dt){
  else if(boss&&(sea||dew))waterFight(e,dist)
  else if(boss&&bloom)growthFight(e,dist,dt)
  else{
- if(boss&&!e.slam&&Math.abs(dist)<510&&t+(zone?(routeId%5)*.045:0)>e.next){
+ if(boss&&!e.slam&&Math.abs(dist)<510&&t>=e.next){
  e.skill=(e.turn||0)%3;e.turn=(e.turn||0)+1
  e.next=t+(e.enraged?1.26:1.84)
  if(e.skill===2){
@@ -3772,8 +3850,9 @@ function step(dt){
  }else for(let x of e.targets)pulse(x,578,93,'#ffb565')
  }
  }
- if(e.next>prevAttackAt&&e.next>t)battleSound('enemy',e);
- if(t>p.hit&&t>p.dash&&((!p.diving&&close&&Math.abs(p.x-e.x)<(boss?67:31)&&!(e===mid&&!bloom&&e.slam&&e.skill===1)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
+ if(boss)updateBossTiming(e,previousCast)
+ if(e.next>prevAttackAt&&e.next>t&&!previousCast)battleSound('enemy',e);
+ if(t>p.hit&&t>p.dash&&((!p.diving&&close&&(!boss||bossCanTouch(e))&&Math.abs(p.x-e.x)<(boss?bossContactRadius:31)&&Math.abs(p.y-e.y+e.lift)<40)||(slam&&e.targets.some(x=>Math.abs(x-p.x)<93)&&p.y>510))){
  e.contactFX=t;battleSound('enemy',e);receiveHit(incomingFrom(e,(boss?9:4)),e);p.hit=t+.95;if(!p.hp)return finish('숲에서 잠시 쉬어가요')
  }}
  if(!visit)if(machine||moss)fireTick();else if(moon||celestial)moonTick(dt);else if(lava)fireTick();else if(frost||sunset||gold)goldTick();else if(sea||dew)waterTick(dt);else if(bloom)tickGarden()
@@ -3810,7 +3889,7 @@ function starterFootInset(img){
 function sprite(i,x,y,w,dir=-1){
  let img=art[i];if(!img.naturalWidth)return
  let h=w*img.naturalHeight/img.naturalWidth
- const foot=i===1||earlyForest&&!visit&&(i>=2&&i<=5||i===8)?h*starterFootInset(img):0
+ const foot=i===1||!visit&&(earlyForest||celestial||zone&&!machine&&!moss)&&!y&&(i>=2&&i<=5||i===8)?h*starterFootInset(img):0
  c.save();c.translate(x,y);c.scale(-dir,1);c.drawImage(visit&&elderVisit&&i===1?groveSprite(img,w,h):img,-w/2,-h+foot,w,h);c.restore()
 }
 function oval(x,y,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
@@ -4009,7 +4088,7 @@ function displayWidth(i){
 }
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i],forestPose=forestMotion?forestMotionAPI.pose(e,t,p.hp<=0,(routeId===2&&e.i===4&&hazards.some(o=>o.e===e&&o.kind==='trail'&&t>=o.at&&t-o.at<.26))||(routeId===6&&e.i<4&&hazards.some(o=>o.e===e&&o.shot&&t>=o.at&&t-o.at<.22))||(routeId===10&&e.i<5&&hazards.some(o=>o.e===e&&o.kind==='bolt'&&t>=o.at&&t-o.at<.22))):null,seaPose=seaMotion?window.DumiSeaMotion.pose(e,t,p.hp<=0):null,lavaPose=lavaMotion?window.DumiLavaMotion.pose(e,t,p.hp<=0):null,h=forestMotion?.height(e.i,forestPose,w)??seaMotion?.height(e.i,seaPose,w)??lavaMotion?.height(e.i,lavaPose,w)??(im.naturalWidth?w*im.naturalHeight/im.naturalWidth:w)
- const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.slam?clamp(1-(e.slam-t)/.92,0,1):0
+ const wave=Math.sin(t*5+e.start),phase=t*10+e.start,wind=e.i>=5?bossProgress(e):e.slam?clamp(1-(e.slam-t)/.64,0,1):0
  const kick=Math.max(0,(e.hit-t)/.14),strike=Math.max(0,((e.impact||0)-t)/.35)
  let tilt=0,stretch=1,lift=e.lift||0
  if(e.i===2){stretch=1+.13*Math.sin(2*Math.PI*((t+e.start*.013)%1.2)/.66)*(lift>0?1:0)-.12*(1-Math.min(1,lift/10));tilt=.08*wave}
@@ -4133,10 +4212,12 @@ function creature(e){
   tilt=reduced?0:clamp(tilt,-.055,.055);stretch=reduced?1:clamp(stretch,.94,1.06);
  }
  if(seaPoseReady||lavaPoseReady||astralPoseReady){tilt=reduced?0:clamp(tilt,-.065,.065);stretch=reduced?1:clamp(stretch,.94,1.06);}
+ // Enemy art, shadows, collision and the hit flash share one vertical anchor.
+ if((!e.slam&&!(e.rush>t))||zone)lift=e.lift||0
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
  const pad=moss||earlyForest?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(earlyForest||frostPoseReady||astralPoseReady||seaPoseReady||lavaPoseReady||machine||moss||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ c.save();c.translate(e.x,y+(earlyForest||frostPoseReady||astralPoseReady||seaPoseReady||lavaPoseReady||zone||celestial||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(machine||moss){
   // Transform from the visible foot, not from the center of the sprite.
   if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
@@ -4165,7 +4246,7 @@ function creature(e){
  else if(machine||moss)sprite(e.i,0,0,w)
  else if(eternal||eclipse||whaleGarden||celestial)sprite(e.i,0,0,w)
  else if(flying||routeId===21&&e.i===5)sprite(e.i,0,0,w)
- else if(zone&&e.i===8)sprite(e.i,0,w*pad,w)
+ else if(zone&&e.i===8)sprite(e.i,0,0,w)
  else if(lava&&im.naturalWidth&&!reduced){
   if(lavaParts[e.i])drawEmber(e,im,w,h)
   else sprite(e.i,0,w*pad,w)
@@ -4196,7 +4277,7 @@ function creature(e){
  c.restore()
  if(e.guard>t)label(routeId===13?'반사 방패':lava?'화염 방어':'껍질 방어',e.x,e.y-h*.75)
  if(e.wind>t)label("!",e.x,y-h-27)
- if(bloom&&e.lunge&&e.slam>t){const d=e.face,start=e.x-d*67,stop=e.to+d*67
+ if(bloom&&e.lunge&&e.slam){const d=e.face,start=e.origin-d*bossContactRadius,stop=e.to+d*bossContactRadius
  sigil((start+stop)/2,584,Math.abs(stop-start)/2,clamp(1-(e.slam-t)/.83,0,1),1)
  for(let x=start+d*25;d*(stop-x)>0;x+=d*(routeId===1&&mobileBattle?105:65))regionalShot(window.MonsterArt,e,"rush",1,x,563,d>0?0:Math.PI,33,.9)}
  // Machine attacks are telegraphed by their own hazard renderer, not legacy target arrays.
@@ -4472,12 +4553,12 @@ function spellColumn(o,x,y,r,h,id,age){
 function fieldSpells(art){
  if((gold||frost)&&finalBoss.skill===2&&finalBoss.slam>t){
   const b=finalBoss
-  sigil((b.origin+b.to)/2,584,Math.abs(b.to-b.origin)/2,clamp(1+(t-b.slam)/.92,0,1),frost?6:3)
+  sigil((b.origin+b.to)/2,584,Math.abs(b.to-b.origin)/2+bossContactRadius,bossProgress(b),frost?6:3)
  }
  for(const o of hazards){
   const k=o.kind,x=o.x,y=o.floorY??o.y??584,age=t-o.at,left=o.end-t
   if(o.e.hp<=0||left<=0||k!=='sanctuary'&&(x<cam-300||x>cam+W+300))continue
-  const id=art.theme(routeId,o.e.i,k),r=o.r??(gold||sunset||frost?66:68)
+  const id=art.theme(routeId,o.e.i,k),r=hazardRadius(o)
   const q=clamp(1+age/(lava?Math.max(.01,o.at-o.start):['root','pollen','honey'].includes(k)?.83:.92),0,1)
   if(routeId===14){
    if(age<0&&o.e.title)label(o.e.title,x,y-86)
@@ -4720,6 +4801,7 @@ function draw(){bars.length=0;plates.length=0
  }
  for(const o of sparks)renderPulse(o)
  paintedAttacks()
+ if(!visit&&hazards.length)activeEdges()
  for(const o of spores)regionalShot(window.MonsterArt,o.e,"spore",0,o.x,o.y,Math.atan2(o.dy,o.dx),routeId===0?34:58)
  
 
@@ -4760,7 +4842,8 @@ function draw(){bars.length=0;plates.length=0
   c.save();label(visitMessage,W/2,Math.max(75,H*.18));c.restore()
  }
  drawGroveCurtain();paintHidden()
- if(t-lastBattleHud>=.08){updateHud();lastBattleHud=t}
+ const cueActive=mid.slam||finalBoss.slam||mid.recoverUntil>t||finalBoss.recoverUntil>t
+ if(t-lastBattleHud>=(cueActive?.03:.08)){updateHud();lastBattleHud=t}
 }
 const chief=$('#chief'),title=$('#chief b')
 function meter(id,prefix){
@@ -4798,7 +4881,7 @@ function updateHud(){
  updatePlayerRank();
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=visit?.elderClear?(visit.elderClear.receipt?Math.max(1,Math.ceil(5-(t-visit.elderClear.at)))+'초 후 '+(practiceVisit?'마을로':'던전으로')+' 돌아갑니다':'보상 저장 중 · 다시 시도합니다'):sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.':''
+ const hint=visit?.elderClear?(visit.elderClear.receipt?Math.max(1,Math.ceil(5-(t-visit.elderClear.at)))+'초 후 '+(practiceVisit?'마을로':'던전으로')+' 돌아갑니다':'보상 저장 중 · 다시 시도합니다'):sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?(demovePart?'남은 적 '+remaining+'마리를 처치하세요.':'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.'):''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
@@ -4808,11 +4891,15 @@ function updateHud(){
  const gathering=sanctuary&&visit&&!visit.awake
  if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
- const active=visit?!hiddenScene&&!visit.elderClear:(!huntOnly||demovePart===2)&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
+ const active=visit?!hiddenScene&&!visit.elderClear:(!huntOnly||demovePart===2&&mid.hp>0)&&e.hp>0&&(locked||Math.abs(e.x-p.x)<640||e.hp<e.max||e.slam)
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
- const skill=e.guard>t?'껍질 방어':!e.slam?'':machine?e.title:bloom?e.title:(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
+ const casting=e.slam>t,opening=!visit&&e.counterAt>0&&t>=e.counterAt&&e.recoverUntil>t&&!(e.guard>t)
+ const skill=e.guard>t?'방어 중':opening?'반격 기회':!e.slam?'':e.title||(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
  const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
- if(!visit)announceBoss(e,role)
+ if(!visit){
+  announceBoss(e,role)
+  if(casting&&!bossIntro.hidden)bossIntro.hidden=true
+ }
  chief.classList.toggle('final',!!visit||e===finalBoss)
  const bossName=gathering?'성역의 파편체':visit?visitTitle:names[e.i]
  if(title.textContent!==bossName||chief.querySelector('em').textContent!==role){
@@ -4823,8 +4910,12 @@ function updateHud(){
  chief.classList.toggle('rage',!!e.enraged)
  const fill='scaleX('+e.hp/e.max+')'
  if(trail.style.transform!==fill)trail.style.transform=fill
- charge.classList.toggle('casting',e.slam>t)
- if(e.slam>t)charge.style.transform='scaleX('+clamp(1-(e.slam-t)/((lava||gold||frost)?.92:(sea||dew)?.9:bloom?.83:.92),0,1)+')'
+ charge.classList.toggle('casting',casting||opening)
+ chief.classList.toggle('counter',!!opening)
+ if(casting||opening){
+  const progress=opening?(e.recoverUntil-t)/(e.recoverUntil-e.counterAt):bossProgress(e)
+  charge.style.transform='scaleX('+clamp(progress,0,1)+')'
+ }
  if(!gathering)bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
 }
 let last=performance.now()
@@ -4985,6 +5076,7 @@ async function startField(){
  await wait((mobileBattle?120:350)-(performance.now()-started))
  const region=stageRealm
  if(practiceVisit)visitTick()
+ for(const e of foes)if(!e.visit)e.lift=fieldLift(e)
  const paintIntro=()=>{try{if(mobileBattle&&!practiceVisit){camY=p.y-H*mobileFootRatio();cam=clamp(p.x-W*.5,0,Math.max(0,L-W))}draw()}catch(err){console.warn('Stage preview',err)}}
  paintIntro()
  box.innerHTML='<div class="title"><b></b><h1></h1><span></span></div>'
