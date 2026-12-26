@@ -968,6 +968,12 @@ function renderStageBrief(){
 
 let atlasStage=null,atlasRegion=0,atlasLevel='normal';
 function stageLockText(n){const level=DumiRecords.journey(records).level,required=DumiRecords.stageRequirement(n);return level<required?'현재 Lv.'+level+' · Lv.'+required+'부터 입장 가능':'이전 모험 완료 필요'}
+// Describe the same prerequisites as DumiDemove.available without moving the selection.
+function routeLockText(n,part){
+ const required=DumiRecords.stageRequirement(n),needsLevel=DumiRecords.journey(records).level<required;
+ const step=DumiDemove.prerequisite(records,n,part);
+ return [needsLevel?'Lv.'+required:'',step?step+' 완료':''].filter(Boolean).join(' · ')||stageLockText(n);
+}
 function renderStages(world=atlasStage==null,future=false,forest=0){
  const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른','낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'],starts=[0,6,11,16,21,26,31,36,41];
  p.classList.remove('crystal-panel');
@@ -1049,7 +1055,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   }
   const huntDone=huntCleared(records,n),bossDone=cleared(n),bossLocked=part?!DumiDemove.available(records,n,part):bossRouteLocked(records,n),locked=part?bossLocked:!hunting&&bossLocked
   detail.dataset.route=route;detail.toggleAttribute('data-boss-locked',bossLocked)
-  const tip=detail.querySelector('.atlas-lock-tip');tip.hidden=!bossLocked;tip.textContent=part?(!DumiRecords.stageAvailable(records,n)?stageLockText(n):'이전 모험을 완료하면 입장할 수 있어요.'):'첫 모험을 완료하면 보스에 도전할 수 있어요.'
+  const tip=detail.querySelector('.atlas-lock-tip');tip.hidden=!bossLocked;tip.textContent=part?'입장 조건 · '+routeLockText(n,part):'첫 모험을 완료하면 보스에 도전할 수 있어요.'
   const value=DumiRecords.clearXP(records,n,atlasLevel)
   const xp=hunting?'처치 경험치 '+(DumiRecords.journey(records).level===60?'Lv.60 MAX':Math.floor(value*FOREST_HUNT_TOTAL/50).toLocaleString('ko-KR')+' EXP')+' · BP':xpText(n,atlasLevel)+' · 보스 '+DumiRecords.bossPayout(n<6?DumiRecords.forestBP(n):DumiRecords.bossBP(n),atlasLevel)+' BP'
   const tabs=detail.querySelector('.route-choice')
@@ -1057,7 +1063,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
     '<button type="button" data-route="'+id+'" '+(isLocked?'data-locked aria-describedby="atlasBossHint"':'')+' aria-pressed="'+(route===id)+'"><small class="route-step">'+no+'</small><span class="route-label"><strong>'+title+'</strong><small>'+('던전 '+no+' · '+(isLocked?'잠김':done?'클리어 완료':'도전 가능'))+'</small></span><i class="route-mark" aria-hidden="true">'+(isLocked?'':done?'✓':'›')+'</i></button>').join('')
   if(part){
    tabs.dataset.fourRoutes='true';
-   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'완료':DumiDemove.available(records,n,v)?'입장 가능':!DumiRecords.stageAvailable(records,n)?stageLockText(n):'이전 모험 완료 필요')+'</small></span></button>').join('');
+   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'완료':DumiDemove.available(records,n,v)?'입장 가능':routeLockText(n,v))+'</small></span></button>').join('');
   }else delete tabs.dataset.fourRoutes;
   tip.id='atlasBossHint'
   facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
@@ -1083,7 +1089,9 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
    (p.classList.contains('atlas-compact')?p:detail).append(actions);
   }
   actions.querySelectorAll('[data-difficulty]').forEach(b=>{const selected=b.dataset.difficulty===atlasLevel;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});
-  const go=$('atlasGo');go.disabled=!can||locked;go.textContent=!DumiRecords.stageAvailable(records,n)?stageLockText(n):locked?'이전 모험 완료 후 입장 가능':can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(part===2?' · 중간 보스 도전':hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
+  const go=$('atlasGo');go.disabled=!can||locked;
+  if(go.disabled&&part)go.setAttribute('aria-describedby','atlasBossHint');else go.removeAttribute('aria-describedby');
+  go.textContent=go.disabled&&part?'입장 조건 · '+routeLockText(n,part):!DumiRecords.stageAvailable(records,n)?stageLockText(n):locked?'이전 모험 완료 후 입장 가능':can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(part===2?' · 중간 보스 도전':hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
   $('atlasStartStatus').hidden=true;
   const info=$('atlasInfo');if(info)info.onclick=()=>openStageBrief(n,'stages');
   go.onclick=()=>{if(!can||locked||mode!=='stages')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n,go,route)};

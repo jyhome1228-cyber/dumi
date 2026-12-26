@@ -88,8 +88,6 @@ function mountHiddenEventBoard(root,signal){
  ]
  const style=document.createElement('style')
  style.textContent=`
- .view>header .hidden-events{position:absolute;right:0;top:calc(100% + 8px);z-index:6;display:grid;gap:4px;width:211px;max-width:90vw;height:auto;padding:9px 11px;border:1px solid #c9ab68;border-radius:12px;background:linear-gradient(115deg,#174c3ef7,#082d28f5);box-shadow:0 4px 13px #001e2066;pointer-events:auto;text-align:left;touch-action:manipulation}
- .view>header .boss-raid-entry{position:absolute;right:0;top:calc(100% + 145px);z-index:6;display:grid;gap:4px;width:211px;max-width:90vw;height:auto;min-height:92px;padding:9px 11px;border:1px solid #62cbb8;border-radius:12px;background:linear-gradient(115deg,#174c3ef7,#082d28f5);box-shadow:0 4px 13px #001e2066;pointer-events:auto;text-align:left;touch-action:manipulation}
  .boss-raid-entry .raid-entry-title{display:flex;align-items:center;gap:7px;color:#ffe7a3;font-size:14px;font-weight:850}
  .boss-raid-entry .raid-entry-title:before{content:"";width:7px;height:7px;border-radius:50%;background:#84ffbe;box-shadow:0 0 7px #5ced9f}
  .boss-raid-entry .raid-entry-title:after{content:"›";font:700 19px/1 system-ui;margin-left:auto}
@@ -106,31 +104,15 @@ function mountHiddenEventBoard(root,signal){
  #bossRaidRecruit .recruit-member img{display:block;width:42px;height:42px;object-fit:contain;margin:0 auto 5px}
  #bossRaidRecruit .recruit-progress{height:8px;border-radius:9px;background:#031d1a;overflow:hidden}
  #bossRaidRecruit .recruit-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#4acdb7,#d5d18c);transition:width .4s}
- @media(max-width:900px),(max-height:650px){.view>header .boss-raid-entry{top:calc(100% + 92px);width:190px;min-height:78px;padding:7px 9px}.boss-raid-entry .raid-entry-title{font-size:12px}.boss-raid-entry small{font-size:10px}}
- .hidden-events .ev-caption,.hidden-events .ev-row{display:flex;align-items:center;gap:7px;line-height:1.2}
- .hidden-events .ev-caption{font-size:14px;font-weight:850;color:#ffe7a3}
- .ev-caption:before{content:"";width:7px;height:7px;border-radius:50%;background:#84ffbe;box-shadow:0 0 7px #5ced9f}
- .ev-caption:after{content:"›";font:700 19px/1 system-ui;margin-left:auto}
- .hidden-events .ev-row{font-size:12px;font-weight:750;color:#fff7df}
- .hidden-events .ev-row img{width:32px;height:32px;object-fit:contain}
- .hidden-events .ev-row b{margin-left:auto;color:#a3efc2}
- .view>header .hidden-events:hover{border-color:#ffe497;background-color:#215c47}
- @media(max-width:900px),(max-height:650px){
- .view>header .hidden-events{width:auto;padding:0 10px;min-height:40px;top:calc(100% + 5px)}
- .hidden-events .ev-caption{font-size:12px}
- .hidden-events .ev-row{display:none}
- }
- /* On touch screens event/raid buttons share the wrapping quest toolbar.
-    Their independent absolute positions used to overlap quest buttons. */
- @media(pointer:coarse),(max-width:850px){
- .questActions>.hidden-events,.questActions>.boss-raid-entry{position:static;display:flex;align-items:center;justify-content:center;width:auto;min-width:0;max-width:100%;min-height:44px;height:auto;padding:5px 10px;border:1px solid #9eb496;border-radius:7px;background:#173e32e8;box-shadow:none;pointer-events:auto;touch-action:manipulation;white-space:normal;font-size:11px;color:#fff7df}
- .questActions>.hidden-events .ev-row,.questActions>.boss-raid-entry small{display:none}
- .questActions>.hidden-events .ev-caption,.questActions>.boss-raid-entry .raid-entry-title{font-size:11px;line-height:1.2;white-space:normal}
- .questActions>.boss-raid-entry .raid-entry-title:after{display:none}
- }
+ .hidden-events .ev-caption{display:flex;align-items:center}
+ .ev-caption:before{content:"";border-radius:50%}
+ .questActions>:is(.hidden-events,.boss-raid-entry){display:flex;align-items:center;justify-content:center}
+ .questActions .boss-raid-entry small,.questActions .raid-entry-title:after{display:none}
+ .questActions :is(.ev-caption,.raid-entry-title){font:inherit;color:inherit;gap:4px;white-space:normal;word-break:keep-all;line-height:1.2}
+ .questActions :is(.ev-caption,.raid-entry-title):before{width:5px;height:5px;box-shadow:none;background:#8ad1ab}
 `
  const trigger=document.createElement('button'),panel=document.createElement('dialog')
- trigger.type='button';trigger.className='hidden-events';trigger.setAttribute('aria-haspopup','dialog')
+ trigger.type='button';trigger.className='hidden-events';trigger.setAttribute('aria-label','진행 중인 히든 이벤트');trigger.setAttribute('aria-haspopup','dialog')
  panel.id='hiddenEventInfo';panel.setAttribute('aria-label','진행 중인 히든 이벤트')
  style.textContent+=`
  #bossRaidInfo{box-sizing:border-box;width:min(540px,94vw);max-width:94vw;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:20px;border:2px solid #cbb47b;border-radius:16px;background:linear-gradient(150deg,#18483c,#0c3029);color:#ffedc8;font:600 13px/1.5 Pretendard,system-ui,sans-serif;letter-spacing:-.025em;text-align:left;box-shadow:inset 0 0 0 4px #123b31,inset 0 0 0 5px #a68e5e,0 16px 70px #001613b3}
@@ -163,16 +145,14 @@ function mountHiddenEventBoard(root,signal){
  @media(max-height:480px) and (orientation:landscape){#bossRaidInfo{width:min(640px,94vw);padding:14px}#bossRaidInfo .raid-info-art{height:145px}}
 
 `
- root.append(style);const header=root.querySelector('.view>header');header.append(trigger)
- const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 파티</small>';header.append(raidTrigger)
- const compact=matchMedia('(pointer:coarse),(max-width:850px)');
- function placeEventButtons(){const target=compact.matches?root.querySelector('.questActions'):header;if(target)target.append(trigger,raidTrigger)}
- placeEventButtons();compact.addEventListener('change',placeEventButtons);signal.addEventListener('abort',()=>compact.removeEventListener('change',placeEventButtons),{once:true})
+ root.append(style)
+ const raidTrigger=document.createElement('button');raidTrigger.type='button';raidTrigger.className='boss-raid-entry';raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 파티</small>'
+ root.querySelector('.questActions').append(trigger,raidTrigger);
 
  const makeRaidNickname=()=>{const chars='abcdefghijklmnopqrstuvwxyz0123456789';let name='';do{name=Array.from({length:7+Math.floor(Math.random()*2)},()=>chars[Math.floor(Math.random()*chars.length)]).join('')}while((window.DumiRaidRecruitNames||[]).includes(name));return name};window.DumiRaidRecruitNames=[makeRaidNickname(),makeRaidNickname(),makeRaidNickname()];const recruit=document.createElement('dialog');recruit.id='bossRaidRecruit';recruit.innerHTML='<h3>듀엘의 수호자</h3><div class="recruit-status">동료 합류 중…</div><p>함께 싸울 동료들이 준비하고 있어요.</p><div class="recruit-team">'+[0,1,2,3].map((v)=>'<div class="recruit-member"><img alt="" src="'+(window.DumiCollection?.image?.(0,1,'green')||'assets/dumi/forest0.webp')+'"><b>'+(v===0?'나':window.DumiRaidRecruitNames[v-1])+'</b><div>'+(v===0?'플레이어':'참가 대기')+'</div></div>').join('')+'</div><div class="recruit-progress"><i></i></div>';root.append(recruit)
  let recruitTimers=[];
  function clearRecruitTimers(){recruitTimers.forEach(clearTimeout);recruitTimers=[]}
- const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.setAttribute('aria-label','듀엘의 수호자 레이드');raidInfo.innerHTML='<div class="raid-info-head"><h3>보스 레이드</h3><button type="button" class="raid-x" data-raid-close aria-label="닫기">×</button></div><div class="raid-info-scroll"><div class="raid-info-art"><img src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"><div class="raid-art-copy"><small>듀엘의 성역</small><strong>듀엘의 수호자</strong><p>동료와 힘을 합쳐 고대 수호신을 격파하세요.</p></div></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>4명</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span data-raid-cost>오늘 1회 무료</span></div></div><div class="raid-guide"><div><b>공략 목표</b><p>수호 파편체 30마리를 모두 처치하고 수호자를 격파하세요. 체력 20%마다 갑주가 파괴됩니다.</p></div><div><b>입장권 획득</b><p>매일 자정(한국 시간) 첫 도전이 무료로 충전됩니다. 이후에는 입장권 1장이 필요합니다. 던전 최종 보스 격파 시 획득할 수 있어요. (노멀 2% · 히어로 4% · 레전드 6%)</p></div></div><div class="raid-ticket-count"><img src="assets/item-art/duel-ticket.webp" alt=""><span></span></div></div><div class="raid-actions"><button type="button" class="close-raid" data-raid-close>돌아가기</button><button type="button" class="raid-start" data-raid-start>레이드 준비</button></div>';root.append(raidInfo);
+ const raidInfo=document.createElement('dialog');raidInfo.id='bossRaidInfo';raidInfo.setAttribute('aria-label','듀엘의 수호자 레이드');raidInfo.innerHTML='<div class="raid-info-head"><h3>보스 레이드</h3><button type="button" class="raid-x" data-raid-close aria-label="닫기">×</button></div><div class="raid-info-scroll"><div class="raid-info-art"><img src="assets/raids/duel-guardian/guardian-full.webp" alt="듀엘의 수호자"><div class="raid-art-copy"><small>듀엘의 성역</small><strong>듀엘의 수호자</strong><p>동료와 힘을 합쳐 고대 수호신을 격파하세요.</p></div></div><div class="raid-info-grid"><div><b>권장 레벨</b><span>Lv.60</span></div><div><b>파티 구성</b><span>4명</span></div><div><b>제한 시간</b><span>20분</span></div><div><b>입장 소모</b><span data-raid-cost>오늘 1회 무료</span></div></div><div class="raid-guide"><div><b>공략 목표</b><p>수호 파편체 30마리를 모두 처치하고 수호자를 격파하세요. 체력 20%마다 갑주가 파괴됩니다.</p></div><div><b>입장권 획득</b><p>매일 자정(한국 시간) 첫 도전이 무료로 충전됩니다. 이후에는 입장권 1장이 필요합니다. 모험 최종 보스 격파 시 획득할 수 있어요. (노멀 2% · 히어로 4% · 레전드 6%)</p></div></div><div class="raid-ticket-count"><img src="assets/item-art/duel-ticket.webp" alt=""><span></span></div></div><div class="raid-actions"><button type="button" class="close-raid" data-raid-close>돌아가기</button><button type="button" class="raid-start" data-raid-start>레이드 준비</button></div>';root.append(raidInfo);
  const ticketId='duel-guardian-ticket';
  function raidTicketCount(){return Math.max(0,Math.floor(Number(records.fieldBag?.[ticketId])||0))}
  function updateRaidEntry(){const status=DumiRecords.duelRaidStatus(records),count=status.tickets;raidTrigger.innerHTML='<span class="raid-entry-title">보스 레이드</span><small>듀엘의 수호자 · 4인 파티</small><small class="raid-ticket-balance">'+(status.free?'오늘 무료 입장 가능':'입장권 '+count+'장 보유')+'</small>';const start=raidInfo.querySelector('[data-raid-start]');if(start){start.disabled=!status.available;start.textContent=status.free?'무료 레이드 준비':count>0?'레이드 준비하기':'입장권이 필요해요'}raidInfo.querySelector('[data-raid-cost]').textContent=status.free?'오늘 1회 무료':'입장권 1장';raidInfo.querySelector('.raid-ticket-count span').textContent=(status.free?'무료 입장 1회 남음':'오늘 무료 입장 사용 완료')+' · 입장권 '+count+'장'}
@@ -196,13 +176,9 @@ function mountHiddenEventBoard(root,signal){
  updateRaidEntry();
  recruit.addEventListener('cancel',clearRecruitTimers);
  recruit.addEventListener('close',clearRecruitTimers);
- function refresh(){
-  const events=Date.now()<deadline?entries:entries.slice(0,1)
-  trigger.innerHTML='<span class="ev-caption">진행 중인 히든 이벤트</span>'+events.map(([name,,,,,art])=>'<span class="ev-row"><img alt="" src="'+art+'">'+name+'<b>10%</b></span>').join('')
-  return events
- }
+ trigger.innerHTML='<span class="ev-caption">이벤트</span>';
  function showInfo(){
-  const events=refresh()
+  const events=Date.now()<deadline?entries:entries.slice(0,1)
   panel.innerHTML=`<style>
   #hiddenEventInfo{box-sizing:border-box;width:min(530px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px;border:2px solid #c6a66c;border-radius:18px;background:linear-gradient(140deg,#185243,#092d27);color:#fff4d5;font:600 14px/1.55 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;text-align:left;word-break:keep-all}
   #hiddenEventInfo::backdrop{background:#001d1acd}
@@ -223,14 +199,13 @@ function mountHiddenEventBoard(root,signal){
   .boss-raid-entry .raid-ticket-balance{color:#ffe5a0;font-weight:900}
   @media(max-width:420px){#hiddenEventInfo{padding:12px}#hiddenEventInfo .ev-card{gap:8px;padding:9px}#hiddenEventInfo .ev-head{font-size:17px}}
   </style><div class="ev-head">진행 중인 히든 이벤트<button type="button" aria-label="닫기">×</button></div>
-  <p>일반 던전 초반에 몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
+  <p>일반 모험 초반에 필드몬스터 3마리를 잡고 발판에 착지하면 히든 보스가 나타날 수 있어요. ${events.length===2?'각각 10% 확률로, 한 판에 한 종류만 등장해요.':'등장 확률은 10%예요.'} 자유 필드에서는 등장하지 않아요.</p>`+
   events.map(([name,period,seconds,reward,desc,art])=>'<div class="ev-card"><img alt="" src="'+art+'"><div><b>'+name+'</b><small>'+period+' · '+seconds+' · 10%</small><p>'+desc+'</p><strong>격파 보상　'+reward+'</strong></div></div>').join('')+
-  '<p>Lv.1–19: 1,500~3,000 BP · Lv.20–39: 3,000~6,000 BP · Lv.40–60: 5,000~10,000 BP. 일반 던전에서는 보스를 격파하거나 시간이 끝나면 원래 던전으로 돌아가요.</p>';
+  '<p>Lv.1–19: 1,500~3,000 BP · Lv.20–39: 3,000~6,000 BP · Lv.40–60: 5,000~10,000 BP. 히든 보스를 격파하거나 시간이 끝나면 원래 모험으로 돌아가요.</p>';
   panel.querySelector('.ev-head button').onclick=()=>panel.close()
 
   if(!panel.open){document.body.append(panel);panel.showModal()}
  }
- refresh()
  trigger.onclick=showInfo
  trigger.onkeydown=e=>e.stopPropagation()
  panel.onkeydown=e=>e.stopPropagation()
@@ -239,7 +214,7 @@ function mountHiddenEventBoard(root,signal){
  function watchEnd(){
   const left=deadline-Date.now()
   if(left>0)timer=setTimeout(watchEnd,Math.min(left,2147483647))
-  else if(entries.length===2){entries.pop();if(panel.open)showInfo();else refresh()}
+  else if(entries.length===2){entries.pop();if(panel.open)showInfo()}
  }
  watchEnd()
  signal.addEventListener('abort',()=>{clearTimeout(timer);if(panel.open)panel.close();panel.remove()},{once:true})
@@ -415,15 +390,29 @@ const DumiDemove=(()=>{
   if(DumiRecords.stageCleared(r,n))return true; // legacy boss clears preserve access
   return ['easy','normal','hero','legend'].some(d=>best(r,n,p,d)>0)||(p===1&&['easy','normal','hero','legend'].some(d=>r.huntTimes?.[n+'-'+d]>0));
  }
- function available(r,n,p){return !!maps[n]&&p>=1&&p<=4&&DumiRecords.stageAvailable(r,n)&&(window.DumiSave?.developerDungeonAccess?.()===true||((n===0||cleared(r,n-1,4)||cleared(r,n,4))&&(p===1||cleared(r,n,p-1))));}
+ function prerequisite(r,n,p){
+  if(window.DumiSave?.developerDungeonAccess?.()===true)return '';
+  if(n>0&&!cleared(r,n-1,4)&&!cleared(r,n,4))return code(n-1,4);
+  return p>1&&!cleared(r,n,p-1)?code(n,p-1):'';
+ }
+ function available(r,n,p){return !!maps[n]&&p>=1&&p<=4&&DumiRecords.stageAvailable(r,n)&&!prerequisite(r,n,p)}
  function next(r,n){return [1,2,3,4].find(p=>!cleared(r,n,p))||4}
  function target(r,n,p){return [1,2,3,4].find(v=>v<=p&&!cleared(r,n,v))||p}
  const code=(n,p)=>(n+1)+'-'+p;
- const allQuestsClaimed=r=>['demove','delmelve','terraria','moharn','aurelia','tethern','dugnes','teator'].every((key,i)=>(r.villageMissions?.[key+'Index']||0)>=(i===0?12:10));
+ const chapters=['demove','delmelve','terraria','moharn','aurelia','tethern','dugnes','teator'];
+ const claimed=(r,i)=>(r.villageMissions?.[chapters[i]+'Index']||0)>=(i===0?12:10);
+ const allQuestsClaimed=r=>chapters.every((_,i)=>claimed(r,i));
+ function chapterGate(r){
+  for(let i=0;i<chapters.length-1;i++){
+   const stage=(i+1)*5;
+   if(claimed(r,i)&&!cleared(r,stage,4))return stage;
+  }
+  return allQuestsClaimed(r)?unfinishedBoss(r):-1;
+ }
  function unfinishedBoss(r){return maps.findIndex((_,n)=>!cleared(r,n,4))}
  const storyComplete=r=>allQuestsClaimed(r)&&unfinishedBoss(r)===-1;
  function finishEnding(r,storage){if(!storyComplete(r))return false;if(r.storyEndingSeen)return true;const copy={...r,storyEndingSeen:true};if(!DumiRecords.save(storage,copy))return false;Object.assign(r,copy);return true}
- return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,tethernQuests,dugnesQuests,teatorQuests,epilogue,allQuestsClaimed,unfinishedBoss,storyComplete,finishEnding,counts,scales,name,route,part,best,cleared,available,next,target,code};
+ return {maps,quests,delmelveQuests,terrariaQuests,moharnQuests,aureliaQuests,tethernQuests,dugnesQuests,teatorQuests,epilogue,chapterGate,allQuestsClaimed,unfinishedBoss,storyComplete,finishEnding,counts,scales,name,route,part,best,cleared,prerequisite,available,next,target,code};
 })();
 
 const VillageMissions=(()=>{
@@ -518,7 +507,7 @@ const VillageMissions=(()=>{
    const known=!second&&goal===1&&DumiRecords.stageCleared(r,stage)
    rows.push({id:'story:'+q.index,owner,stage,tag:'Lv.'+lv+' · '+(second+1)+'/2 · '+names[owner],
     difficulty,title:(difficulty?'특수 의뢰 · ':'')+'STAGE '+stage+' · '+map+(difficulty?(difficulty==='hero'?' 히어로':' 레전드')+' 1회 도전':' '+goal+'회 클리어'),
-    hint:difficulty?'승리 또는 패배 시 인정돼요. 중도 이탈은 제외돼요.':second?'수락 후 이 던전을 한 번 더 클리어하세요.':line,
+    hint:difficulty?'승리 또는 패배 시 인정돼요. 중도 이탈은 제외돼요.':second?'수락 후 이 모험을 한 번 더 클리어하세요.':line,
     goal,count:known?goal:q.count,active:q.active,bp:second?150:stage%5?300:1000,items:supplies(gear()?.forStage(stage),second?0:2,1)})
   }
   const guide=growth(r,q);if(guide)rows.push(guide)
@@ -773,7 +762,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .townRoutes button strong{font-size:15px}
  .townRoutes [role="status"]{color:#ffdf9c;font-size:12px}
  .shade{pointer-events:none;background:linear-gradient(#04261e4a,transparent 17%,transparent 81%,#04281ed9)}
- .door{position:absolute;top:49%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
+ .door{position:absolute;top:51%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
  .door:after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#f6da8a}
  .door.near{top:46%}.door.near:before{content:'✦ ';color:#ffdb74}
  .actor,.shadow{position:absolute;top:80%;left:0;transform:translate(-50%,-100%);padding:0;background:none!important;border:0;outline:none!important;box-shadow:none;aspect-ratio:1}
@@ -913,7 +902,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .view>.move,.view>.fieldJump{bottom:var(--bottom)}
  }
  @media(pointer:coarse) and (orientation:landscape) and (min-width:900px){
-  .view>footer{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .view>footer{grid-template-columns:repeat(11,minmax(0,1fr))}
  }
   :host(:not([data-touch-controls])) .view> :is(.move,.fieldJump){display:none!important}
  @media(max-width:850px){:host(:not([data-touch-controls])) .view>footer{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 24px);max-width:680px}}
@@ -1015,15 +1004,11 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  @keyframes questGoldGlow{0%,100%{filter:drop-shadow(0 0 5px #fff1a7) drop-shadow(0 0 10px #ffb928)}50%{filter:drop-shadow(0 0 8px #fff8c4) drop-shadow(0 0 16px #ffce4e);transform:translateY(-2px)}}
 }
 .questTab,.localTalk .questLink,.questBody button{background:#114638;color:#fff1bb;border:1px solid #dfba69;padding:9px 14px;border-radius:10px;font:bold 14px system-ui;cursor:pointer}
-.questActions{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;gap:4px;align-items:center}
 .questTab{position:static;white-space:nowrap;min-height:40px}
 .questTab[hidden],.firstTask[hidden]{display:none}
 .firstTask{display:grid;gap:3px;text-align:left;min-width:210px;max-width:100%;padding:10px 14px;border:1px solid #e3ca85;border-radius:10px;background:linear-gradient(145deg,#164b3d,#10372d);color:#fff4c8;box-shadow:0 3px 14px #08241b80;cursor:pointer;font:inherit}
-.firstTask small{font-size:11px;color:#e1cd8c;letter-spacing:0}.firstTask strong{font-size:13px;line-height:1.4;word-break:keep-all}.firstTask span{font-size:12px;font-weight:800;color:#ffdd83}.firstTask:hover,.firstTask:focus-visible{border-color:#fff1b6;background:#215d48}.firstTask[data-done=true]{box-shadow:0 0 14px #ffd86b88}
-@media(pointer:coarse),(max-width:850px){.firstTask{min-width:0;padding:7px 10px;gap:2px}.firstTask strong{font-size:12px}.firstTask span{font-size:11px}}
+.firstTask small{font-size:11px;color:#e1cd8c;letter-spacing:0}.firstTask strong{font-size:13px;line-height:1.4;word-break:keep-all}.firstTask span{font-size:12px;font-weight:800;color:#ffdd83}.firstTask:hover,.firstTask:focus-visible{border-color:#fff1b6;background:#215d48}
 .localTalk .questLink{grid-column:1/-1}
-@media(pointer:coarse),(max-width:850px){.questActions{top:86px;left:max(10px,env(safe-area-inset-left,0px));transform:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;max-width:calc(100% - 108px);gap:4px}.questTab{font-size:11px;padding:5px 8px;min-height:44px;touch-action:manipulation}}
-@media(pointer:coarse) and (orientation:landscape),(max-width:850px) and (orientation:landscape){.questActions{top:86px;max-width:calc(100% - 20px)}}
 
  @keyframes localBreath{50%{transform:scale(.987,1.027)}}
  @media(prefers-reduced-motion:reduce){.local img{animation:none}}
@@ -1106,11 +1091,6 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view>header>div button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;height:44px;padding:4px 3px;gap:2px;border-radius:7px;border-color:#87a995;box-shadow:none;font-size:11px;line-height:1.2;white-space:normal;word-break:keep-all}
  .view>header>div button[data-open="chooseStage"]{display:none}
  .view>header>div button[data-open="start"]{background:linear-gradient(#287353,#14513c);border-color:#e3cb88;color:#fff7d7}
- .questActions{top:80px;left:max(9px,env(safe-area-inset-left,0px));right:max(9px,env(safe-area-inset-right,0px));max-width:none;transform:none;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap}
- .questActions .questTab{min-height:44px;padding:5px 10px;font-size:11px;border-radius:7px;border-color:#9eb496;background:#173e32e8;box-shadow:none;touch-action:manipulation}
- .questActions .firstTask:not([hidden]){max-width:min(210px,70%);min-width:0;gap:1px;padding:5px 8px;border-radius:7px}
- .questActions .firstTask strong{font-size:11px}
- .questActions .firstTask :is(small,span){font-size:10px}
  .view>footer{padding:4px;gap:3px;border:1px solid #bda96f;border-radius:9px;box-shadow:0 2px 8px #062b2366}
  .view>footer button:nth-child(n){min-height:44px;height:44px;border-radius:6px;border:1px solid #73938655;background:#174437b8;box-shadow:none;gap:3px;font-weight:700;font-size:clamp(10px,2.75vw,12px)}
  .view>footer button svg{width:18px;height:18px;stroke:#e8d8a4;stroke-width:1.65;filter:none}
@@ -1124,12 +1104,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view{--stick:clamp(70px,21dvh,90px);--jump:clamp(48px,15dvh,62px)}
  .view>header{grid-template-columns:minmax(0,170px) minmax(0,170px);justify-content:space-between}
  .view>header .hero{min-height:60px}
- .questActions{top:76px}
  .view>.fieldJump{bottom:calc(var(--bottom) + (var(--stick) - var(--jump))/2)}
-}
-@media(pointer:coarse) and (orientation:landscape) and (min-width:720px),(max-width:850px) and (orientation:landscape) and (min-width:720px){
- .questActions{top:12px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 370px);justify-content:center;flex-wrap:wrap}
- .questActions .firstTask:not([hidden]){max-width:100%}
 }
 @media(max-width:360px) and (orientation:portrait){
  .view>header .hero{--size:28px;padding:5px 6px;gap:2px 4px}
@@ -1158,13 +1133,13 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .view .local:is(:hover,:focus-visible) .npcName{background:#164e3e}
  .view .local:is(:hover,:focus-visible) .npcName :is(b,small){color:#fff5df}
  .view>footer button,.questActions button,.view>header button{font-weight:650}
+ .view>footer button[data-open]:is(:hover,:focus-visible,:active){background:#28604b;color:#fff5d8;border-color:#ffdd8d;box-shadow:inset 0 0 0 1px #ffdf8b55}
+ .view>footer button[data-open]:is(:hover,:focus-visible,:active) svg{stroke:#ffdf97}
  .localTalk .questBody :is(p,small){font-weight:500;line-height:1.55}
  .localTalk .questBody :is(b,strong){font-weight:700}
 
- .questActions{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:6px;justify-content:center;align-items:center}
- .questActions .firstTask,.questActions>button:nth-child(4){grid-column:1/-1}
- .questActions .residentTab{border-color:#aaae87}
- .walkHint{position:absolute;z-index:8;left:50%;top:104px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#062d28ef;border:1px solid #e5c981;border-radius:10px;padding:4px 6px 4px 12px;font-size:13px;max-width:95%;white-space:nowrap}
+
+ .walkHint{display:flex;align-items:center;gap:8px;background:#062d28ef;border:1px solid #e5c981;border-radius:10px;padding:4px 6px 4px 12px;font-size:13px;max-width:95%;white-space:nowrap}
  .walkHint[hidden]{display:none}
  .walkHint button{min-height:36px;min-width:36px;padding:0;font-size:19px}
  .localTalk{--panel:#0d352d;--panel-light:#204e3c;--gold:#f7d98c}
@@ -1214,9 +1189,6 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .missionBody .missionRow .missionInfo b{line-height:1.4}
  .missionBody .missionStatus{font-size:11px}
  @media(pointer:coarse),(max-width:850px){
-  .questActions{display:flex;flex-wrap:wrap;justify-content:flex-start}
-  .questActions .questTab{min-height:44px;font-size:12px}
-  .walkHint{top:190px}
   .scene .local .npcName{min-width:66px;padding:3px 6px}
  }
  @media(max-width:500px){
@@ -1237,7 +1209,97 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  }
  @media(pointer:coarse) and (orientation:portrait){.view:after{content:"";position:absolute;z-index:3;pointer-events:none;left:0;right:0;bottom:0;height:184px;background:linear-gradient(transparent,#092d28 43%,#092d28)}}
  @media(max-height:510px) and (orientation:landscape){.view .door{visibility:hidden}}
- @media(max-height:510px){.localTalk.quests{max-height:calc(100dvh - 12px);padding:10px;gap:8px}.localTalk .questBody .story img{height:65px}.questBody .story{padding:8px;gap:9px}.questBody .story p{font-size:13px}.walkHint{top:113px}}
+ @media(max-height:510px){.localTalk.quests{max-height:calc(100dvh - 12px);padding:10px;gap:8px}.localTalk .questBody .story img{height:65px}.questBody .story{padding:8px;gap:9px}.questBody .story p{font-size:13px}}
+ .townRoutes button[data-close]{text-align:center}
+ .townRoutes button[disabled]:not([aria-current="true"]){opacity:1;color:#c7dece;background:#0b2d29;border-color:#405f53}
+ .townRoutes button[disabled]:not([aria-current="true"]) img{opacity:.7}
+ .townRoutes button[disabled]:not([aria-current="true"]) strong{color:#dae4da}
+ .townRoutes button:not([disabled]) .routeState{color:#ffdd83}
+ .localTalk.quests{scroll-padding-block:48px 62px}
+ .localTalk .questDetail>footer{position:sticky;bottom:0;z-index:3;border-radius:9px;background:var(--panel);box-shadow:0 0 0 5px var(--panel)}
+ .localTalk .questDetail>footer button[data-next]{display:block;min-height:46px;width:100%;font-size:14px;white-space:normal}
+ /* The active task and walk cancellation share the same space. */
+ .scene.tightStreet .door{visibility:hidden}
+ :host([data-touch-controls]) .view{background:#092d28}
+ .questActions{position:absolute;z-index:9;align-items:center;top:14px;left:50%;right:auto;transform:translateX(-50%);width:min(356px,calc(100% - 630px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .questActions>button:not(.firstTask){min-height:44px;padding:4px 1px;font-size:12px;background:#10372eed;border:1px solid #8caa8e;border-radius:8px;box-shadow:none;touch-action:manipulation}
+ .questActions>button[data-rewards]{color:#ffdc87;border-color:#ecc174}
+ .questActions>.firstTask:not([hidden]),.questActions>.walkHint:not([hidden]){position:static;transform:none;grid-column:1/-1;width:100%;max-width:100%;min-width:0;min-height:56px;border-radius:9px}
+ .questActions>.firstTask:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:7px 12px;box-shadow:0 2px 7px #04271d55}
+ .questActions .firstTask :is(small,strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+ .questActions .firstTask strong{font-size:13px;color:#fff9de;grid-column:1}
+ .questActions .firstTask small{font-size:11px;color:#bcdbc0}
+ .questActions .firstTask span{grid-column:2;grid-row:1/3;font-size:13px}
+ .questActions .firstTask[data-done=true]{background:linear-gradient(110deg,#285034,#133527);border-color:#ffd676}
+ .questActions .firstTask[data-done=true] span{padding:5px 8px;border-radius:6px;background:#f4d587;color:#20392b}
+ .questActions>.walkHint{justify-content:space-between;padding:5px 6px 5px 12px}
+ .questActions>.walkHint button{width:44px;height:44px}
+ .questActions>.walkHint:not([hidden])+.firstTask:not([hidden]){display:none}
+ .questActions>button:is(:hover,:focus-visible){background:#215b45;outline:2px solid #f5da92}
+ @media(min-width:851px) and (max-width:1060px) and (pointer:fine){
+  .view>header>div button{padding:6px 9px;font-size:13px}
+  .view>header .hero{--size:46px;grid-template-columns:var(--size) 126px}
+  .questActions{width:min(320px,calc(100% - 524px))}
+  .view>footer{width:calc(100% - 24px);max-width:940px;grid-template-columns:repeat(11,minmax(0,1fr))}
+  .view>footer button:nth-child(n){width:100%;padding:5px 1px;font-size:12px}
+ }
+ @media(pointer:coarse),(max-width:850px){
+  .questActions{top:78px;width:min(370px,calc(100% - 18px));max-width:none;gap:4px}
+  .questActions>.firstTask:not([hidden]){padding:5px 8px;min-height:48px}
+  .questActions .firstTask :is(strong,span){font-size:12px}
+  .questActions>button:not(.firstTask){font-size:11px}
+  .questActions .firstTask[data-done=true] span{padding:4px}
+  .view>footer button:nth-child(n){font-size:clamp(10px,2.8vw,12px);min-width:0}
+  .view>footer button:last-child:nth-child(11){grid-column:span 2}
+  .view{--menu-height:101px}
+  .localTalk.quests .bye{min-width:44px;min-height:44px}
+ }
+ @media(orientation:portrait) and (max-height:680px){
+  .view>header .hero{min-height:46px}
+  .view>header .hero em{display:none}
+  .questActions{top:61px}
+  .scene .local{height:52px;width:52px}
+  .scene .local .npcName{padding:2px 4px}
+  .scene .local .questLamp{width:17px;bottom:90%;left:12%}
+ }
+ @media(orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-width:850px){
+  :host{--hero-w:clamp(128px,19vw,170px);--nav-w:clamp(136px,19vw,170px);--edge-l:max(9px,env(safe-area-inset-left));--edge-r:max(9px,env(safe-area-inset-right))}
+  .view>header{grid-template-columns:var(--hero-w) var(--nav-w)}
+  .questActions{top:8px;left:calc(var(--edge-l) + var(--hero-w) + 6px);right:calc(var(--edge-r) + var(--nav-w) + 6px);width:auto;transform:none;grid-template-columns:minmax(0,1fr) repeat(4,minmax(44px,14%));gap:4px}
+  .questActions>.firstTask:not([hidden]),.questActions>.walkHint:not([hidden]){grid-column:1;min-height:56px;padding:4px 6px}
+  .questActions>.firstTask:not([hidden]){grid-template-columns:minmax(0,1fr);gap:2px}
+  .questActions .firstTask strong{display:none}
+  .questActions .firstTask span{grid-column:1;grid-row:2;font-size:11px}
+  .questActions .firstTask small{font-size:10px}
+  .questActions>.walkHint{font-size:11px;gap:0}
+  .questActions .walkHint span{white-space:normal;word-break:keep-all}
+  .view>header .hero{--size:30px;padding:5px 6px;gap:2px 5px}
+  .view>header .hero b{font-size:11px}
+  .view>header .hero b span{font-size:9px}
+  .view>footer button:nth-child(n){font-size:11px}
+  .questActions .ev-caption:before,.questActions .raid-entry-title:before{display:none}
+ }
+ @media(orientation:landscape) and (max-width:720px){
+  :host{--hero-w:78px;--nav-w:118px}
+  .view>header .hero{grid-template-columns:1fr;min-height:46px}
+  .view>header .hero :is(.portrait,small,em){display:none}
+  .view>header .hero b{flex-direction:column;line-height:1.1}
+  .view>header>div button,.questActions>button:not(.firstTask){font-size:10px}
+  .questActions{gap:3px}
+  .questActions>.firstTask:not([hidden]),.questActions>.walkHint:not([hidden]){padding:2px 4px;min-height:46px}
+  .view>footer button:nth-child(n){font-size:10px}
+ }
+ @media(orientation:landscape) and (max-height:370px){
+  .scene .local{height:46px;width:46px}
+  .scene .local .npcName{padding:2px 3px;min-width:56px}
+  .scene .local .questLamp{width:17px;bottom:80%;left:4%}
+  .scene .local .npcName b{font-size:11px}
+ }
+ @media(orientation:landscape) and (min-width:760px) and (pointer:coarse),(orientation:landscape) and (min-width:760px) and (max-width:850px){
+  .view>footer button:last-child:nth-child(11){grid-column:auto}
+  .view>footer{grid-template-columns:repeat(6,minmax(0,1fr)) 1.13fr 1.12fr 1.34fr 1fr 1.34fr}
+  .view>footer button:nth-child(n){font-size:clamp(10px,1.28vw,12px)}
+ }
  @media(prefers-reduced-motion:reduce){.scene .local img,.localTalk img{animation:none!important}}
 
  `;
@@ -1481,14 +1543,23 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
 
   const journal=document.createElement('button')
   journal.className='questTab'
-  const travel=document.createElement('button');travel.className='questTab';travel.textContent='퀘스트 하러 가기';travel.hidden=true
   const firstTask=document.createElement('button');firstTask.type='button';firstTask.className='firstTask';firstTask.hidden=true
   firstTask.innerHTML='<small>첫 퀘스트</small><strong>초보자의 숲 첫 클리어</strong><span></span>'
   const residents=document.createElement('button');residents.className='questTab residentTab';residents.textContent='주민 안내';residents.onclick=()=>{if(can())showResidents()};
-  const questActions=document.createElement('div');questActions.className='questActions';questActions.append(journal,residents,firstTask,travel);root.append(questActions);
-  const walkHint=document.createElement('div');walkHint.className='walkHint';walkHint.hidden=true;walkHint.innerHTML='<span role="status"></span><button aria-label="이동 취소">×</button>';walkHint.querySelector('button').onclick=stop;q('.view').append(walkHint);
+  const questActions=document.createElement('div');questActions.className='questActions';questActions.append(firstTask,journal,residents);root.append(questActions);
+  const walkHint=document.createElement('div');walkHint.className='walkHint';walkHint.hidden=true;walkHint.innerHTML='<span role="status"></span><button aria-label="이동 취소">×</button>';walkHint.querySelector('button').onclick=stop;questActions.prepend(walkHint);
   mountHiddenEventBoard(root,ctrl.signal);
-  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(stage>0&&!DumiDemove.cleared(records,stage-1,4)&&!DumiDemove.cleared(records,stage,4)&&window.DumiSave?.developerDungeonAccess?.()!==true){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 모험을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
+  let streetLimit=Infinity,toolbarBottom=0;
+  const toolbar=q('.view>header'),dock=q('.view>footer'),pad=q('.view>.move');
+  const streetLayout=new ResizeObserver(()=>{
+   const top=host.getBoundingClientRect().top;
+   streetLimit=Math.min(dock.getBoundingClientRect().top,pad.offsetHeight?pad.getBoundingClientRect().top:Infinity)-top-45;
+   toolbarBottom=Math.max(toolbar.getBoundingClientRect().bottom,questActions.getBoundingClientRect().bottom)-top;
+  });
+  for(const el of [host,toolbar,questActions,dock,pad])streetLayout.observe(el);
+  ctrl.signal.addEventListener('abort',()=>streetLayout.disconnect(),{once:true});
+
+  function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(DumiDemove.prerequisite(records,stage,1)){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 모험을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function refreshMenuNotices(){
    const counts=townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
@@ -1500,21 +1571,50 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.title=label}
    })
   }
+  // Keep a single action in the same place through acceptance, travel and collection.
+  function nextVillageAction(rows){
+   const story=rows.find(x=>x.chapter||x.id==='firstForest');
+   if(!story){
+    const n=DumiDemove.chapterGate(records);
+    if(n>=0){
+     const part=DumiDemove.next(records,n);
+     return ['수호자 만나기',DumiDemove.name(n,4),DumiDemove.code(n,part)+' '+DumiDemove.name(n,part),()=>openRouteAtlas(n,'normal',false,part)];
+    }
+    if(DumiDemove.storyComplete(records))return ['모험 이야기','마지막 편지',records.storyEndingSeen?'엔딩 다시 보기':'마지막 편지 읽기',showStoryEnding];
+   }
+   const reward=rows.find(x=>!x.paid&&x.active&&x.count>=x.goal);
+   const task=story||reward||rows.find(x=>x.guide)||rows.find(x=>x.stage!=null);
+   if(!task)return ['마을 소식','오늘의 미션','미션 확인하기',missionBoard];
+   const home=VillageMissions.townOf(records,task),npc=localAt(task.owner,home)[2];
+   const location=VillageMissions.towns[home].name+' · '+npc;
+   const talkToOwner=()=>board('',task.owner,task.id);
+   if(task.active&&task.count>=task.goal)return [location,task.title,npc+'에게 보상 받기',talkToOwner,true];
+   if(!task.active)return [location,task.title,npc+'에게 의뢰 받기',talkToOwner];
+   if(task.guide)return [location,task.title,'장비 성장 목표 보기',talkToOwner];
+   const intro=task.id==='firstForest'||task.id==='demove:0'||(records.firstForestQuest==='chapter1'&&task.id==='demove:1');
+   const stage=task.stage,previous=task.chapter&&DumiDemove.prerequisite(records,stage,1);
+   const n=previous?stage-1:stage,part=task.chapter&&!previous?DumiDemove.target(records,n,task.part):DumiDemove.next(records,n);
+   const goal=DumiDemove.code(n,part)+' '+DumiDemove.name(n,part);
+   return [intro?'첫 모험 · '+npc:previous?'이전 구간 완료하기':'진행 중 · '+npc,task.title,goal,intro?talkToOwner:()=>go(task)];
+  }
   function mark(){
    refreshMenuNotices();
-   const rows=VillageMissions.list(records),first=rows[0],pending=rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length
-   const starter=first.id==='firstForest'||first.id==='demove:0'||(records.firstForestQuest==='chapter1'&&first.id==='demove:1'),done=starter&&first.active&&first.count>=first.goal;
-   firstTask.hidden=!starter
-   if(starter){
-    firstTask.dataset.done=String(done);firstTask.querySelector('strong').textContent=first.title
-    const nextPart=first.chapter?DumiDemove.target(records,0,first.part):DumiDemove.next(records,0)
-    firstTask.querySelector('small').textContent=first.id==='demove:1'?'듀베리의 두 번째 의뢰':'첫 의뢰'
-    firstTask.querySelector('span').textContent=done?'듀베리에게 보상 받기':!first.active?'듀베리에게 의뢰 받기':'1-'+nextPart+' '+DumiDemove.name(0,nextPart)
-    firstTask.onclick=()=>{if(can()){board('',first.owner,first.id)}}
+   const rows=VillageMissions.list(records),pending=rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length;
+   const [label,title,action,invoke,done=false]=nextVillageAction(rows);
+   const caption=label+' · '+title+' · '+action;
+   if(firstTask.title!==caption){
+    firstTask.hidden=false;firstTask.dataset.done=String(done);
+    firstTask.title=caption;firstTask.setAttribute('aria-label',invoke===showStoryEnding?action:caption);
+    firstTask.querySelector('small').textContent=label;
+    firstTask.querySelector('strong').textContent=title;
+    firstTask.querySelector('span').textContent=action;
    }
-   const guide=rows.find(x=>x.guide),next=starter?null:rows.find(x=>x.chapter)||guide||rows.find(x=>x.stage!=null);
-   travel.hidden=!next||(!next.guide&&(!next.active||next.count>=next.goal));travel.textContent=next?.guide?'장비 성장 · '+(guide.count>=guide.goal?'보상 받기':'다음 목표'):'퀘스트 하러 가기';travel.onclick=()=>{if(can()&&next){if(next.guide)board('',next.owner,next.id);else go(next)}};travel.title=next?.title||'';if((records.villageMissions?.demoveIndex||0)>=12&&!DumiDemove.cleared(records,5,4)){travel.hidden=false;travel.textContent='달빛의 성역 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(5,'normal',false,DumiDemove.next(records,5))}}else if((records.villageMissions?.delmelveIndex||0)>=10&&!DumiDemove.cleared(records,10,4)){travel.hidden=false;travel.textContent='별빛의 중심 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(10,'normal',false,DumiDemove.next(records,10))}}else if((records.villageMissions?.terrariaIndex||0)>=10&&!DumiDemove.cleared(records,15,4)){travel.hidden=false;travel.textContent='태초의 심연 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(15,'normal',false,DumiDemove.next(records,15))}}else if((records.villageMissions?.moharnIndex||0)>=10&&!DumiDemove.cleared(records,20,4)){travel.hidden=false;travel.textContent='뇌명의 왕관 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(20,'normal',false,DumiDemove.next(records,20))}}else if((records.villageMissions?.aureliaIndex||0)>=10&&!DumiDemove.cleared(records,25,4)){travel.hidden=false;travel.textContent='심연의 닻 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(25,'normal',false,DumiDemove.next(records,25))}}else if((records.villageMissions?.tethernIndex||0)>=10&&!DumiDemove.cleared(records,30,4)){travel.hidden=false;travel.textContent='영원의 뿌리 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(30,'normal',false,DumiDemove.next(records,30))}}else if((records.villageMissions?.dugnesIndex||0)>=10&&!DumiDemove.cleared(records,35,4)){travel.hidden=false;travel.textContent='기계듐의 핵 · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(35,'normal',false,DumiDemove.next(records,35))}}else if(DumiDemove.allQuestsClaimed(records)&&!DumiDemove.storyComplete(records)){const n=DumiDemove.unfinishedBoss(records);travel.hidden=false;travel.textContent=DumiDemove.name(n,4)+' · 수호자 만나기';travel.onclick=()=>{if(can())openRouteAtlas(n,'normal',false,DumiDemove.next(records,n))}}else if(DumiDemove.storyComplete(records)){travel.hidden=false;travel.textContent=records.storyEndingSeen?'엔딩 다시 보기':'마지막 편지 읽기';travel.onclick=()=>{if(can())showStoryEnding()}}
-   journal.textContent='미션'+(pending>0?' · 보상 '+pending:'')
+   firstTask.onclick=()=>{if(can())invoke()};
+   const notice='미션'+(pending>0?' · 보상 '+pending:'');
+   if(journal.getAttribute('aria-label')!==notice){
+    journal.setAttribute('aria-label',notice);journal.title=notice;
+    journal.textContent='미션'+(pending?' '+pending:'');journal.toggleAttribute('data-rewards',pending>0);
+   }
    scene.querySelectorAll('.local').forEach((el,i)=>{
     const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows.filter(x=>VillageMissions.townOf(records,x)===town),i);
     if(!info){current?.remove();el.setAttribute('aria-label',el.dataset.baseLabel);return}
@@ -1547,16 +1647,22 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   const questState=x=>x.paid?'paid':x.active&&x.count>=x.goal?'complete':!x.active?'new':'progress'
   const questStateText=x=>({paid:'수령 완료',complete:'보상 받기',new:'수락 가능',progress:'진행 중'})[questState(x)]
   const questGoal=x=>x.stage!=null||x.guide||x.gearMission?x.title:x.bit===4?'듐임팩터 강화 '+x.goal+'회 시도':x.bit===1?'모험 '+x.goal+'회 클리어':'몬스터 '+x.goal+'마리 처치'
+  const categoryOf=x=>x.guide?'growth':x.stage!=null?'quest':x.id.startsWith('week')?'weekly':'daily';
   let missionFilter='all',missionCategory='quest'
-  function missionBoard(){
-   const rows=VillageMissions.list(records)
+  function missionBoard(reset=false){
+   const rows=VillageMissions.list(records);
+   if(reset){
+    const ready=rows.find(x=>questState(x)==='complete');
+    missionFilter='all';
+    missionCategory=ready?categoryOf(ready):rows.some(x=>x.chapter)?'quest':rows.some(x=>x.guide)?'growth':'quest';
+   }
    talk.classList.add('quests');talk.querySelector('#localName').textContent='미션'
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody missionBody'
    body.onclick=null;const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
    const matches=x=>missionFilter==='all'||missionFilter==='new'&&questState(x)==='new'||missionFilter==='active'&&questState(x)==='progress'||missionFilter==='claim'&&questState(x)==='complete'||missionFilter==='paid'&&x.paid
-   const category=x=>x.guide?'growth':x.stage!=null?'quest':x.id.startsWith('week')?'weekly':'daily';const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>category(x)===missionCategory&&matches(x)).sort(sort)
+   const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>categoryOf(x)===missionCategory&&matches(x)).sort(sort)
    const accountGroups=(['quest','growth'].includes(missionCategory)?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
    const groups=[['장비 성장',x=>x.guide],['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
    body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['growth','장비 성장'],['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav><div class="missionList">'+groups.map(([label,filter])=>{
@@ -1656,7 +1762,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!talk.open){stop();talk.showModal()}
    talk.scrollTop=0
   }
-  journal.onclick=()=>{if(can()){missionFilter='all';missionCategory=VillageMissions.list(records).some(x=>x.chapter)?'quest':VillageMissions.list(records).some(x=>x.guide)?'growth':'quest';missionBoard()}}
+  journal.onclick=()=>{if(can())missionBoard(true)}
   talk.addEventListener('close',()=>{if(talk.open)return;talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   renderTown();mark()
   let firstQuestPresented=false,firstRewardPresented=false,skillPresented=false
@@ -1794,8 +1900,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const dt=Math.min(.05,(now-last)/1000);last=now;
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3;
    // Touch controls need a clear band below the street, particularly in landscape.
-   const touch=host.hasAttribute('data-touch-controls'),safeGround=touch?(h>w?Math.max(h*.47,h-290):Math.max(h*.44,h-150)):h*.78;
-   const top=(h-H)*Math.max(.12,.78-y*1.25)+Math.min(0,safeGround-h*.78);
+   const touch=host.hasAttribute('data-touch-controls'),safeGround=Math.min(h*.78,streetLimit);
+   const top=Math.min(streetLimit-H*.78,(h-H)*Math.max(.12,.78-y*1.25)+safeGround-h*.78);
    if(!window.__dumiTownEntered)enterTown();if(!can())stop();
    if(can()&&!document.hidden&&party.hasLevelUp?.()){
     townLevelReadyAt ||= now+350;
@@ -1812,7 +1918,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(a!==face){if(!jobArt)sprite.src=images[a];face=a}
    if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
-   signs.forEach(b=>b.style.top=Math.max(80-top,H*.51)+'px');
+   const signY=H*.51;
+   scene.classList.toggle('tightStreet',top+signY<toolbarBottom+53);
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-Math.round(cam))+'px,'+Math.round(top)+'px,0)';
    const size=Math.max(touch&&h<=450?42:0,.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10));
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
@@ -1896,7 +2003,7 @@ const forestAlbum=(()=>{
    section{padding:12px 34px 12px 12px;border:1px solid #ffe296;border-radius:12px;background:radial-gradient(ellipse at top,#326653,#092e29 84%);box-shadow:0 5px 14px #021b2270;color:#fff4cc;text-align:center;font:700 clamp(13px,1.65vw,16px)/1.45 system-ui;letter-spacing:-.03em}
    strong{display:block;font-size:1.25em;color:#ffe398}b{color:#88ffca}button{position:absolute;right:2px;top:2px;background:none;border:0;color:#ffe49b;font-size:21px;cursor:pointer;width:36px;height:36px}
    @media(prefers-reduced-motion:no-preference){section{animation:shine .45s ease-out}@keyframes shine{from{transform:translateY(-8px);filter:brightness(1.7)}}}
-  </style><section role="status" aria-live="polite"><strong>✦ 던전 세트 완성! ✦</strong><div></div><b></b></section><button aria-label="완성 안내 닫기">×</button>`
+  </style><section role="status" aria-live="polite"><strong>✦ 지역 세트 완성! ✦</strong><div></div><b></b></section><button aria-label="완성 안내 닫기">×</button>`
   ui.querySelector('div').textContent=teams.map(team=>setNames.get(team)).join(' · ')+(teams.length>1?' 각 3종 수집':' 몬스터 3종 수집')
   ui.querySelector('b').textContent='공격력 +'+teams.length+' 추가　·　세트 효과 누적 +'+setAttack(records)
   ui.querySelector('button').onclick=()=>host.remove()
@@ -1911,7 +2018,7 @@ const forestAlbum=(()=>{
   const team=sets.find(group=>group.includes(m))
   if(!team)return ''
   const n=setCount(team,records)
-  return '<div class="team"><b>던전 세트 '+n+'/3 · '+(n===3?'공격력 +1 적용 중':'완성 시 공격력 +1')+'</b><div>'+team.map(o=>'<button type="button" data-member="'+pool.indexOf(o)+'" aria-label="'+o.name+(read(o).owned?' 수집 완료':' 미수집')+'">'+pic(o)+(read(o).owned?'✓ ':'')+o.name+'</button>').join('')+'</div></div>'
+  return '<div class="team"><b>지역 세트 '+n+'/3 · '+(n===3?'공격력 +1 적용 중':'완성 시 공격력 +1')+'</b><div>'+team.map(o=>'<button type="button" data-member="'+pool.indexOf(o)+'" aria-label="'+o.name+(read(o).owned?' 수집 완료':' 미수집')+'">'+pic(o)+(read(o).owned?'✓ ':'')+o.name+'</button>').join('')+'</div></div>'
  }
  function open(draw=false){
   if(document.getElementById('forestAlbum'))return
@@ -1956,7 +2063,7 @@ const forestAlbum=(()=>{
    .setrow .missing small{color:#ffe39e}
    .sethead strong{font-size:17px;color:#ffdf95}
    @media(max-width:640px),(max-height:500px){.setbar button,.sethead button{padding:4px 7px;min-height:32px;font-size:12px}.sethead strong{font-size:14px}.setbar span{font-size:11px}}
-   </style><div><div class="sethead"><strong>던전 세트 ${done}/${sets.length} · 공격력 +${done}</strong><button>몬스터 목록</button><button aria-label="닫기">×</button></div><div class="setbar"><button>전체</button><button>미완성 ${sets.length-done}</button><button>완성 ${done}</button><span role="status">미수집 몬스터를 누르면 사냥 던전으로 이동해요.</span></div></div><div class="setrows"></div>`
+   </style><div><div class="sethead"><strong>지역 세트 ${done}/${sets.length} · 공격력 +${done}</strong><button>몬스터 목록</button><button aria-label="닫기">×</button></div><div class="setbar"><button>전체</button><button>미완성 ${sets.length-done}</button><button>완성 ${done}</button><span role="status">미수집 몬스터를 누르면 사냥 구간으로 이동해요.</span></div></div><div class="setrows"></div>`
    main.querySelector('.sethead button').onclick=()=>{viewSets=false;render()}
    main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
    const rows=main.querySelector('.setrows')
@@ -1976,7 +2083,7 @@ const forestAlbum=(()=>{
     }
     rows.append(row)
    }
-   if(!rows.children.length)rows.textContent=subset===2?'아직 완성한 세트가 없어요.':'모든 던전 세트를 완성했어요!'
+   if(!rows.children.length)rows.textContent=subset===2?'아직 완성한 세트가 없어요.':'모든 지역 세트를 완성했어요!'
    rows.scrollTop=setScroll
   }
   const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.exchange?'교환 완료!':result.win&&result.duplicate?'중복 소환':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
@@ -2174,11 +2281,11 @@ button:disabled{opacity:.6}option{background:#143934}
     main.className='album summon-simple'+(!m?' no-target':'')
     main.innerHTML=`<header><strong>소환대</strong><button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${['몬스터 소환','보스 확정 소환'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?1:0))+'">'+t+'</button>').join('')}</div>
-    <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:'소환서 '+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>던전에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
+    <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:'소환서 '+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>모험에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
     <div class="altar ${altarState()}">${m?pic(m):'✦'}${seal()}</div>
     <h2>${m?.name||'소환할 몬스터 선택'}</h2>
-    <div class="area">${g?(g.owned?'보유 보스의 전리품은 보스 도감에서 강화에 사용해요.':'전리품을 모아 확정 소환할 수 있어요.'):m?m.name+' 소환서 '+a.tries+'장 보유':'던전에서 소환서를 획득해 보세요.'}</div>
+    <div class="area">${g?(g.owned?'보유 보스의 전리품은 보스 도감에서 강화에 사용해요.':'전리품을 모아 확정 소환할 수 있어요.'):m?m.name+' 소환서 '+a.tries+'장 보유':'모험에서 소환서를 획득해 보세요.'}</div>
     <div class="facts">${g?g.material+' '+g.pieces+' / '+g.need+'개<br><progress value="'+g.pieces+'" max="'+g.need+'"></progress>':m?'성공 30% · 실패 70%<br><small>소환서 1장 사용 · 실패 시 조각 2개 · 중복 시 조각 3개</small>':''}</div>
     ${result?outcome():`<output role="status" class="${!busy&&msg?'failed':''}">${busy?'소환 중…':msg||(m?(g?(g.owned?'보스 도감에서 강화하세요.':''):a.owned?'중복 소환 성공 시 몬스터 조각 3개':'성공 시 몬스터 도감에 등록돼요.'):'')}</output>`}
     <button id="act" ${ready?'':'disabled'}>${g?g.owned?'수집 완료 · 도감에서 강화':ready?'100% 확정 소환':'전리품 '+(g.need-g.pieces)+'개 부족':ready?(result&&!result.win?'다시 소환하기 · 1장 사용':'소환하기 · 1장 사용'):'전용 소환서 부족'}</button></section></div>`
@@ -2213,7 +2320,7 @@ button:disabled{opacity:.6}option{background:#143934}
     const shown=groups[filter]
     const main=root.querySelector('main')
     main.className='album'
-    main.innerHTML=`<header><button id="showSets" style="width:auto;padding:0 10px;font-size:14px">‹ 던전 세트</button><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
+    main.innerHTML=`<header><button id="showSets" style="width:auto;padding:0 10px;font-size:14px">‹ 지역 세트</button><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${filters.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+' '+groups[i].length+'</button>').join('')}</div>
     <nav aria-label="몬스터 목록">${shown.map(m=>{const r=read(m);return '<button class="'+(r.owned?'owned':'hidden')+'" aria-pressed="'+(m===selected)+'">'+pic(m)+m.name+'<small>'+(r.tries?'소환서 '+r.tries+'장':r.owned?'수집 완료':'미수집')+'</small></button>'}).join('')||'<p>해당하는 몬스터가 없어요.</p>'}</nav></div>
     <section aria-live="polite"><span class="serial">No. ${String(pool.indexOf(selected)+1).padStart(3,'0')}</span>

@@ -28,15 +28,18 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
     await screenshot('town-'+town);
     await dir.click();await fits(d);assert.equal(await d.locator('[data-resident]').count(),5);await screenshot('directory-'+town);
     // Real click on the directory starts a walk, then opens the matching NPC's dialogue.
-    const target=town===0?4:town===1?2:3;
-    await d.locator('[data-resident="'+target+'"]').click();
-    await page.locator('.walkHint').waitFor({state:'visible'});await d.locator('.story b').waitFor({state:'visible',timeout:12000});
-    assert.equal(await d.locator('.story b').textContent(),art[target].name);
-    await fits(d);await screenshot('dialog-'+town);
-    await close();
-    // Direct NPC talk, keyboard interaction and journal remain available.
-    await dir.click();await d.locator('[data-resident="0"]').click();await d.locator('.story b').waitFor({state:'visible',timeout:12000});
-    assert.equal(await d.locator('.story b').textContent(),art[0].name);await close();
+    const order=await d.locator('[data-resident]').evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.resident)));
+    assert.deepEqual(order,[1,4,0,3,2]);
+    for(const target of order){
+     if(target!==order[0])await dir.click();
+     await d.locator('[data-resident="'+target+'"]').click();
+     if(target===order[0])await page.locator('.walkHint').waitFor({state:'visible'});
+     await d.locator('.story b').waitFor({state:'visible',timeout:12000});
+     assert.equal(await d.locator('.story b').textContent(),art[target].name);
+     assert.equal(await page.locator('.walkHint').isVisible(),false);
+     await fits(d);if(target===0)await screenshot('dialog-'+town);
+     await close();
+    }
     await page.getByRole('button',{name:/^미션( · 보상 \d+)?$/}).click();await fits(d);
     for(const cat of ['quest','growth','daily','weekly']){await d.locator('[data-category="'+cat+'"]').click();await fits(d)}
     await screenshot('quests-'+town);

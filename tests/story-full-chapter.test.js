@@ -10,6 +10,10 @@ test('all 82 real equipment rewards, BP/EXP and NPC priorities persist exactly o
  let claims=0,bpTotal=0,xpTotal=0,materials=0;
  for(let n=0;n<41;n++)for(let p=1;p<=4;p++){
   assert.ok(D.available(r,n,p));if(p<4)assert.equal(D.available(r,n,p+1),false);
+  assert.equal(D.prerequisite(r,n,p),'');
+  if(p<4)assert.equal(D.prerequisite(r,n,p+1),D.code(n,p));
+  if(p===4&&n<40)assert.equal(D.prerequisite(r,n+1,1),D.code(n,4));
+  assert.equal(D.chapterGate(r),p===4&&n>0&&n%5===0?n:-1);
   const isQuest=p===1||p===3;
   if(isQuest){
    const row=M.list(r).find(x=>x.chapter);
@@ -35,7 +39,7 @@ test('all 82 real equipment rewards, BP/EXP and NPC priorities persist exactly o
  }
  assert.equal(claims,82);assert.equal(materials,164);assert.equal(bpTotal,12250);
  assert.ok(xpTotal>0);assert.equal(Object.keys(r.demoveTimes).length,164);
- assert.equal(D.storyComplete(r),true);assert.ok(D.finishEnding(r,storage));assert.equal(R.read(storage).storyEndingSeen,true);
+ assert.equal(D.chapterGate(r),-1);assert.equal(D.storyComplete(r),true);assert.ok(D.finishEnding(r,storage));assert.equal(R.read(storage).storyEndingSeen,true);
  console.log(JSON.stringify({claims,bpTotal,xpTotal,materials,submaps:164}));
 });
 test('prohibited UI term absent from game source',()=>{
