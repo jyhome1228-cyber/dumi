@@ -942,7 +942,7 @@ function updateDrops(){
   if(o.pull==null){
    if(o.pickupFailed&&autoHunt)return true
    if(age>24&&(endless||o.gem==null)&&o.prize==null&&(!o.scroll||endless))return false
-   if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>(autoHunt&&o.gem!=null?145:113))return true
+   if(o.i<5?age<.70:age<.56||Math.hypot(o.x+o.dx-p.x,o.y-p.y)>pickupRadius(o))return true
    o.pull=t
   }
   if(t-o.pull<(reduced?.09:.32))return true
@@ -1173,7 +1173,7 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  logBattleReward(rewardBP,count+1)
  if(linked&&!endless&&(e===finalBoss||e===mid))parent.DumiAudio?.play(e===finalBoss?'boss-fall':'mid-fall')
  markDungeonClear()
- e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent='클리어 · 남은 적 '+remainingFoes(foes)+'마리';if(e===mid){spores=[];fx.push([e.x,410,t,demovePart===2?'중간 보스 격파 · 남은 필드몬스터를 처치하세요':ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
+ e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent=remainingFoes(foes)?'보스 격파 · 남은 적 '+remainingFoes(foes)+'마리':'모험 완료';if(e===mid){spores=[];fx.push([e.x,410,t,demovePart===2?'중간 보스 격파 · 남은 필드몬스터를 처치하세요':ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
 function renderPulse(o){
@@ -1347,10 +1347,16 @@ function syncAuto(){
 areaAuto.onclick=()=>{autoArea=!autoArea;syncAuto();saveAuto('dumi.mobileAutoArea',autoArea)}
 function setHunt(enabled){
  if(enabled&&(!ready||paused||askingExit||p.hp<=0||hiddenScene))return
- autoHunt=!!enabled;huntFront=p.x;huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;syncAuto()
+ autoHunt=!!enabled;huntDelay=new WeakMap();huntFront=p.x;huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;syncAuto()
 }
 function stopHunt(){if(autoHunt)setHunt(false)}
-for(const button of [huntDesktop,huntAuto])button.onclick=()=>{setHunt(!autoHunt);button.blur()}
+for(const button of [huntDesktop,huntAuto])button.onclick=()=>{
+ if(autoHunt)stopHunt()
+ else if(joyPointer===null&&attackPointer===null&&!has('Left')&&!has('Right')&&!keys.has('KeyD')){
+  downAt=lastRight=-Infinity;setHunt(true)
+ }
+ button.blur()
+}
 
 mobileMend.onclick=()=>autoBtn.click()
 function syncMend(){
@@ -1408,14 +1414,20 @@ function paintSkills(){
 }
 
 function dropPlatform(){
- downAt=-1;p.floor=null;p.y+=9;p.v=160;p.drop=t+.2
+ if(!p.floor||p.floor===floors[0])return
+ downAt=lastRight=-Infinity;p.floor=null;p.jumps=1;p.y+=9;p.v=160;p.drop=t+.2
 }
 function press(k){
  if(hiddenScene)return
  if(k==='Escape')return linked&&parent.DumiBag?.active?parent.DumiBag.close():leave()
  if(autoHunt&&(/^(Arrow|Shift)/.test(k)||['KeyD','KeyS','KeyZ','Space'].includes(k)))stopHunt()
- if(p.still>t||!ready||paused||askingExit||keys.has(k))return;keys.add(k)
- if(p.diving)return
+ if(!ready||paused||askingExit||keys.has(k)||p.hp<=0)return
+ // Direction holds survive a brief stun. Do not buffer skills or a dash through it.
+ if(p.still>t||p.diving){
+  if(k==='ArrowLeft'||k==='ArrowRight')keys.add(k)
+  lastRight=-Infinity;return
+ }
+ keys.add(k)
  if(k==='ArrowRight'){
   const now=performance.now()
   if(now-lastRight<=300){
@@ -1440,15 +1452,20 @@ function press(k){
   return
  }
  if(k==='Space'&&keys.has('ArrowDown')&&p.floor&&p.floor!==floors[0]){dropPlatform();return}
- if((k==='Space'||k==='ArrowUp'||k==='KeyZ')&&p.jumps<2&&!(p.drop>t)){p.v=-865;p.jumps++;p.floor=null}
+ if(k==='Space'||k==='ArrowUp'||k==='KeyZ')tryFieldJump()
  if(k.startsWith('Shift')&&t>=p.ready&&spend(10)){p.dash=t+.16;p.ready=t+1.3}
 }
 window.openFieldBag=()=>{if(!linked||(practiceVisit&&!officialRaid)||!ready||paused||askingExit||hiddenScene)return;releaseControls();parent.DumiBag?.open(endless?0:earned)}
 $('#fieldBagBtn').hidden=!linked||(practiceVisit&&frameElement?.raidPreview!==false)
 $('#fieldBagBtn').onclick=window.openFieldBag
-onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=()=>{releaseControls();lastRight=-Infinity}
+onkeydown=e=>{if(askingExit)return;if(e.code==='Escape'&&e.repeat){e.preventDefault();return}if(e.code==='KeyI'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)window.openFieldBag();return}if(!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)press(e.code)}};onkeyup=e=>keys.delete(e.code);onblur=releaseControls
 const attackButton=$('#skills [data-k="KeyD"]')
 let attackPointer=null
+const skillPointers=new Map()
+function tapFieldKey(key){
+ if(keys.has(key))return
+ press(key);keys.delete(key)
+}
 function restAttack(){
  const id=attackPointer;attackPointer=null;attackButton.classList.remove('held')
  if(id!==null&&attackButton.hasPointerCapture(id))attackButton.releasePointerCapture(id)
@@ -1457,18 +1474,28 @@ for(let b of document.querySelectorAll('[data-k]')){
  b.onpointerdown=e=>{
   if(!ready||paused||askingExit||hiddenScene||(e.pointerType==="mouse"&&e.button!==0))return
   e.preventDefault();e.stopPropagation()
-  if(b===attackButton&&mobileBattle){
+  if(b===attackButton){
    if(attackPointer!==null||p.hp<=0)return
    stopHunt();attackPointer=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('held')
    if(!(p.still>t)&&!p.diving)p.buffer=t+.16
    return
   }
-  b.setPointerCapture(e.pointerId);press(b.dataset.k)
+  if(skillPointers.has(b))return
+  b.setPointerCapture(e.pointerId);skillPointers.set(b,e.pointerId)
+  tapFieldKey(b.dataset.k)
  }
- const release=e=>{if(b===attackButton&&e.pointerId===attackPointer)restAttack();else if(!mobileBattle||b!==attackButton)keys.delete(b.dataset.k)}
+ const release=e=>{
+  if(b===attackButton&&e.pointerId===attackPointer)restAttack()
+  if(skillPointers.get(b)===e.pointerId)skillPointers.delete(b)
+ }
  b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release
 }
-function releaseControls(){keys.clear();p.buffer=0;restJoy();restAttack()}
+function releaseControls(){
+ keys.clear();p.buffer=0;downAt=lastRight=-Infinity
+ restJoy();restAttack()
+ for(const [button,id] of skillPointers)if(button.hasPointerCapture(id))button.releasePointerCapture(id)
+ skillPointers.clear()
+}
 const joy=$('#mobileStick'),thumb=joy.querySelector('.stick-ring i')
 let joyPointer=null,joyX=0,joyY=0,joyBounds=null
 function restJoy(){
@@ -1486,7 +1513,7 @@ function steer(e){
  joyX=Math.abs(x)>.17?Math.sign(x):0
  const vertical=y<-.36?-1:y>.50?1:joyY<0&&y<-.17?-1:joyY>0&&y>.24?1:0
  if(vertical!==joyY&&vertical!==0&&ready&&!paused&&!askingExit&&!(p.still>t)&&!p.diving){
-  if(vertical<0){keys.delete('ArrowUp');press('ArrowUp');keys.delete('ArrowUp')}
+  if(vertical<0)tapFieldKey('ArrowUp')
   else if(p.floor&&p.floor!==floors[0])dropPlatform()
   else if(!p.floor)castDown()
  }
@@ -1497,22 +1524,48 @@ joy.onpointerdown=e=>{if(!ready||paused||askingExit||hiddenScene||joyPointer!==n
 joy.onpointermove=e=>{if(e.pointerId===joyPointer){e.preventDefault();steer(e)}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===joyPointer)restJoy()})
 let inputPortrait=innerHeight>innerWidth
-window.addEventListener('resize',()=>{const portrait=innerHeight>innerWidth;if(portrait!==inputPortrait){inputPortrait=portrait;releaseControls()}})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHunt();releaseControls()})
+window.addEventListener('resize',()=>{
+ const portrait=innerHeight>innerWidth
+ if(portrait!==inputPortrait||joyPointer!==null||attackPointer!==null||skillPointers.size)releaseControls()
+ inputPortrait=portrait
+})
+window.addEventListener('orientationchange',releaseControls)
+window.addEventListener('pagehide',releaseControls)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHunt();releaseControls();last=performance.now();simDebt=0})
 // Only auto-hunt when explicitly enabled; use original combat and movement rules.
 let huntTarget=null,huntCheckAt=0,huntJumpAt=0,huntDirection=0
 let huntSince=0,huntBest=Infinity,huntHP=0,huntFront=0
-const huntDelay=new WeakMap()
+let huntDelay=new WeakMap()
+function tryFieldJump(){
+ // Walking or dropping off a ledge consumes the ground jump as well.
+ const used=p.floor?0:Math.max(1,p.jumps)
+ if(used>=2||p.drop>t||p.diving||p.still>t)return false
+ p.v=-865;p.floor=null;p.jumps=used+1;return true
+}
+function pickupRadius(o){return autoHunt&&o.gem!=null?145:113}
+function huntDropPoint(drop,gate){
+ const x=drop.x+drop.dx,y=drop.y
+ let f=floors[0],gap=Infinity
+ for(const deck of floors){
+  if(deck[0]>gate||Math.abs(deck[2]-y)>35)continue
+  const delta=Math.hypot(x-clamp(x,deck[0],Math.min(gate,deck[1])),y-deck[2])
+  if(delta<gap){gap=delta;f=deck}
+ }
+ // Use the item centre for the pickup test, the walkable part of its ledge for navigation.
+ return {x:clamp(x,Math.max(32,f[0]+5),Math.min(gate,f[1]-5)),y:f[2],f}
+}
 function huntTick(){
  if(!autoHunt||!ready||paused||askingExit||p.hp<=0||p.diving||p.still>t||joyPointer!==null||has('Left')||has('Right'))return 0
  const gate=visit?visit.right:mid.hp>0?2890:L-32, sweep=!visit&&!endless
  if(sweep)huntFront=Math.max(huntFront,p.x)
  const reachable=e=>eligible(e)&&e.x<=gate+10&&(!visit||e.x>=visit.left-10)
- const pending=o=>o.i>=5&&o.pull==null&&!o.pickupFailed&&o.x+o.dx<=gate+105
+ const pending=o=>o.i>=5&&o.pull==null&&!o.pickupFailed&&!o.fieldStone&&!o.winterGift&&!o.elderGift&&o.x+o.dx<=gate+pickupRadius(o)
  const distance=(x,y)=>Math.abs(x-p.x)+Math.abs(y-p.y)*1.45
  const isDrop=o=>o&&o.hp==null
  const valid=huntTarget&&(isDrop(huntTarget)?pending(huntTarget)&&loot.includes(huntTarget):reachable(huntTarget))
- if(t>=huntCheckAt||(huntTarget&&!valid)){
+ // Keep a reachable landing target through the jump; do not reverse mid-air
+ // whenever another monster crosses the scoring boundary.
+ if((t>=huntCheckAt&&(!valid||p.floor||!sweep))||(huntTarget&&!valid)){
   huntCheckAt=t+.16
   let choice=null,best=Infinity,waiting=false
   const offer=(obj,score)=>{
@@ -1543,19 +1596,8 @@ function huntTick(){
  }
  if(!huntTarget)return 0
  const picking=isDrop(huntTarget),target=huntTarget
- let e=target
- if(picking){
-  const x=target.x+target.dx,y=target.y
-  if(Math.hypot(x-p.x,y-p.y)<=(target.gem!=null?145:113))return 0
-  // Dropped items may land just past the ledge. Approach via the nearest safe edge.
-  let f=floors[0],gap=Infinity
-  for(const deck of floors){
-   if(deck[0]>gate||Math.abs(deck[2]-y)>35)continue
-   const delta=Math.abs(x-clamp(x,deck[0],deck[1]))
-   if(delta<gap){gap=delta;f=deck}
-  }
-  e={x:clamp(x,f[0]+5,Math.min(gate,f[1]-5)),y,f}
- }
+ if(picking&&Math.hypot(target.x+target.dx-p.x,target.y-p.y)<=pickupRadius(target))return 0
+ const e=picking?huntDropPoint(target,gate):target
  const remaining=distance(e.x,e.y)
  if(remaining<huntBest-22||target.hp!==huntHP){
   huntSince=t;huntHP=target.hp;huntBest=Math.min(huntBest,remaining)
@@ -1568,14 +1610,15 @@ function huntTick(){
   const landing=clamp(e.x,e.f[0]+20,Math.min(gate,e.f[1]-20))
   const edge=clamp(p.x,e.f[0]+30,Math.min(gate,e.f[1]-30))
   if(p.floor&&Math.abs(p.x-edge)<100&&t>=huntJumpAt&&p.jumps<2){
-   huntJumpAt=t+.32;p.v=-865;p.jumps++;p.floor=null
+   if(tryFieldJump())huntJumpAt=t+.32
   }else if(!p.floor&&p.v>=-50&&p.jumps<2&&t>=huntJumpAt&&Math.abs(p.x-edge)<120){
-   huntJumpAt=t+.35;p.v=-865;p.jumps++;p.floor=null
+   if(tryFieldJump())huntJumpAt=t+.35
   }
-  return Math.abs(p.x-edge)>25?Math.sign(edge-p.x):Math.abs(p.x-landing)>Math.max(35,reach*.48)?Math.sign(landing-p.x):0
+  const aim=picking?e.x:landing
+  return Math.abs(p.x-edge)>25?Math.sign(edge-p.x):Math.abs(p.x-aim)>(picking?4:Math.max(35,reach*.48))?Math.sign(aim-p.x):0
  }
  if(dy>90&&p.floor&&p.floor!==floors[0]&&t>=huntJumpAt){huntJumpAt=t+.45;dropPlatform()}
- return Math.abs(dx)>(picking?25:giant(e)?giantBounds(e).half+Math.max(45,reach*.48):Math.max(45,reach*.63))?Math.sign(dx):0
+ return Math.abs(dx)>(picking?3:giant(e)?giantBounds(e).half+Math.max(45,reach*.48):Math.max(45,reach*.63))?Math.sign(dx):0
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),has=k=>keys.has('Arrow'+k)
 const hazards=[]
@@ -3529,6 +3572,7 @@ function step(dt){
  const wasAir=!p.floor
  let old=p.y;p.v+=(p.reverse>t&&p.y>180?-1100:1840)*dt;p.y+=p.v*dt;if(p.reverse&&p.y<100){p.y=100;p.v=0;p.reverse=0}p.floor=null
  for(let f of floors)if(p.x>=f[0]&&p.x<=f[1]&&old<=f[2]&&p.y>=f[2]){p.y=f[2];p.v=0;p.jumps=0;p.floor=f;break}
+ if(!p.floor&&!p.jumps)p.jumps=1
  const idleMp=!!p.floor&&!dx&&!(p.dash>t)&&!(p.rush>t)&&!p.diving&&!(p.still>t)
  const firstMPSeconds=Math.min(dt,3-stationaryMPSeconds)
  stationaryMPSeconds=idleMp?stationaryMPSeconds+firstMPSeconds:0
@@ -4157,7 +4201,7 @@ function gauge(e,y){
 }
 function hero(){
  const a=t-p.swing,attack=a>=0&&a<.31,dir=attack?p.facing:p.dir
- const walk=p.floor&&(has('Left')||has('Right')||joyX||huntDirection),beat=Math.sin(t*17)
+ const walk=p.floor&&!(p.still>t)&&(joyPointer!==null?joyX:has('Left')!==has('Right')||huntDirection),beat=Math.sin(t*17)
  const pulse=attack?Math.sin(Math.PI*a/.31):0,land=t-p.land<.16?Math.sin(Math.PI*(t-p.land)/.16):0
  if(p.rush>t){
   c.save();c.translate(p.x,p.y-32)
@@ -4682,7 +4726,6 @@ function updateHud(){
  if(!gathering)bossLife(e.hp,e.max);if(chief.hidden)chief.hidden=false
 }
 let last=performance.now()
-document.addEventListener('visibilitychange',()=>{last=performance.now();keys.clear()})
 let frameErrors=0,blocked=false,lastPaint=-Infinity,paintCost=0,slowPaints=0,fastPaints=0,paintInterval=1000/60,simDebt=0,nextPaint=0,qualityAt=-Infinity
 const qaMode=!linked&&moss&&params.get('qa')==='1';
 const qaNode=qaMode?document.createElement('output'):null;
