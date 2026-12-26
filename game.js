@@ -225,6 +225,15 @@ function dungeonPerks(book,difficulty,level){
  const soften=(value,start,limit)=>value<=start?value:start+limit*(value-start)/(limit+value-start);
  return {attack:soften(book.attack,5,a/Math.sqrt(shots)),defense:soften(book.defense,1,d)}
 }
+// The character sheet, entry URL and mid-fight level-ups use the same bonuses.
+function forestCombatStats(st,free=false){
+ const j=DumiRecords.journey(records),raw=DumiGuardians.bonuses(records)
+ const perks=free?raw:dungeonPerks(raw,st.difficulty,j.level)
+ const growth=free?seriesAttack(records):dungeonGrowthAttack(records,j.level)
+ const sets=window.forestAlbum?.setAttack(records)??0
+ return {lv:j.level,hp:st.hp,atk:st.attackBonus,bookAtk:growth+perks.attack+sets,
+  def:Math.max(0,st.defenseBonus-raw.defense)+perks.defense,growth,sets,perks}
+}
 function collectionAttackBonus(r=records){return seriesAttack(r)+DumiGuardians.bonuses(r).attack+(window.forestAlbum?.setAttack(r)??0)}
 function playerAttackBonus(){return (state.attackBonus||0)+collectionAttackBonus(records)}
 const initial=()=>{const c=DumiCollection.byId(records.selected),mapStage=DumiRecords.normalizeStageSelection(records,records.selectedStage),level=mapStage!==1?1:c.level,enhance=DumiRecords.enhancement(records,c.id),growth=DumiStats.initial(records),gear=window.DumiEquipment?.bonus(records,maxHP(level)+growth.hpBonus)||{atk:0,def:0,hp:0};growth.hpBonus+=gear.hp;return {...growth,difficulty:records.selectedDifficulty||"normal",stunUntil:0,bagLoot:{},attackBonus:growth.baseAtk+growth.stats.atk+gear.atk+DumiMarket.stat(DumiMarket.equipped(records,'attack')),defenseBonus:growth.baseDef+growth.stats.def/2+gear.def+DumiMarket.stat(DumiMarket.equipped(records,'defense'))+DumiGuardians.bonuses(records).defense,hp:maxHP(level)+growth.hpBonus,enhance,level,maxLevel:level,xp:0,count:0,kills:0,bossKills:0,time:0,color:c.color,character:c.id,mapStage}};
@@ -652,11 +661,9 @@ function renderMyStatsHTML(){
  const current=runOpen&&recordReturn==='paused',st=current?state:initial();
  const {j,left}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
  const unrestricted=current&&(abyssRun||state.fieldSession)
- const raw=DumiGuardians.bonuses(records),perks=unrestricted?raw:dungeonPerks(raw,st.difficulty,j.level)
+ const combat=forestCombatStats(st,unrestricted),{perks,growth:growthAttack,sets}=combat
  const baseAttack=current&&abyssRun?12:[10,7,6,5.5][j.form]
- const growthAttack=unrestricted?seriesAttack(records):dungeonGrowthAttack(records,j.level)
- const sets=window.forestAlbum?.setAttack(records)??0
- const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:baseAttack+st.attackBonus+growthAttack+perks.attack+sets,def:Math.max(0,st.defenseBonus-raw.defense)+perks.defense};
+ const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:baseAttack+combat.atk+combat.bookAtk,def:combat.def};
  const marks={hp:['#ff978a','M12 21 3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z'],mp:['#84d6ff','M12 2Q4 11 4 15a8 8 0 1 0 16 0Q20 11 12 2Z'],atk:['#ffda83','M3 19 7 15 5 13 7 11 9 13 18 3 22 2 21 7 11 15 13 17 11 19 9 17 5 21Z'],def:['#94e8ba','M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5Z']}
  return `<section class="hero-sheet">
  <div class="hero-exp">
@@ -672,7 +679,7 @@ function renderMyStatsHTML(){
  <details style="margin-top:10px;font-size:13px;line-height:1.65;color:#d4efe5;overflow-wrap:anywhere">
  <summary style="cursor:pointer;color:#ffeaac;font-weight:800">능력치 상세 · ${unrestricted?'현재 전투':({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[st.difficulty]+' 기준'}</summary>
  <div>공격력 · 기본 ${fmt(baseAttack)} + 레벨·강화·장비 ${fmt(st.attackBonus)} + 누적 성장 ${fmt(growthAttack)} + 보스 도감 ${fmt(perks.attack)} + 몬스터 세트 ${fmt(sets)}</div>
- <div>방어력 · 레벨·강화·장비 ${fmt(Math.max(0,st.defenseBonus-raw.defense))} + 보스 도감 ${fmt(perks.defense)}</div>
+ <div>방어력 · 레벨·강화·장비 ${fmt(combat.def-perks.defense)} + 보스 도감 ${fmt(perks.defense)}</div>
  <div>체력 · 기본 ${fmt(values.hp-st.hpBonus)} + 성장 ${fmt(st.hpBonus)}　MP · 기본 100 + 성장 ${fmt(st.maxMp-100)}</div>
  </details>
  </section>`
@@ -1069,7 +1076,11 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
   if(part){
    const summary='필드몬스터 '+DumiDemove.counts[part-1]+'마리'+(part===2||part===4?' · 중간 보스':'')+(part===4?' · 최종 보스':'');
-   const exp=Math.floor(value*.55*(part===4?1:(DumiDemove.counts[part-1]+Number(part===2))/50));facts.innerHTML=atlasRecordSummary('경험치 '+exp.toLocaleString('ko-KR')+' EXP · BP',DumiDemove.best(records,n,part,atlasLevel),summary+' 모두 격파',false);
+   const ledger=DumiRecords.routeXP(DumiRecords.beginForestXP(records,n,atlasLevel),part)
+   const expected=DumiDemove.counts[part-1]+Number(part===2)+2*Number(part===4)
+   const exp=DumiRecords.forestXPTarget(ledger,expected,part===4)
+   const amount=DumiRecords.journey(records).level===60?'Lv.60 MAX':'경험치 '+exp.toLocaleString('ko-KR')+' EXP'
+   facts.innerHTML=atlasRecordSummary(amount+' · BP',DumiDemove.best(records,n,part,atlasLevel),summary+' 모두 격파',false);
    scene.querySelector('.atlas-scene-copy strong').textContent=DumiDemove.code(n,part)+' '+DumiDemove.name(n,part);
    const intro=n===0&&records.firstForestQuest==='chapter1'&&records.villageMissions?.demoveActive
    const target=intro?(records.villageMissions.demoveIndex===1?3:1):0
@@ -1608,10 +1619,10 @@ function launchForest(practiceKind='',preview=false){
  }
  const clearBP=DumiRecords.bossPayout(state.mapStage<6?DumiRecords.forestBP(state.mapStage):DumiRecords.bossBP(state.mapStage),state.difficulty)
  const forestId=state.mapStage;frame.title=[9,10,15].includes(forestId)||forestId===14||forestId===13||forestId===11||forestId===12||forestId>=16&&forestId<=20?mapConfig(forestId).name:newMaps[forestId]?newMaps[forestId].name:forestId===5?'달빛의 숲':forestId===8?'불꽃의 협곡':forestId===7?'물빛 심해':forestId===6?'서리의 설산':forestId===4?'노을의 숲':forestId===3?'황금빛 숲':forestId===2?'이슬의 숲':forestId===1?'성장의 숲':'초보자의 숲'
- const rawPerks=DumiGuardians.bonuses(records),runPerks=free?rawPerks:dungeonPerks(rawPerks,state.difficulty,DumiRecords.journey(records).level);
- if(!free&&!practice){state.forestXP=DumiRecords.beginForestXP(records,forestId,state.difficulty);if(state.demovePart)state.forestXP.full=Math.round(state.forestXP.full*.55)}
- const rewardXP=state.forestXP?.full||0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?seaMotion=1&steamMotion=1&clockMotion=1&lavaMotion=1&mossMotion=1&skyMotion=1&scrapMotion=1&summonLink=2&eventSink=1&legend150=1&elderClear=2&resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=4&motion=5&encounter=6&itemBag=1&'+new URLSearchParams({stage:forestId,part:state.demovePart||0,hunt:state.hunting?1:0,free:free?1:0,mapName:state.demovePart?DumiDemove.code(forestId,state.demovePart)+' '+DumiDemove.name(forestId,state.demovePart):forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:state.attackBonus,bookAtk:(free?seriesAttack(records):dungeonGrowthAttack(records,DumiRecords.journey(records).level))+runPerks.attack+(window.forestAlbum?.setAttack(records)??0),clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:Math.max(0,state.defenseBonus-rawPerks.defense)+runPerks.defense})
+ const combat=forestCombatStats(state,free);
+ if(!free&&!practice){state.forestXP=DumiRecords.routeXP(DumiRecords.beginForestXP(records,forestId,state.difficulty),state.demovePart)}
+ const rewardXP=state.forestXP?.clear??state.forestXP?.full??0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
+ const fieldURL='v2/index.html?seaMotion=1&steamMotion=1&clockMotion=1&lavaMotion=1&mossMotion=1&skyMotion=1&scrapMotion=1&summonLink=2&eventSink=1&legend150=1&elderClear=2&resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=4&motion=5&encounter=6&growth=7&itemBag=1&'+new URLSearchParams({stage:forestId,part:state.demovePart||0,hunt:state.hunting?1:0,free:free?1:0,mapName:state.demovePart?DumiDemove.code(forestId,state.demovePart)+' '+DumiDemove.name(forestId,state.demovePart):forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:combat.atk,bookAtk:combat.bookAtk,clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:combat.def})
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1647,6 +1658,12 @@ function launchForest(practiceKind='',preview=false){
   }
   const current=frame;
   current.forestProgress=()=>DumiRecords.journey(records);
+  if(!free&&!practice)current.forestLevelStats=()=>{
+   if(current!==frame||done||!fieldReady||!runOpen||mode!=='forest-run')return null;
+   const fresh=initial();
+   fresh.difficulty=state.difficulty;
+   return forestCombatStats(fresh);
+  };
   current.loading='eager';
   current.forestBridge=(message,source,origin)=>receive({data:message,source,origin});
    if(sanctuary){

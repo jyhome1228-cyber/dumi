@@ -62,15 +62,28 @@
  }
  // Lock the run's rate at entry so an in-run level up cannot change its reward.
  function beginForestXP(records,stage,difficulty){const j=journey(records);return {start:j.total,full:clearXP(records,stage,difficulty),paid:0,kills:0}}
+ // Keep the per-kill base stable. The additional XP is earned only by
+ // finishing a fourth segment, using the level at entry even on a level-up.
+ function routeXP(ledger,part){
+  if(!part)return ledger
+  const base=ledger.full,level=1+Math.floor(ledger.start/stepXP)
+  const growth=Math.min(1,Math.max(0,(level-20)/39))
+  const full=Math.round(base*.55)
+  return {...ledger,full,clear:part===4?Math.round(base*(.55+.45*growth)):full}
+ }
+ function forestXPTarget(ledger,kills,cleared){
+  const earned=Math.floor(ledger.full*kills/50)
+  return Math.min(Math.max(0,59*stepXP-ledger.start),Math.max(earned,cleared?(ledger.clear??ledger.full):0))
+ }
  function forestKillXP(records,ledger,kills,storage){
   if(!ledger||!Number.isSafeInteger(kills)||kills!==ledger.kills+1)return 0
-  const target=Math.floor(ledger.full*kills/50),gain=Math.min(Math.max(0,target-ledger.paid),59*stepXP-journey(records).total)
+  const target=forestXPTarget(ledger,kills,false),gain=Math.min(Math.max(0,target-ledger.paid),59*stepXP-journey(records).total)
   if(gain>0){const copy={...records,journeyXP:journey(records).total+gain};if(!save(storage,copy)){ledger.kills=kills;return 0}records.journeyXP=copy.journeyXP;ledger.paid+=gain}
   ledger.kills=kills
   return gain
  }
  function settleForestXP(records,ledger,kills,result){
-  const target=result==='abandoned'?ledger.paid:Math.max(Math.floor(ledger.full*kills/50),result==='cleared'?ledger.full:0)
+  const target=result==='abandoned'?ledger.paid:forestXPTarget(ledger,kills,result==='cleared')
   const added=applyJourneyXP(records,Math.max(0,target-ledger.paid))
   const before=journey({journeyXP:ledger.start}),j=journey(records),gain=ledger.paid+added.gain
   return {...j,previous:before.level,gain,evolved:j.form!==before.form,...(result==='cleared'?{}:{kills})}
@@ -205,6 +218,6 @@
   r.journeyXP=before.total+gain
   return {...journey(r),previous:before.level,gain, evolved:before.form!==journey(r).form}
  }
- const api={giftBP,duelBP,eventBPRange,eventBP,raidBP,impactBP,creditBP,stageReward,rewardPending,journey,clearXP,advance,beginForestXP,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,duelRaidStatus,reserveDuelRaid,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,bpMultiplier,enemyBPRange,enemyBP,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
+ const api={giftBP,duelBP,eventBPRange,eventBP,raidBP,impactBP,creditBP,stageReward,rewardPending,journey,clearXP,advance,beginForestXP,routeXP,forestXPTarget,forestKillXP,settleForestXP,forms,stepXP,forestBP,bossBP,mobBP,stonePlan,rollRelic,relicTotal,addItem,normalizeDuvk,duvkSpecies,dailyKey,duelRaidStatus,reserveDuelRaid,dailyAvailable,claimDaily,normalizeOnline,addOnline,onlineStatus,onlineAvailable,claimOnline,normalizeBosses,defeatBoss,companions,gems,gemById,mobPayout,bossPayout,bpMultiplier,enemyBPRange,enemyBP,rewardMultiplier,read,save,discover,finish,runBP,regionLevels,stageRequirement,stageAvailable,normalizeStageSelection,stageCleared,clearedCount,turnStep,upgradeTable,enhancement,upgrade};if(typeof module!=='undefined')module.exports=api;else root.DumiRecords=api;
 })(typeof window!=='undefined'?window:this)
 

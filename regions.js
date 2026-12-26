@@ -113,8 +113,10 @@ function forestFinalHP(stage,difficulty,base){
  if(n<6)return Math.round(360*1.1**n*factor)
  const raw=base??newMaps[n]?.hp??[600,610,630,660,700,710,730,750,770,800,840,880,920,960,1000][n-6]
  const normal=n<=20?raw*(1.5+1.5*(n-6)/14):raw*.75
- // Preserve later normal raid health; high grades now have distinct curves.
- return Math.round(normal*factor)
+ // Ease the transition from the opening six regions to expansion HP.
+ // Full base health resumes at region 10. Grade multipliers stay intact.
+ const transition=n<9?1-(9-n)*.075:1
+ return Math.round(normal*transition*factor)
 }
 function forestMidHP(stage,difficulty){
  const factor=({easy:.7,normal:1,hero:1.85,legend:4.2})[difficulty]||1
