@@ -26,9 +26,9 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await assertScenery(0);
   const assertResidents=async town=>{
    const sprites=page.locator('.scene .local:visible img');
-   assert.equal(await sprites.count(),town<=1?5:4);
+   assert.equal(await sprites.count(),5);
    const art=await sprites.evaluateAll(async nodes=>{await Promise.all(nodes.map(n=>n.decode()));return nodes.map(n=>({src:n.getAttribute('src'),w:n.naturalWidth,h:n.naturalHeight}))});
-   for(const [i,entry] of art.entries()){assert.ok(entry.w>0&&entry.h>0);assert.ok(entry.src.includes(town<=1?(town===0?'forest':'starlight')+'-npc'+i+'.webp':'/npc'+i+'.webp'))}
+   for(const [i,entry] of art.entries()){assert.ok(entry.w>0&&entry.h>0);assert.ok(entry.src.includes(['forest','starlight','guardian'][town]+'-npc'+i+'.webp'))}
   };
   await assertResidents(0);
   const smith=page.locator('.local[data-job="4"]');
@@ -65,6 +65,14 @@ const server=createServer((req,res)=>{try{let f=path.resolve(root,'.'+decodeURIC
   await d.locator('[data-town-id="2"]').click();await close();
   await assertScenery(2);
   await assertResidents(2);
+  assert.match(await page.locator('.local[data-job="4"]').innerText(),/듀바르/);
+  const guardianGear=await page.evaluate(()=>VillageMissions.list(records).filter(x=>(x.guide||x.gearMission)&&VillageMissions.townOf(records,x)===2));
+  assert.ok(guardianGear.length>0&&guardianGear.every(x=>x.owner===4));
+  await page.locator('.local[data-job="4"]').evaluate(b=>b.click());
+  await d.locator('[data-smith]').waitFor();
+  assert.equal(await d.locator('.story b').innerText(),'듀바르');
+  await close();
+
   assert.equal(await page.evaluate(()=>DumiRecords.read(gameStorage).villageTown),2);
   await page.getByRole('button',{name:'마을 이동',exact:true}).click();
   await d.locator('[data-town-id="0"]').click();await close();

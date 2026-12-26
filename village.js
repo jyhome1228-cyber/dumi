@@ -381,7 +381,7 @@ const DumiDemove=(()=>{
  [2,'동력을 돌려주는 방법','공장 안의 계기판이 멈췄는데도 용광로는 계속 작동하고 있군. 식지 않는 용광로에서 동력의 출처를 확인해 줘.','장치가 빛을 필요로 하는 한 공장은 멈추지 않는군. 증기 동력실에서 듀포지를 만나 이 흐름을 거꾸로 돌릴 방법을 알아보게.'],
  [0,'만들어지지 못한 배달 장치','낡은 설계도에 숲으로 씨앗을 보내는 기계가 그려져 있어. 버려진 부품 창고에서 같은 부품을 찾아 줄래?','부품은 부서진 것이 아니라 조립을 기다리고 있었구나. 조립선의 통로를 지나면 무엇을 만들려 했는지 알 수 있을 거야.'],
  [3,'설계에 없던 명령','빛을 되돌리는 장치를 만들던 설계도에 시간 회귀라는 명령이 추가되어 있어. 기억의 설계실에서 그 명령의 목적을 확인해 주렴.','고목이 시들자 누군가 그날을 되감으라고 명령했군. 거대 조립장의 중심에서 듀메가톤을 만나 실행 장치가 있는 시계탑으로 가는 길을 찾아보렴.'],
- [0,'움직이지 않는 시곗바늘','시계탑이 나타내는 시각이 내가 배달을 하지 못했던 바로 그날이야! 정지된 바늘길을 지나 시계를 움직일 방법을 찾아 줄래?','바늘이 멈춘 것은 시간의 부족 때문이 아니라 같은 명령을 반복하고 있기 때문이었구나. 태엽의 계단을 올라 그 명령을 찾아보자.'],
+ [0,'움직이지 않는 시곗바늘','시계탑이 나타내는 시각이 배달이 멈췄던 바로 그날이야! 정지된 바늘길을 지나 시계를 움직일 방법을 찾아 줄래?','바늘이 멈춘 것은 시간의 부족 때문이 아니라 같은 명령을 반복하고 있기 때문이었구나. 태엽의 계단을 올라 그 명령을 찾아보자.'],
  [3,'하루를 반복하는 명령','시계탑은 고목이 다시 살아날 때까지 같은 하루를 되풀이하도록 되어 있어. 멈춘 시간의 기록실에서 명령을 끝낼 방법을 조사해 주렴.','시계를 깨뜨리면 보관된 기억까지 사라져. 시계탑의 정상에서 듀크로노스를 만나 빛을 안전하게 되돌리는 길을 찾아보렴.'],
  [2,'기계가 품은 심장','시계의 명령은 기계듐의 심장으로 이어져 있군. 동력의 뿌리에서 고목의 빛이 얼마나 남아 있는지 확인해 줘.','빛은 모두 소모된 것이 아니라 심장에 모여 있었어. 과부하 회랑을 지나 마지막 명령을 바꿀 수 있는 곳에 도달해야겠군.'],
  [3,'마지막 명령을 되돌려라','기계는 숲을 되살리려는 약속을 아직도 지키고 있었구나. 마지막 명령실에서 멈추지 않는 회귀 명령을 해제할 방법을 찾아 주렴.','시간은 되돌리는 것이 아니라 다시 흐르게 해야 해. 기계듐의 핵에서 기간틱듀그네브를 만나 빛을 숲으로 돌려보내렴. 그 빛으로 마지막 이끼의 숲, 테어토르의 태고 생명석을 깨울 수 있을 거야.']
@@ -532,7 +532,7 @@ const VillageMissions=(()=>{
    if(target)rows.push({id:k+p.key+8,owner:3,p,bit:8,gearMission:true,tag:weekly?'위클리':'데일리',title:'노멀 이상 보스 토벌',goal:weekly?5:1,bp:0,xp:0,count:p.gearWins||0,active:true,paid:!!(p.claimed&8),targetStage:target.stage,gearId:target.id,action:'dungeon',items:p.gearWins?supplies(target,weekly?5:2,weekly?2:1):[],rewardPreview:p.gearWins?'':'첫 토벌 맵 제작재료 '+(weekly?5:2)+'개 · 강화석 '+(weekly?2:1)+'개',hint:p.gearWins?'첫 토벌 맵 장비의 제작재료와 강화석을 받으세요.':'노멀 이상 첫 토벌 맵에 맞는 강화 재료를 지급해요.'})
   }
   for(const x of rows){
-   if(x.guide||x.gearMission){if(townOf(r,x)<=1)x.owner=4;continue}
+   if(x.guide||x.gearMission){x.owner=4;continue}
    const pct=x.p?(x.id.startsWith('week')?15:5):x.difficulty?15:10
    x.xp=Math.min(DumiRecords.stepXP*pct/100,59*DumiRecords.stepXP-DumiRecords.journey(r).total)
   }
@@ -936,8 +936,15 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   [.672,'천문학자','듀아스트','별자리와 수호자의 기록을 모으고 있어. 새로운 발견을 함께 확인하자.','보스 도감','bosses'],
   [.385,'수정 대장장이','듀카르','별빛 수정의 힘을 장비에 담아 보자. 네 장비를 보여 줄래?','장비 관리','equipment']
  ];
- const localAt=(i,t=town)=>(t===1?starlightLocals:locals)[i];
- const npcArt=(i,t=town)=>t<=1?'assets/village/'+(t===0?'forest':'starlight')+'-npc'+i+'.webp?v=1':'assets/village/npc'+i+'.webp';
+ const guardianLocals=[
+  [.181,'수호대장','듀에른','여덟 숲을 지키는 마지막 길이 열렸어. 이제 수호자의 모험을 이어 가자.','모험 선택','chooseStage'],
+  [.317,'성역 치유사','듀세라','생명의 빛은 네 안에도 있단다. 다음 모험에 앞서 성장을 살펴보렴.','스탯 확인','stats'],
+  [.454,'유물 상인','듀골렌','고대 유물과 모험에서 모은 아이템을 BP로 바꿔 주겠네.','아이템 판매','merchant'],
+  [.672,'고대 기록관','듀아룬','수호자들의 맹세와 여덟 숲의 기록을 보존하고 있단다. 함께 확인해 보렴.','보스 도감','bosses'],
+  [.385,'수호자 대장장이','듀바르','태초의 빛을 장비에 담을 준비가 되었나? 네 장비를 살펴보자.','장비 관리','equipment']
+ ];
+ const localAt=(i,t=town)=>([locals,starlightLocals,guardianLocals][t]||locals)[i];
+ const npcArt=(i,t=town)=>'assets/village/'+(['forest','starlight','guardian'][t]||'forest')+'-npc'+i+'.webp?v=1';
  const npcLabel=(i,t=town)=>{const [,role,name]=localAt(i,t);return i===2||i===4?role+' · '+name:name};
  const talk=document.createElement('dialog');
  talk.className='localTalk';talk.setAttribute('aria-labelledby','localName');
@@ -1281,7 +1288,6 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
    el.innerHTML='<img alt="" draggable="false"><span>'+(i===2?'거래소 · '+name:i===4?'대장장이 · '+name:name)+'</span>';
-   el.hidden=i===4&&town===2;
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=e=>{if(i===2&&!e.target.closest('.questLamp')&&!hasMainQuest(i))return open('merchant');openNpcQuest(i)};
    scene.insertBefore(el,shade)
@@ -1292,7 +1298,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    q('.view').dataset.town=String(town);
    loadTownScenery(town);
    scene.querySelectorAll('.local').forEach(el=>{
-    const i=Number(el.dataset.job);el.hidden=i===4&&town===2;if(el.hidden)return;
+    const i=Number(el.dataset.job);
     const [,role,name]=localAt(i),label=role+' '+name+'와 대화';
     el.dataset.baseLabel=label;el.setAttribute('aria-label',label);
     el.querySelector('span').textContent=npcLabel(i);
@@ -1323,7 +1329,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   // Use the same quest the overhead gem advertises, not a different task.
   function hasMainQuest(i){return localRows().some(x=>x.chapter&&x.owner===i)}
   function openNpcQuest(i){
-   if(!can()||(i===4&&town===2))return;
+   if(!can())return;
    const info=VillageMissions.indicator(localRows(),i);
    stop();if(info)return board('',i,info.task.id);
    const [_,role,name,line,action,service]=localAt(i);
@@ -1519,7 +1525,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    let i=0;
    function render(){
     const [owner,title,line]=DumiDemove.epilogue[i],last=i===DumiDemove.epilogue.length-1;
-    body.innerHTML='<div class="questBreadcrumb"><span>MAIN STORY · COMPLETE</span><span>'+(i+1)+' / '+DumiDemove.epilogue.length+'</span></div><div class="story"><img src="'+npcArt(owner)+'" alt=""><div><small>'+localAt(owner)[1]+'</small> <b>'+localAt(owner)[2]+'</b><p>'+line+'</p></div></div><div class="objective"><div class="line"><b>'+title+'</b></div>'+(last?'<p>8개 챕터 · 164개 모험 · 82개 메인 퀘스트 완료</p><small>숲의 수호자들과 함께 새로운 모험을 계속할 수 있어요.</small>':'')+'<small data-ending-status></small></div><footer><button class="primary" data-next>'+(last?'새로운 하루 시작하기':'다음 이야기')+'</button></footer>';
+    body.innerHTML='<div class="questBreadcrumb"><span>MAIN STORY · COMPLETE</span><span>'+(i+1)+' / '+DumiDemove.epilogue.length+'</span></div><div class="story"><img src="'+npcArt(owner,0)+'" alt=""><div><small>'+localAt(owner,0)[1]+'</small> <b>'+localAt(owner,0)[2]+'</b><p>'+line+'</p></div></div><div class="objective"><div class="line"><b>'+title+'</b></div>'+(last?'<p>8개 챕터 · 164개 모험 · 82개 메인 퀘스트 완료</p><small>숲의 수호자들과 함께 새로운 모험을 계속할 수 있어요.</small>':'')+'<small data-ending-status></small></div><footer><button class="primary" data-next>'+(last?'새로운 하루 시작하기':'다음 이야기')+'</button></footer>';
     body.querySelector('[data-next]').onclick=()=>{if(!talk.open)return;if(!last){i++;render();return}if(window.DumiSave?.isBusy()||!DumiDemove.finishEnding(records,gameStorage)){body.querySelector('[data-ending-status]').textContent='저장 중이거나 저장하지 못했어요. 다시 시도해 주세요.';return}talk.close();mark()};
     talk.scrollTop=0;
    }
@@ -1578,7 +1584,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    // NPCs stand on the street, directly below some facility signs.
    if(Math.abs(y)<=.04){
     let closest=-1,range=.035;
-    locals.forEach(([u],i)=>{if(i===4&&town===2)return;const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
+    locals.forEach(([u],i)=>{const delta=Math.abs(x-u);if(delta<range){closest=i;range=delta}});
     if(closest>=0){
      const npc=scene.querySelector('.local[data-job="'+closest+'"]');
      if(npc){npc.click();return}
