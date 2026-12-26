@@ -2,7 +2,45 @@
 (function(root){
 'use strict';
 const KEYS=['dumi-adventure-records-v1','dumi-drops-best','dumi-clear-best'];
-const sessionStorageFallback=new Map();let persistent=null;try{persistent=root.localStorage}catch{};const storage={getItem(k){if(sessionStorageFallback.has(k))return sessionStorageFallback.get(k);try{return persistent?.getItem(k)??null}catch{return null}},setItem(k,v){v=String(v);try{if(persistent){persistent.setItem(k,v);sessionStorageFallback.delete(k);return}}catch{}sessionStorageFallback.set(k,v)}};
+const memory=new Map(),guestRecovery='dumi-guest-tab-backup-v1';
+let persistent=null,guestStorage='local';
+try{persistent=root.localStorage}catch{}
+function readLocal(k){try{return persistent?.getItem(k)??null}catch{return null}}
+function recoverGuest(){
+ // Use a tab backup only if the underlying save hasn't changed in another tab.
+ try{
+  const raw=root.sessionStorage.getItem(guestRecovery);
+  if(!raw)return;
+  const copy=JSON.parse(raw);
+  if(copy.base!==readLocal(KEYS[0])||typeof copy.value!=='string'||JSON.parse(copy.value)?.version!==1)return;
+  memory.set(KEYS[0],copy.value);guestStorage='tab'
+ }catch{}
+}
+recoverGuest();
+const storage={
+ getItem(k){return memory.has(k)?memory.get(k):readLocal(k)},
+ setItem(k,v){
+  v=String(v);
+  try{
+   if(persistent){
+    persistent.setItem(k,v);
+    memory.delete(k);
+    if(k===KEYS[0]&&guestStorage!=='local'){
+     guestStorage='local';
+     try{root.sessionStorage.removeItem(guestRecovery)}catch{}
+    }
+    return
+   }
+  }catch{}
+  memory.set(k,v);
+  if(k!==KEYS[0])return;
+  guestStorage='memory';
+  try{
+   root.sessionStorage.setItem(guestRecovery,JSON.stringify({base:readLocal(k),value:v}));
+   guestStorage='tab'
+  }catch{}
+ }
+};
 const sdk='https://www.gstatic.com/firebasejs/13.5.1/';
 const config={apiKey:'AIzaSyBWh3gGr9uKs-ZW_BCHU0GPCYVLcCRIJh8',authDomain:'dumi-bddeb.firebaseapp.com',projectId:'dumi-bddeb',storageBucket:'dumi-bddeb.firebasestorage.app',messagingSenderId:'576110702205',appId:'1:576110702205:web:f2c6a3bd6a4a57527a4b14'};
 let auth,db,A,F,game,current=null,data={},revision=0,dirty=false,saveTimer,writing=null,blocked=false,working=false,initializing=null,signup=false,booting=true,recovery=false,rankSignature="",guestActive=false,exitAfterSignup=false;
@@ -50,7 +88,7 @@ function developerDungeonAccess(){
 function guestTrialUsed(){return false}
 function beginGuestTrial(){if(current)return true;guestActive=true;storage.setItem(TRIAL_KEY,'1');if(!storage.getItem(guestEventKey))trackGuest().catch(()=>{});return true}
 function guestTrialCard(){return ''}
-function guestEntry(){if(working||booting)return;exitAfterSignup=false;beginGuestTrial();close();header()}
+function guestEntry(){if(working||booting||current||!$('accountDialog').open)return;exitAfterSignup=false;beginGuestTrial();close();header()}
 function guestExit(){
  if(working||booting||current||!guestActive)return;
  if(!game?.canSwitch()){root.DumiDecision?.notice('모험을 마친 후 게임을 종료할 수 있어요.');return}
@@ -58,6 +96,7 @@ function guestExit(){
  const account=$('accountDialog');if(account.open)account.close();
  const d=document.createElement('dialog');d.id='guestExitDialog';d.setAttribute('aria-labelledby','guestExitTitle');
  d.innerHTML='<img src="assets/dumi/forest0.webp?v=leaf107" alt="" width="74" height="74"><h2 id="guestExitTitle">지금까지의 모험을<br>저장할까요?</h2><p>회원가입하면 레벨, BP, 수집한 몬스터와 모험 기록을 계정에 저장해 다른 기기에서도 이어갈 수 있어요.</p><p id="guestExitProgress" hidden></p><div class="guest-exit-actions"><button type="button" data-action="save">회원가입하고 저장하기</button><button type="button" data-action="play">계속 모험하기</button><button type="button" data-action="leave">계정에 저장하지 않고 나가기</button></div><small>가입하지 않아도 이 브라우저의 임시 기록은 유지됩니다.</small>';
+ if(guestStorage!=='local')d.querySelector('small').textContent=guestStorage==='tab'?'이 탭을 닫으면 임시 기록이 사라져요. 계정에 저장해 주세요.':'브라우저 저장 공간이 부족해요. 새로고침하거나 나가기 전에 계정에 저장해 주세요.';
  const summary=progressSummary(guest());if(summary){const p=d.querySelector('#guestExitProgress');p.textContent=summary;p.hidden=false}
  function finish(action){d.close();d.remove();if(action==='save'){exitAfterSignup=true;openGuestGate(true)}else if(action==='leave'){guestActive=false;exitAfterSignup=false;showEntrance();header()}}
  d.addEventListener('click',e=>{const action=e.target.closest('button')?.dataset.action;if(action)finish(action)});
@@ -71,7 +110,7 @@ function cache(){if(current)try{storage.setItem(cacheKey(current.uid),JSON.strin
 const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)&&!v.endsWith('@id.dumi-bddeb.invalid');
 const isLegacy=user=>user?.email?.endsWith('@id.dumi-bddeb.invalid');
 function nick(user){const n=user?.displayName||(isLegacy(user)?user.email.split('@')[0]:'');return /^[a-zA-Z0-9_]{3,20}$/.test(n)?n:'모험가'}
-function header(){if($('accountResolve'))$('accountResolve').hidden=!current||!blocked;const b=$('accountOpen');if(!b)return;b.textContent=current?nick(current):guestActive?'게스트':'로그인';if($('guestExitOpen'))$('guestExitOpen').hidden=!!current||!guestActive;b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';const status=$('accountStatus'),state=current?(blocked?'error':dirty?'saving':'saved'):'none',label=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):'';status.dataset.state=state;status.title=label;if(status.textContent!==label)status.textContent=label;document.dispatchEvent(new Event('dumi-auth-state'))}
+function header(){if($('accountResolve'))$('accountResolve').hidden=!current||!blocked;const b=$('accountOpen');if(!b)return;b.textContent=current?(blocked?'저장 확인':nick(current)):guestActive?'게스트':'로그인';b.classList.toggle('save-warning',!!current&&blocked);if($('guestExitOpen'))$('guestExitOpen').hidden=!!current||!guestActive;b.title=current?(blocked?'저장 확인 필요':dirty?'저장 중':'내 계정'):'듀미 계정';const status=$('accountStatus'),state=current?(blocked?'error':dirty?'saving':'saved'):'none',label=current?(blocked?'저장 확인 필요':dirty?'저장 중…':'저장 완료'):'';status.dataset.state=state;status.title=label;if(status.textContent!==label)status.textContent=label;document.dispatchEvent(new Event('dumi-auth-state'))}
 function notice(s){$('accountMessage').textContent=s}
 function setWorking(v){working=v;$('accountSubmit').disabled=v;$('accountClose').disabled=v;$('accountSignout').disabled=v;$('accountToggle').disabled=v;$('accountRecoverSubmit').disabled=v;$('accountLinkEmail').disabled=v;$('accountGuest').disabled=v;if($('accountGuestExit'))$('accountGuestExit').disabled=v;header()}
 function idEmail(id){return id.trim().toLowerCase()+'@id.dumi-bddeb.invalid'}
@@ -101,15 +140,64 @@ function showEntrance(){
 function render(){const logged=!!current;
  const entry=$('accountDialog').classList.contains('forest-entry'),preserving=signup&&(exitAfterSignup||(guestActive&&$('accountMigrate').checked))
 $('accountDialog').classList.toggle('account-signed-in',logged);const hint=$('accountTrialNotice');if(hint){hint.hidden=logged||recovery||!signup;hint.textContent=preserving?'현재 모험 기록을 새 계정에 함께 저장해요.':'회원가입하면 다른 기기에서도 모험을 이어갈 수 있어요.'}$('accountGuest').textContent=guestActive?'게스트로 계속하기':'게스트로 입장하기';$('accountGuestExit').hidden=logged||entry||!guestActive||signup||recovery;$('accountMigrate').disabled=exitAfterSignup;if(exitAfterSignup)$('accountMigrate').checked=true;$('accountForm').hidden=logged||recovery;$('accountRecovery').hidden=logged||!recovery;$('accountProfile').hidden=!logged;$('accountTitle').textContent=logged?'나의 듀미 계정':recovery?'계정 찾기':signup?(preserving?'모험 기록 저장':'회원가입'):entry?'로그인':'듀미 로그인';$('accountConfirmRow').hidden=!signup;$('accountEmailRow').hidden=!signup;$('accountEmail').required=signup;$('accountIdLabel').textContent=signup?'모험가 이름':'이메일 또는 기존 아이디';$('accountId').placeholder=signup?'영문·숫자·밑줄 3~20자':'가입 이메일 또는 기존 아이디';$('accountId').maxLength=signup?20:150;$('accountMigrateRow').hidden=!signup;$('accountConfirm').required=signup;$('accountPassword').autocomplete=signup?'new-password':'current-password';$('accountSubmit').textContent=signup?(preserving?'회원가입하고 저장하기':'회원가입'):'로그인';$('accountToggle').textContent=signup?'이미 계정이 있어요 · 로그인':'처음이에요 · 회원가입';if(logged){$('accountName').textContent=nick(current);$('accountLoginId').textContent=isLegacy(current)?'기존 아이디로 로그인 중':current.email;$('legacyEmailLink').hidden=!isLegacy(current);}checkAdmin();header()}
-function open(){exitAfterSignup=false;if(!game?.canSwitch()){DumiDecision.notice('모험을 마친 후 계정을 변경할 수 있어요.');return}signup=false;recovery=false;notice('');render();if(!$('accountDialog').open)$('accountDialog').showModal()}
+function open(){exitAfterSignup=false;if(!game?.canSwitch()){DumiDecision.notice('모험을 마친 후 계정을 변경할 수 있어요.');return}signup=false;recovery=false;notice(current&&blocked?displayError(Error('save-conflict')):'');render();if(!$('accountDialog').open)$('accountDialog').showModal()}
 function openGuestGate(create=false){if(current||!game?.canSwitch())return;signup=!!create;recovery=false;notice('');if(create)$('accountMigrate').checked=true;render();if(!$('accountDialog').open)$('accountDialog').showModal()}
 function close(){if(!working&&!booting)$('accountDialog').close()}
 function int(v,max=100000000){return Math.max(0,Math.min(max,Math.floor(Number(v)||0)))}
 function rankData(snapshot){let r;try{r=JSON.parse(snapshot[KEYS[0]]||'{}')}catch{r={}}if(!r||typeof r!=='object')r={};const a=int(r.hiddenChallenges?.abyss?.best,1000),j=int(r.hiddenChallenges?.journey?.best);return {name:nick(current),level:int(r.highest,1000),kills:int(r.bestKills),time:int(r.bestTime),clears:int(r.clears),collection:int(Object.keys(r.owned||{}).filter(k=>!k.startsWith('hidden-')).length,40),runs:int(r.totalRuns),...(a?{hiddenAbyss:a}:{}),...(j?{hiddenJourney:j}:{}),...Object.fromEntries(['machine','giant','liquid'].filter(k=>r.hiddenChallenges?.[k]?.best>0).map(k=>['hidden'+k[0].toUpperCase()+k.slice(1),int(r.hiddenChallenges[k].best,({machine:100000000,giant:1000,liquid:800})[k])]))}}
 async function publishRank(snapshot=data){if(!current||auth?.currentUser?.uid!==current.uid||!F?.setDoc)return;const uid=current.uid,row=rankData(snapshot);if(!row.runs&&!row.hiddenAbyss&&!row.hiddenJourney&&!row.hiddenMachine&&!row.hiddenGiant&&!row.hiddenLiquid)return;const sig=JSON.stringify(row);if(sig===rankSignature)return;try{await F.setDoc(F.doc(db,'leaderboard',uid),row)}catch(e){if(!String(e?.code).includes('permission-denied'))throw e;const {hiddenMachine,hiddenGiant,hiddenLiquid,...previous}=row;try{await F.setDoc(F.doc(db,'leaderboard',uid),previous,{merge:true})}catch{const {hiddenAbyss,hiddenJourney,...legacy}=previous;if(legacy.runs)await F.setDoc(F.doc(db,'leaderboard',uid),legacy,{merge:true})}throw e}if(current?.uid===uid)rankSignature=sig}
 async function rankings(metric='kills'){if(!current)return {guest:true};if(!['kills','time','clears','collection','level','hiddenAbyss','hiddenJourney','hiddenMachine','hiddenGiant','hiddenLiquid'].includes(metric))metric='kills';try{let publishError=false;await publishRank().catch(()=>{publishError=true});const q=F.query(F.collection(db,'leaderboard'),F.orderBy(metric,'desc'),F.limit(50));let result=await F.getDocs(q);return {publishError,rows:result.docs.map(doc=>{const a=doc.data();return {name:String(a.name||'모험가').slice(0,20),value:int(a[metric]),me:doc.id===current.uid}})}}catch(e){return {error:displayError(e)}}}
-function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flush().catch(()=>{}),850)}
-async function flush(){clearTimeout(saveTimer);if(writing)await writing;if(!current||!dirty)return;if(blocked)throw Error('save-conflict');const user=current;if(auth?.currentUser?.uid!==user.uid){blocked=true;cache();header();throw Error('not-signed-in')}const snapshot={...data},base=revision;writing=F.runTransaction(db,async tx=>{const ref=F.doc(db,'users',user.uid);const old=await tx.get(ref);const n=old.exists()?Number(old.data().revision)||0:0;if(n!==base)throw Error('save-conflict');tx.set(ref,{save:snapshot,revision:base+1,updatedAt:F.serverTimestamp()});return base+1}).then(n=>{if(current?.uid!==user.uid)return;revision=n;dirty=JSON.stringify(data)!==JSON.stringify(snapshot);cache();header();if(dirty)saveSoon();publishRank(snapshot).catch(()=>{})}).catch(e=>{if(current?.uid===user.uid){blocked=e?.message==='save-conflict'||/permission-denied|unauthenticated/.test(String(e?.code||''));cache();header();notice(displayError(e))}throw e}).finally(()=>{writing=null});await writing}
+let retryDelay=0;
+function saveSoon(delay=850){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>flush().catch(()=>{}),delay)
+}
+function flagConflict(){
+ blocked=true;clearTimeout(saveTimer);header();
+ notice(displayError(Error('save-conflict')))
+}
+function currentSave(raw){
+ const snapshot=clean(raw);
+ // Never turn an unreadable existing record into a new level-one character.
+ try{if(JSON.parse(snapshot[KEYS[0]])?.version!==1)throw Error()}
+ catch{throw Error('server-missing')}
+ return snapshot
+}
+async function flush(){
+ clearTimeout(saveTimer);
+ // A timer and a reward claim can both be waiting on the same pending write.
+ while(writing)await writing;
+ if(!current||!dirty)return;
+ if(blocked)throw Error('save-conflict');
+ const user=current;
+ if(auth?.currentUser?.uid!==user.uid){blocked=true;cache();header();throw Error('not-signed-in')}
+ const snapshot={...data},base=revision;
+ writing=F.runTransaction(db,async tx=>{
+  const ref=F.doc(db,'users',user.uid),old=await tx.get(ref);
+  const n=old.exists()?Number(old.data().revision)||0:0;
+  if(n!==base)throw Error('save-conflict');
+  tx.set(ref,{save:snapshot,revision:base+1,updatedAt:F.serverTimestamp()});
+  return base+1
+ }).then(n=>{
+  if(current!==user)return;
+  revision=n;retryDelay=0;
+  dirty=JSON.stringify(data)!==JSON.stringify(snapshot);
+  cache();header();
+  if(dirty)saveSoon();
+  publishRank(snapshot).catch(()=>{})
+ }).catch(e=>{
+  if(current===user){
+   blocked=e?.message==='save-conflict'||/permission-denied|unauthenticated/.test(String(e?.code||''));
+   cache();header();notice(displayError(e));
+   if(!blocked&&dirty&&/unavailable|network|deadline-exceeded|aborted/.test(String(e?.code||''))){
+    retryDelay=Math.min(30000,retryDelay?retryDelay*2:1500);
+    saveSoon(retryDelay)
+   }
+  }
+  throw e
+ }).finally(()=>{writing=null});
+ await writing
+}
 // Best-effort registration index. Failure never blocks account login or game saves.
 async function writeAccountStats(user){
  if(!user||auth?.currentUser?.uid!==user.uid)return;
@@ -136,13 +224,15 @@ function progressSummary(save){
  try{
   const r=JSON.parse(save?.[KEYS[0]]);
   if(r?.version!==1)return '';
-  return (Number(r.bp)||0).toLocaleString('ko-KR')+' BP · '+(Number(r.clearedStages)||0)+'단계 완료'
+  const level=root.DumiRecords.journey(r).level;
+  const completed=new Set(Object.keys(r.demoveTimes||{}).filter(k=>r.demoveTimes[k]>0).map(k=>k.split('-').slice(0,2).join('-'))).size;
+  return 'Lv.'+level+' · '+(Number(r.bp)||0).toLocaleString('ko-KR')+' BP · '+(completed?completed+'개 맵 완료':root.DumiRecords.clearedCount(r)+'개 지역 완료')
  }catch{return ''}
 }
 async function chooseCloud(user,old,remote,ref){
  for(;;){
-  const cloud=remote.data(),save=clean(cloud?.save);
-  if(!progressSummary(save)||!(cloud.revision>old.revision))throw Error('server-missing');
+  const cloud=remote.data(),save=currentSave(cloud?.save);
+  if(!(cloud.revision>old.revision))throw Error('server-missing');
   const stamp=cloud.updatedAt?.toDate?.();
   const yes=await root.DumiDecision.ask({
    subject:'계정 기록 선택',title:'다른 기기의 최신 기록으로 이어갈까요?',
@@ -154,7 +244,7 @@ async function chooseCloud(user,old,remote,ref){
   if(!yes)throw Error('keep-local');
   if(auth.currentUser?.uid!==user.uid||!game.canSwitch())throw Error('game-running');
   remote=await F.getDocFromServer(ref);
-  if(remote.data()?.revision===cloud.revision){
+  if(remote.data()?.revision===cloud.revision&&remote.data()?.save?.[KEYS[0]]===save[KEYS[0]]){
    if(JSON.stringify(cached(user.uid))!==JSON.stringify(old))throw Error('save-conflict');
    const key=cacheKey(user.uid)+':backup:'+old.revision+':'+Date.now(),raw=JSON.stringify(old);
    try{persistent.setItem(key,raw);if(persistent.getItem(key)!==raw)throw Error()}catch{throw Error('backup-failed')}
@@ -164,26 +254,42 @@ async function chooseCloud(user,old,remote,ref){
 }
 async function loadUser(user,copyGuest=false,welcome=false){
  const ref=F.doc(db,'users',user.uid),old=cached(user.uid);
- let pending=!!old?.dirty,remote=pending?await F.getDocFromServer(ref):await F.getDoc(ref);
- if(pending&&old.revision!==(Number(remote.data()?.revision)||0)){
+ let pending=!!old?.dirty;
+ let remote=await F.getDocFromServer(ref);
+ const remoteRevision=Number(remote.data()?.revision)||0;
+ if(old?.revision>remoteRevision)throw Error('server-missing');
+ if(pending&&old.revision!==remoteRevision){
   remote=await chooseCloud(user,old,remote,ref);
   pending=false
  }
  if(auth.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  const base=Number(remote.data()?.revision)||0;
- let next=pending?clean(old.data):remote.exists()?clean(remote.data().save):copyGuest?guest():{};
+ const remoteSave=remote.data()?.save;
+ const emptyAccount=remote.exists()&&remoteSave&&typeof remoteSave==='object'&&!Array.isArray(remoteSave)&&Object.keys(remoteSave).length===0;
+ const cloud=remote.exists()&&!emptyAccount?currentSave(remoteSave):null;
+ let next=pending?currentSave(old.data):cloud??(copyGuest?guest():{});
+ if(!cloud&&!pending&&(!welcome||remote.exists())){
+  // A newly authenticated account with no game document needs a valid initial save.
+  if(old?.data?.[KEYS[0]])throw Error('server-missing');
+  next[KEYS[0]]=JSON.stringify(root.DumiRecords.read({getItem:()=>null}))
+ }
  if(welcome&&!remote.exists()){const k=KEYS[0],r=root.DumiRecords.read({getItem:key=>next[key]??null});if(copyGuest){r.onlineSeconds=0;r.onlineClaims=0;r.onlineClaimDate="";r.onlineDay=root.DumiRecords.dailyKey()}root.DumiProgress.welcome(r);if(root.DumiRecords.journey(r).level===1&&r.firstForestQuest==null)r.firstForestQuest="active";next[k]=JSON.stringify(r)}
  const developerAccess=await isDungeonTester(user);
  if(auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
  if(!game?.canSwitch())throw Error('game-running');
+ if(JSON.stringify(cached(user.uid))!==JSON.stringify(old))throw Error('save-conflict');
+ clearTimeout(saveTimer);retryDelay=0;
  dungeonTesterUid=developerAccess?user.uid:null;dungeonTesterEmail=developerAccess?normalizedEmail(user):null;
- current=user;rankSignature="";data=next;revision=base;dirty=restoreSkillTrial10(next,developerAccess&&remote.exists())||!remote.exists()||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
+ current=user;rankSignature="";data=next;revision=base;dirty=restoreSkillTrial10(next,developerAccess&&remote.exists())||!remote.exists()||emptyAccount||pending;blocked=false;cache();game.refresh();header();if(dirty)await flush();else publishRank().catch(()=>{});writeAccountStats(user).catch(()=>{})
 }
-function guestScope(){if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;dungeonTesterUid=null;dungeonTesterEmail=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
+function guestScope(){clearTimeout(saveTimer);retryDelay=0;if($('accountAdmin'))$('accountAdmin').hidden=true;current=null;dungeonTesterUid=null;dungeonTesterEmail=null;rankSignature="";data={};revision=0;dirty=false;blocked=false;game?.refresh();header()}
 async function initialize(){
  if(initializing)return initializing;
  initializing=(async()=>{const [app,authSdk,fireSdk]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-firestore.js')]);A=authSdk;F=fireSdk;const instance=app.initializeApp(config);auth=A.getAuth(instance);auth.languageCode='ko';db=F.getFirestore(instance);await A.setPersistence(auth,A.browserLocalPersistence);
- await new Promise(resolve=>{let first=true;A.onAuthStateChanged(auth,async user=>{if(!first){if(working)return;if(user?.uid!==current?.uid){if(!game.canSwitch()){blocked=true;cache();header();return}try{if(user){await loadUser(user);if($('accountDialog').classList.contains('forest-entry'))$('accountDialog').close()}else{guestScope();showEntrance()}}catch(e){if(current)guestScope();notice(displayError(e))}}return}first=false;const wasWorking=working;try{if(user){setWorking(true);await loadUser(user);if($('accountDialog').classList.contains('forest-entry'))$('accountDialog').close()}}catch(e){if(current){guestScope()}await A.signOut(auth).catch(()=>{});if(game.canSwitch()){signup=false;render();if(!$('accountDialog').open)$('accountDialog').showModal();notice(displayError(e))}}finally{setWorking(wasWorking);resolve()}})});return true})().catch(e=>{initializing=null;notice('Firebase 연결을 확인해 주세요.');throw e});
+ await new Promise(resolve=>{let first=true;A.onAuthStateChanged(auth,async user=>{if(!first){if(working)return;if(user?.uid!==current?.uid){if(!game.canSwitch()){blocked=true;cache();header();return}try{if(user){await loadUser(user);if($('accountDialog').classList.contains('forest-entry'))$('accountDialog').close()}else{guestScope();showEntrance()}}catch(e){if(current)guestScope();notice(displayError(e))}}return}first=false;
+ // A late SDK callback must not replace a guest who already entered after the boot timeout.
+ if(guestActive&&!current&&!working){resolve();return}
+ const wasWorking=working;try{if(user){setWorking(true);await loadUser(user);if($('accountDialog').classList.contains('forest-entry'))$('accountDialog').close()}}catch(e){if(current){guestScope()}await A.signOut(auth).catch(()=>{});if(game.canSwitch()){showEntrance();notice(displayError(e))}}finally{setWorking(wasWorking);resolve()}})});return true})().catch(e=>{initializing=null;notice('Firebase 연결을 확인해 주세요.');throw e});
  return initializing
 }
 function signupFeedback(done=false){
@@ -208,6 +314,7 @@ let dailyClaimBusy=false;
 async function claimDailyReward(kind="daily"){
  if(dailyClaimBusy||booting||working)return {ok:false,reason:'busy'};
  dailyClaimBusy=true;
+ const owner=current;
  try{
   const R=root.DumiRecords, key=KEYS[0], duel=kind==='duel-entry', challenge=kind.startsWith('challenge:')?kind.slice(10):null, progress=kind.startsWith('progress:')?kind.slice(9):null, claimReward=duel?R.reserveDuelRaid:progress?r=>root.DumiProgress.claim(r,progress):challenge?r=>root.DumiChallenge.enter(r,challenge):kind==="online"?R.claimOnline:R.claimDaily, available=duel?r=>R.duelRaidStatus(r).available:progress?r=>root.DumiProgress.available(r,progress):challenge?r=>root.DumiChallenge.quota(r,challenge).left>0:kind==="online"?R.onlineAvailable:R.dailyAvailable;
   if(!isSignedIn()){
@@ -217,18 +324,25 @@ async function claimDailyReward(kind="daily"){
   }
   if(blocked)throw Error('save-conflict');
   const user=current;await flush();if(current?.uid!==user.uid||auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
+  const base=revision,original=data[key];
   const result=await F.runTransaction(db,async tx=>{
-   const ref=F.doc(db,'users',user.uid),snap=await tx.get(ref),remote=snap.exists()?snap.data():{},n=Number(remote.revision)||0,copy=clean(remote.save),r=R.read({getItem:k=>copy[k]??null});
+   const ref=F.doc(db,'users',user.uid),snap=await tx.get(ref),remote=snap.exists()?snap.data():{},n=Number(remote.revision)||0;
+   // Check the version even when a different device has already claimed the gift.
+   if(n!==base)throw Error('save-conflict');
+   const copy=currentSave(remote.save),r=R.read({getItem:k=>copy[k]??null});
    if(!available(r))return {ok:false,reason:'claimed',record:r,snapshot:copy,revision:n};
-   if(n!==revision)throw Error('save-conflict');
    const entry=claimReward(r);if(!entry)throw Error('already-claimed');
    copy[key]=JSON.stringify(r);tx.set(ref,{save:copy,revision:n+1,updatedAt:F.serverTimestamp()});
    return {ok:true,record:r,snapshot:copy,revision:n+1,entry};
   });
-  if(current?.uid!==user.uid)throw Error('not-signed-in');
+  if(current!==user||auth?.currentUser?.uid!==user.uid)throw Error('not-signed-in');
+  if(revision!==base||data[key]!==original)throw Error('save-conflict');
   data=result.snapshot;revision=result.revision;dirty=false;cache();header();return result;
- }catch(e){return {ok:false,reason:e?.message==='save-conflict'?'conflict':'save'}}finally{dailyClaimBusy=false}
+ }catch(e){
+  if(e?.message==='save-conflict'){if(current===owner)flagConflict();return {ok:false,reason:'conflict'}}
+  return {ok:false,reason:'save'}
+ }finally{dailyClaimBusy=false}
 }
-root.DumiSave={isSignedIn,developerDungeonAccess,hasEntered:()=>!!current||guestActive,isRestoring:()=>booting||!!auth?.currentUser&&!current,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveDuelRaid:()=>claimDailyReward("duel-entry"),reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=guestEntry;$('guestExitOpen').onclick=guestExit;$('accountGuestExit').onclick=guestExit;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(!signup)exitAfterSignup=false;if(signup&&guestActive)$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountMigrate').onchange=render;$('accountSignout').onclick=logout;$('accountResolve').onclick=reconnect;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='/admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working||$('accountDialog').classList.contains('forest-entry'))e.preventDefault()});$('accountDialog').addEventListener('close',()=>{if(!$('accountDialog').open)$('accountDialog').classList.remove('forest-entry')});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;if(!current)showEntrance();const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return !!root.DumiRecords?.rewardPending()||booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open||$('guestExitDialog')?.open},rankings,openAccount:open};
+root.DumiSave={isSignedIn,developerDungeonAccess,hasEntered:()=>!!current||guestActive,isRestoring:()=>booting||!!auth?.currentUser&&!current&&!guestActive,guestTrialUsed,beginGuestTrial,guestTrialCard,openGuestGate,claimDailyReward,reserveDuelRaid:()=>claimDailyReward("duel-entry"),reserveChallenge:k=>claimDailyReward("challenge:"+k),claimOnlineReward:()=>claimDailyReward("online"),getItem(k){return current?(data[k]??null):storage.getItem(k)},setItem(k,v){if(!KEYS.includes(k)||!current){storage.setItem(k,v);return}if(data[k]===String(v))return;data[k]=String(v);dirty=true;cache();header();if(!blocked)saveSoon()},attach(hooks){game=hooks;$('accountOpen').onclick=open;$('accountGuest').onclick=guestEntry;$('guestExitOpen').onclick=guestExit;$('accountGuestExit').onclick=guestExit;$('accountRecoveryOpen').onclick=()=>{recovery=true;notice('');render()};$('accountRecoveryBack').onclick=()=>{recovery=false;signup=false;notice('');render()};$('accountRecovery').onsubmit=recover;$('accountLinkEmail').onclick=linkEmail;$('accountClose').onclick=close;$('accountToggle').onclick=()=>{signup=!signup;if(!signup)exitAfterSignup=false;if(signup&&guestActive)$('accountMigrate').checked=true;recovery=false;notice('');render()};$('accountForm').onsubmit=submit;$('accountMigrate').onchange=render;$('accountSignout').onclick=logout;$('accountResolve').onclick=reconnect;$('accountAdmin').onclick=async()=>{if(!current||working||!game?.canSwitch())return;setWorking(true);try{await flush();location.href='/admin.html'}catch(e){notice(displayError(e))}finally{setWorking(false)}};$('accountDialog').addEventListener('cancel',e=>{if(working||$('accountDialog').classList.contains('forest-entry'))e.preventDefault()});$('accountDialog').addEventListener('close',()=>{if(!$('accountDialog').open)$('accountDialog').classList.remove('forest-entry')});const minimum=new Promise(r=>setTimeout(r,1550));const connection=initialize().catch(()=>{});Promise.all([minimum,Promise.race([connection,new Promise(r=>setTimeout(r,4500))])]).then(()=>{booting=false;if(!current&&!root.DumiDecision?.active)showEntrance();const splash=$('bootSplash');if(splash)splash.hidden=true;document.dispatchEvent(new Event('dumi-auth-state'))});},isBusy(){return !!root.DumiRecords?.rewardPending()||booting||working||dailyClaimBusy||$('accountDialog')?.open||$('signupFeedback')?.open||$('guestExitDialog')?.open},rankings,openAccount:open};
 })(window);
 

@@ -1497,7 +1497,9 @@ function askAdventureExit(){
  if(!runOpen)return
  if(abyssRun?.kind==='duel'){if(mode==='running')show('paused');if(mode==='paused')duelPause(true);return}
  if(mode==='forest-run'){
-  const field=document.querySelector('dialog[open] iframe')?.contentWindow
+  const dialog=document.querySelector('dialog[open].forest-session')
+  if(dialog?.cancelEntry?.())return
+  const field=dialog?.querySelector('iframe')?.contentWindow
   if(field?.leave){field.leave();return}
   return
  }
@@ -1574,10 +1576,29 @@ function launchForest(practiceKind='',preview=false){
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
+ dlg.classList.add('forest-session');
+ dlg.cancelEntry=()=>{if(fieldReady||done)return false;settle(false);return true};
  const cover=document.createElement('div');cover.className='forest-entry-cover';
- function showEntry(message,failed=false){if(done)return;cover.getAnimations?.().forEach(a=>a.cancel());cover.hidden=false;cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>던전으로 돌아가기</button></div></div>';cover.querySelector('strong').textContent=message;cover.querySelector('[data-retry]').hidden=!failed;cover.querySelector('[data-retry]').onclick=()=>loadFrame(true);cover.querySelector('[data-leave]').onclick=()=>settle(false);}
+ cover.innerHTML='<div><span class="entry-orb" aria-hidden="true"></span><strong role="status"></strong><div class="entry-actions"><button type="button" data-retry>다시 시도</button><button type="button" data-leave>마을로 돌아가기</button></div></div>';
+ const retryButton=cover.querySelector('[data-retry]');
+ retryButton.onclick=()=>{if(!retryButton.disabled&&!retryButton.hidden)loadFrame(true)};
+ cover.querySelector('[data-leave]').onclick=()=>{if(!fieldReady)settle(false)};
+ function showEntry(message,failed=false){
+  if(done)return;
+  cover.getAnimations?.().forEach(a=>a.cancel());cover.hidden=false;
+  cover.querySelector('strong').textContent=message;
+  cover.querySelector('.entry-orb').hidden=failed;
+  retryButton.hidden=retryButton.disabled=!failed;
+  if(failed)retryButton.focus({preventScroll:true});
+ }
  function clearLoadWatch(){clearTimeout(loadTimer);clearInterval(fieldPoll)}
- function failedEntry(message){if(done||fieldReady)return;clearLoadWatch();showEntry(message,true)}
+ function failedEntry(message){
+  if(done||fieldReady||!frame.isConnected)return;
+  clearLoadWatch();
+  // A timed-out frame must not start playing behind the recovery screen.
+  frame.remove();
+  showEntry(message,true);
+ }
  function loadFrame(retry=false){
   if(done||fieldReady)return;
   clearLoadWatch();loaded=false;mismatchPending=false;attempt++;
@@ -1669,15 +1690,15 @@ function launchForest(practiceKind='',preview=false){
    failedEntry('전투 화면을 불러오지 못했어요. 다시 시도해 주세요.');
   },10000);
  }
- function markLoaded(ready=false,failed=false){
+ function markLoaded(ready=false){
   if(done||fieldReady)return;
   const wasLoaded=loaded;loaded=true;if(!wasLoaded&&!cover.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&cover.animate){const fade=cover.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});fade.onfinish=()=>{cover.hidden=true;fade.cancel()}}else if(!wasLoaded)cover.hidden=true;
-  if(ready||failed){clearLoadWatch();fieldReady=ready;if(ready&&!touchFrame){try{frame.focus({preventScroll:true})}catch{}}return}
+  if(ready){clearLoadWatch();fieldReady=true;if(!touchFrame){try{frame.focus({preventScroll:true})}catch{}}return}
   if(!wasLoaded){clearTimeout(loadTimer);loadTimer=setTimeout(()=>failedEntry('전투 준비 시간이 길어지고 있어요. 다시 시도해 주세요.'),28000)}
  }
  function settle(end){
-  if(done)return
-  let r;try{r=frame.contentWindow?.forestResult?.()}catch{}
+  if(done||(end&&!fieldReady))return
+  let r;if(fieldReady)try{r=frame.contentWindow?.forestResult?.()}catch{}
   if(end&&!practice&&(!r||(!r.won&&r.hp>0)))return
   done=true;clearLoadWatch();game.classList.remove('forest-battle-active');window.removeEventListener('message',receive)
   window.DumiBag?.close();clearInput()
@@ -1708,7 +1729,8 @@ function launchForest(practiceKind='',preview=false){
    frame.contentWindow.showAdventureClear(true)
    setTimeout(()=>{if(dlg.open)window.DumiAudio?.play('lose')},420)
   }else dismiss()
-  if(practice){runOpen=false;state=initial();queueMicrotask(()=>{if(!runOpen)releaseAdventure()});show('ready');return}
+  // Leaving during setup never counts as an attempt or grants any loot.
+  if(!fieldReady||practice){runOpen=false;state=initial();queueMicrotask(()=>{if(!runOpen)releaseAdventure()});show('ready');return}
   if(free){recordRun('abandoned');show('ready');return}
   if(r){if(Number.isSafeInteger(r.bp)&&r.bp>=0&&r.bp<=r.kills*DumiRecords.enemyBPRange(forestId,8,state.difficulty)[1]+clearBP)state.forestLootBP=r.bp;state.time=elapsed=r.time;state.kills=r.kills;state.count=r.count;state.hp=r.hp}
   if(r)window.DumiImpact.settle(records,state,r.impactLoot||{});
@@ -1724,7 +1746,7 @@ function launchForest(practiceKind='',preview=false){
   show('cleared')
  }
  function receive(e){
-  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
+  if(done||!frame.isConnected||e.source!==frame.contentWindow||e.origin!==location.origin)return
   // Only compatible side-view clients may join this exact selected dungeon.
   if(['forest-shell','forest-boot','forest-ready','forest-load-error'].includes(e.data)){
    let compatible=false;try{compatible=compatibleForestFrame(e.source,forestId)}catch{}
@@ -1738,14 +1760,14 @@ function launchForest(practiceKind='',preview=false){
    }
   }
   if(e.data==='forest-shell'||e.data==='forest-boot')markLoaded();
-  if(e.data==='forest-load-error')markLoaded(false,true);
+  if(e.data==='forest-load-error')failedEntry('전투 화면을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
   if(e.data==='forest-ready')markLoaded(true);
   if(e.data==='forest-retry')loadFrame(true);
   if(e.data==='forest-end')settle(true)
   if(e.data==='forest-preview-close')settle(false)
  }
  window.addEventListener('message',receive)
- dlg.oncancel=e=>{e.preventDefault();if(!loaded)settle(false);else askAdventureExit()}
+ dlg.oncancel=e=>{e.preventDefault();askAdventureExit()}
  // Keep the embedded battle outside Safari's modal top layer on touch devices.
  dlg.append(cover);document.body.append(dlg);game.classList.add('forest-battle-active');
  loadFrame();
