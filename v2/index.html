@@ -204,8 +204,54 @@ html.duel-field body,html.duel-field body *{font-family:Pretendard,system-ui,"Ap
 @media(max-width:700px) and (min-height:511px){#chief{width:86%}}
 @media(max-height:510px) and (max-width:740px){#chief{width:36%}}
 </style>
-<div id="chief" hidden><div id="bossIntro" role="status" hidden><small></small><div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
-<div id="vitals"><div class="meter" id="health"><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
+<style>
+/* Field HUD: keep all visual layers clear of the two-thumb controls. */
+#health .lost{position:absolute;inset:0;background:#ffce81;transform-origin:left;transition:transform .34s .09s}
+#vitals .meter span{font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071d1e,0 0 4px #14231e;position:relative;z-index:1}
+#vitals #health i{background:linear-gradient(#ffc09b,#ee6554 32%,#ba2e3b 76%,#f76052)}
+#vitals #mana i{background:linear-gradient(#a4f8ff,#40aedb 32%,#2465a9 76%,#4ac0ed)}
+#vitals .meter i{box-shadow:inset -2px 0 #fff4c1}
+#vitals #health.wounded{outline:2px solid #ffb178;box-shadow:0 0 10px #ff6737}
+#fieldChain{display:block;position:absolute;left:0;top:calc(100% + 6px);font:800 14px/1.4 Pretendard,system-ui,sans-serif;white-space:nowrap;color:#ffedb4;pointer-events:none;background:linear-gradient(100deg,#123c33f5 65%,#143931aa);border:1px solid #efd397;padding:3px 10px 5px;border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums}
+#fieldChain[hidden]{display:none}
+#fieldChain:after,.auto-skills button:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#92f4ce;transform-origin:left;transform:scaleX(var(--progress,0));pointer-events:none}
+#fieldChain.gold{color:#fff3ae;background:#533620eb}
+#fieldChain.gold:after{background:#ffce60}
+#mobileAuto .auto-skills button{position:relative;overflow:hidden}
+#mobileAuto .auto-skills button[aria-pressed=false]:after{display:none}
+#chief header{font-variant-numeric:tabular-nums}
+#chief header b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#chief header strong{flex:none;white-space:nowrap}
+#chief.telegraph #bossIntro:not([hidden]){padding:3px 0;max-width:min(94vw,440px)}
+#chief.telegraph #bossIntro canvas{width:46px;height:46px}
+#chief.telegraph #bossIntro .guardianName{font-size:19px}
+#chief.telegraph strong{color:#ffda95}
+#chief.telegraph .charge{background:linear-gradient(90deg,#ff8053,#ffe296);box-shadow:0 0 5px #ffb352}
+#chief .charge{height:4px;border-radius:4px}
+#chief.counter .charge{background:#8affd6}
+#chief #bossIntro:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;padding:8px 0;background:linear-gradient(90deg,transparent,#10392bec 23% 77%,transparent);animation:fieldEntrance 1.75s both}
+#chief.final #bossIntro:not([hidden]){background:linear-gradient(90deg,transparent,#392239ed 23% 77%,transparent)}
+#chief #bossIntro canvas{width:clamp(54px,10vmin,88px);height:clamp(54px,10vmin,88px);object-fit:contain;filter:drop-shadow(0 3px 4px #001e1a99)}
+#chief #bossIntro small{gap:6px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
+#chief #bossIntro small:before,#chief #bossIntro small:after{width:16px;flex:none}
+#chief #bossIntro div{font-size:clamp(20px,4vmin,34px);text-align:center;line-height:1.12;word-break:keep-all}
+#chief #bossIntro .arrivalText{transform:none;position:static;display:block;background:none;margin:0;padding:0;width:auto;height:auto;max-width:65%;border:0;box-shadow:none}
+@keyframes fieldEntrance{0%{opacity:0;clip-path:inset(0 47%)}18%,72%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0)}}
+@media(orientation:portrait) and (max-width:760px){
+ body:has(#chief:not([hidden])) #fieldChain{display:none}
+ body.mobile-battle>#chief{top:calc(max(8px,env(safe-area-inset-top)) + 82px)}
+}
+@media(max-height:510px){
+ #chief #bossIntro:not([hidden]){padding:3px 0;top:calc(100% + 29px);width:min(96vw,390px)}
+ #fieldChain{font-size:12px;padding:2px 7px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ #chief #bossIntro:not([hidden]){animation:none}
+ #health .lost{transition:none}
+}
+</style>
+<div id="chief" hidden><div id="bossIntro" role="status" hidden><canvas width="200" height="180" aria-hidden="true"></canvas><div class="arrivalText"><small></small><div class="guardianName"></div></div></div><div role="status" id="routeHint" hidden></div><header><em></em><b></b><strong></strong></header><div class="meter"><div class="trail"></div><i></i><span></span></div><div class="charge"></div></div>
+<div id="vitals"><div class="meter" id="health"><div class="lost"></div><i></i><span></span></div><div class="meter" id="mana"><i></i><span></span></div></div>
 <aside><button id="fieldBagBtn" hidden>보관함 I</button><button type="button" id="battleMusic" hidden aria-label="게임 소리 끄기" aria-pressed="true"><span aria-hidden="true">♪</span><b>ON</b></button><button id="exit">나가기</button></aside>
 <div id="guide"><span><kbd>← →</kbd> 이동</span><span><kbd>↑ / Z</kbd> 점프</span><span><kbd>↓+Space</kbd> 아래층</span><span><kbd>Space</kbd> 이단 점프</span><span><kbd>D</kbd> 공격</span><span><kbd>F</kbd> 보스 궁극기</span><span><kbd>E</kbd> 회복</span><span><kbd>→→</kbd> 전진 공격</span><span><kbd>Shift</kbd> 돌진</span><span><kbd>S</kbd> 내려찍기</span><span><kbd>I</kbd> 보관함</span></div>
 <div id="skills"><button data-k="KeyD"><b>D</b><em></em></button><button data-k="KeyF"><b>F</b><em></em></button><button data-k="KeyE"><b>E</b><em></em></button><button type="button" id="huntDesktop" aria-pressed="false" aria-label="자동 사냥 꺼짐">자동 사냥 <span class="auto-state">OFF</span></button><button id="mendAuto" title="HP 50% 이하에서 E 회복 자동 사용">회복 AUTO</button></div><footer><div><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button> <button data-k="ArrowDown">↓</button></div><div><button data-k="ShiftLeft">돌진</button> <button data-k="KeyS">내려찍기</button>  <button data-k="Space">점프</button></div></footer>
@@ -1073,6 +1119,22 @@ function leave(){
 $('#back').onclick=$('#exit').onclick=leave;$('#again').onclick=()=>location.reload()
 
 const sparks=[]
+const chainBadge=document.createElement('output')
+chainBadge.id='fieldChain';chainBadge.hidden=true;chainBadge.setAttribute('aria-live','off')
+locationBar.parentElement.append(chainBadge)
+const healthTrail=$('#health .lost'),healthBar=$('#health')
+let lastContact=-Infinity,chainHits=0
+const chainWindow=1.65
+function paintChain(){
+ const left=1-(t-lastContact)/chainWindow
+ const visible=chainHits>=2&&left>0&&p.hp>0&&!hiddenScene
+ if(chainBadge.hidden===visible)chainBadge.hidden=!visible
+ if(!visible)return
+ const label=chainHits+' 연속 타격'
+ if(chainBadge.textContent!==label)chainBadge.textContent=label
+ chainBadge.classList.toggle('gold',chainHits>=10)
+ chainBadge.style.setProperty('--progress',reduced?1:left.toFixed(2))
+}
 const quakeBtn=$('[data-k="KeyS"]')
 const maxMP=stat('mp',100000)||100
 let mp=maxMP
@@ -1155,7 +1217,16 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  const resolved=endless?Math.min(cap,raw,mult*Math.floor(e.max*.65)):signature&&!visit?Math.min(cap,raw):raw
  const limit=e.hp
  const damage=Math.min(limit,resolved)
- pulse(e.x,e.y-45-(e.lift||0),35,'#fff5a9','hit')
+ if(damage>0){
+  const side=Math.sign(e.x-p.x)||p.dir||1
+  const width=e.visit?visitorWidth(e.visit):displayWidth(e.i)
+  chainHits=t-lastContact<=chainWindow?chainHits+1:1
+  lastContact=t
+  const heavy=critical||damage===limit
+  const guarded=e.guard>t
+  e.recoil=side*(guarded?1:heavy?8:4)*(e.i>=5?.46:1)
+  sparks.push({x:e.x-side*width*.15,y:e.y-(e.lift||0)-Math.min(115,width*.47),r:heavy?49:32,color:'#fff5a9',kind:'hit',at:t,side,critical,finish:damage===limit,guarded})
+ }
   e.before=e.hp;e.hp=Math.max(0,e.hp-damage);e.hit=t+.14;if(sanctuary&&e.visit===3&&e.hp>0){const tier=Math.min(4,Math.floor((1-e.hp/e.max)*5+1e-8));if(tier>(e.breakTier||0)){e.breakTier=tier;e.breakAt=t;parent.DumiAudio?.play('duel-armor');visitNotice('수호자의 갑주 파손 · '+Math.round(e.hp/e.max*100)+'%',1.4);pulse(e.x,e.y-visitorWidth(3)*.5,95,'#8cf5d9');}}if(damage>0)battleSound(e.hp?'hit':'dead',e);fx.push([e.x,e.y-(e.lift||0)-(e.visit?visitorWidth(e.visit):displayWidth(e.i))*.62-hitIndex*23,t,String(endless||sanctuary?damage:resolved),p.dir,e.i>=5?0.09*displayWidth(e.i):displayWidth(e.i)*.49+30,critical])
  if(routeId===16&&e===finalBoss){
   if(e.regen>0){e.regen-=damage;if(e.regen<=0)fx.push([e.x,370,t,'재생 차단'])}
@@ -1180,6 +1251,52 @@ function hitFoe(e,base,scaled=false,cap=Infinity,volleyHits=1,signature=false,hi
  e.fell=t;if(e.summoned)retiring.add(e);count++;if(huntOnly)mapTag.textContent='사냥 '+count+' / '+huntGoal;else if(finalBoss.hp<=0)mapTag.textContent=remainingFoes(foes)?'보스 격파 · 남은 적 '+remainingFoes(foes)+'마리':'모험 완료';if(e===mid){spores=[];fx.push([e.x,410,t,demovePart===2?'중간 보스 격파 · 남은 필드몬스터를 처치하세요':ancient?names[8]+'에게 가는 길이 열렸어요':thunderTemple?'듀라이오에게 가는 길이 열렸어요':celestial?'듀그리폰에게 가는 길이 열렸어요':zone?zone.boss+'에게 가는 길이 열렸어요':lava?'듀레인에게 가는 길이 열렸어요':sea?'듀라켄에게 가는 길이 열렸어요':frost?'듀미엘에게 가는 길이 열렸어요':sunset?'듀아리아에게 가는 길이 열렸어요':moon?'듀루나리스에게 가는 길이 열렸어요':gold?'듀아우렐에게 가는 길이 열렸어요':dew?'듀미르엘에게 가는 길이 열렸어요':bloom?'듀실바론에게 가는 길이 열렸어요':'듀포레온에게 가는 길이 열렸어요'])};if(e.i===8)return}
 
 }
+// Visual cues follow simulation time, without delaying movement or changing hitboxes.
+function paintContact(o,z){
+ if(z>.62||reduced)return
+ const k=z/.62,arc=1-(1-k)**3,heavy=o.critical||o.finish
+ c.save()
+ c.translate(o.x,o.y);c.scale(o.side,1);c.rotate(-.52)
+ c.globalAlpha=(1-k)**1.4
+ c.strokeStyle=o.guarded?'#a0deff':heavy?'#ffd479':'#b5ffd4'
+ c.lineWidth=heavy?4:2
+ c.beginPath();c.arc(0,0,(heavy?42:25)*arc+5,-1.35,1.3);c.stroke()
+ c.fillStyle=c.strokeStyle
+ const d=(heavy?58:34)*arc
+ for(let j=-1;j<=1;j++){
+  c.save();c.rotate(j*.84);c.translate(d,0)
+  c.beginPath();c.moveTo(-15,-1);c.quadraticCurveTo(-4,-6,6,0);c.quadraticCurveTo(-4,5,-15,-1);c.fill();c.restore()
+ }
+ c.fillStyle='#fffad8';c.beginPath()
+ c.moveTo(-d*.85,0);c.lineTo(0,heavy?5:3);c.lineTo(d*1.3,0);c.lineTo(0,-3);c.fill()
+ c.restore()
+}
+let fieldWave,healBloom
+function paintBloom(s,heal){
+ if(!s)return
+ const k=(t-s.at)/(heal?.76:.48)
+ if(k<0||k>=1)return
+ const spread=reduced?1:1-(1-k)**3
+ const x=heal?p.x:s.x,y=heal?p.y:s.y
+ c.save()
+ c.translate(x,y-2)
+ c.strokeStyle=s.color;c.lineWidth=2.5
+ c.globalAlpha=.78*(1-k*k)
+ c.beginPath();c.ellipse(0,0,s.radius*(.22+.78*spread),heal?9:Math.min(46,s.radius*.11)*spread,0,0,Math.PI*2);c.stroke()
+ c.fillStyle=s.color;c.globalAlpha=.09*(1-k);c.fill()
+ if(!reduced){
+  c.globalAlpha=Math.sin(k*Math.PI)*.92
+  c.fillStyle=heal?'#ecffce':'#fff6ac'
+  const petals=mobileBattle?6:10
+  for(let i=0;i<petals;i++){
+   const a=i*Math.PI*2/petals+k*.6
+   const dx=Math.cos(a)*s.radius*spread,dy= Math.sin(a)*(heal?10:28)-k*(heal?92:30)
+   c.beginPath();c.moveTo(dx,dy-7);c.lineTo(dx+2,dy);c.lineTo(dx,dy+7);c.lineTo(dx-2,dy);c.fill()
+  }
+ }
+ c.restore()
+}
+
 function renderPulse(o){
  if(o.x<cam-200||o.x>cam+W+200||o.y<camY-200||o.y>camY+H+200)return;
  const z=clamp((t-o.at)/.45,0,1),art=window.MonsterArt,id=art.theme(routeId,0,o.kind)
@@ -1203,6 +1320,7 @@ function renderPulse(o){
   for(const side of [-1,1])art.rise(c,0,o.x+side*(10+27*(1-(1-u)**3)),o.y,46,33,u*.3,(1-u)*.14,reduced)
   return
  }
+ if(o.kind==='hit'&&o.side)paintContact(o,z)
  if(o.kind==='hit'&&z<.29){
   // Keep a small contact mark even when motion or particles are disabled.
   const k=z/.29,r=reduced?8:8+9*k
@@ -1313,6 +1431,14 @@ function paintUltimate(){
   }
   c.restore();return
  }
+ const age=t-ultimateFx.at
+ if(age<.48){
+  c.save();c.strokeStyle=ultimateFx.u.color;c.lineWidth=2.5;c.globalAlpha=.8*(1-age/.48)
+  for(const target of ultimateFx.targets){
+   c.beginPath();c.ellipse(target.x,target.y+31,23+44*age,8,0,0,Math.PI*2);c.stroke()
+  }
+  c.restore()
+ }
  DumiUltimates.paint(c,ultimateFx,t,window.MonsterArt,ultimateArt,reduced,mobileBattle);
 }
 
@@ -1345,6 +1471,8 @@ function skillHud(){
   if(mobileBattle&&j){
    const status=j===1?areaAuto:mobileMend,enabled=j===1?autoArea:autoMend
    const autoWait=j===1?Math.max(0,fAt-t):wait,autoLow=j===1?mp<costF:low;const label=!enabled?'OFF':autoWait?Math.ceil(autoWait)+'초':autoLow?'MP↓':'ON'
+   const fraction=enabled&&!reduced?clamp(1-autoWait/(j===1?5-form*.5:HEAL_COOLDOWN),0,1):0
+   if(status._progress!==fraction){status._progress=fraction;status.style.setProperty('--progress',fraction)}
    const node=status.querySelector('.auto-state')
    if(node.textContent!==label)node.textContent=label
   }
@@ -1379,6 +1507,7 @@ function castArea(){
  emblem={at:t,x:p.x,y:p.y,slot:1};fAt=t+5-form*.5
  const hits=[1,2,4,6][form],x=p.x,y=p.y
  const volley=Math.round(basicPower+atk+bookAtk)*(form+1)
+ fieldWave={at:t,x,y,radius:area,color:['#aaffba','#d3ff77','#86f6ff','#ffe584'][form]}
  burstAt=t
  battleSound('area')
  const targets=foes.filter(e=>eligible(e)&&targetDistance(e,x,y)<=area).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,[3,5,8,12][form])
@@ -1443,6 +1572,7 @@ function mend(){
  emblem={at:t,x:p.x,y:p.y,slot:2};eAt=t+HEAL_COOLDOWN
  const gain=Math.min(maxHP-p.hp,Math.ceil(maxHP*[.25,.30,.4,.5][form]))
  p.hp+=gain
+ healBloom={at:t,radius:42,color:'#83ffd2'}
  battleSound('heal')
  if(form===1)regenEnd=t+3
  if(form===2){shield=Math.ceil(maxHP*.15);shieldEnd=t+5}
@@ -3146,6 +3276,7 @@ function hiddenLocation(w,enter){
 }
 function clearSeasonalTransient(){
  releaseControls();
+ chainHits=0;fieldWave=healBloom=null
  fx.length=receivedDamage.length=sparks.length=casts.length=hazards.length=spores.length=ultimateQueue.length=0;
  ultimateFx=emblem=beam=null;burstAt=-Infinity;
  rushHits.clear();huntTarget=null;huntDirection=0;huntCheckAt=0;huntJumpAt=0;
@@ -4286,7 +4417,8 @@ function creature(e){
  const y=e.y-lift
  shade(e.x,e.y,w,lift)
  const pad=moss||earlyForest?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
- c.save();c.translate(e.x,y+(earlyForest||anchoredPose||frostPoseReady||astralPoseReady||seaPoseReady||lavaPoseReady||zone||celestial||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
+ const recoil=!reduced&&kick&&e.recoil?e.recoil*Math.sin(Math.PI*kick)*kick:0
+ c.save();c.translate(e.x+recoil,y+(earlyForest||anchoredPose||frostPoseReady||astralPoseReady||seaPoseReady||lavaPoseReady||zone||celestial||sunset||gold?0:e.i>=5?3:0));c.scale(-e.dir,1)
  if(machine||moss){
   // Transform from the visible foot, not from the center of the sprite.
   if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
@@ -4899,6 +5031,7 @@ function draw(){bars.length=0;plates.length=0
  if(machine)machineFX();else if(moss)mossFX();else if((sea||dew)&&!(moon||celestial||lava||frost||sunset||gold))waterFX()
  else fieldSpells(window.MonsterArt)
  }
+ paintBloom(fieldWave,false);paintBloom(healBloom,true)
  for(const o of sparks)renderPulse(o)
  paintedAttacks()
  if(!visit&&hazards.length)activeEdges()
@@ -4967,11 +5100,25 @@ function announceBoss(e,role){
  bossIntro.dataset.starter=routeId===0?'true':'false';
  bossIntro.dataset.growth=routeId===1?'true':'false';
  bossIntro.dataset.dew=routeId===2?'true':'false';
- bossIntro.querySelector('small').textContent=role
- bossIntro.querySelector("div").textContent=e.visit?visitTitle:names[e.i]
+ // Draw the same idle pose as the fight, including renewed sprite sheets.
+ const portrait=bossIntro.querySelector('canvas'),ink=portrait.getContext('2d'),source=art[e.i]
+ const sheet=stageMotion
+ ink.clearRect(0,0,200,180)
+ ink.save()
+ ink.translate(100,169);ink.scale(-1,1)
+ const height=sheet?.height?.(e.i,'idle',132)||145
+ const drawn=sheet?.draw(ink,e.i,'idle',132*Math.min(1,154/height))
+ if(!drawn&&source?.naturalWidth){
+  const scale=Math.min(182/source.naturalWidth,158/source.naturalHeight)
+  ink.drawImage(source,-source.naturalWidth*scale/2,-source.naturalHeight*scale,source.naturalWidth*scale,source.naturalHeight*scale)
+ }
+ ink.restore()
+ portrait.style.display=drawn||source?.naturalWidth?'block':'none'
+ bossIntro.querySelector('small').textContent=role+' 등장'
+ bossIntro.querySelector(".guardianName").textContent=e.visit?visitTitle:names[e.i]
  void bossIntro.offsetWidth
  bossIntro.hidden=false
- introTimeout=setTimeout(()=>{bossIntro.hidden=true},1950)
+ introTimeout=setTimeout(()=>{bossIntro.hidden=true},1750)
 }
 function raidClock(seconds){
  const n=Math.max(0,Math.ceil(seconds))
@@ -4988,6 +5135,12 @@ function updateHud(){
  const warning=p.hp>0&&p.hp<=maxHP*.3&&!allFoesDefeated(foes,endless)?(p.hp<=maxHP*.15?'urgent':'low'):''
  if(danger.className!==warning)danger.className=warning
  health(p.hp,maxHP);mana(Math.floor(mp),maxMP)
+ if(healthTrail._hp!==p.hp||healthTrail._max!==maxHP){
+  healthTrail._hp=p.hp;healthTrail._max=maxHP
+  healthTrail.style.transform='scaleX('+clamp(p.hp/maxHP,0,1)+')'
+  healthBar.classList.toggle('wounded',!!warning)
+ }
+ paintChain()
  const gathering=sanctuary&&visit&&!visit.awake
  if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
@@ -4998,7 +5151,7 @@ function updateHud(){
  const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
  if(!visit){
   announceBoss(e,role)
-  if(casting&&!bossIntro.hidden)bossIntro.hidden=true
+  // Keep the compact arrival visible even if the first attack starts immediately.
  }
  chief.classList.toggle('final',!!visit||e===finalBoss)
  const bossName=gathering?'성역의 파편체':visit?visitTitle:names[e.i]
@@ -5012,6 +5165,7 @@ function updateHud(){
  if(trail.style.transform!==fill)trail.style.transform=fill
  charge.classList.toggle('casting',casting||opening)
  chief.classList.toggle('counter',!!opening)
+ chief.classList.toggle('telegraph',casting&&!opening)
  if(casting||opening){
   const progress=opening?(e.recoverUntil-t)/(e.recoverUntil-e.counterAt):bossProgress(e)
   charge.style.transform='scaleX('+clamp(progress,0,1)+')'
