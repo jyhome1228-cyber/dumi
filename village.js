@@ -944,21 +944,21 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  const locals=[
   [.465,'배달부','듀베리','오늘은 어느 숲으로 갈까? 의뢰를 확인해 봐.','모험 선택','chooseStage'],
   [.13,'약초사','듀플로','먼 길을 떠나기 전에 몸 상태부터 살펴볼까?','스탯 확인','stats'],
-  [.875,'거래소','듀로','모험에서 모은 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
+  [.875,'거래소','듀로','강화석과 제작 재료가 있어. 모험에서 모은 아이템도 사 줄게.','상점 · 거래소','merchant'],
   [.715,'학자','듀루나','어젯밤에도 별빛 아래서 수호자들을 기록했어. 함께 펼쳐 볼래?','보스 도감','bosses'],
   [.30,'대장장이','듀모르','숲에서 얻은 제작재료로 장비를 단단하게 만들자. 장비를 보여 줄래?','장비 관리','equipment']
  ];
  const starlightLocals=[
   [.465,'별길 안내자','듀세린','별빛이 가리키는 길을 따라 다음 모험을 떠나 볼까?','모험 선택','chooseStage'],
   [.13,'연금술사','듀엘라','달꽃과 수정의 힘으로 더 강해질 수 있단다. 너의 성장을 살펴보렴.','스탯 확인','stats'],
-  [.875,'수정 상인','듀리온','모험에서 얻은 수정과 아이템을 BP로 바꿔 줄게.','아이템 판매','merchant'],
+  [.875,'수정 상인','듀리온','모험에서 얻은 수정과 아이템을 BP로 바꿔 줄게.','상점 · 거래소','merchant'],
   [.715,'천문학자','듀아스트','별자리와 수호자의 기록을 모으고 있어. 새로운 발견을 함께 확인하자.','보스 도감','bosses'],
   [.30,'수정 대장장이','듀카르','별빛 수정의 힘을 장비에 담아 보자. 네 장비를 보여 줄래?','장비 관리','equipment']
  ];
  const guardianLocals=[
   [.465,'수호대장','듀에른','여덟 숲을 지키는 마지막 길이 열렸어. 이제 수호자의 모험을 이어 가자.','모험 선택','chooseStage'],
   [.13,'성역 치유사','듀세라','생명의 빛은 네 안에도 있단다. 다음 모험에 앞서 성장을 살펴보렴.','스탯 확인','stats'],
-  [.875,'유물 상인','듀골렌','고대 유물과 모험에서 모은 아이템을 BP로 바꿔 주겠네.','아이템 판매','merchant'],
+  [.875,'유물 상인','듀골렌','고대 유물과 모험에서 모은 아이템을 BP로 바꿔 주겠네.','상점 · 거래소','merchant'],
   [.715,'고대 기록관','듀아룬','수호자들의 맹세와 여덟 숲의 기록을 보존하고 있단다. 함께 확인해 보렴.','보스 도감','bosses'],
   [.30,'수호자 대장장이','듀바르','태초의 빛을 장비에 담을 준비가 되었나? 네 장비를 살펴보자.','장비 관리','equipment']
  ];
@@ -1881,7 +1881,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const firstLetter=intro&&x.id==='demove:0'
    if(firstLetter)body.classList.add('first-letter')
    body.innerHTML=`
-    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':owner===4?'<button data-smith>장비 관리</button>':'<button data-service>'+action+'</button>'}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
+    <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>상점 · 거래소</button>':owner===4?'<button data-smith>장비 관리</button>':'<button data-service>'+action+'</button>'}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
     ${x.title?'<h2 class="questTitle"></h2>':''}
     <div class="story"><img src="${npcArt(owner)}" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     <div class="objective" aria-live="polite">

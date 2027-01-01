@@ -71,10 +71,10 @@ const DumiMarket=(()=>{
   if(runOpen||mode!==expectedMode||window.DumiSave?.isBusy()||!Number.isSafeInteger(r.bp)||r.bp<0||r.bp>100000000||!DumiRecords.save(gameStorage,r))return false;
   Object.assign(records,r);$('bpCount').textContent=fmt(r.bp);return true
  }
- function consume(lines){
+ function consume(lines,allowed=items){
   const r={...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}};
   for(const [o,n] of lines){
-   if(!items.includes(o)||!Number.isInteger(n)||n<=0||count(r,o)<n)return null;
+   if(!allowed.includes(o)||!Number.isInteger(n)||n<=0||count(r,o)<n)return null;
    r.fieldBag[o.id]-=n;r.fieldSeen[o.id]=true
   }
   return r
@@ -345,5 +345,167 @@ const DumiMarket=(()=>{
   filter.onchange=search.oninput=search.oncompositionend=order.onchange=e=>{if(e.isComposing)return;draw();list.scrollTop=0;detail.scrollTop=0};
   draw();box.showModal()
  }
- return {bossItems(){registerBossItems();return items.filter(o=>o.boss)},summonItem,stat,open,roll,collect,collectPack,items,gear,equipped,art}
+ // The shop only lists starter supplies. Existing field and treasure prices govern sales.
+ const stock=new Map([['atk1',[250,'무기 · 목걸이 강화']],['def1',[250,'투구 · 유물 강화']],['drop01',[150,'새싹 지팡이 제작']],['drop02',[150,'새싹 투구 제작']]]);
+ const available=()=>mode==='ready'&&!runOpen&&!window.DumiSave?.isRestoring?.()&&!window.DumiSave?.isBusy();
+ function trade(initial='buy',target){
+  if(!available()||document.querySelector('#forestMarket'))return;
+  registerBossItems();
+  const gems=window.DumiTreasure;
+  const catalog=items.filter(o=>o.price>0).concat(gems.names.slice(1).map((name,k)=>({id:'rareGem'+(k+1),name,price:gems.prices[k+1],art:gems.art[k+1],grade:'희귀 보석'})));
+  const bulkable=o=>common(o)&&/^drop\d+$/.test(o.id);
+  const host=document.createElement('dialog');
+  host.id='forestMarket';host.setAttribute('aria-label','숲의 상점과 거래소');
+  host.style.cssText='border:0;padding:0;background:transparent;width:min(790px,96vw);max-width:96vw;max-height:96dvh;margin:auto;overflow:auto;color:#fff2cb';
+  const wrap=document.createElement('div');host.append(wrap);
+  const root=wrap.attachShadow({mode:'open'}),q=s=>root.querySelector(s);
+  root.innerHTML=`<style>
+*{box-sizing:border-box;letter-spacing:-.03em} [hidden]{display:none!important}
+main,dialog{font:600 13px/1.4 Pretendard,system-ui,sans-serif;color:#c0dfd2;background:radial-gradient(ellipse at top left,#215c49,#103a32 55%,#092823);border:2px solid #bfaa6e;box-shadow:inset 0 0 0 4px #0c352c,inset 0 0 0 5px #98834d;border-radius:18px;padding:16px}
+header,nav,footer,.tools,.step,#total div,.balance div,.bill div,.list button{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h2,strong,b{color:#ffe39c;margin:0}h2{font-size:19px}strong{font-size:17px}b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}header h2{margin-right:auto}
+button,input{font:inherit;color:#fff4ce;border-radius:9px;min-height:42px;border:1px solid #69937d;background:linear-gradient(#306657,#153f34);padding:6px 10px;cursor:pointer;touch-action:manipulation}
+input{background:#082c26;min-width:0;flex:1;width:0;font-size:16px;cursor:text;color-scheme:dark}input::placeholder{font-size:13px;color:#acccbf}
+button:hover,button:focus-visible,input:focus-visible{border-color:#ffe392;outline-color:#ffe392}button:disabled{opacity:.58;cursor:default}
+img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 3px #031f18)}
+#leave{width:42px;font-size:19px;padding:0}nav{margin:10px 0}nav button,footer button{flex:1}
+[aria-pressed=true],.list button[aria-pressed=true]{border-color:#ffdb85;background:linear-gradient(120deg,#427b56,#205448);box-shadow:inset 0 0 0 1px #dabc74}
+section{display:grid;grid-template-columns:1.23fr 1fr;gap:12px}
+article,aside,.bill{min-width:0;background:#092e28;border:1px solid #577767;border-radius:12px;padding:10px}
+.list,.bill{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8ab399 transparent}
+.list{height:min(330px,44dvh);margin-top:8px}
+.list button{width:100%;margin-bottom:5px;text-align:left;padding:8px;background:linear-gradient(115deg,#235444,#133b33);border-color:#426953}
+.list span,.bill span{flex:1;overflow-wrap:anywhere;color:#fff2cc;font-size:14px}small{display:block;color:#c1dfd2;font-size:12px;margin-top:3px}
+nav:has([data-tab=bulk][aria-pressed=true])+section .list button:before{content:'○';color:#a2bfb2}
+nav:has([data-tab=bulk][aria-pressed=true])+section .list button[aria-pressed=true]:before{content:'✓';color:#ffe399}
+aside{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px}
+#pick{text-align:center;margin:auto 0}p{margin:5px 0 9px;word-break:keep-all}
+.portrait{background:radial-gradient(closest-side,#5b996b80,transparent);padding:6px}.portrait img{width:88px;height:88px}
+.step input{text-align:center;appearance:textfield}.step button{min-width:43px}.step input::-webkit-inner-spin-button{appearance:none}
+#total,.balance{border-top:1px solid #70968177;padding-top:8px;line-height:1.8}
+#total b,.balance b{font-size:19px}
+.gold{font-size:15px;color:#27391f;background:linear-gradient(#fff4bc,#ffd36d 65%,#e8a33b);border-color:#ffe7a1;box-shadow:inset 0 -2px #c18b42;min-height:46px;font-weight:800}
+[role=status]:not(:empty){text-align:center;color:#acffd0;padding-top:8px}
+dialog{margin:auto;width:min(380px,94vw);max-width:94vw;max-height:94dvh;overflow:auto}dialog::backdrop{background:#021b18db}
+.bill{margin:12px 0;max-height:35dvh}.bill div+div{border-top:1px solid #49695d;margin-top:6px;padding-top:6px}dialog p{font-size:12px;color:#ffdda3}
+@media(max-width:650px){
+ main{padding:12px}header img{width:34px;height:34px}header h2{font-size:16px}header{gap:4px}b{font-size:12px}
+ section{grid-template-columns:1fr;gap:6px}article,aside{padding:8px}aside{gap:6px}
+ .list{height:clamp(104px,calc(91dvh - 460px),265px)}.list button{padding:5px}img{width:38px;height:38px}
+ #pick{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;flex-wrap:wrap;font-size:12px}#pick p{margin:1px 0}#pick strong{font-size:15px}.portrait img{width:52px;height:52px}.portrait{padding:0}
+ #total{line-height:1.45;padding-top:3px}#total b{font-size:16px}nav{margin:6px 0}
+}
+@media(max-height:510px) and (min-width:651px){
+ main{padding:10px;display:grid;grid-template-columns:45% 1fr;gap:6px}section,[role=status]{grid-column:1/-1}
+ nav{margin:0}aside,article{padding:6px;gap:5px}#pick{text-align:left;font-size:11px}.portrait{float:left;padding:0 6px}.portrait img{width:50px;height:50px}
+ .list{height:calc(94dvh - 162px)}p{margin:2px 0}#total{padding-top:2px;line-height:1.4}#total b{font-size:16px}
+ dialog{padding:12px}.bill{max-height:calc(90dvh - 194px);margin:6px 0}.balance{line-height:1.4}footer{margin-top:6px}
+}
+
+  </style><main>
+   <header><img src="/assets/village/${['forest','starlight','guardian'][VillageMissions.currentTown(records)]}-npc2.webp"  alt=""><h2>숲의 거래소</h2><b id="wallet"></b><button id="leave" aria-label="닫기">×</button></header>
+   <nav><button data-tab="buy">상점</button><button data-tab="sell">판매</button><button data-tab="bulk">일괄 판매</button></nav>
+   <section><article><div class="tools"><input type="search" placeholder="아이템 이름 검색" aria-label="아이템 이름 검색"><button id="sort">가격순</button></div>
+   <div class="list"></div></article>
+   <aside><div id="pick"></div>
+   <div class="step"><button id="minus" aria-label="수량 줄이기">−</button><input type="number" inputmode="numeric" min="1" aria-label="수량"><button id="plus" aria-label="수량 늘리기">＋</button><button id="max">최대</button></div>
+   <div id="total"></div><button class="gold" id="review"></button></aside></section>
+   <div role="status"></div></main>
+   <dialog aria-labelledby="tradeTitle"><h2 id="tradeTitle"></h2><div class="bill"></div><div class="balance"></div><p></p><footer><button id="back">취소</button><button class="gold" id="accept"></button></footer></dialog>`;
+  document.body.append(host);
+  const check=q('dialog'),qty=q('.step input'),search=q('[type=search]'),list=q('.list'),picked=new Set();
+  let tab=initial,id=target,sorted=false,rows=[];
+  const buy=()=>tab==='buy',bulk=()=>tab==='bulk',verb=()=>buy()?'구매':bulk()?'일괄 판매':'판매';
+  const price=o=>buy()?stock.get(o.id)[0]:o.price;
+  const owned=o=>count(records,o);
+  const icon=o=>'<img alt="" src="'+o.art+'">';
+  const current=()=>rows.find(o=>o.id===id);
+  const limit=o=>buy()?Math.min(999999-owned(o),Math.floor(records.bp/price(o))):owned(o);
+  const lines=()=>rows.filter(o=>bulk()?picked.has(o.id):o.id===id).map(o=>({o,n:bulk()?owned(o):qty.valueAsNumber,had:owned(o)}));
+  function quote(){
+   const order=lines(),before=records.bp;
+   const valid=order.length&&order.every(({o,n})=>Number.isSafeInteger(n)&&n>0&&n<=limit(o)&&(!bulk()||bulkable(o)));
+   const total=order.reduce((s,{o,n})=>s+n*price(o),0),after=before+(buy()?-total:total);
+   const error=!order.length?'선택한 품목이 없어요':buy()&&owned(order[0].o)>=999999?'보유 한도 도달':!Number.isSafeInteger(total)||total<=0?'수량을 확인해 주세요':after<0?'BP 부족':!valid?'수량을 확인해 주세요':after>1e8?'BP 보유 한도 초과':'';
+   return {order,before,total,after,error}
+  }
+  function totals(){
+   const {order,total,after,error}=quote(),o=current();
+   q('#total').innerHTML='<div>'+(buy()?'결제':'받을')+' 금액<b>'+fmt(Number.isSafeInteger(total)&&total>0?total:0)+' BP</b></div><div>거래 후 잔액<span>'+(error?'—':fmt(after)+' BP')+'</span></div>';
+   q('#review').disabled=!!error;q('#review').textContent=error||fmt(order.reduce((s,x)=>s+x.n,0))+'개 '+verb();
+   q('#minus').disabled=qty.valueAsNumber<=1;q('#plus').disabled=!o||qty.valueAsNumber>=limit(o);q('#max').disabled=!o||!limit(o)
+  }
+  function detail(){
+   const o=current(),pick=q('#pick');
+   q('.step').hidden=bulk()||!o;
+   if(bulk()){
+    const all=rows.length&&rows.every(x=>picked.has(x.id));
+    pick.innerHTML='<strong>일반 필드 재료만 판매</strong><p>선택한 종류의 보유 수량을 모두 팔아요. 강화석과 희귀품은 제외돼요.</p><button id="all">'+(all?'선택 해제':'목록 전체 선택')+' · '+picked.size+' / '+rows.length+'종</button>';
+    q('#all').disabled=!rows.length;q('#all').onclick=()=>{picked.clear();if(!all)rows.forEach(x=>picked.add(x.id));mark()};
+   }else if(o){
+    const tip=stock.get(o.id)?.[1]||o.source||(o.id.startsWith('duel-')?'영구 능력치에 쓰이는 유물':o.grade);
+    pick.innerHTML='<div class="portrait">'+icon(o)+'</div><div><strong>'+o.name+'</strong><p>'+tip+'</p>보유 '+fmt(owned(o))+'개 · 개당 '+fmt(price(o))+' BP</div>';
+    qty.max=limit(o);qty.value=1
+   }else pick.textContent=search.value?'검색 결과가 없어요.':'판매할 아이템이 없어요.';
+   totals()
+  }
+  function mark(){
+   for(const b of list.children)b.setAttribute('aria-pressed',String(bulk()?picked.has(b.dataset.sku):b.dataset.sku===id));
+   detail()
+  }
+  function render(){
+   q('#wallet').textContent=fmt(records.bp)+' BP';
+   root.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+   const term=search.value.replace(/\s/g,'');
+   rows=catalog.filter(o=>(buy()?stock.has(o.id):owned(o)&&(!bulk()||bulkable(o)))&&o.name.replace(/\s/g,'').includes(term));
+   if(sorted)rows.sort((a,b)=>price(b)-price(a));else if(buy())rows.sort((a,b)=>[...stock.keys()].indexOf(a.id)-[...stock.keys()].indexOf(b.id));
+   if(!current())id=rows[0]?.id;
+   list.replaceChildren();
+   for(const o of rows){
+    const b=document.createElement('button');b.dataset.sku=o.id;
+    b.innerHTML=icon(o)+'<span>'+o.name+'<small>'+o.grade+' · 보유 '+fmt(owned(o))+'개</small></span><b>'+fmt(price(o)*(bulk()?owned(o):1))+' BP</b>';
+    b.onclick=()=>{q('[role=status]').textContent='';if(bulk()){if(!picked.delete(o.id))picked.add(o.id)}else id=o.id;mark()};
+    list.append(b)
+   }
+   if(!rows.length)list.textContent=term?'검색 결과가 없어요.':bulk()?'일괄 판매할 일반 재료가 없어요.':'모험에서 얻은 아이템을 여기서 팔 수 있어요.';
+   mark()
+  }
+  root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;search.value='';picked.clear();id=null;q('[role=status]').textContent='';render();list.scrollTop=0});
+  search.oninput=()=>{picked.clear();render();list.scrollTop=0};
+  q('#sort').onclick=e=>{sorted=!sorted;e.currentTarget.textContent=sorted?'기본순':'가격순';render()};
+  qty.oninput=totals;
+  for(const [key,n] of [['minus',-1],['plus',1],['max',Infinity]])q('#'+key).onclick=()=>{qty.value=Math.max(1,Math.min(limit(current()),(Math.floor(qty.valueAsNumber)||0)+n));totals()};
+  const accept=q('#accept');
+  q('#back').onclick=()=>check.close();
+  q('#review').onclick=()=>{
+   const {order,before,total,after,error}=quote();
+   if(check.open||error||!available())return;
+   q('#tradeTitle').textContent=verb()+' 확인';
+   q('.bill').innerHTML=order.map(({o,n,had})=>'<div>'+icon(o)+'<span>'+o.name+' × '+fmt(n)+'<small>보유 '+fmt(had)+' → '+fmt(had+(buy()?n:-n))+'개</small></span><b>'+fmt(price(o)*n)+' BP</b></div>').join('');
+   q('.balance').innerHTML='<div>합계<b>'+(buy()?'−':'+')+fmt(total)+' BP</b></div><div>보유 BP<span>'+fmt(before)+' → '+fmt(after)+'</span></div>';
+   q('dialog p').textContent=buy()?'구매한 아이템은 가방에 들어가요.':'판매한 아이템은 되돌릴 수 없어요.';
+   accept.textContent=verb()+' 확정';accept.disabled=false;
+   accept.onclick=()=>{
+    if(!check.open||accept.disabled)return;
+    accept.disabled=true;
+    const fail=msg=>{q('dialog p').textContent=msg;check.onclose=()=>{check.onclose=null;picked.clear();render()}};
+    if(!available()||records.bp!==before||order.some(({o,had})=>owned(o)!==had))return fail('거래 상태가 바뀌었어요. 취소 후 다시 확인해 주세요.');
+    const next=buy()?{...records,fieldBag:{...records.fieldBag},fieldSeen:{...records.fieldSeen}}:consume(order.map(({o,n})=>[o,n]),catalog);
+    if(!next)return fail('보유 수량을 다시 확인해 주세요.');
+    if(buy())for(const {o,n} of order)DumiRecords.addItem(next,o.id,n);
+    next.bp=after;
+    if(!commit(next))return fail('저장하지 못했어요. 취소 후 다시 시도해 주세요.');
+    check.close();picked.clear();render();
+    q('[role=status]').textContent=order[0].o.name+(order.length>1?' 외 '+(order.length-1)+'종':'')+' · '+verb()+' 완료  '+(buy()?'−':'+')+fmt(total)+' BP';
+    window.DumiAudio?.play('pickup')
+   };
+   check.showModal();q('#back').focus()
+  };
+
+  q('#leave').onclick=()=>host.close();
+  host.onclose=()=>host.remove();
+  host.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='KeyI'&&!check.open&&root.activeElement?.tagName!=='INPUT')host.close()});
+  render();host.showModal();list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+ }
+ return {trade,bossItems(){registerBossItems();return items.filter(o=>o.boss)},summonItem,stat,open,roll,collect,collectPack,items,gear,equipped,art}
 })();
