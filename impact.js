@@ -43,6 +43,9 @@ window.DumiImpact=(()=>{
    const g=DumiGuardians.info(records,n)
    if(g?.owned)a.push({key:'boss:'+n,boss:true,name:g.name,art:g.art})
   }
+  for(const o of DumiRecords.companions){
+   if(Number(records.fieldBag?.[o.id])>0)a.push({...o,key:'spirit:'+o.id,spirit:true})
+  }
   return a
  }
  function summonStats(boss,rank,level){
@@ -57,10 +60,10 @@ window.DumiImpact=(()=>{
   return {...m,...summonStats(m.boss,lv,DumiRecords.journey(records).level)}
  }
  function cost(m,lv){return DumiRecords.impactBP(m.boss,lv)}
- function open(){
+ function open(preferred){
   if(mode!=='ready'||document.getElementById('impactForge'))return
   const d=document.createElement('dialog');d.id='impactForge'
-  const all=list();let m=all.find(x=>x.key===records.impactPartner)||null,k=null,busy=false,result=null
+  const all=list();let m=all.find(x=>x.key===preferred)||all.find(x=>x.key===records.impactPartner)||null,k=null,busy=false,result=null
   d.innerHTML=`<style>
   #impactForge{box-sizing:border-box;width:min(890px,96vw);max-height:94dvh;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#225c52,#092b29 74%);color:#fff2cc;border:2px solid #cda961;border-radius:19px;padding:18px;font:600 14px/1.55 system-ui;color-scheme:dark}
   #impactForge::backdrop{background:#031813bd;backdrop-filter:blur(5px)}
@@ -169,10 +172,32 @@ window.DumiImpact=(()=>{
   @media(max-width:520px){#impactForge .forge-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-height:510px) and (min-width:540px){html body #impactResult[open] .result-art{height:auto;min-height:112px}#impactResult .result-equip{grid-column:1/-1;margin-bottom:0}}
   @media(prefers-reduced-motion:reduce){#impactResult,#impactResult .result-art img,#impactResult .result-art:after,#impactForge.busy .ring:before{animation:none!important}}
-  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화할 때 도안 1장과 BP를 사용해요. 실패해도 강화 단계는 유지돼요.</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 몬스터는 일반 던전에서 25초마다 10초간 함께 싸워요. 소환 공격은 플레이어 기본 공격 및 수호자 궁극기와 별개이며, 모험 레벨과 강화 단계에 따라 피해량이 증가해요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
+  @media(min-width:521px) and (max-height:800px){
+   #impactForge .slot{padding:6px}
+   #impactForge .pick .slot small,#impactForge .plans .slot small{line-height:1.5}
+   #impactForge .ring{width:94px;margin:3px auto}
+   #impactForge .layout{gap:6px 20px;margin:8px 0}
+   #impactForge .forge-metrics>div{padding:6px 9px}
+   #impactForge .focus{padding:5px 0;gap:7px}
+  }
+  @media(min-width:680px) and (max-height:510px){
+   #impactForge .layout:has(.slot){grid-template-columns:1fr 1fr 2.7fr}
+   #impactForge .layout:has(.slot):before{display:none}
+   #impactForge .focus{grid-column:3}
+   #impactForge .forge-metrics b{font-size:12px}
+   #impactForge .forge-metrics small{font-size:10px}
+   #impactForge .summon-explain{font-size:10px}
+  }
+  #impactForge .partner-track{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:#ffdf93}
+  #impactForge .partner-track progress{flex:1;min-width:20px;height:9px;accent-color:#80e8b3}
+  #impactForge .filters button{flex:1;white-space:nowrap;min-height:40px;padding:4px}
+  #impactForge .cards button{background:radial-gradient(ellipse,#28604e,#0b3229);border-color:#568574}
+  #impactForge .cards button[aria-pressed=true]{border-color:#ffdc8b;box-shadow:inset 0 0 12px #efbe6338}
+  @media(max-width:500px){#impactForge .cards{grid-template-columns:repeat(2,minmax(0,1fr))}#impactForge .partner-track{font-size:11px;gap:5px}#impactForge .filters{gap:4px}}
+  </style><header><b style="font-size:21px">듐임팩터</b><span></span><button aria-label="닫기">✕</button></header><div class="layout"><section class="pick"></section><section class="focus"></section><section class="plans"></section></div><output role="status"></output><small>강화 시 도안 1장과 BP 소모 · 실패 시 단계 유지</small><details><summary>도안 획득과 전투 소환 안내</summary>지정한 동료는 일반 던전에서 25초마다 10초간 함께 싸워요. 소환 공격은 플레이어 기본 공격 및 수호자 궁극기와 별개이며, 모험 레벨과 강화 단계에 따라 피해량이 증가해요. +5부터 11초, +9부터 12초 동안 유지돼요.<br>같은 도안 5장은 한 단계 높은 도안으로 합성할 수 있어요.<br>보스 한 마리당 도안 30% · 도안별 비율 40 / 30 / 18 / 9 / 3% · 이지 제외</details>`
   const el=q=>d.querySelector(q)
   function save(delta){
-   if(window.DumiSave?.isBusy()||!DumiRecords.save(gameStorage,{...records,...delta}))return false
+   if(runOpen||mode!=='ready'||window.DumiSave?.isBusy()||DumiRecords.rewardPending()||!DumiRecords.save(gameStorage,{...records,...delta}))return false
    Object.assign(records,delta)
    const b=document.getElementById('bpCount');if(b)b.textContent=records.bp.toLocaleString()
    return true
@@ -185,28 +210,28 @@ window.DumiImpact=(()=>{
    picking=true
    layout.innerHTML='<div class="shelf"><div class="tools"><button>‹ 돌아가기</button><strong></strong></div><div class="filters"></div><div class="cards"></div></div>'
    el('output').textContent=''
-   el('.tools strong').textContent=mon?'몬스터 고르기':'보유 도안 고르기'
+   el('.tools strong').textContent=mon?'소환 동료 선택':'보유 도안 고르기'
    el('.tools button').onclick=()=>draw()
    const cards=el('.cards')
    function render(filter=0){
     cards.replaceChildren()
-    const choices=mon?all.filter(x=>!filter||!!x.boss===(filter===2)):rates.filter(r=>records.impactPlans?.[r]>0)
+    const choices=mon?all.filter(x=>!filter||filter===(x.spirit?3:x.boss?2:1)):rates.filter(r=>records.impactPlans?.[r]>0)
     for(const x of choices){
      const b=document.createElement('button')
      b.innerHTML='<small></small><img alt=""><b></b><span></span>'
      b.querySelector('img').src=mon?x.art:icon(x)
-     b.querySelector('small').textContent=mon?(x.boss?'보스':'일반 몬스터'):(grades[rates.indexOf(x)]+' 도안')
+     b.querySelector('small').textContent=mon?(x.spirit?'정령 · '+records.fieldBag[x.id]+'개':x.boss?'보스':'필드 몬스터'):(grades[rates.indexOf(x)]+' 도안')
      b.querySelector('b').textContent=mon?x.name:'성공률 '+x+'%'
-     b.querySelector('span').textContent=mon?'+'+(records.impactRanks?.[x.key]||0)+(records.impactPartner===x.key?' · 소환 중':''):'보유 '+records.impactPlans[x]+'장'
+     b.querySelector('span').textContent=mon?'+'+(records.impactRanks?.[x.key]||0)+(records.impactPartner===x.key?' · 지정됨':''):'보유 '+records.impactPlans[x]+'장'
      if(!mon)b.style.color=colors[rates.indexOf(x)]
      b.setAttribute('aria-pressed',mon?m===x:k===x)
      b.onclick=()=>{if(mon)m=x;else k=x;draw();el(mon?'.monster':'.plan').focus()}
      cards.append(b)
     }
-    if(!choices.length)cards.innerHTML='<p>'+(mon?'수집한 대상이 없어요. 도감에서 먼저 수집해 주세요.':'보유한 도안이 없어요. 노멀 이상 던전에서 보스를 처치해 보세요.')+'</p>'
+    if(!choices.length)cards.innerHTML='<p>'+(mon?(filter===3?'보유한 정령이 없어요. 모험에서 정령을 획득해 보세요.':'도감에 동료를 먼저 등록해 주세요.'):'보유한 도안이 없어요. 노멀 이상 던전에서 보스를 처치해 보세요.')+'</p>'
     cards.scrollTop=0
    }
-   if(mon)['전체','일반 몬스터','보스'].forEach((name,i)=>{
+   if(mon)['전체','몬스터','보스','정령'].forEach((name,i)=>{
     const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',!i)
     b.onclick=()=>{for(const a of el('.filters').children)a.setAttribute('aria-pressed',a===b);render(i)}
     el('.filters').append(b)
@@ -228,7 +253,7 @@ window.DumiImpact=(()=>{
    q('[data-attack]').textContent=change('+'+beforeStats.bonus,'+'+afterStats.bonus,'%')
    q('[data-damage]').textContent=change(beforeStats.damage,afterStats.damage)
    q('[data-duration]').textContent=change(beforeStats.duration,afterStats.duration,'초')
-   q('[data-plan]').textContent=grade(rate)+' 1장 사용'
+   q('[data-plan]').textContent=grade(rate)+' · 남은 도안 '+records.impactPlans[rate]+'장'
    q('[data-bp]').textContent='−'+price.toLocaleString('ko-KR')+' BP'
    const status=(error='')=>{const active=records.impactPartner===mon.key;q('.result-note').textContent=(error?error+' · ':'')+(win?'강화 완료':'강화 단계 유지')+' · '+(active?'소환 지정됨 · 다음 던전 전투에 적용':'미지정 · 전투 소환 지정 시 적용')+' · 피해량은 적 방어 적용 전 기준';q('.result-equip').hidden=active};status()
    q('.result-equip').onclick=()=>{if(save({impactPartner:mon.key})){draw('전투 소환 지정 완료');status()}else status('저장 실패')}
@@ -251,7 +276,7 @@ window.DumiImpact=(()=>{
     if(art)b.querySelector('img').src=art
     b.querySelector('b').textContent=label;b.onclick=fn
    }
-   slot('.pick','monster','몬스터 고르기',m?.art,m?m.name+' +'+lv:'몬스터 선택',()=>choose(true))
+   slot('.pick','monster',m?.spirit?'정령 · 보유 '+records.fieldBag[m.id]+'개':'소환 동료',m?.art,m?m.name+' +'+lv:'동료 선택',()=>choose(true))
    slot('.plans','plan','도안 고르기',k?icon(k):null,k?grade(k)+' · '+plans[k]+'장':'도안 선택',()=>choose(false))
    if(k)el('.plan b').style.color=colors[rates.indexOf(k)]
    const eq=document.createElement('button');eq.textContent='전투 소환 지정';eq.disabled=!m;el('.pick').append(eq)
@@ -269,6 +294,10 @@ window.DumiImpact=(()=>{
    const rank=m?change('+'+lv,'+'+b.lv):'—',attack=m?change('+'+a.bonus,'+'+b.bonus,'%'):'—'
    el('.focus').innerHTML='<div class="forge-metrics"><div><small>강화 단계</small><b>'+rank+'</b></div><div><small>공격력 보너스</small><b>'+attack+'</b></div><div><small>1회 기본 피해량</small><b>'+(m?change(a.damage,b.damage):'—')+'</b></div><div><small>소환 지속 시간</small><b>'+(m?change(a.duration,b.duration,'초'):'—')+'</b></div><div><small>성공 확률</small><b>'+ (k?k+'%':'도안 선택')+'</b></div><div><small>전투 소환</small><b>'+(equipped?'지정됨':'미지정')+'</b></div></div><small class="summon-explain">Lv.'+DumiRecords.journey(records).level+' 기준 · 25초 주기 / 1.6초당 공격 1회 · 적 방어 적용 전 피해량</small><button class="gold" disabled>강화하기</button>'
    if(m){
+    const meter=document.createElement('div');meter.className='partner-track'
+    meter.innerHTML='<span>'+m.name+' · 강화 진행'+'</span><progress max="10" value="'+lv+'" aria-label="동료 강화 단계"></progress><b>'+(lv===10?'최대 강화':lv+' / 10')+'</b>'
+    el('.focus').prepend(meter)
+    if(m.spirit)el('output').setAttribute('aria-live','polite')
     const btn=el('.gold')
     btn.textContent=lv>=10?'최대 강화':(records.bp<price?'BP 부족':'강화 시도')+' · '+price.toLocaleString()+' BP'
     btn.disabled=lv>=10||!k||!plans[k]||records.bp<price
@@ -289,10 +318,11 @@ window.DumiImpact=(()=>{
      },1150)
     }
    }
-   el('output').textContent=note
+   el('output').textContent=note||(m?.spirit?'정령은 소모되지 않아요. 모두 판매하면 소환이 중단돼요.':'')
   }
   d.oncancel=e=>{if(busy||picking)e.preventDefault();if(picking)draw()};d.onkeydown=e=>e.stopPropagation();el('header button').onclick=()=>{if(!busy)d.close()};d.onclose=()=>{if(result?.open)result.close();d.remove()}
   document.body.append(d);draw();d.showModal()
+  if(preferred==='spirits'){choose(true);el('.filters button:last-child').click()}
  }
  function icon(k,id=state?.mapStage){
   if(k)return '/assets/item-art/plan-'+k+'.webp';

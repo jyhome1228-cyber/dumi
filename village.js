@@ -621,7 +621,7 @@ const ForestLessons=(()=>{
   stats:['스탯','내 듀미의 능력치를 확인해요','체력과 MP, 공격력과 방어력을 살펴보세요. 레벨을 올리거나 도감 수집 효과를 얻으면 더 강해져요.','스탯 보기'],
   draw:['소환','소환서로 몬스터 수집에 도전해요','모험에서 얻은 소환서와 수집할 몬스터를 선택하세요. 소환에 성공하면 몬스터 도감에 등록돼요.','소환대 열기'],
   bosses:['보스 도감','수집한 보스의 궁극기를 사용해요','보유한 보스를 선택하고 궁극기 장착을 누르세요. 한 번에 한 가지를 장착할 수 있어요. 전투에서는 F 키나 모바일 궁극기 버튼으로 사용해요.','보스 도감 열기'],
-  impact:['듐임팩터','수집한 몬스터를 강화해요','몬스터와 도안을 하나씩 고르고 성공 확률과 필요한 BP를 확인하세요. 실패해도 강화 단계는 유지되며 도안과 BP는 소모돼요.','듐임팩터 열기'],
+  impact:['듐임팩터','정령과 수집한 동료를 강화해요','동료와 도안을 하나씩 고르고 성공 확률과 필요한 BP를 확인하세요. 실패해도 강화 단계는 유지되며 도안과 BP는 소모돼요.','듐임팩터 열기'],
   album:['몬스터 도감','지역별 몬스터 세트를 모아요','아직 모으지 못한 몬스터와 출현 지역을 확인하세요. 같은 지역의 몬스터를 모두 모으면 세트 효과가 적용돼요.','몬스터 도감 열기'],
   luck:['행운 뽑기','BP로 숲의 선물을 뽑아요','1회는 1,000 BP, 5회는 5,000 BP예요. 지역과 장비를 선택하면 보스·몬스터·소환서 또는 장비 제작/강화 재료와 BP를 받을 수 있어요. 꽝은 없어요.','행운 뽑기 열기']
  }
@@ -2213,7 +2213,7 @@ const forestAlbum=(()=>{
   d.onclose=()=>{pendingPublish?.();pendingPublish=null;d.remove()}
   d.oncancel=e=>{if(busy)e.preventDefault()}
   let bossTab=draw==="boss",bossId=null,filter=0,bookScroll=0,selected=null,msg='',busy=false,scroll=0,result=null
-  const pic=m=>'<img alt="" src="'+m.art+'">'
+  const pic=m=>'<img loading="lazy" decoding="async" alt="" src="'+m.art+'">'
   let viewSets=true,subset=0,setScroll=0
   function travel(team,output){
    const n=Number(Object.keys(routes).find(k=>routes[k]===team))
@@ -2222,7 +2222,7 @@ const forestAlbum=(()=>{
    d.close();openRouteAtlas(n,'normal',true)
   }
   function setGallery(main){
-   const done=setAttack(records)
+   const done=setAttack(records),closeSets=sets.filter(team=>setCount(team,records)===2).length
    main.className='album'
    main.innerHTML=`<style>
    .setbar,.sethead,.setrow>div{display:flex;align-items:center;gap:6px}
@@ -2247,27 +2247,34 @@ const forestAlbum=(()=>{
    .setrow .missing small{color:#ffe39e}
    .sethead strong{font-size:17px;color:#ffdf95}
    @media(max-width:640px),(max-height:500px){.setbar button,.sethead button{padding:4px 7px;min-height:32px;font-size:12px}.sethead strong{font-size:14px}.setbar span{font-size:11px}}
-   </style><div><div class="sethead"><strong>지역 세트 ${done}/${sets.length} · 공격력 +${done}</strong><button>몬스터 목록</button><button aria-label="닫기">×</button></div><div class="setbar"><button>전체</button><button>미완성 ${sets.length-done}</button><button>완성 ${done}</button><span role="status">미수집 몬스터를 누르면 사냥 구간으로 이동해요.</span></div></div><div class="setrows"></div>`
+   .setrow progress{display:block;width:100%;height:6px;margin:0 0 9px;accent-color:#9eeeb6}
+   .setrow .ready{background:radial-gradient(#416849,#143b32);box-shadow:inset 0 0 8px #ffe39044}
+   .setrow .ready img{opacity:1;filter:none}
+   .setrow .ready small{color:#ffdf8c}
+   .setbar span{flex:1 1 200px;text-align:left;color:#c1e7d4}
+   .setrow img{filter:drop-shadow(0 4px 3px #021b1d66)}
+   @media(max-width:640px){.setbar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.setbar button{padding:5px 1px;font-size:11px;min-height:37px}.setbar span{grid-column:1/-1}.sethead{gap:3px}.sethead strong{font-size:12px}}
+   </style><div><div class="sethead"><strong>지역 세트 ${done}/${sets.length} · 공격력 +${done}</strong><button>몬스터 목록</button><button aria-label="닫기">×</button></div><div class="setbar"><button>전체</button><button>미완성 ${sets.length-done}</button><button>완성 ${done}</button><button>2종 수집 (${closeSets})</button><span role="status">지역마다 3종 수집 시 공격력 +1 · 미수집 카드를 눌러 이동</span></div></div><div class="setrows"></div>`
    main.querySelector('.sethead button').onclick=()=>{viewSets=false;render()}
    main.querySelector('[aria-label="닫기"]').onclick=()=>d.close()
    const rows=main.querySelector('.setrows')
    main.querySelectorAll('.setbar button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===subset);b.onclick=()=>{subset=i;setScroll=0;setGallery(main)}})
    for(const team of sets){
     const n=setCount(team,records)
-    if(subset===1&&n===3||subset===2&&n!==3)continue
+    if(subset===1&&n===3||subset===2&&n!==3||subset===3&&n!==2)continue
     const row=document.createElement('div');row.className='setrow'+(n===3?' done':'')
-    row.innerHTML='<div><b></b><em>'+(n===3?'✓ 완성 · 공격력 +1':n+'/3 · '+(3-n)+'종 부족')+'</em></div><div></div>'
+    row.innerHTML='<div><b></b><em>'+(n===3?'✓ 완성 · 공격력 +1':n+'/3 · '+(3-n)+'종 부족')+'</em></div><progress aria-label="세트 수집" max="3" value="'+n+'"></progress><div></div>'
     row.querySelector('b').textContent=setNames.get(team)
     for(const m of team){
-     const owned=read(m).owned,b=document.createElement('button')
-     b.className=owned?'collected':'missing'
-     b.innerHTML=pic(m)+'<b>'+m.name+'</b><small>'+(owned?'✓ 수집':'미수집 · 이동')+'</small>'
-     b.onclick=()=>{if(!owned)return travel(team,main.querySelector('[role=status]'));setScroll=rows.scrollTop;selected=m;viewSets=false;filter=0;result=null;render()}
+     const {owned,tries,pieces}=read(m),ready=pieces>=20||tries>0,b=document.createElement('button')
+     b.className=(owned?'collected':'missing')+(ready?' ready':'')
+     b.innerHTML=pic(m)+'<b>'+m.name+'</b><small>'+(pieces>=20?(owned?'재료 교환':'확정 수집'):owned?'✓ 수집':tries?'소환서 '+tries+'장':'미수집 · 이동')+'</small>'
+     b.onclick=()=>{if(!owned&&!ready)return travel(team,main.querySelector('[role=status]'));setScroll=rows.scrollTop;selected=m;viewSets=false;filter=0;result=null;render()}
      row.lastChild.append(b)
     }
     rows.append(row)
    }
-   if(!rows.children.length)rows.textContent=subset===2?'아직 완성한 세트가 없어요.':'모든 지역 세트를 완성했어요!'
+   if(!rows.children.length)rows.textContent=subset===3?'현재 2종을 모은 지역이 없어요.':subset===2?'아직 완성한 세트가 없어요.':'모든 지역 세트를 완성했어요!'
    rows.scrollTop=setScroll
   }
   const outcome=()=>result?`<output role="status" aria-atomic="true" class="summon-outcome ${result.win?'success':'failure'}"><span class="outcome-icon" aria-hidden="true">${result.win?'✓':'×'}</span><span class="outcome-copy"><strong>${result.exchange?'교환 완료!':result.win&&result.duplicate?'중복 소환':result.win?'소환 성공!':'소환 실패'}</strong><small>${result.detail}</small>${result.set?'<small class="outcome-bonus">세트 완성 · 공격력 +1</small>':''}</span></output>`:'';
@@ -2445,25 +2452,32 @@ button:disabled{opacity:.6}option{background:#143934}
 @media(max-width:620px) and (orientation:portrait){.album output.summon-outcome{grid-column:1/-1;padding:7px 10px}.outcome-copy strong{font-size:15px}.outcome-copy small{font-size:11px}.summon-seal{right:2%;top:5%}}
 @media(max-height:600px){.album output.summon-outcome{padding:5px 8px;gap:6px}.outcome-icon{width:24px;height:24px;flex-basis:24px;font-size:17px}.outcome-copy strong{font-size:14px}.outcome-copy small{font-size:10px}}
  
+.album:not(.summon-simple) .shelf>.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.album:not(.summon-simple) .tabs button{font-size:12px;line-height:1.3;padding:4px 1px;min-width:0}
+.album .facts progress{width:90%;height:7px;accent-color:#88efb4}
+.album .facts small{color:#b7e8d1}
+@media(max-width:620px){.album:not(.summon-simple) .tabs button{font-size:11px}}
 .summon-simple .shelf>.tabs{grid-template-columns:1fr 1fr}
 .summon-simple.no-target .spread{grid-template-columns:1fr}
 .summon-simple.no-target .spread>section{display:none}
 .summon-simple.no-target .tray{display:grid;min-height:180px;place-items:center}
 .summon-empty{max-width:340px;color:#b9ded0;line-height:1.8;padding:24px}
 .summon-empty b{font-size:17px;color:#ffe5a4}
+.summon-simple header #spirits{width:auto;font-size:13px;padding:6px 10px;background:#1d5545;border:1px solid #e2b96a;color:#fff1bc}
+@media(max-width:620px){.summon-simple header{gap:3px}.summon-simple header strong{width:auto;font-size:15px;flex:1}.summon-simple header :is(#spirits,#book){font-size:12px!important;padding:4px!important;white-space:nowrap}}
 .summon-simple .facts{padding:5px 0;border:0}
 .summon-simple .altar{max-height:200px;min-height:76px}
 @media(max-width:620px){.summon-simple.no-target .spread{display:block}}
 </style><main></main>`
    if(draw){
     const main=root.querySelector('main')
-    const bosses=bossTab?Array.from({length:41},(_,id)=>DumiGuardians.info(records,id)).filter(Boolean).concat(['abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)).sort((a,b)=>Number(b.pieces>=b.need)-Number(a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
+    const bosses=bossTab?Array.from({length:41},(_,id)=>DumiGuardians.info(records,id)).filter(Boolean).concat(['abyss','machine','giant','liquid'].map(id=>DumiGuardians.info(records,id)).filter(g=>g?.pieces>0)).sort((a,b)=>Number(!b.owned&&b.pieces>=b.need)-Number(!a.owned&&a.pieces>=a.need)||b.pieces/b.need-a.pieces/a.need):[]
     const rows=bossTab?bosses:list
     const g=bosses.find(g=>g.id===bossId)||bosses[0],m=g||selected
     if(g)bossId=g.id
     const ready=g?!g.owned&&g.pieces>=g.need:!!m&&a.tries>0
     main.className='album summon-simple'+(!m?' no-target':'')
-    main.innerHTML=`<header><strong>소환대</strong><button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
+    main.innerHTML=`<header><strong>소환대</strong>${mode==='ready'?'<button id="spirits">정령 소환</button>':''}<button id="book">몬스터 도감</button><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${['몬스터 소환','보스 확정 소환'].map((t,i)=>'<button aria-pressed="'+(i===(bossTab?1:0))+'">'+t+'</button>').join('')}</div>
     <div class="tray"><nav>${rows.map(o=>'<button aria-pressed="'+(g?g.id===o.id:o===selected)+'">'+pic(o)+(g?'':'<i data-hue="'+o.hue+'" style="position:absolute;right:3px;top:4px;width:30px;height:30px"></i>')+o.name+'<small>'+(g?(o.pieces>=o.need?'✓ ':'')+o.pieces+' / '+o.need:'소환서 '+read(o).tries+'장')+'</small></button>').join('')||'<p class="summon-empty"><b>아직 소환할 몬스터가 없어요.</b><br>모험에서 몬스터 전용 소환서를 획득하면 여기에 표시돼요.</p>'}</nav></div></div>
     <section aria-live="polite"><span class="serial">${g?'보스 확정 소환':'몬스터 소환'}</span>
@@ -2479,7 +2493,9 @@ button:disabled{opacity:.6}option{background:#143934}
     }
     const tray=main.querySelector('.tray');tray.scrollTop=scroll
     if(busy){main.querySelectorAll('button,select').forEach(b=>b.disabled=true);return}
-    main.querySelector('#book').onclick=()=>{draw=bossTab=false;filter=0;msg='';result=null;render();root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
+    const spirits=main.querySelector('#spirits')
+    if(spirits)spirits.onclick=()=>{if(!busy){d.close();DumiImpact.open('spirits')}}
+    main.querySelector('#book').onclick=()=>{draw=bossTab=false;viewSets=false;filter=0;msg='';result=null;render();root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
     main.querySelectorAll('.shelf>.tabs button').forEach((b,i)=>b.onclick=()=>{
      bossTab=i===1
      selected=null;scroll=0;msg='';result=null;render()
@@ -2499,21 +2515,21 @@ button:disabled{opacity:.6}option{background:#143934}
    }
    if(gallery){
     if(viewSets)return setGallery(root.querySelector("main"))
-    const filters=['전체','수집','미수집','소환서 보유']
-    const groups=[pool,pool.filter(m=>read(m).owned),pool.filter(m=>!read(m).owned),pool.filter(m=>read(m).tries>0)]
+    const filters=['전체','수집','미수집','소환서','조각 교환']
+    const groups=[pool,pool.filter(m=>read(m).owned),pool.filter(m=>!read(m).owned),pool.filter(m=>read(m).tries>0),pool.filter(m=>read(m).pieces>=20)]
     const shown=groups[filter]
     const main=root.querySelector('main')
     main.className='album'
     main.innerHTML=`<header><button id="showSets" style="width:auto;padding:0 10px;font-size:14px">‹ 지역 세트</button><div class="total">수집 ${got} / ${pool.length}<br>세트 ${setAttack(records)}/${sets.length} · 공격력 +${setAttack(records)}<progress aria-label="수집 진행률" value="${got}" max="${pool.length}"></progress></div><button aria-label="닫기">×</button></header>
     <div class="spread"><div class="shelf"><div class="tabs">${filters.map((n,i)=>'<button aria-pressed="'+(filter===i)+'">'+n+' '+groups[i].length+'</button>').join('')}</div>
-    <nav aria-label="몬스터 목록">${shown.map(m=>{const r=read(m);return '<button class="'+(r.owned?'owned':'hidden')+'" aria-pressed="'+(m===selected)+'">'+pic(m)+m.name+'<small>'+(r.tries?'소환서 '+r.tries+'장':r.owned?'수집 완료':'미수집')+'</small></button>'}).join('')||'<p>해당하는 몬스터가 없어요.</p>'}</nav></div>
+    <nav aria-label="몬스터 목록">${shown.map(m=>{const r=read(m);return '<button class="'+(r.owned?'owned':'hidden')+'" aria-pressed="'+(m===selected)+'">'+pic(m)+m.name+'<small>'+(r.pieces>=20?'조각 교환':r.tries?'소환서 '+r.tries+'장':r.owned?'수집 완료':'미수집')+'</small></button>'}).join('')||'<p>해당하는 몬스터가 없어요.</p>'}</nav></div>
     <section aria-live="polite"><span class="serial">No. ${String(pool.indexOf(selected)+1).padStart(3,'0')}</span>
     <div class="altar ${altarState()}">${pic(selected)}${seal()}</div>
     <h2>${selected.name}</h2><div class="area">${selected.areas.join(' · ')}</div>
-    <div class="facts">${a.owned?'✓ 수집 완료':'미수집'}　·　소환서 ${a.tries}장${a.pieces?' · 조각 '+a.pieces+'/20':''}</div>
+    <div class="facts">${a.owned?'✓ 수집 완료':'미수집'}　·　소환서 ${a.tries}장 · 조각 ${a.pieces}/20<progress max="20" value="${Math.min(a.pieces,20)}" aria-label="조각 교환"></progress></div>
     ${setInfo(selected,pic)}
     ${result?outcome():`<output role="status">${busy?'교환 중…':msg}</output>`}
-    ${'<button id="act">'+(exchange?(a.owned?'조각 20개 → 장비 재료 3개':'조각 20개 · 확정 수집'):'소환대 열기')+'</button>'}
+    ${'<button id="act">'+(exchange?(a.owned?'조각 20개 → 장비 재료 3개':'조각 20개 · 확정 수집'):a.tries?'소환하기 · 보유 '+a.tries+'장':'소환대 열기')+'</button>'}
     </section></div>`
     main.querySelector('#showSets').onclick=()=>{if(!busy){viewSets=true;render()}}
     main.querySelector('header button:last-child').onclick=()=>{if(!busy)d.close()}
@@ -2529,12 +2545,12 @@ button:disabled{opacity:.6}option{background:#143934}
     })
     main.querySelectorAll('[data-member]').forEach(btn=>btn.onclick=()=>{
      const member=pool[Number(btn.dataset.member)]
-     if(!read(member).owned)return travel(sets.find(g=>g.includes(selected)&&g.includes(member)),main.querySelector('output'))
+     if(!read(member).owned&&!read(member).tries&&read(member).pieces<20)return travel(sets.find(g=>g.includes(selected)&&g.includes(member)),main.querySelector('output'))
      selected=member;filter=0;msg='';result=null;render()
      root.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
     })
     const action=main.querySelector('#act')
-    if(action)action.onclick=exchange?act:()=>{bookScroll=nav.scrollTop;draw=true;if(!a.tries)selected=null;scroll=0;msg='';result=null;render()}
+    if(action)action.onclick=exchange?act:()=>{bookScroll=nav.scrollTop;draw=true;if(!a.tries)selected=null;bossTab=false;scroll=0;msg='';result=null;render()}
     return
    }
 

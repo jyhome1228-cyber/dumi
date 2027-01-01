@@ -552,11 +552,11 @@ function renderBossBook(){
  // Preserve access to previously acquired retired raid guardians without advertising them as new drops.
  for(const id of ['abyss','machine','giant','liquid']){const g=DumiGuardians.info(records,id);if(g.owned||g.pieces>0||g.attempts>0)all.push({id,name:g.name,region:'이전 획득 보스',art:g.art,tint:g.color,wins:g.wins})}
  for(const c of all){c.guardian=DumiGuardians.info(records,c.id);c.art=c.guardian.art;c.name=c.guardian.name}
- const forgeCount=all.filter(c=>c.guardian.pieces>=c.guardian.need).length;
+ const forgeCount=all.filter(c=>DumiGuardians.bookAction(c.guardian)==='summon').length;
  const nextAction=c=>DumiGuardians.bookAction(c.guardian),actionable=all.filter(nextAction),upgradeCount=actionable.filter(c=>nextAction(c)==='upgrade').length,acquireCount=actionable.length-upgradeCount;
  const book=DumiGuardians.bonuses(records),found=all.filter(c=>c.guardian.owned).length;
  const filters=[
-  ['ready','알림',c=>Boolean(nextAction(c))],
+  ['ready','지금 가능',c=>Boolean(nextAction(c))],
   ['upgrade','강화 가능',c=>nextAction(c)==='upgrade'],
   ['all','전체',()=>true],
   ['missing','미수집',c=>!c.guardian.owned],
@@ -585,8 +585,8 @@ function renderBossBook(){
     <small>${c.region}</small>
     ${next?`<span class="boss-next-action"><b>${next}</b>${requirement?`<small>${requirement}</small>`:''}</span>`:''}
     <span class="tile-ultimate">${g.owned?'궁극기 · '+DumiGuardians.ultimate(g).name:'고유 궁극기 · '+DumiGuardians.ultimate(g).name}</span><span class="tile-perk">${g.owned?"적용 중":"수집 시"} · ${DumiGuardians.perk(c.id,g.level)}</span>
-    <small>${g.owned?'효과 ×'+DumiGrowth.multiplier(g.level)+' · '+g.wins+'회 격파':g.material+' '+g.pieces+' / '+g.need}</small>
-    <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?100:Math.min(100,g.pieces*100/g.need)}%"></i></span>
+    <small>${g.owned?'Lv.'+g.level+'/10 · 효과 ×'+DumiGrowth.multiplier(g.level):g.material+' '+g.pieces+'/'+g.need+(g.pieces<g.need?' · '+(g.need-g.pieces)+'개 부족':'')}</small>
+    <span class="bond-track" aria-hidden="true"><i style="width:${g.owned?Math.min(100,g.level*10):Math.min(100,g.pieces*100/g.need)}%"></i></span>
    </button>
    <dialog class="boss-sheet" aria-label="${name} 상세 정보">
     <div class="boss-sheet-head"><b>${Number.isInteger(+c.id)?"STAGE "+num:"HIDDEN"}</b><button type="button" aria-label="닫기" data-dismiss>×</button></div>
@@ -603,14 +603,14 @@ function renderBossBook(){
  const landscapes=['frost','deepsea','canyon','sky-court','starlight','mushroom','time-sands','mirror-hall','zero-rift','first-dark','eternal-fire','earth-temple','storm-wilds','high-altar','thunder-hall'];
  const scenery=id=>newMaps[id]?newMaps[id].bg:+id<6?["v2/forest.webp","v2/bloom/forest.webp","v2/dew/forest.webp","v2/gold/forest.webp","v2/sunset/forest.webp","v2/moon/forest.webp"][+id]:'assets/'+(landscapes[Number(id)-6]||({abyss:'wreck',machine:'raids/forge-floor',giant:'raids/giant-gorge',liquid:'raids/ooze-cave'})[id])+'.webp';
  const group=(name,items)=>{
-  const shown=items.filter(selected[2]);
-  return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${!Number.isInteger(+items[0].id)?'보유 기록':'STAGE '+items[0].id+' – '+items[items.length-1].id}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
+  const shown=items.filter(selected[2]).sort((a,b)=>Number(Boolean(nextAction(b)))-Number(Boolean(nextAction(a))));
+  return shown.length?`<section class="boss-book-group"><h2 class="realm-title"><img class="realm-scene" alt="" loading="lazy" src="${scenery(items[0].id)}"><img class="realm-hero" alt="" loading="lazy" src="${items[0].art}"><span><em>${!Number.isInteger(+items[0].id)?'보유 기록':'STAGE '+(+items[0].id+1)+' – '+(+items[items.length-1].id+1)}</em>${name}</span><small>${items.filter(c=>c.guardian.owned).length} / ${items.length}</small></h2><div class="boss-book-grid">${shown.map(entry).join('')}</div></section>`:''
  };
  const focused=['ready','upgrade','bond'].includes(selected[0]);
  const shownActions=all.filter(selected[2]);
  const actionSummary=actionable.length?'<div class="boss-action-summary" role="status"><b>지금 가능한 활동 '+actionable.length+'종</b><span>강화 '+upgradeCount+'종 · 획득 '+acquireCount+'종</span><button type="button" data-show-actions>확인하기</button></div>':'';
  const actionGrid=focused&&shownActions.length?'<section class="boss-book-group"><div class="boss-book-grid boss-book-action-grid">'+shownActions.map(entry).join('')+'</div></section>':'';
- panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집한 보스의 힘을 궁극기로 사용하세요</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+actionSummary+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 보스는 해당 전리품 2개로 자동 변환</span></div><div><b>보스 강화</b><span>전리품 1개로 강화 · 매 레벨 수집 능력치 및 궁극기 상승 · Lv.5 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(focused?actionGrid:group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))+group('낡은 기계의 숲, 듀그네스',all.slice(31,36))+group('이끼의 숲, 테어토르',all.slice(36,41))+group('이전 획득 보스',all.slice(41))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>보스 도감</h1><span>수집 효과는 자동 적용 · 궁극기는 하나만 장착</span></div><button class="record-close" id="closeRecords" aria-label="닫기">×</button></div><div class="collection-progress collection-summary"><div><b>수호자 수집 · '+Math.floor(found*100/all.length)+'%</b><span>합계 · 공격력 +'+book.attack+'　방어력 +'+book.defense+'</span></div><strong>'+found+'<small> / '+all.length+'</small></strong><div class="collection-track"><i style="width:'+found/all.length*100+'%"></i></div></div>'+actionSummary+DumiGuardians.header(records)+'<div data-hunt-note role="status"></div><div class="book-tools"><details class="collection-guide"><summary>수집 방법</summary><div class="collection-guide-body"><div><b>보스 격파 · 노멀 이상</b><span>즉시 합류 3% · 전리품 2% · 미획득 95%</span></div><div><b>전리품 교환</b><span>같은 보스 전리품 5~10개로 확정 소환 · 중복 보스는 해당 전리품 2개로 자동 변환</span></div><div><b>보스 강화</b><span>전리품 1개로 강화 · 매 레벨 수집 능력치 및 궁극기 상승 · Lv.5 ×2 · Lv.10 ×4</span><span>도감 공격 +5 / 방어 +1까지 그대로 적용. 초과분은 난이도와 타격 수에 따라 조정됩니다.</span></div></div></details><button class="primary" id="bossForge">전리품 소환대</button></div><div class="boss-book-filters">'+tabs+'</div>'+(focused?actionGrid:group('태초의 숲, 더뮤브',all.slice(0,6))+group('미지의 땅, 더멜브',all.slice(6,11))+group('비밀의 숲, 테라리아',all.slice(11,16))+group('고대의 숲, 모하른',all.slice(16,21))+group('심해의 난파선, 오렐리아',all.slice(21,26))+group('시간의 숲, 테더른',all.slice(26,31))+group('낡은 기계의 숲, 듀그네스',all.slice(31,36))+group('이끼의 숲, 테어토르',all.slice(36,41))+group('이전 획득 보스',all.slice(41))) +(!counts[filters.indexOf(selected)]?'<p class="boss-book-empty">'+empty[selected[0]]+'</p>':'')+'<button class="secondary" id="backRecords">돌아가기</button>';
  const notice=panel.querySelector('[data-show-actions]');if(notice){notice.hidden=selected[0]==='ready';notice.onclick=()=>{bossBookFilter='ready';renderBossBook();panel.scrollTop=0}}
  const forge=panel.querySelector('#bossForge')
  if(forgeCount){
@@ -2698,6 +2698,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     const n=records.fieldBag?.[i]||0;if(n>0)items.push({i,n,group:'전리품',name,art,duelRelic:kind,price,desc:'판매 '+fmt(price)+' BP · 사용 시 영구 능력치 증가'})
    }
    for(const g of pieces)items.push({name:g.material,n:g.pieces,i:'guardian-piece-'+g.id,group:'전리품',desc:g.owned?g.name+(g.level>=10?' · 최대 강화 완료':' 강화 재료 · 1개로 1레벨 상승'):g.name+' 확정 소환 재료 · '+g.pieces+' / '+g.need,art:g.materialArt})
+   if(!merchant)for(const o of DumiRecords.companions){
+    const n=records.fieldBag?.[o.id]||0,key='spirit:'+o.id
+    if(n>0)items.push({i:o.id,n,art:o.art,group:'강화',name:o.name,desc:'듐임팩터 · 강화 +'+(records.impactRanks?.[key]||0)+(records.impactPartner===key?' · 전투 소환 지정됨':' · 소환 가능'),partner:key})
+   }
    if(merchant){
     const known=new Map(items.map(o=>[o.i,o]));
     for(const o of DumiMarket.items){
@@ -2730,6 +2734,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      selected=o.i;grid.querySelector('.on')?.classList.remove('on');b.classList.add('on')
      const title=document.createElement('strong');title.textContent=o.name+' × '+fmt(o.n)+(o.got?' · 이번 전투 +'+o.got:'')
      note.replaceChildren(title,document.createTextNode(o.desc))
+     if(o.partner&&mode==='ready'&&!runOpen){
+      const row=document.createElement('div'),btn=document.createElement('button')
+      row.className='bag-actions';btn.textContent='정령 소환 · 강화'
+      btn.onclick=()=>{close();DumiImpact.open(o.partner)}
+      row.append(btn);note.append(row)
+     }
      if(o.marketPrice){
       const row=document.createElement('div');row.className='bag-actions';
       for(const quantity of o.n>1?[1,o.n]:[1]){
