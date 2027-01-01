@@ -1300,6 +1300,21 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .view>footer{grid-template-columns:repeat(6,minmax(0,1fr)) 1.13fr 1.12fr 1.34fr 1fr 1.34fr}
   .view>footer button:nth-child(n){font-size:clamp(10px,1.28vw,12px)}
  }
+ .localTalk.quests .letter{gap:12px;display:grid;grid-template-columns:1fr}
+ .localTalk .letter .post-scene{display:flex;justify-content:center;align-items:end;gap:5%;padding:12px;border-radius:10px;background:linear-gradient(transparent,#05261d55),url(assets/village/forest-town.webp) center 62%/cover}
+ .localTalk .letter .post-scene img{display:block;width:min(28%,136px);height:clamp(84px,19dvh,138px);object-fit:contain;object-position:bottom;filter:brightness(.78) drop-shadow(0 4px 3px #072c23aa);animation:none}
+ .localTalk .letter .post-scene img.speaking{filter:drop-shadow(0 3px 4px #fff2b58c)}
+ .post-scene span{position:relative;align-self:center;width:46px;height:32px;border:2px solid #85522c;border-radius:4px;background:#ffebba;transform:rotate(-10deg);box-shadow:0 4px 5px #0a311f66}
+ .post-scene span:before{content:'';position:absolute;inset:0;background:#dfb679;clip-path:polygon(0 0,100% 0,50% 60%)}
+ .post-scene span:after{content:'';position:absolute;left:36%;top:35%;width:12px;height:12px;border-radius:50%;background:#ae462e;border:1px solid #923b29;box-shadow:2px 1px 0 #c57040}
+ .localTalk.quests .post-paper,.localTalk.quests .first-letter .story{background:linear-gradient(120deg,#fff9e5,#ffedbe);border:3px double #b48943;padding:14px;border-radius:12px;text-align:left;color:#234534}
+ .localTalk.quests .post-paper strong,.localTalk.quests .first-letter .story :is(b,small){color:#225639;font-size:16px}
+ .localTalk.quests .questBody :is(.post-paper,.story) p{white-space:normal}
+ .localTalk.quests .letter .post-paper p,.localTalk.quests .first-letter .story p{display:block;margin:5px 0 0;color:#45391f;font-size:15px;line-height:1.55;word-break:keep-all}
+ .post-gift{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:#c7dbcf}.post-gift b{color:#f5dfa0}
+ .localTalk.quests .letter footer{display:flex;gap:8px}.localTalk.quests .letter footer button{min-height:46px;flex:1}
+ .localTalk.quests :is(.first-letter,.letter) footer button.primary{background:linear-gradient(#ffedb6,#e3b85f);color:#38260d;border:1px solid #ffe8a6;border-radius:9px;text-shadow:none;flex:2}
+ @media(max-height:510px){.localTalk.quests .letter{gap:6px;grid-template-columns:32% 1fr}.localTalk.quests .letter .post-scene{padding:4px;gap:0;height:100%}.post-scene span{display:none}.localTalk .letter .post-scene img{width:48%}.letter .post-gift,.letter footer{grid-column:1/-1}.localTalk.quests .letter .post-paper{padding:8px}}
  @media(prefers-reduced-motion:reduce){.scene .local img,.localTalk img{animation:none!important}}
 
  `;
@@ -1715,6 +1730,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    let body=talk.querySelector('.questBody')
    if(!body){body=document.createElement('section');talk.append(body)}
    body.className='questBody questDetail';
+   const firstLetter=intro&&x.id==='demove:0'
+   if(firstLetter)body.classList.add('first-letter')
    body.innerHTML=`
     <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':owner===4?'<button data-smith>장비 관리</button>':'<button data-service>'+action+'</button>'}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
     ${x.chapter?'<h2 class="questTitle">'+x.title+'</h2>':''}
@@ -1729,7 +1746,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
      ${x.guide&&!receipt?'<small>목표 장비 · '+DumiEquipment.find(x.gearId).name+'</small>':''}
      ${message?'<div class="note">'+message+'</div>':''}
     </div>
-    ${!receipt&&tasks.length>1?'<nav class="npcTopics" aria-label="이 주민의 다른 의뢰">'+tasks.map((task,i)=>task.id===x.id?'':'<button data-topic="'+i+'"><span>'+questGoal(task)+'</span><small>'+questStateText(task)+'</small></button>').join('')+'</nav>':''}
+    ${!receipt&&!firstLetter&&tasks.length>1?'<nav class="npcTopics" aria-label="이 주민의 다른 의뢰">'+tasks.map((task,i)=>task.id===x.id?'':'<button data-topic="'+i+'"><span>'+questGoal(task)+'</span><small>'+questStateText(task)+'</small></button>').join('')+'</nav>':''}
     <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'모험 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':intro?'1-'+introPart+' '+DumiDemove.name(0,introPart)+' 가기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'모험 선택하기'}</button></footer>`
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    const merchant=body.querySelector('[data-merchant]');if(merchant)merchant.onclick=()=>{talk.close();open('merchant')}
@@ -1737,6 +1754,10 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const serviceButton=body.querySelector('[data-service]');if(serviceButton)serviceButton.onclick=()=>{talk.close();open(service)}
    body.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>board('',owner,tasks[+b.dataset.topic].id))
    const next=body.querySelector('[data-next]')
+   if(firstLetter&&!receipt&&!done&&!x.paid){
+    body.querySelector('.story p').textContent=x.active?'새싹의 오솔길에서 배달 표식을 찾으면 내게 돌아와 줘!':'새싹의 오솔길에 필드몬스터가 모여 있어. 길을 열고 내 배달 표식을 찾아 줄래?'
+    next.textContent=x.active?'1-1 새싹의 오솔길로':'의뢰 수락하고 1-1로'
+   }
    next.onclick=()=>{
     if(!next.isConnected||!talk.open)return
     if(receipt&&finale&&!DumiDemove.cleared(records,x.stage,4)){talk.close();return openRouteAtlas(x.stage,intro?introGrade:'normal',false,DumiDemove.next(records,x.stage))}
@@ -1781,7 +1802,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(!DumiDemove.storyComplete(records))return
    endingPresented=true;stop();talk.classList.add('quests');talk.querySelector('#localName').textContent='숲의 새로운 하루'
    const body=talk.querySelector('.questBody')||document.createElement('section');
-   body.className='questBody questDetail';if(!body.isConnected)talk.append(body)
+   body.className='questBody questDetail';
+   if(!body.isConnected)talk.append(body)
    let i=0;
    function render(){
     const [owner,title,line]=DumiDemove.epilogue[i],last=i===DumiDemove.epilogue.length-1;
@@ -1794,8 +1816,30 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function showAdventureWelcome(){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='모험의 시작'
    const body=document.createElement('section');body.className='questBody welcomeBody'
-   body.innerHTML='<div class="welcomeHero"><img src="assets/dumi/forest0.webp?v=leaf107" alt=""><div><b>듀미의 숲에 온 걸 환영해!</b><p>듀미와 함께 숲을 탐험하고 나만의 수호자 도감을 완성해 봐.</p></div></div><div class="startGift"><img src="assets/rewards/29.webp" alt=""><div><small>모험의 시작 선물 · 지급 완료</small><b>2,000 BP</b></div></div><div class="bossPreview"><div><img src="v2/grove/8.webp" alt=""><span>듀포레온</span></div><div><img src="v2/orchardBloom/8.webp" alt=""><span>듀실바론</span></div><div><img src="v2/lotus/8.webp" alt=""><span>듀미르엘</span></div></div><div class="questLegend"><b>NPC 위 퀘스트 표시</b><span><i data-state="new"></i> 초록 · 새 퀘스트</span><span><i data-state="progress"></i> 회색 · 진행 중</span><span><i data-state="complete"></i> 금색 · 보상 받기</span></div><p class="welcomeHint">듀베리가 배달한 편지가 자꾸 돌아온대. 새싹의 오솔길에서 배달 표식을 찾아 줄래?</p><footer><button class="primary" data-start>튜토리얼 시작하기</button></footer>'
-   talk.append(body);body.querySelector('[data-start]').onclick=()=>talk.close()
+   const lines=[
+    ['듀베리','어제 분명히 전해 줬는데…… 듀미야, 이 편지 좀 봐!','어제 찍은 도장 옆에 오늘 또 찍었거든.'],
+    ['듀미','어? 두 도장이 딱 겹쳤어.','우리 같이 가 보자. 마지막으로 편지를 본 곳이 어디야?'],
+    ['듀베리','새싹의 오솔길이야. 거기 내 배달 표식이 남아 있을 거야.','네가 길을 봐 줘. 이번엔 가방에서 눈 안 뗄게!']
+   ]
+   body.classList.add('letter')
+   body.innerHTML=`<div class="post-scene"><img src="assets/dumi/forest0.webp" alt="듀미"><span aria-hidden="true"></span><img src="${npcArt(0,0)}" alt="듀베리"></div>
+    <div class="post-paper" aria-live="polite"><strong></strong><p></p></div>
+    <div class="post-gift">모험의 시작 선물 <b>2,000 BP 지급 완료</b></div>
+    <footer><button data-skip>건너뛰기</button><button class="primary" data-start>다음</button></footer>`
+   talk.append(body)
+   const next=body.querySelector('[data-start]'),skip=body.querySelector('[data-skip]')
+   let page=0
+   function showPage(){
+    const [who,a,b]=lines[page]
+    talk.querySelector('#localName').textContent='가방으로 돌아온 편지　'+(page+1)+' / 3'
+    body.querySelector('.post-paper strong').textContent=who
+    body.querySelector('.post-paper p').textContent=a+' '+b
+    body.querySelectorAll('.post-scene img').forEach((img,i)=>img.classList.toggle('speaking',i===Number(who==='듀베리')))
+    if(page===lines.length-1){next.textContent='첫 모험 배우기';skip.remove()}
+   }
+   showPage()
+   next.onclick=()=>page===lines.length-1?talk.close():(page++,showPage())
+   skip.onclick=()=>talk.close()
    const owner=records
    talk.addEventListener('close',()=>{
     if(records!==owner||!host.isConnected)return

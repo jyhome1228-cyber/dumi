@@ -134,6 +134,27 @@ function showEntrance(){
  if(current||!game?.canSwitch())return
  const d=$('accountDialog')
  window.__dumiTownEntered=false;signup=false;recovery=false;exitAfterSignup=false;d.classList.add('forest-entry');render()
+ const returning=!!storage.getItem(TRIAL_KEY)&&!!storage.getItem(KEYS[0])
+ const intro=$('letterStart'),login=$('entryLogin'),help=d.querySelector('.entry-guest-help')
+ if(intro&&login){
+  const original=help.textContent
+  function resetStart(){
+   d.classList.remove('letter-start')
+   intro.hidden=login.hidden=true
+   help.textContent=original
+   d.removeEventListener('close',resetStart)
+  }
+  d.classList.add('letter-start')
+  intro.hidden=login.hidden=false
+  $('accountTitle').textContent=returning?'다시 만난 숲':'모험의 시작'
+  $('accountGuest').textContent=returning?'게스트로 이어하기':'게스트로 시작하기'
+  help.textContent=guestStorage==='local'?'게스트 기록은 이 브라우저에만 저장돼요.':guestStorage==='tab'?'이 탭을 닫으면 기록이 사라져요.':'현재 기록을 저장할 수 없어요.'
+  login.onclick=()=>{
+   resetStart();render();d.scrollTop=0
+   $('accountId').focus({preventScroll:true})
+  }
+  d.addEventListener('close',resetStart,{once:true})
+ }
  if(!d.open)d.showModal()
  d.scrollTop=0
 }

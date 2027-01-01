@@ -690,7 +690,7 @@ levelTag.append(grade);mapTag.textContent=mapLabel;locationBar.replaceChildren(l
 const art=['local','dumi/forest'+form,'mobs/0-1','mobs/0-2','mobs/0-3','guardians/forest0','crystal'].map((name,index)=>{let i=new Image;if(index>=2&&index<=5)return '../assets/'+name+'.webp';i.src=name==='local'?ancient?'../assets/'+ancient.bg+'.webp':thunderTemple?'../assets/thunder-hall.webp':celestial?'../assets/high-altar.webp':zone?'../'+zone.bg:(lava?'../assets/canyon.webp':sea?'../assets/deepsea.webp':frost?'../assets/frost.webp':sunset?'sunset/forest.webp':moon?'moon/forest.webp':gold?'gold/forest.webp':dew?'dew/forest.webp':bloom?'bloom/forest.webp':'forest.webp'):'../assets/'+name+(name.startsWith('dumi/')?'.webp?v=leaf107':'.webp');return i})
 art[0].src=new URL(art[0].src,location.href).href+'?v=sideview1';
 const sceneryPreview=!endless&&window.DumiScenery?.enabled(routeId,params.get('sceneryPreview'))?window.DumiScenery.create(routeId):null;
-const stageRealm=['태초의 숲 · 더듀므','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른','낡은 기계의 숲 · 듀그네스','이끼의 숲 · 테어토르'][Math.max(0,Math.ceil(routeId/5)-1)]
+const stageRealm=['태초의 숲 · 더뮤브','미지의 땅 · 더멜브','비밀의 숲 · 테라리아','고대의 숲 · 모하른','심해의 난파선 · 오렐리아','시간의 숲 · 테더른','낡은 기계의 숲 · 듀그네스','이끼의 숲 · 테어토르'][Math.max(0,Math.ceil(routeId/5)-1)]
 if(!endless){
  const district=document.createElement('div'),view=document.createElement('img')
  district.className='district'

@@ -3,7 +3,7 @@ const forestGuide=(()=>{
  const key='dumi.hideVillageGuide'
  let dismissed=false,timer
  function hidden(){try{return localStorage.getItem(key)==='1'}catch{return false}}
- const pages=[
+ const chapters=[
  ['첫 모험','듀베리의 편지','배달부 <b>듀베리</b>의 의뢰 「도착하지 못한 편지」를 수락해요. 첫 목적지는 <b>1-1 새싹의 오솔길</b>이에요.','필드몬스터 <b>15마리</b>를 모두 물리치고 <b>모험 종료하기</b>를 눌러요. 마을로 돌아가 듀베리에게 의뢰 보상을 받아요.','다음 길은 하단 <b>모험</b> 메뉴에서 선택해요. 1-2와 1-3을 지나면 1-4에 수호자 듀포레온이 기다려요.'],
  ['이동','이단 점프','<b>← →</b>로 이동하고 <b>Space</b>, <b>Z</b> 또는 <b>↑</b>로 점프해요. 공중에서 한 번 더 누르면 이단 점프가 돼요.','높은 발판에서 <b>↓ + Space</b>를 누르면 아래층으로 내려가요.','모바일은 왼쪽 스틱으로 움직여요. 오른쪽 점프 버튼을 공중에서 한 번 더 눌러 보세요.'],
  ['전투','공격과 회복','<b>D</b> 또는 모바일 <b>공격</b> 버튼을 길게 눌러요. 자동 사냥을 켜면 적을 따라가며 공격해요.','<b>F</b>는 보스 도감에서 장착한 <b>궁극기</b>예요. 미장착 상태에서는 사용할 수 없어요. 장착하면 모바일에도 궁극기 버튼이 나타나요.','<b>E</b>로 MP를 써서 회복해요. PC는 <b>회복 AUTO</b>, 모바일은 <b>자동 회복</b>을 켜 두면 체력이 낮아질 때 회복해요.'],
@@ -13,6 +13,9 @@ const forestGuide=(()=>{
  ]
  function open(onDone=null){
   if(document.getElementById('villageGuide'))return
+  // Keep the complete six demonstrations available in Settings.
+  const first=typeof onDone==='function'
+  const pages=first?chapters.slice(0,3):chapters
   const d=document.createElement('dialog')
   d.id='villageGuide';d.setAttribute('aria-label','듀미의 숲 튜토리얼')
   d.style.cssText='padding:0;width:min(630px,94vw);max-width:94vw;max-height:94dvh;overflow:auto;border:2px solid #c5a464;border-radius:19px;background:linear-gradient(130deg,#1d5845,#082e27);box-shadow:0 18px 72px #001c1cef;color:#fff6dc;touch-action:pan-y'
@@ -49,7 +52,9 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   @media(max-height:520px) and (min-width:500px){main{grid-template-columns:50% 1fr}.scene{grid-row:1/5}.tip{grid-column:2;font-size:12px;padding:2px 0}.quest-colors{padding:0}.quest-colors b{width:auto}.cue{flex-wrap:nowrap}header{padding:0}.controls h2{width:auto}.controls button{padding:3px 5px}footer button{min-height:36px}}
   @media(max-width:360px) and (max-height:610px){article{padding:8px}nav{margin:5px 0}.quest-colors{padding:3px 0 0}.tip{padding:5px 0}.cue{min-height:48px}footer{margin-top:5px}}
   @media(max-height:355px) and (min-width:500px){article{padding:5px}main{padding:4px;gap:2px 8px}.quest-colors{display:none}.controls button{min-height:29px}.controls h2{font-size:13px}.cue{padding:3px 0}.scene{grid-row:1/5}summary{padding:3px 0}.controls{flex-wrap:nowrap}header .guide-actions button{min-height:36px;height:36px}footer button{min-height:34px}}
-  </style><article><header><strong class="guide-title">모험 안내 <span class="step"></span></strong><div class="guide-actions"><button type="button" class="hide">다시 보지 않기</button><button type="button" class="guide-close" aria-label="이번만 닫기">×</button></div></header><output role="status" aria-live="polite"></output>
+  nav button{flex:1}footer .gold{background:linear-gradient(#ffedba,#e6bd6b);color:#39280f}
+  @media(min-height:540px){footer button,nav button{min-height:44px}}
+  </style><article><header><strong class="guide-title">${first?'첫 모험':'모험 안내'} <span class="step"></span></strong><div class="guide-actions"><button type="button" class="hide">다시 보지 않기</button><button type="button" class="guide-close" aria-label="이번만 닫기">×</button></div></header><output role="status" aria-live="polite"></output>
   <nav>${pages.map(p=>'<button>'+p[0]+'</button>').join('')}</nav>
   <main aria-live="polite"></main><footer><button>이전</button><button class="skip">건너뛰기</button><button class="gold"></button></footer>
   </article>`
@@ -189,9 +194,9 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    q('main').innerHTML='<div class="controls"><h2>'+title+'</h2><button class="play">재생</button><button class="restart">처음부터</button></div><div class="scene"><canvas width="1200" height="440" aria-label="'+topic+' 시범"></canvas><div class="track"><i></i></div></div><div class="cue"><b></b><span></span></div><details><summary>자세히 보기</summary>'+tips.map(t=>'<p>'+t+'</p>').join('')+'</details>'
    q('.step').textContent=(i+1)+' / '+pages.length
    const tip=[
-    '<b>1-1 새싹의 오솔길</b> · 필드몬스터 15마리 처치',
+    '<b>1-1 새싹의 오솔길</b> · 15마리 처치 후 모험 종료하기',
     mobile?'왼쪽 스틱으로 이동하고 오른쪽 점프 버튼을 눌러요.':'← → 이동 · Space 점프 · 공중에서 한 번 더 점프',
-    equipped?'<b>'+(mobile?'궁극기':'F 키')+' · '+current.name+'</b>　'+equipped.name+' · MP '+equipped.cost:'<b>궁극기 미장착</b> · 보스 도감에서 장착하면 '+(mobile?'궁극기 버튼이 나타나요.':'F 키를 사용할 수 있어요.'),
+    first?(mobile?'공격 버튼을 길게 누르거나 자동 사냥을 켜세요.':'D 키를 길게 누르세요. 체력이 낮으면 E 키로 회복해요.'):equipped?'<b>'+(mobile?'궁극기':'F 키')+' · '+current.name+'</b>　'+equipped.name+' · MP '+equipped.cost:'<b>궁극기 미장착</b> · 보스 도감에서 장착하면 '+(mobile?'궁극기 버튼이 나타나요.':'F 키를 사용할 수 있어요.'),
     '<b>1-2 듀모르</b>를 지나 <b>1-4 듀포레온</b>에게 도전해요.',
     '마을의 <b>전직</b> 메뉴에서 다음 모습을 확인해요.',
     '<b>보스 도감</b>에서 장착한 뒤 적이 가까울 때 <b>'+(mobile?'궁극기 버튼을':'F 키를')+'</b> 눌러요.'
