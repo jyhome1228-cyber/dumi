@@ -1622,7 +1622,7 @@ function show(name,fieldDefeat=false){
  if(name==='cleared')battleCues.reset();
  if(name==='ready'||name==='dead'){battleCues.reset();closeGrove()}
  if(name==='cleared'&&grove)game.classList.add('forest-finished');
-if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)return;if(abyssRun&&!['paused','crystal','crystalResult'].includes(name)){if(['ready','dead','cleared'].includes(name))finishNativeAbyss(name==='cleared','도전 종료');return;}if(['gift','progress'].includes(name)&&!hasMemberAccess())return;$('dialog').scrollTop=0;if(name==='ready'){atlasStage=null;resetRareField();resetWhale();resetRush()}clearForgeEffect();if(stopVictoryPresentation)stopVictoryPresentation(false);if(name!=='dead'&&name!=='cleared'&&resultBalanceHold)releaseResultBalance(resultBalanceHold.run);$('dialog').classList.remove('run-finale','run-won','run-lost','clear-presentation','clear-counting','clear-revealed','victory-panel','result-layout','equipment-forge','equipment-v143','crystal-batch-panel');$('dialog').classList.toggle('result-layout',name==='cleared'||name==='dead');
+if(mode==='encounter-clear'&&name!=='cleared'||mode==='raid-clear'&&abyssRun)return;if(abyssRun&&!['paused','crystal','crystalResult'].includes(name)){if(['ready','dead','cleared'].includes(name))finishNativeAbyss(name==='cleared','도전 종료');return;}if(['gift','progress'].includes(name)&&!hasMemberAccess()&&!['ready','gift','progress'].includes(mode))return;$('dialog').scrollTop=0;if(name==='ready'){atlasStage=null;resetRareField();resetWhale();resetRush()}clearForgeEffect();if(stopVictoryPresentation)stopVictoryPresentation(false);if(name!=='dead'&&name!=='cleared'&&resultBalanceHold)releaseResultBalance(resultBalanceHold.run);$('dialog').classList.remove('run-finale','run-won','run-lost','clear-presentation','clear-counting','clear-revealed','victory-panel','result-layout','equipment-forge','equipment-v143','crystal-batch-panel');$('dialog').classList.toggle('result-layout',name==='cleared'||name==='dead');
  if(name==='cleared'||name==='dead'){
   $('overlay').style.setProperty('--result-landscape','url("'+resultLandscape(state.mapStage)+'")')
  }else $('overlay').style.removeProperty('--result-landscape')
@@ -2285,7 +2285,7 @@ function updateOnlineUI(){
   if(fill){fill.style.width=value/max*100+'%';fill.parentElement.setAttribute('aria-valuenow',value)}
  }
  const claim=$('claimOnlineGift');
- if(claim){claim.disabled=giftBusy||!o.ready;claim.textContent=giftBusy?'지급 중…':o.complete?'수령 완료':o.ready?'보상 받기':'대기 중'}
+ if(claim){claim.disabled=!hasMemberAccess()||giftBusy||!o.ready;claim.textContent=giftBusy?'지급 중…':o.complete?'수령 완료':o.ready?'보상 받기':'대기 중'}
  const next=$('onlineNext');
  if(next)next.textContent=o.complete?'오늘 접속 보상을 모두 받았어요.':o.ready?o.readyCount+'회 수령 가능 · 회당 '+DumiRecords.giftBP.online+' BP':'다음 보상까지 '+onlineClock(1800-o.progress);
  const total=$('onlineTotal');if(total)total.textContent='누적 '+onlineClock(Math.min(7200,o.total))+' / 120:00';
@@ -2298,6 +2298,7 @@ function updateOnlineUI(){
   }).join('')}
  }
  const summary=$('giftReadySummary');
+ if(summary&&!hasMemberAccess()){summary.textContent='회원 보상';return}
  if(summary){const count=giftReadyCount(DumiRecords.dailyAvailable(records),o.readyCount,readyMissions());summary.textContent=count?'받을 보상 '+count+'개':'받을 보상 없음';summary.classList.toggle('ready',count>0)}
  if($('giftOpen'))$('giftOpen').title=o.ready?'접속 보상 '+o.readyCount+'회 수령 가능':'선물함';
 }
@@ -2333,38 +2334,85 @@ let missionOnly=false;
 function missionReady(){
  return ['missions','weekly'].some(tab=>DumiProgress.entries(records,tab).some(x=>x.ready))
 }
+// Only display confirmed changes, including balances capped by the save rules.
+function showForestReceipt(title,before,details=[]){
+ if(document.getElementById('forestReceipt'))return
+ const d=document.createElement('dialog'),wrap=document.createElement('div')
+ d.id='forestReceipt';d.setAttribute('aria-label','보상 수령 완료');d.append(wrap)
+ d.style.cssText='position:fixed;inset:0;margin:auto;width:min(358px,92vw);max-width:94vw;max-height:94dvh;padding:0;border:0;border-radius:17px;background:#10382e;overflow:auto'
+ const ui=wrap.attachShadow({mode:'open'})
+ ui.innerHTML=`<style>
+ *{box-sizing:border-box}section{font:650 14px/1.4 Pretendard,system-ui,sans-serif;letter-spacing:-.03em;text-align:center;color:#c5e8d9;background:radial-gradient(ellipse at 50% 32%,#487e53,#0c3c32 60%,#092b26);border:2px solid #e3c381;box-shadow:inset 0 0 0 4px #103b32,inset 0 0 0 5px #917944;border-radius:17px;padding:17px;overflow:hidden}
+ h2{font-size:22px;margin:2px 0;color:#ffdf92}figure{height:110px;margin:4px 0;position:relative;isolation:isolate}
+ figure:before{content:"";position:absolute;inset:-30px 0;background:repeating-conic-gradient(#fbe58a66 0deg,transparent 7deg 19deg);mask-image:radial-gradient(closest-side,black,transparent);z-index:-1}
+ img{height:100%;filter:drop-shadow(0 4px 8px #081b12)}article{display:grid;gap:4px;border-radius:10px;border:1px solid #928958;background:#062922df;padding:10px;color:#fff5d4}
+ b{color:#ffdf89;font-size:20px}p{margin:8px 0}button{font:inherit;width:100%;min-height:44px;color:#283822;border:1px solid #ffebad;border-radius:10px;background:linear-gradient(#fff5b9,#edac40);box-shadow:inset 0 -2px #ba833e;cursor:pointer}
+ @media(max-height:460px){section{display:grid;grid-template-columns:35% 1fr;align-items:center;gap:4px}h2,section>span{grid-column:1/-1}figure{height:76px;grid-row:3/5}button{grid-column:1/-1}p{margin:2px}}
+ @media(prefers-reduced-motion:no-preference){img{animation:openChest .52s both}article{animation:rewardIn .36s .15s both}figure:before{animation:glow 1.8s both}}
+ @keyframes openChest{0%{transform:scale(.55) translateY(18px);opacity:.1}65%{transform:scale(1.08)}}@keyframes rewardIn{from{opacity:0;transform:translateY(6px)}}@keyframes glow{from{transform:rotate(-30deg);opacity:.2}}
+ </style><section><span></span><h2>보상 수령 완료</h2><figure><img src="assets/luck-1.webp" alt=""></figure><article></article><p></p><button>확인</button></section>`
+ const fmt=n=>n.toLocaleString('ko-KR'),after=records.bp||0,delta=after-before
+ ui.querySelector('span').textContent=title
+ if(delta>0)details.unshift('+'+fmt(delta)+' BP')
+ if(!details.length)details.push('보유 한도 도달')
+ for(const [i,label] of details.entries()){const node=document.createElement(i?'div':'b');node.textContent=label;ui.querySelector('article').append(node)}
+ ui.querySelector('p').textContent='보유 BP  '+fmt(before)+' → '+fmt(after)
+ ui.querySelector('button').onclick=()=>d.close()
+ d.onclose=()=>d.remove();d.onkeydown=e=>e.stopPropagation()
+ document.body.append(d);d.showModal();window.DumiAudio?.play('gift-pick')
+}
+function previewAttendance(){
+ if(hasMemberAccess())return openGift()
+ if(mode==='ready'&&!runOpen&&!giftBusy){giftReturn='ready';giftNotice='회원 로그인 후 출석과 접속 보상을 받을 수 있어요.';show('gift')}
+}
 function openMissions(preferredTab){
  if(giftBusy||runOpen)return;
  missionOnly=true;
- progressTab=['missions','weekly'].includes(preferredTab)?preferredTab:DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records,'missions').some(x=>x.ready)?'weekly':'missions';
+ progressTab=['missions','weekly','achievements','collection'].includes(preferredTab)?preferredTab:DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records,'missions').some(x=>x.ready)?'weekly':'missions';
  progressNotice='';show('progress')
 }
 function closeProgress(){if(!giftBusy)show(missionOnly?'ready':'gift')}
 function renderProgress(){
- const panel=$('dialog'),tabs=missionOnly?{missions:'일일 미션',weekly:'주간 미션'}:{missions:'일일 미션',weekly:'주간 미션',achievements:'업적',collection:'성장 보상'},list=DumiProgress.entries(records,progressTab);
+ const panel=$('dialog'),tabs={missions:'일일 미션',weekly:'주간 미션',achievements:'업적',collection:'성장 보상'},list=DumiProgress.entries(records,progressTab).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.claimed)-Number(b.claimed));
  progressDate=DumiProgress.day();
  const summary=progressTab==='missions'?'매일 자정 초기화 · 한국 시간':progressTab==='weekly'?'매주 월요일 자정 초기화 · 한국 시간':progressTab==='achievements'?'달성한 업적의 칭호와 보상을 획득하세요.':'모험을 클리어하고 성장 보상을 받으세요.';
- panel.innerHTML='<div class="record-head"><div><h1>'+(missionOnly?'미션':'미션 · 업적')+'</h1><span>모험 보상</span></div><button id="progressClose" class="record-close" aria-label="닫기">×</button></div><div class="progress-tabs">'+Object.entries(tabs).map(([k,v])=>'<button class="'+(progressTab===k?'primary':'secondary')+'" aria-pressed="'+(progressTab===k)+'" data-progress-tab="'+k+'">'+v+'</button>').join('')+'</div><div class="progress-summary"><span>'+summary+'</span><b>수령 '+list.filter(x=>x.claimed).length+'/'+list.length+'</b></div><div class="progress-list">'+list.map(x=>'<section class="progress-card '+(x.claimed?'claimed':x.ready?'ready':'')+'"><div><h3>'+x.name+'</h3><p>'+x.desc+'</p><div class="progress-count"><span>진행도</span><b>'+Math.min(x.value,x.goal)+' / '+x.goal+'</b></div><div class="progress-track"><div class="progress-fill" style="width:'+Math.min(100,x.value/x.goal*100)+'%"></div></div><div class="progress-reward">'+prizeText(x,true)+'</div></div><button class="'+(x.ready?'primary':'secondary')+'" data-progress-id="'+x.id+'" '+(giftBusy||(!x.ready&&!(x.claimed&&progressTab==='achievements'))?'disabled':'')+'>'+(x.claimed?(progressTab==='achievements'?(x.equipped?'칭호 해제':'칭호 사용'):'수령 완료'):x.ready?'보상 받기':'진행 중')+'</button></section>').join('')+'</div><p class="progress-notice" role="status">'+(progressNotice||(['weekly','missions'].includes(progressTab)?'일반 모험 종료 후 반영 · 중도 종료 제외 · 초기화 전까지 수령하세요.':''))+'</p><button class="secondary" id="progressBack">'+(missionOnly?'마을로 돌아가기':'선물함 돌아가기')+'</button>';
+ panel.innerHTML='<div class="record-head"><div><h1>'+'미션 · 업적'+'</h1><span>모험 보상</span></div><button id="progressClose" class="record-close" aria-label="닫기">×</button></div><div class="progress-tabs">'+Object.entries(tabs).map(([k,v])=>'<button class="'+(progressTab===k?'primary':'secondary')+'" aria-pressed="'+(progressTab===k)+'" data-progress-tab="'+k+'">'+v+'</button>').join('')+'</div><div class="progress-summary"><span>'+summary+'</span><b>수령 '+list.filter(x=>x.claimed).length+'/'+list.length+'</b></div><div class="progress-list">'+list.map(x=>'<section class="progress-card '+(x.claimed?'claimed':x.ready?'ready':'')+'"><div><h3>'+x.name+'</h3><p>'+x.desc+'</p><div class="progress-count"><span>진행도</span><b>'+Math.min(x.value,x.goal)+' / '+x.goal+'</b></div><div class="progress-track"><div class="progress-fill" style="width:'+Math.min(100,x.value/x.goal*100)+'%"></div></div><div class="progress-reward">'+prizeText(x,true)+'</div></div><button class="'+(x.ready?'primary':'secondary')+'" data-progress-id="'+x.id+'" '+(giftBusy||(!x.ready&&!(x.claimed&&progressTab==='achievements'))?'disabled':'')+'>'+(x.claimed?(progressTab==='achievements'?(x.equipped?'칭호 해제':'칭호 사용'):'수령 완료'):x.ready?(hasMemberAccess()?'보상 받기':'로그인'):'진행 중')+'</button></section>').join('')+'</div><p class="progress-notice" role="status">'+(progressNotice||(['weekly','missions'].includes(progressTab)?'일반 모험 종료 후 반영 · 중도 종료 제외 · 초기화 전까지 수령하세요.':''))+'</p><button class="secondary" id="progressBack">'+(missionOnly?'마을로 돌아가기':'선물함 돌아가기')+'</button>';
  $('progressClose').onclick=$('progressBack').onclick=closeProgress;
  panel.querySelectorAll('[data-progress-tab]').forEach(b=>b.onclick=()=>{if(!giftBusy){progressTab=b.dataset.progressTab;progressNotice='';renderProgress()}});
  panel.querySelectorAll('[data-progress-id]').forEach(b=>b.onclick=async()=>{if(giftBusy)return;const id=b.dataset.progressId;const entry=list.find(x=>x.id===id);
- if(entry.claimed){if(DumiProgress.equip(records,id)){DumiRecords.save(gameStorage,records);renderProgress()}return}
- if(!entry.ready)return;giftBusy=true;progressNotice='보상 저장 중…';renderProgress();let result;try{DumiRecords.save(gameStorage,records);result=await window.DumiSave.claimDailyReward('progress:'+id)}catch{}finally{giftBusy=false}
+ if(entry.claimed){
+  const copy={...records}
+  if(DumiProgress.equip(copy,id)&&DumiRecords.save(gameStorage,copy)){Object.assign(records,copy);progressNotice=entry.equipped?'칭호를 해제했어요.':entry.name+' 칭호를 사용해요.';renderProgress()}return
+ }
+ if(!entry.ready||!b.isConnected)return;
+ if(!hasMemberAccess()){window.DumiSave?.openGuestGate();return}
+ const priorBP=records.bp||0;giftBusy=true;progressNotice='보상 저장 중…';renderProgress();let result;try{DumiRecords.save(gameStorage,records);result=await window.DumiSave.claimDailyReward('progress:'+id)}catch{}finally{giftBusy=false}
  if(result?.record){const fresh=DumiCollection.normalize(result.record);Object.keys(records).forEach(k=>delete records[k]);Object.assign(records,fresh);records.lifeOrbs=Math.max(0,Number(records.lifeOrbs)||0)}
- progressNotice=result?.ok?prizeText(entry)+' 획득!':result?.reason==='claimed'?'이미 받았거나 기간이 종료된 미션이에요.':result?.reason==='login'?'회원가입 후 보상을 받을 수 있어요.':result?.reason==='conflict'?'다른 기기에서 저장했어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 확인해 주세요.';setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='progress')renderProgress()
+ progressNotice=result?.ok?Math.max(0,records.bp-priorBP).toLocaleString('ko-KR')+' BP 획득!':result?.reason==='claimed'?'이미 받았거나 기간이 종료된 미션이에요.':result?.reason==='login'?'회원가입 후 보상을 받을 수 있어요.':result?.reason==='conflict'?'다른 기기에서 저장했어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 확인해 주세요.';setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='progress'){renderProgress();if(result?.ok)showForestReceipt(entry.name,priorBP,entry.id.startsWith('a-')?['칭호 획득 · '+entry.name]:[])}
  });
 }
 
 function renderGift(){
  progressDate=DumiProgress.day();updateGiftBadge();const panel=$('dialog'),available=DumiRecords.dailyAvailable(records);
  const missions=readyMissions();
- panel.innerHTML='<div class="gift-simple"><div class="gift-top"><div><h1>선물함</h1><span id="giftReadySummary" class="gift-ready-summary"></span></div><button class="record-close" id="closeGift" aria-label="닫기">×</button></div><div class="gift-list"><section class="gift-row '+(available?'is-ready':'is-received')+'"><div class="gift-symbol">'+giftIcon()+'</div><div class="gift-copy"><h2>오늘의 선물</h2><p>'+(available?'매일 한 번 받을 수 있어요.':'내일 다시 받을 수 있어요.')+'</p><strong>'+DumiRecords.giftBP.daily+' BP</strong><small>기본 공격·방어 강화석 각 1개</small></div><button class="primary gift-action" id="claimGift" '+(!available||giftBusy?'disabled':'')+'>'+(giftBusy?'지급 중…':available?'받기':'✓ 수령 완료')+'</button></section><section class="gift-row gift-online" id="onlineGiftCard"><div class="gift-symbol"><img alt="" src="assets/rewards/29.webp"></div><div class="gift-copy"><h2>접속 보상 <span class="online-label"></span></h2><p id="onlineNext"></p></div><button class="primary gift-action" id="claimOnlineGift" disabled>대기 중</button><div class="gift-milestones"><div class="gift-time"><span id="onlineTotal"></span><span>30분마다 '+DumiRecords.giftBP.online+' BP</span></div><div class="online-track" role="progressbar" aria-label="오늘 누적 접속 시간" aria-valuemin="0" aria-valuemax="7200"><i class="online-fill"></i></div><div id="onlineRewardSlots" class="online-reward-slots"></div></div></section><section class="gift-row '+(missions?'is-ready':'')+'"><div class="gift-symbol mission-symbol" aria-hidden="true">✓</div><div class="gift-copy"><h2>미션 보상</h2><p>'+ (missions?'완료한 일일 · 주간 미션 '+missions+'개':'일일 · 주간 미션 및 업적')+'</p></div><button class="'+(missions?'primary':'secondary')+' gift-action" id="missionOpen" '+(giftBusy?'disabled':'')+'>'+(missions?'보상 '+missions+'개 보기':'미션 보기')+'</button></section></div><p class="gift-feedback" role="status" '+(giftNotice?'':'hidden')+'>'+giftNotice+'</p><p class="gift-reset">매일 00:00 초기화 · 한국 시간</p></div>';
- $('missionOpen').onclick=()=>{if(!giftBusy){missionOnly=false;progressTab=DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records).some(x=>x.ready)?'weekly':'missions';progressNotice='';show('progress')}};$('closeGift').onclick=closeGift;updateOnlineUI();$('claimOnlineGift').onclick=()=>claimGiftReward(true);$('claimGift').onclick=()=>claimGiftReward(false);async function claimGiftReward(online){
+ panel.innerHTML='<div class="gift-simple"><div class="gift-top"><div><h1>출석 · 선물함</h1><span id="giftReadySummary" class="gift-ready-summary"></span></div><button class="record-close" id="closeGift" aria-label="닫기">×</button></div><div class="gift-list"><section class="gift-row '+(available?'is-ready':'is-received')+'"><div class="gift-symbol"><img src="assets/luck-1.webp" alt=""></div><div class="gift-copy"><span class="attendance-day">'+DumiRecords.dailyKey().replaceAll('-','. ')+'</span><h2>오늘의 출석 보상</h2><p>'+(available?'매일 한 번 받을 수 있어요.':'내일 다시 받을 수 있어요.')+'</p><strong>'+DumiRecords.giftBP.daily+' BP</strong><small>기본 공격·방어 강화석 각 1개</small></div><button class="primary gift-action" id="claimGift" '+(!available||giftBusy?'disabled':'')+'>'+(giftBusy?'지급 중…':available?'받기':'✓ 수령 완료')+'</button></section><section class="gift-row gift-online" id="onlineGiftCard"><div class="gift-symbol"><img alt="" src="assets/item-art/gem-0.webp"></div><div class="gift-copy"><h2>접속 보상 <span class="online-label"></span></h2><p id="onlineNext"></p></div><button class="primary gift-action" id="claimOnlineGift" disabled>대기 중</button><div class="gift-milestones"><div class="gift-time"><span id="onlineTotal"></span><span>30분마다 '+DumiRecords.giftBP.online+' BP</span></div><div class="online-track" role="progressbar" aria-label="오늘 누적 접속 시간" aria-valuemin="0" aria-valuemax="7200"><i class="online-fill"></i></div><div id="onlineRewardSlots" class="online-reward-slots"></div></div></section><section class="gift-row '+(missions?'is-ready':'')+'"><div class="gift-symbol mission-symbol" aria-hidden="true">✓</div><div class="gift-copy"><h2>미션 보상</h2><p>'+ (missions?'완료한 일일 · 주간 미션 '+missions+'개':'일일 · 주간 미션 및 업적')+'</p></div><button class="'+(missions?'primary':'secondary')+' gift-action" id="missionOpen" '+(giftBusy?'disabled':'')+'>'+(missions?'보상 '+missions+'개 보기':'미션 보기')+'</button></section></div><p class="gift-feedback" role="status" '+(giftNotice?'':'hidden')+'>'+giftNotice+'</p><p class="gift-reset">매일 00:00 초기화 · 한국 시간</p></div>';
+ $('missionOpen').onclick=()=>{if(!giftBusy){missionOnly=false;progressTab=DumiProgress.entries(records,'weekly').some(x=>x.ready)&&!DumiProgress.entries(records).some(x=>x.ready)?'weekly':'missions';progressNotice='';show('progress')}};$('closeGift').onclick=closeGift;updateOnlineUI();$('claimOnlineGift').onclick=()=>claimGiftReward(true);$('claimGift').onclick=()=>claimGiftReward(false);if(!hasMemberAccess()){$('claimGift').textContent='로그인';$('claimGift').disabled=false;$('claimGift').onclick=()=>{closeGift();window.DumiSave.openGuestGate()}}
+ async function claimGiftReward(online){
   if(!hasMemberAccess()||giftBusy||!(online?DumiRecords.onlineAvailable(records):DumiRecords.dailyAvailable(records)))return;if(online)DumiRecords.save(gameStorage,records);giftBusy=true;giftNotice='';const beforeBP=Number(records.bp)||0,beforeAtk=Number(records.fieldBag?.atk1)||0,beforeDef=Number(records.fieldBag?.def1)||0;renderGift();
   let result;try{result=await (online?window.DumiSave.claimOnlineReward():window.DumiSave.claimDailyReward())}catch{result={ok:false,reason:'save'}}finally{giftBusy=false}
   if(result?.record){const fresh=DumiCollection.normalize(result.record);Object.keys(records).forEach(k=>delete records[k]);Object.assign(records,fresh);records.lifeOrbs=Math.max(0,Number(records.lifeOrbs)||0)}
-  if(result?.ok){giftNotice=Math.max(0,(Number(records.bp)||0)-beforeBP).toLocaleString('ko-KR')+' BP를 받았어요!'+(!online?' · 강화석 '+Math.max(0,(records.fieldBag?.atk1||0)-beforeAtk+(records.fieldBag?.def1||0)-beforeDef)+'개':'');whaleSound(true)}else giftNotice=result?.reason==='claimed'?(online?'아직 수령 가능한 접속 보상이 없어요.':'이미 오늘의 선물을 받았어요.'):result?.reason==='conflict'?'다른 기기의 저장 기록이 변경됐어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 시도해 주세요.';
-  updateGiftBadge();setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='gift')renderGift()
+  if(result?.ok){giftNotice=Math.max(0,(Number(records.bp)||0)-beforeBP).toLocaleString('ko-KR')+' BP를 받았어요!'+(!online?' · 강화석 '+Math.max(0,(records.fieldBag?.atk1||0)-beforeAtk+(records.fieldBag?.def1||0)-beforeDef)+'개':'')}else giftNotice=result?.reason==='claimed'?(online?'아직 수령 가능한 접속 보상이 없어요.':'이미 오늘의 선물을 받았어요.'):result?.reason==='conflict'?'다른 기기의 저장 기록이 변경됐어요. 새로고침 후 다시 시도해 주세요.':'보상을 저장하지 못했어요. 다시 시도해 주세요.';
+  updateGiftBadge();setText($('bpCount'),Number(records.bp||0).toLocaleString('ko-KR'));if(mode==='gift'){
+   renderGift()
+   if(result?.ok){
+    const lines=[]
+    for(const [id,old] of [['atk1',beforeAtk],['def1',beforeDef]]){
+     const gained=(records.fieldBag?.[id]||0)-old
+     if(gained>0)lines.push(DumiEquipment.itemInfo(id).name+' ×'+gained)
+    }
+    showForestReceipt(online?'접속 보상':'오늘의 출석 보상',beforeBP,lines)
+   }
+  }
  };
 }
 setInterval(()=>{
