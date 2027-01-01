@@ -169,6 +169,24 @@ body:has(#loading)>:not(canvas,#loading,script,style){visibility:hidden!importan
 #skills #mendAuto:before,#skills #mendAuto:after{display:none}
 #skills #mendAuto[aria-pressed=true]{background:#076344;border-color:#91ffd3;color:#caffdf}
 html.duel-field body,html.duel-field body *{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important}
+</style><style>
+#chief #squadStrip{position:absolute;top:calc(100% + 39px);left:50%;transform:translateX(-50%);display:flex;gap:4px;white-space:nowrap;pointer-events:none}
+#squadStrip span{min-width:68px;padding:4px 7px;border:1px solid #b1c19788;border-radius:7px;background:#05251ee8;color:#ffefc1;text-align:center;font:bold 11px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#squadStrip b{color:#baf4ce;font:inherit}
+#squadStrip i{display:block;height:3px;background:linear-gradient(90deg,#8cf6be var(--health),#425749 var(--health));margin-top:3px;border-radius:4px}
+#squadStrip .critical b{color:#ffad97}
+#squadStrip .critical i{background:linear-gradient(90deg,#ff9472 var(--health),#4e3935 var(--health))}
+#adventureClear.core-intro{background:radial-gradient(ellipse,#155944aa,#021e1cd9);pointer-events:none}
+#adventureClear.core-intro .title img{display:block;object-fit:contain;width:min(76vw,55vh);height:clamp(98px,30vh,260px);margin:0 auto 8px;filter:drop-shadow(0 0 24px #7fffd499);animation:core-wake 1.45s ease-out both}
+@keyframes core-wake{0%{opacity:0;transform:scale(.76) translateY(12%)}30%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 18px #b5ffe4)}100%{transform:scale(1.04)}}
+.sanctuary-result .sr-items[hidden]{display:none!important}
+.raid-recap{display:flex;justify-content:space-around;gap:5px;border-top:1px solid #c4b67766;margin-top:8px;padding-top:8px;color:#c5e6d5;font-size:12px}
+.raid-recap b{display:block;color:#ffe099;font-size:15px}
+@media(max-height:500px) and (orientation:landscape){#chief #squadStrip{left:calc(50% + 104px);top:calc(100% + 5px);gap:2px}#chief #routeHint{left:calc(50% - 112px)!important;font-size:10px!important;max-width:195px!important;white-space:normal!important}
+#squadStrip span{min-width:53px;padding:2px 4px;font-size:10px}
+.sanctuary-result .hr-card{display:grid!important;grid-template-columns:42% 1fr;gap:6px 12px;padding:10px!important;align-items:center}
+.sanctuary-result .sr-hero{grid-area:1/1!important}.sanctuary-result .hr-stats{grid-area:2/1!important;margin:0!important;gap:3px!important}.sanctuary-result .sr-reward{grid-area:1/2/3/3!important}.sanctuary-result .hr-note{grid-area:3/1!important;margin:0!important}.sanctuary-result .hr-card button{grid-area:3/2!important;margin:0!important}.sanctuary-result .sr-title h2{font-size:18px!important;white-space:nowrap}.sanctuary-result .sr-title{left:9px!important;width:62%!important}.sanctuary-result .sr-title p{font-size:11px!important}.sanctuary-result .sr-hero .hr-art{position:relative!important;grid-area:auto!important}
+}
 </style><canvas></canvas><div id="danger" aria-hidden="true"></div><div id="hitFeedback" aria-hidden="true"></div><div id="loading" role="status"><div><small>모험을 준비하고 있어요…</small></div></div><style>#loading button{margin:8px auto 0;display:block;min-height:44px;padding:0 20px;border:1px solid #cda65d;border-radius:8px;background:#174b3f;color:#fff1c5;font:700 14px Pretendard,system-ui;touch-action:manipulation}#loading .load-exit{background:#102b26;border-color:#6d8d74;color:#d9e6cf}</style><nav><article>초보자의 숲<small></small></article></nav>
 <style>
 #chief #routeHint{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;box-sizing:border-box;padding:7px 15px;border-radius:16px;background:#101d2df2;border:1px solid #f2c275;color:#ffe49b;font:bold clamp(12px,1.6vw,16px)/1.4 Pretendard,sans-serif;word-break:keep-all;box-shadow:0 3px 10px #0005}
@@ -3398,10 +3416,17 @@ function presentVisitResult(won,bp){
   overlay.setAttribute('aria-label','레이드 결과');
   overlay.querySelector('.hr-card').innerHTML=`<header class="sr-hero"><div class="hr-art"><img alt="듀엘의 수호자"></div><div class="sr-title"><small>듀엘의 성역 · ${gradeName}${practice?' · 연습':''}</small><h2>${won?'RAID CLEAR':'RAID FAILED'}</h2><p>${won?'듀엘의 수호자 격파':'듀엘의 수호자 미격파'}</p></div></header><div class="hr-stats"><div><small>소요 시간</small><b>${Math.floor(duration/60)}분 ${duration%60}초</b></div><div><small>몬스터 처치</small><b>${visit?.killed??0} / ${VISIT_MOB_TOTAL}</b></div><div><small>파티 생존</small><b>${(p.hp>0?1:0)+(visit.party||[]).filter(a=>a.hp>0).length} / 4</b></div></div><div class="sr-reward"><div class="sr-heading"><b>${practice?'정식 레이드 보상':'획득 보상'}</b><small>${practice?'연습 · 실제 지급 없음':payout?.saveFailed?'저장 실패':won?'격파 완료':'진행 보상'}</small></div><div class="sr-currency"><div><span class="hr-coin">BP</span><div><small>${practice?'클리어 BP':'획득 BP'}</small><strong ${practice?'':'data-raid-count="'+(Number(bp)||0)+'"'}>${practice?fmt(grade?.bp):'+'+fmt(bp)}</strong></div></div><div><span class="sr-exp">EXP</span><div><small>모험 경험치</small><strong ${practice?'':'data-raid-count="'+(Number(payout?.rewardXP)||0)+'"'}>${practice?'난이도별 지급':'+'+fmt(payout?.rewardXP)}</strong></div></div></div><div class="sr-items"></div></div><p class="hr-note">${practice?'연습에서는 보상과 기록이 저장되지 않아요.':payout?.saveFailed?'보상을 저장하지 못했어요.':won?'획득한 아이템은 보관함에 지급됩니다.':'처치 및 전투 진행량에 따른 보상입니다.'}</p><button type="button">마을로 돌아가기</button>`;
   const items=overlay.querySelector('.sr-items');
+  if(!practice&&payout&&!payout.saveFailed){
+   const recap=document.createElement('div');recap.className='raid-recap'
+   recap.innerHTML='<span>보유 BP <b>'+fmt(payout.balance)+'</b></span><span>입장권 <b>'+fmt(payout.tickets)+'장</b></span><span>모험 레벨 <b>'+(payout.beforeLevel!==payout.afterLevel?payout.beforeLevel+' → ':'')+payout.afterLevel+'</b></span>'
+   overlay.querySelector('.sr-reward').append(recap)
+   overlay.querySelector('.hr-note').textContent=won?'보상 저장 완료 · '+visit.party.find(a=>a.lane===2).role+' 중앙 배치':'진행 보상 저장 완료'
+  }
   const add=(id,label,detail)=>{const row=document.createElement('div');row.className='sr-item';const image=document.createElement('img');const gem=/^rareGem([1-5])$/.exec(id);image.src='../assets/item-art/'+(id==='duel-guardian-ore'?'duel-ore.webp':id==='duel-guardian-spiritstone'?'duel-spirit.webp':id==='duel-guardian-ticket'?'duel-ticket.webp':'gem-'+(gem?.[1]||1)+'.webp');image.alt='';const name=document.createElement('b');name.textContent=label;const val=document.createElement('small');val.textContent=detail;row.append(image,name,val);items.append(row)};
   if(practice&&grade){if(grade.ore)add('duel-guardian-ore','듀엘 수호의 원석',grade.ore*100+'%');if(grade.spirit)add('duel-guardian-spiritstone','듀엘 수호의 정령석',grade.spirit*100+'%');if(grade.gem)add('rareGem'+grade.gems[0],'희귀 보석',grade.gem*100+'%');if(grade.ticket)add('duel-guardian-ticket','입장권',grade.ticket*100+'%')}
   else if(!practice)for(const item of payout?.rewardItems||[])add(item.id,item.label.replace(/ ×1$/,''),'×1');
-  if(!items.children.length){const note=document.createElement('p');note.textContent=practice?'이 난이도는 BP와 경험치만 지급됩니다.':'획득한 추가 아이템 없음';items.append(note)}
+  if(!practice&&!items.children.length)items.hidden=true;
+  if(practice&&!items.children.length){const note=document.createElement('p');note.textContent=practice?'이 난이도는 BP와 경험치만 지급됩니다.':'획득한 추가 아이템 없음';items.append(note)}
   const style=document.createElement('style');style.textContent=`
   .sanctuary-result .hr-card{width:min(570px,100%);padding:18px}.sanctuary-result .hr-stats{gap:8px;background:none;border:0;overflow:visible;margin:14px 0}.sanctuary-result .hr-stats>div{background:#092b26;border:1px solid #76988a66;border-radius:8px}.sanctuary-result .sr-currency strong{font-variant-numeric:tabular-nums}.sanctuary-result .sr-hero{position:relative;overflow:hidden;border:1px solid #c6aa73;border-radius:10px;background:#0b2925;min-height:140px}.sanctuary-result .hr-art{height:clamp(130px,25dvh,184px);border:0;border-radius:0;background:linear-gradient(90deg,#092a24f0 0%,#092a2477 55%,#092a2428),url('../assets/raids/duel-guardian/sanctuary-art.webp') center/cover}.sanctuary-result .hr-art:before{display:none}.sanctuary-result .hr-art img{inset:5% 0 0 45%;width:54%;height:95%;filter:drop-shadow(0 5px 9px #001715aa)}.sanctuary-result .sr-title{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:54%;text-shadow:0 2px 5px #06221b}.sanctuary-result .sr-title h2{text-align:left;margin:5px 0;color:#ffe1a0;font-size:clamp(21px,4vw,28px)}.sanctuary-result .sr-title p{margin:0;font-size:13px;color:#e4f1df;font-weight:700}
   .sanctuary-result .sr-reward{position:static;inset:auto;transform:none;width:auto;margin:0;border:1px solid #bfa36d;border-radius:10px;padding:12px;background:linear-gradient(120deg,#194739,#0e3029)}.sanctuary-result .sr-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid #bd9f6655;color:#ffe4a4}.sanctuary-result .sr-heading b{font-size:15px}.sanctuary-result .sr-currency{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.sanctuary-result .sr-currency>div{display:flex;gap:8px;align-items:center;min-width:0;background:#092b25;border:1px solid #4d7666;border-radius:8px;padding:9px}.sanctuary-result .sr-currency strong{font-size:clamp(13px,3vw,19px);color:#ffdfa0;display:block;overflow-wrap:anywhere}.sanctuary-result .sr-exp{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;border:1px solid #8fe1c3;color:#c5f5dd;background:linear-gradient(#317e65,#143f32);font-size:10px;font-weight:900}.sanctuary-result .sr-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sanctuary-result .sr-item{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:6px;padding:6px;background:#10352e;border:1px solid #628574;border-radius:7px}.sanctuary-result .sr-item img{width:34px;height:34px;object-fit:contain}.sanctuary-result .sr-item b{font-size:11px;line-height:1.3;color:#f8e9c0}.sanctuary-result .sr-item small{color:#f5d88e;font-size:11px}.sanctuary-result .sr-items p{grid-column:1/-1;font-size:12px;color:#b9d8ca;text-align:center;margin:4px 0}.sanctuary-result .hr-note{line-height:1.4}
@@ -3413,6 +3438,11 @@ function presentVisitResult(won,bp){
  const card=overlay.querySelector('.hr-card');card.setAttribute('tabindex','-1');
  const display=()=>{removeElderTitle();document.body.append(overlay);card.focus({preventScroll:true});
   const values=[...overlay.querySelectorAll('[data-raid-count]')];
+  const recap=overlay.querySelector('.raid-recap')
+  if(recap&&values.length&&!reduced&&values.some(el=>Number(el.dataset.raidCount)>0)){
+   recap.style.visibility='hidden'
+   setTimeout(()=>{recap.style.visibility='visible'},1650)
+  }
   if(values.length&&!reduced&&values.some(el=>Number(el.dataset.raidCount)>0)){
    let start=0,beat=-1;values.forEach(el=>el.textContent='+0');
    function animate(now){
@@ -3424,7 +3454,7 @@ function presentVisitResult(won,bp){
    }requestAnimationFrame(animate)
   }
  };
- if(elderVisit&&!reduced){showElderTitle(sanctuary?(won?'RAID CLEAR':'RAID FAILED'):(won?'EVENT CLEAR':'EVENT FAILED'),won?visitTitle+' 격파':sanctuary?'듀엘의 성역':'거대 듀미의 습격',!won);setTimeout(display,won?850:1050)}else display();
+ if(elderVisit&&!reduced){showElderTitle(sanctuary?(won?'RAID CLEAR':'RAID FAILED'):(won?'EVENT CLEAR':'EVENT FAILED'),won?visitTitle+' 격파':sanctuary?'듀엘의 성역':'거대 듀미의 습격',!won,sanctuary?'듀엘의 성역':'히든 스테이지');setTimeout(display,won?850:1050)}else display();
  overlay.querySelector('button').onclick=()=>{
   if(practiceVisit){window.dumiForestSignal('forest-preview-close');return}
   overlay.remove();if(visit)visit.rewardShown=true;paused=false;visitTick();last=performance.now();simDebt=0;nextPaint=last;requestAnimationFrame(frame)
@@ -3517,7 +3547,9 @@ function visitTick(){
      const left=center+(x-.5-width/2)*1344
      floors.push([left,left+width*1344,584+(y-.739)*756])
     }
-    visit.party=[-440,390,45].map((offset,i)=>({x:center+offset,y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i]*2,interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],lane:i,planAt:0}))
+    const centerRole=[0,1,2].includes(frameElement.raidCenter)?frameElement.raidCenter:2
+    const lanes=[0,1,2];lanes[centerRole]=2;lanes[2]=centerRole
+    visit.party=lanes.map((lane,i)=>({role:['선봉','강타','연사'][i],x:center+[-440,390,45][lane],y:584,f:floors[0],next:t+2+i*.3,dir:1,hp:Math.round(maxHP*[1.15,.85,.95][i]),max:Math.round(maxHP*[1.15,.85,.95][i]),speed:[155,210,180][i],power:[.82,1.18,.64][i]*2,interval:[1.05,1.4,.78][i],dodge:[.72,.42,.55][i],lane,planAt:0}))
    }else if(!elderVisit){
     floors.push([center-660,center-474,286],[center+474,center+660,286],
                 [center-408,center-178,435],[center+178,center+408,435])
@@ -3543,7 +3575,11 @@ function visitTick(){
  if(!elderVisit&&w.boss.hp<=0){if(!reduced&&t-(w.boss.fell??t)<1.25)return;beginWinterReward(w);return}
  if(sanctuary){
   if(w.killed===30&&!w.awake){
-   w.awake=true;parent.DumiAudio?.setEncounter?.('duel-boss');parent.DumiAudio?.play('duel-awaken');w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자가 깨어났습니다',2);if(!reduced){showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다');elderTitle?.querySelector('b')&&(elderTitle.querySelector('b').textContent='듀엘의 성역 · 2차 전투');setTimeout(()=>{if(visit===w&&!paused)removeElderTitle()},1500)}
+   w.awake=true;parent.DumiAudio?.setEncounter?.('duel-boss');parent.DumiAudio?.play('duel-awaken');w.boss.next=t+2.8;w.boss.born=t;foes.push(w.boss);visitNotice('수호자 각성 · 갑주 4단계',2);if(!reduced){
+    showElderTitle('듀엘의 수호자','고대의 코어가 깨어납니다','', '듀엘의 성역 · 최종 전투')
+    const plate=elderTitle;plate.classList.add('core-intro')
+    const portrait=document.createElement('img');portrait.alt='';portrait.src=visitArt[3].src;plate.querySelector('.title').prepend(portrait)
+    setTimeout(()=>{if(visit===w&&elderTitle===plate)removeElderTitle()},1500)}
   }
   const targets=foes.filter(e=>e.hp>0)
   const dt=Math.min(.05,t-(w.lastParty??t));w.lastParty=t
@@ -5129,6 +5165,21 @@ function meter(id,prefix){
 const health=meter('#health','HP　'),mana=meter('#mana','MP　'),bossLife=meter('#chief','')
 const moveLabel=$('#chief strong'),trail=$('#chief .trail'),charge=$('#chief .charge')
 const routeHint=$('#routeHint')
+const squadStrip=sanctuary?document.createElement('div'):null
+if(squadStrip){
+ squadStrip.id='squadStrip';squadStrip.setAttribute('aria-label','동료 체력')
+ squadStrip.innerHTML=['선봉','강타','연사'].map(name=>'<span>'+name+' <b></b><i></i></span>').join('')
+ chief.append(squadStrip)
+}
+function showRaidTeam(w){
+ for(let i=0;i<w.party.length;i++){
+  const a=w.party[i],cell=squadStrip.children[i],hp=Math.ceil(100*a.hp/a.max)
+  if(cell.percent===hp)continue
+  cell.percent=hp;cell.querySelector('b').textContent=hp>0?hp+'%':'전투 불능'
+  cell.style.setProperty('--health',Math.max(0,hp)+'%')
+  cell.classList.toggle('critical',hp<=25)
+ }
+}
 const bossIntro=$('#bossIntro'),announcedBosses=new Set()
 let introTimeout
 function announceBoss(e,role){
@@ -5167,7 +5218,7 @@ function updateHud(){
  updatePlayerRank();
  const locked=mid.hp>0&&p.x>=2390
  const remaining=!endless&&!huntOnly&&finalBoss.hp<=0?remainingFoes(foes):0
- const hint=visit?.elderClear?(visit.elderClear.receipt?Math.max(1,Math.ceil(5-(t-visit.elderClear.at)))+'초 후 '+(practiceVisit?'마을로':'던전으로')+' 돌아갑니다':'보상 저장 중 · 다시 시도합니다'):sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'남은 시간 '+raidClock(visit.end-t):visit.boss.hp?'수호자 HP '+Math.ceil(visit.boss.hp/visit.boss.max*100)+'% · 생존 '+(visit.party.filter(a=>a.hp>0).length+Number(p.hp>0))+'/4':'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?(demovePart?'남은 적 '+remaining+'마리를 처치하세요.':'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.'):''
+ const hint=visit?.elderClear?(visit.elderClear.receipt?Math.max(1,Math.ceil(5-(t-visit.elderClear.at)))+'초 후 '+(practiceVisit?'마을로':'던전으로')+' 돌아갑니다':'보상 저장 중 · 다시 시도합니다'):sanctuary&&visit?(t<visitUntil?visitMessage:!visit.awake?'파편체 '+visit.wave+' / 5차 · '+raidClock(visit.end-t):visit.boss.hp?'갑주 '+(4-(visit.boss.breakTier||0))+' / 4 · '+raidClock(visit.end-t):'수호자 격파'):visit?(!elderVisit?(t<visitUntil?visitMessage:visit.boss.hp>0?'산타듀엘을 격파하세요':'EVENT CLEAR'):('일반 몬스터 '+visit.killed+'/'+VISIT_MOB_TOTAL+' · '+(t<visitUntil?visitMessage:visit.boss.hp>0?'보스와 몬스터를 모두 격파하세요':'남은 몬스터를 모두 처치하세요'))):locked?'중간 보스 '+names[5]+' 격파 후 지나갈 수 있어요.':remaining?(demovePart?'남은 적 '+remaining+'마리를 처치하세요.':'클리어 완료 · 남은 '+remaining+'마리는 선택 사냥이에요.'):''
  if(routeHint.hidden===!!hint)routeHint.hidden=!hint
  if(routeHint.textContent!==hint)routeHint.textContent=hint
 
@@ -5180,6 +5231,7 @@ function updateHud(){
   healthBar.classList.toggle('wounded',!!warning)
  }
  paintChain()
+ if(sanctuary&&visit)showRaidTeam(visit)
  const gathering=sanctuary&&visit&&!visit.awake
  if(sanctuary)chief.querySelector('.meter').hidden=!!gathering
  const e=visit?visit.boss:mid.hp>0?mid:finalBoss
@@ -5187,7 +5239,7 @@ function updateHud(){
  if(!active){if(!chief.hidden){chief.hidden=true;bossIntro.hidden=true}return}
  const casting=e.slam>t,opening=!visit&&e.counterAt>0&&t>=e.counterAt&&e.recoverUntil>t&&!(e.guard>t)
  const skill=e.guard>t?'방어 중':opening?'반격 기회':!e.slam?'':e.title||(e===mid?['포자 뿜기','버섯 내려찍기']:['도토리 비','숲의 발걸음'])[e.skill]
- const role=sanctuary?'레이드':visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
+ const role=sanctuary?(gathering?'1단계':'보스'):visit?'히든 보스':e===mid?'중간 보스':'최종 보스'
  if(!visit){
   announceBoss(e,role)
   // Keep the compact arrival visible even if the first attack starts immediately.
@@ -5197,7 +5249,7 @@ function updateHud(){
  if(title.textContent!==bossName||chief.querySelector('em').textContent!==role){
   title.textContent=bossName;chief.querySelector('em').textContent=role
  }
- const move=gathering?'처치 '+visit.killed+' / 30':visit?Math.max(0,Math.ceil(visit.end-t))+'초 · '+Math.ceil(e.hp/e.max*100)+'%':(machine&&e===finalBoss&&routeId===35?['기본 형태','동력 과부하','심장 폭주'][e.hp/e.max>.7?0:e.hp/e.max>.3?1:2]+' · ':lava&&e===finalBoss?heat(e)+'/3 단계 · ':'')+(skill?skill+'　':e.enraged?'분노　':'')+Math.ceil(e.hp/e.max*100)+'%'
+ const move=gathering?'처치 '+visit.killed+' / 30':sanctuary?Math.ceil(e.hp/e.max*100)+'%':visit?Math.max(0,Math.ceil(visit.end-t))+'초 · '+Math.ceil(e.hp/e.max*100)+'%':(machine&&e===finalBoss&&routeId===35?['기본 형태','동력 과부하','심장 폭주'][e.hp/e.max>.7?0:e.hp/e.max>.3?1:2]+' · ':lava&&e===finalBoss?heat(e)+'/3 단계 · ':'')+(skill?skill+'　':e.enraged?'분노　':'')+Math.ceil(e.hp/e.max*100)+'%'
  if(moveLabel.textContent!==move)moveLabel.textContent=move
  chief.classList.toggle('rage',!!e.enraged)
  const fill='scaleX('+e.hp/e.max+')'
