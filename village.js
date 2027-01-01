@@ -634,7 +634,7 @@ const ForestLessons=(()=>{
   bosses:['보스 도감','수집한 보스의 궁극기를 사용해요','보유한 보스를 선택하고 궁극기 장착을 누르세요. 한 번에 한 가지를 장착할 수 있어요. 전투에서는 F 키나 모바일 궁극기 버튼으로 사용해요.','보스 도감 열기'],
   impact:['듐임팩터','정령과 수집한 동료를 강화해요','동료와 도안을 하나씩 고르고 성공 확률과 필요한 BP를 확인하세요. 실패해도 강화 단계는 유지되며 도안과 BP는 소모돼요.','듐임팩터 열기'],
   album:['몬스터 도감','지역별 몬스터 세트를 모아요','아직 모으지 못한 몬스터와 출현 지역을 확인하세요. 같은 지역의 몬스터를 모두 모으면 세트 효과가 적용돼요.','몬스터 도감 열기'],
-  luck:['행운 뽑기','BP로 숲의 선물을 뽑아요','1회는 1,000 BP, 5회는 5,000 BP예요. 지역과 장비를 선택하면 보스·몬스터·소환서 또는 장비 제작/강화 재료와 BP를 받을 수 있어요. 꽝은 없어요.','행운 뽑기 열기']
+  luck:['행운 뽑기','BP로 숲의 선물을 뽑아요','일반 1회는 1,000 BP, 5회는 5,000 BP예요. 프리미엄은 1회 10,000 BP예요. 지역과 장비를 선택하면 보스·몬스터·소환서 또는 장비 제작/강화 재료와 BP를 받을 수 있어요. 꽝은 없어요.','행운 뽑기 열기']
  }
  function save(patch){
   if(window.DumiSave?.isBusy?.())return false
@@ -2573,7 +2573,7 @@ button:disabled{opacity:.6}option{background:#143934}
   const d=document.createElement('dialog');d.id='forestLuck';d.setAttribute('aria-label','행운 뽑기')
   const root=document.createElement('div')
   d.append(root);const ui=root.attachShadow({mode:'open'})
-  d.style.cssText='width:min(450px,94vw);max-width:94vw;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:2px solid #dab971;border-radius:20px;background:linear-gradient(145deg,#185344,#082b26);color:#fff6d4;box-shadow:0 20px 70px #001a18aa;touch-action:pan-y'
+  d.style.cssText='width:min(840px,96vw);max-width:96vw;max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:2px solid #dab971;border-radius:20px;background:linear-gradient(145deg,#185344,#082b26);color:#fff6d4;box-shadow:0 20px 70px #001a18aa;touch-action:pan-y'
   ui.innerHTML=`<style>
 ${document.getElementById('fortune-close-skin')?.textContent || ''}
 
@@ -2725,18 +2725,83 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   .luck-pity[hidden],.luck-actions[hidden]{display:none!important}
   main[data-tier=material]{--glow:#a2ead1} main[data-tier=gem]{--glow:#9ef5dc}
   @media(max-width:450px){section{padding:10px}main{margin:7px 0}figure,section[data-mode=premium] main figure{height:105px}header{font-size:18px}aside{padding:3px 0 6px}aside span{font-size:11px}header button{flex:0 0 38px}.luck-pity{margin:4px 0}.luck-target{margin:7px 0 4px}.batch{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.batch>div{grid-template-columns:34px 1fr;min-height:65px;padding:5px}.batch img{height:36px}.batch span:last-child{font-size:10px}}
+  section{display:grid;gap:9px;padding:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "mode mode" "prize target" "prize odds" "prize pity" "prize actions" "bill bill" "links info";align-items:center}
+  header{grid-area:head;padding-bottom:7px;border-bottom:1px solid #87b59550}
+  header span{margin-left:auto;padding:6px 12px;background:#082a25;border:1px solid #77967b;border-radius:8px;font-variant-numeric:tabular-nums}
+  .draw-mode{grid-area:mode;margin:0}.draw-mode button{min-height:42px;font-size:14px}
+  .draw-mode button[aria-pressed=true]{color:#fff3bf;border-color:#f2d088}
+  .luck-target{grid-area:target;margin:0}.luck-target small{font-size:12px;line-height:1.35}
+  .luck-selected{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{grid-area:prize;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0;margin:0;padding:10px 5px}
+  main small,section[data-mode=premium] main small{font-size:13px;min-height:0;color:#e2f2df;word-break:keep-all}
+  section main figure,section[data-mode=premium] main figure,section main.spotlight figure{height:clamp(110px,23dvh,175px);margin:7px 0;isolation:isolate}
+  main figure img{max-height:100%;height:inherit;min-height:0;position:relative}
+  main figure:before{content:'';position:absolute;z-index:-1;width:auto;height:95%;aspect-ratio:1;border:1px dashed var(--glow);border-radius:50%;opacity:.58;box-shadow:0 0 30px color-mix(in srgb,var(--glow) 40%,transparent)}
+  main[data-tier=gem] figure:before,main.premium-ready figure:before{border:4px double var(--glow);outline:1px dashed var(--glow);outline-offset:6px}
+  main.premium-ready figure img{filter:drop-shadow(0 0 15px #ffdc7f88)!important}
+  section main[data-tier=boss]{background:radial-gradient(ellipse at 50% 45%,#b6792c,#553422 55%,#242622)}
+  section main[data-tier=mob]{background:radial-gradient(ellipse at 50% 45%,#855aa9,#372955 58%,#172331)}
+  section[data-mode=premium] main[data-tier=gem]{background:radial-gradient(ellipse,#5cbaab,#154753 50%,#101f32);border-color:#84ffe8}
+  main.revealed[data-tier=gem] b{color:#b7ffec}
+  .conversion{align-self:center;font-size:12px;color:#ffe49c;background:#182a28cf;border:1px solid #d1b77b88;border-radius:7px;margin-top:6px;padding:5px 12px}
+  .conversion:empty,[role=status]:empty,.receipt:empty{display:none}
+  section aside,section[data-mode=premium] aside{grid-area:odds;padding:0;gap:4px}
+  aside span{display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:2px;padding:7px 5px;color:#c4e1d5}
+  aside span b{font-size:13px}aside span.hit{color:#ffe494;background:#635934;border-color:#efd388}
+  .luck-pity{grid-area:pity;margin:0}.luck-pity div:only-child{grid-column:1/-1}
+  .luck-pity div{font-variant-numeric:tabular-nums}.luck-pity div.next{color:#ffe293;border-color:#efcb70;background:#524929}
+  footer{grid-area:actions}footer button{min-height:46px;font-size:14px}
+  .luck-actions{grid-area:links;margin:0}.luck-actions button{min-height:40px;border-color:#628d7b}
+  details{grid-area:info;margin:0;font-size:12px;color:#deecdc}summary{cursor:pointer;color:#ffdf91;padding:10px}
+  details[open]{grid-column:1/-1;grid-row:auto;text-align:left;background:#082b25;border-radius:10px;padding:0 10px}
+  .settlement{grid-area:bill;font-size:12px;color:#c1dfd4}.settlement:has(.receipt:empty):has([role=status]:empty){display:none}
+  .receipt{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#092b24;border:1px solid #588371;border-radius:8px;padding:7px 4px}
+  .receipt em{font-style:normal;color:#ffe697}.settlement p{margin:3px;color:#ffdc95}
+  .batch{grid-template-columns:1fr;gap:4px;margin:4px}
+  .batch>div{display:grid;grid-template-columns:42px minmax(0,1fr);text-align:left;gap:0 5px;padding:4px 7px;position:relative}
+  .batch img{height:41px;grid-row:1/4}.batch span:nth-child(2){font-size:10px;position:absolute;right:6px;top:3px}
+  .batch span:nth-child(3){font-size:13px;padding-right:60px}.batch span:last-child{font-size:11px}
+  main.multi strong{font-size:14px}main.multi .batch>div{min-height:0;grid-template-rows:auto auto;align-content:center}main.multi .batch img{grid-row:1/3}main.multi .batch span:nth-child(3){padding-right:96px}main.multi small{display:none}
+  @media(prefers-reduced-motion:no-preference){
+   main:not(.revealed):not(.opening) figure img{animation:floatBox 3s ease-in-out infinite}
+   main figure:before{animation:spin 22s linear infinite}
+   main.opening figure:before{animation:charge 1s ease-out both}
+   main.revealed[data-tier=gem] figure img{animation:arrival .85s both}
+   .receipt,.conversion{animation:rise .36s ease-out both}
+   @keyframes charge{0%{transform:rotate(0) scale(1.3);opacity:.2}80%{transform:rotate(210deg) scale(.6);opacity:1}100%{transform:rotate(270deg) scale(1.25);opacity:0}}
+  }
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+  @media(max-width:700px){
+   section{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "mode" "target" "prize" "bill" "pity" "actions" "odds" "links" "info";gap:6px;padding:10px}
+   header{padding-bottom:3px}section main figure,section[data-mode=premium] main figure,section main.spotlight figure{height:clamp(82px,15dvh,135px);margin:3px 0}
+   main{padding:5px}main strong{font-size:18px}aside span{padding:3px 6px}
+   .batch>div{padding:3px 4px}.batch img{height:35px}.batch span:nth-child(3){padding-right:52px}
+   section:has(main.multi) aside{display:none}
+  }
+  @media(max-height:510px) and (min-width:620px){
+   section:has(main.multi) .luck-target{display:grid}section:has(main.multi) aside{display:grid}
+   section[data-mode=premium] aside{grid-template-columns:repeat(3,minmax(0,1fr))}
+   main.multi .batch{margin:0 3px;gap:2px}section main.multi{padding:2px}section main.multi b{min-height:22px;font-size:14px}
+   section{padding:6px 8px;gap:4px;grid-template-columns:43% minmax(0,1fr);grid-template-areas:"head mode" "prize target" "prize odds" "prize pity" "prize actions" "bill bill" "links info"}
+   header{padding:0;font-size:16px;border:none}.draw-mode button{min-height:34px}
+   section main figure,section[data-mode=premium] main figure,section main.spotlight figure{height:89px;margin:3px}
+   main{padding:4px}main strong{font-size:16px}.luck-picker{min-height:34px}.luck-target{gap:2px}
+   aside span{padding:1px 4px}.luck-pity div{padding:2px}.receipt{padding:3px}
+   .batch>div{padding:1px 4px;grid-template-columns:32px minmax(0,1fr)}.batch img{height:30px}.batch span:nth-child(3){font-size:12px}
+   main.multi strong{display:none}
+  }
   </style><section data-mode="normal"><header>행운 뽑기<span></span><button aria-label="닫기">×</button></header>
-  <nav class="draw-mode" aria-label="뽑기 종류"><button data-mode="normal" aria-pressed="true">일반 뽑기</button><button data-mode="premium" aria-pressed="false">고급 뽑기</button></nav>
+  <nav class="draw-mode" aria-label="뽑기 종류"><button data-mode="normal" aria-pressed="true">일반 뽑기</button><button data-mode="premium" aria-pressed="false">프리미엄 뽑기</button></nav>
   <div class="luck-target"><label>수집 지역<span class="luck-picker"><span class="luck-selected" id="luckRegionText" aria-hidden="true"></span><select id="luckRegion" aria-label="수집 지역"></select></span></label><label>강화할 장비<span class="luck-picker"><span class="luck-selected" id="luckGearText" aria-hidden="true"></span><select id="luckGear" aria-label="강화할 장비"></select></span></label><small id="luckMaterial"></small></div>
   <div class="luck-pity"></div>
-  <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>모험을 위한 보상</strong><small></small></main>
+  <main aria-live="polite"><b>숲의 선물</b><figure></figure><strong>모험을 위한 보상</strong><small></small><div class="conversion"></div></main>
   <aside></aside>
-  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw" hidden>고급 뽑기 · 10,000 BP</button></footer><p role="status"></p>
+  <footer><button>1회 · 1,000 BP</button><button>5회 · 5,000 BP</button><button type="button" class="premium-draw" hidden>프리미엄 뽑기 · 10,000 BP</button></footer><div class="settlement"><div class="receipt" aria-live="polite"></div><p role="status"></p></div>
   <div class="luck-actions"><button id="luckGearOpen">장비 강화하기</button><button id="luckAlbum">몬스터 도감</button></div>
-  <details><summary>상세 확률과 확정 보상</summary><p data-normal>보스 1% · 몬스터 5% · 소환서 35% (1장) · 강화 재료 35% · BP 24% (300~900 BP)<br>같은 지역 일반 뽑기: 보스 최대 100회, 일반 몬스터 최대 20회. 두 확정이 동시에 도달하면 보스 우선·몬스터 다음 회차.</p><p data-premium hidden>고급 10,000 BP · 보스 10% · 몬스터 20% · 소환서 30% (5장) · 강화 재료 24% · 보석 10% (2개) · BP 6% (2,000~6,000 BP)<br>같은 지역 고급 뽑기 보스 최대 10회 확정. 레이드 원석은 레이드 전용.</p><p>장비 재료: 선택 장비의 제작재료 또는 해당 공격/방어 강화석이 각각 50%로 나와요. 일반 1~3개, 고급 5~10개/강화석 점수. 확정은 미수집 대상 우선, 이미 모두 수집 시 중복 재료. 중복 보스 전리품 2개, 중복 몬스터 조각 3개. 확률은 확정 전 기본 확률이며 모든 뽑기에 보상이 있어요.</p></details></section>`;
+  <details><summary>상세 확률과 확정 보상</summary><p data-normal>보스 1% · 몬스터 5% · 소환서 35% (1장) · 강화 재료 35% · BP 24% (300~900 BP)<br>같은 지역 일반 뽑기: 보스 최대 100회, 일반 몬스터 최대 20회. 두 확정이 동시에 도달하면 보스 우선·몬스터 다음 회차.</p><p data-premium hidden>프리미엄 10,000 BP · 보스 10% · 몬스터 20% · 소환서 30% (5장) · 강화 재료 24% · 보석 10% (2개) · BP 6% (2,000~6,000 BP)<br>같은 지역 프리미엄 뽑기 보스 최대 10회 확정. 레이드 원석은 레이드 전용.</p><p>장비 재료: 선택 장비의 제작재료 또는 해당 공격/방어 강화석이 각각 50%로 나와요. 일반 1~3개, 프리미엄 5~10개/강화석 점수. 확정은 미수집 대상 우선, 이미 모두 수집 시 중복 재료. 중복 보스 전리품 2개, 중복 몬스터 조각 3개. 확률은 확정 전 기본 확률이며 모든 뽑기에 보상이 있어요.</p></details></section>`;
   const q=s=>ui.querySelector(s),box=q('main'),msg=q('[role=status]'),figure=q('figure'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn=q('footer button'),five=q('footer button:nth-child(2)'),premium=q('.premium-draw'),select=q('#luckRegion'),target=q('#luckGear');
-  const images=[0,1,2,3].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img});
+  const images=[0,1].map(i=>{const img=new Image();img.alt='';img.src='assets/luck-'+i+'.webp';return img});
   const context={gear:DumiEquipment,available:DumiRecords.stageAvailable,routes,guardian:(r,id)=>DumiGuardians.info(r,id),itemInfo:DumiEquipment.itemInfo,gems:window.DumiTreasure.names.map((name,i)=>({name,price:window.DumiTreasure.prices[i],art:window.DumiTreasure.art[i]}))};
   let modeName='normal',busy=false,timer,finish,pendingPublish,jump=null;
   const batch=document.createElement('div');batch.className='batch';batch.hidden=true;box.append(batch);
@@ -2752,10 +2817,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    for(const x of [select,target,...ui.querySelectorAll('.draw-mode button'),q('#luckGearOpen'),q('#luckAlbum')])x.disabled=busy;
    btn.disabled=busy||!target.value||records.bp<1000;five.disabled=busy||!target.value||records.bp<5000;premium.disabled=busy||!target.value||records.bp<cost;
    if(!busy){
-    btn.textContent='1회 · 1,000 BP';five.textContent='5회 · 5,000 BP';premium.textContent='고급 뽑기 · '+fmt(cost)+' BP';
+    btn.textContent='1회 · 1,000 BP';five.textContent='5회 · 5,000 BP';premium.textContent='프리미엄 뽑기 · '+fmt(cost)+' BP';
     msg.textContent=records.bp<cost?'BP가 '+fmt(cost-records.bp)+' 부족해요.':'';
     const p=DumiEconomy.pity(records,region),meters=modeName==='premium'?[['보스 확정',p.premium,10]]:[['보스 확정',p.boss,100],['몬스터 확정',p.mob,20]];
-    q('.luck-pity').innerHTML=meters.map(([name,amount,limit])=>'<div>'+name+' '+amount+'/'+limit+'<progress aria-label="'+name+'" value="'+amount+'" max="'+limit+'"></progress></div>').join('');
+    q('.luck-pity').innerHTML=meters.map(([name,amount,limit])=>{
+     const left=limit-amount+Number(limit===20&&amount===19&&p.boss===99);
+     return '<div class="'+(left===1?'next':'')+'">'+(left===1?'다음 뽑기 · '+name:name+'까지 '+left+'회')+'<progress aria-label="'+name+'" value="'+amount+'" max="'+limit+'"></progress></div>'}).join('');
     const o=DumiEquipment.forStage(stage),material=o&&DumiEquipment.itemInfo(o.material),stone=o&&(o.slot==='weapon'||o.slot==='attack'?'공격석':'방어석');
     q('#luckRegionText').textContent=DumiEquipment.sets[region]||'지역 선택';q('#luckGearText').textContent=o?.name||'장비 선택';
     q('#luckMaterial').textContent=o?material.name+' 또는 '+stone+' 획득 가능':'사용 가능한 장비가 없습니다.';
@@ -2770,52 +2837,65 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   const starting=DumiEquipment.forStage(records.selectedStage);
   if(starting&&[...select.options].some(o=>o.value===String(starting.region)))select.value=String(starting.region);
-  select.onchange=()=>targetOptions();target.onchange=sync;targetOptions(starting?.stage);
+  targetOptions(starting?.stage);
   function setMode(next){
-   if(busy)return;modeName=next;const advanced=next==='premium';
+   if(busy)return;modeName=next;
+   q('.conversion').textContent='';q('.receipt').replaceChildren();const advanced=next==='premium';
    q('section').dataset.mode=next;
    for(const tab of ui.querySelectorAll('.draw-mode button'))tab.setAttribute('aria-pressed',String(tab.dataset.mode===next));
    btn.hidden=five.hidden=advanced;premium.hidden=!advanced;
    q('[data-normal]').hidden=advanced;q('[data-premium]').hidden=!advanced;
    q('aside').innerHTML=DumiEconomy.rates[next].map(([kind,label,rate])=>'<span data-kind="'+kind+'">'+label+'<b>'+rate+'%</b></span>').join('');
-   d.style.width='min(450px,94vw)';box.className=advanced?'premium-ready':'';delete box.dataset.tier;
+   d.style.width='min(840px,96vw)';box.className=advanced?'premium-ready':'';delete box.dataset.tier;
    figure.hidden=false;batch.hidden=true;figure.replaceChildren(images[0]);box.querySelectorAll('i').forEach(x=>x.remove());
-   q('b').textContent=advanced?'고급 보물상자':'숲의 선물';q('strong').textContent='모험을 위한 보상';q('small').textContent=fmt(DumiEconomy.cost[next])+' BP · 모든 뽑기 보상 지급';sync()
+   q('b').textContent=advanced?'프리미엄 보물상자':'숲의 선물';q('strong').textContent=advanced?'별빛이 깃든 상자':'숲에서 온 보물상자';q('main small').textContent=advanced?'희귀 보석 2개 등장 가능 · 보스 기본 확률 10%':'선택한 지역의 보스와 몬스터를 만나보세요';sync()
+  }
+  function rewardLabel(p){
+   return (p.guaranteed?'확정 · ':'')+(p.duplicate?'중복 전환':p.kind==='보스'||p.kind==='일반 몬스터'?'신규 · '+p.kind:p.kind)
   }
   function reveal(prize){
    const tier=({'보스':'boss','일반 몬스터':'mob','소환서':'scroll','강화 재료':'material','희귀 보석':'gem','BP':'coin'})[prize.kind];
    box.className='revealed';box.dataset.tier=tier;
-   figure.replaceChildren(pic(prize));q('b').textContent=(prize.guaranteed?'확정 · ':'')+prize.kind+' 획득';q('strong').textContent=prize.name;q('small').textContent=prize.note;
+   figure.replaceChildren(pic(prize));q('b').textContent=rewardLabel(prize)+(prize.duplicate?'':' 획득');q('strong').textContent=prize.name;q('main small').textContent=prize.note.replace(/^중복 · /,'');
+   q('.conversion').textContent=prize.duplicate?(prize.quantity?'보유 재료 '+fmt(prize.pieces-prize.quantity)+' → '+fmt(prize.pieces)+'개':'재료 보유 한도 도달'):tier==='gem'?'가방에 보관 · 보유 '+fmt(prize.held)+'개':'';
+   if(tier==='gem'||tier==='boss')box.classList.add('spotlight');
    q('aside').querySelector('[data-kind="'+prize.kind+'"]')?.classList.add('hit');
-   sparks(tier==='boss'?60:tier==='mob'?34:12);window.DumiAudio?.play(tier==='boss'?'prize-legend':tier==='mob'?'forge-win':'gift-pick');
+   sparks(tier==='boss'?60:tier==='mob'||tier==='gem'?34:12);window.DumiAudio?.play(tier==='boss'?'prize-legend':tier==='mob'||tier==='gem'?'forge-win':'gift-pick');
   }
   function revealBatch(prizes){
-   batch.replaceChildren();for(const [i,p] of prizes.entries()){
+   q('.conversion').textContent='';delete box.dataset.tier;batch.replaceChildren();for(const [i,p] of prizes.entries()){
     const card=document.createElement('div'),label=document.createElement('span'),title=document.createElement('span'),desc=document.createElement('span');
-    label.textContent=(p.guaranteed?'확정 · ':'')+p.kind;title.textContent=p.name;desc.textContent=p.note;
+    label.textContent=rewardLabel(p);title.textContent=p.name;desc.textContent=p.duplicate?p.note.replace(/^중복 · /,'')+' · 보유 '+fmt(p.pieces)+'개':p.note;
     card.dataset.kind=p.kind;card.className='won';card.style.animationDelay=(i*95)+'ms';card.append(pic(p),label,title,desc);batch.append(card);
     q('aside').querySelector('[data-kind="'+p.kind+'"]')?.classList.add('hit');
    }
-   figure.hidden=true;batch.hidden=false;box.className='revealed multi';d.style.width='min(780px,94vw)';
-   q('b').textContent='5회 뽑기 결과';q('strong').textContent='보상 5개 획득';q('small').textContent='5,000 BP 사용'
+   figure.hidden=true;batch.hidden=false;box.className='revealed multi';d.style.width='min(840px,96vw)';
+   q('b').textContent='5회 뽑기 결과';q('strong').textContent='보상 5개 · 중복 전환 '+prizes.filter(p=>p.duplicate).length+'건';q('main small').textContent='5,000 BP 사용'
   }
   function start(count){
    if(busy){finish?.();return}if(!d.open||mode!=='ready'||runOpen||DumiRecords.rewardPending()||window.DumiSave?.isBusy())return;
    const result=DumiEconomy.draw(records,modeName,Number(select.value),Number(target.value),count,context,Math.random);
    if(!result){sync();msg.textContent='BP 또는 선택 지역을 확인해 주세요.';return}
-   const {next,prizes,spent}=result,completed=completedSets(next);
+   const before=records.bp,{next,prizes,spent}=result,completed=completedSets(next);
    pendingPublish=DumiRecords.stageReward(gameStorage,records,next);
    if(!pendingPublish){msg.textContent='저장 실패 · BP를 차감하지 않았어요.';return}
-   d.querySelector('[data-set-news]')?.remove();busy=true;sync();msg.textContent='';box.className='opening';delete box.dataset.tier;
-   d.style.width='min(450px,94vw)';batch.hidden=true;figure.hidden=false;figure.replaceChildren(images[0]);q('aside').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
-   q('b').textContent='숲의 선물';q('strong').textContent='보물상자를 여는 중';q('small').textContent=fmt(spent)+' BP 사용';
-   const skip=modeName==='premium'?premium:btn;skip.disabled=false;skip.textContent='결과 바로 보기';sparks(20);
+   d.querySelector('[data-set-news]')?.remove();busy=true;sync();msg.textContent='';q('.conversion').textContent='';q('.receipt').replaceChildren();q('details').open=false;box.className='opening';delete box.dataset.tier;
+   d.style.width='min(840px,96vw)';batch.hidden=true;figure.hidden=false;figure.replaceChildren(images[0]);q('aside').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));
+   q('b').textContent=modeName==='premium'?'별빛이 모이고 있어요':'숲의 선물';q('strong').textContent='보물상자를 여는 중';q('main small').textContent=fmt(spent)+' BP 사용';
+   const skip=modeName==='premium'?premium:count===5?five:btn;skip.disabled=false;skip.textContent='결과 바로 보기';sparks(20);box.scrollIntoView({block:'nearest'});
    const highlights=prizes.filter(p=>p.kind==='보스'||p.kind==='일반 몬스터');
    let index=0;
    finish=()=>{
     if(!finish)return;finish=null;clearTimeout(timer);skip.disabled=true;skip.textContent='보상 확인 중…';
     if(count===5){revealBatch(prizes);window.DumiAudio?.play('gift-chain')}else reveal(prizes[0]);
-    timer=setTimeout(()=>{pendingPublish?.();pendingPublish=null;busy=false;if(d.open){sync();announceSets(d,completed)}},reduce?120:650);
+    box.scrollIntoView({block:'nearest'});
+    timer=setTimeout(()=>{
+     pendingPublish?.();pendingPublish=null;busy=false;
+     if(!d.open)return;
+     const gain=prizes.reduce((sum,p)=>sum+(p.bp||0),0);
+     q('.receipt').innerHTML='<span>사용 −'+fmt(spent)+' BP</span>'+(gain?'<em>획득 +'+fmt(gain)+' BP</em>':'')+'<span>잔액 '+fmt(before)+' → '+fmt(records.bp)+' BP</span>';
+     sync();announceSets(d,completed)
+    },reduce?80:count===5?820:650);
    };
    function spotlight(){
     if(!finish)return;
@@ -2824,6 +2904,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    }
    if(reduce)finish();else{window.DumiAudio?.play('prism-open');timer=setTimeout(count===5&&highlights.length?spotlight:finish,1050)}
   }
+  select.onchange=()=>{targetOptions();setMode(modeName)};
+  target.onchange=()=>setMode(modeName);
   for(const tab of ui.querySelectorAll('.draw-mode button'))tab.onclick=()=>setMode(tab.dataset.mode);
   btn.onclick=()=>start(1);five.onclick=()=>start(5);premium.onclick=()=>start(1);
   q('#luckGearOpen').onclick=()=>{if(!busy){jump='gear';d.close()}};

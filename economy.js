@@ -22,7 +22,7 @@
   else a.owned=true;
   r.mobAlbum[m.id]=a;
   return scrolls?{kind:'소환서',name:m.name+' 소환서 ×'+gained,art:'/assets/item-art/scroll.webp',note:gained?'소환대에서 사용 가능':'소환서 보유 한도',quantity:gained}
-   :{kind:'일반 몬스터',name:m.name,art:m.art,note:dup?'중복 · 몬스터 조각 +'+gained:'몬스터 도감 신규 등록',duplicate:dup,quantity:gained};
+   :{kind:'일반 몬스터',name:m.name,art:m.art,note:dup?'중복 · 몬스터 조각 +'+gained:'몬스터 도감 신규 등록',duplicate:dup,quantity:gained,pieces:a.pieces};
  }
  function bossGrant(r,id,ctx){
   const g=ctx.guardian(r,id);if(!g)throw Error('Unknown guardian '+id);
@@ -30,7 +30,7 @@
   if(g.owned){gained=Math.min(2,max-n(g.pieces));entry.pieces=n(g.pieces)+gained}
   else Object.assign(entry,{wild:false,summoned:true,egg:false,xp:0,bond:0,awake:false});
   r.guardianRosterV2[id]=entry;
-  return {kind:'보스',name:g.name,art:g.art,note:g.owned?'중복 · '+g.material+' +'+gained:'보스 도감 신규 등록',duplicate:!!g.owned,quantity:gained};
+  return {kind:'보스',name:g.name,art:g.art,note:g.owned?'중복 · '+g.material+' +'+gained:'보스 도감 신규 등록',duplicate:!!g.owned,quantity:gained,pieces:n(entry.pieces)};
  }
  function itemPrize(r,id,amount,ctx){const got=add(r,id,amount),x=ctx.itemInfo(id);return {kind:'강화 재료',name:x.name+' ×'+got,art:x.art,note:got?'장비 제작·강화에 사용':'재료 보유 한도',items:[{id,got}]}}
  function materialPrize(r,gear,mode,ctx,random){
@@ -57,7 +57,7 @@
    prize=monsterGrant(r,choose(missing.length?missing:mobs,random),kind==='소환서'?(advanced?5:1):0)
   }else if(kind==='강화 재료')prize=materialPrize(r,gear,mode,ctx,random);
   else if(kind==='희귀 보석'){
-   const i=range(1,5,random),id='rareGem'+i,got=add(r,id,2),x=ctx.gems[i];prize={kind,name:x.name+' ×'+got,art:x.art,note:'판매 시 '+format(x.price*got)+' BP',items:[{id,got}],sale:x.price*got}
+   const i=range(1,5,random),id='rareGem'+i,got=add(r,id,2),x=ctx.gems[i];prize={kind,name:x.name+' ×'+got,art:x.art,note:'판매 시 '+format(x.price*got)+' BP',items:[{id,got}],sale:x.price*got,held:r.fieldBag[id]}
   }else{
    const amount=advanced?range(2000,6000,random):range(300,900,random),actual=Math.min(cap-r.bp,amount);r.bp+=actual;
    prize={kind:'BP',name:'+'+format(actual)+' BP',art:'/assets/item-art/gem-0.webp',note:'보유 BP에 추가',bp:actual};
