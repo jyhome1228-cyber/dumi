@@ -497,7 +497,8 @@ function awardDungeonTicket(r,run,result,random=Math.random){
   run.duelTicketReward=Math.max(0,(r.fieldBag?.[id]||0)-before);
  }
 }
-function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;if(!state.fieldSession&&(result==='cleared'||result==='dead'))beginResultBalance(state);runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;settleForestItems(result);if(state.gearLootResult&&window.DumiEquipment){const settled=window.DumiEquipment.settle(records,state.mapStage,state.difficulty,{loot:state.gearLootResult,kills:Math.floor(state.kills),result,hunting:state.hunting});Object.assign(records,settled.next);state.gearRewards=settled.items;}if(!state.hunting&&result==='cleared'&&state.difficulty!=='easy'){DumiGrowth.drop(records,state.mapStage);awardDungeonTicket(records,state,result)}DumiProgress.record(records,state,state.hunting&&result==='cleared'?'hunt':result);VillageMissions.run(records,state,state.hunting&&result==='cleared'?'hunt':result);const rec=DumiRecords.finish(records,state,result);if(result==='cleared'&&Number(state.mapStage)===0&&(!state.demovePart||state.demovePart===4)){ForestLessons.grant(records,records.firstForestQuest==='chapter1');if(!state.hunting&&window.DumiEquipment){const already=records.gearOwned?.['sprout-wand']===true;if(window.DumiEquipment.grantStarter(records)&&!already)(state.gearRewards??=[]).push({gear:'sprout-wand',got:1});}}queueTownLevelUp(state.journeyReward);DumiRecords.save(gameStorage,records);showBPBalance()}
+function recordRun(result){if(abyssRun){finishNativeAbyss(result==='cleared','도전 종료');return}if(!runOpen)return;if(!state.fieldSession&&(result==='cleared'||result==='dead'))beginResultBalance(state);runOpen=false;queueMicrotask(()=>{if(!runOpen)releaseAdventure()});if(state.fieldSession)return;settleForestItems(result);if(state.gearLootResult&&window.DumiEquipment){const settled=window.DumiEquipment.settle(records,state.mapStage,state.difficulty,{loot:state.gearLootResult,kills:Math.floor(state.kills),result,hunting:state.hunting});Object.assign(records,settled.next);state.gearRewards=settled.items;}if(!state.hunting&&result==='cleared'&&state.difficulty!=='easy'){DumiGrowth.drop(records,state.mapStage);awardDungeonTicket(records,state,result)}DumiProgress.record(records,state,state.hunting&&result==='cleared'?'hunt':result);VillageMissions.run(records,state,state.hunting&&result==='cleared'?'hunt':result);if(result==='cleared'&&state.demovePart)state.oldRouteTime=DumiDemove.best(records,state.mapStage,state.demovePart,state.difficulty)||0;
+ const rec=DumiRecords.finish(records,state,result);if(result==='cleared'&&Number(state.mapStage)===0&&(!state.demovePart||state.demovePart===4)){ForestLessons.grant(records,records.firstForestQuest==='chapter1');if(!state.hunting&&window.DumiEquipment){const already=records.gearOwned?.['sprout-wand']===true;if(window.DumiEquipment.grantStarter(records)&&!already)(state.gearRewards??=[]).push({gear:'sprout-wand',got:1});}}queueTownLevelUp(state.journeyReward);DumiRecords.save(gameStorage,records);showBPBalance()}
 function openRecords(tab='history',initialFilter=null){if(DumiMotion.protectedMode(mode))return;if(mode==='records'||mode==='crystal'||mode==='crystalResult'||mode==='crystalOpening'||mode==='reviveOffer')return;records.bestDrops=Math.max(records.bestDrops,best);recordReturn=mode==='running'?'paused':mode;recordTab=typeof tab==='string'?tab:'history';if(recordTab==='bosses')bossBookFilter=initialFilter==='known'?'known':!runOpen&&DumiGuardians.bookActions(records).length?'ready':'all';collectionFilter='all';collectionOwnedOnly=false;show('records');$('dialog').scrollTop=0}
 function openFirstGuardian(){
  if(runOpen||!DumiGuardians.info(records,'0').owned)return
@@ -1235,7 +1236,7 @@ function runLootSummary(){
   if(got)rows.push({name,i:+id,got})
  }
  for(const [rate,got] of Object.entries(state.impactLoot||{}))rows.push({name:+rate?'듐임팩터의 도안 '+rate+'%':window.DumiImpact.material(state.mapStage),got,art:window.DumiImpact.icon(+rate,state.mapStage)})
- if(lastRelicReward)rows.unshift({name:lastRelicReward.name,got:lastRelicReward.quantity,art:relicArt(state.mapStage)})
+ if(mode==="cleared"&&lastRelicReward)rows.unshift({name:lastRelicReward.name,got:lastRelicReward.quantity,art:relicArt(state.mapStage)})
  if(state.duelTicketReward)rows.unshift({name:'듀엘의 수호자 입장권',got:state.duelTicketReward,art:'/assets/item-art/duel-ticket.webp'})
  const list=document.createElement('section')
  list.className='runLoot'
@@ -1249,7 +1250,9 @@ function runLootSummary(){
    icon.style.backgroundImage='url('+battleDropArt+')'
    if(o.hue!=null)icon.style.filter='hue-rotate('+o.hue+'deg) saturate(1.65)'
   }
-  chip.append(icon,o.name+' × '+o.got);list.append(chip)
+  if(o.art)icon.alt=''
+  const qty=document.createElement('b');qty.textContent='× '+o.got
+  chip.append(icon,o.name,qty);list.append(chip)
  }
  return list.outerHTML
 }
@@ -1286,11 +1289,12 @@ function renderVictory(sec,won=true){
  panel.classList.add('run-finale',won?'run-won':'run-lost');
  const description=state.hunting?(won?(state.demovePart===2?'중간 보스 격파':'필드몬스터 전투 완료'):'모험 실패'):profile.name+(won?' 격파':' 도전 실패');
  const gradeLabel=({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[state.difficulty]||'노멀';
+ const stamp=!won?(kills?'처치 보상 유지':'다시 도전') : state.oldRouteTime===0?'첫 클리어':state.oldRouteTime>best?'최고 기록 갱신':'모험 완료'
  const summary=`<div class="fn-hero">
  <img class="fn-scene" src="${resultLandscape(n)}" alt="">
  <div class="fn-portrait"><img src="${state.demovePart&&state.demovePart<4?fieldBossArt(n).replace(/8\.webp/,state.demovePart===2?"5.webp":"2.webp"):"/assets/raid-art/"+n+".webp"}" data-fallback="${fieldBossArt(n)}" alt="${state.demovePart&&state.demovePart<4?"필드몬스터":profile.name}"></div>
  <div class="fn-text"><div class="fn-stage">스테이지 ${state.demovePart?DumiDemove.code(n,state.demovePart):String(n).padStart(2,'0')}　·　${gradeLabel}</div>
- <h1>${won?'CLEAR!':'FAILED'}</h1><div class="fn-map">${state.demovePart?DumiDemove.code(n,state.demovePart)+' '+DumiDemove.name(n,state.demovePart):map.name}</div><div class="fn-boss">${description}</div>${won&&state.demovePart===4&&n===5?'<p>CHAPTER 01 COMPLETE · 더멜브로 이어지는 모험</p>':won&&state.demovePart===4&&n===10?'<p>CHAPTER 02 COMPLETE · 테라리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===15?'<p>CHAPTER 03 COMPLETE · 모하른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===20?'<p>CHAPTER 04 COMPLETE · 오렐리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===25?'<p>CHAPTER 05 COMPLETE · 테더른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===30?'<p>CHAPTER 06 COMPLETE · 듀그네스로 이어지는 모험</p>':won&&state.demovePart===4&&n===35?'<p>CHAPTER 07 COMPLETE · 테어토르로 이어지는 모험</p>':won&&state.demovePart===4&&n===40?'<p>CHAPTER 08 COMPLETE · 마을에서 마지막 편지를 확인하세요.</p>':won&&[1,3].includes(state.demovePart)?'<p>마을에서 메인 스토리 진행 상황을 확인하세요.</p>':""}</div>
+ <h1>${won?'CLEAR!':'FAILED'}</h1><div class="fn-map">${state.demovePart?DumiDemove.code(n,state.demovePart)+' '+DumiDemove.name(n,state.demovePart):map.name}</div><div class="fn-boss">${description}</div><div class="fn-seal">${won?'✦':'◇'}　${stamp}</div>${won&&state.demovePart===4&&n===5?'<p>CHAPTER 01 COMPLETE · 더멜브로 이어지는 모험</p>':won&&state.demovePart===4&&n===10?'<p>CHAPTER 02 COMPLETE · 테라리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===15?'<p>CHAPTER 03 COMPLETE · 모하른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===20?'<p>CHAPTER 04 COMPLETE · 오렐리아로 이어지는 모험</p>':won&&state.demovePart===4&&n===25?'<p>CHAPTER 05 COMPLETE · 테더른으로 이어지는 모험</p>':won&&state.demovePart===4&&n===30?'<p>CHAPTER 06 COMPLETE · 듀그네스로 이어지는 모험</p>':won&&state.demovePart===4&&n===35?'<p>CHAPTER 07 COMPLETE · 테어토르로 이어지는 모험</p>':won&&state.demovePart===4&&n===40?'<p>CHAPTER 08 COMPLETE · 마을에서 마지막 편지를 확인하세요.</p>':won&&[1,3].includes(state.demovePart)?'<p>마을에서 메인 스토리 진행 상황을 확인하세요.</p>':""}</div>
  <button type="button" class="fn-skip" hidden>건너뛰기</button></div>
  <div class="fn-body">
  <div class="fn-score"><div><span>획득 경험치</span>${j?.previous===60?'<b>MAX</b>':count('percent',100*exp/step,pct)}<small data-tally="exp" data-value="${exp}">${exp.toLocaleString('ko-KR')} EXP</small></div>
@@ -1298,7 +1302,7 @@ function renderVictory(sec,won=true){
  <div class="fn-level"><span>Lv. ${lvl.level}</span><div class="fn-track"><i></i></div><span>${lvl.pct}</span></div>
  <div class="fn-log"><span>${won?'소요 시간':'생존 시간'} <strong>${clearCountText('time',sec)}</strong></span>
  <span>처치 수 <strong>${kills}</strong></span>
- ${won?'<span>최고 기록 <strong>'+clearCountText('time',best)+'</strong></span>':'<span>수집 수 <strong>'+state.count+'</strong></span>'}</div>
+ ${won?'<span>최고 기록 <strong>'+clearCountText('time',best)+'</strong></span>':''}</div>
  </div>${levelNotice(j)}`;
  const reward=won&&!state.hunting&&state.difficulty!=='easy'&&['friend','duplicate'].includes(DumiGuardians.info(records,n)?.outcome)?DumiGuardians.reward(records,n):'';
  return {summary,reward,next};
@@ -1318,13 +1322,48 @@ function presentVictory(panel){
  const drops=[...panel.querySelectorAll('.runLoot>span,.guardian-reward,.rare-result-card')];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let stopped=false,frame=0,origin=0,beat=-1,shown=0;
- const progress=total=>bar.style.width=(total>=stepXP*59?100:(total%stepXP)*100/stepXP)+'%';
+ const meter=bar.parentElement,level=meter.previousElementSibling,percent=meter.nextElementSibling
+ const loot=panel.querySelector('.runLoot')
+ if(loot){
+  const jump=document.createElement('button')
+  jump.type='button';jump.className='fn-items-link'
+  jump.textContent='획득 아이템 '+loot.querySelectorAll(':scope > span').length+'종  ›'
+  jump.onclick=()=>{
+   finish()
+   loot.tabIndex=-1;loot.focus({preventScroll:true})
+   loot.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'})
+  }
+  panel.querySelector('.fn-score>div:last-child').append(jump)
+  drops.push(jump)
+ }
+ const notice=panel.querySelector('.level-notice')
+ const gained=final.total-base
+ const motion=[]
+ let lastLevel=1+Math.floor(base/stepXP)
+ function progress(total,animate=false){
+  const lv=1+Math.floor(total/stepXP),ratio=lv>=60?100:(total%stepXP)*100/stepXP
+  bar.style.width=ratio+'%'
+  level.textContent='Lv. '+lv
+  percent.textContent=lv>=60?'MAX':(Math.floor(ratio*100)/100).toFixed(2)+'%'
+  if(animate&&lv>lastLevel){
+   notice?.classList.remove('fn-wait')
+   for(const el of [level,notice,meter])if(el)motion.push(el.animate([{filter:'brightness(2)',scale:el===meter?'1':'1.08'},{filter:'brightness(1)',scale:'1'}],{duration:560,easing:'ease-out'}))
+  }
+  lastLevel=lv
+ }
+ for(const image of panel.querySelectorAll('.runLoot img')){
+  const fallback=()=>{const gem=document.createElement('i');gem.className='fn-gem';gem.setAttribute('aria-hidden','true');image.replaceWith(gem)}
+  image.addEventListener('error',fallback,{once:true})
+  if(image.complete&&!image.naturalWidth)fallback()
+ }
  function finish(){
   if(stopped)return;
   stopped=true;cancelAnimationFrame(frame);panel.removeEventListener('click',onTap,true);
   panel.classList.remove('fn-rolling');skip.hidden=true;
   for(const x of items)x.el.textContent=x.text;
-  progress(final.total);
+  progress(final.total);percent.textContent=final.pct
+  notice?.classList.remove('fn-wait')
+  for(const animation of motion)animation.cancel()
   for(const d of drops)d.classList.remove('fn-wait','fn-drop');
   releaseResultBalance(run);
   if(stopVictoryPresentation===finish)stopVictoryPresentation=null
@@ -1341,6 +1380,7 @@ function presentVictory(panel){
  if(!reduced){
   panel.classList.add('fn-rolling');skip.hidden=false;panel.addEventListener('click',onTap,true);
   for(const x of items)x.el.textContent=clearCountText(x.el.dataset.tally,0);
+  if(gained>0)notice?.classList.add('fn-wait')
   progress(base);for(const d of drops)d.classList.add('fn-wait')
  }
  function tick(now){
@@ -1349,20 +1389,33 @@ function presentVictory(panel){
   if(!origin){
    origin=now;window.DumiAudio?.play(won?'tally-rise':'tally-fall');
    if(reduced){finish();return}
-   panel.animate?.([{opacity:.25,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320})
+   const hero=panel.querySelector('.fn-hero')
+   motion.push(hero.querySelector('h1').animate(won?
+    [{opacity:0,scale:'1.32'},{opacity:1,scale:'.95',offset:.62},{scale:'1'}]:
+    [{opacity:0,translate:'0 -12px'},{opacity:1,translate:'0 0'}],{duration:won?450:650,easing:'ease-out'}))
+   motion.push(hero.querySelector('.fn-seal').animate([{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{delay:380,duration:260,fill:'backwards'}))
+   if(won)for(let i=0;i<12;i++){
+    const star=document.createElement('i')
+    star.className='fn-spark';star.textContent='✦';star.style.left=(5+i*8)+'%';star.setAttribute('aria-hidden','true')
+    hero.append(star)
+    const a=star.animate([{opacity:0,translate:'0 0'},{opacity:.95,offset:.28},{opacity:0,translate:((i%3-1)*20)+'px -110px'}],{duration:950,delay:i%5*110})
+    a.onfinish=a.oncancel=()=>star.remove();motion.push(a)
+   }
   }
   const ms=now-origin;
   const ease=p=>1-Math.pow(1-Math.min(1,Math.max(0,p)),3);
-  for(const x of items)x.el.textContent=clearCountText(x.el.dataset.tally,x.value*ease((ms-180)/1650));
-  progress(base+(final.total-base)*ease((ms-420)/1450));
+  const earned=ease((ms-350)/1450)
+  for(const x of items)x.el.textContent=clearCountText(x.el.dataset.tally,x.value*(x.el.dataset.tally==='bp'?ease((ms-740)/1110):earned))
+  progress(base+Math.floor(gained*earned),true)
   const note=Math.floor((ms-180)/125);
   if(note>=0&&note<13&&note!==beat){beat=note;window.DumiAudio?.play((won?'result-count-':'fall-count-')+(note%6))}
-  const amount=Math.min(drops.length,Math.max(0,1+Math.floor((ms-1850)/Math.min(145,640/Math.max(1,drops.length)))));
+  const spacing=Math.min(145,640/Math.max(1,drops.length))
+  const amount=Math.min(drops.length,Math.max(0,1+Math.floor((ms-1850)/spacing)));
   if(amount>shown){
    while(shown<amount){let d=drops[shown++];d.classList.remove('fn-wait');d.classList.add('fn-drop')}
    window.DumiAudio?.play('tally-loot')
   }
-  if(ms>=Math.min(3000,2110+drops.length*145)){window.DumiAudio?.play(won?'tally-done':'tally-settle');finish();return}
+  if(ms>=2210+drops.length*spacing){window.DumiAudio?.play(won?'tally-done':'tally-settle');finish();return}
   frame=requestAnimationFrame(tick)
  }
  frame=requestAnimationFrame(tick)
@@ -1489,7 +1542,7 @@ function mountLobby(c){c=journeyHero(c);forestGuide.mount();queueMicrotask(funct
 }
 function renderResultLayout(result,nav){
  const won=mode==='cleared',next=won&&result.next!=null;
- const rewards=(result.reward||'')+(won?runLootSummary():'')+renderRareLoot();
+ const rewards=(result.reward||'')+runLootSummary()+renderRareLoot();
  const advance=next?'<button id="resultNextStage" data-stage="'+result.next+'"><span>'+(state.demovePart&&state.demovePart<4?'다음 모험':state.hunting?'보스 도전':'다음 지역')+'</span><small>'+(state.demovePart&&state.demovePart<4?DumiDemove.name(state.mapStage,state.demovePart+1):mapConfig(result.next).name)+'</small></button>':'';
  return `<div class="result-scroll" tabindex="0" aria-label="전투 결과">${result.summary}
  ${rewards?'<section class="result-rewards">'+rewards+'</section>':''}${window.DumiSave?.guestTrialCard()||''}</div>
