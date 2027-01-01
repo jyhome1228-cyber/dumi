@@ -840,7 +840,7 @@ function startAdventure(n,button,route='boss'){
  atlasLaunching=true;if(go){go.disabled=true;go.textContent='입장 준비 중…'}feedback('');
  requestAnimationFrame(()=>setTimeout(()=>{
   try{
-   if(mode!==origin)return;
+   if(mode!==origin||go&&!go.isConnected)return;
    if(window.DumiSave?.isBusy()){feedback('계정 동기화 중입니다. 잠시 후 다시 눌러 주세요.');return}
    forestGuide.nextVisit();records.selectedStage=n;records.selectedDifficulty=difficulty;DumiRecords.save(gameStorage,records);briefStage=null;briefReturn='ready';reset(route);
    if(!runOpen&&mode===origin)feedback('입장하지 못했어요. 다시 눌러 주세요.');
@@ -1212,6 +1212,8 @@ function careerNotice(replay=0){
  const j=DumiRecords.journey(records),i=replay||j.form;
  if(!i||i>j.form||(!replay&&records.careerArtSeen>=i)||document.getElementById('careerNews'))return;
  const level=[1,20,40,60][i],info=careerLore[i],names=DumiRecords.forms;
+ const touchControls=touchDevice||matchMedia('(any-pointer:coarse)').matches;
+ const bindings=touchControls?['기본 공격','자동 · 범위 공격','자동 · 회복']:['D · 기본 공격','자동 · 범위 공격','E · 회복'];
  const rows=[
   [],
   ['두 잎의 힘을 한 번에 실어 적 한 마리를 강하게 공격해요.','최대 5마리를 2번씩 공격하고 일반 몬스터를 1초간 묶어요.','최대 HP의 30%를 즉시, 3초 뒤에 10%를 더 회복해요.'],
@@ -1228,11 +1230,11 @@ function careerNotice(replay=0){
  <div class="jobAura"><img src="${jobSprites[i]}" alt="${names[i]}"></div></header>
  <section><h3>달라진 스킬</h3>
  ${info.skills.map((name,k)=>`<article><i aria-hidden="true" style='${DumiSkillIcons.css(i,[0,3,2][k])}'></i>
- <div><div class="jobLine"><strong>${name}</strong><span>${['D · 기본 공격','자동 · 범위 공격','E · 회복'][k]}</span></div>
+ <div><div class="jobLine"><strong>${name}</strong><span>${bindings[k]}</span></div>
  <p>${rows[k]}</p><b>${[ ['','강화 1타','1타 → 2연타　·　1마리 → 4마리','2연타 → 3연타　·　최대 4마리'][i],
  '반경 '+[250,350,480,650][i]+'px　·　MP '+(20+5*i)+'　·　재사용 '+(5-.5*i)+'초',
  'MP '+(i===1?'30 (Lv.30부터 25)':25)+'　·　재사용 6초'][k]}</b></div></article>`).join('')}
- <aside>전투에서 <b>범위 공격</b>을 켜면 적이 가까울 때 자동으로 발동해요. <b>F</b>는 보스 도감에서 장착한 궁극기예요.</aside>
+ <aside>전투에서 <b>범위 공격</b>을 켜면 적이 가까울 때 자동으로 발동해요. <b>${touchControls?'궁극기 버튼':'F 키'}</b>로 보스 도감에서 장착한 궁극기를 사용해요.</aside>
  </section><footer><button type="button" autofocus>${replay?'전직 목록으로':'확인'}</button></footer>`;
  document.body.append(box);
  box.querySelector('button').onclick=()=>box.close();
@@ -1745,7 +1747,7 @@ function launchForest(practiceKind='',preview=false){
  const combat=forestCombatStats(state,free);
  if(!free&&!practice){state.forestXP=DumiRecords.routeXP(DumiRecords.beginForestXP(records,forestId,state.difficulty),state.demovePart)}
  const rewardXP=state.forestXP?.clear??state.forestXP?.full??0,rewardXPRoom=59*DumiRecords.stepXP-DumiRecords.journey(records).total;
- const fieldURL='v2/index.html?raid10=1&seaMotion=1&steamMotion=1&clockMotion=1&lavaMotion=1&mossMotion=1&skyMotion=1&scrapMotion=1&summonLink=2&eventSink=1&legend150=1&elderClear=2&resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=4&motion=5&encounter=6&growth=7&itemBag=1&'+new URLSearchParams({stage:forestId,part:state.demovePart||0,hunt:state.hunting?1:0,free:free?1:0,mapName:state.demovePart?DumiDemove.code(forestId,state.demovePart)+' '+DumiDemove.name(forestId,state.demovePart):forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:combat.atk,bookAtk:combat.bookAtk,clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:combat.def})
+ const fieldURL='v2/index.html?journey15=1&raid10=1&seaMotion=1&steamMotion=1&clockMotion=1&lavaMotion=1&mossMotion=1&skyMotion=1&scrapMotion=1&summonLink=2&eventSink=1&legend150=1&elderClear=2&resultCopy=2&equipmentPilot=1&ticketArt=1&questClick=1&partySkills=2&finale=13&commonArena=7&forest='+FOREST_BUILD+'&forge=802&gem=4&lootNotice=805&balance=814&groveFight=winterBossLoot2&duelName=1&teatorArt=2&monsterNames=1&autoHunt=4&motion=5&encounter=6&growth=7&itemBag=1&'+new URLSearchParams({stage:forestId,part:state.demovePart||0,hunt:state.hunting?1:0,free:free?1:0,mapName:state.demovePart?DumiDemove.code(forestId,state.demovePart)+' '+DumiDemove.name(forestId,state.demovePart):forestId>=6?mapConfig(forestId).name:['초보자의 숲','성장의 숲','이슬의 숲','황금빛 숲','노을의 숲','달빛의 숲'][forestId],bossHP:forestFinalHP(forestId,state.difficulty,forestId>=6?(newMaps[forestId]||DumiExpansion.byStage(forestId)).hp:undefined),lv:DumiRecords.journey(records).level,exp:parseFloat(DumiRecords.journey(records).pct)||0,run:state.difficulty,hp:state.hp,mp:state.maxMp,atk:combat.atk,bookAtk:combat.bookAtk,clearBP,rewardXP,rewardXPRoom,ultimate:JSON.stringify(DumiGuardians.ultimate(DumiGuardians.current(records))),def:combat.def})
  mode='forest-run'
  window.DumiAudio?.setChallenge('');window.DumiAudio?.setMap(forestId);window.DumiAudio?.setMode('running');if(sanctuary)window.DumiAudio?.setEncounter?.('duel')
  let done=false,loadTimer,loaded=false,fieldReady=false,attempt=0,fieldPoll,mismatchPending=false;
@@ -1871,7 +1873,7 @@ function launchForest(practiceKind='',preview=false){
  }
  function markLoaded(ready=false){
   if(done||fieldReady)return;
-  const wasLoaded=loaded;loaded=true;if(!wasLoaded&&!cover.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&cover.animate){const fade=cover.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});fade.onfinish=()=>{cover.hidden=true;fade.cancel()}}else if(!wasLoaded)cover.hidden=true;
+  const wasLoaded=loaded;loaded=true;if(!wasLoaded&&!cover.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&cover.animate){const fadingFrame=frame;const fade=cover.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});fade.onfinish=()=>{if(!done&&frame===fadingFrame&&frame.isConnected&&loaded)cover.hidden=true;fade.cancel()}}else if(!wasLoaded)cover.hidden=true;
   if(ready){clearLoadWatch();fieldReady=true;if(!touchFrame){try{frame.focus({preventScroll:true})}catch{}}return}
   if(!wasLoaded){clearTimeout(loadTimer);loadTimer=setTimeout(()=>failedEntry('전투 준비 시간이 길어지고 있어요. 다시 시도해 주세요.'),28000)}
  }
@@ -1883,7 +1885,7 @@ function launchForest(practiceKind='',preview=false){
   window.DumiBag?.close();clearInput()
   if(end&&!practice&&!free&&r)beginResultBalance(state);
   const lost=end&&!practice&&!free&&!r.won&&typeof frame.contentWindow.showAdventureClear==='function'
-  const dismissNow=()=>{if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
+  const dismissNow=()=>{clearInput();if(touchFrame){frame.blur?.();dlg.removeAttribute('open')}else dlg.close();dlg.remove();refreshLobbyViewport()}
   const dismiss=()=>{
    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!dlg.isConnected){dismissNow();return}
    dlg.oncancel=e=>e.preventDefault();frame.inert=true;

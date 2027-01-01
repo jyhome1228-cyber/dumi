@@ -244,6 +244,7 @@ function mountHiddenEventBoard(root,signal){
  signal.addEventListener('abort',()=>{clearTimeout(timer);if(panel.open)panel.close();panel.remove()},{once:true})
 }
 
+const presentedLetters=new WeakSet();
 function mountVillage(world,images,active,party){
  DumiTown.mount(world,images,party);
  return mountStreet(world,images,active,party)
@@ -477,7 +478,7 @@ const VillageMissions=(()=>{
   const defs=[
    ['첫 장비 획득','초보자의 숲 최종 보스를 클리어하면 새싹 지팡이를 얻을 수 있어요. 보유 장비가 있다면 바로 인정돼요.',owned.length>0,owned[0]||all[0],owned.length?'gear':'dungeon',1,1],
    ['장비 장착','장비창에서 보유 장비를 선택하고 장착하세요.',equipped.length>0,base,'gear',0,1],
-   ['첫 장비 +1 강화','선택한 장비에 필요한 제작재료와 강화석을 확인하세요. +1은 반드시 성공해요.',ranked.length>0,ranked[0]||base,'gear',2,1],
+   ['첫 장비 +1 강화','+1 강화 성공률은 '+gear().rates[0]+'%예요. 실패해도 단계는 유지되지만 BP와 강화석은 소모돼요.',ranked.length>0,ranked[0]||base,'gear',2,1],
    ['노멀 이상 보스 토벌','노멀 이상 보스전을 클리어하면 장비·제작재료·강화석을 획득할 수 있어요.',!!normal,normal||all[0],'dungeon',2,1],
    ['장비 2세트 효과 활성화','같은 지역의 서로 다른 부위 장비 2개를 장착하세요. 최대 HP가 5% 증가해요(최대 100).',gear().setStatus(r).pieces>=2,setTarget,setOwned?'gear':'dungeon',2,2]
   ]
@@ -1845,16 +1846,16 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    body.onclick=null;const filters=[['all','전체'],['new','수락 가능'],['active','진행 중'],['claim','보상 받기'],['paid','완료']]
    const matches=x=>missionFilter==='all'||missionFilter==='new'&&questState(x)==='new'||missionFilter==='active'&&questState(x)==='progress'||missionFilter==='claim'&&questState(x)==='complete'||missionFilter==='paid'&&x.paid
    const order={complete:0,new:1,progress:2,paid:3};const sort=(a,b)=>(order[questState(a)]??4)-(order[questState(b)]??4);const visible=rows.filter(x=>categoryOf(x)===missionCategory&&matches(x)).sort(sort)
-   const accountGroups=(['quest','growth'].includes(missionCategory)?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value})).filter(matches)])
+   const accountGroups=(['quest','growth'].includes(missionCategory)?[]:[missionCategory==='weekly'?'weekly':'missions']).map(tab=>[tab,DumiProgress.entries(records,tab).map(x=>({...x,active:true,paid:x.claimed,count:x.value}))])
    const groups=[['장비 성장',x=>x.guide],['모험 퀘스트',x=>x.stage!=null],['일일 미션',x=>x.id.startsWith('day')],['주간 미션',x=>x.id.startsWith('week')]]
    const period=missionCategory==='daily'?'매일 0시 갱신':missionCategory==='weekly'?'월요일 0시 갱신':''
-   const all=rows.filter(x=>categoryOf(x)===missionCategory)
+   const all=rows.filter(x=>categoryOf(x)===missionCategory).concat(...accountGroups.map(([,g])=>g))
    const readyCount=all.filter(x=>questState(x)==='complete').length
    const summary='<div class="mission-summary"><b>수령 완료 '+all.filter(x=>x.paid).length+' / '+all.length+' · 받을 보상 '+readyCount+'개</b><span>'+(period?period+' · 한국 시간':'마을 의뢰')+'</span></div>'
    body.innerHTML='<nav class="missionCategories" aria-label="미션 종류">'+[['growth','장비 성장'],['quest','모험 퀘스트'],['daily','일일 미션'],['weekly','주간 미션']].map(([key,label])=>'<button data-category="'+key+'" aria-pressed="'+(missionCategory===key)+'">'+label+'</button>').join('')+'</nav><nav class="missionFilters" aria-label="미션 상태">'+filters.map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(missionFilter===key)+'">'+label+'</button>').join('')+'</nav>'+summary+'<div class="missionList">'+groups.map(([label,filter])=>{
     const group=visible.filter(filter);if(!group.length)return ''
     return '<section class="missionGroup"><h3>'+label+'</h3>'+group.map(x=>'<button class="missionRow" data-task="'+x.id+'"><img src="'+npcArt(x.owner,VillageMissions.townOf(records,x))+'" alt=""><span class="missionInfo"><b>'+questGoal(x)+'</b><small>'+VillageMissions.towns[VillageMissions.townOf(records,x)].name+' · '+localAt(x.owner,VillageMissions.townOf(records,x))[2]+' · '+[x.bp?x.bp.toLocaleString()+' BP':'',x.xp?x.xp.toLocaleString()+' EXP':'',VillageMissions.rewardLabel(x)].filter(Boolean).join(' · ')+'</small><progress value="'+Math.min(x.count,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.count,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>'
-   }).join('')+accountGroups.map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'회원 주간 보상':'회원 일일 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/luck-1.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.length)?'':'<p class="missionEmpty">'+(missionCategory==='growth'&&!rows.some(x=>x.guide)&&(records.villageMissions?.growthClaims&31)===31?'장비 성장 5단계 완료! 모험 퀘스트에서 다음 지역에 도전하세요.':'해당하는 미션이 없어요.')+'</p>')+'</div><footer><button data-attend>출석 보상</button><button data-extra>업적 · 칭호</button><button class="primary" data-close>닫기</button></footer>'
+   }).join('')+accountGroups.map(([tab,g])=>[tab,g.filter(matches)]).map(([tab,group])=>group.length?'<section class="missionGroup"><h3>'+(tab==='weekly'?'회원 주간 보상':'회원 일일 보상')+'</h3>'+group.map(x=>'<button class="missionRow" data-account-mission="'+tab+'"><img src="assets/luck-1.webp" alt=""><span class="missionInfo"><b>'+x.desc+'</b><small>'+x.name+' · '+(x.bp?x.bp.toLocaleString()+' BP':'아이템 보상')+'</small><progress value="'+Math.min(x.value,x.goal)+'" max="'+x.goal+'"></progress></span><span class="missionStatus" data-state="'+questState(x)+'"><b>'+questStateText(x)+'</b><small>'+Math.min(x.value,x.goal)+' / '+x.goal+'</small></span></button>').join('')+'</section>':'').join('')+(visible.length||accountGroups.some(([,g])=>g.some(matches))?'':'<p class="missionEmpty">'+(missionCategory==='growth'&&!rows.some(x=>x.guide)&&(records.villageMissions?.growthClaims&31)===31?'장비 성장 5단계 완료! 모험 퀘스트에서 다음 지역에 도전하세요.':missionCategory==='growth'&&!all.length?'1-4 숲의 수호지를 클리어하면 장비 성장 미션이 열려요.':'해당하는 미션이 없어요.')+'</p>')+'</div><footer><button data-attend>출석 보상</button><button data-extra>업적 · 칭호</button><button class="primary" data-close>닫기</button></footer>'
    body.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{missionCategory=b.dataset.category;missionFilter='all';missionBoard()});
    body.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{missionFilter=b.dataset.filter;missionBoard()})
    body.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const x=rows.find(x=>x.id===b.dataset.task);if(x)board('',x.owner,x.id)})
@@ -1972,7 +1973,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   journal.onclick=()=>{if(can())missionBoard(true)}
   talk.addEventListener('close',()=>{if(talk.open)return;talk.classList.remove('quests');talk.querySelector('.questBody')?.remove()})
   renderTown();mark()
-  let firstQuestPresented=false,firstRewardPresented=false,skillPresented=false
+  let firstQuestPresented=presentedLetters.has(records),firstRewardPresented=false,skillPresented=false
   function showFirstForestReceipt(task){
    talk.classList.add('quests');talk.querySelector('#localName').textContent='첫 퀘스트 완료!'
    const body=talk.querySelector('.questBody')||document.createElement('section')
@@ -2070,7 +2071,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     return
    }
    if(records.firstForestQuest==='chapter1'&&records.villageMissions?.demoveActive)return
-   if(!firstQuestPresented){firstQuestPresented=true;board('',0,records.firstForestQuest==='chapter1'?'demove:0':'firstForest')}
+   if(!firstQuestPresented){firstQuestPresented=true;presentedLetters.add(records);board('',0,records.firstForestQuest==='chapter1'?'demove:0':'firstForest')}
   }
   let nextQuestCheck=0;
   function interact(){
@@ -2124,24 +2125,31 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    dot.style.cssText='left:'+((i*47)%99)+'%;top:'+(i%3?34+i*17%40:12+i*13%32)+'%;animation-delay:-'+i*.71+'s;animation-duration:'+(i%3?5+i%5:9+i%6)+'s'
    scene.append(dot)
   }
+  let frozen=false
   function frame(now){
    if(!host.isConnected){ctrl.abort();return}
    const dt=Math.min(.05,(now-last)/1000);last=now;
+   if(!window.__dumiTownEntered)enterTown()
+   const interactive=!document.hidden&&can()
+   if(!interactive){
+    if(!frozen){stop();greet(-1);townLevelReadyAt=0;frozen=true}
+    // Keep one layout pass for the initial street, then sleep behind menus.
+    if(cam!==null){setTimeout(()=>requestAnimationFrame(frame),90);return}
+   }else frozen=false
    const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/(h<450?2.64:2.32)),W=H*3;
    // Touch controls need a clear band below the street, particularly in landscape.
    const touch=host.hasAttribute('data-touch-controls'),safeGround=Math.min(h*.78,streetLimit);
    const top=Math.min(streetLimit-H*.78,(h-H)*Math.max(.12,.78-y*1.25)+safeGround-h*.78);
-   if(!window.__dumiTownEntered)enterTown();if(!can())stop();
-   if(can()&&!document.hidden&&party.hasLevelUp?.()){
+   if(interactive&&party.hasLevelUp?.()){
     townLevelReadyAt ||= now+350;
     if(now>=townLevelReadyAt){const levelUp=party.takeLevelUp?.();if(levelUp)celebrateLevelUp(levelUp)}
    }else townLevelReadyAt=0;
-   if(now>=nextQuestCheck&&active()&&!document.hidden){nextQuestCheck=now+1000;mark();maybeFirstQuest()}
+   if(now>=nextQuestCheck&&interactive){nextQuestCheck=now+1000;mark();maybeFirstQuest()}
    const d=dir||Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
    const prev=x,speed=dt*(pendingNpc===null?.176:.26);
    if(d)x+=d*speed;else if(goal!==null){x+=clamp(goal-x,-speed,speed);if(Math.abs(goal-x)<.001)goal=null}
    x=streetPosition=clamp(x,.04,.96);
-   if(can())stepField(dt);
+   if(interactive)stepField(dt);
    if(pendingNpc!==null&&goal===null&&y<=.01&&can()){const i=pendingNpc;cancelWalk();openNpcQuest(i)}
    const move=x!==prev,a=move?(x<prev?2:5):face;
    if(a!==face){if(!jobArt)sprite.src=images[a];face=a}
@@ -2155,7 +2163,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
    party.wear?.(sprite,jobArt?1:a);
    const closeTo=nearbyResident()
-   greet(closeTo>=0&&!move&&goal===null&&pendingNpc===null&&can()?closeTo:-1)
+   greet(closeTo>=0&&!move&&goal===null&&pendingNpc===null&&interactive?closeTo:-1)
    nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
    signs.forEach((b,i)=>b.classList.toggle('near',closeTo<0&&i===nearest));
 

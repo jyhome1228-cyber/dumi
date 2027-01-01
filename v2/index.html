@@ -584,11 +584,11 @@ body.mobile-battle>#mobileAuto .auto-skills .auto-skill-icon{grid-column:1;grid-
 body.mobile-battle>#mobileAuto .auto-skills button>span{grid-column:2;grid-row:1;white-space:nowrap;line-height:1.1}
 body.mobile-battle>#mobileAuto .auto-skills .auto-state{grid-column:2;grid-row:2;white-space:nowrap;line-height:1.1}
 @media(max-width:360px){body.mobile-battle>#mobileAuto .auto-skills button{grid-template-columns:16px minmax(0,auto);gap:0 3px}.auto-skill-icon{width:16px;height:16px}}
-body.mobile-battle>#skills .ultimate-slot em{font-size:18px;line-height:1;text-shadow:0 1px 3px #000,0 0 5px #001325}
+body.mobile-battle>#skills .ultimate-slot em{bottom:15px;font-size:16px;line-height:1;text-shadow:0 1px 3px #000,0 0 5px #001325}
 body.mobile-battle>#skills .ultimate-slot.low em,body.mobile-battle>#skills .ultimate-slot.unarmed em{font-size:10px}
 #skills .ultimate-slot.unarmed em{font-size:10px}
 body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{display:block!important;position:absolute;right:0;bottom:calc(var(--control-size) + 8px);width:clamp(48px,11vw,62px);height:clamp(48px,11vw,62px)}
-body.mobile-battle>#skills .ultimate-slot b{font-size:0;width:auto;left:2px;right:2px;bottom:-4px;border-radius:5px}
+body.mobile-battle>#skills .ultimate-slot b{font-size:0;width:auto;left:2px;right:2px;bottom:-3px;height:16px;line-height:16px;border-radius:5px}
 body.mobile-battle>#skills .ultimate-slot b:after{content:"궁극기";font-size:10px}
 @media(orientation:portrait){body.mobile-battle>#skills button[data-k="KeyF"].ultimate-slot{bottom:calc(var(--feed-bottom) - var(--safe-bottom) + 25px)}}
 #skills #huntDesktop{position:absolute;right:119px;bottom:calc(100% + 10px);height:32px;width:max-content;min-width:114px;padding:0 9px;border-radius:10px;background:#12332ff5;color:#fff1ce;font:700 12px system-ui;border:1px solid #ddc486;touch-action:manipulation;white-space:nowrap}
@@ -648,14 +648,14 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
   box.querySelector('[data-retry]').onclick=()=>embedded?signal('forest-retry'):location.reload();
   const exit=box.querySelector('.load-exit');if(exit)exit.onclick=()=>signal('forest-preview-close');
  }
- window.addEventListener('error',e=>{if(e.target===window||e.target?.tagName==='SCRIPT')fail()},true);
+ window.addEventListener('error',e=>{if(e.target===window||(e.target?.tagName==='SCRIPT'&&!e.target.hasAttribute('data-pose')))fail()},true);
  if(box&&embedded){
   const exit=document.createElement('button');exit.type='button';exit.className='load-exit';exit.textContent='마을로 돌아가기';exit.onclick=()=>signal('forest-preview-close');box.append(exit);
  }
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811-growth7"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1-growth7"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=2"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=2"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../gold-motion.js?v=1"></script><script src="../sunset-motion.js?v=1"></script><script src="../moon-motion.js?v=1"></script><script src="../mushroom-motion.js?v=1"></script><script src="../desert-motion.js?v=1"></script><script src="../mirror-motion.js?v=1"></script><script src="../rift-motion.js?v=1"></script><script src="../dark-motion.js?v=1"></script><script src="../fire-motion.js?v=1"></script><script src="../earth-motion.js?v=1"></script><script src="../storm-motion.js?v=1"></script><script src="../altar-motion.js?v=1"></script><script src="../thunder-motion.js?v=1"></script><script src="../coral-motion.js?v=1"></script><script src="../dew-motion.js?v=1"></script><script src="../frost-motion.js?v=1"></script><script src="../astral-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811-growth7"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1-growth7"></script><script src="../scenery-renewal.js?v=43"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -690,16 +690,62 @@ const earlyForest=routeId>=0&&routeId<=2;
 if(!Number.isInteger(routeId)||routeId<0||routeId>40||(routeId>20&&!Object.prototype.hasOwnProperty.call(newMaps,routeId))){window.dumiForestSignal('forest-load-error');throw Error('Unsupported forest stage')}
 const eternal=routeId===30,dusk=routeId===29,eclipse=routeId===28,brook=routeId===27,whaleGarden=routeId===26||brook||dusk,zone=newMaps[routeId],machine=routeId>=31&&routeId<=35,moss=routeId>=36&&routeId<=40;let zoneBG;if(zone)params.set('stage',String(zone.base))
 const regionalFX=window.DumiRegionalFX?.forStage(moss?[1,17,11,1,17][routeId-36]:routeId);
-const scrapMotion=routeId===31?window.DumiScrapMotion?.create():null;
-const skyMotion=routeId===9?window.DumiSkyMotion?.create():null;
-const mossMotion=routeId===36?window.DumiMossMotion?.create():null;
-const lavaMotion=routeId===8?window.DumiLavaMotion?.create():null;
-const clockMotion=routeId===34?window.DumiClockMotion?.create():null;
-const steamMotion=routeId===32?window.DumiSteamMotion?.create():null;
-const seaMotion=routeId===7?window.DumiSeaMotion?.create():null;
-const forestMotionAPI=routeId===0?window.DumiStarterMotion:routeId===1?window.DumiGrowthMotion:routeId===2?window.DumiDewMotion:routeId===3?window.DumiGoldMotion:routeId===4?window.DumiSunsetMotion:routeId===5?window.DumiMoonMotion:routeId===6?window.DumiFrostMotion:routeId===10?window.DumiAstralMotion:routeId===11?window.DumiMushroomMotion:routeId===12?window.DumiDesertMotion:routeId===13?window.DumiMirrorMotion:routeId===14?window.DumiRiftMotion:routeId===15?window.DumiDarkMotion:routeId===16?window.DumiFireMotion:routeId===17?window.DumiEarthMotion:routeId===18?window.DumiStormMotion:routeId===19?window.DumiAltarMotion:routeId===20?window.DumiThunderMotion:routeId===21?window.DumiCoralMotion:null;
-const forestMotion=forestMotionAPI?.create()||null;
-const stageMotion=forestMotion||scrapMotion||skyMotion||mossMotion||lavaMotion||clockMotion||steamMotion||seaMotion;
+// Load the selected area's poses alongside its required scenery.
+const poseScripts={
+ 0:['starter-motion.js?v=1','DumiStarterMotion'],
+ 1:['growth-motion.js?v=1','DumiGrowthMotion'],
+ 2:['dew-motion.js?v=1','DumiDewMotion'],
+ 3:['gold-motion.js?v=1','DumiGoldMotion'],
+ 4:['sunset-motion.js?v=1','DumiSunsetMotion'],
+ 5:['moon-motion.js?v=1','DumiMoonMotion'],
+ 6:['frost-motion.js?v=1','DumiFrostMotion'],
+ 7:['sea-motion.js?v=2','DumiSeaMotion'],
+ 8:['lava-motion.js?v=2','DumiLavaMotion'],
+ 9:['sky-motion.js?v=1','DumiSkyMotion'],
+ 10:['astral-motion.js?v=1','DumiAstralMotion'],
+ 11:['mushroom-motion.js?v=1','DumiMushroomMotion'],
+ 12:['desert-motion.js?v=1','DumiDesertMotion'],
+ 13:['mirror-motion.js?v=1','DumiMirrorMotion'],
+ 14:['rift-motion.js?v=1','DumiRiftMotion'],
+ 15:['dark-motion.js?v=1','DumiDarkMotion'],
+ 16:['fire-motion.js?v=1','DumiFireMotion'],
+ 17:['earth-motion.js?v=1','DumiEarthMotion'],
+ 18:['storm-motion.js?v=1','DumiStormMotion'],
+ 19:['altar-motion.js?v=1','DumiAltarMotion'],
+ 20:['thunder-motion.js?v=1','DumiThunderMotion'],
+ 21:['coral-motion.js?v=1','DumiCoralMotion'],
+ 31:['scrap-motion.js?v=1','DumiScrapMotion'],
+ 32:['steam-motion.js?v=1','DumiSteamMotion'],
+ 34:['clock-motion.js?v=1','DumiClockMotion'],
+ 36:['moss-motion.js?v=1','DumiMossMotion']
+};
+let stageMotion=null,forestMotion=null,forestMotionAPI=null;
+let scrapMotion=null,skyMotion=null,mossMotion=null,lavaMotion=null,clockMotion=null,steamMotion=null,seaMotion=null;
+const poseReady=new Promise(resolve=>{
+ const source=poseScripts[routeId];
+ if(!source){resolve();return}
+ const script=document.createElement('script');
+ script.dataset.pose='';script.src='../'+source[0];
+ script.onload=()=>{
+  try{
+   const api=window[source[1]];
+   if(!api)return;
+   stageMotion=api.create();
+   switch(routeId){
+    case 31:scrapMotion=stageMotion;break;
+    case 9:skyMotion=stageMotion;break;
+    case 36:mossMotion=stageMotion;break;
+    case 8:lavaMotion=stageMotion;break;
+    case 34:clockMotion=stageMotion;break;
+    case 32:steamMotion=stageMotion;break;
+    case 7:seaMotion=stageMotion;break;
+    default:forestMotionAPI=api;forestMotion=stageMotion;
+   }
+  }finally{resolve()}
+ };
+ script.onerror=()=>resolve();
+ document.head.append(script)
+});
  const machineFXSheet=machine?new Image():null;
 if(machineFXSheet)machineFXSheet.src='../assets/dugnes-fx.webp?v=painted3';
 const mossSheet=moss?new Image():null;
@@ -5408,6 +5454,7 @@ async function startField(){
  }
  void Promise.allSettled(effects.map(prepare));
  // These atlases are optional; static portraits keep the stage playable if a sheet fails.
+ await Promise.race([poseReady,wait(1600)]);
  if(stageMotion)await Promise.race([Promise.allSettled(stageMotion.images.map(prepare)),wait(1600)]);
  if(sceneryPreview&&await sceneryPreview.prepare(1300)){const thumb=locationBar.querySelector('img');if(thumb)thumb.src='../'+sceneryPreview.spec.assets.back}
  try{
