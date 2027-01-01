@@ -4751,7 +4751,9 @@ function effect([x,y,start,v,n,offset,critical]){
 const bars=[]
 function regionalShot(art,e,kind,id,x,y,angle,w,alpha=1){
  w*=DumiUltimates.artScale(w,w,mobileBattle);
- if(!regionalFX?.shot(c,regionalFX.resolve(e.i,kind,e.skill),x,y,angle,w,alpha))art?.shot(c,id,x,y,angle,w,alpha)
+ // The cobra fires along the ground. Use the horizontal bolt, keeping its vertical contact flash.
+ const shotId=thunderTemple&&e.i===3&&kind==='bolt'?14:regionalFX?.resolve(e.i,kind,e.skill)
+ if(!regionalFX?.shot(c,shotId,x,y,angle,w,alpha))art?.shot(c,id,x,y,angle,w,alpha)
 }
 function regionalRise(art,e,kind,id,x,y,w,h,age,left){
  const fit=DumiUltimates.artScale(w,h,mobileBattle);w*=fit;h*=fit;
