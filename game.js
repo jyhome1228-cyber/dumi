@@ -981,11 +981,42 @@ function routeLockText(n,part){
  const step=DumiDemove.prerequisite(records,n,part);
  return [needsLevel?'Lv.'+required:'',step?step+' 완료':''].filter(Boolean).join(' · ')||stageLockText(n);
 }
+const atlasChapters=['가방으로 돌아온 편지','나란히 찍힌 발자국','어둠 속의 배달길','다섯이 나눈 불씨','마지막 항해일지','어제를 놓아주는 법','마지막 명령','내일에 도착한 편지'];
+function atlasMid(n){
+ return newMaps[n]?.mid?.name||newMaps[n]?.mobs?.[3]?.name||['듀모르','듀블리에','듀플로아','듀오르비스','듀바르크','듀녹티스','설목양','펄레이','듀플레아','듀그리엘','듀아스트라','듀스네일','듀페넥','듀스핑크스','듀코스모','듀녹시온','듀해태','듀골렘','듀아리에스','듀레온','듀보어'][n]||'중간 보스'
+}
+function atlasArrival(panel,region){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const ribbon=document.createElement('div')
+ ribbon.className='atlas-arrival'
+ ribbon.innerHTML='<small>✦　제'+(atlasRegion+1)+'장　✦</small><strong>'+region.replace(', ',' · ')+'</strong>'+atlasChapters[atlasRegion]
+ panel.querySelector('.atlas').append(ribbon)
+ panel.querySelector('.atlas-split').addEventListener('click',()=>ribbon.remove(),{once:true})
+ const remove=()=>ribbon.remove()
+ ribbon.addEventListener('animationend',remove,{once:true})
+ setTimeout(remove,1700)
+}
+function atlasGuardian(n,name,level){
+ const profile=typeof GuardianFolio!=='undefined'&&GuardianFolio.profiles?.[n]
+ const card=document.createElement('dialog')
+ card.className='atlas-guide'
+ card.setAttribute('aria-label',mapConfig(n).name+' 보스 정보')
+ card.innerHTML=`<header>${mapConfig(n).name} · ${difficultyName(level)}<button type="button" aria-label="보스 정보 닫기">×</button></header>
+ <small>${DumiDemove.code(n,2)} · ${DumiDemove.code(n,4)} 중간 보스</small><strong>${atlasMid(n)}</strong>
+ <small>${DumiDemove.code(n,4)} 최종 보스</small><strong>${name}</strong>
+ ${profile?'<p>'+profile.element+'</p><small>주요 기술</small><p>'+profile.moves+'</p><p>'+profile.story+'</p>':''}
+ <footer>${difficultyName(level)} · BP ×${DumiRecords.bpMultiplier(level)}</footer>`
+ $('dialog').append(card)
+ card.querySelector('button').onclick=()=>card.close()
+ card.onclose=()=>card.remove()
+ card.showModal()
+}
 function renderStages(world=atlasStage==null,future=false,forest=0){
  const p=$('dialog'),regions=['태초의 숲, 더뮤브','미지의 땅, 더멜브','비밀의 숲, 테라리아','고대의 숲, 모하른','심해의 난파선, 오렐리아','시간의 숲, 테더른','낡은 기계의 숲, 듀그네스','이끼의 숲, 테어토르'],starts=[0,6,11,16,21,26,31,36,41];
  p.classList.remove('crystal-panel');
  p.classList.toggle('atlas-compact',matchMedia('(pointer:coarse), (max-width:900px) and (orientation:portrait), (max-width:760px)').matches);
- if(atlasStage==null){atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
+ const here=records.selectedStage||0
+ if(atlasStage==null){atlasPart=0;atlasStage=records.selectedStage||0;atlasRegion=starts.filter(v=>v<=atlasStage).length-1;atlasLevel=records.selectedDifficulty||'normal'}
  const art=n=>'<img class="atlas-landscape" src="'+mapBackdrop(n)+'" alt=""><img class="atlas-guardian" src="'+bossArt(n)+'" alt="'+(newMaps[n]?.boss||DumiExpansion.byStage(n).boss)+'">' ;
  const cleared=n=>DumiRecords.stageCleared(records,n),allowed=n=>DumiDemove.available(records,n,1);
  const wins=DumiDemove.maps.reduce((sum,_,n)=>sum+[1,2,3,4].filter(part=>DumiDemove.cleared(records,n,part)).length,0);
@@ -1008,7 +1039,9 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  const lands=regions
  const map=lands.concat(upcoming.map(([kind,name])=>kind+", "+name)).map((r,i)=>{
   const [kind,name]=r.split(', ')
-  return '<button type="button" data-zone="'+i+'" style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%;--mobile-y:'+(i<4?0:100)+'%" '+(i>=8?'disabled':'')+'><span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+DumiRecords.regionLevels[i]+(i>=8?' · 공개 예정':' · '+(starts[i]+1)+'–'+starts[i+1])+'</span>'+'</span></button>'
+  const current=i<8&&here>=starts[i]&&here<starts[i+1]
+  const done=i<8?Array.from({length:starts[i+1]-starts[i]},(_,j)=>[1,2,3,4].filter(k=>DumiDemove.cleared(records,starts[i]+j,k)).length).reduce((a,b)=>a+b,0):0
+  return '<button type="button" data-zone="'+i+'" '+(current?'aria-current="location"':'')+' style="--ix:'+((i%4)*100/3)+'%;--iy:'+(i<4?0:73)+'%;--mobile-y:'+(i<4?0:100)+'%" '+(i>=8?'disabled':'')+'>'+(current?'<mark class="atlas-pin">✦ 현재 위치</mark>':'')+'<span class="island"><small>'+kind+'</small>'+name+'<span class="stage-range">Lv.'+Math.max(1,DumiRecords.regionLevels[i])+(i>=8?' · 공개 예정':' · '+(starts[i]+1)+'–'+starts[i+1]+' · 완료 '+done+'/'+((starts[i+1]-starts[i])*4))+'</span>'+'</span></button>'
  }).join('')
  p.innerHTML=head+'<div class="atlas"'+(world&&!future?' tabindex="0" aria-label="세계 지도 · 아래로 스크롤하여 모든 지역 보기"':'')+'>'+(world?future?plans:'<div class="isles" role="group" aria-label="세계 지도">'+map+'</div>':'<div class="region-line"><button id="toWorld">‹ 세계 지도</button><b>'+regions[atlasRegion].replace(', ',' · ')+stageRange(atlasRegion)+'</b></div><div class="atlas-body"></div>')+'</div>'
  const body=p.querySelector('.atlas-body')
@@ -1019,12 +1052,17 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  p.querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>{
   if(b.disabled)return;
   if(+b.dataset.zone>=8)return;
-  atlasRegion=+b.dataset.zone;
+  atlasPart=0;atlasRegion=+b.dataset.zone;
   if(atlasRegion<8){const lo=starts[atlasRegion],hi=starts[atlasRegion+1],current=records.selectedStage;
   atlasStage=current>=lo&&current<hi?current:Array.from({length:hi-lo},(_,i)=>lo+i).find(n=>allowed(n)&&!cleared(n))??lo}
   renderStages();p.scrollTop=0
+  atlasArrival(p,regions[atlasRegion])
  });
- if(world)return;
+ if(world){
+  const current=p.querySelector('[data-zone][aria-current]')
+  if(current&&current.getBoundingClientRect().bottom>p.getBoundingClientRect().bottom)current.scrollIntoView({block:'nearest'})
+  return
+ }
  body.classList.add('atlas-split');
  const lo=starts[atlasRegion],hi=starts[atlasRegion+1];
 
@@ -1032,7 +1070,7 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
  const trail=six?'M25 14 C54 4 46 25 75 14 S52 31 75 47 C57 56 43 36 25 47 S53 64 25 80 C47 72 53 91 75 80':'M25 14 C52 4 47 25 75 14 S52 31 75 47 C54 56 46 38 25 47 S32 67 50 80'
  body.innerHTML='<div class="region-sheet"><div class="trail"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="none" stroke="#805026" stroke-width=".65" stroke-linecap="round" stroke-dasharray=".12 1.45" d="'+trail+'"/></svg>'+Array.from({length:hi-lo},(_,i)=>{
   const n=lo+i,status=cleared(n)?'클리어':allowed(n)?'도전 가능':'잠김'
-  return '<button type="button" data-map="'+n+'" '+(allowed(n)?'':'data-preview')+' aria-pressed="'+(n===atlasStage)+'" aria-label="'+(n+1)+' '+mapConfig(n).name+' '+status+'" style="--col:'+(i===4&&!six?'1/3':[1,2,2,1,1,2][i])+';--row:'+(1+(i>>1))+';--land:url('+(n>=36?newMaps[n].art:n>=31?newMaps[n].bg:'atlas-'+(n<16?'west':'east')+'.webp')+');'+(n>=31?'--machine-land:1;':'')+'--x:'+n%4*100/3+'%;--y:'+((n%16)>>2)*100/3+'%"><span class="landmark"></span><b>'+(n+1)+' '+mapConfig(n).name+(cleared(n)?' <em>✓</em>':allowed(n)?'':' <i>잠김</i>')+'</b></button>'
+  return '<button type="button" data-map="'+n+'" '+(here===n?'aria-current="location" ':'')+(allowed(n)?'':'data-preview')+' aria-pressed="'+(n===atlasStage)+'" aria-label="'+(here===n?'현재 위치 ':'')+(n+1)+' '+mapConfig(n).name+' '+status+'" style="--col:'+(i===4&&!six?'1/3':[1,2,2,1,1,2][i])+';--row:'+(1+(i>>1))+';--land:url('+(n>=36?newMaps[n].art:n>=31?newMaps[n].bg:'atlas-'+(n<16?'west':'east')+'.webp')+');'+(n>=31?'--machine-land:1;':'')+'--x:'+n%4*100/3+'%;--y:'+((n%16)>>2)*100/3+'%"><span class="landmark"></span><b>'+(here===n?'<mark class="atlas-here" aria-hidden="true">✦</mark>':'')+(n+1)+' '+mapConfig(n).name+(cleared(n)?' <em>✓</em>':allowed(n)?'':' <i>잠김</i>')+'</b></button>'
  }).join('')+'</div></div><div class="atlas-detail"></div>'
  body.firstChild.prepend(p.querySelector('.region-line'))
  const detail=body.querySelector('.atlas-detail'),actions=document.createElement('div');
@@ -1042,9 +1080,12 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
   const changed=detail.dataset.stage!==String(n)||!detail.querySelector('.atlas-facts');
   detail.dataset.stage=n;
   detail.toggleAttribute('data-preview',!can);
-  if(changed){detail.innerHTML='<header class="atlas-map-title"><div><small>STAGE '+(n+1)+'</small><strong>'+mapConfig(n).name+'</strong></div></header><div class="atlas-route-wrap"><div class="route-choice" role="group" aria-label="모험 진행 순서"></div><p class="atlas-lock-tip" role="status">첫 모험을 완료하면 다음 모험에 입장할 수 있어요.</p></div><div class="atlas-scene">'+(n<6?forestPair(n):n===9?skyPortrait(false):n===10?starPortrait(false):art(n))+'<div class="atlas-scene-copy"><strong>보스 토벌</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/renewal/'+(k+1):n===8?'v2/lava/renewal/'+(k+1):n===7?'v2/sea/renewal/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp'+(n>=36&&n<=40?'?v=teatorSharp1':'')+')">'+'</b>').join('')+'</section></div></div><div class="atlas-facts"></div>';detail.scrollTop=0;}
+  if(changed){detail.innerHTML='<header class="atlas-map-title"><div><small>STAGE '+(n+1)+'</small><strong>'+mapConfig(n).name+'</strong></div><button class="atlas-boss" type="button" aria-haspopup="dialog"></button></header><div class="atlas-route-wrap"><div class="route-choice" role="group" aria-label="모험 진행 순서"></div><p class="atlas-lock-tip" role="status">첫 모험을 완료하면 다음 모험에 입장할 수 있어요.</p></div><div class="atlas-scene">'+(n<6?forestPair(n):n===9?skyPortrait(false):n===10?starPortrait(false):art(n))+'<div class="atlas-scene-copy"><strong>보스 토벌</strong><span>'+(newMaps[n]?.tip||(n<6?forestStory(n):stageStories[n][1]))+'</span><section class="map-mobs">'+[1,2,3].map(k=>'<b style="background-image:url('+(newMaps[n]?.mobs?boss.mobs[k-1].src:newMaps[n]?'v2/'+['','bloom','dew','ginkgo','ember','','frost','sea'][boss.base]+'/'+(k+1):n===15?'v2/eclipse/'+(k+1):n===10?'v2/astral/'+(k+1):n===9?'v2/aerie/renewal/'+(k+1):n===8?'v2/lava/renewal/'+(k+1):n===7?'v2/sea/renewal/'+(k+1):n===6?'v2/frost/'+(k+1):n===4?'v2/ember/'+(k+1):n===5?'v2/moon/'+(k+1):n===3?'v2/ginkgo/'+(k+1):n===2?'v2/lotus/'+(k+1):n===1?'v2/orchardBloom/'+(k+1):n===0?'v2/grove/'+(k+1):'assets/mobs/'+n+'-'+k)+'.webp'+(n>=36&&n<=40?'?v=teatorSharp1':'')+')">'+'</b>').join('')+'</section></div></div><div class="atlas-facts"></div>';detail.scrollTop=0;}
   const part=n<41?DumiDemove.part(route):0,hunting=part?part<4:route==='hunt',key=n+'-'+atlasLevel,huntBest=records.huntTimes?.[key]
   const bossName=DumiGuardians.info(records,n).name
+  const guide=detail.querySelector('.atlas-boss')
+  guide.textContent='보스 · '+bossName+' ›'
+  guide.onclick=()=>atlasGuardian(n,bossName,atlasLevel)
   const facts=detail.querySelector('.atlas-facts'),scene=detail.querySelector('.atlas-scene')
   if(!scene.dataset.original)scene.dataset.original=scene.innerHTML
   if(scene.dataset.route!==route){
@@ -1070,12 +1111,12 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
     '<button type="button" data-route="'+id+'" '+(isLocked?'data-locked aria-describedby="atlasBossHint"':'')+' aria-pressed="'+(route===id)+'"><small class="route-step">'+no+'</small><span class="route-label"><strong>'+title+'</strong><small>'+('던전 '+no+' · '+(isLocked?'잠김':done?'클리어 완료':'도전 가능'))+'</small></span><i class="route-mark" aria-hidden="true">'+(isLocked?'':done?'✓':'›')+'</i></button>').join('')
   if(part){
    tabs.dataset.fourRoutes='true';
-   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'완료':DumiDemove.available(records,n,v)?'입장 가능':routeLockText(n,v))+'</small></span></button>').join('');
+   tabs.innerHTML=[1,2,3,4].map(v=>'<button type="button" data-route="part'+v+'" '+(!DumiDemove.available(records,n,v)?'data-locked':'')+' aria-pressed="'+(part===v)+'"><small class="route-step">'+DumiDemove.code(n,v)+'</small><span class="route-label"><strong>'+DumiDemove.name(n,v)+'</strong><small>'+ (DumiDemove.cleared(records,n,v)?'✓ 완료':DumiDemove.available(records,n,v)?'입장 가능':routeLockText(n,v)+' 필요')+'</small></span></button>').join('');
   }else delete tabs.dataset.fourRoutes;
   tip.id='atlasBossHint'
   facts.innerHTML=atlasRecordSummary(xp,hunting?huntBest:best,hunting?'일반 몬스터 '+FOREST_HUNT_TOTAL+'마리 전부 처치':'모든 몬스터 · 보스 격파',!hunting&&!locked&&!newMaps[n])
   if(part){
-   const summary='필드몬스터 '+DumiDemove.counts[part-1]+'마리'+(part===2||part===4?' · 중간 보스':'')+(part===4?' · 최종 보스':'');
+   const summary='필드몬스터 '+DumiDemove.counts[part-1]+'마리'+(part===2||part===4?' · '+atlasMid(n):'')+(part===4?' · '+bossName:'');
    const ledger=DumiRecords.routeXP(DumiRecords.beginForestXP(records,n,atlasLevel),part)
    const expected=DumiDemove.counts[part-1]+Number(part===2)+2*Number(part===4)
    const exp=DumiRecords.forestXPTarget(ledger,expected,part===4)
@@ -1089,21 +1130,33 @@ function renderStages(world=atlasStage==null,future=false,forest=0){
    scene.querySelector('.atlas-scene-copy span').textContent=guardianTip?(matchMedia('(pointer:coarse)').matches?'듀포레온 · 자동 회복을 확인해요':'듀포레온 · E 키로 회복하거나 회복 AUTO를 켜세요'):objective?'듀베리 의뢰 · '+summary+' 처치':summary+(part===3?' · 강화된 필드몬스터':'');
   }
   const equipment=window.DumiEquipment?.forStage(n);
-  if(equipment){const rates={normal:5,hero:10,legend:15},mat=window.DumiEquipment.itemInfo(equipment.material);facts.insertAdjacentHTML('beforeend','<div class="atlas-equipment-drop"><img src="'+(hunting?mat.art:equipment.art)+'" alt=""><span><b>'+(hunting?mat.name:equipment.name)+'</b>'+(atlasLevel==='easy'?'이지 · 확률 획득 없음':hunting?'제작 재료 '+({normal:8,hero:12,legend:16}[atlasLevel]||8)+'% · 강화석 '+({normal:6,hero:9,legend:12}[atlasLevel]||6)+'%':'보스 장비 '+(rates[atlasLevel]||5)+'% · 확정 '+window.DumiEquipment.progress(records,n)+'/10 · 강화석 '+({normal:1,hero:2,legend:3}[atlasLevel]||1)+'개 확정')+'</span></div>')}
+  let rewardNote='BP ×'+DumiRecords.bpMultiplier(atlasLevel)
+  if(equipment){
+   const mat=window.DumiEquipment.itemInfo(equipment.material)
+   const grade=['normal','hero','legend'].indexOf(atlasLevel)
+   rewardNote=grade<0?'확률 획득 없음':hunting
+    ?`제작 재료 ${[8,12,16][grade]}% · 강화석 ${[6,9,12][grade]}%`
+    :`보스 장비 ${[5,10,15][grade]}% · 확정 ${window.DumiEquipment.progress(records,n)}/10 · 강화석 ${grade+1}개 확정`
+   facts.insertAdjacentHTML('beforeend',`<div class="atlas-equipment-drop"><img src="${hunting?mat.art:equipment.art}" alt=""><span><b>${hunting?mat.name:equipment.name}</b>${rewardNote}</span></div>`)
+  }
   tabs.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{
    if(atlasLaunching||route===b.dataset.route)return
    route=b.dataset.route;preview();tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
   })
   if(changed||!actions.firstChild){
-   actions.innerHTML='<div class="atlas-level">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="primary" id="atlasGo"></button></div><div id="atlasStartStatus" role="status" hidden></div>';
-   actions.querySelectorAll('[data-difficulty]').forEach(b=>{b.title=b.querySelector('span').textContent;b.onclick=()=>{if(atlasLaunching)return;atlasLevel=b.dataset.difficulty;preview()}});
+   actions.innerHTML='<div class="atlas-level" role="group" aria-label="난이도와 BP 배율">'+difficultyChoices(atlasLevel)+'</div><div class="atlas-tools"><button class="primary" id="atlasGo"></button></div><div id="atlasStartStatus" role="status" hidden></div>';
+   actions.querySelectorAll('[data-difficulty]').forEach(b=>{b.title=difficultyName(b.dataset.difficulty)+' · BP ×'+DumiRecords.bpMultiplier(b.dataset.difficulty);
+    b.querySelector('span').textContent='BP ×'+DumiRecords.bpMultiplier(b.dataset.difficulty)
+    b.onclick=()=>{if(atlasLaunching)return;atlasLevel=b.dataset.difficulty;preview()}});
    (p.classList.contains('atlas-compact')?p:detail).append(actions);
   }
   actions.querySelectorAll('[data-difficulty]').forEach(b=>{const selected=b.dataset.difficulty===atlasLevel;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});
   const go=$('atlasGo');go.disabled=!can||locked;
   if(go.disabled&&part)go.setAttribute('aria-describedby','atlasBossHint');else go.removeAttribute('aria-describedby');
   go.textContent=go.disabled&&part?'입장 조건 · '+routeLockText(n,part):!DumiRecords.stageAvailable(records,n)?stageLockText(n):locked?'이전 모험 완료 후 입장 가능':can?window.DumiSave?.guestTrialUsed()?'로그인하고 도전하기':difficultyName(atlasLevel)+(part===2?' · 중간 보스 도전':hunting?' · 사냥 시작':' · 보스 도전'):stageLockText(n);
-  $('atlasStartStatus').hidden=true;
+  const status=$('atlasStartStatus')
+  status.hidden=false
+  status.textContent=difficultyName(atlasLevel)+' · '+rewardNote
   const info=$('atlasInfo');if(info)info.onclick=()=>openStageBrief(n,'stages');
   go.onclick=()=>{if(!can||locked||mode!=='stages')return;if(window.DumiSave?.guestTrialUsed()){window.DumiSave.openGuestGate();return}briefDifficulty=atlasLevel;startAdventure(n,go,route)};
  }
