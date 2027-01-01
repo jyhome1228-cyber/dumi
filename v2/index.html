@@ -714,6 +714,7 @@ const poseScripts={
  19:['altar-motion.js?v=1','DumiAltarMotion'],
  20:['thunder-motion.js?v=1','DumiThunderMotion'],
  21:['coral-motion.js?v=1','DumiCoralMotion'],
+ 22:['mist-motion.js?v=1','DumiMistMotion'],
  31:['scrap-motion.js?v=1','DumiScrapMotion'],
  32:['steam-motion.js?v=1','DumiSteamMotion'],
  34:['clock-motion.js?v=1','DumiClockMotion'],
@@ -2859,6 +2860,7 @@ const tideSheet=(sea||dew)&&!(moon||celestial||lava||frost||sunset||gold)?new Im
 if(tideSheet)tideSheet.src='../assets/tide-pearl.webp'
 function waterFX(){
  const coral=routeId===21&&forestMotionAPI?.tide&&regionalFX?.ready()
+ const splitWater=coral||routeId===22&&forestMotionAPI?.tide&&regionalFX?.ready()
 
  for(const o of hazards){
   if(o.x<cam-190||o.x>cam+W+190||!o.e.hp||t>=o.end)continue
@@ -2894,12 +2896,12 @@ function waterFX(){
     }
     c.restore()
    }
-   if(coral){c.restore();continue}
+   if(splitWater){c.restore();continue}
    if(k==='drop')stamp(0,0,-319+285*q*q,86,.75+.25*q)
    else if(k==='wave') {c.scale(o.dir||1,1);stamp(1,0,-24,68,.45+.5*q)}
    else stamp(3,0,-12,54+45*q,.5+.36*q)
   }else{
-   if(coral){c.restore();continue}
+   if(splitWater){c.restore();continue}
    const life=o.end-o.at,u=clamp(age/life,0,1),fade=reduced?1:Math.min(1,(o.end-t)*18)
    const rise=reduced?1:.58+.42*Math.min(1,age*18)
    if(r>=62){c.save();c.globalAlpha*=.30;oval(0,-3,r,6,routeId===2&&k==='trail'?'#76e4df':'#ffb271');c.restore()}
@@ -3039,7 +3041,7 @@ function receiveHit(amount,source=null){
  if(lost>0){
   // Reactions are visual. Never hold the controls or extend a stun on a multi-hit.
   p.hurtAt=t;p.hurtLoss=lost;p.hurtDir=Math.sign(p.x-source?.x)||-p.dir||-1
-  battleSound('hurt');receivedDamage.push({at:t,value:lost})
+  battleSound('hurt');receivedDamage.push({at:t,value:lost,side:routeId===22&&!visit&&source?.i<5?p.hurtDir:0})
   if(receivedDamage.length>5)receivedDamage.shift()
  }
  // Only real HP loss triggers feedback. Blocking and healing never vibrate.
@@ -4372,9 +4374,9 @@ function displayWidth(i){
 }
 function creature(e){
  const baseWidth=displayWidth(e.i),im=art[e.i]
- const w=routeId===19&&mobileBattle&&forestMotionAPI?forestMotionAPI.flightWidth(e,baseWidth,e.y-camY):routeId===21&&mobileBattle&&forestMotionAPI?forestMotionAPI.diveWidth(e,baseWidth,e.y-camY):baseWidth
+ const w=routeId===19&&mobileBattle&&forestMotionAPI?forestMotionAPI.flightWidth(e,baseWidth,e.y-camY):(routeId===21||routeId===22)&&mobileBattle&&forestMotionAPI?forestMotionAPI.diveWidth(e,baseWidth,e.y-camY):baseWidth
  let forestPose
- if((routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21)&&forestMotion){
+ if((routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21||routeId===22)&&forestMotion){
   const signal=forestMotionAPI.cue(e,t,hazards,p)
   forestPose=forestMotionAPI.pose(e,t,p.hp<=0,signal,reduced)
  }else if((routeId===4||routeId===5||routeId===11)&&forestMotion){
@@ -4500,7 +4502,7 @@ function creature(e){
   if(forestMotion?.ready(e.i,forestPose)){tilt=clamp(tilt,-.06,.06);stretch=clamp(stretch,.94,1.06)}
   if(reduced){tilt=0;stretch=1}
  }
- const anchoredPose=(routeId===4||routeId===5||routeId===11||routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21)&&forestMotion?.ready(e.i,forestPose);
+ const anchoredPose=(routeId===4||routeId===5||routeId===11||routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21||routeId===22)&&forestMotion?.ready(e.i,forestPose);
  if(anchoredPose){
   lift=e.lift||0;
   tilt=reduced?0:clamp(tilt,-.045,.045);
@@ -4521,7 +4523,7 @@ function creature(e){
  // Enemy art, shadows, collision and the hit flash share one vertical anchor.
  if((!e.slam&&!(e.rush>t))||zone)lift=e.lift||0
  const y=e.y-lift
- const artX=e.x+((routeId===17||routeId===18||routeId===19||routeId===20||routeId===21)&&anchoredPose?forestMotionAPI.spacing(e,p,w):0)
+ const artX=e.x+((routeId===17||routeId===18||routeId===19||routeId===20||routeId===21||routeId===22)&&anchoredPose?forestMotionAPI.spacing(e,p,w):0)
  shade(artX,e.y,w,lift)
  const pad=moss||earlyForest?0:moon?.005:lava?.005:sea?.006:frost?.009:sunset?.004:gold?.004:dew?.035:e.i===8?(bloom?.088:.016):e.i===5?(bloom?.098:.022):.032
  const recoil=!reduced&&kick&&e.recoil?e.recoil*Math.sin(Math.PI*kick)*kick:0
@@ -4531,7 +4533,7 @@ function creature(e){
   if(!reduced){stretch=Math.max(.8,stretch-.05*kick-.05*strike);c.translate(3*kick,0);c.rotate(tilt);c.scale(1/Math.sqrt(stretch),stretch)}
   if(moss)c.translate(0,h*(mossFeet[routeId-36][e.i===8?4:e.i-2]||0));else c.translate(0,h*(machineFootPadding[routeId-31][e.i===8?4:e.i-2]||0));
  }else if(anchoredPose){
-  if((thunderTemple||routeId===21)&&forestMotionAPI.flip(e,t))c.scale(-1,1);
+  if((thunderTemple||routeId===21||routeId===22)&&forestMotionAPI.flip(e,t))c.scale(-1,1);
   if(!reduced){
    if(e.i===4&&forestPose==='special'&&forestMotionAPI.roll)forestMotionAPI.roll(c,w,e.rush-t);
    else{
@@ -4557,7 +4559,7 @@ function creature(e){
   c.restore()
  }
  if(forestMotion?.draw(c,e.i,forestPose,w)){
-  if((routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21)&&!reduced)forestMotionAPI.accent(c,e,t,forestPose,w)
+  if((routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19||routeId===20||routeId===21||routeId===22)&&!reduced)forestMotionAPI.accent(c,e,t,forestPose,w)
  }
  else if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
@@ -4748,7 +4750,7 @@ function drawReceivedDamage(){
  for(let i=0;i<receivedDamage.length;i++){
   const o=receivedDamage[i],age=(t-o.at)/.85,older=receivedDamage.length-1-i;
   const lift=reduced?0:age*30*unit;
-  const x=clamp(p.x,cam+font*1.4,cam+W-font*1.4);
+  const x=clamp(p.x+(o.side||0)*font*1.28,cam+font*1.4,cam+W-font*1.4);
   const y=Math.max(camY+font/2+8,p.y-heroDisplayWidth()*.81-font*.64-lift-older*font*.9);
   c.save();c.translate(x,y);
   if(!reduced){const pop=1+(winter?.09:.24)*Math.sin(Math.min(1,age*4)*Math.PI);c.scale(pop,pop)}
@@ -4834,12 +4836,12 @@ function paintedAttacks(){
    const charge=clamp(1-(until-t)/.95,0,1),baseSize=routeId===0?Math.min(w,84):Math.min(w*.64,126),size=baseSize*DumiUltimates.artScale(baseSize,baseSize,mobileBattle);
    if(!regionalFX?.stamp(c,regionalFX.resolve(e.i,e.guard>t?'guard':'charge',e.skill),e.x,y-w*.39,size,size,.45+.35*charge))artFX.gather(c,id,e.x,y-w*.39,w,charge,reduced?0:t,e.i>=5)
   }
-  else if(e.rush>t&&!(routeId===21&&forestMotion?.ready(4,"attack"))&&!((routeId===11||routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19)&&e.wind>t)){
+  else if(e.rush>t&&!((routeId===21||routeId===22)&&forestMotion?.ready(4,"attack"))&&!((routeId===11||routeId===12||routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19)&&e.wind>t)){
    const horn=routeId===11||routeId===12
    if(routeId===13||routeId===14||routeId===15||routeId===16||routeId===17||routeId===18||routeId===19)regionalShot(artFX,e,"rush",id,e.x-e.dir*w*.36,y-w*.16,e.dir<0?Math.PI:0,w*.44,.65)
    else regionalShot(artFX,e,"rush",id,e.x+e.dir*w*(horn?.54:.39),y-w*.32,e.dir<0?Math.PI:0,w*(horn?.55:.82))
   }
-  if(t-e.contactFX<.23&&!(routeId===21&&forestMotion?.ready(e.i,"attack")))regionalShot(artFX,e,"contact",id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
+  if(t-e.contactFX<.23&&!((routeId===21||routeId===22)&&forestMotion?.ready(e.i,"attack")))regionalShot(artFX,e,"contact",id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
   if(t-e.bloomAt<.46)regionalRise(artFX,e,"root",0,e.x,y,180,114,t-e.bloomAt,e.bloomAt+.46-t)
   if(routeId===0&&e.impact>t&&e.targets&&!(e===mid&&e.skill===0)){
    for(const [i,x] of e.targets.entries()){
@@ -5047,7 +5049,7 @@ function drawMonsterNames(){
   if(mobileBattle){x=clamp(x,cam+w/2+3,cam+W-w/2-3);y=clamp(y,camY+3,camY+H-h-3)}
   // Keep hidden-stage labels attached to feet. During a jump, omit a label
   // for frames where the controls would push it onto the actor or its neighbor.
-  if(mobileBattle&&routeId===21&&e.i===5&&e.slam&&e.skill===1&&(y<foot||y>foot+20*unit))continue
+  if(mobileBattle&&(routeId===21||routeId===22)&&e.i===5&&e.slam&&e.skill===1&&(y<foot||y>foot+20*unit))continue
   if(mobileBattle&&e.visit&&(y<foot||Math.abs(x-e.x)>w*.65||hudRects.slice(1).some(intersects)))continue
    if(intersects(hudRects[0]))guideUntil=t+.55
   occupied.push({x,y,w,h})
@@ -5149,7 +5151,7 @@ function draw(){bars.length=0;plates.length=0
  c.fillStyle="#16493712";c.fillRect(cam,camY,W,H)
  // All enemy telegraphs, health bars, team markers and the player stay above the art.
  paintUltimate()
- if(!visit&&routeId===21&&hazards.length)forestMotionAPI?.tide(c,hazards,t,reduced,regionalFX,cam,W,hazardRadius)
+ if(!visit&&(routeId===21||routeId===22)&&hazards.length)forestMotionAPI?.tide(c,hazards,t,reduced,regionalFX,cam,W,hazardRadius)
  if(!visit&&thunderTemple){
   if(hazards.length)forestMotionAPI?.thunder(c,hazards,t,reduced,regionalFX,cam,W)
   for(const o of sparks)if(o.kind==='blink')renderPulse(o)
@@ -5162,7 +5164,7 @@ function draw(){bars.length=0;plates.length=0
   if((stageMotion||!reduced)&&z<1){
    c.save();c.globalAlpha=1-z
    if(stageMotion){
-    const w=displayWidth(e.i),offset=(routeId===17||routeId===18||routeId===19||routeId===20||routeId===21)&&forestMotion?.ready(e.i,"down")?forestMotionAPI.spacing(e,p,w):0;c.save();c.translate(e.x+offset,e.y);c.scale(-e.dir,1);
+    const w=displayWidth(e.i),offset=(routeId===17||routeId===18||routeId===19||routeId===20||routeId===21||routeId===22)&&forestMotion?.ready(e.i,"down")?forestMotionAPI.spacing(e,p,w):0;c.save();c.translate(e.x+offset,e.y);c.scale(-e.dir,1);
     const painted=stageMotion.draw(c,e.i,"down",w);c.restore();
     if(!painted)sprite(e.i,e.x,e.y,w,e.dir);
    }else sprite(e.i,e.x,e.y-30*Math.sin(z*Math.PI),displayWidth(e.i)*(1-.42*z),e.dir)
