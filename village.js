@@ -764,7 +764,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .shade{pointer-events:none;background:linear-gradient(#04261e4a,transparent 17%,transparent 81%,#04281ed9)}
  .door{position:absolute;top:51%;transform:translate(-50%,-100%);border-radius:24px;font-size:clamp(13px,1.2vw,18px)}
  .door:after{content:'';position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#f6da8a}
- .door.near{top:46%}.door.near:before{content:'✦ ';color:#ffdb74}
+ .door.near{top:51%}.door.near:before{content:'✦ ';color:#ffdb74}
  .actor,.shadow{position:absolute;top:80%;left:0;transform:translate(-50%,-100%);padding:0;background:none!important;border:0;outline:none!important;box-shadow:none;aspect-ratio:1}
  .actor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
  .shadow{background:#36231354!important;filter:blur(3px);height:1.8%;border-radius:50%}
@@ -918,7 +918,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  <div class="shadow"></div><button class="actor" aria-label="듀미 쓰다듬기"><output></output><img alt="듀미"></button></div>
  <div class="shade"></div>
  <header><button class="hero" data-open="dialogCollection"><span class="portrait"><img src="${images[1]}" alt=""></span><b>${hero.name} <span>Lv.${hero.level}</span></b><small>EXP <strong>${hero.pct}</strong></small><i><u style="width:${xp}%"></u></i><em>${nextJob?'다음 전직 · Lv.'+nextJob:'최고 레벨 · 전직 완료'}</em></button><div><button data-open="villageTravel" aria-label="마을 이동">마을 이동</button><button data-open="chooseStage">모험 선택</button><button data-open="start">모험 시작</button></div></header>
- <footer>${quick.map(([id,label],i)=>'<button data-open="'+id+'" data-menu-label="'+label+'">'+emblem(i)+label+'<span class="menu-notice" aria-hidden="true" hidden></span></button>').join('')}</footer>
+ <footer aria-label="마을 바로가기">${quick.map(([id,label],i)=>'<button data-open="'+id+'" data-menu-label="'+label+'">'+emblem(i)+label+'<span class="menu-notice" aria-hidden="true" hidden></span></button>').join('')}</footer>
  <div class="move"><button data-dir="-1" aria-label="왼쪽 이동">◀</button><button data-dir="1" aria-label="오른쪽 이동">▶</button><div class="stick" aria-label="좌우 이동, 위 또는 대각선 위로 점프, 아래로 내려가기" role="group"><span class="dirUp">⌃</span><span class="dirLeft">‹</span><span class="dirRight">›</span><span class="dirDown">⌄</span><i></i></div></div>
  </div>`;
  const q=s=>root.querySelector(s),scene=q('.scene'),actor=q('.actor'),sprite=q('.actor img'),shade=q('.shadow'),signs=root.querySelectorAll('.door');
@@ -1315,6 +1315,103 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
  .localTalk.quests .letter footer{display:flex;gap:8px}.localTalk.quests .letter footer button{min-height:46px;flex:1}
  .localTalk.quests :is(.first-letter,.letter) footer button.primary{background:linear-gradient(#ffedb6,#e3b85f);color:#38260d;border:1px solid #ffe8a6;border-radius:9px;text-shadow:none;flex:2}
  @media(max-height:510px){.localTalk.quests .letter{gap:6px;grid-template-columns:32% 1fr}.localTalk.quests .letter .post-scene{padding:4px;gap:0;height:100%}.post-scene span{display:none}.localTalk .letter .post-scene img{width:48%}.letter .post-gift,.letter footer{grid-column:1/-1}.localTalk.quests .letter .post-paper{padding:8px}}
+ /* Street lights and falling leaves follow the same camera as the scenery. */
+ .view{--light:#fff69e;--leaf:#d3f384;--shell:#10372f;--raised:#194e40}
+ .view[data-town="1"]{--light:#c3eeff;--leaf:#b5c9ff;--shell:#102f46;--raised:#1f485c}
+ .view[data-town="2"]{--light:#ffe497;--leaf:#ffcb73;--shell:#303727;--raised:#485136}
+ .scene .seed{z-index:1;display:block;width:5px;height:5px;border-radius:50%;background:var(--light);box-shadow:0 0 5px 2px var(--light);opacity:.7;animation:streetWisp 7s ease-in-out infinite alternate}
+ .scene .seed.leaf{width:12px;height:7px;border-radius:95% 0;background:var(--leaf);box-shadow:inset 0 -2px #655c2940;animation:streetFall 11s linear infinite}
+ .view[data-town="1"] .seed.leaf{width:10px;height:10px;border-radius:0;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+ @keyframes streetWisp{0%{opacity:.1;transform:translate(-15px,18px)}42%{opacity:.94;transform:translate(15px,-13px)}100%{opacity:.28;transform:translate(-5px,-45px)}}
+ @keyframes streetFall{0%{opacity:0;transform:translate(0,-9vh) rotate(-40deg)}18%{opacity:.88}38%{transform:translate(58px,6vh) rotate(100deg)}70%{transform:translate(18px,17vh) rotate(200deg)}100%{opacity:0;transform:translate(75px,29vh) rotate(320deg)}}
+ .scene .local:before{content:'';position:absolute;inset:auto 3% -4% 3%;height:15%;background:radial-gradient(ellipse,#0b1d12ac,transparent 70%);pointer-events:none}
+ .scene .local img{transition:filter .2s}
+ .scene .local.greet img{filter:drop-shadow(0 0 5px #fff3a89c)}
+ .scene .local.greet .npcName{background:var(--shell);border-color:#ffdf8d;box-shadow:0 0 0 2px #edb74566}
+ .scene .actor{z-index:3}
+ .scene .door{z-index:2}
+ .scene .local .hello{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);font:700 13px/1.4 Pretendard,system-ui,sans-serif;white-space:nowrap;padding:7px 11px;background:#fff4d5;color:#234332;border:1px solid #aa803e;border-radius:10px;box-shadow:0 3px 6px #03291c55}
+ .scene .local.greet .hello{display:flex;align-items:center;gap:6px}
+ .hello:after{content:'';position:absolute;top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:#fff4d5}
+ .hello kbd{font:700 11px system-ui;background:#174436;color:#fff2ca;padding:2px 5px;border-radius:4px}
+ :host([data-touch-controls]) .hello kbd{display:none}
+ .scene .local.greet .questLamp{visibility:hidden}
+ .scene .local.greet{z-index:2}
+ .scene .local.greet .hello[data-state="complete"]{background:#ffdf90}
+ .scene .local.greet .hello[data-state="complete"]:after{border-top-color:#ffdf90}
+ .scene .local .hello[data-state]:before{content:'◆';font-size:12px;color:#627576}
+ .scene .local .hello[data-state="new"]:before{color:#137342}
+ .scene .local .hello[data-state="complete"]:before{content:'✓';color:#6d410b}
+ @media(prefers-reduced-motion:no-preference){
+  .scene .local.greet .hello{animation:streetChat .22s ease-out}
+  .scene .local.greet img{animation:streetNod .56s ease-out,localBreath 3s .56s ease-in-out infinite}
+  .scene .local[data-job="4"]:not(.greet):not(:hover) img{animation:forgeNod 4.4s ease-in-out infinite}
+  .localTalk.quests .questBody .story img{animation:streetNod .48s ease-out}
+ }
+ @keyframes forgeNod{0%,55%,82%,100%{transform:none}62%,75%{transform:rotate(-6deg) translateY(2%)}68%{transform:rotate(3deg)}}
+ @keyframes streetNod{0%,100%{transform:none}30%{transform:rotate(-6deg)}62%{transform:translateY(-7%) rotate(3deg)}}
+ @keyframes streetChat{from{opacity:0;transform:translate(-50%,6px)}}
+ .view>header .hero,.view>header>div button,.view>footer{background:linear-gradient(155deg,var(--raised),var(--shell));border:1px solid #95b19c;box-shadow:0 3px 6px #001b1940}
+ .view>header>div button[data-open="start"]{background:linear-gradient(#ffe8a8,#e7bf70);border-color:#fff1bd;color:#3c2d12;box-shadow:inset 0 -2px #ad7e39,0 2px 4px #102e2066}
+ .view>header>div button{min-height:44px;border-radius:9px}
+ .view>header .hero i u{background:#83dfb2}
+ .view>footer{border-color:#d2b879;border-radius:12px;gap:4px;padding:5px}
+ .view>footer:before,.view>footer:after{display:none}
+ .view>footer button[data-open]{background:#ffffff06;border:1px solid #bfdeca35;color:#fff7da;box-shadow:none;border-radius:7px;touch-action:manipulation}
+ .view>footer button[data-open] svg{stroke:#efdaa1}
+ .view>footer button[data-open="chooseStage"]{background:#ffe6a21a;border-color:#efd594}
+ .view>footer button[data-open]:is(:hover,:focus-visible),.view>header button:is(:hover,:focus-visible){outline:2px solid #ffe69f;outline-offset:-2px;filter:brightness(1.16)}
+ .view>footer button[data-open]:active,.questActions button:active,.view>header button:active{box-shadow:inset 0 0 0 2px #ffc860;filter:brightness(1.2)}
+ .questActions>.firstTask:not([hidden]){background:linear-gradient(110deg,#17483c,#0b3029);border-color:#dcc385}
+ .questActions>.firstTask:not([hidden]) span{color:#ffe39b}
+ .questActions>.firstTask[data-done=true]:not([hidden]) span{color:#20392b}
+ .questActions>button:not(.firstTask){background:#0e352ef5;border-color:#81a693}
+ .localTalk.quests .questBody:is(.questDetail,.residentTalk) .story{background:linear-gradient(120deg,#fff9e5,#ffedbe);border:3px double #b48943;border-radius:12px;padding:12px;gap:12px}
+ .localTalk.quests .questBody .story div :is(small,b){display:inline;color:#25513c;font-size:16px}
+ .localTalk.quests .questBody .story div small{font-size:12px;color:#675230;margin-right:6px}
+ .localTalk.quests .questBody .story div p{color:#41351e;font-size:15px;line-height:1.55;font-weight:550;margin:5px 0 0}
+ .localTalk.quests .questBody .story img{height:92px;filter:drop-shadow(0 4px 3px #644e263d)}
+ .localTalk.quests .questDetail .objective{padding:12px;gap:6px;border-color:#9bbba964}
+ .localTalk.quests .questDetail progress{height:8px;accent-color:#88e6b1}
+ .localTalk.quests .questDetail output{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+ .localTalk.quests .questBody footer button.primary{background:linear-gradient(#ffedb6,#e3b85f);border:1px solid #ffe8a6;color:#38260d;font-weight:750;min-height:46px}
+ .localTalk.quests .questBody .questBreadcrumb button{border-color:#6f9988;background:#0b3029}
+ .localTalk.quests .questDetail .npcTopics button{min-height:44px}
+ .localTalk.quests .residentList button:is(:hover,:focus-visible){border-color:var(--gold);background:var(--panel-light)}
+ .localTalk.quests .residentList button[data-near]{border-color:var(--gold)}
+ .localTalk.quests .residentList button[data-near] strong:after{content:' 곁에 있음';font-size:11px;color:#b5e8cc}
+ @media(min-width:901px) and (min-height:600px){
+  .view>footer button[data-open]{font-size:13px;min-height:54px}
+  .view>footer button[data-open] svg{width:22px;height:22px}
+  .localTalk.quests:has(.questDetail){width:min(690px,94vw)}
+ }
+ @media(max-width:620px),(max-height:520px){
+  .localTalk.quests .questBody:is(.questDetail,.residentTalk) .story{padding:9px;gap:9px;grid-template-columns:64px minmax(0,1fr)}
+  .localTalk.quests .questBody .story div p{font-size:14px}
+  .localTalk.quests .questBody .story img{height:70px}
+  .localTalk.quests .questDetail{gap:8px}
+  .view>footer{padding:4px;gap:3px}
+ }
+ @media(max-height:490px){
+  .scene .local{width:clamp(44px,4.4%,56px);height:clamp(44px,12%,56px)}
+  .scene .local .hello{font-size:11px;padding:4px 6px;bottom:calc(100% + 6px)}
+  .scene .local .npcName{padding:2px 4px}
+  .localTalk.quests .questDetail .story img{height:56px}
+ }
+ @media(orientation:landscape) and (max-height:520px) and (min-width:590px){
+  .localTalk.quests:has(.questDetail){width:min(780px,96vw);padding:8px 12px;gap:5px}
+  .localTalk.quests .questDetail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:6px 10px}
+  .questDetail :is(.questBreadcrumb,.npcTopics,footer){grid-column:1/-1}
+  .questDetail .questTitle{grid-column:1;grid-row:2;font-size:16px}
+  .questDetail .objective{grid-column:2;grid-row:2/4}
+  .questDetail .story{grid-column:1;grid-row:3}
+  .questDetail:not(:has(.questTitle)) .story{grid-row:2/4}
+  .localTalk.quests .questDetail .objective{padding:8px;gap:3px}
+  .localTalk.quests .questDetail .story div p{font-size:13px;line-height:1.4}
+  .localTalk.quests .questDetail .questBreadcrumb button{min-height:38px}
+ }
+ @media(max-height:365px),(orientation:portrait) and (max-height:620px){.scene .local.greet .hello{display:none}.scene .local.greet .questLamp{visibility:visible}}
+ @media(prefers-reduced-motion:reduce){.scene .seed,.localTalk.quests .questBody .story img,.scene .local .questLamp svg{animation:none!important}.scene .seed{opacity:.35}}
  @media(prefers-reduced-motion:reduce){.scene .local img,.localTalk img{animation:none!important}}
 
  `;
@@ -1486,11 +1583,37 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const el=document.createElement('button');
    el.className='local';el.dataset.job=i;el.type='button';el.style.left=u*100+'%';el.style.setProperty('--delay',(-i*.7)+'s');
    el.dataset.baseLabel=role+' '+name+'와 대화';el.setAttribute('aria-label',el.dataset.baseLabel);
-   el.innerHTML='<img alt="" draggable="false"><span class="npcName">'+npcLabel(i)+'</span>';
+   el.innerHTML='<img alt="" draggable="false"><em class="hello" aria-hidden="true"><kbd>E</kbd><i style="font-style:normal"></i></em><span class="npcName">'+npcLabel(i)+'</span>';
    if(i===0||i===2)el.querySelector('img').style.scale='-1 1';
    el.onclick=()=>openNpcQuest(i);
    scene.insertBefore(el,shade)
   });
+  // Keep the interaction key, walk target and visible greeting in sync.
+  const residentsOnStreet=[...scene.querySelectorAll('.local')]
+  const greetings=[
+   ['편지 한 통 왔어!','약초 향이 좋지?','가방을 비워 볼까?','별을 세어 봤니?','장비를 살펴볼까?'],
+   ['별길을 안내할게!','달꽃이 피었어.','수정을 보여 줘.','별자리가 바뀌었어!','수정을 다듬어 볼까?'],
+   ['맹세를 기억하자.','숨을 고르렴.','유물을 살펴보지.','새 기록을 읽어 볼까?','빛을 담아 볼까?']
+  ]
+  let greeting=-1,lookingLeft=null
+  function nearbyResident(){
+   if(Math.abs(y)>.04)return -1
+   return locals.findIndex((_,i)=>Math.abs(x-localAt(i)[0])<.047)
+  }
+  function greet(index){
+   const left=index>=0&&x<localAt(index)[0]
+   if(index===greeting&&left===lookingLeft)return
+   const previous=residentsOnStreet[greeting]
+   if(previous&&index!==greeting){
+    previous.classList.remove('greet')
+    previous.querySelector('img').style.scale=greeting===0||greeting===2?'-1 1':''
+   }
+   greeting=index;lookingLeft=left
+   if(index<0)return
+   const npc=residentsOnStreet[index]
+   npc.classList.add('greet')
+   npc.querySelector('img').style.scale=left?'1 1':'-1 1'
+  }
   // Each outpost has its own residents while story quest IDs and role indices are stable.
   const localRows=()=>VillageMissions.list(records).filter(x=>VillageMissions.townOf(records,x)===town);
   function renderTown(){
@@ -1546,11 +1669,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const body=talk.querySelector('.questBody')||document.createElement('section');body.className='questBody residentDirectory';if(!body.isConnected)talk.append(body);
    const list=[0,1,2,3,4].sort((a,b)=>localAt(a)[0]-localAt(b)[0]),rows=localRows();
    body.innerHTML='<div class="streetMap" aria-label="마을 주민 위치"><i style="left:'+x*100+'%" title="내 위치"></i>'+list.map(i=>'<span style="left:'+localAt(i)[0]*100+'%">'+localAt(i)[2]+'</span>').join('')+'</div><div class="residentList">'+list.map(i=>{const [u,role,name]=localAt(i),info=VillageMissions.indicator(rows,i);return '<button data-resident="'+i+'"><img src="'+npcArt(i)+'" alt=""><span><strong>'+name+'</strong><small>'+role+'</small></span><span class="residentState" data-state="'+(info?.status||'')+'">'+(info?questStateText(info.task):'대화하기')+' ›</span></button>'}).join('')+'</div>';
+   body.querySelector('[data-resident="'+nearbyResident()+'"]')?.setAttribute('data-near','')
    body.querySelectorAll('[data-resident]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.resident);talk.close();walkToResident(i)});
    if(!talk.open)talk.showModal();talk.scrollTop=0;
   }
   function walkToResident(i){
-   stop();pendingNpc=i;goal=Math.max(.04,Math.min(.96,localAt(i)[0]+(x<localAt(i)[0]?-.026:.026)));
+   stop();pendingNpc=i;goal=clamp(localAt(i)[0]+(x<localAt(i)[0]?-.041:.041),.04,.96);
    // Resume on the street, not on one of the aerial ledges.
    if(y>0){floor=null;vy=-.5;jumps=2}
    const hint=q('.walkHint');hint.hidden=false;hint.querySelector('span').textContent=localAt(i)[2]+'에게 이동 중';
@@ -1630,8 +1754,18 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     journal.setAttribute('aria-label',notice);journal.title=notice;
     journal.textContent='미션'+(pending?' '+pending:'');journal.toggleAttribute('data-rewards',pending>0);
    }
-   scene.querySelectorAll('.local').forEach((el,i)=>{
-    const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(rows.filter(x=>VillageMissions.townOf(records,x)===town),i);
+   const streetRows=rows.filter(x=>VillageMissions.townOf(records,x)===town)
+   residentsOnStreet.forEach((el,i)=>{
+    const current=el.querySelector('.questLamp'),info=VillageMissions.indicator(streetRows,i);
+    const bubble=el.querySelector('.hello')
+    const state=info?.status
+    const text=state==='complete'?'보상 받아 가!':state==='progress'?'의뢰를 확인할까?':greetings[town][i]
+    if(bubble.dataset.state!==state){
+     if(state)bubble.dataset.state=state
+     else delete bubble.dataset.state
+    }
+    const line=bubble.querySelector('i')
+    if(line.textContent!==text)line.textContent=text
     if(!info){current?.remove();el.setAttribute('aria-label',el.dataset.baseLabel);return}
     const {task,status}=info,key=task.id+':'+status;
     if(current?.dataset.key===key){el.setAttribute('aria-label',el.dataset.baseLabel+' · '+current.title);return;}
@@ -1697,11 +1831,14 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    const oldBody=talk.querySelector('.questBody');if(oldBody)oldBody.onclick=null
    const ready=x=>!x.paid&&x.active&&x.count>=x.goal
    const owner=who??(rows.find(ready)||rows[0]).owner
-   const tasks=rows.filter(x=>x.owner===owner&&VillageMissions.townOf(records,x)===town)
+   let tasks=rows.filter(x=>x.owner===owner&&VillageMissions.townOf(records,x)===town)
    const x=receipt?.task||rows.find(v=>v.id===id&&v.owner===owner)||tasks.find(ready)||tasks.find(v=>v.active&&!v.paid)||tasks.find(v=>!v.paid)||tasks[0]
    if(!x)return missionBoard()
    // Journal navigation, next quest and growth links visit the correct outpost.
-   if(!receipt&&VillageMissions.townOf(records,x)!==town&&!setTown(VillageMissions.townOf(records,x)))return missionBoard()
+   if(!receipt&&VillageMissions.townOf(records,x)!==town){
+    if(!setTown(VillageMissions.townOf(records,x)))return missionBoard()
+    tasks=rows.filter(task=>task.owner===owner&&VillageMissions.townOf(records,task)===town)
+   }
    const [_,role,name,line,action,service]=localAt(owner);
    const intro=records.firstForestQuest==='chapter1'&&x.chapter===true&&x.stage===0
    const introPart=intro?DumiDemove.target(records,0,x.part):0
@@ -1734,7 +1871,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(firstLetter)body.classList.add('first-letter')
    body.innerHTML=`
     <div class="questBreadcrumb"><button data-missions>‹ 전체 미션</button>${owner===2?'<button data-merchant>거래소</button>':owner===4?'<button data-smith>장비 관리</button>':'<button data-service>'+action+'</button>'}<span class="missionStatus" data-state="${receipt?'paid':questState(x)}">${receipt?'수령 완료':questStateText(x)}</span></div>
-    ${x.chapter?'<h2 class="questTitle">'+x.title+'</h2>':''}
+    ${x.title?'<h2 class="questTitle"></h2>':''}
     <div class="story"><img src="${npcArt(owner)}" alt=""><div><small>${role}</small> <b>${name}</b><p>${speech}</p></div></div>
     <div class="objective" aria-live="polite">
      <div class="quest-meta"><small>${VillageMissions.towns[town].name} · ${story||x.guide?x.tag:label(x)+' · '+(weekly?'월요일':'매일')+' 0시 갱신 (한국 시간)'}</small></div>
@@ -1748,6 +1885,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
     </div>
     ${!receipt&&!firstLetter&&tasks.length>1?'<nav class="npcTopics" aria-label="이 주민의 다른 의뢰">'+tasks.map((task,i)=>task.id===x.id?'':'<button data-topic="'+i+'"><span>'+questGoal(task)+'</span><small>'+questStateText(task)+'</small></button>').join('')+'</nav>':''}
     <footer><button class="primary" data-next>${receipt?(finale&&!DumiDemove.cleared(records,x.stage,4)?'수호자 만나기':x.guide?'다음 성장 목표':story?'다음 이야기':'확인'):x.paid?'대화 마치기':!x.active?'의뢰 수락하기':done?'보상 받기':x.action==='gear'?'장비창 열기':x.guide?'보스 도전하기':x.gearMission?'모험 선택하기':story?(x.id==='firstForest'?'첫 모험 시작하기':intro?'1-'+introPart+' '+DumiDemove.name(0,introPart)+' 가기':'퀘스트 하러 가기'):x.bit===4?'강화하러 가기':'모험 선택하기'}</button></footer>`
+   if(x.title)body.querySelector('.questTitle').textContent=x.title
+   body.querySelector('progress').setAttribute('aria-label',goal)
    body.querySelector('[data-missions]').onclick=()=>missionBoard()
    const merchant=body.querySelector('[data-merchant]');if(merchant)merchant.onclick=()=>{talk.close();open('merchant')}
    const smith=body.querySelector('[data-smith]');if(smith)smith.onclick=()=>{talk.close();open('equipment')}
@@ -1888,15 +2027,8 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   let nextQuestCheck=0;
   function interact(){
-   // NPCs stand on the street, directly below some facility signs.
-   if(Math.abs(y)<=.04){
-    let closest=-1,range=.047;
-    locals.forEach((_,i)=>{const delta=Math.abs(x-localAt(i)[0]);if(delta<range){closest=i;range=delta}});
-    if(closest>=0){
-     const npc=scene.querySelector('.local[data-job="'+closest+'"]');
-     if(npc){npc.click();return}
-    }
-   }
+   const resident=nearbyResident()
+   if(resident>=0)return openNpcQuest(resident)
    if(nearest>=0)open(doors[nearest][2]);else open('chooseStage')
   }
   function jump(){if(can()&&jumps<2){floor=null;vy=1.01;jumps++;window.DumiAudio?.play('jump')}}
@@ -1938,11 +2070,17 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(['ArrowUp','KeyW','KeyE'].includes(e.code)&&!e.repeat){e.preventDefault();interact()}
   },opt);
   window.addEventListener('keyup',e=>held.delete(e.code),opt);window.addEventListener('blur',stop,opt);
-  for(let i=0;i<25;i++){let dot=document.createElement('span');dot.className='seed';dot.textContent='✦';dot.style.cssText='left:'+((i*47)%99)+'%;top:'+(30+i*17%46)+'%;animation-delay:-'+i*.71+'s;font-size:'+(7+i%6)+'px';scene.append(dot)}
+  for(let i=0;i<24;i++){
+   const dot=document.createElement('i')
+   dot.className=i%3?'seed':'seed leaf'
+   dot.setAttribute('aria-hidden','true')
+   dot.style.cssText='left:'+((i*47)%99)+'%;top:'+(i%3?34+i*17%40:12+i*13%32)+'%;animation-delay:-'+i*.71+'s;animation-duration:'+(i%3?5+i%5:9+i%6)+'s'
+   scene.append(dot)
+  }
   function frame(now){
    if(!host.isConnected){ctrl.abort();return}
    const dt=Math.min(.05,(now-last)/1000);last=now;
-   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/2.32),W=H*3;
+   const w=host.clientWidth,h=host.clientHeight,H=Math.max(h,w/(h<450?2.64:2.32)),W=H*3;
    // Touch controls need a clear band below the street, particularly in landscape.
    const touch=host.hasAttribute('data-touch-controls'),safeGround=Math.min(h*.78,streetLimit);
    const top=Math.min(streetLimit-H*.78,(h-H)*Math.max(.12,.78-y*1.25)+safeGround-h*.78);
@@ -1963,14 +2101,16 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    if(jobArt)sprite.style.scale=a===5?'-1 1':'1 1'
    const aim=clamp(x*W-w/2,0,W-w);cam=cam===null?aim:clamp(cam+(aim-cam)*(1-Math.exp(-dt*10)),0,W-w);
    const signY=H*.51;
-   scene.classList.toggle('tightStreet',top+signY<toolbarBottom+53);
+   scene.classList.toggle('tightStreet',top+signY<toolbarBottom+68);
    scene.style.width=W+'px';scene.style.height=H+'px';scene.style.transform='translate3d('+(-Math.round(cam))+'px,'+Math.round(top)+'px,0)';
    const size=Math.max(touch&&h<=450?42:0,.70*.7*clamp(h*(.14+.015*hero.form),54,150+hero.form*10));
    actor.style.width=size+'px';actor.style.left=shade.style.left=x*100+'%';shade.style.width=size*.68+'px';
    shade.style.top=(78-(floor?.z||0)*100)+'%';actor.style.top=(78-y*100)+'%';actor.style.marginTop=move&&!y?-Math.abs(Math.sin(now*.014))*size*.065+'px':'0';
    party.wear?.(sprite,jobArt?1:a);
+   const closeTo=nearbyResident()
+   greet(closeTo>=0&&!move&&goal===null&&pendingNpc===null&&can()?closeTo:-1)
    nearest=doors.findIndex(([u])=>Math.abs(u-x)<.071);
-   signs.forEach((b,i)=>b.classList.toggle('near',i===nearest));
+   signs.forEach((b,i)=>b.classList.toggle('near',closeTo<0&&i===nearest));
 
    requestAnimationFrame(frame)
   }
