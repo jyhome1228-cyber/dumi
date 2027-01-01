@@ -660,11 +660,11 @@ function renderBossBook(){
 }
 function renderMyStatsHTML(){
  const current=runOpen&&recordReturn==='paused',st=current?state:initial();
- const {j,left}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
+ const {j,left,used}=DumiStats.points(records),max=j.level===60,step=DumiRecords.stepXP,exp=max?step:j.total%step;
  const unrestricted=current&&(abyssRun||state.fieldSession)
  const combat=forestCombatStats(st,unrestricted),{perks,growth:growthAttack,sets}=combat
  const baseAttack=current&&abyssRun?12:[10,7,6,5.5][j.form]
- const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:1}),values={hp:stateHpCap(st),mp:st.maxMp,atk:baseAttack+combat.atk+combat.bookAtk,def:combat.def};
+ const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:2}),values={hp:stateHpCap(st),mp:st.maxMp,atk:baseAttack+combat.atk+combat.bookAtk,def:combat.def};
  const marks={hp:['#ff978a','M12 21 3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z'],mp:['#84d6ff','M12 2Q4 11 4 15a8 8 0 1 0 16 0Q20 11 12 2Z'],atk:['#ffda83','M3 19 7 15 5 13 7 11 9 13 18 3 22 2 21 7 11 15 13 17 11 19 9 17 5 21Z'],def:['#94e8ba','M12 2 21 5V11Q21 18 12 22Q3 18 3 11V5Z']}
  return `<section class="hero-sheet">
  <div class="hero-exp">
@@ -673,10 +673,11 @@ function renderMyStatsHTML(){
  <progress aria-label="경험치" value="${exp}" max="${step}"></progress>
  <div class="hero-line xp-count"><span>경험치 ${fmt(exp)} / ${fmt(step)}</span><span>${max?'최고 레벨':'다음 레벨까지 '+fmt(step-exp)}</span></div></div>
  </div>
- <div class="hero-line fp-head"><b>남은 포인트　${left}P</b><span role="status">${left?'강화할 능력치를 선택하세요':max?'배분 완료':'레벨업마다 +1P'}</span></div>
+ <div class="growth-path" aria-label="전직 단계">${DumiRecords.forms.map((name,i)=>`<span class="${i<=j.form?'lit':''}" ${i===j.form?'aria-current="step"':''}>Lv.${[1,20,40,60][i]} <b>${name}</b></span>`).join('')}</div>
+ <div class="hero-line fp-head"><b>남은 포인트　${left}P</b><span role="status">${left?'1P씩 배분 · 즉시 적용':max?'배분 완료':'레벨업마다 +1P'}</span></div>
  <div class="hero-grid">${DumiStats.choices.map(([k,label,unit])=>`<div class="hero-cell">
- <div><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="${marks[k][0]}"><path d="${marks[k][1]}"/></svg>${label}</div>
- <strong>${fmt(values[k])}</strong><button data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+${unit}</button></div>`).join('')}</div>
+ <div><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="${marks[k][0]}"><path d="${marks[k][1]}"/></svg>${label}<small class="spent">${used[k]}P</small></div>
+ <strong>${fmt(values[k])} <small class="added" title="배분 포인트로 얻은 수치">${used[k]?'+'+fmt(used[k]*unit):''}</small></strong></strong><button data-point="${k}" aria-label="${label} ${unit} 올리기" ${left?'':'disabled'}>+${unit}</button></div>`).join('')}</div>
  <details style="margin-top:10px;font-size:13px;line-height:1.65;color:#d4efe5;overflow-wrap:anywhere">
  <summary style="cursor:pointer;color:#ffeaac;font-weight:800">능력치 상세 · ${unrestricted?'현재 전투':({easy:'이지',normal:'노멀',hero:'히어로',legend:'레전드'})[st.difficulty]+' 기준'}</summary>
  <div>공격력 · 기본 ${fmt(baseAttack)} + 레벨·강화·장비 ${fmt(st.attackBonus)} + 누적 성장 ${fmt(growthAttack)} + 보스 도감 ${fmt(perks.attack)} + 몬스터 세트 ${fmt(sets)}</div>
@@ -702,6 +703,9 @@ function bindLevelPoints(panel){
   const y=panel.scrollTop;
   panel.querySelector('.hero-sheet').outerHTML=renderMyStatsHTML();
   bindLevelPoints(panel);
+  const changed=panel.querySelector('[data-point="'+key+'"]');
+  changed.closest('.hero-cell').classList.add('just-raised');
+  if(!changed.disabled)changed.focus({preventScroll:true});
   panel.querySelector('.fp-head span').textContent=label+' +'+unit+' 적용 완료';
   panel.scrollTop=y
  }
@@ -2632,6 +2636,14 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   @keyframes sale-enter{from{opacity:0;transform:scale(.97) translateY(5px)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){.sale-pop[open]{animation:none}}
   @media(max-height:430px){.sale-pop{padding:10px}.sale-pop h2{font-size:17px;margin-bottom:7px}.sale-item{padding:5px;grid-template-columns:40px 1fr}.sale-item img{width:40px;height:40px}.sale-bp{padding:6px 0}.sale-bp b{font-size:22px}.sale-balance{padding:6px 0}.sale-ok{min-height:35px}}
+  main .bag-tools{display:flex;gap:6px;margin-bottom:9px;align-items:center}
+  .bag-tools input{flex:1;min-width:0;width:0;background:#08231f;border:1px solid #598778;border-radius:8px;color:#fff3c4;font:inherit;font-size:16px;padding:8px;color-scheme:dark}
+  .bag-tools input::placeholder{color:#a3c7b8;font-size:13px}
+  .bag-tools button{min-height:38px;color:#fee6a2;border:1px solid #967e4f;background:#164437}
+  .bag-tools button[aria-pressed=true]{background:#ffe39d;color:#16392e}
+  main article section{display:flex;margin:0 0 6px;color:#c2e7d5}
+  .grid>div{opacity:.42}.grid button.on{background:radial-gradient(#478568,#153f35)}
+  .note:not(:empty){border-top:1px solid #ffffff24;padding-top:5px}
   </style><main><header>아이템 보관함<button aria-label="닫기">×</button></header><nav></nav><article><section></section><div class="grid"></div><div class="note"></div></article><footer>보유 BP <b></b><span></span></footer></main><dialog class="sale-pop" aria-modal="true" aria-labelledby="saleHeading"><h2 id="saleHeading">판매되었습니다.</h2><div class="sale-item"><img alt=""><div><strong></strong><span></span></div></div><div class="sale-bp">획득 BP<b></b></div><div class="sale-balance">보유 BP<b></b></div><button type="button" class="sale-ok">확인</button></dialog>`
   const find=s=>sh.querySelector(s),fmt=n=>n.toLocaleString('ko-KR')
   find('header button').onclick=close
@@ -2657,12 +2669,19 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
    salePop.querySelector('.sale-ok').focus({preventScroll:true});
    window.DumiAudio?.play('pickup');
   }
-  let items=[],current='전체',stamp='',selected
+  let items=[],current='전체',stamp='',selected,query='',byCount=false
+  if(!combat){
+   const tools=document.createElement('div');tools.className='bag-tools'
+   tools.innerHTML='<input type="search" placeholder="아이템 이름 검색" aria-label="아이템 이름 검색"><button type="button" aria-pressed="false">수량순</button>'
+   find('article').prepend(tools)
+   tools.firstChild.oninput=e=>{query=e.target.value.replaceAll(' ','').toLowerCase();tab(current)}
+   tools.lastChild.onclick=e=>{byCount=!byCount;e.currentTarget.setAttribute('aria-pressed',String(byCount));tab(current)}
+  }
   function sync(){
    const pending=field?(frame?.contentWindow?.forestResult?.().bp??extra):live&&!state.fieldSession?(state.mobRolls||[]).reduce((a,b)=>a+b,0):0
    const gained=field?pending:live?(state.fieldSession?.bp??(pending+(state.bossPaidBP||0))):0
    find('footer b').textContent=fmt(Math.min(100000000,(records.bp||0)+(state.fieldSession?0:pending)))
-   find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':'I 키로 닫기'
+   find('footer span').textContent=live||field?'전투 +'+fmt(gained)+' BP':matchMedia('(pointer:coarse)').matches?'':'I 키로 닫기'
    const scrolls=window.forestAlbum?.inventory()||[]
    const treasure=window.DumiTreasure
    const pieces=DumiGuardians.materialInventory(records)
@@ -2695,11 +2714,12 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function tab(group){
    current=group
    for(const b of find('nav').children)b.classList.toggle('on',b.textContent===group)
-   const list=items.filter(o=>group==='전체'||o.group===group)
+   const list=items.filter(o=>(group==='전체'||o.group===group)&&(!query||o.name.replaceAll(' ','').toLowerCase().includes(query)))
+   if(byCount)list.sort((a,b)=>b.n-a.n)
    const grid=find('.grid'),note=find('.note')
    grid.replaceChildren();grid.scrollTop=0
-   find('section').textContent=group+' · '+list.length+'종'
-   note.textContent=merchant?(list.length?'판매할 아이템을 선택하세요.':'판매할 아이템이 없어요.'):'아직 획득한 아이템이 없어요.'
+   find('section').textContent=group+' · '+list.length+'종 · '+fmt(list.reduce((sum,o)=>sum+Number(o.n),0))+'개'
+   note.textContent=query&&!list.length?'검색 결과가 없어요. 이름이나 분류를 확인해 주세요.':merchant?(list.length?'판매할 아이템을 선택하세요.':'판매할 아이템이 없어요.'):'아직 획득한 아이템이 없어요.'
    for(const o of list){
     const b=document.createElement('button'),icon=document.createElement(o.art?'img':'i'),n=document.createElement('small')
     if(o.art)icon.src=o.art
@@ -2768,6 +2788,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   sync();if(combat){timer=setInterval(sync,200);frame?.focus()}else{d.oncancel=e=>{e.preventDefault();close()};d.showModal()}
  }
  window.addEventListener('keydown',e=>{
+  if(panel&&e.composedPath()[0]?.matches?.('input[type=search]'))return
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return
   if(e.code==='KeyI'||panel&&e.code==='Escape'){
    e.preventDefault();e.stopImmediatePropagation()
