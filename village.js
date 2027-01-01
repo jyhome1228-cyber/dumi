@@ -1734,7 +1734,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   function go(x){if(window.DumiSave?.isBusy())return board('저장 중이에요. 잠시 후 다시 눌러 주세요.');if(x.id==='firstForest'){if(talk.open)talk.close();return startFirstForest()}if(x.action==='gear'){if(talk.open)talk.close();return window.DumiEquipment.open(x.gearId)}if(x.gearMission){if(talk.open)talk.close();return open('chooseStage')}const stage=x.stage??x.targetStage;if(x.chapter){if(DumiDemove.prerequisite(records,stage,1)){if(talk.open)talk.close();return openRouteAtlas(stage-1,x.difficulty||'normal',false,DumiDemove.next(records,stage-1))}if(!DumiRecords.stageAvailable(records,stage)){if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(talk.open)talk.close();return openRouteAtlas(stage,x.difficulty||'normal',false,DumiDemove.target(records,stage,x.part))}if(!DumiRecords.stageAvailable(records,stage))return board('먼저 이전 모험을 완료하고 입장 레벨을 확인하세요.',x.owner,x.id);if(talk.open)talk.close();openStageBrief(stage,'ready',x.difficulty||'normal')}
   const crystal='<svg viewBox="0 0 36 46" aria-hidden="true"><path d="M12 35h12v6l-6 4-6-4Z" fill="#f7c567" stroke="#573c1b" stroke-width="2"/><path d="M18 2 31 10 33 21 24 34H12L3 21 5 10Z" style="fill:var(--gem-base);stroke:var(--gem-edge)" stroke-width="2"/><path d="M18 3 25 13 18 32 10 13Z" style="fill:var(--gem-light)"/><path d="M5 11 18 3 10 14ZM18 3 31 11 25 13Z" style="fill:var(--gem-reflect)"/><path d="M18 9 23 16 18 25 13 16Z" fill="#fff"/></svg>'
   function refreshMenuNotices(){
-   const counts=townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
+   const counts=document.getElementById('growthNotice')?.checked===false?{}:townMenuAlerts(records,window.forestAlbum?.actionCounts?.()||{scrolls:0,exchanges:0});
    root.querySelectorAll('.view>footer button[data-open]').forEach(button=>{
     const badge=button.querySelector('.menu-notice'),action=counts[button.dataset.open],n=Math.max(0,Math.floor(action?.n||0));
     const text=n>99?'99+':String(n),label=button.dataset.menuLabel+(n?' · '+action.description+' '+n+'개':'');
@@ -1771,7 +1771,7 @@ ${document.getElementById('fortune-close-skin')?.textContent || ''}
   }
   function mark(){
    refreshMenuNotices();
-   const rows=VillageMissions.list(records),pending=rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length;
+   const rows=VillageMissions.list(records),pending=document.getElementById('missionNotice')?.checked===false?0:rows.filter(x=>!x.paid&&x.active&&x.count>=x.goal).length;
    const [label,title,action,invoke,done=false]=nextVillageAction(rows);
    const caption=label+' · '+title+' · '+action;
    if(firstTask.title!==caption){

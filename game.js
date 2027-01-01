@@ -2307,16 +2307,17 @@ document.addEventListener('visibilitychange',()=>{onlineTick=performance.now();i
 function updateGiftBadge(){
  const button=$('giftOpen');if(!button)return;
  const available=hasMemberAccess()&&(DumiRecords.dailyAvailable(records)||DumiRecords.onlineAvailable(records)||readyMissions()>0);
+ const visible=available&&$('giftNoticeSwitch')?.checked!==false;
  const gift=$('lobbyGift');
  if(gift){
-  gift.classList.toggle('has-gift',!!available);
+  gift.classList.toggle('has-gift',visible);
   let hint=gift.querySelector('.gift-hint');
-  if(available&&!hint){
+  if(visible&&!hint){
    hint=document.createElement('span');hint.className='gift-hint';hint.role='status';
    gift.append(hint);hint.textContent='선물이 왔어요!';
-  }else if(!available)hint?.remove();
+  }else if(!visible)hint?.remove();
  }
- const badgeState=hasMemberAccess()?String(available):'locked';if(button.dataset.available===badgeState)return;button.dataset.available=badgeState;button.classList.toggle('gift-ready',available);button.setAttribute('aria-label',!hasMemberAccess()?'선물함 · 로그인 필요':available?'선물함 · 보상 수령 가능':'선물함 · 현재 수령 가능한 보상 없음');button.title=!hasMemberAccess()?'로그인 후 이용할 수 있어요':available?'받을 수 있는 보상이 있어요':'선물함';const dot=button.querySelector('.gift-dot');if(dot)dot.hidden=!available}
+ const badgeState=hasMemberAccess()?String(available):'locked';if(button.dataset.available===badgeState&&button.classList.contains('gift-ready')===visible)return;button.dataset.available=badgeState;button.classList.toggle('gift-ready',visible);button.setAttribute('aria-label',!hasMemberAccess()?'선물함 · 로그인 필요':available?'선물함 · 보상 수령 가능':'선물함 · 현재 수령 가능한 보상 없음');button.title=!hasMemberAccess()?'로그인 후 이용할 수 있어요':available?'받을 수 있는 보상이 있어요':'선물함';const dot=button.querySelector('.gift-dot');if(dot)dot.hidden=!visible}
 function openGift(){if(!hasMemberAccess())return;if(giftBusy||whaleBusy||forgeBusy||window.DumiSave?.isBusy()||!['ready','running','paused','dead','cleared','whale'].includes(mode))return;giftReturn=mode==='running'?'paused':mode;giftNotice='';show('gift')}
 function closeGift(){if(giftBusy)return;show(giftReturn)}
 

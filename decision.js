@@ -18,6 +18,8 @@ window.DumiDecision=(()=>{
   const heading=add(head,'div');
   add(heading,'small',subject||'듀미의 숲');
   add(heading,'h2',title||action+'하시겠습니까?').id='decisionTitle';
+  const close=add(head,'button','×');
+  close.className='dialog-dismiss';close.setAttribute('aria-label','닫기');
   const body=add(dialog,'section');body.id='decisionBody';
   if(lines.length){
    const list=add(body,'ul');if(lines.length>3)list.tabIndex=0;
@@ -44,6 +46,7 @@ window.DumiDecision=(()=>{
     if(current!==dialog)return;
     current=null;dialog.close();dialog.remove();resolve(ok)
    }
+   close.onclick=()=>finish(false);
    if(cancel)cancel.onclick=()=>finish(false);
    accept.onclick=()=>finish(true);
    dialog.oncancel=e=>{e.preventDefault();finish(false)};
