@@ -205,6 +205,24 @@ html.duel-field body,html.duel-field body *{font-family:Pretendard,system-ui,"Ap
 @media(max-height:510px) and (max-width:740px){#chief{width:36%}}
 </style>
 <style>
+/* Keep loot to the side of boss warnings and out of the thumb controls. */
+body:has(#chief:not([hidden])) #lootFeed{
+ left:max(9px,env(safe-area-inset-left))!important;transform:none!important;
+ width:min(22vw,245px)!important;top:195px!important
+}
+body:has(#chief:not([hidden])) #lootFeed>div{
+ background:#10342fee!important;border:1px solid #c5a769;border-radius:8px;
+ font-size:13px!important;padding:5px 7px!important;gap:5px!important;word-break:keep-all
+}
+@media(orientation:landscape) and (max-height:560px){
+ body:has(#chief:not([hidden])) #lootFeed{top:calc(123px + env(safe-area-inset-top))!important;width:min(23vw,184px)!important}
+ body:has(#chief:not([hidden])) #lootFeed>div{font-size:11px!important;padding:3px!important}
+}
+@media(orientation:portrait){
+ body:has(#chief:not([hidden])) #lootFeed{width:min(91vw,360px)!important;top:calc(190px + env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important}
+ body:has(#chief:not([hidden]) #bossIntro:not([hidden])) #lootFeed{top:calc(274px + env(safe-area-inset-top))!important}
+ body:has(#chief:not([hidden])) #lootFeed>div>div{display:flex;align-items:center;gap:6px}
+}
 /* Field HUD: keep all visual layers clear of the two-thumb controls. */
 #health .lost{position:absolute;inset:0;background:#ffce81;transform-origin:left;transition:transform .34s .09s}
 #vitals .meter span{font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071d1e,0 0 4px #14231e;position:relative;z-index:1}
@@ -868,7 +886,7 @@ function lootNotice(o,got=''){
  row.style.cssText='display:flex;align-items:center;justify-content:center;gap:9px;padding:5px 0;background:linear-gradient(90deg,transparent,#061b29ed 21%,#061b29ed 79%,transparent);font:800 '+(big?'clamp(17px,2.8vmin,28px)':'clamp(15px,2.3vmin,23px)')+'/1.35 system-ui;color:#fffae6;text-shadow:0 2px 4px #000;letter-spacing:-.04em'
  row.innerHTML='<img alt=""><div><div style="font-size:.73em"></div><span></span></div>'
  const img=row.querySelector('img'),tag=row.querySelector(':scope > div > div')
- if(art){img.src=art;img.style.cssText='width:2em;height:2em;filter:'+(o.scroll?'hue-rotate('+o.scroll.hue+'deg) saturate(1.12) ':'')+'drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
+ if(art){img.onerror=()=>img.remove();img.src=art;img.style.cssText='width:2em;height:2em;filter:'+(o.scroll?'hue-rotate('+o.scroll.hue+'deg) saturate(1.12) ':'')+'drop-shadow(0 0 5px '+tint+'88)'}else img.remove()
  tag.style.color=tint
  tag.textContent=got?'획득!':big?'희귀 전리품 등장':'전리품 등장'
  row.querySelector('span').textContent=got||name
