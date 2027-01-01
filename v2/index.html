@@ -637,7 +637,7 @@ body.mobile-battle>aside #exit.hidden-forfeit{font-size:11px;line-height:1.25;wi
  signal('forest-shell');
 })();
 </script>
-<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811-growth7"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1-growth7"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=2"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=2"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../gold-motion.js?v=1"></script><script src="../sunset-motion.js?v=1"></script><script src="../moon-motion.js?v=1"></script><script src="../mushroom-motion.js?v=1"></script><script src="../desert-motion.js?v=1"></script><script src="../mirror-motion.js?v=1"></script><script src="../dew-motion.js?v=1"></script><script src="../frost-motion.js?v=1"></script><script src="../astral-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
+<script src="../adventure-exit.js?v=hiddenReturn1"></script><script src="../guardian-ultimates.js?v=qaTeator2"></script><script src="../skill-icons.js?v=qaTeator2"></script><script src="../monster-art.js?v=dugnes1"></script><script src="../regional-monster-fx.js?v=regionalArt1"></script><script src="../records.js?v=stageBalance811-growth7"></script><script src="../regions.js?v=curve814-boss60-dugnesSceneryHD2-teatorPreview1-dugnesSharp2-balance811-teatorSharp1-monsterNames1-legend150-scrapMotion1-skyMotion1-mossMotion1-lavaMotion1-clockMotion1-steamMotion1-seaMotion1-growth7"></script><script src="../scrap-motion.js?v=1"></script><script src="../sky-motion.js?v=1"></script><script src="../moss-motion.js?v=1"></script><script src="../lava-motion.js?v=2"></script><script src="../clock-motion.js?v=1"></script><script src="../steam-motion.js?v=1"></script><script src="../sea-motion.js?v=2"></script><script src="../starter-motion.js?v=1"></script><script src="../growth-motion.js?v=1"></script><script src="../gold-motion.js?v=1"></script><script src="../sunset-motion.js?v=1"></script><script src="../moon-motion.js?v=1"></script><script src="../mushroom-motion.js?v=1"></script><script src="../desert-motion.js?v=1"></script><script src="../mirror-motion.js?v=1"></script><script src="../rift-motion.js?v=1"></script><script src="../dew-motion.js?v=1"></script><script src="../frost-motion.js?v=1"></script><script src="../astral-motion.js?v=1"></script><script src="../scenery-renewal.js?v=43"></script><script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),end=$('section[hidden]'),keys=new Set(),L=6000
 let W,H=720,camY=0,cam=0,t=0,count=0,coins=0,paused=false,mobileBattle=false
 const params=new URLSearchParams(location.search),linked=parent!==window&&params.has('run');
@@ -679,7 +679,7 @@ const lavaMotion=routeId===8?window.DumiLavaMotion?.create():null;
 const clockMotion=routeId===34?window.DumiClockMotion?.create():null;
 const steamMotion=routeId===32?window.DumiSteamMotion?.create():null;
 const seaMotion=routeId===7?window.DumiSeaMotion?.create():null;
-const forestMotionAPI=routeId===0?window.DumiStarterMotion:routeId===1?window.DumiGrowthMotion:routeId===2?window.DumiDewMotion:routeId===3?window.DumiGoldMotion:routeId===4?window.DumiSunsetMotion:routeId===5?window.DumiMoonMotion:routeId===6?window.DumiFrostMotion:routeId===10?window.DumiAstralMotion:routeId===11?window.DumiMushroomMotion:routeId===12?window.DumiDesertMotion:routeId===13?window.DumiMirrorMotion:null;
+const forestMotionAPI=routeId===0?window.DumiStarterMotion:routeId===1?window.DumiGrowthMotion:routeId===2?window.DumiDewMotion:routeId===3?window.DumiGoldMotion:routeId===4?window.DumiSunsetMotion:routeId===5?window.DumiMoonMotion:routeId===6?window.DumiFrostMotion:routeId===10?window.DumiAstralMotion:routeId===11?window.DumiMushroomMotion:routeId===12?window.DumiDesertMotion:routeId===13?window.DumiMirrorMotion:routeId===14?window.DumiRiftMotion:null;
 const forestMotion=forestMotionAPI?.create()||null;
 const stageMotion=forestMotion||scrapMotion||skyMotion||mossMotion||lavaMotion||clockMotion||steamMotion||seaMotion;
  const machineFXSheet=machine?new Image():null;
@@ -4286,7 +4286,7 @@ function displayWidth(i){
 function creature(e){
  const w=displayWidth(e.i),im=art[e.i]
  let forestPose
- if((routeId===12||routeId===13)&&forestMotion){
+ if((routeId===12||routeId===13||routeId===14)&&forestMotion){
   const signal=forestMotionAPI.cue(e,t,hazards,p)
   forestPose=forestMotionAPI.pose(e,t,p.hp<=0,signal,reduced)
  }else if((routeId===4||routeId===5||routeId===11)&&forestMotion){
@@ -4412,7 +4412,7 @@ function creature(e){
   if(forestMotion?.ready(e.i,forestPose)){tilt=clamp(tilt,-.06,.06);stretch=clamp(stretch,.94,1.06)}
   if(reduced){tilt=0;stretch=1}
  }
- const anchoredPose=(routeId===4||routeId===5||routeId===11||routeId===12||routeId===13)&&forestMotion?.ready(e.i,forestPose);
+ const anchoredPose=(routeId===4||routeId===5||routeId===11||routeId===12||routeId===13||routeId===14)&&forestMotion?.ready(e.i,forestPose);
  if(anchoredPose){
   lift=e.lift||0;
   tilt=reduced?0:clamp(tilt,-.045,.045);
@@ -4466,7 +4466,7 @@ function creature(e){
   c.restore()
  }
  if(forestMotion?.draw(c,e.i,forestPose,w)){
-  if((routeId===12||routeId===13)&&!reduced)forestMotionAPI.accent(c,e,t,forestPose,w)
+  if((routeId===12||routeId===13||routeId===14)&&!reduced)forestMotionAPI.accent(c,e,t,forestPose,w)
  }
  else if(scrapMotion?.draw(c,e.i,window.DumiScrapMotion.pose(e,t,p.hp<=0),w)){}
  else if(skyMotion?.draw(c,e.i,window.DumiSkyMotion.pose(e,t,p.hp<=0),w)){}
@@ -4730,14 +4730,14 @@ function paintedAttacks(){
   }
   // These cast frames already show the charge. Keep the eyes clear.
   const charging=until>t&&!(sea||dew)
-  const drawnCast=charging&&forestMotion?.ready(e.i,'skill')&&(routeId===11||routeId===12||routeId===13||forestMotionAPI.pose(e,t,p.hp<=0)==='skill')
+  const drawnCast=charging&&forestMotion?.ready(e.i,'skill')&&(routeId===11||routeId===12||routeId===13||routeId===14||forestMotionAPI.pose(e,t,p.hp<=0)==='skill')
   if(charging&&!drawnCast){
    const charge=clamp(1-(until-t)/.95,0,1),baseSize=routeId===0?Math.min(w,84):Math.min(w*.64,126),size=baseSize*DumiUltimates.artScale(baseSize,baseSize,mobileBattle);
    if(!regionalFX?.stamp(c,regionalFX.resolve(e.i,e.guard>t?'guard':'charge',e.skill),e.x,y-w*.39,size,size,.45+.35*charge))artFX.gather(c,id,e.x,y-w*.39,w,charge,reduced?0:t,e.i>=5)
   }
-  else if(e.rush>t&&!((routeId===11||routeId===12||routeId===13)&&e.wind>t)){
+  else if(e.rush>t&&!((routeId===11||routeId===12||routeId===13||routeId===14)&&e.wind>t)){
    const horn=routeId===11||routeId===12
-   if(routeId===13)regionalShot(artFX,e,"rush",id,e.x-e.dir*w*.36,y-w*.16,e.dir<0?Math.PI:0,w*.44,.65)
+   if(routeId===13||routeId===14)regionalShot(artFX,e,"rush",id,e.x-e.dir*w*.36,y-w*.16,e.dir<0?Math.PI:0,w*.44,.65)
    else regionalShot(artFX,e,"rush",id,e.x+e.dir*w*(horn?.54:.39),y-w*.32,e.dir<0?Math.PI:0,w*(horn?.55:.82))
   }
   if(t-e.contactFX<.23)regionalShot(artFX,e,"contact",id,e.x+e.dir*w*.34,y-28,e.dir<0?Math.PI:0,routeId===0?32:54,1-(t-e.contactFX)/.23)
@@ -4803,7 +4803,11 @@ function fieldSpells(art){
   const id=art.theme(routeId,o.e.i,k),r=hazardRadius(o)
   const q=clamp(1+age/(lava?Math.max(.01,o.at-o.start):['root','pollen','honey'].includes(k)?.83:.92),0,1)
   if(routeId===14){
-   if(age<0&&o.e.title)label(o.e.title,x,y-86)
+   if(age<0&&k==='wave'){
+    if(o.v<0)continue
+    const w=displayWidth(5),h=forestMotion?.height(5,'skill',w)??w
+    label(o.e.title,x,y-(o.e.lift||0)-h-.13*w-12)
+   }else if(age<0&&o.e.title)label(o.e.title,x,y-86)
    if(k==='hole'){
     if(age<0){sigil(x,y,r,q,id);sigil(x,y,270,q,id)}
     c.save();c.translate(x,y-57);c.rotate(reduced?0:t*3)
@@ -4817,8 +4821,11 @@ function fieldSpells(art){
    if(age<0||o.y==null)continue
    const vx=o.vx??o.v??(o.to-o.start),vy=o.vy??(o.shot?-(k==='nut'?88:8)*Math.PI*Math.cos(Math.PI*age/(o.end-o.at)):0)
    const a=Math.atan2(vy,vx),py=o.y-(o.shot||o.vx!=null?0:30)
-   if(!reduced&&renderTier>0&&!(routeId===1&&mobileBattle))for(let n=1;n<=1;n++)regionalShot(art,o.e,k,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29/n)
-   regionalShot(art,o.e,k,id,x,py,a,o.e.i>=5?63:51);continue
+   // Fade in over the painted muzzle flash, preserving world position and size.
+   const opacity=routeId===14&&k==='bolt'&&o.e.i===2&&forestMotion?.ready(2,'attack')
+    ?.38+.62*clamp(Math.max(age/.26,Math.abs(x-o.e.x)/(.46*displayWidth(2))),0,1):1
+   if(!reduced&&renderTier>0&&!(routeId===1&&mobileBattle))for(let n=1;n<=1;n++)regionalShot(art,o.e,k,id,x-n*9*Math.cos(a),py-n*9*Math.sin(a),a,42-n*7,.29*opacity/n)
+   regionalShot(art,o.e,k,id,x,py,a,o.e.i>=5?63:51,opacity);continue
   }
   if(k==='sanctuary'){if(o.at-t>1.8)continue;
    if(routeId===10&&hazards.some(v=>v.e===o.e&&v.kind===k&&v.at<o.at&&v.end>t))continue;
